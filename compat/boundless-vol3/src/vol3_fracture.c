@@ -388,11 +388,11 @@ bool vol3_story_apply_true_ending_core(void *live_dex_buf, uint32_t live_dex_siz
     uint8_t ending = vol3_ending_for_answer(vol3_save_get_ideology_choice());
     if (ending == VOL3_ENDING_NONE) return false;
     vol3_save_set_campaign_stage(VOL3_STAGE_TRUE_ENDING);
-    if (ending != VOL3_ENDING_HILBERT) {
+    if (ending == VOL3_ENDING_BOTH) {
         vol3_save_set_vault_claimed_count(vol3_save_get_state()->vault_mon_count);
         vol3_legacy_box_mark_claimed();
+        vol3_save_set_act2_fracture_vault_active(false);
     }
-    if (ending != VOL3_ENDING_ROSA) vol3_save_set_act2_fracture_vault_active(false);
     if (live_dex_buf != NULL && live_dex_size == VOL3_STOCK_DEX_BYTES) {
         uint8_t snap[VOL3_STOCK_DEX_BYTES];
         if (vol3_dex_snapshot_exists(VOL3_DEX_SLOT_ACT1) &&
@@ -1262,7 +1262,10 @@ static bool vol3_box_pkm_insert_cb(const uint8_t box_mon_136[VOL3_BOX_MON_RAW_BY
     }
     BoxPkm copy;
     memcpy(&copy, box_mon_136, sizeof(copy));
-    vol3_tag_collection(&copy, VOL3_ENDING_ROSA);
+    if (!vol3_keep_vault_mon(&copy)) {
+        st->vault2_claimed++;
+        return true;
+    }
     bool placed = false;
     for (u32 tray = work->firstTray; tray < BB2_BOX_MAX_TRAY && !placed; ++tray) {
         vol3_reunion_open_boxes(work->boxes, tray + 1u); /* Inserting into a locked box is a fatal assertion */

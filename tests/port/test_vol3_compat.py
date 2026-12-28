@@ -1613,6 +1613,16 @@ static uint8_t run(Vol3ReunionBoxes *b, unsigned rosa, unsigned rgap, unsigned h
 
 int main(void)
 {
+    const uint16_t rosa[8] = {'R','o','s','a',0xffff,1};
+    const uint16_t same[8] = {'R','o','s','a',0,2};
+    const uint16_t hilbert[8] = {'H','i','l','b','e','r','t',0xffff};
+    assert(vol3_same_trainer_name(rosa, same));
+    assert(!vol3_same_trainer_name(rosa, hilbert));
+    assert(vol3_distinct_trainer_id(17, 42) == 17);
+    for (uint32_t id = 0; id <= 0xffff; ++id) {
+        assert((uint16_t)vol3_distinct_trainer_id(id, id) != id);
+        assert((uint16_t)vol3_distinct_trainer_id(id | 0xabcd0000u, id) != id);
+    }
     static Vol3ReunionBoxes b;
     /* Rosa's 40 across 4 boxes stay put, his six get box 5, and his own gaps survive in boxes 6..8. */
     assert(run(&b, 40, 3, 25, 3, 6) == VOL3_REUNION_SEPARATE);
@@ -1950,10 +1960,16 @@ static void run_act3_to_true_ending(
         assert(!vol3_can_switch_trainer_in_zone(1120u));
         assert(!vol3_can_switch_trainer_in_zone(604u));
         vol3_set_partner(hilbert_info, 5);
-        assert(vol3_swap_partner(rosa_info, 2) == 5);
+        uint8_t active[32];
+        memcpy(active, rosa_info, sizeof(active));
+        assert(vol3_swap_partner(active, 2) == 5);
+        assert(!memcmp(active, hilbert_info, sizeof(active)));
+        assert(!memcmp(vol3_save_get_state()->partner, rosa_info, sizeof(active)));
         assert(vol3_playing_hilbert());
         assert(read_vwork(VOL3_WORK_PLAYING_HILBERT) == 1u);
-        assert(vol3_swap_partner(rosa_info, 7) == 2);
+        assert(vol3_swap_partner(active, 7) == 2);
+        assert(!memcmp(active, rosa_info, sizeof(active)));
+        assert(!memcmp(vol3_save_get_state()->partner, hilbert_info, sizeof(active)));
         assert(!vol3_playing_hilbert());
         assert(read_vwork(VOL3_WORK_PLAYING_HILBERT) == 0u);
     }
@@ -2023,6 +2039,9 @@ static void run_act3_to_true_ending(
     assert(vol3_can_cross_era_to_zone(427u)); /* Clean return to BW2 allowed */
     assert(!vol3_reunited());
 
+    /* A full PC can leave trades in either vault until after the ending. */
+    vol3_save_set_act2_fracture_vault_active(true);
+    vol3_save_set_vault_claimed_count(2u);
     /* Verify each ending survives a reload, then reset the stage and era for the next answer. */
     assert(vol3_save_write_to_flash(mock_flash_write, binding));
     for (uint8_t answer = VOL3_IDEOLOGY_TRUTH; answer <= VOL3_IDEOLOGY_IDEALS; ++answer) {
@@ -2034,6 +2053,8 @@ static void run_act3_to_true_ending(
         vol3_save_reset_all();
         assert(vol3_save_load_from_flash(mock_flash_read, binding, 0));
         assert(vol3_ending() == (same ? VOL3_ENDING_HILBERT : VOL3_ENDING_ROSA));
+        assert(vol3_save_is_act2_fracture_vault_active());
+        assert(vol3_save_get_vault_claimed_count() == 2u);
         assert(vol3_playing_hilbert() == same);
         assert(vol3_is_bw1_era() == same);
         assert(!vol3_reunited() && !vol3_can_switch_trainer());

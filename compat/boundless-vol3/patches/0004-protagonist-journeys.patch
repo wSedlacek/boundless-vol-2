@@ -1,3 +1,15 @@
+diff --git a/include/app/name_input/name_input_setup.h b/include/app/name_input/name_input_setup.h
+index 0ebad10f7e..5b922d2420 100644
+--- a/include/app/name_input/name_input_setup.h
++++ b/include/app/name_input/name_input_setup.h
+@@ -65,6 +65,7 @@ typedef struct {
+     TrainerGameInfoSave *gameInfo;
+     // 1 to allow more than 4 digits, 2 to skip the check of profane words
+     u32 skipChecks;
++    const u16 *otherTrainerName;
+     // The save block that a third preset name, for modes that offer some, is read from
+     u16 *presetNameSave;
+     // Set to which preset name (1 to 3) the name that was entered is, if any
 diff --git a/port/game/src/bb2_ext_save.c b/port/game/src/bb2_ext_save.c
 index efd90aa435..314678247b 100644
 --- a/port/game/src/bb2_ext_save.c
@@ -479,7 +491,7 @@ index 2d130fc52a..2943d65b48 100644
      return sScripts[script];
  }
 diff --git a/src/demo/title/title_game_start.c b/src/demo/title/title_game_start.c
-index 8f4d419df3..ee7660931a 100644
+index 8f4d419df3..00838d1a61 100644
 --- a/src/demo/title/title_game_start.c
 +++ b/src/demo/title/title_game_start.c
 @@ -10,6 +10,12 @@
@@ -495,9 +507,22 @@ index 8f4d419df3..ee7660931a 100644
  #include "vol3_save_timeskip.h"
  #include "gfl/archive/archive_arc_util.h"
  #include "gfl/gfl_gf_standard.h"
-@@ -235,7 +241,27 @@ static BOOL NewGame_Init(GameProc *proc, u32 *state, void *param, void *data) {
+@@ -96,6 +102,7 @@ typedef struct {
+     u32 pokemonVoice;
+     // The new game's player and config, which are copied into the save at the end
+     PlayerInfo *newPlayerInfo;
++    PlayerInfo firstTrainer;
+     Config *newConfig;
+     SaveControl *save;
+     u16 rivalName[8];
+@@ -232,10 +239,32 @@ static BOOL NewGame_Init(GameProc *proc, u32 *state, void *param, void *data) {
+     }
+     work->save = save;
+     work->newPlayerInfo = PlayerInfo_Create(HEAPID_USER);
++    PlayerInfo_Init(&work->firstTrainer);
      work->newConfig = Config_Create(HEAPID_USER);
      if (vol3_save_is_bw2_intro_pending()) {
++        PlayerInfo_Copy(SaveControl_GetPlayerInfo(save), &work->firstTrainer);
          initConfig((const Config *)getTrainerDataBlkAddress(save), work->newConfig);
 +        const u8 scene = vol3_save_get_state()->bw2_intro_pending;
 +        if (scene == VOL3_SCENE_MEMORIES || scene == VOL3_SCENE_RETURN) {
@@ -523,7 +548,7 @@ index 8f4d419df3..ee7660931a 100644
      MI_CpuFill8(work->rivalName, 0, sizeof(work->rivalName));
      work->onlyCGearQuestion = FALSE;
      work->config = work->newConfig;
-@@ -289,6 +315,14 @@ static BOOL NewGame_Main(GameProc *proc, u32 *state, void *param, void *data) {
+@@ -289,9 +318,20 @@ static BOOL NewGame_Main(GameProc *proc, u32 *state, void *param, void *data) {
          if (procResult == PROCMGR_RUNNING) {
              break;
          }
@@ -538,7 +563,23 @@ index 8f4d419df3..ee7660931a 100644
          *state = NEW_GAME_NAME_ENTRY;
          break;
      case NEW_GAME_NAME_ENTRY:
-@@ -331,12 +365,16 @@ static BOOL NewGame_Main(GameProc *proc, u32 *state, void *param, void *data) {
++        if (!PlayerInfo_IsNameEmpty(&work->firstTrainer)) {
++            work->nameEntryParam->otherTrainerName = work->firstTrainer.name;
++        }
+         work->nameEntryParam->gender = getTrainerGender(work->playerInfo);
+         work->nameEntryParam->saveTask = work->saveTask;
+         QueueGameProc(work->procManager, OVERLAY_ID(280), &NAME_ENTRY_PROC_FUNCTIONS, work->nameEntryParam);
+@@ -305,6 +345,9 @@ static BOOL NewGame_Main(GameProc *proc, u32 *state, void *param, void *data) {
+         break;
+     case NEW_GAME_INTRO_PLAYER_NAMED:
+         NewGame_SetUpPlayer(work->newPlayerInfo, work->nameEntryParam->name, getTrainerGender(work->newPlayerInfo));
++        if (work->nameEntryParam->otherTrainerName) {
++            work->newPlayerInfo->id = vol3_distinct_trainer_id(work->newPlayerInfo->id, work->firstTrainer.id);
++        }
+         work->introParam.mode = INTRO_MODE_PLAYER_NAMED;
+         QueueGameProc(work->procManager, OVERLAY_ID(294), &INTRO_PROC_FUNCTIONS, &work->introParam);
+         *state = NEW_GAME_WAIT_INTRO_PLAYER_NAMED;
+@@ -331,12 +374,16 @@ static BOOL NewGame_Main(GameProc *proc, u32 *state, void *param, void *data) {
          }
          break;
      case NEW_GAME_RIVAL_NAME_ENTRY:
@@ -561,7 +602,7 @@ index 8f4d419df3..ee7660931a 100644
          work->nameEntryParam->mode = NAME_ENTRY_RIVAL;
          QueueGameProc(work->procManager, OVERLAY_ID(280), &NAME_ENTRY_PROC_FUNCTIONS, work->nameEntryParam);
          *state = NEW_GAME_WAIT_RIVAL_NAME_ENTRY;
-@@ -349,6 +387,10 @@ static BOOL NewGame_Main(GameProc *proc, u32 *state, void *param, void *data) {
+@@ -349,6 +396,10 @@ static BOOL NewGame_Main(GameProc *proc, u32 *state, void *param, void *data) {
          break;
      case NEW_GAME_INTRO_RIVAL_NAMED:
          GFL_StringBufStoreString(work->nameEntryParam->name, work->rivalName, NELEMS(work->rivalName));
@@ -572,7 +613,7 @@ index 8f4d419df3..ee7660931a 100644
          work->introParam.mode = INTRO_MODE_RIVAL_NAMED;
          QueueGameProc(work->procManager, OVERLAY_ID(294), &INTRO_PROC_FUNCTIONS, &work->introParam);
          *state = NEW_GAME_WAIT_INTRO_RIVAL_NAMED;
-@@ -381,9 +423,18 @@ static BOOL NewGame_Exit(GameProc *proc, u32 *state, void *param, void *data) {
+@@ -381,9 +432,18 @@ static BOOL NewGame_Exit(GameProc *proc, u32 *state, void *param, void *data) {
  
      GFL_SoundBGMStack_Unload(work->preloadedSeqs);
      SaveControlInterrupt_Free(work->saveTask);
@@ -594,7 +635,7 @@ index 8f4d419df3..ee7660931a 100644
      GFL_HeapFree(work->newPlayerInfo);
      GFL_HeapFree(work->newConfig);
      FreeGameProcManager(work->procManager);
-@@ -395,7 +446,6 @@ static BOOL NewGame_Exit(GameProc *proc, u32 *state, void *param, void *data) {
+@@ -395,7 +455,6 @@ static BOOL NewGame_Exit(GameProc *proc, u32 *state, void *param, void *data) {
          bb2_nuzlocke_intro_commit(save);
      }
      vol3_campaign_apply_era_protagonist();

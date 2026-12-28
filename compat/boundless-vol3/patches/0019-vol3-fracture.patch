@@ -24,7 +24,7 @@ index 3db8defd36..19593ecd9a 100644
  GameEvent *GameEvent_GetReturnEvent(GameEvent *event);
  // Runs the current event, and the ones it returns to while they ask for it. Whether the last event ended
 diff --git a/src/app/name_input/name_input.c b/src/app/name_input/name_input.c
-index 588a61a09c..a50f3570b2 100644
+index 588a61a09c..6a95c03749 100644
 --- a/src/app/name_input/name_input.c
 +++ b/src/app/name_input/name_input.c
 @@ -1,4 +1,6 @@
@@ -34,10 +34,12 @@ index 588a61a09c..a50f3570b2 100644
  #include "app/name_input/name_input_data.h"
  #include "app/name_input/name_input_graphic.h"
  #include "app/name_input/name_input_profanity_words.h"
-@@ -2706,6 +2708,10 @@ static void NameEntryMessage_Free(NameEntryMessage *message) {
+@@ -2706,6 +2708,12 @@ static void NameEntryMessage_Free(NameEntryMessage *message) {
      MI_CpuFill8(message, 0, sizeof(NameEntryMessage));
  }
  
++enum { NAME_ENTRY_DUPLICATE_TRAINER = 0xffff };
++
 +static BOOL IsSinnohTablet(u32 mode) {
 +    return mode == NAME_ENTRY_THANKS && vol3_fracture_get_active_zone_id() == VOL3_SINNOH_ZONE_BASE + 399u;
 +}
@@ -45,16 +47,23 @@ index 588a61a09c..a50f3570b2 100644
  static void NameEntryMessage_Print(NameEntryMessage *message, u32 messageId) {
      PrintQueue *queue;
  
-@@ -2713,6 +2719,8 @@ static void NameEntryMessage_Print(NameEntryMessage *message, u32 messageId) {
+@@ -2713,7 +2721,14 @@ static void NameEntryMessage_Print(NameEntryMessage *message, u32 messageId) {
          PrintQueue_Main(message->queue);
      }
      GFL_BitmapFill(BmpWindow_GetBitmap(message->window), message->fillColor);
+-    GFL_MessageDataLoadStringBuffer(message->messageData, messageId, message->buf);
 +    if (IsSinnohTablet(messageId))
 +        messageId = 29; /* Route 224 tablet */
-     GFL_MessageDataLoadStringBuffer(message->messageData, messageId, message->buf);
++    if (messageId == NAME_ENTRY_DUPLICATE_TRAINER) {
++        static const u16 taken[] = {'N','a','m','e',' ','a','l','r','e','a','d','y',' ','i','n',' ','u','s','e','.',0xffff};
++        GFL_StringBufLoadString(message->buf, taken);
++    } else {
++        GFL_MessageDataLoadStringBuffer(message->messageData, messageId, message->buf);
++    }
      queue = message->queue;
      PrintQueue_Print(queue, BmpWindow_GetBitmap(message->printWindow), 0, 0, message->buf, message->font);
-@@ -3457,6 +3465,10 @@ static void NameEntryTask_Input(NameEntryTask *task, u32 *state, NameEntryWork *
+     message->printing = TRUE;
+@@ -3457,6 +3472,10 @@ static void NameEntryTask_Input(NameEntryTask *task, u32 *state, NameEntryWork *
      case KEY_RESULT_BACKSPACE:
          if (NameBox_DeleteChar(&work->box)) {
              GFL_SoundSEPlay(SEQ_SE_CANCEL3);
@@ -65,7 +74,21 @@ index 588a61a09c..a50f3570b2 100644
          } else {
              GFL_SoundSEPlay(SEQ_SE_BEEP);
          }
-@@ -3548,6 +3560,9 @@ static void NameEntryTask_Input(NameEntryTask *task, u32 *state, NameEntryWork *
+@@ -3479,6 +3498,13 @@ static void NameEntryTask_Input(NameEntryTask *task, u32 *state, NameEntryWork *
+                 work->messagePending = TRUE;
+                 break;
+             }
++            if (work->param->mode == NAME_ENTRY_PLAYER && work->param->otherTrainerName &&
++                vol3_same_trainer_name(work->box.text, work->param->otherTrainerName)) {
++                GFL_SoundSEPlay(SEQ_SE_BEEP);
++                NameEntryMessage_Print(&work->message, NAME_ENTRY_DUPLICATE_TRAINER);
++                work->messagePending = TRUE;
++                break;
++            }
+             if (work->param->mode == NAME_ENTRY_GAME_SYNC_ID && !NameEntry_IsGameSyncIdValid(work)) {
+                 GFL_SoundSEPlay(SEQ_SE_BEEP);
+                 NameEntryMessage_Print(&work->message, NameInput_Text_GameSyncIdWrong);
+@@ -3548,6 +3574,9 @@ static void NameEntryTask_Input(NameEntryTask *task, u32 *state, NameEntryWork *
          result != KEY_RESULT_OK) {
          work->presetNameFilled = FALSE;
      }

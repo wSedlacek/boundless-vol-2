@@ -14,6 +14,8 @@ See the [Sinnoh menu TODO](sinnoh-menu-todo.md) for unavailable services and rem
 
 A new game asks who goes first. Start with Hilbert to play in story order. Start with Rosa and Act I follows as Hilbert's memories after the Giant Chasm fracture (before Iris, who moves to postgame). Each act begins with its own starter, party and bag. Hilbert joins Rosa in Kanto's Power Plant: from then on SELECT switches between them, they share one party, Bag and wallet, and his Act I and Johto Pokémon are in the PC. Rosa's Act II team follows after Giant Chasm. Each act ends with the credits and THE END, then Continue starts the next one.
 
+Choose different names for Hilbert and Rosa. Each gets a distinct Trainer ID. After they join forces, check the original Trainer’s name and ID on a Pokémon’s summary to see who caught it. Moving it between boxes leaves that record intact.
+
 ### The last answer in Accumula
 
 After Giant Chasm, the farewell at Ilex starts automatically. Hilbert returns to Accumula. His answer to N ends the game immediately. Choose **Continue** after the credits to see who came home.
@@ -23,11 +25,11 @@ After Giant Chasm, the farewell at Ilex starts automatically. Hilbert returns to
 
 | Answer to N | Who comes home | Pokémon you keep |
 | --- | --- | --- |
-| Repeat your Act I answer | Hilbert in Nuvema | Hilbert’s Pokémon only |
-| Give the opposite answer | Rosa in Aspertia | Rosa’s Pokémon only |
+| Repeat your Act I answer | Hilbert in Nuvema | Hilbert’s Pokémon and those from other Trainers |
+| Give the opposite answer | Rosa in Aspertia | Rosa’s Pokémon and those from other Trainers |
 | Press B at each of N’s three prompts | Hilbert upstairs in Nuvema, both Trainers available | Only a level 5 Celebi |
 
-The first two endings lock you to that Trainer’s era. You cannot get Celebi or switch Trainers. Refusing three times brings Celebi to Hilbert’s bedroom. You lose every Pokémon, including those in storage, but keep the Pokédex, both Trainers, time travel and the full postgame.
+The first two endings release the departing Trainer’s Pokémon. You keep trades and gifts whose original Trainer is neither Hilbert nor Rosa. These endings lock you to the surviving Trainer’s era. You cannot get Celebi or switch Trainers. Refusing three times brings Celebi to Hilbert’s bedroom. You lose every Pokémon, including those in storage, but keep the Pokédex, both Trainers, time travel and the full postgame.
 
 </details>
 
