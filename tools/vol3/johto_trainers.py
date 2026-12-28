@@ -32,6 +32,7 @@ from tools.vol2.vol2_lib import (  # noqa: E402
     BB2Lookup,
     classify_trainer_tier,
     decode_evo_target,
+    duplicate_species,
     encode_trainer,
     personal_index_for,
     read_personal,
@@ -301,6 +302,7 @@ def _downtier_high_bst_early_species(
     seed: int,
     banned_species: frozenset[int] = DEFAULT_BANNED_ROUTE_SPECIES_IDS,
     teammates: frozenset[int] = frozenset(),
+    reserved: frozenset[int] = frozenset(),
 ) -> tuple[int, int]:
     """Ban Legendaries/Mythicals/Paradoxes at any Act III route level, and downtier early high-BST mons."""
     force_swap = sp in banned_species
@@ -318,11 +320,13 @@ def _downtier_high_bst_early_species(
     type_id = int(pdata["type1"]) if pdata else 0
     pool_map = LATE_NON_LEGENDARY_POOL_BY_TYPE if level >= 40 else EARLY_BASE_POOL_BY_TYPE
     pool = pool_map.get(type_id, pool_map[0])
-    pool = [p for p in pool if p not in teammates] or pool
-    chosen = pool[seed % len(pool)]
-    if chosen < len(n016.files):
-        return chosen, 0
-    return sp, fm
+    pool = [p for p in pool if p not in teammates and p not in banned_species]
+    # Keep each seeded choice stable unless it collides with a later slot.
+    for offset in range(len(pool)):
+        chosen = pool[(seed + offset) % len(pool)]
+        if chosen not in reserved and chosen < len(n016.files):
+            return chosen, 0
+    raise ValueError(f"No legal replacement for species {sp} at level {level}")
 
 
 def rescale_party_levels(
@@ -450,6 +454,12 @@ def scale_route_trainer_binary(
     final_mons: list[tuple[int, int]] = []
     deevolved_count = 0
 
+    # Reserve later teammates too. A replacement for Latios must not take Kingdra's slot.
+    scaled = []
+    for i, level in enumerate(new_levels):
+        species, form = struct.unpack_from("<HH", trpoke, i * stride + 4)
+        scaled.append(deevolve_species_for_level(species & 0x7FF, form, level, pre_evo))
+
     for i in range(count):
         off = i * stride
         iv_byte, ab_byte, _old_lv, sp_raw, fm_raw = struct.unpack_from("<BBHHH", trpoke, off)
@@ -458,15 +468,17 @@ def scale_route_trainer_binary(
         new_lv = new_levels[i]
         is_ace = i == count - 1
 
-        sp, fm = deevolve_species_for_level(orig_sp, orig_fm, new_lv, pre_evo)
+        sp, fm = scaled[i]
         teammates = frozenset(species for species, _ in final_mons)
+        reserved = frozenset(species for species, _ in scaled[i + 1:])
         sp, fm = _downtier_high_bst_early_species(
-            sp, fm, new_lv, n016, sp_stats, tid_seed + i, banned_species=banned_species, teammates=teammates
+            sp, fm, new_lv, n016, sp_stats, tid_seed + i, banned_species=banned_species,
+            teammates=teammates, reserved=reserved,
         )
         if not sets.can_attack(sp, fm, new_lv):  # Magikarp, before it learns Tackle.
             sp, fm = _downtier_high_bst_early_species(
                 sp, fm, new_lv, n016, sp_stats, tid_seed + i, banned_species=banned_species | {sp},
-                teammates=teammates,
+                teammates=teammates, reserved=reserved,
             )
         if (sp, fm) != (orig_sp, orig_fm):
             deevolved_count += 1
@@ -490,6 +502,8 @@ def scale_route_trainer_binary(
 
         final_mons.append((sp, new_lv))
 
+    if repeated := duplicate_species([sp for sp, _ in final_mons]):
+        raise ValueError(f"Johto trainer {tid_seed} repeats species {sorted(repeated)} after scaling")
     return bytes(out_d), bytes(out_p), final_mons, deevolved_count
 
 

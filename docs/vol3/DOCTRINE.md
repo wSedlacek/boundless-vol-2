@@ -37,7 +37,7 @@ A law is either **inherited**, because Vol. III plays on Vol. II's Pokémon, mov
 | --- | --- |
 | 13. Teach, then test | Converted. Every Act I leader names answers in `curriculum.json`. Each Act II and Act III leader needs three wild answers the player can own by then. Hints and guide text may only name what the team brings. |
 | 14. No robbery by luck | Inherited, for every team. This includes the moves Black gave its route trainers. |
-| 15. Legal, coherent sets | Inherited, for every team. Rebuilt route trainers keep Black's moves when they still make sense and otherwise learn legal ones at a fair power for their level. |
+| 15. Legal, coherent sets | Inherited, for every team. Each team uses distinct species after scaling, including Challenge parties. Only Fisherman Mick on Route 13 in Act I may repeat a species, and only with six Magikarp. Replacement Pokémon learn moves suited to their level. |
 | 16. The ace comes last | Inherited, measured against each act's caps. |
 | 17. Brisk routes | Converted. Team size and held items are counted per region. |
 | 18. Checkpoints and tactics | Converted. Each Challenge team has its own Vol. III plan in `route_tactics.json`, two answers, and no repeated tactic within a stretch of the campaign. |

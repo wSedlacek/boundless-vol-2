@@ -2,7 +2,7 @@
 """Render upgraded Heartfelt-Gold retiled Johto 3D maps for the Vol. III Strategy Guide.
 
 Loads the clean Vol. II ROM into memory, applies `apply_heartfelt_johto_maps(rom)`
-from `build/upstream/heartfelt-gold/` + `build/johto_reference/heartfelt_gold_v1.0.15.nds`,
+from `roms/heartfelt-gold/` + `roms/heartfelt_gold_v1.0.15.nds`,
 and renders every guide map in `web/public/extras/map_bounds.json` whose zone is
 updated by `data/vol3/heartfelt_johto_maps.json` using the EXACT same `(minX, minZ,
 scale, tilt, width, height)` camera framing as Vol. II so every map pin, trainer,
@@ -80,7 +80,7 @@ def main(argv: list[str] | None = None) -> int:
     if report.get("skipped") or not report.get("applied"):
         raise RuntimeError(
             f"Heartfelt-Gold maps were NOT applied ({report.get('reason', 'unknown')}). "
-            "Ensure build/upstream/heartfelt-gold and build/johto_reference/heartfelt_gold_v1.0.15.nds exist."
+            "Ensure roms/heartfelt-gold and roms/heartfelt_gold_v1.0.15.nds exist."
         )
     print(
         f"[vol3-maps] Applied {report['applied']} chunks, "

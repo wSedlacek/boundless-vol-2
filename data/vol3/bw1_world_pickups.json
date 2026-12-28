@@ -536,38 +536,39 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Caterpie",
+              "species": "Butterfree",
               "level": 65,
               "item": "None",
               "ability": "Compoundeyes",
               "moves": [
-                "Bug Bite",
-                "String Shot",
-                "Tackle"
+                "Hurricane",
+                "Quiver Dance",
+                "Air Slash",
+                "Pollen Puff"
               ]
             },
             {
-              "species": "Spinarak",
+              "species": "Ariados",
               "level": 65,
               "item": "None",
               "ability": "Sniper",
               "moves": [
                 "Toxic Thread",
-                "Sticky Web",
-                "Cross Poison",
-                "Pin Missile"
+                "Megahorn",
+                "Gunk Shot",
+                "Poison Jab"
               ]
             },
             {
-              "species": "Pineco",
+              "species": "Forretress",
               "level": 65,
               "item": "None",
               "ability": "Bulletproof",
               "moves": [
+                "Spin Out",
                 "Steamroller",
                 "Double-Edge",
-                "Gyro Ball",
-                "Iron Defense"
+                "Gyro Ball"
               ]
             },
             {
@@ -608,27 +609,27 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Yanma",
+              "species": "Yanmega",
               "level": 67,
               "item": "None",
               "ability": "Speed Boost",
               "moves": [
                 "Boomburst",
-                "Bug Buzz",
+                "Draco Meteor",
                 "U-turn",
-                "Screech"
+                "Slash"
               ]
             },
             {
-              "species": "Ledyba",
+              "species": "Ledian",
               "level": 67,
               "item": "None",
               "ability": "Huge Power",
               "moves": [
+                "Victory Dance",
                 "Superpower",
-                "Swords Dance",
-                "Double-Edge",
-                "Bug Buzz"
+                "FirstImpression",
+                "Close Combat"
               ]
             },
             {
@@ -657,39 +658,39 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Horsea",
+              "species": "Kingdra",
               "level": 67,
               "item": "None",
               "ability": "Swift Swim",
               "moves": [
                 "Wave Crash",
-                "Dragon Pulse",
+                "Outrage",
                 "Dragon Dance",
-                "Hydro Pump"
+                "Dragon Pulse"
               ]
             },
             {
-              "species": "Sunkern",
+              "species": "Sunflora",
               "level": 67,
               "item": "None",
               "ability": "Chlorophyll",
               "moves": [
                 "Overheat",
+                "Fiery Dance",
                 "Inferno",
-                "Earth Power",
-                "Weather Ball"
+                "Seed Flare"
               ]
             },
             {
-              "species": "Ponyta",
+              "species": "Rapidash",
               "level": 67,
-              "item": "Focus Sash",
+              "item": "Life Orb",
               "ability": "Flash Fire",
               "moves": [
                 "Hi Jump Kick",
-                "Flare Blitz",
+                "Jump Kick",
                 "Play Rough",
-                "Bounce"
+                "Flare Blitz"
               ]
             }
           ]
@@ -706,27 +707,27 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Burmy",
+              "species": "Wormadam",
               "level": 67,
               "item": "None",
               "ability": "Overcoat",
               "moves": [
-                "Hidden Power",
-                "String Shot",
-                "Bug Bite",
-                "Struggle Bug"
+                "Bug Buzz",
+                "Leaf Storm",
+                "Psychic",
+                "Energy Ball"
               ]
             },
             {
-              "species": "Tangela",
+              "species": "Tangrowth",
               "level": 67,
               "item": "None",
               "ability": "Regenerator",
               "moves": [
                 "Power Whip",
-                "SolarBeam",
                 "Grassy Terrain",
-                "Wring Out"
+                "Wring Out",
+                "SolarBeam"
               ]
             },
             {
@@ -1012,15 +1013,15 @@
               ]
             },
             {
-              "species": "Zebstrika",
+              "species": "Luxray",
               "level": 48,
               "item": "Muscle Band",
-              "ability": "Motor Drive",
+              "ability": "Intimidate",
               "moves": [
-                "High Horsepower",
-                "Blaze Kick",
-                "Agility",
-                "Flare Blitz"
+                "Wild Charge",
+                "Sucker Punch",
+                "Psychic Fangs",
+                "Play Rough"
               ]
             }
           ]
@@ -1049,15 +1050,15 @@
               ]
             },
             {
-              "species": "Heatmor",
+              "species": "Salazzle",
               "level": 47,
               "item": "None",
-              "ability": "Flash Fire",
+              "ability": "Corrosion",
               "moves": [
-                "Slash",
-                "Heavy Slam",
-                "Amnesia",
-                "Iron Tail"
+                "Venom Drench",
+                "Dragon Pulse",
+                "Flamethrower",
+                "Venoshock"
               ]
             },
             {
@@ -1318,15 +1319,15 @@
               ]
             },
             {
-              "species": "Scolipede",
+              "species": "Drapion",
               "level": 50,
               "item": "Muscle Band",
-              "ability": "Speed Boost",
+              "ability": "Sniper",
               "moves": [
-                "Rock Climb",
-                "Venom Drench",
-                "Toxic",
-                "Steamroller"
+                "Wicked Blow",
+                "Crunch",
+                "Needle Arm",
+                "Scary Face"
               ]
             }
           ]
@@ -1523,15 +1524,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Klang",
+              "species": "Magnezone",
               "level": 51,
               "item": "None",
-              "ability": "Clear Body",
+              "ability": "Magnet Pull",
               "moves": [
-                "Metal Sound",
+                "Overheat",
                 "Discharge",
-                "Screech",
-                "Mirror Shot"
+                "Flash Cannon",
+                "Electro Ball"
               ]
             },
             {
@@ -1584,15 +1585,15 @@
               ]
             },
             {
-              "species": "Eelektross",
+              "species": "Rotom",
               "level": 52,
-              "item": "Leftovers",
+              "item": "Life Orb",
               "ability": "Levitate",
               "moves": [
-                "Crunch",
-                "Wild Charge",
-                "Hydro Pump",
-                "Dive"
+                "Hex",
+                "Scald",
+                "Air Slash",
+                "Thunderbolt"
               ]
             }
           ]
@@ -1840,14 +1841,14 @@
           "isHealer": true,
           "party": [
             {
-              "species": "Gothorita",
+              "species": "Gothitelle",
               "level": 50,
               "item": "None",
               "ability": "Competitive",
               "moves": [
                 "Destiny Bond",
+                "Psychic Noise",
                 "Aura Sphere",
-                "Psychic",
                 "Nasty Plot"
               ]
             },
@@ -1879,14 +1880,14 @@
           "isHealer": true,
           "party": [
             {
-              "species": "Gothorita",
+              "species": "Gothitelle",
               "level": 50,
               "item": "None",
               "ability": "Competitive",
               "moves": [
                 "Destiny Bond",
+                "Psychic Noise",
                 "Aura Sphere",
-                "Psychic",
                 "Nasty Plot"
               ]
             },
@@ -1928,15 +1929,15 @@
               ]
             },
             {
-              "species": "Mienfoo",
+              "species": "Hawlucha",
               "level": 50,
               "item": "None",
-              "ability": "Regenerator",
+              "ability": "Unburden",
               "moves": [
+                "Sky Attack",
                 "Hi Jump Kick",
-                "Bounce",
-                "Iron Tail",
-                "U-turn"
+                "Close Combat",
+                "Sky Uppercut"
               ]
             },
             {
@@ -2223,15 +2224,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Basculin",
+              "species": "Floatzel",
               "level": 34,
               "item": "None",
-              "ability": "Adaptability",
+              "ability": "Swift Swim",
               "moves": [
-                "Flail",
-                "Soak",
-                "Scary Face",
-                "Aqua Tail"
+                "Aqua Tail",
+                "Take Down",
+                "Double Hit",
+                "Aqua Jet"
               ]
             },
             {
@@ -2247,27 +2248,27 @@
               ]
             },
             {
-              "species": "Basculin",
+              "species": "Lanturn",
               "level": 34,
               "item": "None",
-              "ability": "Adaptability",
+              "ability": "Volt Absorb",
               "moves": [
-                "Flail",
-                "Soak",
-                "Scary Face",
-                "Aqua Tail"
+                "Scald",
+                "Signal Beam",
+                "Spark",
+                "BubbleBeam"
               ]
             },
             {
-              "species": "Basculin",
+              "species": "Mantine",
               "level": 34,
               "item": "Sitrus Berry",
-              "ability": "Adaptability",
+              "ability": "Water Absorb",
               "moves": [
-                "Flail",
-                "Soak",
-                "Double-Edge",
-                "Hex"
+                "Agility",
+                "Defog",
+                "Take Down",
+                "Water Pulse"
               ]
             }
           ]
@@ -2284,15 +2285,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Frillish",
+              "species": "Tentacruel",
               "level": 36,
               "item": "None",
-              "ability": "Water Absorb",
+              "ability": "Clear Body",
               "moves": [
-                "Muddy Water",
-                "Brine",
-                "Water Pulse",
-                "Recover"
+                "Scald",
+                "Poison Jab",
+                "Barrier",
+                "Sludge"
               ]
             },
             {
@@ -2333,13 +2334,13 @@
               ]
             },
             {
-              "species": "Frillish",
+              "species": "Jellicent",
               "level": 36,
               "item": "Sitrus Berry",
               "ability": "Water Absorb",
               "moves": [
-                "Muddy Water",
                 "Brine",
+                "Ominous Wind",
                 "Water Pulse",
                 "Recover"
               ]
@@ -2358,15 +2359,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Basculin",
+              "species": "Qwilfish",
               "level": 36,
               "item": "None",
-              "ability": "Adaptability",
+              "ability": "Intimidate",
               "moves": [
-                "Shadow Ball",
-                "Flail",
-                "Soak",
-                "Double-Edge"
+                "Aqua Tail",
+                "Barb Barrage",
+                "Throat Chop",
+                "Brine"
               ]
             },
             {
@@ -2628,15 +2629,15 @@
               ]
             },
             {
-              "species": "Alomomola",
+              "species": "Chimecho",
               "level": 36,
               "item": "Sitrus Berry",
-              "ability": "Regenerator",
+              "ability": "Levitate",
               "moves": [
-                "Soak",
-                "Liquidation",
-                "Wake-Up Slap",
-                "Water Pulse"
+                "Magnet Bomb",
+                "Flash Cannon",
+                "Double-Edge",
+                "Heal Bell"
               ]
             }
           ]
@@ -2667,15 +2668,15 @@
               ]
             },
             {
-              "species": "Alomomola",
+              "species": "Chimecho",
               "level": 36,
               "item": "Sitrus Berry",
-              "ability": "Regenerator",
+              "ability": "Levitate",
               "moves": [
-                "Soak",
-                "Liquidation",
-                "Wake-Up Slap",
-                "Water Pulse"
+                "Magnet Bomb",
+                "Flash Cannon",
+                "Double-Edge",
+                "Heal Bell"
               ]
             }
           ]
@@ -2704,15 +2705,15 @@
               ]
             },
             {
-              "species": "Solosis",
+              "species": "Duskull",
               "level": 35,
               "item": "None",
-              "ability": "Magic Guard",
+              "ability": "Iron Fist",
               "moves": [
-                "Tri Attack",
-                "Pain Split",
-                "Future Sight",
-                "Shadow Ball"
+                "Shadow Ball",
+                "Will-O-Wisp",
+                "Pursuit",
+                "Confuse Ray"
               ]
             },
             {
@@ -2741,15 +2742,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Emolga",
+              "species": "Dedenne",
               "level": 35,
               "item": "None",
-              "ability": "Motor Drive",
+              "ability": "Volt Absorb",
               "moves": [
-                "Light Screen",
-                "Acrobatics",
-                "Electro Ball",
-                "Razor Wind"
+                "Dazzling Gleam",
+                "Rest",
+                "Magnet Bomb",
+                "Volt Switch"
               ]
             },
             {
@@ -2790,7 +2791,7 @@
               ]
             },
             {
-              "species": "Gothita",
+              "species": "Gothorita",
               "level": 35,
               "item": "Sitrus Berry",
               "ability": "Competitive",
@@ -2815,15 +2816,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Swadloon",
+              "species": "Misdreavus",
               "level": 36,
               "item": "Sitrus Berry",
-              "ability": "Sharpness",
+              "ability": "Levitate",
               "moves": [
-                "Lunge",
-                "Sticky Web",
-                "Leaf Blade",
-                "Skitter Smack"
+                "Nasty Plot",
+                "Pain Split",
+                "Draining Kiss",
+                "Psybeam"
               ]
             }
           ]
@@ -2852,15 +2853,15 @@
               ]
             },
             {
-              "species": "Swoobat",
+              "species": "Noctowl",
               "level": 36,
               "item": "Sitrus Berry",
-              "ability": "Simple",
+              "ability": "Tinted Lens",
               "moves": [
-                "Future Sight",
+                "Psyshock",
+                "Hyper Voice",
                 "Air Slash",
-                "Calm Mind",
-                "Amnesia"
+                "Psybeam"
               ]
             }
           ]
@@ -2889,15 +2890,15 @@
               ]
             },
             {
-              "species": "Golett",
+              "species": "Shuppet",
               "level": 36,
               "item": "Sitrus Berry",
-              "ability": "Iron Fist",
+              "ability": "Prankster",
               "moves": [
-                "Night Shade",
-                "DynamicPunch",
-                "Magnitude",
-                "ThunderPunch"
+                "Sucker Punch",
+                "Swords Dance",
+                "Phantom Force",
+                "Shadow Ball"
               ]
             }
           ]
@@ -3179,15 +3180,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Swoobat",
+              "species": "Drifblim",
               "level": 36,
               "item": "None",
-              "ability": "Simple",
+              "ability": "Unburden",
               "moves": [
-                "Future Sight",
                 "Air Slash",
-                "Calm Mind",
-                "Amnesia"
+                "Destiny Bond",
+                "Extrasensory",
+                "Hex"
               ]
             },
             {
@@ -4029,15 +4030,15 @@
               ]
             },
             {
-              "species": "Gurdurr",
+              "species": "Magneton",
               "level": 33,
               "item": "Sitrus Berry",
-              "ability": "Guts",
+              "ability": "Magnet Pull",
               "moves": [
-                "Rock Slide",
-                "Bulk Up",
-                "Chip Away",
-                "Drain Punch"
+                "Flash Cannon",
+                "Electro Ball",
+                "Metal Sound",
+                "Mirror Shot"
               ]
             }
           ]
@@ -4054,15 +4055,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Whimsicott",
+              "species": "Cottonee",
               "level": 34,
               "item": "None",
               "ability": "Prankster",
               "moves": [
                 "Dazzling Gleam",
-                "Tailwind",
+                "Charm",
                 "Giga Drain",
-                "Draining Kiss"
+                "PoisonPowder"
               ]
             },
             {
@@ -4091,15 +4092,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Klink",
+              "species": "Magnemite",
               "level": 34,
               "item": "Sitrus Berry",
-              "ability": "Clear Body",
+              "ability": "Magnet Pull",
               "moves": [
-                "Autotomize",
-                "Wild Charge",
-                "Charge Beam",
-                "Iron Head"
+                "Flash Cannon",
+                "Electro Ball",
+                "Metal Sound",
+                "Mirror Shot"
               ]
             }
           ]
@@ -4141,15 +4142,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Klink",
+              "species": "Voltorb",
               "level": 34,
               "item": "Sitrus Berry",
-              "ability": "Clear Body",
+              "ability": "Aftermath",
               "moves": [
-                "Autotomize",
-                "Wild Charge",
-                "Charge Beam",
-                "Iron Head"
+                "Magnet Rise",
+                "Signal Beam",
+                "Flash Cannon",
+                "Light Screen"
               ]
             }
           ]
@@ -4459,15 +4460,15 @@
           "isHealer": true,
           "party": [
             {
-              "species": "Swadloon",
+              "species": "Dottler",
               "level": 36,
               "item": "Sitrus Berry",
-              "ability": "Sharpness",
+              "ability": "Psychic Surge",
               "moves": [
-                "Lunge",
-                "Sticky Web",
-                "Leaf Blade",
-                "Skitter Smack"
+                "Psychic",
+                "Signal Beam",
+                "Struggle Bug",
+                "Reflect"
               ]
             }
           ]
@@ -4486,15 +4487,15 @@
           "isHealer": true,
           "party": [
             {
-              "species": "Swadloon",
+              "species": "Dottler",
               "level": 36,
               "item": "Sitrus Berry",
-              "ability": "Sharpness",
+              "ability": "Psychic Surge",
               "moves": [
-                "Lunge",
-                "Sticky Web",
-                "Leaf Blade",
-                "Skitter Smack"
+                "Psychic",
+                "Signal Beam",
+                "Struggle Bug",
+                "Reflect"
               ]
             }
           ]
@@ -4535,15 +4536,15 @@
               ]
             },
             {
-              "species": "Scraggy",
+              "species": "Croagunk",
               "level": 34,
               "item": "Sitrus Berry",
-              "ability": "Intimidate",
+              "ability": "Dry Skin",
               "moves": [
-                "Scary Face",
-                "Hi Jump Kick",
-                "Drain Punch",
-                "Chip Away"
+                "Sucker Punch",
+                "Mud Bomb",
+                "Revenge",
+                "Faint Attack"
               ]
             }
           ]
@@ -4572,27 +4573,27 @@
               ]
             },
             {
-              "species": "Trubbish",
+              "species": "Koffing",
               "level": 34,
               "item": "None",
-              "ability": "Toxic Debris",
+              "ability": "Levitate",
               "moves": [
-                "Clear Smog",
                 "Sludge Bomb",
-                "Drain Punch",
-                "Take Down"
+                "Flamethrower",
+                "Psybeam",
+                "Gyro Ball"
               ]
             },
             {
-              "species": "Trubbish",
+              "species": "Grimer",
               "level": 34,
               "item": "Sitrus Berry",
-              "ability": "Toxic Debris",
+              "ability": "Poison Touch",
               "moves": [
-                "Clear Smog",
-                "Sludge Bomb",
-                "Drain Punch",
-                "Take Down"
+                "Poison Jab",
+                "Screech",
+                "Toxic",
+                "Dive"
               ]
             }
           ]
@@ -4609,15 +4610,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Trubbish",
+              "species": "Stunky",
               "level": 35,
               "item": "None",
-              "ability": "Toxic Debris",
+              "ability": "Neutralizing Gas",
               "moves": [
-                "Clear Smog",
-                "Sludge Bomb",
-                "Drain Punch",
-                "Take Down"
+                "Poison Jab",
+                "Night Slash",
+                "Sucker Punch",
+                "Toxic"
               ]
             },
             {
@@ -4683,15 +4684,15 @@
               ]
             },
             {
-              "species": "Sandile",
+              "species": "Pawniard",
               "level": 35,
               "item": "Sitrus Berry",
-              "ability": "Intimidate",
+              "ability": "Defiant",
               "moves": [
+                "Iron Head",
+                "Slash",
                 "Scary Face",
-                "Dig",
-                "Crunch",
-                "Mud-Slap"
+                "Faint Attack"
               ]
             }
           ]
@@ -4720,15 +4721,15 @@
               ]
             },
             {
-              "species": "Watchog",
+              "species": "Mightyena",
               "level": 35,
               "item": "Sitrus Berry",
-              "ability": "Analytic",
+              "ability": "Intimidate",
               "moves": [
-                "Knock Off",
-                "Psych Up",
-                "Body Slam",
-                "ThunderPunch"
+                "StompingTantrum",
+                "Assurance",
+                "Poison Fang",
+                "Bulldoze"
               ]
             }
           ]
@@ -4745,15 +4746,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Liepard",
+              "species": "Murkrow",
               "level": 35,
               "item": "Sitrus Berry",
-              "ability": "Prankster",
+              "ability": "Moxie",
               "moves": [
-                "Slash",
-                "Assurance",
-                "Hone Claws",
-                "Fake Out"
+                "Night Slash",
+                "Faint Attack",
+                "Drill Peck",
+                "Taunt"
               ]
             }
           ]
@@ -5010,15 +5011,15 @@
               ]
             },
             {
-              "species": "Ducklett",
+              "species": "Wingull",
               "level": 35,
               "item": "None",
-              "ability": "No Guard",
+              "ability": "Drizzle",
               "moves": [
-                "Rain Dance",
-                "Roost",
-                "Scald",
-                "Air Slash"
+                "Defog",
+                "Aerial Ace",
+                "Weather Ball",
+                "Roost"
               ]
             },
             {
@@ -5059,15 +5060,15 @@
               ]
             },
             {
-              "species": "Zebstrika",
+              "species": "Luxio",
               "level": 36,
               "item": "Sitrus Berry",
-              "ability": "Motor Drive",
+              "ability": "Intimidate",
               "moves": [
-                "Discharge",
-                "Wild Charge",
-                "Flame Wheel",
-                "Stomp"
+                "Play Rough",
+                "Thunder Fang",
+                "Ice Fang",
+                "Roar"
               ]
             }
           ]
@@ -5252,15 +5253,15 @@
               ]
             },
             {
-              "species": "Dwebble",
+              "species": "Spheal",
               "level": 29,
               "item": "Sitrus Berry",
-              "ability": "Sturdy",
+              "ability": "Thick Fat",
               "moves": [
-                "Smack Down",
-                "Rock Polish",
-                "Bug Bite",
-                "Stealth Rock"
+                "Liquidation",
+                "Aurora Beam",
+                "Body Slam",
+                "Brine"
               ]
             }
           ]
@@ -5277,15 +5278,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Pansage",
+              "species": "Snover",
               "level": 29,
               "item": "None",
-              "ability": "Tough Claws",
+              "ability": "Snow Warning",
               "moves": [
-                "Headbutt",
-                "Torment",
-                "Seed Bomb",
-                "Bite"
+                "Freeze-Dry",
+                "Giga Drain",
+                "Magical Leaf",
+                "Mist"
               ]
             },
             {
@@ -5326,15 +5327,13 @@
               ]
             },
             {
-              "species": "Karrablast",
+              "species": "Snom",
               "level": 29,
               "item": "Sitrus Berry",
-              "ability": "Overcoat",
+              "ability": "Ice Scales",
               "moves": [
-                "Bug Buzz",
-                "False Swipe",
-                "Leech Life",
-                "Headbutt"
+                "Struggle Bug",
+                "Powder Snow"
               ]
             }
           ]
@@ -5632,15 +5631,15 @@
               ]
             },
             {
-              "species": "Munna",
+              "species": "Drowzee",
               "level": 25,
               "item": "None",
-              "ability": "Psychic Surge",
+              "ability": "Bad Dreams",
               "moves": [
-                "Draining Kiss",
-                "Zen Headbutt",
-                "Ominous Wind",
-                "Hypnosis"
+                "Psybeam",
+                "Meditate",
+                "Night Shade",
+                "Poison Gas"
               ]
             }
           ]
@@ -5694,15 +5693,15 @@
               ]
             },
             {
-              "species": "Woobat",
+              "species": "Natu",
               "level": 26,
               "item": "None",
-              "ability": "Simple",
+              "ability": "Magic Bounce",
               "moves": [
-                "Attract",
-                "Air Cutter",
-                "Heart Stamp",
-                "Assurance"
+                "Confuse Ray",
+                "Ominous Wind",
+                "Me First",
+                "Stored Power"
               ]
             }
           ]
@@ -5756,15 +5755,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Tranquill",
+              "species": "Vullaby",
               "level": 26,
               "item": "None",
-              "ability": "Gale Wings",
+              "ability": "Overcoat",
               "moves": [
-                "Slash",
-                "Roost",
-                "Air Cutter",
-                "Wing Attack"
+                "Faint Attack",
+                "Flatter",
+                "Nasty Plot",
+                "Pursuit"
               ]
             }
           ]
@@ -5781,15 +5780,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Watchog",
+              "species": "Sandshrew",
               "level": 26,
               "item": "None",
-              "ability": "Analytic",
+              "ability": "Sand Rush",
               "moves": [
-                "Seed Bomb",
-                "Hyper Fang",
-                "Super Fang",
-                "Crunch"
+                "Slash",
+                "Sand Tomb",
+                "Fury Swipes",
+                "Bulldoze"
               ]
             }
           ]
@@ -5806,15 +5805,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Dwebble",
+              "species": "Trapinch",
               "level": 26,
               "item": "None",
-              "ability": "Sturdy",
+              "ability": "Levitate",
               "moves": [
-                "Stealth Rock",
-                "Pounce",
-                "Bug Bite",
-                "Rock Polish"
+                "Earth Power",
+                "Crunch",
+                "Dig",
+                "Rock Slide"
               ]
             }
           ]
@@ -5856,15 +5855,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Ducklett",
+              "species": "Wingull",
               "level": 27,
               "item": "None",
-              "ability": "No Guard",
+              "ability": "Drizzle",
               "moves": [
-                "Air Slash",
+                "Roost",
+                "Pursuit",
                 "Air Cutter",
-                "Aqua Ring",
-                "Icy Wind"
+                "Quick Attack"
               ]
             }
           ]
@@ -6238,15 +6237,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Cubchoo",
+              "species": "Snorunt",
               "level": 41,
               "item": "None",
-              "ability": "Slush Rush",
+              "ability": "Refrigerate",
               "moves": [
-                "Rest",
-                "Close Combat",
-                "Flail",
-                "Cross Chop"
+                "Hail",
+                "Ice Beam",
+                "Frost Breath",
+                "Freeze-Dry"
               ]
             },
             {
@@ -6287,15 +6286,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Vanillish",
+              "species": "Froslass",
               "level": 43,
               "item": "None",
-              "ability": "Snow Warning",
+              "ability": "Infiltrator",
               "moves": [
-                "Snowscape",
                 "Hail",
-                "Frost Breath",
-                "Ice Beam"
+                "Ice Beam",
+                "Freeze-Dry",
+                "Nasty Plot"
               ]
             },
             {
@@ -6485,15 +6484,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Watchog",
+              "species": "Raticate",
               "level": 42,
               "item": "None",
-              "ability": "Analytic",
+              "ability": "Guts",
               "moves": [
-                "Nasty Plot",
-                "Wild Charge",
-                "Mean Look",
-                "Mega Kick"
+                "Double-Edge",
+                "Super Fang",
+                "Assurance",
+                "Return"
               ]
             },
             {
@@ -6546,15 +6545,15 @@
               ]
             },
             {
-              "species": "Liepard",
+              "species": "Sableye",
               "level": 43,
-              "item": "Leftovers",
+              "item": "Muscle Band",
               "ability": "Prankster",
               "moves": [
-                "Night Slash",
-                "Taunt",
                 "Foul Play",
-                "Slash"
+                "Shadow Ball",
+                "Power Gem",
+                "Zen Headbutt"
               ]
             }
           ]
@@ -6571,15 +6570,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Watchog",
+              "species": "Mightyena",
               "level": 44,
               "item": "Muscle Band",
-              "ability": "Analytic",
+              "ability": "Intimidate",
               "moves": [
-                "Nasty Plot",
-                "Wild Charge",
-                "Mean Look",
-                "Mega Kick"
+                "Jaw Lock",
+                "Yawn",
+                "High Horsepower",
+                "Taunt"
               ]
             }
           ]
@@ -6596,15 +6595,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Scraggy",
+              "species": "Croagunk",
               "level": 44,
-              "item": "Muscle Band",
-              "ability": "Intimidate",
+              "item": "Leftovers",
+              "ability": "Dry Skin",
               "moves": [
-                "Facade",
-                "Crunch",
-                "Scary Face",
-                "Hi Jump Kick"
+                "Poison Jab",
+                "Nasty Plot",
+                "Venoshock",
+                "Sucker Punch"
               ]
             }
           ]
@@ -6621,15 +6620,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Liepard",
+              "species": "Houndoom",
               "level": 44,
-              "item": "Leftovers",
-              "ability": "Prankster",
+              "item": "Wise Glasses",
+              "ability": "Flash Fire",
               "moves": [
-                "Night Slash",
-                "Taunt",
-                "Foul Play",
-                "Slash"
+                "Comeuppance",
+                "Dark Pulse",
+                "Scorching Sands",
+                "Sucker Punch"
               ]
             }
           ]
@@ -7049,15 +7048,14 @@
               ]
             },
             {
-              "species": "Patrat",
+              "species": "Sentret",
               "level": 10,
               "item": "None",
-              "ability": "Analytic",
+              "ability": "Adaptability",
               "moves": [
-                "Bide",
-                "Bite",
-                "Leer",
-                "Tackle"
+                "Quick Attack",
+                "Defense Curl",
+                "Scratch"
               ]
             },
             {
@@ -7086,15 +7084,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Purrloin",
+              "species": "Skitty",
               "level": 12,
               "item": "None",
-              "ability": "Prankster",
+              "ability": "Pixilate",
               "moves": [
-                "Fury Swipes",
-                "Bite",
-                "Snarl",
-                "Sand-Attack"
+                "Attract",
+                "Sing",
+                "Fake Out",
+                "Tackle"
               ]
             },
             {
@@ -7172,15 +7170,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Drowzee",
+              "species": "Hypno",
               "level": 67,
               "item": "None",
               "ability": "Bad Dreams",
               "moves": [
-                "Future Sight",
-                "Psyshock",
                 "Sludge Wave",
-                "Nasty Plot"
+                "Dark Void",
+                "Future Sight",
+                "Psychic Noise"
               ]
             },
             {
@@ -7196,15 +7194,15 @@
               ]
             },
             {
-              "species": "Hypno",
+              "species": "Malamar",
               "level": 67,
               "item": "Leftovers",
-              "ability": "Bad Dreams",
+              "ability": "Contrary",
               "moves": [
-                "Sludge Wave",
-                "Dark Void",
-                "Future Sight",
-                "Psychic Noise"
+                "Close Combat",
+                "Psycho Boost",
+                "Superpower",
+                "Lunge"
               ]
             }
           ]
@@ -7221,12 +7219,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Beldum",
+              "species": "Bronzong",
               "level": 67,
               "item": "None",
-              "ability": "Clear Body",
+              "ability": "Levitate",
               "moves": [
-                "Take Down"
+                "Steel Beam",
+                "Spin Out",
+                "Heavy Slam",
+                "Payback"
               ]
             },
             {
@@ -7279,15 +7280,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Natu",
+              "species": "Sigilyph",
               "level": 68,
               "item": "None",
-              "ability": "Magic Bounce",
+              "ability": "Magic Guard",
               "moves": [
                 "Hurricane",
-                "Psystrike",
-                "Cosmic Power",
-                "Future Sight"
+                "Psycho Boost",
+                "Sky Attack",
+                "Cosmic Power"
               ]
             },
             {
@@ -8972,15 +8973,15 @@
               ]
             },
             {
-              "species": "Gurdurr",
+              "species": "Graveler",
               "level": 35,
               "item": "Sitrus Berry",
-              "ability": "Guts",
+              "ability": "Rock Head",
               "moves": [
-                "Rock Slide",
-                "Bulk Up",
-                "Chip Away",
-                "Drain Punch"
+                "Stealth Rock",
+                "Bulldoze",
+                "Rock Blast",
+                "Smack Down"
               ]
             }
           ]
@@ -8997,15 +8998,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Boldore",
+              "species": "Carbink",
               "level": 36,
               "item": "Sitrus Berry",
-              "ability": "Sand Stream",
+              "ability": "Sturdy",
               "moves": [
-                "Stealth Rock",
                 "Rock Slide",
-                "Power Gem",
-                "Smack Down"
+                "Moonblast",
+                "Light Screen",
+                "Rock Polish"
               ]
             }
           ]
@@ -9368,14 +9369,14 @@
               ]
             },
             {
-              "species": "Maractus",
+              "species": "Roselia",
               "level": 42,
               "item": "None",
-              "ability": "Storm Drain",
+              "ability": "Natural Cure",
               "moves": [
-                "Scald",
-                "Sucker Punch",
-                "Earth Power",
+                "Toxic",
+                "Sludge Bomb",
+                "Petal Blizzard",
                 "Petal Dance"
               ]
             },
@@ -9405,15 +9406,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Basculin",
+              "species": "Quagsire",
               "level": 42,
               "item": "None",
-              "ability": "Adaptability",
+              "ability": "Unaware",
               "moves": [
-                "Shadow Ball",
-                "Flail",
-                "Soak",
-                "Double-Edge"
+                "Rain Dance",
+                "Earthquake",
+                "Aqua Tail",
+                "Waterfall"
               ]
             },
             {
@@ -9454,15 +9455,15 @@
               ]
             },
             {
-              "species": "Frillish",
+              "species": "Lumineon",
               "level": 42,
               "item": "Wise Glasses",
-              "ability": "Water Absorb",
+              "ability": "Swift Swim",
               "moves": [
-                "Rain Dance",
-                "Muddy Water",
-                "Brine",
-                "Water Pulse"
+                "Moonblast",
+                "Aqua Ring",
+                "Dazzling Gleam",
+                "Roost"
               ]
             }
           ]
@@ -9779,27 +9780,27 @@
               ]
             },
             {
-              "species": "Woobat",
+              "species": "Hoothoot",
               "level": 20,
               "item": "None",
-              "ability": "Simple",
+              "ability": "Tinted Lens",
               "moves": [
-                "Heart Stamp",
-                "Assurance",
-                "Gust",
-                "Esper Wing"
+                "Psybeam",
+                "Wing Attack",
+                "Reflect",
+                "Defog"
               ]
             },
             {
-              "species": "Woobat",
+              "species": "Zubat",
               "level": 20,
               "item": "None",
-              "ability": "Simple",
+              "ability": "Infiltrator",
               "moves": [
-                "Heart Stamp",
-                "Assurance",
-                "Gust",
-                "Esper Wing"
+                "Air Cutter",
+                "Confuse Ray",
+                "Poison Fang",
+                "Wing Attack"
               ]
             }
           ]
@@ -9828,15 +9829,15 @@
               ]
             },
             {
-              "species": "Sewaddle",
+              "species": "Nymble",
               "level": 21,
               "item": "None",
-              "ability": "Sharpness",
+              "ability": "Tinted Lens",
               "moves": [
-                "Skitter Smack",
-                "Magical Leaf",
-                "Razor Leaf",
-                "Fury Cutter"
+                "Endure",
+                "Screech",
+                "Double Kick",
+                "Struggle Bug"
               ]
             }
           ]
@@ -9853,15 +9854,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Pidove",
+              "species": "Fletchling",
               "level": 21,
               "item": "None",
               "ability": "Gale Wings",
               "moves": [
                 "Roost",
-                "Air Cutter",
-                "Wing Attack",
-                "Quick Attack"
+                "Acrobatics",
+                "Whirlwind",
+                "Aerial Ace"
               ]
             },
             {
@@ -9902,15 +9903,15 @@
               ]
             },
             {
-              "species": "Timburr",
+              "species": "Mankey",
               "level": 21,
               "item": "None",
-              "ability": "Guts",
+              "ability": "Defiant",
               "moves": [
-                "Drain Punch",
-                "Rock Throw",
-                "Rock Smash",
-                "Low Kick"
+                "Power-Up Punch",
+                "Seismic Toss",
+                "Pursuit",
+                "Mach Punch"
               ]
             }
           ]
@@ -10529,26 +10530,26 @@
               ]
             },
             {
-              "species": "Tympole",
+              "species": "Poliwag",
               "level": 16,
               "item": "None",
-              "ability": "Swift Swim",
+              "ability": "Water Absorb",
               "moves": [
-                "Mud Shot",
-                "Round",
-                "Supersonic",
+                "DoubleSlap",
+                "Hypnosis",
+                "Pound",
                 "Bubble"
               ]
             },
             {
-              "species": "Tympole",
+              "species": "Lotad",
               "level": 16,
               "item": "None",
               "ability": "Swift Swim",
               "moves": [
-                "Mud Shot",
-                "Round",
-                "Supersonic",
+                "Water Pulse",
+                "Mist",
+                "Mega Drain",
                 "Bubble"
               ]
             }
@@ -10591,15 +10592,14 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Venipede",
+              "species": "Weedle",
               "level": 17,
               "item": "None",
-              "ability": "Speed Boost",
+              "ability": "Technician",
               "moves": [
-                "Protect",
-                "Infestation",
-                "Poison Fang",
-                "Pursuit"
+                "Bug Bite",
+                "String Shot",
+                "Poison Sting"
               ]
             },
             {
@@ -10653,15 +10653,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Timburr",
+              "species": "Makuhita",
               "level": 18,
               "item": "None",
-              "ability": "Guts",
+              "ability": "Thick Fat",
               "moves": [
-                "Drain Punch",
-                "Rock Throw",
-                "Rock Smash",
-                "Low Kick"
+                "Whirlwind",
+                "Force Palm",
+                "Fake Out",
+                "Vital Throw"
               ]
             }
           ]
@@ -11459,15 +11459,15 @@
               ]
             },
             {
-              "species": "Munna",
+              "species": "Baltoy",
               "level": 25,
               "item": "None",
-              "ability": "Psychic Surge",
+              "ability": "Levitate",
               "moves": [
-                "Draining Kiss",
-                "Zen Headbutt",
-                "Ominous Wind",
-                "Hypnosis"
+                "Cosmic Power",
+                "AncientPower",
+                "Power Trick",
+                "Sand Tomb"
               ]
             }
           ]
@@ -11533,15 +11533,15 @@
               ]
             },
             {
-              "species": "Krokorok",
+              "species": "Golbat",
               "level": 36,
               "item": "Sitrus Berry",
-              "ability": "Intimidate",
+              "ability": "Infiltrator",
               "moves": [
-                "Scary Face",
-                "Dig",
+                "Dual Wingbeat",
+                "Cross Poison",
                 "Crunch",
-                "Bulldoze"
+                "Mean Look"
               ]
             }
           ]
@@ -11810,15 +11810,15 @@
               ]
             },
             {
-              "species": "Trubbish",
+              "species": "Skuntank",
               "level": 42,
               "item": "Muscle Band",
-              "ability": "Toxic Debris",
+              "ability": "Neutralizing Gas",
               "moves": [
-                "Amnesia",
-                "Toxic",
-                "Clear Smog",
-                "Sludge Bomb"
+                "Venom Drench",
+                "Poison Jab",
+                "Night Slash",
+                "Sucker Punch"
               ]
             }
           ]
@@ -11847,15 +11847,15 @@
               ]
             },
             {
-              "species": "Watchog",
+              "species": "Fearow",
               "level": 43,
               "item": "Muscle Band",
-              "ability": "Analytic",
+              "ability": "Sniper",
               "moves": [
-                "Nasty Plot",
-                "Wild Charge",
-                "Mean Look",
-                "Mega Kick"
+                "Drill Peck",
+                "Knock Off",
+                "Sucker Punch",
+                "Defog"
               ]
             }
           ]
@@ -11884,14 +11884,14 @@
               ]
             },
             {
-              "species": "Scraggy",
+              "species": "Scrafty",
               "level": 43,
               "item": "Muscle Band",
               "ability": "Intimidate",
               "moves": [
-                "Facade",
                 "Crunch",
                 "Scary Face",
+                "Drain Punch",
                 "Hi Jump Kick"
               ]
             }
@@ -11909,14 +11909,14 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Trubbish",
+              "species": "Weezing",
               "level": 43,
               "item": "None",
-              "ability": "Toxic Debris",
+              "ability": "Levitate",
               "moves": [
-                "Amnesia",
-                "Toxic",
-                "Clear Smog",
+                "Lava Plume",
+                "Heat Wave",
+                "Flamethrower",
                 "Sludge Bomb"
               ]
             },
@@ -12516,15 +12516,15 @@
               ]
             },
             {
-              "species": "Frillish",
+              "species": "Corsola",
               "level": 36,
               "item": "Sitrus Berry",
-              "ability": "Water Absorb",
+              "ability": "Natural Cure",
               "moves": [
-                "Muddy Water",
-                "Brine",
-                "Water Pulse",
-                "Recover"
+                "Life Dew",
+                "Endure",
+                "Rock Blast",
+                "Brine"
               ]
             }
           ]
@@ -12553,15 +12553,15 @@
               ]
             },
             {
-              "species": "Simisear",
+              "species": "Ninetales",
               "level": 37,
               "item": "Sitrus Berry",
-              "ability": "Solar Power",
+              "ability": "Flash Fire",
               "moves": [
-                "Crunch",
-                "Flamethrower",
-                "Fire Blast",
-                "Hyper Voice"
+                "Mystical Fire",
+                "Shadow Ball",
+                "Dazzling Gleam",
+                "Draining Kiss"
               ]
             }
           ]
@@ -12590,15 +12590,15 @@
               ]
             },
             {
-              "species": "Zebstrika",
+              "species": "Rapidash",
               "level": 37,
               "item": "Sitrus Berry",
-              "ability": "Motor Drive",
+              "ability": "Flash Fire",
               "moves": [
-                "Discharge",
-                "Wild Charge",
-                "Flame Wheel",
-                "Stomp"
+                "Agility",
+                "Inferno",
+                "Blaze Kick",
+                "Take Down"
               ]
             }
           ]
@@ -12803,15 +12803,15 @@
               ]
             },
             {
-              "species": "Boldore",
+              "species": "Rhydon",
               "level": 46,
               "item": "Muscle Band",
-              "ability": "Sand Stream",
+              "ability": "Solid Rock",
               "moves": [
-                "Sandstorm",
-                "Stealth Rock",
-                "Rock Slide",
-                "Power Gem"
+                "Earthquake",
+                "Stone Edge",
+                "Take Down",
+                "Heat Crash"
               ]
             }
           ]
@@ -12840,15 +12840,15 @@
               ]
             },
             {
-              "species": "Mienfoo",
+              "species": "Hitmonchan",
               "level": 47,
               "item": "Muscle Band",
-              "ability": "Regenerator",
+              "ability": "Iron Fist",
               "moves": [
-                "Iron Tail",
-                "U-turn",
-                "Jump Kick",
-                "Drain Punch"
+                "Close Combat",
+                "Hammer Arm",
+                "Mega Punch",
+                "Sky Uppercut"
               ]
             }
           ]
@@ -12877,15 +12877,15 @@
               ]
             },
             {
-              "species": "Eelektrik",
+              "species": "Lanturn",
               "level": 47,
               "item": "None",
-              "ability": "Levitate",
+              "ability": "Volt Absorb",
               "moves": [
-                "Dive",
-                "Thunderbolt",
-                "Giga Drain",
-                "Liquidation"
+                "Aqua Ring",
+                "Discharge",
+                "Volt Switch",
+                "Scald"
               ]
             },
             {
@@ -12926,15 +12926,15 @@
               ]
             },
             {
-              "species": "Seismitoad",
+              "species": "Gastrodon",
               "level": 47,
               "item": "None",
-              "ability": "Swift Swim",
+              "ability": "Storm Drain",
               "moves": [
+                "Earthquake",
                 "Muddy Water",
-                "Flail",
-                "Rain Dance",
-                "Earth Power"
+                "Earth Power",
+                "Scald"
               ]
             },
             {
@@ -13025,15 +13025,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Maractus",
+              "species": "Cacturne",
               "level": 47,
               "item": "None",
-              "ability": "Storm Drain",
+              "ability": "Wind Rider",
               "moves": [
-                "Petal Dance",
-                "Aerial Ace",
-                "Return",
-                "Toxic"
+                "Night Slash",
+                "Needle Arm",
+                "Barb Barrage",
+                "Sucker Punch"
               ]
             },
             {
@@ -14045,38 +14045,39 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Weedle",
-              "level": 67,
-              "item": "None",
-              "ability": "Technician",
-              "moves": [
-                "Bug Bite",
-                "String Shot",
-                "Poison Sting"
-              ]
-            },
-            {
-              "species": "Kakuna",
-              "level": 67,
-              "item": "None",
-              "ability": "Technician",
-              "moves": [
-                "Bug Bite",
-                "String Shot",
-                "Poison Sting",
-                "Harden"
-              ]
-            },
-            {
               "species": "Beedrill",
               "level": 67,
-              "item": "Focus Sash",
+              "item": "None",
               "ability": "Technician",
               "moves": [
                 "Needle Arm",
                 "Fell Stinger",
                 "FirstImpression",
                 "Endeavor"
+              ]
+            },
+            {
+              "species": "Butterfree",
+              "level": 67,
+              "item": "None",
+              "ability": "Compoundeyes",
+              "moves": [
+                "Hurricane",
+                "Quiver Dance",
+                "Air Slash",
+                "Pollen Puff"
+              ]
+            },
+            {
+              "species": "Vivillon",
+              "level": 67,
+              "item": "Life Orb",
+              "ability": "Compoundeyes",
+              "moves": [
+                "Hurricane",
+                "Quiver Dance",
+                "Whirlwind",
+                "Bug Buzz"
               ]
             }
           ]
@@ -14142,15 +14143,15 @@
               ]
             },
             {
-              "species": "Swoobat",
+              "species": "Noivern",
               "level": 69,
-              "item": "Focus Sash",
-              "ability": "Simple",
+              "item": "Life Orb",
+              "ability": "Infiltrator",
               "moves": [
-                "Boomburst",
-                "Simple Beam",
-                "Heat Wave",
-                "Hurricane"
+                "Nasty Plot",
+                "Flamethrower",
+                "Tailwind",
+                "Dual Wingbeat"
               ]
             }
           ]
@@ -14582,15 +14583,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Tentacool",
+              "species": "Cloyster",
               "level": 67,
               "item": "None",
-              "ability": "Clear Body",
+              "ability": "Skill Link",
               "moves": [
-                "Wring Out",
-                "Hydro Pump",
-                "Sludge Wave",
-                "Hex"
+                "Body Press",
+                "Shell Smash",
+                "Snap Trap",
+                "Icicle Crash"
               ]
             },
             {
@@ -14631,27 +14632,27 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Surskit",
+              "species": "Masquerain",
               "level": 67,
               "item": "None",
               "ability": "Intimidate",
               "moves": [
-                "Baton Pass",
-                "Sticky Web",
-                "Leech Life",
-                "Hydro Pump"
+                "Hurricane",
+                "Quiver Dance",
+                "Hydro Pump",
+                "Scald"
               ]
             },
             {
-              "species": "Goldeen",
+              "species": "Lumineon",
               "level": 67,
               "item": "None",
-              "ability": "Lightningrod",
+              "ability": "Swift Swim",
               "moves": [
-                "Gunk Shot",
-                "Icicle Crash",
-                "Megahorn",
-                "Wave Crash"
+                "Hurricane",
+                "Tail Glow",
+                "Blizzard",
+                "Moonblast"
               ]
             },
             {
@@ -15364,39 +15365,39 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Barboach",
-              "level": 66,
-              "item": "None",
-              "ability": "Water Absorb",
-              "moves": [
-                "Future Sight",
-                "Aqua Tail",
-                "Muddy Water",
-                "Drill Run"
-              ]
-            },
-            {
-              "species": "Corphish",
+              "species": "Crawdaunt",
               "level": 66,
               "item": "None",
               "ability": "Adaptability",
               "moves": [
+                "Dragon Dance",
                 "Superpower",
                 "Slash",
-                "Liquidation",
-                "Crunch"
+                "Liquidation"
               ]
             },
             {
-              "species": "Carvanha",
+              "species": "Sharpedo",
               "level": 66,
               "item": "None",
               "ability": "Speed Boost",
               "moves": [
                 "Wave Crash",
                 "Head Smash",
-                "Liquidation",
-                "Waterfall"
+                "Take Down",
+                "Skull Bash"
+              ]
+            },
+            {
+              "species": "Gastrodon",
+              "level": 66,
+              "item": "None",
+              "ability": "Storm Drain",
+              "moves": [
+                "Recover",
+                "Earthquake",
+                "Muddy Water",
+                "Earth Power"
               ]
             },
             {
@@ -15959,15 +15960,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Meditite",
+              "species": "Gallade",
               "level": 68,
               "item": "None",
-              "ability": "Pure Power",
+              "ability": "Sharpness",
               "moves": [
-                "Counter",
-                "Recover",
-                "Reversal",
-                "Close Combat"
+                "Close Combat",
+                "Protect",
+                "Cross Poison",
+                "False Swipe"
               ]
             },
             {
@@ -16309,15 +16310,15 @@
               ]
             },
             {
-              "species": "Whirlipede",
+              "species": "Cyclizar",
               "level": 27,
               "item": "None",
-              "ability": "Speed Boost",
+              "ability": "Regenerator",
               "moves": [
-                "Toxic Spikes",
-                "Poison Tail",
-                "Bug Bite",
-                "Protect"
+                "U-turn",
+                "Bite",
+                "Quick Attack",
+                "Breaking Swipe"
               ]
             }
           ]
@@ -16334,15 +16335,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Ducklett",
+              "species": "Wattrel",
               "level": 27,
               "item": "None",
-              "ability": "No Guard",
+              "ability": "Competitive",
               "moves": [
+                "Dual Wingbeat",
                 "Air Slash",
-                "Air Cutter",
-                "Aqua Ring",
-                "Icy Wind"
+                "Roost",
+                "Volt Switch"
               ]
             },
             {
@@ -16371,15 +16372,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Swadloon",
+              "species": "Charjabug",
               "level": 28,
               "item": "Sitrus Berry",
-              "ability": "Sharpness",
+              "ability": "Levitate",
               "moves": [
-                "Skitter Smack",
-                "Fury Cutter",
-                "Magical Leaf",
-                "Bug Bite"
+                "Crunch",
+                "Acrobatics",
+                "Spark",
+                "Eerie Impulse"
               ]
             }
           ]
@@ -16421,15 +16422,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Drilbur",
+              "species": "Sandygast",
               "level": 28,
               "item": "Sitrus Berry",
-              "ability": "Sand Rush",
+              "ability": "Water Compaction",
               "moves": [
-                "Slash",
-                "Crush Claw",
-                "Hone Claws",
-                "Dig"
+                "Hypnosis",
+                "Bulldoze",
+                "Hex",
+                "Sand-Attack"
               ]
             }
           ]
@@ -16680,14 +16681,14 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Boldore",
+              "species": "Golem",
               "level": 36,
               "item": "None",
-              "ability": "Sand Stream",
+              "ability": "Rock Head",
               "moves": [
                 "Stealth Rock",
-                "Rock Slide",
-                "Power Gem",
+                "Bulldoze",
+                "Rock Blast",
                 "Smack Down"
               ]
             },
@@ -16729,15 +16730,15 @@
               ]
             },
             {
-              "species": "Gurdurr",
+              "species": "Hariyama",
               "level": 37,
               "item": "Sitrus Berry",
-              "ability": "Guts",
+              "ability": "Thick Fat",
               "moves": [
-                "DynamicPunch",
-                "Rock Slide",
-                "Bulk Up",
-                "Chip Away"
+                "Seismic Toss",
+                "Detect",
+                "Belly Drum",
+                "Power-Up Punch"
               ]
             }
           ]
@@ -16829,15 +16830,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Basculin",
+              "species": "Barraskewda",
               "level": 37,
               "item": "None",
-              "ability": "Adaptability",
+              "ability": "Swift Swim",
               "moves": [
-                "Crunch",
-                "Take Down",
-                "Aqua Jet",
-                "Aqua Tail"
+                "Focus Energy",
+                "Dive",
+                "Assurance",
+                "Agility"
               ]
             },
             {
@@ -17212,13 +17213,14 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Purrloin",
+              "species": "Nickit",
               "level": 7,
               "item": "None",
-              "ability": "Prankster",
+              "ability": "Stakeout",
               "moves": [
-                "Growl",
-                "Scratch"
+                "Beat Up",
+                "Tail Whip",
+                "Quick Attack"
               ]
             }
           ]
@@ -17474,15 +17476,15 @@
               ]
             },
             {
-              "species": "Lillipup",
+              "species": "Yamper",
               "level": 14,
               "item": "None",
-              "ability": "Intimidate",
+              "ability": "Strong Jaw",
               "moves": [
-                "Headbutt",
-                "Baby-Doll Eyes",
                 "Bite",
-                "Yawn"
+                "Nuzzle",
+                "Tail Whip",
+                "Tackle"
               ]
             },
             {
@@ -17523,15 +17525,15 @@
               ]
             },
             {
-              "species": "Munna",
+              "species": "Drowzee",
               "level": 15,
               "item": "None",
-              "ability": "Psychic Surge",
+              "ability": "Bad Dreams",
               "moves": [
-                "Disarming Voice",
-                "Yawn",
-                "Lucky Chant",
-                "Psywave"
+                "Headbutt",
+                "Faint Attack",
+                "Confusion",
+                "Disable"
               ]
             }
           ]
@@ -17623,15 +17625,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Pidove",
+              "species": "Starly",
               "level": 16,
               "item": "None",
-              "ability": "Gale Wings",
+              "ability": "Intimidate",
               "moves": [
-                "Air Cutter",
                 "Wing Attack",
                 "Quick Attack",
-                "Leer"
+                "Peck",
+                "Growl"
               ]
             },
             {
@@ -17660,15 +17662,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Patrat",
+              "species": "Rattata",
               "level": 16,
               "item": "None",
-              "ability": "Analytic",
+              "ability": "Guts",
               "moves": [
-                "Headbutt",
-                "Sand-Attack",
-                "Detect",
-                "Bide"
+                "Pursuit",
+                "Focus Energy",
+                "Quick Attack",
+                "Bite"
               ]
             },
             {
@@ -17722,15 +17724,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Woobat",
+              "species": "Noibat",
               "level": 17,
               "item": "None",
-              "ability": "Simple",
+              "ability": "Infiltrator",
               "moves": [
-                "Heart Stamp",
-                "Assurance",
-                "Gust",
-                "Esper Wing"
+                "Air Slash",
+                "Wing Attack",
+                "Ominous Wind",
+                "DragonBreath"
               ]
             }
           ]
@@ -18172,39 +18174,36 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Basculin",
+              "species": "Magikarp",
               "level": 23,
               "item": "None",
-              "ability": "Adaptability",
+              "ability": "Intimidate",
               "moves": [
-                "Crunch",
-                "Chip Away",
-                "Aqua Jet",
-                "Bite"
+                "Tackle"
               ]
             },
             {
-              "species": "Basculin",
+              "species": "Goldeen",
               "level": 23,
               "item": "None",
-              "ability": "Adaptability",
+              "ability": "Lightningrod",
               "moves": [
-                "Crunch",
-                "Astonish",
-                "Chip Away",
-                "Aqua Jet"
+                "Aqua Ring",
+                "Water Pulse",
+                "Aqua Jet",
+                "Icy Wind"
               ]
             },
             {
-              "species": "Basculin",
+              "species": "Barboach",
               "level": 23,
               "item": "None",
-              "ability": "Adaptability",
+              "ability": "Water Absorb",
               "moves": [
-                "Crunch",
-                "Chip Away",
-                "Aqua Jet",
-                "Bite"
+                "Razor Shell",
+                "Magnitude",
+                "Water Pulse",
+                "Bulldoze"
               ]
             },
             {
@@ -18245,15 +18244,15 @@
               ]
             },
             {
-              "species": "Tympole",
+              "species": "Surskit",
               "level": 24,
               "item": "None",
-              "ability": "Swift Swim",
+              "ability": "Intimidate",
               "moves": [
-                "Aqua Ring",
-                "Mud Shot",
-                "BubbleBeam",
-                "Round"
+                "Agility",
+                "Water Pulse",
+                "Scald",
+                "Soak"
               ]
             }
           ]
@@ -18294,15 +18293,15 @@
               ]
             },
             {
-              "species": "Roggenrola",
+              "species": "Aron",
               "level": 24,
               "item": "None",
-              "ability": "Sand Stream",
+              "ability": "Rock Head",
               "moves": [
-                "Rock Slide",
-                "Iron Defense",
-                "Mud-Slap",
-                "Magnitude"
+                "Roar",
+                "Protect",
+                "Metal Claw",
+                "Rock Tomb"
               ]
             }
           ]
@@ -18319,15 +18318,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Basculin",
+              "species": "Finneon",
               "level": 24,
               "item": "None",
-              "ability": "Adaptability",
+              "ability": "Swift Swim",
               "moves": [
-                "Hex",
-                "Crunch",
-                "Astonish",
-                "Chip Away"
+                "Air Cutter",
+                "Gust",
+                "Water Pulse",
+                "Icy Wind"
               ]
             },
             {
@@ -18381,15 +18380,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Roggenrola",
+              "species": "Geodude",
               "level": 24,
               "item": "None",
-              "ability": "Sand Stream",
+              "ability": "Rock Head",
               "moves": [
-                "Rock Slide",
-                "Iron Defense",
-                "Mud-Slap",
-                "Magnitude"
+                "Rock Blast",
+                "Smack Down",
+                "Rock Tomb",
+                "Bulldoze"
               ]
             },
             {
@@ -18443,15 +18442,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Pidove",
+              "species": "Rufflet",
               "level": 25,
               "item": "None",
-              "ability": "Gale Wings",
+              "ability": "Sheer Force",
               "moves": [
-                "Taunt",
-                "Detect",
-                "Slash",
-                "Air Cutter"
+                "Dual Wingbeat",
+                "Aerial Ace",
+                "Scary Face",
+                "Hone Claws"
               ]
             }
           ]
@@ -18518,15 +18517,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Blitzle",
+              "species": "Electrike",
               "level": 25,
               "item": "None",
-              "ability": "Motor Drive",
+              "ability": "Lightningrod",
               "moves": [
-                "Spark",
-                "Pursuit",
-                "Electro Ball",
-                "Thunder Wave"
+                "Bite",
+                "Volt Switch",
+                "Thunder Fang",
+                "Shock Wave"
               ]
             }
           ]
@@ -18543,15 +18542,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Timburr",
+              "species": "Machop",
               "level": 25,
               "item": "None",
-              "ability": "Guts",
+              "ability": "No Guard",
               "moves": [
-                "Chip Away",
-                "Drain Punch",
-                "Rock Throw",
-                "Rock Smash"
+                "Vital Throw",
+                "Knock Off",
+                "Revenge",
+                "Seismic Toss"
               ]
             }
           ]
@@ -19013,15 +19012,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Darumaka",
+              "species": "Oricorio",
               "level": 29,
               "item": "None",
-              "ability": "Sheer Force",
+              "ability": "Dancer",
               "moves": [
-                "Thrash",
-                "Work Up",
-                "Fire Punch",
-                "Facade"
+                "RevelationDance",
+                "Teeter Dance",
+                "Acrobatics",
+                "DoubleSlap"
               ]
             },
             {
@@ -19050,15 +19049,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Whirlipede",
+              "species": "Mime Jr.",
               "level": 29,
               "item": "None",
-              "ability": "Speed Boost",
+              "ability": "Filter",
               "moves": [
-                "Poison Jab",
-                "Venoshock",
-                "Toxic Spikes",
-                "Poison Tail"
+                "Substitute",
+                "Psybeam",
+                "Reflect",
+                "Icy Wind"
               ]
             },
             {
@@ -19112,15 +19111,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Munna",
+              "species": "Espurr",
               "level": 30,
               "item": "Sitrus Berry",
-              "ability": "Psychic Surge",
+              "ability": "Prankster",
               "moves": [
-                "Dazzling Gleam",
-                "Draining Kiss",
-                "Zen Headbutt",
-                "Ominous Wind"
+                "Reflect",
+                "Shadow Ball",
+                "Psyshock",
+                "Psybeam"
               ]
             }
           ]
@@ -19137,15 +19136,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Palpitoad",
+              "species": "Quagsire",
               "level": 30,
               "item": "Sitrus Berry",
-              "ability": "Swift Swim",
+              "ability": "Unaware",
               "moves": [
-                "Muddy Water",
-                "Uproar",
-                "Bulldoze",
-                "Aqua Ring"
+                "Ice Punch",
+                "Toxic Spikes",
+                "Amnesia",
+                "Mud Bomb"
               ]
             }
           ]
@@ -19384,39 +19383,39 @@
               ]
             },
             {
-              "species": "Tympole",
+              "species": "Marill",
               "level": 32,
               "item": "None",
-              "ability": "Swift Swim",
+              "ability": "Huge Power",
               "moves": [
-                "Echoed Voice",
                 "Rain Dance",
-                "Muddy Water",
-                "Uproar"
+                "Aqua Ring",
+                "Ice Spinner",
+                "Play Rough"
               ]
             },
             {
-              "species": "Tympole",
+              "species": "Ducklett",
               "level": 32,
               "item": "None",
-              "ability": "Swift Swim",
+              "ability": "No Guard",
               "moves": [
-                "Echoed Voice",
-                "Rain Dance",
-                "Muddy Water",
-                "Uproar"
+                "Roost",
+                "Scald",
+                "Air Slash",
+                "Air Cutter"
               ]
             },
             {
-              "species": "Tympole",
+              "species": "Lombre",
               "level": 32,
               "item": "Sitrus Berry",
               "ability": "Swift Swim",
               "moves": [
-                "Echoed Voice",
-                "Rain Dance",
-                "Muddy Water",
-                "Uproar"
+                "Uproar",
+                "Zen Headbutt",
+                "Magical Leaf",
+                "Leech Seed"
               ]
             }
           ]
@@ -19445,15 +19444,15 @@
               ]
             },
             {
-              "species": "Frillish",
+              "species": "Dewpider",
               "level": 33,
               "item": "Sitrus Berry",
-              "ability": "Water Absorb",
+              "ability": "Water Bubble",
               "moves": [
-                "Brine",
-                "Water Pulse",
-                "Recover",
-                "BubbleBeam"
+                "Leech Life",
+                "Soak",
+                "Crunch",
+                "Headbutt"
               ]
             }
           ]
@@ -19507,15 +19506,15 @@
               ]
             },
             {
-              "species": "Emolga",
+              "species": "Togedemaru",
               "level": 34,
               "item": "Sitrus Berry",
-              "ability": "Motor Drive",
+              "ability": "Iron Barbs",
               "moves": [
-                "Light Screen",
-                "Acrobatics",
-                "Electro Ball",
-                "Razor Wind"
+                "Zing Zap",
+                "Pin Missile",
+                "Discharge",
+                "Magnet Rise"
               ]
             }
           ]
@@ -19532,15 +19531,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Deerling",
+              "species": "Skiddo",
               "level": 34,
               "item": "Sitrus Berry",
-              "ability": "Chlorophyll",
+              "ability": "Sap Sipper",
               "moves": [
-                "Energy Ball",
-                "Aromatherapy",
-                "Zen Headbutt",
-                "Return"
+                "Bulk Up",
+                "Seed Bomb",
+                "Take Down",
+                "Synthesis"
               ]
             }
           ]
@@ -19569,15 +19568,15 @@
               ]
             },
             {
-              "species": "Deerling",
+              "species": "Ponyta",
               "level": 34,
               "item": "Sitrus Berry",
-              "ability": "Chlorophyll",
+              "ability": "Flash Fire",
               "moves": [
-                "Energy Ball",
-                "Aromatherapy",
-                "Zen Headbutt",
-                "Return"
+                "Inferno",
+                "Take Down",
+                "Blaze Kick",
+                "Fire Spin"
               ]
             }
           ]
@@ -19994,15 +19993,15 @@
               ]
             },
             {
-              "species": "Tranquill",
+              "species": "Fletchinder",
               "level": 35,
               "item": "Sitrus Berry",
               "ability": "Gale Wings",
               "moves": [
-                "Dual Wingbeat",
-                "Air Slash",
-                "Taunt",
-                "Slash"
+                "Blaze Kick",
+                "FeatherDance",
+                "Flame Wheel",
+                "Aerial Ace"
               ]
             }
           ]
@@ -20043,15 +20042,15 @@
               ]
             },
             {
-              "species": "Tranquill",
+              "species": "Staravia",
               "level": 35,
               "item": "Sitrus Berry",
-              "ability": "Gale Wings",
+              "ability": "Intimidate",
               "moves": [
+                "Take Down",
                 "Dual Wingbeat",
-                "Air Slash",
-                "Taunt",
-                "Slash"
+                "Aerial Ace",
+                "Whirlwind"
               ]
             }
           ]
@@ -20080,15 +20079,15 @@
               ]
             },
             {
-              "species": "Simisage",
+              "species": "Gogoat",
               "level": 35,
               "item": "Sitrus Berry",
-              "ability": "Tough Claws",
+              "ability": "Sap Sipper",
               "moves": [
-                "Knock Off",
-                "Acrobatics",
-                "Bite",
-                "Seed Bomb"
+                "Bulk Up",
+                "Seed Bomb",
+                "Bulldoze",
+                "Take Down"
               ]
             }
           ]
@@ -20129,15 +20128,15 @@
               ]
             },
             {
-              "species": "Scolipede",
+              "species": "Ariados",
               "level": 35,
               "item": "Sitrus Berry",
-              "ability": "Speed Boost",
+              "ability": "Sniper",
               "moves": [
-                "Agility",
-                "Poison Jab",
-                "Take Down",
-                "Venoshock"
+                "Pin Missile",
+                "Sucker Punch",
+                "Night Slash",
+                "Skitter Smack"
               ]
             }
           ]
@@ -20166,15 +20165,15 @@
               ]
             },
             {
-              "species": "Sigilyph",
+              "species": "Xatu",
               "level": 35,
               "item": "Sitrus Berry",
-              "ability": "Magic Guard",
+              "ability": "Magic Bounce",
               "moves": [
-                "Reflect",
-                "Light Screen",
-                "Air Cutter",
-                "Psybeam"
+                "Psychic",
+                "Wish",
+                "Confuse Ray",
+                "Ominous Wind"
               ]
             }
           ]
@@ -20191,15 +20190,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Liepard",
+              "species": "Persian",
               "level": 36,
               "item": "None",
-              "ability": "Prankster",
+              "ability": "Technician",
               "moves": [
-                "Slash",
-                "Assurance",
-                "Hone Claws",
-                "Fake Out"
+                "Hyper Voice",
+                "Power Gem",
+                "Shock Wave",
+                "Taunt"
               ]
             },
             {
@@ -20252,27 +20251,27 @@
               ]
             },
             {
-              "species": "Swoobat",
+              "species": "Golbat",
               "level": 36,
               "item": "None",
-              "ability": "Simple",
+              "ability": "Infiltrator",
               "moves": [
-                "Future Sight",
-                "Air Slash",
-                "Calm Mind",
-                "Amnesia"
+                "Dual Wingbeat",
+                "Cross Poison",
+                "Crunch",
+                "Mean Look"
               ]
             },
             {
-              "species": "Watchog",
+              "species": "Raticate",
               "level": 36,
               "item": "Sitrus Berry",
-              "ability": "Analytic",
+              "ability": "Guts",
               "moves": [
-                "Mean Look",
-                "Mega Kick",
-                "Knock Off",
-                "Psych Up"
+                "Super Fang",
+                "Assurance",
+                "Return",
+                "Crunch"
               ]
             }
           ]
@@ -20301,15 +20300,15 @@
               ]
             },
             {
-              "species": "Axew",
+              "species": "Gible",
               "level": 36,
               "item": "Sitrus Berry",
-              "ability": "Mold Breaker",
+              "ability": "Rough Skin",
               "moves": [
-                "Taunt",
-                "Dragon Dance",
+                "Spikes",
+                "Dig",
                 "Dragon Claw",
-                "False Swipe"
+                "Slash"
               ]
             }
           ]
@@ -20717,15 +20716,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Basculin",
+              "species": "Carvanha",
               "level": 43,
               "item": "None",
-              "ability": "Adaptability",
+              "ability": "Speed Boost",
               "moves": [
-                "Flail",
-                "Soak",
-                "Scary Face",
-                "Aqua Tail"
+                "Liquidation",
+                "Waterfall",
+                "Take Down",
+                "Agility"
               ]
             },
             {
@@ -20778,15 +20777,15 @@
               ]
             },
             {
-              "species": "Maractus",
+              "species": "Carnivine",
               "level": 43,
-              "item": "Wise Glasses",
-              "ability": "Storm Drain",
+              "item": "Muscle Band",
+              "ability": "Levitate",
               "moves": [
-                "Scald",
-                "Sucker Punch",
-                "Earth Power",
-                "Petal Dance"
+                "Iron Head",
+                "Barb Barrage",
+                "Snap Trap",
+                "Knock Off"
               ]
             }
           ]
@@ -20840,15 +20839,15 @@
               ]
             },
             {
-              "species": "Ducklett",
+              "species": "Pelipper",
               "level": 43,
-              "item": "Leftovers",
-              "ability": "No Guard",
+              "item": "Wise Glasses",
+              "ability": "Drizzle",
               "moves": [
-                "Brave Bird",
-                "Hydro Pump",
-                "Tailwind",
-                "Rain Dance"
+                "Scald",
+                "U-turn",
+                "Hurricane",
+                "Air Slash"
               ]
             }
           ]
@@ -21111,15 +21110,15 @@
               ]
             },
             {
-              "species": "Scraggy",
+              "species": "Toxicroak",
               "level": 44,
               "item": "Muscle Band",
-              "ability": "Intimidate",
+              "ability": "Dry Skin",
               "moves": [
-                "Facade",
-                "Crunch",
-                "Scary Face",
-                "Hi Jump Kick"
+                "Nasty Plot",
+                "Venoshock",
+                "Poison Jab",
+                "Sucker Punch"
               ]
             }
           ]
@@ -21136,15 +21135,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Krokorok",
+              "species": "Sandaconda",
               "level": 44,
               "item": "None",
-              "ability": "Intimidate",
+              "ability": "Sand Spit",
               "moves": [
+                "Slam",
                 "Sandstorm",
-                "Foul Play",
-                "Scary Face",
-                "Dig"
+                "Dig",
+                "Glare"
               ]
             },
             {
@@ -21173,15 +21172,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Scraggy",
+              "species": "Primeape",
               "level": 45,
               "item": "Muscle Band",
-              "ability": "Intimidate",
+              "ability": "Defiant",
               "moves": [
-                "Rock Climb",
-                "Facade",
-                "Crunch",
-                "Scary Face"
+                "StompingTantrum",
+                "Cross Chop",
+                "Rage Fist",
+                "Shadow Punch"
               ]
             }
           ]
@@ -21210,15 +21209,15 @@
               ]
             },
             {
-              "species": "Scraggy",
+              "species": "Pancham",
               "level": 45,
               "item": "Muscle Band",
-              "ability": "Intimidate",
+              "ability": "Iron Fist",
               "moves": [
-                "Rock Climb",
-                "Facade",
+                "Parting Shot",
                 "Crunch",
-                "Scary Face"
+                "Body Slam",
+                "Vital Throw"
               ]
             }
           ]
@@ -21698,14 +21697,14 @@
               ]
             },
             {
-              "species": "Boldore",
+              "species": "Graveler",
               "level": 39,
               "item": "Sitrus Berry",
-              "ability": "Sand Stream",
+              "ability": "Rock Head",
               "moves": [
                 "Stealth Rock",
-                "Rock Slide",
-                "Power Gem",
+                "Bulldoze",
+                "Rock Blast",
                 "Smack Down"
               ]
             }
@@ -22113,15 +22112,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Woobat",
+              "species": "Golbat",
               "level": 38,
               "item": "None",
-              "ability": "Simple",
+              "ability": "Infiltrator",
               "moves": [
-                "Future Sight",
-                "Air Slash",
-                "Calm Mind",
-                "Amnesia"
+                "Dual Wingbeat",
+                "Cross Poison",
+                "Crunch",
+                "Mean Look"
               ]
             },
             {
@@ -22174,27 +22173,27 @@
               ]
             },
             {
-              "species": "Boldore",
+              "species": "Onix",
               "level": 38,
               "item": "None",
-              "ability": "Sand Stream",
+              "ability": "Sheer Force",
               "moves": [
-                "Stealth Rock",
+                "Sand Tomb",
                 "Rock Slide",
-                "Power Gem",
-                "Smack Down"
+                "Screech",
+                "Slam"
               ]
             },
             {
-              "species": "Boldore",
+              "species": "Lairon",
               "level": 38,
               "item": "Sitrus Berry",
-              "ability": "Sand Stream",
+              "ability": "Rock Head",
               "moves": [
-                "Stealth Rock",
+                "Iron Tail",
+                "Metal Sound",
                 "Rock Slide",
-                "Power Gem",
-                "Smack Down"
+                "Iron Head"
               ]
             }
           ]
@@ -22211,15 +22210,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Boldore",
+              "species": "Nosepass",
               "level": 39,
               "item": "None",
-              "ability": "Sand Stream",
+              "ability": "Sturdy",
               "moves": [
-                "Stealth Rock",
-                "Rock Slide",
+                "Earthquake",
+                "Sandstorm",
                 "Power Gem",
-                "Smack Down"
+                "Volt Switch"
               ]
             },
             {
@@ -22285,15 +22284,15 @@
               ]
             },
             {
-              "species": "Gothorita",
+              "species": "Kirlia",
               "level": 39,
               "item": "None",
-              "ability": "Competitive",
+              "ability": "Trace",
               "moves": [
+                "Future Sight",
+                "Calm Mind",
                 "Psychic",
-                "Nasty Plot",
-                "Shadow Ball",
-                "Future Sight"
+                "Dazzling Gleam"
               ]
             },
             {
@@ -22359,15 +22358,15 @@
               ]
             },
             {
-              "species": "Palpitoad",
+              "species": "Marshtomp",
               "level": 39,
               "item": "None",
               "ability": "Swift Swim",
               "moves": [
-                "Flail",
-                "Rain Dance",
-                "Earth Power",
-                "Muddy Water"
+                "Bulk Up",
+                "Muddy Water",
+                "Flip Turn",
+                "Aqua Ring"
               ]
             },
             {
@@ -22408,15 +22407,15 @@
               ]
             },
             {
-              "species": "Boldore",
+              "species": "Pupitar",
               "level": 39,
               "item": "Sitrus Berry",
               "ability": "Sand Stream",
               "moves": [
-                "Stealth Rock",
-                "Rock Slide",
-                "Power Gem",
-                "Smack Down"
+                "Dark Pulse",
+                "Rock Blast",
+                "Drill Run",
+                "Thrash"
               ]
             }
           ]
@@ -22445,15 +22444,15 @@
               ]
             },
             {
-              "species": "Gurdurr",
+              "species": "Machoke",
               "level": 39,
               "item": "Sitrus Berry",
-              "ability": "Guts",
+              "ability": "No Guard",
               "moves": [
-                "DynamicPunch",
-                "Rock Slide",
-                "Bulk Up",
-                "Chip Away"
+                "Detect",
+                "Submission",
+                "Dual Chop",
+                "Vital Throw"
               ]
             }
           ]
@@ -23472,31 +23471,31 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Zubat",
+              "species": "Crobat",
               "level": 64,
               "item": "None",
               "ability": "Infiltrator",
               "moves": [
                 "Brave Bird",
                 "Nasty Plot",
-                "Gunk Shot",
-                "Air Slash"
+                "Air Slash",
+                "Gunk Shot"
               ]
             },
             {
-              "species": "Poochyena",
+              "species": "Mightyena",
               "level": 64,
               "item": "None",
               "ability": "Intimidate",
               "moves": [
                 "Play Rough",
-                "Sucker Punch",
-                "Take Down",
+                "Headlong Rush",
+                "Jaw Lock",
                 "Yawn"
               ]
             },
             {
-              "species": "Doduo",
+              "species": "Dodrio",
               "level": 64,
               "item": "None",
               "ability": "Rock Head",
@@ -23504,37 +23503,37 @@
                 "Head Smash",
                 "Hi Jump Kick",
                 "Thrash",
-                "Earthquake"
+                "Headlong Rush"
               ]
             },
             {
-              "species": "Nosepass",
+              "species": "Probopass",
               "level": 64,
               "item": "None",
               "ability": "Sturdy",
               "moves": [
                 "Steel Beam",
+                "Thunderbolt",
                 "Zap Cannon",
-                "Stone Edge",
-                "Earthquake"
+                "Stone Edge"
               ]
             },
             {
-              "species": "Slugma",
+              "species": "Magcargo",
               "level": 64,
               "item": "None",
               "ability": "Simple",
               "moves": [
+                "No Retreat",
                 "Magma Storm",
                 "Overheat",
-                "Earth Power",
                 "Flamethrower"
               ]
             },
             {
-              "species": "Electrike",
+              "species": "Manectric",
               "level": 64,
-              "item": "Focus Sash",
+              "item": "Life Orb",
               "ability": "Lightningrod",
               "moves": [
                 "Thunder",
@@ -23569,26 +23568,26 @@
               ]
             },
             {
-              "species": "Ekans",
+              "species": "Arbok",
               "level": 66,
               "item": "None",
               "ability": "Intimidate",
               "moves": [
-                "Outrage",
                 "Gunk Shot",
+                "Outrage",
                 "Dragon Rush",
                 "Haze"
               ]
             },
             {
-              "species": "Grimer",
+              "species": "Muk",
               "level": 66,
               "item": "None",
               "ability": "Poison Touch",
               "moves": [
                 "Drain Punch",
-                "Gunk Shot",
                 "Acid Armor",
+                "Gunk Shot",
                 "Sludge Wave"
               ]
             },
@@ -24042,15 +24041,15 @@
               ]
             },
             {
-              "species": "Sawk",
+              "species": "Lucario",
               "level": 37,
               "item": "Sitrus Berry",
-              "ability": "Sturdy",
+              "ability": "Inner Focus",
               "moves": [
-                "Bulk Up",
-                "Endure",
-                "Rock Slide",
-                "Strength"
+                "Flash Cannon",
+                "Circle Throw",
+                "Crunch",
+                "Bone Rush"
               ]
             }
           ]
@@ -24067,15 +24066,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Gurdurr",
+              "species": "Machamp",
               "level": 37,
               "item": "None",
-              "ability": "Guts",
+              "ability": "No Guard",
               "moves": [
-                "DynamicPunch",
-                "Rock Slide",
-                "Bulk Up",
-                "Chip Away"
+                "Bullet Punch",
+                "Submission",
+                "Dual Chop",
+                "Vital Throw"
               ]
             },
             {
@@ -24838,27 +24837,27 @@
               ]
             },
             {
-              "species": "Lillipup",
+              "species": "Rockruff",
               "level": 18,
               "item": "None",
-              "ability": "Intimidate",
+              "ability": "Sand Rush",
               "moves": [
-                "Tackle",
+                "Howl",
+                "Rock Throw",
                 "Bite",
-                "Leer",
-                "Work Up"
+                "Sand-Attack"
               ]
             },
             {
-              "species": "Lillipup",
+              "species": "Growlithe",
               "level": 18,
               "item": "None",
               "ability": "Intimidate",
               "moves": [
-                "Tackle",
-                "Bite",
+                "Flame Wheel",
                 "Leer",
-                "Work Up"
+                "Ember",
+                "Howl"
               ]
             }
           ]
@@ -25878,15 +25877,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Emolga",
+              "species": "Pachirisu",
               "level": 27,
               "item": "None",
-              "ability": "Motor Drive",
+              "ability": "Volt Absorb",
               "moves": [
                 "Electro Ball",
-                "Razor Wind",
+                "Eerie Impulse",
                 "Shock Wave",
-                "Wing Attack"
+                "Swift"
               ]
             },
             {
@@ -25915,15 +25914,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Blitzle",
+              "species": "Flaaffy",
               "level": 27,
               "item": "None",
-              "ability": "Motor Drive",
+              "ability": "Mold Breaker",
               "moves": [
-                "Spark",
-                "Pursuit",
                 "Electro Ball",
-                "Thunder Wave"
+                "Take Down",
+                "Shock Wave",
+                "Charge"
               ]
             },
             {
@@ -26179,15 +26178,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Timburr",
+              "species": "Machop",
               "level": 30,
               "item": "None",
-              "ability": "Guts",
+              "ability": "No Guard",
               "moves": [
-                "Bulk Up",
-                "Chip Away",
-                "Drain Punch",
-                "Rock Throw"
+                "Vital Throw",
+                "Knock Off",
+                "Revenge",
+                "Seismic Toss"
               ]
             },
             {
@@ -26478,15 +26477,15 @@
               ]
             },
             {
-              "species": "Sandile",
+              "species": "Drilbur",
               "level": 31,
               "item": "None",
-              "ability": "Intimidate",
+              "ability": "Sand Rush",
               "moves": [
-                "Dig",
-                "Crunch",
-                "Mud-Slap",
-                "Bulldoze"
+                "Rock Slide",
+                "Slash",
+                "Crush Claw",
+                "Dig"
               ]
             },
             {
@@ -26939,15 +26938,15 @@
               ]
             },
             {
-              "species": "Tranquill",
+              "species": "Staravia",
               "level": 37,
               "item": "Sitrus Berry",
-              "ability": "Gale Wings",
+              "ability": "Intimidate",
               "moves": [
-                "Razor Wind",
+                "Take Down",
                 "Dual Wingbeat",
-                "Air Slash",
-                "Taunt"
+                "Aerial Ace",
+                "Whirlwind"
               ]
             }
           ]
@@ -27157,15 +27156,15 @@
               ]
             },
             {
-              "species": "Vanillish",
+              "species": "Sneasel",
               "level": 41,
-              "item": "Wise Glasses",
-              "ability": "Snow Warning",
+              "item": "Muscle Band",
+              "ability": "Technician",
               "moves": [
-                "Frost Breath",
-                "Ice Beam",
-                "Acid Armor",
-                "Mirror Shot"
+                "Snatch",
+                "Knock Off",
+                "Slash",
+                "Icicle Spear"
               ]
             }
           ]
@@ -27194,15 +27193,15 @@
               ]
             },
             {
-              "species": "Cubchoo",
+              "species": "Machoke",
               "level": 41,
               "item": "None",
-              "ability": "Slush Rush",
+              "ability": "No Guard",
               "moves": [
-                "Rest",
-                "Close Combat",
-                "Flail",
-                "Cross Chop"
+                "Detect",
+                "Submission",
+                "Dual Chop",
+                "Vital Throw"
               ]
             },
             {
@@ -27706,15 +27705,15 @@
               ]
             },
             {
-              "species": "Fraxure",
+              "species": "Gabite",
               "level": 45,
               "item": "Muscle Band",
-              "ability": "Mold Breaker",
+              "ability": "Rough Skin",
               "moves": [
-                "Iron Tail",
-                "Heavy Slam",
-                "Dragon Pulse",
-                "Taunt"
+                "Scale Shot",
+                "StompingTantrum",
+                "Dig",
+                "Spikes"
               ]
             }
           ]
@@ -27805,15 +27804,15 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Fraxure",
+              "species": "Shelgon",
               "level": 45,
               "item": "None",
-              "ability": "Mold Breaker",
+              "ability": "Intimidate",
               "moves": [
-                "Iron Tail",
-                "Heavy Slam",
-                "Dragon Pulse",
-                "Taunt"
+                "Scary Face",
+                "Zen Headbutt",
+                "Dragon Claw",
+                "Crunch"
               ]
             },
             {
@@ -28250,27 +28249,27 @@
           "isHealer": false,
           "party": [
             {
-              "species": "Wailmer",
+              "species": "Wailord",
               "level": 68,
               "item": "None",
               "ability": "Thick Fat",
               "moves": [
-                "Heavy Slam",
-                "Double-Edge",
                 "Hydro Pump",
+                "Bouncy Bubble",
+                "Double-Edge",
                 "Bounce"
               ]
             },
             {
-              "species": "Wailmer",
+              "species": "Lapras",
               "level": 68,
               "item": "Leftovers",
-              "ability": "Thick Fat",
+              "ability": "Water Absorb",
               "moves": [
-                "Heavy Slam",
-                "Double-Edge",
-                "Hydro Pump",
-                "Bounce"
+                "Boomburst",
+                "Wish",
+                "Dragon Dance",
+                "Draco Meteor"
               ]
             }
           ]

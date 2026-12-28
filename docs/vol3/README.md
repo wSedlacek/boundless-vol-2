@@ -40,7 +40,9 @@ Easy, Normal, Challenge and the optional Nuzlocke rules work as they do in Vol. 
 
 You need the [normal setup](../operations/00_development.md) plus a clean Pokémon Black (USA, Europe) in `roms/`.
 
-Connected Kanto uses the Heartfelt Gold v1.0.15 ROM at `build/kanto_reference/heartfelt.nds` or `build/johto_reference/heartfelt_gold_v1.0.15.nds`. The packer reads the expanded map headers, terrain, events and soundtrack directly from that ROM. Kanto uses each map’s assigned theme. Keep it local. Check for `kanto_region` in the pack manifest. Without this ROM, the gate guide offers direct Gym travel only.
+For the Johto overlay, place the Heartfelt Gold v1.0.15 `Maps` directory at `roms/heartfelt-gold/Maps` in the main checkout. The packer also recognizes `build/upstream/heartfelt-gold/Maps`. Check `narc_stats.heartfelt_johto_maps` in the pack manifest to confirm the overlay was applied.
+
+For connected Kanto, keep Heartfelt Gold v1.0.15 at `roms/heartfelt_gold_v1.0.15.nds` in the main checkout. Linked worktrees share this copy, and it survives `make clean`. The packer also accepts `build/kanto_reference/heartfelt.nds` and `build/johto_reference/heartfelt_gold_v1.0.15.nds`. The packer reads the expanded map headers, terrain, events and soundtrack directly from that ROM. Kanto uses each map’s assigned theme. Keep it local. Check for `kanto_region` in the pack manifest. Without this ROM, the gate guide offers direct Gym travel only.
 
 ```sh
 make 3ds-vol3            # Vol. I + II ROMs, then the Vol. III pak, ELF and CIA

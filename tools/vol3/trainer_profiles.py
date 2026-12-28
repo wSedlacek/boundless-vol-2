@@ -10,7 +10,7 @@ import ndspy.narc
 
 from tools.vol2.vol2_lib import (
     BANNED_ITEMS, BANNED_MOVES, TML1_FILE_IDX, BB2Lookup, _decode_raw_n092_party, ability_item_issue,
-    build_ext_tm_bit_map, build_tm_bit_map, item_issue, norm_key, parse_levelup_learnset, personal_index_for,
+    build_ext_tm_bit_map, build_tm_bit_map, duplicate_species, item_issue, norm_key, parse_levelup_learnset, personal_index_for,
     read_personal, read_tml1_compat, trainer_slot_spread,
 )
 from tools.vol2.vol2_preparation import capture_moves
@@ -234,10 +234,12 @@ def bw1_route_ace_item(max_lv: int, sp: int, sp_stats: dict[int, Stats]) -> int:
 
 
 def upgrade_route_party(
-    trdata: bytes, trpoke_blob: bytes, sp_stats: dict[int, Stats], policy: dict, ov: dict | None = None, *, ace_level: int | None = None, fair: bool = False,
-    sets: RouteSets | None = None,
+    trdata: bytes, trpoke_blob: bytes, sp_stats: dict[int, Stats], policy: dict, ov: dict | None = None, *,
+    tid: int, lineup: list[str] | None = None, ace_level: int | None = None, fair: bool = False, sets: RouteSets | None = None,
 ) -> tuple[bytes, bytes, list[tuple[int, int]]]:
     """Return synchronized TRDATA and TRPOKE records and the resulting TR3D slots."""
+    if lineup is not None and (len(trdata) < 4 or not trdata[3]):
+        raise ValueError(f"Act I lineup {tid} has no source party")
     if len(trdata) < 4:
         return trdata, trpoke_blob, []
     out_d = bytearray(trdata)
@@ -251,6 +253,12 @@ def upgrade_route_party(
     for i in range(min(6, count)):
         lv, sp = struct.unpack_from("<HH", trpoke_blob, i * stride + 2)
         raw_mons.append((sp & 0x7FF, lv))
+    if lineup is not None:
+        if fair or not sets or len(lineup) != count:
+            raise ValueError(f"Act I trainer {tid} cannot use lineup {lineup}")
+        raw_mons = [(sets.lookup.rom_species(name), lv) for name, (_, lv) in zip(lineup, raw_mons, strict=True)]
+    if repeated := duplicate_species([sp for sp, _ in raw_mons], bw1_tid=tid):
+        raise ValueError(f"Act I trainer {tid} repeats species {sorted(repeated)}")
     if fair:
         return bytes(out_d), trpoke_blob, raw_mons
     max_lv = max(lv for _, lv in raw_mons)
@@ -272,14 +280,17 @@ def upgrade_route_party(
     for i in range(count):
         off = i * stride
         iv_byte, ab_byte, old_lv, sp, fm = struct.unpack_from("<BBHHH", trpoke_blob, off)
+        changed = raw_mons[i][0] != (sp & 0x7FF)
+        if changed:
+            sp, fm, ab_byte = raw_mons[i][0], 0, 0x10
         new_lv = max(1, min(100, old_lv + delta))
         # Raise base IV byte slightly for route trainers (min 80 early, up to 200 postgame)
         iv_new = max(iv_byte, min(200, 60 + new_lv * 2))
         out_p.extend(struct.pack("<BBHHH", iv_new, ab_byte, new_lv, sp, fm))
-        held = struct.unpack_from("<H", trpoke_blob, off + 8)[0] if fmt & 2 else 0
+        held = struct.unpack_from("<H", trpoke_blob, off + 8)[0] if fmt & 2 and not changed else 0
         if i == count - 1 and not held:
             held = ace_item
-        moves = struct.unpack_from("<4H", trpoke_blob, off + stride - 8) if fmt & 1 else ()
+        moves = struct.unpack_from("<4H", trpoke_blob, off + stride - 8) if fmt & 1 and not changed else ()
         if sets:
             authored = [m for m in moves if m]
             moves = sets.pick(sp & 0x7FF, fm, new_lv, authored=authored, item=held, single=out_d[2] == 0)

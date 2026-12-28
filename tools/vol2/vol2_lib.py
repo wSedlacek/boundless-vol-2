@@ -2443,6 +2443,13 @@ def souvenir_descriptions(lut):
             for name in SOUVENIRS}
 
 
+def duplicate_species(species: list[int], *, bw1_tid: int | None = None) -> set[int]:
+    # Route 13's Fisherman Mick is a six-Magikarp joke in Black only.
+    if bw1_tid == 434 and species == [129] * 6:
+        return set()
+    return {sp for sp in species if species.count(sp) > 1}
+
+
 def encode_trainer(orig_tr_hdr: bytes, spec: dict, lut: BB2Lookup, n016: ndspy.narc.NARC) -> tuple[bytes, bytes]:
     """Encode a trainer header (20 B) and party blob (fmt=3: 18 B/mon) from JSON spec."""
     hdr = bytearray(orig_tr_hdr)
@@ -2451,6 +2458,9 @@ def encode_trainer(orig_tr_hdr: bytes, spec: dict, lut: BB2Lookup, n016: ndspy.n
 
     mons = spec['pokemon']
     assert 1 <= len(mons) <= 6, f"Trainer {spec['id']} has invalid party size {len(mons)}"
+
+    if repeated := duplicate_species([lut.rom_species(m['species']) for m in mons]):
+        raise ValueError(f"[Law 15b Duplicate Species] tr_{spec['id']} repeats species {sorted(repeated)}")
 
     # Determine format_flag: 3 (moves + held item), 1 (moves only), etc. Never silently drop declared held items!
     has_any_item = any(bool(m.get('item')) for m in mons)

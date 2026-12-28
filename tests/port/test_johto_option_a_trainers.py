@@ -465,17 +465,22 @@ class TestJohtoScalingMath(unittest.TestCase):
             _make_learnset([(1, 1), (5, 2), (10, 3), (60, 4)]),
             _make_learnset([(1, 1), (5, 2), (10, 3), (60, 4)]),
         ]
+        # Give the ace a separate evolution line with the same level and move rules.
+        n016_files.extend(n016_files[1:3])
+        n019_files.extend([_make_evo_record([(4, 30, 4)]), b""])
+        n018_files.extend(n018_files[1:3])
         pre_evo = build_reverse_evolution_map(n016_files, n019_files)
         n016 = SimpleNamespace(files=n016_files)
         sp_stats = {1: (45, 64, 45, 50, 50, 50), 2: (61, 84, 65, 70, 70, 70)}
 
+        sp_stats.update({3: sp_stats[1], 4: sp_stats[2]})
         trd = bytearray(20)
         trd[0] = 3  # fmt=3 (moves + items)
         trd[3] = 2  # 2 mons
-        # 2x Lv 80 Dragonair holding Life Orb (270) with Outrage (4) and ability_slot=2
+        # Two evolved species holding Life Orb (270) with Outrage (4) and ability_slot=2
         trp = bytearray()
-        for lv in (79, 81):
-            trp.extend(struct.pack("<BBHHHHHHHH", 255, (2 << 4), lv, 2, 0, 270, 4, 4, 4, 4))
+        for lv, species in ((79, 2), (81, 4)):
+            trp.extend(struct.pack("<BBHHHHHHHH", 255, (2 << 4), lv, species, 0, 270, 4, 4, 4, 4))
 
         new_d, new_p, mons, deev = scale_route_trainer_binary(
             bytes(trd),
@@ -493,7 +498,7 @@ class TestJohtoScalingMath(unittest.TestCase):
         self.assertEqual(struct.unpack_from("<I", new_d, 12)[0] & 0x07, 0x07)
         self.assertEqual(len(new_p), 2 * 18)
         self.assertEqual(deev, 2)
-        self.assertEqual(mons, [(1, 10), (1, 12)])
+        self.assertEqual(mons, [(1, 10), (3, 12)])
 
         # Slot 0: de-evolved to Dratini, ability_slot clamped 2 -> 1, Life Orb stripped, no Outrage
         iv0, ab0, lv0, sp0, fm0, it0, *mvs0 = struct.unpack_from("<BBHHHHHHHH", new_p, 0)
@@ -501,7 +506,7 @@ class TestJohtoScalingMath(unittest.TestCase):
         self.assertNotIn(4, mvs0)
         # Slot 1 (ace): Oran Berry replaces Life Orb at Lv 12
         iv1, ab1, lv1, sp1, fm1, it1, *mvs1 = struct.unpack_from("<BBHHHHHHHH", new_p, 18)
-        self.assertEqual((lv1, sp1, fm1, ab1 >> 4, it1), (12, 1, 0, 1, ORAN_BERRY_ID))
+        self.assertEqual((lv1, sp1, fm1, ab1 >> 4, it1), (12, 3, 0, 1, ORAN_BERRY_ID))
         self.assertNotIn(4, mvs1)
 
     def test_dummy_slot_709_ignored_and_legendaries_banned_on_routes(self) -> None:

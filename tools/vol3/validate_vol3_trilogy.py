@@ -234,6 +234,9 @@ def _audit_trainer_roster_doctrine(
         mvs = [str(mv).strip() for mv in (m.get("move_names") if "move_names" in m else m.get("moves", [])) if str(mv).strip()]
         resolved.append((sp, lv, ab, raw_item, mvs))
 
+    if len({wild_laws.species_key(sp) for sp, *_ in resolved}) != len(resolved):
+        errors.append(f"[Law 15b Duplicate Species] {label} repeats a species")
+
     # Law 15b: Boss Duplicate Held Item Gate
     if is_boss:
         it_counts = Counter(norm_key(it) for _, _, _, it, _ in resolved if it)
