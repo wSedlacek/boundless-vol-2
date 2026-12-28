@@ -624,6 +624,21 @@ static bool archive_team(SaveControl *save, BoxSaveAccessor *boxes)
 
 bool vol3_campaign_prepare_continue(SaveControl *save)
 {
+    PlayerSave *player = SaveControl_GetPlayerSave(save);
+    u16 *zones[] = {
+        &player->location.zoneId, &player->returnZoneId, &player->placeNameZoneId,
+        (u16 *)&player->nowSpawn.zoneId, (u16 *)&player->nextSpawn.zoneId,
+        (u16 *)&player->escapeRopeSpawn.zoneId,
+        bb2_event_work_get_work_ptr(0x509Bu), // last Sinnoh Pokémon Center
+        bb2_event_work_get_work_ptr(VOL3_SINNOH_SURFACE_WORK),
+        bb2_event_work_get_work_ptr(VOL3_MESPRIT_STATE + 1),
+        vol3_event_work_get_work_ptr(VOL3_CRESSELIA_STATE + 1),
+        vol3_event_work_get_work_ptr(VOL3_MOLTRES_STATE + 1),
+        vol3_event_work_get_work_ptr(VOL3_ZAPDOS_STATE + 1),
+        vol3_event_work_get_work_ptr(VOL3_ARTICUNO_STATE + 1),
+    };
+    vol3_save_relocate_sinnoh(*bb2_event_work_get_work_ptr(VOL3_SINNOH_STORY_WORK),
+                              zones, sizeof(zones) / sizeof(zones[0]));
     vol3_campaign_apply_era_protagonist();
     const Vol3SaveState *st = vol3_save_get_state();
     if (vol3_reunited() || !vol3_is_bw1_era() || !st->bw1_completed ||

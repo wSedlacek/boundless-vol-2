@@ -44,6 +44,7 @@ RUNS_DIR = OUT_ROOT / "runs"
 # Vol. III 2 MiB save geometry (mirrors compat/boundless-vol3/src/vol3_save_timeskip.h)
 VOL3_SAVE_TOTAL_BYTES = 0x200000
 VOL3_SAVE_FORMAT_VERSION = 3
+VOL3_HDR_FLAG_KANTO_BEFORE_SINNOH = 1 << 6
 VOL3_STATE_SIZE = 2984
 VOL3_SHA256_OFFSET = 2948
 VOL3_REUNION_OFFSET = 2812
@@ -126,6 +127,7 @@ def _build_vol3_state_bytes(
     """Serialize a SHA-256-sealed 2984-byte `Vol3SaveState` struct."""
     st = bytearray(VOL3_STATE_SIZE)
     st[0:4] = b"V3BW"
+    header_flags |= VOL3_HDR_FLAG_KANTO_BEFORE_SINNOH
     struct.pack_into("<HHQ", st, 4, VOL3_SAVE_FORMAT_VERSION, header_flags & 0xFFFF, generation)
     st[16] = active_era & 0xFF
     st[17] = bw1_started & 0xFF

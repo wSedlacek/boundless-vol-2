@@ -77,6 +77,7 @@ extern "C" {
 #define VOL3_HDR_FLAG_E4_GRIMSLEY       (1u << 3)
 #define VOL3_HDR_FLAG_E4_MARSHAL        (1u << 4)
 #define VOL3_HDR_FLAG_E4_CAITLIN        (1u << 5)
+#define VOL3_HDR_FLAG_KANTO_BEFORE_SINNOH (1u << 6)
 #define VOL3_HDR_FLAG_PARTNER (1u << 8)
 #define VOL3_HDR_FLAG_HILBERT (1u << 9)
 /* Trainer 834's defeat flag. 0x0AFA only hides Red until midnight. */
@@ -354,6 +355,7 @@ Vol3BerryPlot *vol3_berry_plot(unsigned index, uint32_t minute);
 uint16_t vol3_berry_model(unsigned index, uint16_t original);
 bool vol3_save_load_from_flash(Vol3FlashReadFn flash_read, const uint8_t binding[32], uint64_t generation);
 bool vol3_save_write_to_flash(Vol3FlashWriteFn flash_write, const uint8_t binding[32]);
+void vol3_save_relocate_sinnoh(uint16_t story, uint16_t *const zones[], size_t count);
 bool vol3_save_erase_from_flash(Vol3FlashWriteFn flash_write);
 
 /* Streaming Full BW1 PC + Party Vault I/O (zero large RAM buffers). */

@@ -701,6 +701,19 @@ bool vol3_save_load_from_flash(Vol3FlashReadFn read, const uint8_t binding[32], 
     return true;
 }
 
+void vol3_save_relocate_sinnoh(uint16_t story, uint16_t *const zones[], size_t count)
+{
+    // Unmerged builds put Sinnoh at 1707. Kanto saves share those IDs but
+    // never ran Twinleaf's automatic opening, so their story work is zero.
+    if (!story || sVol3Save.campaign_stage != VOL3_STAGE_TRUE_ENDING ||
+        (sVol3Save.header_flags & VOL3_HDR_FLAG_KANTO_BEFORE_SINNOH)) return;
+    for (size_t i = 0; i < count; ++i) {
+        unsigned local = *zones[i] - 1707u;
+        if (local < 627u) *zones[i] = VOL3_SINNOH_ZONE_BASE + local;
+    }
+    sVol3Save.header_flags |= VOL3_HDR_FLAG_KANTO_BEFORE_SINNOH;
+}
+
 bool vol3_save_write_to_flash(Vol3FlashWriteFn write, const uint8_t binding[32])
 {
     if (!write || !sFlashRead || !binding || !sVol3SaveReady || sVol3Save.generation == UINT64_MAX)
@@ -713,6 +726,8 @@ bool vol3_save_write_to_flash(Vol3FlashWriteFn write, const uint8_t binding[32])
         }
     }
     Vol3SaveState next = sVol3Save;
+    if (next.campaign_stage == VOL3_STAGE_TRUE_ENDING)
+        next.header_flags |= VOL3_HDR_FLAG_KANTO_BEFORE_SINNOH;
     next.generation++;
     vol3_compute_sha256(&next, next.sha256);
     uint32_t base = (next.generation & 1u) ? VOL3_FLASH_SLOT_B_OFFSET : VOL3_FLASH_SLOT_A_OFFSET;

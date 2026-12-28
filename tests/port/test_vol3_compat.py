@@ -83,6 +83,7 @@ class TestVol3Compat(unittest.TestCase):
         checked = [
             "VOL3_BW1_ZONE_BASE",
             "VOL3_BW1_ZONE_COUNT",
+            "VOL3_KANTO_ZONE_COUNT",
             "VOL3_BW1_AREA_BASE",
             "VOL3_BW1_MATRIX_BASE",
             "VOL3_BW1_MAP_BASE",
@@ -221,6 +222,39 @@ int main(int argc, char **argv) {
     assert(argc == 2);
     (void)argv[1];
     vol3_save_set_flash_io(mock_flash_read, mock_flash_write);
+    memset(sMockFlash, 0xFF, sizeof(sMockFlash));
+
+    /* The old Sinnoh and new Kanto ranges overlap. Relocate only after
+       Twinleaf, and never again after a successful postgame save. */
+    vol3_save_reset_all();
+    uint16_t spawn = 1707, exit = 2333, town = 1706, unset = 0xffff, outside = 2334;
+    uint16_t *zones[] = {&spawn, &exit, &town, &unset, &outside,
+                         vol3_event_work_get_work_ptr(VOL3_CRESSELIA_STATE + 1)};
+    *zones[5] = 2050;
+    vol3_save_relocate_sinnoh(1, zones, 6);
+    assert(spawn == 1707 && *zones[5] == 2050);
+    vol3_save_set_campaign_stage(VOL3_STAGE_TRUE_ENDING);
+    vol3_save_relocate_sinnoh(0, zones, 6);
+    assert(spawn == 1707 && exit == 2333 && *zones[5] == 2050);
+    vol3_save_relocate_sinnoh(1, zones, 6);
+    assert(spawn == 1911 && exit == 2537 && *zones[5] == 2254);
+    assert(town == 1706 && unset == 0xffff && outside == 2334);
+    vol3_save_relocate_sinnoh(1, zones, 6);
+    assert(spawn == 1911 && *zones[5] == 2254);
+    assert(vol3_save_write_to_flash(mock_flash_write, binding));
+    vol3_save_reset_all();
+    assert(vol3_save_load_from_flash(mock_flash_read, binding, 0));
+    vol3_save_relocate_sinnoh(1, zones, 6);
+    assert(spawn == 1911 && *zones[5] == 2254);
+
+    vol3_save_reset_all();
+    vol3_save_set_campaign_stage(VOL3_STAGE_TRUE_ENDING);
+    spawn = 1707;
+    assert(vol3_save_write_to_flash(mock_flash_write, binding));
+    vol3_save_reset_all();
+    assert(vol3_save_load_from_flash(mock_flash_read, binding, 0));
+    vol3_save_relocate_sinnoh(1, zones, 6);
+    assert(spawn == 1707);
     memset(sMockFlash, 0xFF, sizeof(sMockFlash));
 
     vol3_save_reset_all();
