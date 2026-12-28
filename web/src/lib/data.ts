@@ -428,7 +428,15 @@ export function getTrainers(): Record<string, TrainerRec> {
   if (!trilogyTrainers) {
     const names = new Map(DEX_IDX.map((p) => [p.i, p.n]));
     trilogyTrainers = {};
-    for (const [id, trainer] of Object.entries(_trainersCache)) {
+    const roster = { ..._trainersCache };
+    for (const mon of Object.values(_trMonsCache)) {
+      if (!mon.regionalLocation) {
+        continue;
+      }
+      const keys = Array.from({ length: 6 }, (_, slot) => `${mon.tid}:${slot}`).filter((key) => _trMonsCache[key]);
+      roster[mon.tid] = { n: mon.tr, r: 'Elite Route', f: mon.f, loc: mon.regionalLocation, k: keys };
+    }
+    for (const [id, trainer] of Object.entries(roster)) {
       const presentKeys = trainer.k.filter((key) => Boolean(_trMonsCache[key]));
       const keys = presentKeys.length > 0 ? presentKeys : trainer.k;
       const terms = keys.flatMap((key) => {

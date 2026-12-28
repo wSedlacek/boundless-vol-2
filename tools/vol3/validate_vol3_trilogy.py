@@ -29,8 +29,8 @@ VOL3_DATA = ROOT / "data" / "vol3"
 VOL3_SRC = ROOT / "compat" / "boundless-vol3" / "src"
 
 from tools.vol2.team_design import challenge_roster, odd_double, odd_doubles  # noqa: E402
-from tools.vol3 import build_dex_manifest, placements, team_laws, wild_laws  # noqa: E402
-from tools.vol3.teams import campaign_trainers  # noqa: E402
+from tools.vol3 import build_dex_manifest, kanto_region, placements, team_laws, wild_laws  # noqa: E402
+from tools.vol3.teams import campaign_trainers, johto_extra_trainers, kanto_trainers  # noqa: E402
 from tools.vol2.vol2_lib import (  # noqa: E402
     BANNED_ITEMS,
     BANNED_MOVES,
@@ -631,6 +631,18 @@ def validate_all() -> list[str]:
 
     # 3. Complete 56 Handcrafted BW1 Boss/Rival Rosters + Act I & Act III Doctrine Laws 14, 15a, 15b, 3e, 16
     move_cats, sp_abs = _load_romfree_battle_metadata()
+    kanto = {t["id"]: t for t in kanto_trainers()}
+    kanto_region.interior_cast(kanto.values())
+    johto_extra = {t["id"]: t for t in johto_extra_trainers()}
+    for trainer in (*kanto.values(), *johto_extra.values()):
+        region = 'Johto' if trainer['id'] in johto_extra else "Kanto"
+        if region == "Johto":
+            kanto_region.check_challenger(trainer)
+        _audit_trainer_roster_doctrine(
+            f"{region} {trainer['id']} ({trainer['name']})", trainer['pokemon'],
+            is_boss=False, battle_format="Single", move_cats=move_cats, sp_abs=sp_abs,
+            known_stones=all_known_stones, errors=errors,
+        )
     tr_by_id = {int(b["bw1_trainer_id"]): b for b in tr["boss_overrides"]}
     for window in act1["windows"]:
         wcap = int(window["cap"])
@@ -1213,9 +1225,9 @@ def validate_all() -> list[str]:
 
     act_two = campaign_trainers()
     errors.extend(team_laws.challenge(act_two))
-    errors.extend(team_laws.pacing(act_two))
+    errors.extend(team_laws.pacing(act_two, [t["pokemon"] for t in kanto.values() if t["map"] not in kanto_region.GYMS], johto_extra.values()))
     errors.extend(team_laws.rescaled())
-    errors.extend(team_laws.fair_sets(act_two, tr["boss_overrides"]))
+    errors.extend(team_laws.fair_sets(act_two | kanto | johto_extra, tr["boss_overrides"]))
     errors.extend(team_laws.briefings(cur["milestones"], tr["boss_overrides"], act_two))
     rebuilt = {g["id"]: g["pokemon"] for g in opt_a["gym_leaders"]}
     errors.extend(team_laws.spoken({tid: team["pokemon"] for tid, team in act_two.items()} | rebuilt))

@@ -99,6 +99,62 @@ index c7d5f2e662..42247d3c84 100644
          return CARD_RESULT_UNSUPPORTED;
  
      switch (request) {
+diff --git a/src/app/bag/bag_item_menu.c b/src/app/bag/bag_item_menu.c
+index 2f938b2cf6..a4ebe3dc7d 100644
+--- a/src/app/bag/bag_item_menu.c
++++ b/src/app/bag/bag_item_menu.c
+@@ -7,6 +7,8 @@
+ #include "bb2_ui.h"
+ #include "bb2_bag_autosort.h"
+ #include "system/game/game_event_work.h"
++#include "system/sound/sound_field_sound.h"
++#include "vol3_campaign.h"
+ #include "app/bag/bag_item_menu_display.h"
+ #include "constants/arc.h"
+ #include "constants/items.h"
+@@ -176,6 +178,7 @@ static void ItemMenu_StateUseLightStone(ItemMenuWork *work);
+ static void ItemMenu_StateShowMessage(ItemMenuWork *work);
+ static void ItemMenu_ShowItemMessage(ItemMenuWork *work, u32 messageId);
+ static BOOL ItemMenu_UseInField(ItemMenuWork *work, u32 action, u32 result, BOOL consume);
++static BOOL ItemMenu_UseGBSounds(ItemMenuWork *work);
+ static BOOL ItemMenu_UseBicycle(ItemMenuWork *work);
+ static BOOL ItemMenu_UseTownMap(ItemMenuWork *work);
+ static BOOL ItemMenu_UsePalettePad(ItemMenuWork *work);
+@@ -274,6 +277,7 @@ static void ItemMenu_SaveFreeSpaceFilter(BagCursor *cursor, u32 mode, u32 result
+ const GameProcFunctions BAG_PROC_FUNCTIONS = { ItemMenuProc_Init, ItemMenuProc_Main, ItemMenuProc_Exit };
+ 
+ static const ItemMenuFieldUse sItemMenuFieldUses[] = {
++    { ITEM_GB_SOUNDS, 1, ItemMenu_UseGBSounds },
+     { ITEM_BICYCLE, 1, ItemMenu_UseBicycle },
+     { ITEM_TOWN_MAP, 1, ItemMenu_UseTownMap },
+     { ITEM_PAL_PAD, 1, ItemMenu_UsePalettePad },
+@@ -783,6 +787,17 @@ static BOOL ItemMenu_UseInField(ItemMenuWork *work, u32 action, u32 result, BOOL
+     return FALSE;
+ }
+ 
++static BOOL ItemMenu_UseGBSounds(ItemMenuWork *work) {
++    GameData *gd = work->gameData;
++    BOOL enabled = vol3_toggle_gb_sounds(gd);
++    static const u16 on[] = { 'G','B',' ','S','o','u','n','d','s',' ','o','n','.',0xffff };
++    static const u16 off[] = { 'G','B',' ','S','o','u','n','d','s',' ','o','f','f','.',0xffff };
++    FieldSound_SetBGMOnPlayerExStateChange(GameData_GetFieldSoundSystem(gd), gd, GetGameDataNowSpawnZone(gd)->zoneId);
++    GFL_StringBufCopyString(work->expandBuf, enabled ? on : off, enabled ? NELEMS(on) : NELEMS(off));
++    ItemMenu_SetState(work, ItemMenu_StateShowMessage);
++    return FALSE;
++}
++
+ static BOOL ItemMenu_UseBicycle(ItemMenuWork *work) {
+     u8 blocked = PlayerActionPerms_IsActionBlocked(work->perms, PLAYER_ACTION_BICYCLE);
+ 
+@@ -2001,7 +2016,7 @@ static void ItemMenu_SetUseAction(ItemMenuWork *work, ItemData *data, BagItem *s
+             actions[0] = ITEM_MENU_ACTION_USE;
+         }
+     }
+-    if (slot->item == ITEM_LIGHT_STONE || slot->item == ITEM_DARK_STONE) {
++    if (slot->item == ITEM_LIGHT_STONE || slot->item == ITEM_DARK_STONE || slot->item == ITEM_GB_SOUNDS) {
+         actions[0] = ITEM_MENU_ACTION_USE;
+     }
+ }
 diff --git a/src/app/party_list/party_list_status_recover.c b/src/app/party_list/party_list_status_recover.c
 index 79a4650b18..5085bf66fd 100644
 --- a/src/app/party_list/party_list_status_recover.c
@@ -723,6 +779,28 @@ index f1ca186607..6fbe5ff84c 100644
              FieldActor_NextActionCommandState(actor);
              return TRUE;
          }
+diff --git a/src/field/camera/camera_entrance_camera.c b/src/field/camera/camera_entrance_camera.c
+index ca69a1ea7c..075924b5b2 100644
+--- a/src/field/camera/camera_entrance_camera.c
++++ b/src/field/camera/camera_entrance_camera.c
+@@ -7,6 +7,7 @@
+ #include "constants/arc.h"
+ #include "constants/directions.h"
+ #include "constants/sound.h"
++#include "vol3_campaign.h"
+ #include "field/actor/actor.h"
+ #include "field/actor/actor_action_command.h"
+ #include "field/actor/actor_pair_system.h"
+@@ -328,7 +329,8 @@ static BOOL EventWarpSequenceOut_ShouldKeepBGM(WarpOutData *out) {
+         return FALSE;
+     }
+     if (EventWarpSequenceOut_GetPlayerExState(out) == FIELD_PLAYER_EXSTATE_CYCLING &&
+-        GameData_GetNowBGM(gameData) == SEQ_BGM_BICYCLE) {
++        (GameData_GetNowBGM(gameData) == SEQ_BGM_BICYCLE || GameData_GetNowBGM(gameData) == VOL3_HG_CYCLING ||
++         GameData_GetNowBGM(gameData) == VOL3_HG_CYCLING + 179)) {
+         return FALSE;
+     }
+     return TRUE;
 diff --git a/src/field/encounter/encounter_respawn_zone.c b/src/field/encounter/encounter_respawn_zone.c
 index 6595be014b..22021b166b 100644
 --- a/src/field/encounter/encounter_respawn_zone.c
@@ -785,7 +863,7 @@ index 6595be014b..22021b166b 100644
          }
      }
 diff --git a/src/field/event/event_battle.c b/src/field/event/event_battle.c
-index b011f07a73..32b3808772 100644
+index b011f07a73..c6b3961ea5 100644
 --- a/src/field/event/event_battle.c
 +++ b/src/field/event/event_battle.c
 @@ -18,6 +18,8 @@
@@ -807,16 +885,29 @@ index b011f07a73..32b3808772 100644
          pkm = PokemonParty_GetPkm(BattleSetup_GetParty(work->setup, 1), 0);
          species = PokemonParty_GetParam(pkm, PKM_PARAM_SPECIES, NULL);
          form = PokemonParty_GetParam(pkm, PKM_PARAM_FORM, NULL);
-@@ -324,6 +329,8 @@ GameEvent *EventTrainerBattleCall_Create(GameSystem *gsys, Field *field, u32 sty
+@@ -201,6 +206,10 @@ static GameEventReturnCode EventWildBattleCall_Callback(GameEvent *event, u32 *s
+                                       field, &battleWork->encounterEffect, &battleWork->setup->fieldSituation.bgm);
+         bb2_battle_override_wild_env(Field_GetPlayerStateZoneID(field), &battleWork->setup->fieldSituation.bgm,
+                                      &battleWork->setup->fieldSituation.windowBgm);
++        vol3_campaign_override_wild_bgm(Field_GetPlayerStateZoneID(field), &battleWork->setup->fieldSituation.bgm,
++                                        &battleWork->setup->fieldSituation.windowBgm);
++        vol3_battle_music(GSYS_GetGameData(gsys), &battleWork->setup->fieldSituation.bgm,
++                          &battleWork->setup->fieldSituation.windowBgm);
+         GameEvent_ChainNext(event, battle);
+         (*state)++;
+         break;
+@@ -324,6 +333,10 @@ GameEvent *EventTrainerBattleCall_Create(GameSystem *gsys, Field *field, u32 sty
      EventBattleCall_DecideEnvTrainer(trainerId, field, &data->encounterEffect, &data->setup->fieldSituation.bgm);
      bb2_battle_override_trainer_env((u16)trainerId, Field_GetPlayerStateZoneID(field), &data->encounterEffect,
                                      &data->setup->fieldSituation.bgm, &data->setup->fieldSituation.windowBgm);
-+    vol3_campaign_override_trainer_bgm((u16)trainerId, &data->setup->fieldSituation.bgm,
++    vol3_campaign_override_trainer_bgm((u16)trainerId, Field_GetPlayerStateZoneID(field), &data->setup->fieldSituation.bgm,
 +                                       &data->setup->fieldSituation.windowBgm);
++    vol3_battle_music(GSYS_GetGameData(gsys), &data->setup->fieldSituation.bgm,
++                      &data->setup->fieldSituation.windowBgm);
      EffectEncounter_ConsumeSpot(Field_GetEncounterSystem(field));
      return event;
  }
-@@ -691,11 +698,21 @@ static void EventBattleCall_BroadcastBattleResult(EventBattleCallWork *data) {
+@@ -691,11 +704,21 @@ static void EventBattleCall_BroadcastBattleResult(EventBattleCallWork *data) {
              EventBattleCall_BroadcastWildBattle(setup, BATTLE_BEACON_FOE_FLED);
          } else if (setup->result == BATTLE_RESULT_VICTORY) {
              EventBattleCall_BroadcastWildBattle(setup, BATTLE_BEACON_WIN);
@@ -1681,7 +1772,7 @@ index dec9d4e273..c948a6f405 100644
              u16 over = bb2_get_level_cap_override();
              if (over >= 1u && over <= 99u) {
 diff --git a/src/pml/pml_trainer_tool.c b/src/pml/pml_trainer_tool.c
-index 33e9982185..d46adac802 100644
+index 33e9982185..869ea70303 100644
 --- a/src/pml/pml_trainer_tool.c
 +++ b/src/pml/pml_trainer_tool.c
 @@ -24,6 +24,7 @@
@@ -1723,7 +1814,7 @@ index 33e9982185..d46adac802 100644
  }
  
  static u8 TrainerUtil_IsIDBattleInst(int trainerId) {
-+    if (vol3_uses_act_one_trainer_data(trainerId)) {
++    if (vol3_uses_extended_trainer_data(trainerId)) {
 +        return FALSE;
 +    }
      return trainerId >= TRAINER_ID_BATTLE_INST_START;
@@ -1888,6 +1979,41 @@ index 7c6e86ed64..df40d75215 100644
      u32 count = 0;
      u32 badges;
  
+diff --git a/src/system/sound/sound_field_sound.c b/src/system/sound/sound_field_sound.c
+index 9c07f0c923..3a84e58e3c 100644
+--- a/src/system/sound/sound_field_sound.c
++++ b/src/system/sound/sound_field_sound.c
+@@ -5,6 +5,8 @@
+ 
+ #include "types.h"
+ #include "constants/sound.h"
++#include "bb2_jukebox.h"
++#include "vol3_campaign.h"
+ #include "field/player/player_state.h"
+ #include "system/game/game_data.h"
+ #include "system/game/game_event_work.h"
+@@ -120,7 +122,7 @@ static u32 GetPlayerLandSurfCycleState(GameData *gameData) {
+ }
+ 
+ static u32 GetRegularZoneBGMID(GameData *gameData, s32 zoneId, u8 season) {
+-    return DecideZoneHeaderBGMID(zoneId, season);
++    return bb2_jukebox_decide_zone_bgm(vol3_music(gameData, DecideZoneHeaderBGMID(zoneId, season)));
+ }
+ 
+ static u32 GetZoneBGMOverrideID(GameData *gameData, s32 zoneId) {
+@@ -165,10 +167,10 @@ static u32 GetMapBGMIDByPlayerState(GameData *gameData, s32 zoneId, u8 season) {
+         return bgm;
+     }
+     if (exState == FIELD_PLAYER_EXSTATE_SURF && GetZoneFlagsEnableCycleSurfBGM(zoneId)) {
+-        return SEQ_BGM_NAMINORI;
++        return vol3_music(gameData, vol3_travel_bgm(zoneId, SEQ_BGM_NAMINORI));
+     }
+     if (exState == FIELD_PLAYER_EXSTATE_CYCLING && GetZoneFlagsEnableCycleSurfBGM(zoneId)) {
+-        return SEQ_BGM_BICYCLE;
++        return vol3_music(gameData, vol3_travel_bgm(zoneId, SEQ_BGM_BICYCLE));
+     }
+     return GetRegularZoneBGMID(gameData, zoneId, season);
+ }
 diff --git a/src/system/zone/zone_area_data.c b/src/system/zone/zone_area_data.c
 index cfeffed2f4..b090505150 100644
 --- a/src/system/zone/zone_area_data.c

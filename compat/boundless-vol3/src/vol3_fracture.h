@@ -30,9 +30,9 @@ extern "C" {
 #define VOL3_ESCAPE_START_Z                 5
 #define VOL3_JOIN_X                         12
 #define VOL3_JOIN_Z                         18
-/* Below N and Ghetsis, in a column the dragon does not block (tools/vol3/build_vol3_pak.py: CODE_LANDINGS) */
-#define VOL3_RETURN1_X                      17
-#define VOL3_RETURN1_Z                      27
+/* Rosa's Act II battle tile (tools/vol3/build_vol3_pak.py: CODE_LANDINGS) */
+#define VOL3_RETURN1_X                      15
+#define VOL3_RETURN1_Z                      16
 
 /* Pure host-testable Giant Chasm Fracture, Return #1/#2 & Story Action core. */
 typedef bool (*Vol3Vault2IsOccupiedFn)(const uint8_t box_mon_136[VOL3_BOX_MON_RAW_BYTES], void *ctx);

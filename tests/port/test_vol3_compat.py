@@ -98,6 +98,8 @@ class TestVol3Compat(unittest.TestCase):
             "VOL3_BW1_TEXT_BANK_BASE",
             "VOL3_BW1_FRONT_SPRITE_BASE",
             "VOL3_BW1_TRAINER_BASE",
+            "VOL3_KANTO_TRAINER_COUNT",
+            "VOL3_JOHTO_EXTRA_COUNT",
             "VOL3_BW1_ENCOUNTER_BASE",
             "VOL3_BW1_FLAG_BASE",
             "VOL3_BW1_FLAG_COUNT",
@@ -162,16 +164,20 @@ int main(int argc, char **argv) {
             assert(vol3_bw1_global_entry(start, start + VOL3_BW1_TRAINER_BASE + i) == i);
         }
         for (unsigned id = 1340; id <= 1343; ++id) {
-            assert(vol3_uses_act_one_trainer_data(id));
+            assert(vol3_uses_extended_trainer_data(id));
             assert(!VOL3_IS_BW1_TRAINER(id));
             assert(vol3_bw1_global_entry(start, start + id) == 0);
         }
         assert(vol3_bw1_global_entry(start, start + 616) == 616);
     }
-    assert(!vol3_uses_act_one_trainer_data(1339));
-    assert(vol3_uses_act_one_trainer_data(1344));
-    assert(vol3_uses_act_one_trainer_data(1959));
-    assert(!vol3_uses_act_one_trainer_data(1960));
+    assert(!vol3_uses_extended_trainer_data(1339));
+    assert(vol3_uses_extended_trainer_data(1344));
+    assert(vol3_uses_extended_trainer_data(1959));
+    for (unsigned id = 1960; id < 2069; ++id) {
+        assert(vol3_uses_extended_trainer_data(id));
+        assert(!VOL3_IS_BW1_TRAINER(id));
+    }
+    assert(!vol3_uses_extended_trainer_data(2069));
     assert(vol3_bw1_global_entry(7000, 7042) == 42);
 
     assert(argc == 2);
@@ -265,6 +271,10 @@ int main(int argc, char **argv) {
     assert(vol3_static_is_flag_suppressed(0x30DBu, false)); /* Suppresses BW2 Pledge Grove Keldeo duplicate! */
 
     assert(vol3_static_is_flag_suppressed(0x3E80u, false));
+    assert(vol3_static_is_flag_suppressed(0x3EBFu, false));
+    assert(!vol3_static_is_flag_suppressed(0x3EC0u, false)); /* Kanto visits before the ending */
+    assert(!vol3_static_is_flag_suppressed(0x3ECAu, false)); /* no Kanto page on packs without maps */
+    assert(vol3_static_is_flag_suppressed(0x3ECCu, false));
     assert(vol3_static_is_flag_suppressed(0x3EFEu, false));
     assert(vol3_static_is_flag_suppressed(0x3EFFu, false));
     vol3_save_set_campaign_stage(VOL3_STAGE_TRUE_ENDING);

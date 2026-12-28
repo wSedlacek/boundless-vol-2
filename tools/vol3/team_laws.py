@@ -157,12 +157,14 @@ def challenge(teams):
     return errors
 
 
-def pacing(teams):
+def pacing(teams, kanto, johto_extra):
     """Law 17. Vol. III routes hold more items than Vol. II's on purpose, but stay as short."""
     errors, regions = [], defaultdict(list)
     for route in json.loads((DATA / 'vol2/trainers_routes.json').read_text())['trainers']:
         if team := teams.get(route['id']):
             regions[route['region']].append(team['pokemon'])
+    regions["Kanto"] = kanto
+    regions["Johto"].extend(t["pokemon"] for t in johto_extra)
     for region, parties in regions.items():
         size = sum(map(len, parties)) / len(parties)
         if not 2.2 <= size <= 2.8:

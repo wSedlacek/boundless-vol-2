@@ -45,7 +45,7 @@ from tools.story.stage_inspect import (  # noqa: E402
 )
 from tools.vol3.field_events import audit_events, map_events  # noqa: E402
 from tools.vol3.cameos import GUESTS, place_guests  # noqa: E402
-from tools.vol3.teams import act_one_teams, compile_teams, encode_guests, reunion_bosses, verify_vol2_parties  # noqa: E402
+from tools.vol3.teams import act_one_teams, compile_teams, encode_guests, encode_regional_trainer, johto_extra_trainers, kanto_trainers, reunion_bosses, verify_vol2_parties  # noqa: E402
 from tools.vol3.bw1_badge_case import build_badge_case  # noqa: E402
 from tools.vol3.aspertia import lookout_dialogue, lookout_script  # noqa: E402
 from tools.vol3.apply_heartfelt_maps import apply_heartfelt_johto_maps  # noqa: E402
@@ -53,6 +53,7 @@ from tools.vol3.johto_trainers import apply_johto_option_a_trainers  # noqa: E40
 from tools.vol3.story_scripts import apply_vol3_story_scripts  # noqa: E402
 from tools.vol3.story_act2_and_gyms import apply_act2_and_gym_story_patches  # noqa: E402
 from tools.vol3.gag_endings import add_loss_messages, apply_gag_endings  # noqa: E402
+from tools.vol3 import kanto_region  # noqa: E402
 from tools.vol3.kanto import NEW_ZONES, PWT_CAMEO_SHEETS, apply_kanto, patch_chargestone_pokedex, patch_mistralton_colress, patch_pwt_cameo_sheet  # noqa: E402
 from tools.vol3.stage_exits import audit_stage_exits  # noqa: E402
 from tools.vol3.story_act3_expansion import apply_vol3_act3_expansion  # noqa: E402
@@ -224,50 +225,56 @@ def _read_sdat_symb_list(sdat_bytes: bytes, list_idx: int) -> dict[int, str]:
     return out
 
 
-def merge_bw1_bgm_into_sdat(bw1_sdat: bytes, bw2_sdat: bytes) -> tuple[bytes, dict[int, int], list[tuple[int, int, str]]]:
-    """Append all 27 BW1-only BGM tracks (SSEQ + SBNK + SWAR) into BB2's B2CT SDAT.
+def merge_bgm_into_sdat(source: bytes, target: bytes, *, heartfelt=False) -> tuple[bytes, dict[int, int], list[tuple[int, int, str]]]:
+    """Append local Nitro music and its bank and wave dependencies to the compact BB2 archive."""
+    src_seq_names = _read_sdat_symb_list(source, 0)
+    src_bnk_names = _read_sdat_symb_list(source, 2)
+    src_wa_names = _read_sdat_symb_list(source, 3)
 
-    Returns `(merged_sdat_bytes, bw1_to_vol3_seq_map, imported_tracks)` where each
-    entry in `imported_tracks` is `(bw1_seq_id, vol3_seq_id, symbol_name)`.
-    """
-    b1_seq_names = _read_sdat_symb_list(bw1_sdat, 0)
-    b1_bnk_names = _read_sdat_symb_list(bw1_sdat, 2)
-    b1_wa_names = _read_sdat_symb_list(bw1_sdat, 3)
+    def target_ids(table):
+        # Heartfelt uses its own instrument banks even where the symbol names match.
+        if heartfelt:
+            return {}
+        return {name: i for i, name in _read_sdat_symb_list(target, table).items()}
 
-    b2_seq_by_name = {n: i for i, n in _read_sdat_symb_list(bw2_sdat, 0).items()}
-    b2_bnk_by_name = {n: i for i, n in _read_sdat_symb_list(bw2_sdat, 2).items()}
-    b2_wa_by_name = {n: i for i, n in _read_sdat_symb_list(bw2_sdat, 3).items()}
+    dst_seq_by_name = target_ids(0)
+    dst_bnk_by_name = target_ids(2)
+    dst_wa_by_name = target_ids(3)
 
-    # Parse BW1 SDAT INFO + FAT (standard Nitro offset-table layout)
-    io1 = struct.unpack_from("<I", bw1_sdat, 0x18)[0]
-    fo1 = struct.unpack_from("<I", bw1_sdat, 0x20)[0]
-    fat1_cnt = struct.unpack_from("<I", bw1_sdat, fo1 + 8)[0]
-    fat1 = [struct.unpack_from("<II", bw1_sdat, fo1 + 12 + i * 16) for i in range(fat1_cnt)]
-    l1_seq = struct.unpack_from("<I", bw1_sdat, io1 + 8)[0]
-    l1_bnk = struct.unpack_from("<I", bw1_sdat, io1 + 16)[0]
-    l1_wa = struct.unpack_from("<I", bw1_sdat, io1 + 20)[0]
+    # Parse source SDAT INFO + FAT (standard Nitro offset-table layout)
+    io1 = struct.unpack_from("<I", source, 0x18)[0]
+    fo1 = struct.unpack_from("<I", source, 0x20)[0]
+    fat1_cnt = struct.unpack_from("<I", source, fo1 + 8)[0]
+    fat1 = [struct.unpack_from("<II", source, fo1 + 12 + i * 16) for i in range(fat1_cnt)]
+    l1_seq = struct.unpack_from("<I", source, io1 + 8)[0]
+    l1_bnk = struct.unpack_from("<I", source, io1 + 16)[0]
+    l1_wa = struct.unpack_from("<I", source, io1 + 20)[0]
 
-    def b1_file(fid: int) -> bytes:
+    def src_file(fid: int, magic: bytes) -> bytes:
         off, sz = fat1[fid]
-        return bw1_sdat[off : off + sz]
+        if source[off : off + 4] != magic or off + sz > len(source):
+            raise ValueError(f"Invalid {magic!r} dependency at SDAT file {fid}")
+        return source[off : off + sz]
 
     # Parse BB2 B2CT SDAT header & packed INFO tables
-    io2, isz2, fo2, fsz2, po2, psz2 = struct.unpack_from("<6I", bw2_sdat, 0x18)
-    assert bw2_sdat[:4] == b"SDAT" and struct.unpack_from("<I", bw2_sdat, 8)[0] == len(bw2_sdat)
-    assert bw2_sdat[io2 + 60 : io2 + 64] == b"B2CT", "Expected B2CT compacted BB2 SDAT"
+    io2, isz2, fo2, fsz2, po2, psz2 = struct.unpack_from("<6I", target, 0x18)
+    assert target[:4] == b"SDAT" and struct.unpack_from("<I", target, 8)[0] == len(target)
+    assert target[io2 + 60 : io2 + 64] == b"B2CT", "Expected B2CT compacted BB2 SDAT"
 
-    tbl_rel = [struct.unpack_from("<I", bw2_sdat, io2 + 8 + 4 * k)[0] for k in range(8)]
-    old_seq_cnt = struct.unpack_from("<I", bw2_sdat, io2 + tbl_rel[0])[0]
-    old_bnk_cnt = struct.unpack_from("<I", bw2_sdat, io2 + tbl_rel[2])[0]
-    old_wa_cnt = struct.unpack_from("<I", bw2_sdat, io2 + tbl_rel[3])[0]
-    old_fat_cnt = struct.unpack_from("<I", bw2_sdat, fo2 + 8)[0]
+    tbl_rel = [struct.unpack_from("<I", target, io2 + 8 + 4 * k)[0] for k in range(8)]
+    old_seq_cnt = struct.unpack_from("<I", target, io2 + tbl_rel[0])[0]
+    old_bnk_cnt = struct.unpack_from("<I", target, io2 + tbl_rel[2])[0]
+    old_wa_cnt = struct.unpack_from("<I", target, io2 + tbl_rel[3])[0]
+    old_fat_cnt = struct.unpack_from("<I", target, fo2 + 8)[0]
 
-    # Collect BW1-only BGM tracks in deterministic ascending BW1 sequence ID order
-    missing = sorted(
-        (sid, name)
-        for sid, name in b1_seq_names.items()
-        if "BGM" in name and name not in b2_seq_by_name
-    )
+    if heartfelt:
+        # Main score and GB Sounds, excluding tests, item jingles and sound effects.
+        if old_seq_cnt != 3030:
+            raise ValueError("Heartfelt sequence base no longer matches VOL3_HG_OFFSET")
+        missing = [(i, src_seq_names[i]) for i in (*range(1004, 1183), *range(1216, 1358))]
+    else:
+        missing = sorted((i, name) for i, name in src_seq_names.items()
+                         if "BGM" in name and name not in dst_seq_by_name)
 
     new_blobs: list[bytes] = []
     new_seq_recs = bytearray()
@@ -279,55 +286,57 @@ def merge_bw1_bgm_into_sdat(bw1_sdat: bytes, bw2_sdat: bytes) -> tuple[bytes, di
     imported: list[tuple[int, int, str]] = []
     id_map: dict[int, int] = {}
 
-    for bw1_sid, name in b1_seq_names.items():
-        if name in b2_seq_by_name:
-            id_map[bw1_sid] = b2_seq_by_name[name]
+    for sid, name in src_seq_names.items():
+        if name in dst_seq_by_name:
+            id_map[sid] = dst_seq_by_name[name]
 
     def alloc_file(blob: bytes) -> int:
         fid = old_fat_cnt + len(new_blobs)
         new_blobs.append(blob)
         return fid
 
-    for k, (bw1_sid, name) in enumerate(missing):
+    for k, (sid, name) in enumerate(missing):
         vol3_sid = old_seq_cnt + k
-        seo = struct.unpack_from("<I", bw1_sdat, io1 + l1_seq + 4 + bw1_sid * 4)[0]
-        sfid, _sunk, b1_bank, vol, cpr, ppr, ply = struct.unpack_from("<HHHBBBB", bw1_sdat, io1 + seo)
-        new_sfid = alloc_file(b1_file(sfid))
+        seo = struct.unpack_from("<I", source, io1 + l1_seq + 4 + sid * 4)[0]
+        sfid, _sunk, src_bank, vol, cpr, ppr, ply = struct.unpack_from("<HHHBBBB", source, io1 + seo)
+        if heartfelt:
+            ply = 0  # Gen V routes both field and battle music to the BGM player.
+        new_sfid = alloc_file(src_file(sfid, b"SSEQ"))
 
-        bname = b1_bnk_names[b1_bank]
-        if bname in b2_bnk_by_name:
-            vol3_bank = b2_bnk_by_name[bname]
-        elif b1_bank in added_bnk_map:
-            vol3_bank = added_bnk_map[b1_bank]
+        bname = src_bnk_names[src_bank]
+        if bname in dst_bnk_by_name:
+            vol3_bank = dst_bnk_by_name[bname]
+        elif src_bank in added_bnk_map:
+            vol3_bank = added_bnk_map[src_bank]
         else:
-            beo = struct.unpack_from("<I", bw1_sdat, io1 + l1_bnk + 4 + b1_bank * 4)[0]
-            bfid, _bunk, w0, w1, w2, w3 = struct.unpack_from("<HHHHHH", bw1_sdat, io1 + beo)
-            new_bfid = alloc_file(b1_file(bfid))
+            beo = struct.unpack_from("<I", source, io1 + l1_bnk + 4 + src_bank * 4)[0]
+            bfid, _bunk, w0, w1, w2, w3 = struct.unpack_from("<HHHHHH", source, io1 + beo)
+            new_bfid = alloc_file(src_file(bfid, b"SBNK"))
             out_waves = []
             for w in (w0, w1, w2, w3):
                 if w == 0xFFFF:
                     out_waves.append(0xFFFF)
                 else:
-                    wname = b1_wa_names[w]
-                    if wname in b2_wa_by_name:
-                        out_waves.append(b2_wa_by_name[wname])
+                    wname = src_wa_names[w]
+                    if wname in dst_wa_by_name:
+                        out_waves.append(dst_wa_by_name[wname])
                     elif w in added_wa_map:
                         out_waves.append(added_wa_map[w])
                     else:
-                        weo = struct.unpack_from("<I", bw1_sdat, io1 + l1_wa + 4 + w * 4)[0]
-                        wfid, _wunk = struct.unpack_from("<HH", bw1_sdat, io1 + weo)
-                        new_wfid = alloc_file(b1_file(wfid))
+                        weo = struct.unpack_from("<I", source, io1 + l1_wa + 4 + w * 4)[0]
+                        wfid, _wunk = struct.unpack_from("<HH", source, io1 + weo)
+                        new_wfid = alloc_file(src_file(wfid, b"SWAR"))
                         vol3_wa = old_wa_cnt + len(added_wa_map)
                         added_wa_map[w] = vol3_wa
                         new_wa_recs.extend(struct.pack("<HH", new_wfid, 0))
                         out_waves.append(vol3_wa)
             vol3_bank = old_bnk_cnt + len(added_bnk_map)
-            added_bnk_map[b1_bank] = vol3_bank
+            added_bnk_map[src_bank] = vol3_bank
             new_bnk_recs.extend(struct.pack("<HHHHHH", new_bfid, 0, *out_waves))
 
         new_seq_recs.extend(struct.pack("<HHH6B", new_sfid, 0, vol3_bank, vol, cpr, ppr, ply, 0, 0))
-        id_map[bw1_sid] = vol3_sid
-        imported.append((bw1_sid, vol3_sid, name))
+        id_map[sid] = vol3_sid
+        imported.append((sid, vol3_sid, name))
 
     # Rebuild INFO block cleanly: append to packed tables 0 (seq), 2 (bank), 3 (wave)
     d0 = len(new_seq_recs)
@@ -335,10 +344,10 @@ def merge_bw1_bgm_into_sdat(bw1_sdat: bytes, bw2_sdat: bytes) -> tuple[bytes, di
     d3 = len(new_wa_recs)
     d_tail = d0 + d2 + d3
     new_info_sz = isz2 + d_tail
-    if new_info_sz > 0x10400:
-        raise ValueError(f"Merged SDAT INFO size 0x{new_info_sz:x} exceeds static sBoundlessSndArcInfoBuf (0x10400)")
+    if new_info_sz > 0x11000:
+        raise ValueError(f"Merged SDAT INFO size 0x{new_info_sz:x} exceeds static sBoundlessSndArcInfoBuf (0x11000)")
 
-    old_info = bw2_sdat[io2 : io2 + isz2]
+    old_info = target[io2 : io2 + isz2]
     t0, t1, t2, t3, t4 = tbl_rel[0], tbl_rel[1], tbl_rel[2], tbl_rel[3], tbl_rel[4]
 
     seg_hdr_t0 = bytearray(old_info[:t1])
@@ -397,16 +406,16 @@ def merge_bw1_bgm_into_sdat(bw1_sdat: bytes, bw2_sdat: bytes) -> tuple[bytes, di
     struct.pack_into("<II", new_fat, 4, new_fat_sz, new_fat_cnt)
     old_payload_start = po2 + 16
     for i in range(old_fat_cnt):
-        a, sz = struct.unpack_from("<II", bw2_sdat, fo2 + 12 + i * 16)
+        a, sz = struct.unpack_from("<II", target, fo2 + 12 + i * 16)
         if sz:
-            assert a >= old_payload_start and a + sz <= len(bw2_sdat)
+            assert a >= old_payload_start and a + sz <= len(target)
             struct.pack_into("<II", new_fat, 12 + i * 16, a + file_shift, sz)
         else:
             struct.pack_into("<II", new_fat, 12 + i * 16, a, 0)
 
     # Assemble appended FILE blobs at 32-byte boundaries
     appended_parts: list[bytes] = []
-    pos = len(bw2_sdat) + file_shift
+    pos = len(target) + file_shift
     for k, blob in enumerate(new_blobs):
         dst = (pos + 31) & ~31
         if dst > pos:
@@ -418,7 +427,7 @@ def merge_bw1_bgm_into_sdat(bw1_sdat: bytes, bw2_sdat: bytes) -> tuple[bytes, di
     if end > pos:
         appended_parts.append(bytes(end - pos))
 
-    new_hdr = bytearray(bw2_sdat[:io2])
+    new_hdr = bytearray(target[:io2])
     struct.pack_into("<I", new_hdr, 0x08, end)
     struct.pack_into("<I", new_hdr, 0x1C, new_info_sz)
     struct.pack_into("<I", new_hdr, 0x20, new_fo)
@@ -427,7 +436,7 @@ def merge_bw1_bgm_into_sdat(bw1_sdat: bytes, bw2_sdat: bytes) -> tuple[bytes, di
     struct.pack_into("<I", new_hdr, 0x2C, end - new_po)
 
     new_file_hdr = struct.pack("<4sIII", b"FILE", end - new_po, new_fat_cnt, 0)
-    merged = b"".join([new_hdr, new_info, new_fat, new_file_hdr, bw2_sdat[old_payload_start:], *appended_parts])
+    merged = b"".join([new_hdr, new_info, new_fat, new_file_hdr, target[old_payload_start:], *appended_parts])
     assert len(merged) == end
     return merged, id_map, imported
 
@@ -1119,7 +1128,7 @@ def normalize_bw1_trainer_nmar(blob: bytes) -> bytes:
 
 # Every (zone, x, z) that native code puts the player at
 CODE_LANDINGS = (
-    (604, 17, 27),    # vol3_fracture.h VOL3_RETURN1_X/Z
+    (604, 15, 16),    # vol3_fracture.h VOL3_RETURN1_X/Z
     (1120, 48, 88),   # vol3_fracture_check_return1_warp
     (1677, 786, 658),  # VOL3_STORY_ACT_RETURN2_ACCUMULA
     (1671, 5, 6),     # vol3_prepare_true_ending_continue_spawn
@@ -1129,7 +1138,7 @@ CODE_LANDINGS = (
     (1270, 12, 18),   # VOL3_JOIN_X/Z
 )
 # Their way out is a script, not a door: tools/vol3/kanto.py
-SCRIPTED_EXIT_ZONES = range(1268, 1273)
+SCRIPTED_EXIT_ZONES = set(NEW_ZONES) | set(kanto_region.ZONE.values())
 # Where the town map flies instead of the place's own zone (TownMap_SequenceMain)
 FLY_REDIRECTS = {490: 157, 1219: 1179}
 # No floor tiles to check: Castelia and Black's Victory Road arrive on a rail, and the League is one 64x64 map
@@ -1140,7 +1149,10 @@ WATER_TILES = {0x10, 0x11, 0x12, 0x15, 0x16, 0x17, 0x3D, 0x3E, 0x3F, 0x42, 0x43}
 def fly_landings(zone_data: bytes, places: list[bytes]) -> list[tuple[int, int, int]]:
     """Where Fly and Celebi's map put the player: each flyable place's position in its zone header."""
     out = []
-    for table, base in ((places[1], 0), (places[VOL3_BW1_TOWNMAP_DATA_FILE], VOL3_BW1_ZONE_BASE)):
+    tables = [(places[1], 0), (places[VOL3_BW1_TOWNMAP_DATA_FILE], VOL3_BW1_ZONE_BASE)]
+    if len(places) > 4:
+        tables.append((places[4], 0))
+    for table, base in tables:
         for row in range(0, len(table), 54):
             place = struct.unpack_from("<27H", table, row)
             if place[12] and (zone := FLY_REDIRECTS.get(place[0], place[0]) if not base else place[0]) not in UNTILED_ARRIVAL_ZONES:
@@ -1254,13 +1266,21 @@ def build_vol3_pak(
     bw1_sdat = bw1.files[bw1.filenames.idOf("wb_sound_data.sdat")]
     sdat_fid = vol2.filenames.idOf("swan_sound_data.sdat")
     bw2_sdat = vol2.files[sdat_fid]
-    merged_sdat, bgm_map, imported_bgms = merge_bw1_bgm_into_sdat(bw1_sdat, bw2_sdat)
-    vol2.files[sdat_fid] = merged_sdat
+    merged_sdat, bgm_map, imported_bgms = merge_bgm_into_sdat(bw1_sdat, bw2_sdat)
     print(
         f"[vol3-pak] SDAT BGM merged: {len(bgm_map)} sequences mapped, "
         f"{len(imported_bgms)} authentic BW1-only BGM tracks appended (IDs {imported_bgms[0][1]}..{imported_bgms[-1][1]}, "
         f"+{(len(merged_sdat) - len(bw2_sdat)) / (1024 * 1024):.2f} MiB)"
     )
+    path = kanto_region.sources()
+    region_source = kanto_region.Reference(path) if path else None
+    regional_tracks = []
+    if region_source:
+        sound = region_source.rom.getFileByName("data/sound/gs_sound_data.sdat")
+        merged_sdat, regional_bgm, regional_tracks = merge_bgm_into_sdat(sound, merged_sdat, heartfelt=True)
+        print(f"[vol3-pak] Heartfelt Gold: {len(regional_tracks)} regional music tracks")
+    vol2.files[sdat_fid] = merged_sdat
+
 
     stats: dict[str, dict] = {}
 
@@ -1378,9 +1398,12 @@ def build_vol3_pak(
     # New place names follow Johto's in the bank: Act I's Cold Storage, then Kanto's.
     cold_storage_place_id = struct.unpack_from("<H", load_narc(vol2, "a/0/0/2")[109], 2)[0]
     new_places = ["Cold Storage", *dict.fromkeys(place for _, _, place in NEW_ZONES.values())]
+    if region_source:
+        new_places.extend(place for place in kanto_region.PLACES if place not in new_places)
+    place_ids = {name: cold_storage_place_id + i for i, name in enumerate(new_places)}
     kanto_zones, stats["kanto"] = apply_kanto(
         scr_v2, txt_v2, ent_v2, load_narc(vol2, "a/0/1/2")[0],
-        {name: cold_storage_place_id + i for i, name in enumerate(new_places)},
+        place_ids, connected=bool(region_source),
     )
     save_narc(vol2, "a/0/1/2", [kanto_zones])
     stats["chargestone_pokedex"] = patch_chargestone_pokedex(scr_b1, txt_b1)
@@ -1397,6 +1420,10 @@ def build_vol3_pak(
     placements.check_gifts(scr_b1, scr_v2, ent_b1, load_narc(bw1, "a/0/1/2")[0], ZONE_STRUCT)
     stats["postgame_encounters"] = placements.install(
         scr_v2, txt_v2, ent_v2, list(ZONE_STRUCT.iter_unpack(kanto_zones)))
+
+    extra_rows = johto_extra_trainers()
+    kanto_region.install_johto_challengers(scr_v2, txt_v2, ent_v2, kanto_zones, extra_rows)
+    stats["johto_extra_trainers"] = len(extra_rows)
 
     txt_out = pad_and_extend_narc(txt_v2, VOL3_BW1_TEXT_BANK_BASE, txt_b1)
     stats["a/0/0/3"] = {"base": VOL3_BW1_TEXT_BANK_BASE, "added": len(txt_b1), "total": len(txt_out), "bytes": save_narc(vol2, "a/0/0/3", txt_out)}
@@ -1608,9 +1635,17 @@ def build_vol3_pak(
     guest_records = encode_guests(vol2, GUESTS, trd_v2)
     for tid, (header, _) in guest_records.items():
         trd_out[tid] = header
-    # TRPOKE (a/0/9/2 <- BW1 a/0/9/3) + Full 1,960-trainer x 3-difficulty TR3D table
+    # TRPOKE (a/0/9/2 <- BW1 a/0/9/3) + three difficulty profiles per trainer
     trp_out = pad_and_extend_narc(trp_v2_body, VOL3_BW1_TRAINER_BASE, trp_b1, pad_blob=trp_v2_body[0])
-    tr3d_total_trainers = VOL3_BW1_TRAINER_BASE + len(trp_b1)  # 1344 + 616 = 1960
+    kanto_rows = kanto_trainers()
+    regional_rows = kanto_rows + extra_rows
+    for trainer in regional_rows:
+        if trainer["id"] != len(trd_out) or len(trp_out) != len(trd_out):
+            raise ValueError("Regional trainer bank overlaps an existing party")
+        header, party = encode_regional_trainer(trainer, route_sets.lookup, route_sets.personal)
+        trd_out.append(header)
+        trp_out.append(party)
+    tr3d_total_trainers = len(trp_out)
     tr3d_buf = bytearray(struct.pack("<4sHHII", b"TR3D", 1, tr3d_total_trainers, 288, 0))
     tr3d_buf.extend(b"\0" * (tr3d_total_trainers * 288))
 
@@ -1645,10 +1680,12 @@ def build_vol3_pak(
     for tid, (_, party) in guest_records.items():
         trp_out[tid] = party
         write_profiles(tid, "route_tough")
+    for trainer in regional_rows:
+        write_profiles(trainer["id"], "route_tough")
     trp_out.append(bytes(tr3d_buf))
     stats["a/0/9/1"] = {
         "base": VOL3_BW1_TRAINER_BASE,
-        "added": len(trd_b1),
+        "added": len(trd_b1) + len(regional_rows),
         "bw1_handcrafted_bosses": len(bw1_trainer_overrides),
         "bw1_upgraded_route_trainers": bw1_upgraded_route_count,
         "johto_escalated_bosses": len(reunion_bosses()),
@@ -1658,7 +1695,7 @@ def build_vol3_pak(
 
     stats["a/0/9/2"] = {
         "base": VOL3_BW1_TRAINER_BASE,
-        "added": len(trp_b1),
+        "added": len(trp_b1) + len(regional_rows),
         "tr3d_trainer_count": tr3d_total_trainers,
         "tr3d_bytes": len(tr3d_buf),
         "total": len(trp_out),
@@ -1784,6 +1821,10 @@ def build_vol3_pak(
     for tid, custom_name in stats["johto_option_a_trainers"].get("trainer_name_overrides", {}).items():
         if 0 <= tid < len(v2_names):
             v2_names[tid] = encode_gen5_ascii(custom_name, tid)
+    for trainer in regional_rows:
+        if trainer["id"] != len(v2_names):
+            raise ValueError(f"Regional trainer name misalignment at {len(v2_names)}")
+        v2_names.append(encode_gen5_ascii(trainer["name"], trainer["id"]))
     sys_txt_v2[382] = pack_gen5_text_bank(v2_names)
 
     # Trainer messages: BB2[381] + BW1[189]
@@ -1893,6 +1934,11 @@ def build_vol3_pak(
         old_ofs = struct.unpack_from("<H", trofs_b1, off)[0]
         new_ofs = min(old_ofs + trtbl_byte_base, len(trtbl_out))
         trofs_out.extend(struct.pack("<H", new_ofs))
+    # Regional challengers speak through their field scripts.
+    for trainer in regional_rows:
+        if trainer["id"] * 2 != len(trofs_out):
+            raise ValueError(f"Regional dialogue offset misalignment at {len(trofs_out)//2}")
+        trofs_out.extend(struct.pack("<H", len(trtbl_out)))
     stats["a/0/9/0"] = {"bytes": save_narc(vol2, "a/0/9/0", [bytes(trofs_out)])}
 
     # 11. Wild Encounters (a/1/2/7 <- BW1 a/1/2/6) + Vol. 3 Trilogy Ecological Rebalance
@@ -2107,9 +2153,6 @@ def build_vol3_pak(
         "bw1_only_places": len(bw1_only_places),
         "total": len(zd_out) // ZONE_STRUCT.size,
         "bytes": save_narc(vol2, "a/0/1/2", [bytes(zd_out)]),
-        "actors_on_floor": check_actor_floors(original_entities, ent_out, bytes(zd_out),
-                                              load_narc(vol2, "a/0/0/9"), load_narc(vol2, "a/0/0/8"),
-                                              townmap_data),
     }
 
     # Derive all dex pages after the last encounter overlay, including the original Unova map.
@@ -2166,6 +2209,20 @@ def build_vol3_pak(
     # Opt-in Heartfelt-Gold retiled Johto map slice (gracefully skipped when upstream cache is absent).
     stats["heartfelt_johto_maps"] = apply_heartfelt_johto_maps(vol2)
 
+    if region_source:
+        stats["kanto_region"] = kanto_region.Region(vol2, region_source, place_ids, regional_bgm).build(kanto_rows)
+        townmap_data = load_narc(vol2, "a/0/8/5")
+        stats["a/0/1/2"]["total"] += len(kanto_region.ZONE)
+        stats["a/0/1/2"]["bytes"] = len(vol2.getFileByName("a/0/1/2"))
+    else:
+        print("[vol3-pak] Heartfelt Gold reference ROM absent. Using standalone Kanto Gyms.")
+
+    final_entities = load_narc(vol2, "a/1/2/6")
+    original_entities.extend([b""] * (len(final_entities) - len(original_entities)))
+    stats["a/0/1/2"]["actors_on_floor"] = check_actor_floors(
+        original_entities, final_entities, load_narc(vol2, "a/0/1/2")[0],
+        load_narc(vol2, "a/0/0/9"), load_narc(vol2, "a/0/0/8"), townmap_data)
+
     # Collect all NitroFS files in Vol. 2's file ID space and write the 3DS `.pak`
     stats["dynamic_title_screens"] = pack_vol3_dynamic_title_screens(vol2, bw1)
 
@@ -2214,6 +2271,7 @@ def build_vol3_pak(
         "bw1_global_scripts_count": len(global_scripts),
         "bw1_global_scripts": global_scripts,
         "imported_bw1_bgms_count": len(imported_bgms),
+        "imported_heartfelt_bgms_count": len(regional_tracks),
         "elapsed_seconds": round(time.monotonic() - t0, 2),
     }
     (out_dir / "vol3_pak_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")

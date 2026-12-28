@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Act III after the siege: the Dance Theater, Ho-Oh, the road to Kanto and the way back from it.
 
-Everything here is keyed on the story chapter in `VOL3_WORK_ACT3_CHAPTER`. Five zones are new. They
+Everything here is keyed on the story chapter in `VOL3_WORK_ACT3_CHAPTER`. The new zones
 reuse Unova interiors with their own scripts, text, actors and place names, in the ID range that stays
 free between Johto's last zone and Act I's first one.
 """
 from __future__ import annotations
 
 import struct
-from typing import Callable, Iterable
+from typing import Callable, Iterable, NamedTuple
 
 from tools.story.cinematic_director import (
     BGM_EMOTION,
@@ -25,13 +25,20 @@ from tools.story.cinematic_director import (
     OP_FADE_OUT_WHITE_Q,
     OP_FADE_WAIT,
     SHOT_STANDARD,
+    SHOT_WIDE,
     SPECIES_CELEBI,
     face_cmd,
     hop_in_place_cmd,
     recoil_cmd,
     walk_cmd,
 )
-from tools.vol3.story_act3_expansion import _emit_heal_sequence
+from tools.vol3.story_act3_expansion import (
+    GIANT_CHASM_ENT,
+    GIANT_CHASM_SCR,
+    GIANT_CHASM_TXT,
+    ZONE_GIANT_CHASM_CAVE,
+    _emit_heal_sequence,
+)
 from tools.vol3.story_dialogue import load_all_scene_strings
 from tools.vol3.story_johto_siege import (
     ACTOR_UID_PLAYER,
@@ -81,6 +88,7 @@ from tools.vol3.story_scripts import (
     OP_ACTOR_MSG,
     OP_CALL,
     SPECIES_HO_OH,
+    STAGE_ACT3_HILBERT_FOUND,
     STAGE_ACT3_JOHTO,
     STAGE_TRUE_ENDING,
     VOL3_WORK_ACT3_CHAPTER,
@@ -107,19 +115,16 @@ ZONE_CELLS = 1269
 ZONE_PLANT = 1270
 ZONE_SILPH = 1271
 ZONE_SILPH_PAST = 1272
+ZONE_ROUTE_10 = 1716
+ZONE_ROUTE_22 = 1725
+ZONE_VIRIDIAN = 1729
+ZONE_SAFFRON_CITY = 1737
+ZONE_SAFFRON_STATION = 1781
+FLAG_KANTO_MAP = 0x3ECA
 FIRST_NEW_ZONE = ZONE_SHELTER
 FIRST_NEW_ENTITY = 881
 FIRST_NEW_SCRIPT = 1819
 FIRST_NEW_TEXT = 941
-# new zone: (interior it reuses, music, place name)
-NEW_ZONES: dict[int, tuple[int, int, str]] = {
-    ZONE_SHELTER: (98, BGM_KANTO, "Viridian Gym"),
-    ZONE_CELLS: (575, BGM_GIOVANNI, "Power Plant"),
-    ZONE_PLANT: (556, BGM_GIOVANNI, "Power Plant"),
-    ZONE_SILPH: (55, BGM_GIOVANNI, "Silph Co."),
-    ZONE_SILPH_PAST: (55, BGM_GIOVANNI, "Silph Co."),
-}
-
 # --- Johto zones this chapter stages scenes in: (scripts, text, entities) ---
 ZONE_THEATER, THEATER = 1100, (1483, 773, 713)
 ZONE_ROOF, ROOF = 1216, (1715, 889, 829)
@@ -151,7 +156,7 @@ FLAG_ROOF_GRUNT_DONE = 0x3E6F
 FLAG_THEATER_GIRLS = (0x3E70, 0x3E71, 0x3E72, 0x3E73, 0x3E74)
 FLAG_WING_GIVEN = 0x3E75
 FLAG_THEATER_INTRO = 0x3E76
-# The Leaders' matches at Viridian Gym after the true ending, in LEADER_MATCHES order. Blue's is last.
+# Save order follows KANTO_GYMS, with Blue last.
 FLAG_LEADER_MATCHES = tuple(range(0x3E77, 0x3E7F))
 FLAG_LEAVING_WITH_SILVER = 0x3E7F  # only set between Elm's lab and the town outside
 
@@ -170,7 +175,6 @@ TRAINER_PLANT_PROTON = 1176
 TRAINER_SILPH_GRUNT = 1177
 TRAINER_GIOVANNI_TODAY = 1178
 TRAINER_GIOVANNI_PAST = 1179
-TRAINER_LEADERS = (1109, 1110, 1111, 1112, 1146, 1147, 1181, 1182)  # Brock..Blaine, Blue
 
 HO_OH_LEVEL = 60
 ITEM_RAINBOW_WING = 483
@@ -197,6 +201,41 @@ OBJ_BLUE = 8379
 OBJ_ELM = 8404
 OBJ_MORTY = 8675
 OBJ_ROSA = 10895
+
+
+class Gym(NamedTuple):
+    leader: str
+    trainer: int
+    obj: int
+    zone: int
+    source: int
+    place: str
+    x: int
+    z: int
+
+
+# The first seven use the remaining zone slots before Act I. Keep the save flag order stable.
+KANTO_GYMS = (
+    Gym("BROCK", 1109, OBJ_BROCK, 1273, 1201, "Pewter Gym", 16, 18),
+    Gym("MISTY", 1110, OBJ_MISTY, 1274, 473, "Cerulean Gym", 16, 5),
+    Gym("SURGE", 1111, OBJ_SURGE, 1275, 1076, "Vermilion Gym", 14, 13),
+    Gym("ERIKA", 1112, OBJ_ERIKA, 1276, 1126, "Celadon Gym", 9, 5),
+    Gym("JANINE", 1146, OBJ_JANINE, 1277, 1200, "Fuchsia Gym", 16, 19),
+    Gym("SABRINA", 1147, OBJ_SABRINA, 1278, 1199, "Saffron Gym", 16, 14),
+    Gym("BLAINE", 1181, OBJ_BLAINE, 1279, 1172, "Seafoam Gym", 12, 3),
+    Gym("BLUE", 1182, OBJ_BLUE, ZONE_SHELTER, 98, "Viridian Gym", 7, 6),
+)
+
+# new zone: (interior it reuses, music, place name)
+NEW_ZONES: dict[int, tuple[int, int, str]] = {
+    ZONE_CELLS: (575, BGM_GIOVANNI, "Power Plant"),
+    ZONE_PLANT: (556, BGM_GIOVANNI, "Power Plant"),
+    ZONE_SILPH: (55, BGM_GIOVANNI, "Silph Co."),
+    ZONE_SILPH_PAST: (55, BGM_GIOVANNI, "Silph Co."),
+}
+NEW_ZONES.update({gym.zone: (gym.source, BGM_KANTO, gym.place) for gym in KANTO_GYMS})
+NEW_ZONES = dict(sorted(NEW_ZONES.items()))
+
 
 OP_PARTY_COUNT = 0x0103
 OP_BOX_COUNT = 0x0121
@@ -549,15 +588,19 @@ def patch_theater(scripts, texts, entities) -> dict:
         sb.label(placed)
         sb.stage_player(16, 17, DIR_UP)
 
+    def return_to_line(sb: KantoScript, uid: int) -> None:
+        # The native 0x71 recoil adds to Z, taking her over the stage edge.
+        sb.moves(uid, walk_cmd(DIR_UP, 1), face_cmd(DIR_DOWN))
+
     def morty_back(sb: KantoScript) -> None:
         sb.moves(MORTY_UID, walk_cmd(DIR_DOWN, 1), walk_cmd(DIR_LEFT, 2), face_cmd(DIR_UP))
         sb.moves(ACTOR_UID_PLAYER, face_cmd(DIR_DOWN))
 
     def climb(sb: KantoScript) -> None:
-        """Morty leads the way out of the front door."""
+        """Turn past the lectern at z=19, then follow the center aisle between the cushions."""
         sb.choreograph({
-            MORTY_UID: (walk_cmd(DIR_LEFT, 1), walk_cmd(DIR_DOWN, 8), walk_cmd(DIR_LEFT, 1), walk_cmd(DIR_DOWN, 1)),
-            ACTOR_UID_PLAYER: ((MOV_WAIT_16F, 2), walk_cmd(DIR_DOWN, 8)),
+            MORTY_UID: (walk_cmd(DIR_LEFT, 1), walk_cmd(DIR_DOWN, 2), walk_cmd(DIR_LEFT, 2), walk_cmd(DIR_DOWN, 7)),
+            ACTOR_UID_PLAYER: ((MOV_WAIT_16F, 2), walk_cmd(DIR_DOWN, 2), walk_cmd(DIR_LEFT, 1), walk_cmd(DIR_DOWN, 6)),
         })
         sb.actor_delete(MORTY_UID)
         sb.moves(ACTOR_UID_PLAYER, walk_cmd(DIR_DOWN, 1))
@@ -582,7 +625,7 @@ def patch_theater(scripts, texts, entities) -> dict:
             sb.line(f"THEATER_{name}_PRE_TEXT", uid)
             sb.battle_or(f"lost_{i}", trainer)
             sb.line(f"THEATER_{name}_POST_TEXT", uid)
-            sb.moves(uid, recoil_cmd(DIR_UP, hop=False))
+            return_to_line(sb, uid)
             sb.flag_set(flag)
             if i < len(KIMONO_UIDS) - 1:
                 _emit_heal_sequence(sb)
@@ -622,7 +665,7 @@ def patch_theater(scripts, texts, entities) -> dict:
 
         for i, uid in enumerate(KIMONO_UIDS):
             sb.label(f"lost_{i}")
-            sb.moves(uid, recoil_cmd(DIR_UP, hop=False))
+            return_to_line(sb, uid)
             sb.jump("lost")
         sb.label("lost")
         sb.party_heal()
@@ -850,7 +893,7 @@ LAB_TRIAD_UID = 40
 LAB_SILVER_UID = 41
 
 
-def patch_new_bark(scripts, texts, entities) -> dict:
+def patch_new_bark(scripts, texts, entities, connected=False) -> dict:
     town = ZonePatch(scripts, texts, entities, NEW_BARK,
                      ("NEW_BARK_ELM_HIDE_TEXT", "NEW_BARK_SILVER_GO_TEXT", "NEW_BARK_TO_VIRIDIAN_TEXT"))
     triggers = parse_entity_table(entities[town.ent])["triggers"]
@@ -901,7 +944,10 @@ def patch_new_bark(scripts, texts, entities) -> dict:
         sb.label("boat")
         sb.if_chapter(CMP_EQ, CHAPTER_ESCAPE, "back")
         sb.ask("NEW_BARK_TO_VIRIDIAN_TEXT", "back")
-        sb.warp(ZONE_SHELTER, *SHELTER_DOOR, DIR_UP)
+        if connected:
+            sb.warp(ZONE_GATE, 19, 30, DIR_UP)
+        else:
+            sb.warp(ZONE_SHELTER, *SHELTER_DOOR, DIR_UP)
         sb.label("back")
         sb.moves(ACTOR_UID_PLAYER, walk_cmd(DIR_LEFT, 1))
         sb.finish()
@@ -1091,11 +1137,12 @@ SHELTER_DOOR = (7, 13)
 
 GATE_GRUNT_UID = 40
 GATE_BLUE_UID = 41
-GATE_BLUE_HOST_UID = 42
+GATE_GUIDE_UID = 42
 GATE_HOST_FLAG = LOCAL_FLAG + 1
+OBJ_GYM_GUIDE = 187
 
 
-def patch_gate(scripts, texts, entities) -> dict:
+def patch_gate(scripts, texts, entities, connected=False) -> dict:
     zone = ZonePatch(scripts, texts, entities, GATE, (k for k in STRINGS if k.startswith("GATE_G") or
                                                       k.startswith("GATE_BLUE") or k == "GATE_BALLS_FLICKER_TEXT"))
 
@@ -1103,23 +1150,32 @@ def patch_gate(scripts, texts, entities) -> dict:
         _show_when(sb, LOCAL_FLAG, CHAPTER_HO_OH, CHAPTER_HO_OH)
         sb.flag_set(GATE_HOST_FLAG)
         _show_in_postgame(sb, GATE_HOST_FLAG)
+        if connected:
+            sb.if_chapter(CMP_LT, CHAPTER_KANTO, "early")
+            sb.flag_reset(GATE_HOST_FLAG)
+            sb.label("early")
         _arm_scene(sb, CHAPTER_HO_OH)
         sb.halt()
 
     def host(sb: KantoScript) -> None:
         sb.talk()
-        sb.line("GATE_BLUE_LEADERS_TEXT", GATE_BLUE_HOST_UID)
-        sb.ask("GATE_BLUE_WALK_TEXT", "stay")
-        sb.follower_recall()
-        sb.stage_player(19, 27, DIR_UP)
-        sb.moves(GATE_BLUE_HOST_UID, walk_cmd(DIR_LEFT, 2), walk_cmd(DIR_UP, 1))
-        sb.choreograph({
-            ACTOR_UID_PLAYER: (walk_cmd(DIR_UP, 5),),
-            GATE_BLUE_HOST_UID: (walk_cmd(DIR_UP, 5),),
-        })
-        sb.warp(ZONE_SHELTER, *SHELTER_DOOR, DIR_UP)
-        sb.label("stay")
+        if connected:
+            sb.narrate(zone.msg["directions"])
+            sb.finish()
+            return
+        sb.note("GATE_GYM_TEXT")
+        sb.list_menu_top_right(0x8020, y=1, cancellable=1)
+        for gym in KANTO_GYMS:
+            sb.list_menu_add(sb.msg[f"GATE_GYM_{gym.leader}"], gym.zone)
+        sb.list_menu_show()
+        for gym in KANTO_GYMS:
+            sb.work_cmp_const(0x8020, gym.zone)
+            sb.jump_if(CMP_EQ, gym.leader)
         sb.finish()
+        for gym in KANTO_GYMS:
+            sb.label(gym.leader)
+            x, z = SHELTER_DOOR if gym.zone == ZONE_SHELTER else (gym.x, gym.z + 3)
+            sb.warp(gym.zone, x, z, DIR_UP)
 
     def scene(sb: KantoScript) -> None:
         _scene_start(sb)
@@ -1159,18 +1215,51 @@ def patch_gate(scripts, texts, entities) -> dict:
         sb.line("GATE_BLUE2_TEXT", GATE_BLUE_UID)
         sb.party_heal()
         sb.work_set_const(VOL3_WORK_ACT3_CHAPTER, CHAPTER_KANTO)
-        sb.choreograph({
-            GATE_BLUE_UID: (walk_cmd(DIR_UP, 6),),
-            ACTOR_UID_PLAYER: ((MOV_WAIT_8F, 1), walk_cmd(DIR_UP, 6)),
-        })
-        sb.warp(ZONE_SHELTER, *SHELTER_DOOR, DIR_UP)
+        if connected:
+            sb.choreograph({
+                GATE_BLUE_UID: (walk_cmd(DIR_UP, 9), walk_cmd(DIR_RIGHT, 9)),
+                ACTOR_UID_PLAYER: ((MOV_WAIT_8F, 1), walk_cmd(DIR_UP, 10), walk_cmd(DIR_RIGHT, 7)),
+            })
+            sb.actor_delete(GATE_BLUE_UID)
+            sb.note("east")
+            sb.end()
+        else:
+            sb.choreograph({
+                GATE_BLUE_UID: (walk_cmd(DIR_UP, 6),),
+                ACTOR_UID_PLAYER: ((MOV_WAIT_8F, 1), walk_cmd(DIR_UP, 6)),
+            })
+            sb.warp(ZONE_SHELTER, *SHELTER_DOOR, DIR_UP)
         sb.label("lost")
         sb.call_trainer_lose()
         sb.halt()
 
+    if connected:
+        directions = ("Route 22 leads east to Viridian.[PAGE]"
+                      "Press L on the Town Map to\nswitch between Kanto and Johto.")
+        texts[zone.txt], (zone.msg["east"], zone.msg["directions"], blocked) = _append_texts(texts[zone.txt], (
+            "Take Route 22 east to Viridian.\nMeet Blue at the Gym.", directions, "Team Rocket has blocked the road\nto Viridian City.",
+        ))
+        # The original east guard turns everyone back, even after Blue clears the road.
+        table = parse_entity_table(entities[zone.ent])
+        table["triggers"] = [t for t in table["triggers"] if struct.unpack_from("<H", t, 10)[0] != 22]
+        entities[zone.ent] = build_entity_table(table)
+
     zone.on_enter(init, scene=zone.add(scene))
     zone.npc(GATE_GRUNT_UID, OBJ_ROCKET_GRUNT, 19, 26, DIR_DOWN, flag=LOCAL_FLAG)
-    zone.npc(GATE_BLUE_HOST_UID, OBJ_BLUE, 21, 29, DIR_LEFT, scr=zone.add(host), flag=GATE_HOST_FLAG)
+    if connected:
+        def east(sb):
+            _if_postgame(sb, "open")
+            sb.if_chapter(CMP_GE, CHAPTER_KANTO, "open")
+            sb.actors_pause()
+            sb.narrate(blocked)
+            sb.moves(ACTOR_UID_PLAYER, walk_cmd(DIR_LEFT, 1))
+            sb.finish()
+            sb.label("open")
+            sb.actors_pause()
+            sb.flag_set(FLAG_KANTO_MAP)
+            sb.warp(ZONE_ROUTE_22, 937, 266, DIR_RIGHT)
+        zone.trigger(zone.add(east), 28, 16, 1, 4, work=0)
+    zone.npc(GATE_GUIDE_UID, OBJ_GYM_GUIDE, 21, 29, DIR_LEFT, scr=zone.add(host), flag=GATE_HOST_FLAG)
     return {"zone": ZONE_GATE}
 
 
@@ -1179,8 +1268,7 @@ def patch_gate(scripts, texts, entities) -> dict:
 # ---------------------------------------------------------------------------
 
 SHELTER_BLUE, SHELTER_BROCK, SHELTER_ERIKA, SHELTER_JANINE, SHELTER_MISTY, SHELTER_SABRINA, SHELTER_NURSE = range(1, 8)
-SHELTER_SURGE, SHELTER_BLAINE, SHELTER_N = 8, 9, 10
-LEADER_MATCHES = ("BROCK", "MISTY", "SURGE", "ERIKA", "JANINE", "SABRINA", "BLAINE", "BLUE")
+SHELTER_N = 10
 
 
 def _emit_rest_and_warp(sb: KantoScript, note: str, zone: int, x: int, z: int, direction: int) -> None:
@@ -1190,13 +1278,82 @@ def _emit_rest_and_warp(sb: KantoScript, note: str, zone: int, x: int, z: int, d
     sb.warp(zone, x, z, direction)
 
 
-def build_shelter(zone: ZonePatch) -> None:
+def leader_match(zone: ZonePatch, uid: int, gym: Gym, before: Body | None = None) -> int:
+    """A Leader's battle after the true ending. Until then, talking to them runs `before`."""
+    index = KANTO_GYMS.index(gym)
+    name = gym.leader
+    key = f"SHELTER_{name}_MATCH"
+
+    def talk(sb: KantoScript, story: int | None = None) -> None:
+        if story is not None:
+            _if_postgame(sb, "match")
+            sb.jump_abs(story)
+            sb.label("match")
+        sb.talk()
+        if name == "BLUE":
+            for flag in FLAG_LEADER_MATCHES[:-1]:
+                sb.if_flag(flag, "wait", is_set=False)
+        sb.if_flag(FLAG_LEADER_MATCHES[index], "again")
+        sb.line(f"{key}_TEXT", uid)
+        sb.jump("ask")
+        sb.label("again")
+        sb.line(f"{key}_WON_TEXT", uid)
+        sb.label("ask")
+        sb.need_battlers(1, "no")
+        sb.ask(f"{key}_ASK_TEXT", "no")
+        sb.battle_or("lost", gym.trainer)
+        sb.if_flag(FLAG_LEADER_MATCHES[index], "won")
+        sb.line(f"{key}_WON_TEXT", uid)
+        sb.flag_set(FLAG_LEADER_MATCHES[index])
+        sb.label("won")
+        sb.party_heal()
+        sb.label("no")
+        sb.finish()
+        if name == "BLUE":
+            sb.label("wait")
+            sb.line("SHELTER_BLUE_MATCH_WAIT_TEXT", uid)
+            sb.finish()
+        sb.label("lost")
+        sb.party_heal()
+        sb.note("SHELTER_REST_TEXT")
+        sb.finish()
+
+    if before is None:
+        return zone.add(talk)
+    entry = zone.add(before)
+    zone.wrap(entry, talk)
+    return entry
+
+
+def _return_to_gate(sb: KantoScript) -> None:
+    sb.ask("SHELTER_EXIT_GATE_TEXT", "stay")
+    sb.warp(ZONE_GATE, 19, 30, DIR_DOWN)
+    sb.label("stay")
+    sb.moves(ACTOR_UID_PLAYER, walk_cmd(DIR_UP, 1))
+    sb.finish()
+
+
+def build_gym(zone: ZonePatch, gym: Gym) -> None:
+    def leave(sb: KantoScript) -> None:
+        sb.actors_pause()
+        _return_to_gate(sb)
+
+    zone.npc(1, gym.obj, gym.x, gym.z, scr=leader_match(zone, 1, gym))
+    zone.trigger(zone.add(leave), 0, gym.z + 4, 32, 1, work=WORK_LOCAL_SCENE)
+
+
+def build_shelter(zone: ZonePatch, connected: bool = False) -> None:
     def init(sb: KantoScript) -> None:
         _show_when(sb, 1, CHAPTER_KANTO, CHAPTER_KANTO)          # Misty leads the way to the plant
         _show_when(sb, 2, CHAPTER_KANTO, CHAPTER_SAFFRON)        # Sabrina stays at Silph Co. afterwards
-        sb.flag_set(3)                                           # Lt. Surge and Blaine
-        _show_in_postgame(sb, 1, 2, 3)
         _show_when(sb, 4, CHAPTER_SAFFRON, CHAPTER_SAFFRON)      # N, back from the plant
+        sb.flag_reset(3)
+        sb.work_cmp_const(VOL3_WORK_CAMPAIGN_STAGE, STAGE_TRUE_ENDING)
+        sb.jump_if(CMP_LT, "story")
+        for flag in (1, 2, 3, 4):
+            sb.flag_set(flag)
+        sb.halt()
+        sb.label("story")
         _arm_scene(sb, CHAPTER_KANTO, unless=FLAG_SHELTER_INTRO)
         sb.if_chapter(CMP_NE, CHAPTER_KANTO, "placed")
         sb.if_flag(FLAG_SHELTER_INTRO, "placed")
@@ -1215,49 +1372,6 @@ def build_shelter(zone: ZonePatch) -> None:
         sb.line("SHELTER_BLUE_POKEDEX_TEXT", SHELTER_BLUE)
         sb.flag_set(FLAG_SHELTER_INTRO)
         sb.end()
-
-    def match(uid: int, name: str, before: Body | None = None) -> int:
-        """A Leader's battle after the true ending. Until then, talking to them runs `before`."""
-        index = LEADER_MATCHES.index(name)
-        key = f"SHELTER_{name}_MATCH"
-
-        def talk(sb: KantoScript, story: int | None = None) -> None:
-            if story is not None:
-                _if_postgame(sb, "match")
-                sb.jump_abs(story)
-                sb.label("match")
-            sb.talk()
-            if name == "BLUE":
-                for flag in FLAG_LEADER_MATCHES[:-1]:
-                    sb.if_flag(flag, "wait", is_set=False)
-            sb.if_flag(FLAG_LEADER_MATCHES[index], "again")
-            sb.line(f"{key}_TEXT", uid)
-            sb.jump("ask")
-            sb.label("again")
-            sb.line(f"{key}_WON_TEXT", uid)
-            sb.label("ask")
-            sb.need_battlers(1, "no")
-            sb.ask(f"{key}_ASK_TEXT", "no")
-            sb.battle_or("lost", TRAINER_LEADERS[index])
-            sb.if_flag(FLAG_LEADER_MATCHES[index], "won")
-            sb.line(f"{key}_WON_TEXT", uid)
-            sb.flag_set(FLAG_LEADER_MATCHES[index])
-            sb.label("won")
-            sb.party_heal()
-            sb.label("no")
-            sb.finish()
-            if name == "BLUE":
-                sb.label("wait")
-                sb.line("SHELTER_BLUE_MATCH_WAIT_TEXT", uid)
-                sb.finish()
-            sb.label("lost")
-            _emit_rest_and_warp(sb, "SHELTER_REST_TEXT", ZONE_SHELTER, 7, 11, DIR_UP)
-
-        if before is None:
-            return zone.add(talk)
-        entry = zone.add(before)
-        zone.wrap(entry, talk)
-        return entry
 
     def by_chapter(uid: int, *steps: tuple[int, str]) -> Body:
         """The line of the last step whose chapter has been reached."""
@@ -1341,30 +1455,27 @@ def build_shelter(zone: ZonePatch) -> None:
 
     def leave(sb: KantoScript) -> None:
         sb.actors_pause()
+        if connected:
+            sb.flag_set(FLAG_KANTO_MAP)
+            sb.warp(ZONE_VIRIDIAN, 1045, 240, DIR_DOWN)
+            return
         _if_postgame(sb, "gate")
         sb.ask("SHELTER_EXIT_TEXT", "stay")
         sb.warp(ZONE_NEW_BARK, 218, 240, DIR_LEFT)
         sb.label("gate")
-        sb.ask("SHELTER_EXIT_GATE_TEXT", "stay")
-        sb.warp(ZONE_GATE, 19, 30, DIR_DOWN)
-        sb.label("stay")
-        sb.moves(ACTOR_UID_PLAYER, walk_cmd(DIR_UP, 1))
-        sb.finish()
+        _return_to_gate(sb)
 
     zone.on_enter(init, scene=zone.add(arrival))
-    zone.npc(SHELTER_BLUE, OBJ_BLUE, 7, 6, scr=match(SHELTER_BLUE, "BLUE", by_chapter(
+    blue = KANTO_GYMS[-1]
+    zone.npc(SHELTER_BLUE, blue.obj, blue.x, blue.z, scr=leader_match(zone, SHELTER_BLUE, blue, by_chapter(
         SHELTER_BLUE, (0, "SHELTER_BLUE_PLANT_TEXT"), (CHAPTER_SAFFRON, "SHELTER_BLUE_SILPH_TEXT"),
         (CHAPTER_SILPH_DONE, "SHELTER_BLUE_AFTER_TEXT"))))
-    zone.npc(SHELTER_BROCK, OBJ_BROCK, 3, 10, scr=match(SHELTER_BROCK, "BROCK", by_chapter(
+    zone.npc(SHELTER_BROCK, OBJ_BROCK, 3, 10, flag=3, scr=zone.add(by_chapter(
         SHELTER_BROCK, (0, "SHELTER_BROCK_TEXT"), (CHAPTER_SAFFRON, "SHELTER_BROCK_AWAKE_TEXT"))))
-    zone.npc(SHELTER_ERIKA, OBJ_ERIKA, 12, 8, scr=match(SHELTER_ERIKA, "ERIKA", by_chapter(
-        SHELTER_ERIKA, (0, "SHELTER_ERIKA_TEXT"))))
-    zone.npc(SHELTER_JANINE, OBJ_JANINE, 2, 7, scr=match(SHELTER_JANINE, "JANINE", by_chapter(
-        SHELTER_JANINE, (0, "SHELTER_JANINE_TEXT"))))
-    zone.npc(SHELTER_MISTY, OBJ_MISTY, 9, 9, scr=match(SHELTER_MISTY, "MISTY", misty), flag=1)
-    zone.npc(SHELTER_SABRINA, OBJ_SABRINA, 12, 6, scr=match(SHELTER_SABRINA, "SABRINA", sabrina), flag=2)
-    zone.npc(SHELTER_SURGE, OBJ_SURGE, 9, 7, scr=match(SHELTER_SURGE, "SURGE"), flag=3)
-    zone.npc(SHELTER_BLAINE, OBJ_BLAINE, 5, 7, scr=match(SHELTER_BLAINE, "BLAINE"), flag=3)
+    zone.npc(SHELTER_ERIKA, OBJ_ERIKA, 12, 8, flag=3, scr=zone.add(by_chapter(SHELTER_ERIKA, (0, "SHELTER_ERIKA_TEXT"))))
+    zone.npc(SHELTER_JANINE, OBJ_JANINE, 2, 7, flag=3, scr=zone.add(by_chapter(SHELTER_JANINE, (0, "SHELTER_JANINE_TEXT"))))
+    zone.npc(SHELTER_MISTY, OBJ_MISTY, 9, 9, scr=zone.add(misty), flag=1)
+    zone.npc(SHELTER_SABRINA, OBJ_SABRINA, 12, 6, scr=zone.add(sabrina), flag=2)
     zone.npc(SHELTER_NURSE, OBJ_NURSE, 5, 10, scr=zone.add(nurse))
     zone.npc(SHELTER_N, OBJ_N, 9, 5, scr=zone.add(by_chapter(SHELTER_N, (0, "SHELTER_N_TEXT"))), flag=4)
     zone.trigger(zone.add(leave), 6, 14, 3, 1, work=WORK_LOCAL_SCENE)
@@ -1518,7 +1629,7 @@ PLANT_JOINER_UID = 6
 PLANT_ENTRY = (12, 18)  # VOL3_JOIN_X/Z in vol3_fracture.h
 
 
-def build_plant(zone: ZonePatch) -> None:
+def build_plant(zone: ZonePatch, connected=False) -> None:
     def init(sb: KantoScript) -> None:
         _show_when(sb, 1, CHAPTER_KANTO, CHAPTER_KANTO)      # the guard
         _show_when(sb, 2, CHAPTER_JOINED, CHAPTER_JOINED)    # Proton
@@ -1681,7 +1792,10 @@ def build_plant(zone: ZonePatch) -> None:
         sb.moves(ACTOR_UID_PLAYER, walk_cmd(DIR_UP, 1))
         sb.finish()
         sb.label("out")
-        sb.warp(ZONE_SHELTER, *SHELTER_DOOR, DIR_UP)
+        if connected:
+            sb.warp(ZONE_ROUTE_10, 1423, 185, DIR_DOWN)  # Route 10, outside the plant
+        else:
+            sb.warp(ZONE_SHELTER, *SHELTER_DOOR, DIR_UP)
 
     zone.on_enter(init, scene=zone.add(scene))
     zone.npc(PLANT_MISTY_UID, OBJ_MISTY, 10, 18, DIR_RIGHT, scr=zone.add(misty), flag=4)
@@ -1701,6 +1815,7 @@ def build_plant(zone: ZonePatch) -> None:
 # ---------------------------------------------------------------------------
 
 SILPH_GRUNT_UID, SILPH_GIOVANNI_UID, SILPH_COLRESS_UID, SILPH_N_UID, SILPH_SABRINA_UID = 1, 2, 3, 4, 5
+SILPH_PORTAL = (11, 6)
 
 
 def build_silph(zone: ZonePatch) -> None:
@@ -1709,6 +1824,8 @@ def build_silph(zone: ZonePatch) -> None:
             sb.flag_set(flag)
         sb.if_chapter(CMP_EQ, CHAPTER_SILPH_DONE, "after")
         sb.if_flag(FLAG_SILPH_DOOR_OPEN, "open")
+        sb.npc_starts_at(SILPH_COLRESS_UID - 1, 10, 11, DIR_UP)
+        sb.npc_starts_at(SILPH_N_UID - 1, 10, 13, DIR_UP)
         sb.flag_reset(2)
         sb.if_flag(FLAG_SILPH_GRUNT_DONE, "done")
         sb.flag_reset(1)
@@ -1744,10 +1861,9 @@ def build_silph(zone: ZonePatch) -> None:
         sb.need_battlers(2, "two")
         sb.ask("SILPH_ENTER_TEXT", "stay")
         sb.follower_recall()
-        sb.stage_player(11, 4, DIR_LEFT)
-        sb.moves(ACTOR_UID_PLAYER, walk_cmd(DIR_LEFT, 1, speed="slow"), walk_cmd(DIR_UP, 2, speed="slow"))
+        sb.stage_player(*SILPH_PORTAL, DIR_UP)
         sb.white_out()
-        sb.warp(ZONE_SILPH_PAST, 11, 8, DIR_UP)
+        sb.warp(ZONE_SILPH_PAST, *SILPH_PORTAL, DIR_UP)
         sb.label("two")
         sb.note("SILPH_TWO_TEXT")
         sb.label("stay")
@@ -1758,26 +1874,28 @@ def build_silph(zone: ZonePatch) -> None:
         sb.stage_player(11, 7, DIR_UP)
         sb.moves(SILPH_GIOVANNI_UID, face_cmd(DIR_DOWN))
         sb.line("SILPH_GIOVANNI_TEXT", SILPH_GIOVANNI_UID)
-        sb.moves(SILPH_GIOVANNI_UID, face_cmd(DIR_UP))
         sb.white_out()
         sb.sleep(20)
         sb.bgm(BGM_SNOW, 20)
         sb.white_in()
         sb.note("SILPH_DOOR_TEXT")
-        sb.moves(SILPH_GIOVANNI_UID, walk_cmd(DIR_LEFT, 1, speed="slow"), walk_cmd(DIR_UP, 2, speed="slow"))
+        sb.moves(SILPH_GIOVANNI_UID, walk_cmd(DIR_DOWN, 1, speed="slow"))
         sb.white_out()
         sb.actor_delete(SILPH_GIOVANNI_UID)
-        sb.white_in()
-        sb.actor_new(10, 11, DIR_UP, SILPH_COLRESS_UID + 10, OBJ_COLRESS, 0)
-        sb.actor_new(12, 11, DIR_UP, SILPH_N_UID + 10, OBJ_N, 0)
-        sb.choreograph({
-            SILPH_COLRESS_UID + 10: (walk_cmd(DIR_UP, 6, speed="jog"), face_cmd(DIR_RIGHT)),
-            SILPH_N_UID + 10: (walk_cmd(DIR_UP, 6, speed="jog"), face_cmd(DIR_LEFT)),
-        })
         sb.flag_reset(3)
-        for uid in (SILPH_COLRESS_UID, SILPH_N_UID):
-            sb.actor_delete(uid + 10)
-            sb.actor_add(uid)
+        sb.actor_add(SILPH_COLRESS_UID)
+        sb.actor_add(SILPH_N_UID)
+        sb.white_in()
+        sb.choreograph({
+            SILPH_COLRESS_UID: (walk_cmd(DIR_UP, 6, speed="jog"), face_cmd(DIR_RIGHT)),
+            # Follow Colress past the chair at (12, 8), then cross above Rosa.
+            SILPH_N_UID: (
+                walk_cmd(DIR_UP, 7, speed="jog"),
+                walk_cmd(DIR_RIGHT, 2, speed="jog"),
+                face_cmd(DIR_LEFT),
+            ),
+        })
+        sb.moves(SILPH_COLRESS_UID, walk_cmd(DIR_DOWN, 1), face_cmd(DIR_RIGHT))
         sb.line("SILPH_COLRESS_TEXT", SILPH_COLRESS_UID)
         sb.moves(SILPH_N_UID, face_cmd(DIR_DOWN), (MOV_WAIT_16F, 1), face_cmd(DIR_LEFT))
         sb.line("SILPH_N_TEXT", SILPH_N_UID)
@@ -1818,7 +1936,7 @@ def build_silph(zone: ZonePatch) -> None:
 
     def after(sb: KantoScript) -> None:
         _scene_start(sb)
-        sb.moves(ACTOR_UID_PLAYER, face_cmd(DIR_DOWN))
+        sb.moves(ACTOR_UID_PLAYER, walk_cmd(DIR_DOWN, 1))
         sb.moves(SILPH_SABRINA_UID, (MOV_WAIT_16F, 1))
         sb.line("AFTER_SABRINA_TEXT", SILPH_SABRINA_UID)
         sb.moves(ACTOR_UID_PLAYER, face_cmd(DIR_UP))
@@ -1829,11 +1947,18 @@ def build_silph(zone: ZonePatch) -> None:
         sb.pokemon_cry(SPECIES_CELEBI)
         sb.moves(SILPH_N_UID, face_cmd(DIR_LEFT))
         sb.line("AFTER_N_TEXT", SILPH_N_UID)
+        # Round the partition at (8, 10) and pass west of the chair at (7, 6).
+        to_elevator = (walk_cmd(DIR_LEFT, 3), walk_cmd(DIR_UP, 1), walk_cmd(DIR_LEFT, 2))
         sb.choreograph({
-            SILPH_SABRINA_UID: (walk_cmd(DIR_DOWN, 5),),
-            ACTOR_UID_PLAYER: ((MOV_WAIT_8F, 1), walk_cmd(DIR_DOWN, 6)),
-            SILPH_N_UID: ((MOV_WAIT_8F, 1), walk_cmd(DIR_DOWN, 1), walk_cmd(DIR_LEFT, 1), walk_cmd(DIR_DOWN, 6)),
-            20: ((MOV_WAIT_16F, 2), walk_cmd(DIR_DOWN, 6)),
+            SILPH_SABRINA_UID: (
+                walk_cmd(DIR_DOWN, 1), *to_elevator, walk_cmd(DIR_UP, 6), walk_cmd(DIR_RIGHT, 1), walk_cmd(DIR_UP, 1),
+            ),
+            ACTOR_UID_PLAYER: (walk_cmd(DIR_DOWN, 3), *to_elevator, walk_cmd(DIR_UP, 7)),
+            SILPH_N_UID: (
+                (MOV_WAIT_8F, 1), walk_cmd(DIR_LEFT, 1), walk_cmd(DIR_DOWN, 4),
+                *to_elevator, walk_cmd(DIR_UP, 5), walk_cmd(DIR_RIGHT, 1), walk_cmd(DIR_UP, 1),
+            ),
+            20: ((MOV_WAIT_16F, 1), walk_cmd(DIR_DOWN, 5), *to_elevator, walk_cmd(DIR_UP, 6)),
         })
         sb.dim(0, 6)
         sb.note("TRAIN_RIDE1_TEXT")
@@ -1843,13 +1968,13 @@ def build_silph(zone: ZonePatch) -> None:
 
     zone.on_enter(init, scene=zone.add(after))
     zone.npc(SILPH_GRUNT_UID, OBJ_ROCKET_GRUNT, 10, 8, DIR_DOWN, flag=1)
-    zone.npc(SILPH_GIOVANNI_UID, OBJ_GIOVANNI, 11, 4, DIR_DOWN, flag=2)
-    zone.npc(SILPH_COLRESS_UID, OBJ_COLRESS, 10, 5, DIR_RIGHT, scr=zone.add(hold), flag=3)
-    zone.npc(SILPH_N_UID, OBJ_N, 12, 5, DIR_LEFT, scr=zone.add(n_talk), flag=3)
+    zone.npc(SILPH_GIOVANNI_UID, OBJ_GIOVANNI, 11, 5, DIR_DOWN, flag=2)
+    zone.npc(SILPH_COLRESS_UID, OBJ_COLRESS, 10, 6, DIR_RIGHT, scr=zone.add(hold), flag=3)
+    zone.npc(SILPH_N_UID, OBJ_N, 12, 6, DIR_LEFT, scr=zone.add(n_talk), flag=3)
     zone.npc(SILPH_SABRINA_UID, OBJ_SABRINA, 8, 13, DIR_RIGHT, scr=zone.add(sabrina))
     zone.trigger(zone.add(grunt), 6, 11, 7, 1, chapter=CHAPTER_SAFFRON)
     zone.trigger(zone.add(giovanni), 10, 7, 3, 1, chapter=CHAPTER_SAFFRON)
-    zone.trigger(zone.add(door), 11, 5, chapter=CHAPTER_SAFFRON)
+    zone.trigger(zone.add(door), *SILPH_PORTAL, chapter=CHAPTER_SAFFRON)
 
 
 PAST_OLD_UID, PAST_YOUNG_UID, PAST_HILBERT_UID, PAST_ROSA_UID, PAST_CELEBI_UID = 1, 2, 3, 4, 5
@@ -1900,7 +2025,7 @@ def build_silph_past(zone: ZonePatch) -> None:
         sb.actor_delete(PAST_OLD_UID)
         sb.white_in()
         sb.pokemon_cry(SPECIES_CELEBI)
-        sb.actor_new(11, 6, DIR_DOWN, PAST_CELEBI_UID, OBJ_CELEBI, 0)
+        sb.actor_new(11, 5, DIR_DOWN, PAST_CELEBI_UID, OBJ_CELEBI, 0)
         sb.moves(PAST_CELEBI_UID, hop_in_place_cmd(DIR_DOWN))
         sb.note("PAST_CELEBI_TEXT")
         sb.moves(PAST_YOUNG_UID, (MOV_EXMARK, 1), face_cmd(DIR_DOWN))
@@ -1908,7 +2033,7 @@ def build_silph_past(zone: ZonePatch) -> None:
         sb.note("PAST_RETURN_TEXT")
         sb.work_set_const(VOL3_WORK_ACT3_CHAPTER, CHAPTER_SILPH_DONE)
         sb.white_out()
-        sb.warp(ZONE_SILPH, 11, 7, DIR_UP)
+        sb.warp(ZONE_SILPH, *SILPH_PORTAL, DIR_UP)
         sb.label("lost")
         sb.call_trainer_lose()  # a gag ending: VOL3_LOSS_GIOVANNI
         sb.halt()
@@ -1916,8 +2041,8 @@ def build_silph_past(zone: ZonePatch) -> None:
     zone.on_enter(init, scene=zone.add(scene))
     zone.npc(PAST_OLD_UID, OBJ_GIOVANNI, 11, 5, DIR_UP)
     zone.npc(PAST_YOUNG_UID, OBJ_GIOVANNI, 12, 2, DIR_DOWN)
-    zone.npc(PAST_HILBERT_UID, OBJ_HILBERT, 10, 8, DIR_UP, flag=1)
-    zone.npc(PAST_ROSA_UID, OBJ_ROSA, 10, 8, DIR_UP, flag=2)
+    zone.npc(PAST_HILBERT_UID, OBJ_HILBERT, 10, 6, DIR_UP, flag=1)
+    zone.npc(PAST_ROSA_UID, OBJ_ROSA, 10, 6, DIR_UP, flag=2)
 
 
 # ---------------------------------------------------------------------------
@@ -1927,11 +2052,45 @@ def build_silph_past(zone: ZonePatch) -> None:
 STATION_N_UID = 40
 
 
-def patch_station(scripts, texts, entities) -> dict:
+def train_service(zone: ZonePatch, to_saffron: bool) -> None:
+    city = "Saffron" if to_saffron else "Goldenrod"
+    prompt = f"Take the Magnet Train to\n{city} City?"
+    zone.texts[zone.txt], (msg,) = _append_texts(zone.texts[zone.txt], (prompt,))
+
+    def board(sb: KantoScript, original: int | None = None) -> None:
+        if original is not None:
+            sb.work_cmp_const(VOL3_WORK_CAMPAIGN_STAGE, STAGE_TRUE_ENDING)
+            sb.jump_if_abs(CMP_LT, original)
+        sb.talk()
+        sb.confirm(msg, "stay")
+        sb.follower_recall()
+        if to_saffron:
+            sb.flag_set(FLAG_KANTO_MAP)
+            sb.warp(ZONE_SAFFRON_STATION, 8, 10, DIR_UP)
+        else:
+            sb.warp(ZONE_STATION, 14, 20, DIR_DOWN)
+        sb.label("stay")
+        sb.finish()
+
+    if to_saffron:
+        zone.wrap(1, board)  # Goldenrod's ticket clerk
+    else:
+        zone.npc(1, 8650, 5, 7, scr=zone.add(board), flag=LOCAL_FLAG)
+
+        def init(sb: KantoScript) -> None:
+            sb.flag_set(LOCAL_FLAG)
+            _show_in_postgame(sb, LOCAL_FLAG)
+            sb.halt()
+
+        zone.on_enter(init)
+
+
+def patch_station(scripts, texts, entities, connected=False) -> dict:
     zone = ZonePatch(scripts, texts, entities, STATION, ("TRAIN_N_TEXT",))
 
     def init(sb: KantoScript) -> None:
         sb.flag_set(LOCAL_FLAG)
+        _if_postgame(sb, "done")
         sb.if_chapter(CMP_NE, CHAPTER_SILPH_DONE, "done")
         sb.if_flag(FLAG_TRAIN_SEEN, "done")
         sb.flag_reset(LOCAL_FLAG)
@@ -1952,6 +2111,8 @@ def patch_station(scripts, texts, entities) -> dict:
 
     zone.on_enter(init, scene=zone.add(scene))
     zone.npc(STATION_N_UID, OBJ_N, 15, 20, DIR_LEFT, flag=LOCAL_FLAG)
+    if connected:
+        train_service(zone, to_saffron=True)
     return {"zone": ZONE_STATION}
 
 
@@ -2012,8 +2173,8 @@ def _empty_text_bank() -> bytes:
 
 
 def add_new_zones(scripts: list[bytes], texts: list[bytes], entities: list[bytes], zone_data: bytes,
-                  place_ids: dict[str, int]) -> bytes:
-    """Append the five Kanto interiors. Returns the zone table with their headers added."""
+                  place_ids: dict[str, int], *, connected: bool = False) -> bytes:
+    """Append the Kanto interiors. Returns the zone table with their headers added."""
     if len(zone_data) != FIRST_NEW_ZONE * ZONE_STRUCT.size:
         raise ValueError(f"Expected {FIRST_NEW_ZONE} zones, got {len(zone_data) // ZONE_STRUCT.size}")
     for files, first, pad in ((scripts, FIRST_NEW_SCRIPT, b"\0" * 4), (texts, FIRST_NEW_TEXT, _empty_text_bank()),
@@ -2027,21 +2188,75 @@ def add_new_zones(scripts: list[bytes], texts: list[bytes], entities: list[bytes
         scripts += [struct.pack("<H", 0xFD13) + b"\0\0", b"\0" * 4]
         texts.append(_empty_text_bank())
         entities.append(struct.pack("<IBBBB", 4, 0, 0, 0, 0) + b"\0" * 4)
-        build, prefixes = NEW_ZONE_BUILDERS[zone_id]
-        build(ZonePatch(scripts, texts, entities, (scr, txt, ent), (k for k in STRINGS if k.startswith(prefixes))))
+        ids = (scr, txt, ent)
+        if zone_id in NEW_ZONE_BUILDERS:
+            build, prefixes = NEW_ZONE_BUILDERS[zone_id]
+            patch = ZonePatch(scripts, texts, entities, ids, (k for k in STRINGS if k.startswith(prefixes)))
+            if zone_id in (ZONE_SHELTER, ZONE_PLANT):
+                build(patch, connected)
+            else:
+                build(patch)
+        else:
+            gym = next(g for g in KANTO_GYMS if g.zone == zone_id)
+            keys = (f"SHELTER_{gym.leader}_MATCH", "SHELTER_REST_TEXT", "SHELTER_EXIT_GATE_TEXT")
+            build_gym(ZonePatch(scripts, texts, entities, ids, (k for k in STRINGS if k.startswith(keys))), gym)
         scripts[scr + 1] = parse_entity_table(entities[ent])["trailer"]
         header = list(ZONE_STRUCT.unpack_from(zone_data, source * ZONE_STRUCT.size))
         header[4:7] = scr, scr + 1, txt
         header[7:11] = [bgm] * 4
         header[12], header[13] = ent, zone_id
+        if connected:
+            header[13] = {
+                ZONE_SHELTER: ZONE_VIRIDIAN,
+                ZONE_CELLS: ZONE_ROUTE_10,
+                ZONE_PLANT: ZONE_ROUTE_10,
+                ZONE_SILPH: ZONE_SAFFRON_CITY,
+                ZONE_SILPH_PAST: ZONE_SAFFRON_CITY,
+            }.get(zone_id, zone_id)
         header[14] = place_ids[place]
         header[16] &= ~ZONE_ENABLE_ESCAPE_ROPE  # a rope would leave the scene for wherever this Trainer last went indoors
         out += ZONE_STRUCT.pack(*header)
     return bytes(out)
 
 
+def patch_chasm_return(scripts, texts, entities) -> dict:
+    zone = ZonePatch(scripts, texts, entities, (GIANT_CHASM_SCR, GIANT_CHASM_TXT, GIANT_CHASM_ENT), ())
+    encounter = 10
+
+    def init(sb: KantoScript) -> None:
+        sb.work_cmp_const(VOL3_WORK_CAMPAIGN_STAGE, STAGE_ACT3_HILBERT_FOUND)
+        sb.jump_if(CMP_NE, "done")
+        sb.work_cmp_const(0x4072, 3)
+        sb.jump_if(CMP_NE, "done")
+        sb.work_set_const(WORK_FOLLOWER, 3)
+        sb.work_set_const(WORK_LOCAL_SCENE, 1)
+        sb.label("done")
+        sb.halt()
+
+    zone.on_enter(init, scene=encounter)
+
+    def rematch(sb: KantoScript, old: int) -> None:
+        # Resume the original encounter after its approach from the south, including the battle result branches.
+        script = scripts[GIANT_CHASM_SCR]
+        line = bytes.fromhex("4900 0004 2900 2800 0000 0500 0000")
+        battle = struct.pack("<4H", 0x85, 345, 0, 0)
+        start = script.index(line, old, script.index(battle, old))
+        sb.work_cmp_const(WORK_LOCAL_SCENE, 1)
+        sb.jump_if_abs(CMP_NE, old)
+        sb.work_set_const(WORK_LOCAL_SCENE, 0)
+        sb.actors_pause()
+        sb.camera_take_control()
+        sb.camera_pan(16, 19, frames=18, distance=SHOT_WIDE)
+        sb.sleep(45)
+        sb.camera_release(18)
+        sb.jump_abs(start)
+
+    zone.wrap(encounter, rematch)
+    return {"zone": ZONE_GIANT_CHASM_CAVE, "script": encounter}
+
+
 def apply_kanto(scripts: list[bytes], texts: list[bytes], entities: list[bytes], zone_data: bytes,
-                place_ids: dict[str, int]) -> tuple[bytes, dict]:
+                place_ids: dict[str, int], *, connected: bool = False) -> tuple[bytes, dict]:
     zones = list(ZONE_STRUCT.iter_unpack(zone_data))
     for zone_id, ids in ((ZONE_THEATER, THEATER), (ZONE_ROOF, ROOF), (ZONE_NEW_BARK, NEW_BARK), (ZONE_ELM_LAB, ELM_LAB),
                          (ZONE_TOHJO, TOHJO), (ZONE_GATE, GATE), (ZONE_STATION, STATION)):
@@ -2050,16 +2265,17 @@ def apply_kanto(scripts: list[bytes], texts: list[bytes], entities: list[bytes],
     stats = {
         "theater": patch_theater(scripts, texts, entities),
         "bell_tower_roof": patch_roof(scripts, texts, entities),
-        "new_bark": patch_new_bark(scripts, texts, entities),
+        "new_bark": patch_new_bark(scripts, texts, entities, connected),
         "tohjo_falls": patch_tohjo(scripts, texts, entities),
-        "reception_gate": patch_gate(scripts, texts, entities),
-        "goldenrod_station": patch_station(scripts, texts, entities),
+        "reception_gate": patch_gate(scripts, texts, entities, connected),
+        "goldenrod_station": patch_station(scripts, texts, entities, connected),
+        "chasm_return": patch_chasm_return(scripts, texts, entities),
     }
     over_the_ledge = walk_cmd(DIR_DOWN, 2, speed="jog"), (MOV_JUMP_2_DOWN, 1), walk_cmd(DIR_DOWN, 4, speed="jog")
     _patch_patrol(scripts, texts, entities, zones, ZONE_ROUTE_45, "RT45", TRAINER_RT45_GRUNT, FLAG_CHASE_RT45_DONE,
                   83, 238, DIR_UP, PatrolExit(over_the_ledge, (walk_cmd(DIR_RIGHT, 1, speed="jog"), *over_the_ledge)))
     _patch_patrol(scripts, texts, entities, zones, ZONE_ROUTE_29, "RT29", TRAINER_RT29_GRUNT, FLAG_CHASE_RT29_DONE,
                   178, 241, DIR_LEFT, runs_along(DIR_RIGHT, 12, speed="walk"))  # his feet hurt
-    out = add_new_zones(scripts, texts, entities, zone_data, place_ids)
+    out = add_new_zones(scripts, texts, entities, zone_data, place_ids, connected=connected)
     stats["new_zones"] = {str(z): name for z, (_, _, name) in NEW_ZONES.items()}
     return out, stats

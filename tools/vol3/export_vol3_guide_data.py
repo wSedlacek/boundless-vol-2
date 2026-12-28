@@ -26,9 +26,9 @@ from tools.vol3 import placements, team_laws, wild_laws  # noqa: E402
 from tools.vol3.cameos import GUESTS  # noqa: E402
 from tools.vol3.vol3_layout import VOL3_BW1_TRAINER_BASE  # noqa: E402
 from tools.vol2.vol2_lib import norm_key  # noqa: E402
-from tools.vol3.teams import act_one_teams  # noqa: E402
+from tools.vol3.teams import JOHTO_LOCATIONS, act_one_teams, johto_extra_trainers, kanto_trainers  # noqa: E402
 from tools.vol3.trainer_profiles import (  # noqa: E402
-    Member, act_one_tier, act_three_tier, build_tr3d_trainer_block, decode_profiles,
+    Member, PackedTeams, act_one_tier, act_three_tier, build_tr3d_trainer_block, decode_profiles,
 )
 
 VOL3_DATA = ROOT / "data" / "vol3"
@@ -937,7 +937,7 @@ def export_guide_data(*, trainers_out_path: Path = TRAINERS_OUT_PATH) -> dict:
             "johtoBosses": len(johto_bosses),
             "bw1BossMilestones": len(bosses),
             "handcraftedRosters": len(tr["boss_overrides"]),
-            "tr3dTrainers": int(tr["global_bw1_trainer_policy"]["tr3d_total_trainers"]),
+            "tr3dTrainers": int(tr["global_bw1_trainer_policy"]["tr3d_total_trainers"]) + len(kanto_trainers()) + len(johto_extra_trainers()),
             "bw1Starters": list(enc["bw1_starters"]),
             "gen1To5Obtainable": int(g15["total_obtainable"]),
             "gen1To5Total": int(g15["total_species"]),
@@ -1043,7 +1043,8 @@ def _sync_act3_parties_from_rom(*, check=False) -> int:
     from tools.vol2.vol2_lib import BB2Lookup, personal_index_for, read_personal
     from tools.vol3.johto_trainers import apply_johto_option_a_trainers, load_johto_option_a_spec
     from tools.guide.vol2_facts import specialist_note
-    from tools.vol3.teams import campaign_trainers, compile_teams
+    from tools.vol3.teams import campaign_trainers, compile_teams, encode_regional_trainer
+    from tools.vol3.kanto_region import OUTDOORS, LANDMARKS, GYMS, TRAINER_CLASSES
     from tools.workspace import search_roots
 
     rom_path = None
@@ -1146,13 +1147,28 @@ def _sync_act3_parties_from_rom(*, check=False) -> int:
     dex_by_i = {int(e["i"]): e for e in dex}
     dex_by_norm = {_norm(e["n"]): e for e in dex}
 
+    packed = PackedTeams(lk, n016, ndspy.narc.NARC(rom.getFileByName("a/0/1/8")),
+                         ndspy.narc.NARC(rom.getFileByName("a/0/2/1")))
+    regional = {}
+    places = OUTDOORS | LANDMARKS | {i: gym.place for i, gym in GYMS.items()}
+    for trainer in (*kanto_trainers(), *johto_extra_trainers()):
+        tid = trainer["id"]
+        place = JOHTO_LOCATIONS[trainer["zone"]] if "zone" in trainer else places[trainer["map"]]
+        header, party = encode_regional_trainer(trainer, lk, n016)
+        profiles = build_tr3d_trainer_block(packed.party(header, party), "route_tough")
+        regional[tid] = (header, party, profiles)
+        name = TRAINER_CLASSES[trainer["trainer_class"]][1] + " " + trainer["name"]
+        meta_fallback[tid] = {"tr": name, "md": "Normal", "f": "SINGLE", "loc": place}
+        touched.add(tid)
+        reused.add(tid)
+
     def decode_tr3_block(tid: int, slot: int) -> list:
-        if tid >= tr3d_count:
+        if tid not in regional and tid >= tr3d_count:
             return [["Hardy", -1, -1, [15] * 6, [0] * 6]] * 3
-        off = 16 + tid * 288
+        block = regional[tid][2] if tid in regional else tr3d[16 + tid * 288 : 16 + (tid + 1) * 288]
         tiers = []
         for diff in range(3):
-            row = tr3d[off + diff * 96 + slot * 16 : off + diff * 96 + (slot + 1) * 16]
+            row = block[diff * 96 + slot * 16 : diff * 96 + (slot + 1) * 16]
             if len(row) < 16:
                 tiers.append(["Hardy", -1, -1, [15] * 6, [0] * 6])
                 continue
@@ -1166,7 +1182,7 @@ def _sync_act3_parties_from_rom(*, check=False) -> int:
     updated = 0
     teams = campaign_trainers()
     for tid in sorted(touched):
-        if tid >= len(trd) or len(trd[tid]) < 4:
+        if tid not in regional and (tid >= len(trd) or len(trd[tid]) < 4):
             continue
         existing_meta = None
         if tid in reused:  # The exported rows still describe the trainer who had this ID before.
@@ -1181,7 +1197,7 @@ def _sync_act3_parties_from_rom(*, check=False) -> int:
         if existing_meta is None:
             continue
 
-        d, p = trd[tid], trp[tid]
+        d, p = regional[tid][:2] if tid in regional else (trd[tid], trp[tid])
         fmt, cnt = d[0], d[3]
         stride = {0: 8, 1: 16, 2: 10, 3: 18}.get(fmt)
         if stride is None or cnt == 0 or len(p) < cnt * stride:
@@ -1263,6 +1279,8 @@ def _sync_act3_parties_from_rom(*, check=False) -> int:
             if is_mega:
                 row["preMegaSpe"] = int(base_stats[5])
             row |= {key: prev[key] for key in ("dd", "tough", "lesson") if key in prev}
+            if tid in regional and not s:
+                row["regionalLocation"] = existing_meta["loc"]
             records[key] = row
         if lesson := teams.get(tid, {}).get("lesson"):
             user = records[f"{tid}:{lesson['slot']}"]

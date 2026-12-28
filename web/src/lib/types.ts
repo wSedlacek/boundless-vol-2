@@ -115,6 +115,7 @@ export interface TrainerRec {
 }
 
 export interface TrainerMon {
+  regionalLocation?: string;
   tr: string;
   md: string;
   f: string;

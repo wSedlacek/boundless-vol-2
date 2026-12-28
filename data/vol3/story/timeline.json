@@ -1706,11 +1706,11 @@
       "order": 49,
       "act": "act3",
       "scene_mode": "new",
-      "title": "Viridian Gym: The Leaders' Turn",
+      "title": "Kanto: The Leaders' Turn",
       "era": "bw2",
-      "zone_id": 1268,
-      "vol3_zone_id": 1268,
-      "location_name": "Viridian Gym",
+      "zone_id": 1206,
+      "vol3_zone_id": 1206,
+      "location_name": "Reception Gate",
       "cast": [
         "blue",
         "brock",
@@ -1721,19 +1721,14 @@
         "sabrina",
         "blaine"
       ],
-      "stage_notes": "After the true ending, Blue waits at the Reception Gate (z=1206) and walks the player to Viridian Gym (z=1268). Kanto's eight Leaders battle there in any order, except Blue, who goes last. Each of them remembers something about Red, who is on Mt. Silver.",
-      "offscreen_before": [
-        {
-          "character": "blaine",
-          "event": "Came over from Cinnabar Island after the Power Plant's machine was taken apart."
-        }
-      ],
+      "stage_notes": "After the true ending, leave the Reception Gate to the east and follow Route 22 to Viridian City. The first seven Leaders can be battled in any order. Blue waits at Viridian Gym for the last match.",
+      "offscreen_before": [],
       "required_outcomes": [
         "Open only at stage 6. Each Leader can be battled again.",
         "Blue battles last, after the other seven (flags 0x3E77..0x3E7E)."
       ],
       "foreshadowing": [],
-      "implemented_in": "tools/vol3/kanto.py::build_shelter"
+      "implemented_in": "tools/vol3/kanto.py::leader_match"
     }
   ]
 }
