@@ -143,6 +143,15 @@ def chamber(archive, zone, events, body, text, table, *, room):
 
 
 def temple(archive, zone, events, body, text, table):
+    from tools.vol3.sinnoh_actors import ACTOR_BASE
+    from tools.vol3.sinnoh_twinleaf import OPENING
+    from tools.vol3.story_scripts import CMP_LT, DIR_DOWN, make_npc_record
+    from tools.vol3.vol3_layout import (
+        VOL3_SINNOH_CHAMPION_STAGE,
+        VOL3_SINNOH_REGIDRAGO_WORK,
+        VOL3_SINNOH_REGIELEKI_WORK,
+    )
+
     _, messages = scene_data(archive, zone, range(4))
     uid = len(table["npcs"]) + 1
 
@@ -160,6 +169,111 @@ def temple(archive, zone, events, body, text, table):
 
     body, entry, _ = append_script_entry(body, awaken)
     actor(table, events, 0, entry, 16, REGIGIGAS)
+
+    first = max(10, struct.unpack_from("<H", text, 2)[0])
+    shrines = (
+        (8, 12, 1070, "Regieleki", VOL3_SINNOH_REGIELEKI_WORK, LOCAL_FLAG, first),
+        (14, 12, 1071, "Regidrago", VOL3_SINNOH_REGIDRAGO_WORK, LOCAL_FLAG + 1, first + 2),
+    )
+    locked_msg = first + 4
+    messages[locked_msg] = "An ancient seal hums quietly.\nReturn as Sinnoh Champion."
+    for x, z, species, name, work, flag, msg_base in shrines:
+        messages[msg_base] = f"An ancient orb resonates with\n{name}'s power. Challenge {name}?"
+        messages[msg_base + 1] = f"{name} appeared!"
+        shrine_uid = len(table["npcs"]) + 1
+
+        def challenge_shrine(sb, sp=species, wk=work, suid=shrine_uid, mb=msg_base, lmsg=locked_msg):
+            sb.actors_pause()
+            sb.work_cmp_const(OPENING, VOL3_SINNOH_CHAMPION_STAGE)
+            sb.jump_if(CMP_LT, "locked")
+            sb.confirm(mb, "cancel")
+            sb.narrate(mb + 1)
+            encounter(sb, sp, 70, wk, suid)
+            sb.label("locked")
+            sb.narrate(lmsg)
+            sb.label("cancel")
+            end(sb)
+
+        body, scr, _ = append_script_entry(body, challenge_shrine)
+        table["npcs"].append(
+            make_npc_record(
+                uid=shrine_uid,
+                obj_id=ACTOR_BASE + 87,
+                scr_id=scr,
+                x=x,
+                z=z,
+                direction=DIR_DOWN,
+                y_fx=16 * 4096,
+                flag=flag,
+            )
+        )
+
+    def init(sb):
+        for _, _, _, _, work, flag, _ in shrines:
+            sb.flag_reset(flag)
+            sb.work_cmp_const(work, 1)
+            sb.jump_if(CMP_NE, f"keep{work}")
+            sb.flag_set(flag)
+            sb.label(f"keep{work}")
+        sb.halt()
+
+    body, init_entry, _ = append_script_entry(body, init)
+    table["trailer"] = build_init([(2, init_entry)], [])
+    return body, patch_gen5_dialogue_table(text, messages)
+
+
+IRON_CHAMBER = 294
+
+
+def diancie(archive, zone, events, body, text, table):
+    from tools.vol3.sinnoh_actors import ACTOR_BASE
+    from tools.vol3.sinnoh_twinleaf import OPENING
+    from tools.vol3.story_scripts import CMP_LT, DIR_DOWN, make_npc_record
+    from tools.vol3.vol3_layout import VOL3_SINNOH_CHAMPION_STAGE, VOL3_SINNOH_DIANCIE_WORK
+
+    uid = len(table["npcs"]) + 1
+    first = max(10, struct.unpack_from("<H", text, 2)[0])
+    messages = {
+        first: "A pink crystal gleams in the stone.\nChallenge Diancie?",
+        first + 1: "Diancie appeared in a burst of light!",
+        first + 2: "A pink crystal slumbers here.\nReturn as Sinnoh Champion.",
+    }
+
+    def challenge(sb):
+        sb.actors_pause()
+        sb.work_cmp_const(OPENING, VOL3_SINNOH_CHAMPION_STAGE)
+        sb.jump_if(CMP_LT, "locked")
+        sb.confirm(first, "cancel")
+        sb.narrate(first + 1)
+        encounter(sb, 967, 70, VOL3_SINNOH_DIANCIE_WORK, uid)
+        sb.label("locked")
+        sb.narrate(first + 2)
+        sb.label("cancel")
+        end(sb)
+
+    def init(sb):
+        sb.flag_reset(LOCAL_FLAG)
+        sb.work_cmp_const(VOL3_SINNOH_DIANCIE_WORK, 1)
+        sb.jump_if(CMP_NE, "keep")
+        sb.flag_set(LOCAL_FLAG)
+        sb.label("keep")
+        sb.halt()
+
+    body, scr, _ = append_script_entry(body, challenge)
+    table["npcs"].append(
+        make_npc_record(
+            uid=uid,
+            obj_id=ACTOR_BASE + 87,
+            scr_id=scr,
+            x=9,
+            z=8,
+            direction=DIR_DOWN,
+            y_fx=144 * 4096,
+            flag=LOCAL_FLAG,
+        )
+    )
+    body, init_entry, _ = append_script_entry(body, init)
+    table["trailer"] = build_init([(2, init_entry)], [])
     return body, patch_gen5_dialogue_table(text, messages)
 
 

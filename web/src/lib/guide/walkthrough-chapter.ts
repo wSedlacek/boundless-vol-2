@@ -6,6 +6,7 @@ import { buildChapterTimeline, chapterStops } from '../vol3-timeline';
 import { gymBadges } from '../../generated/meta.json';
 import { VOL3_ACT3_CHAPTER_BY_ID, loadAct3ZoneChunk } from '../vol3-act3';
 import type { Vol3Act3ChapterSpec } from '../vol3-act3';
+import { VOL3_SINNOH_CHAPTER } from '../vol3-sinnoh';
 import type { GuideSection } from './sections';
 import { VOL3_HILBERT_CHAPTERS } from '../vol3-walkthrough';
 import { ACT_ONE_BADGES } from '../act-one-index';
@@ -26,7 +27,14 @@ function chapterPlate(
         ? ACT_ONE_BADGES.filter((b) => b.ch === ch.id)
         : gymBadges.filter((b) => b.slug === ch.badgeSlug),
     chNum: 'chNum' in ch ? ch.chNum : String(index + 1).padStart(2, '0'),
-    volumeLabel: 'editorial' in ch ? ch.editorial.volumeLabel : index === 0 ? 'UNOVA · ACT III' : 'JOHTO · ACT III',
+    volumeLabel:
+      'editorial' in ch
+        ? ch.editorial.volumeLabel
+        : ch.id === 'v3-sinnoh'
+          ? 'SINNOH · PLATINUM'
+          : index === 0
+            ? 'UNOVA · ACT III'
+            : 'JOHTO · ACT III',
     eagerArt: index === 0,
     kickerText: `${ch.numberLabel} · ${ch.regionKicker}`,
     capRaw:
@@ -89,7 +97,7 @@ export function walkthroughContent(section: GuideSection) {
     const ch = VOL3_HILBERT_CHAPTERS[section.index];
     return ch && chapterContent(ch, section.index);
   }
-  const ch = VOL3_ACT3_CHAPTER_BY_ID.get(section.id);
+  const ch = section.act === 'sinnoh' ? VOL3_SINNOH_CHAPTER : VOL3_ACT3_CHAPTER_BY_ID.get(section.id);
   if (!ch) {
     return;
   }
@@ -129,6 +137,6 @@ export function walkthroughContent(section: GuideSection) {
     ch,
     blocks,
     plate: (diff: Difficulty) => chapterPlate(ch, section.index, stops, diff),
-    loadZones: () => loadAct3ZoneChunk(ch.id),
+    loadZones: section.act === 'sinnoh' ? undefined : () => loadAct3ZoneChunk(ch.id),
   };
 }

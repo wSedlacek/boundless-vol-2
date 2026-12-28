@@ -26,6 +26,29 @@
 #include "system/game/game_system.h"
 #include "system/save_data/save_data_battle_subway.h"
 #include "system/ui/ui_print_system.h"
+#if defined(SDK_PORT_3DS)
+#include "port_wide_layout.h"
+
+/* Factory rental screen:
+ *   y=0..88   : pure top sky (col 0 on both wings)
+ *   y=88..96  : top conveyor trim (col 0 left, col 250 right — avoids 1px dark cap at col 255)
+ *   y=96..152 : 16px repeating conveyor belt & roller bolts from x=240..256 (always clear of
+ *               icons and cursor, and in exact 16px phase with x=0..16!) -> zero smearing!
+ *   y=152..192: bottom cyan info bar (cols 0 & 255) */
+static const short kFactoryWideMain[][8] = {
+    WIDE_FILL(WIDE_BG(1), 0, 88, -32, 0, 0),
+    WIDE_FILL(WIDE_BG(1), 0, 88, 256, 288, 0),
+    WIDE_FILL(WIDE_BG(1), 88, 96, -32, 0, 0),
+    WIDE_FILL(WIDE_BG(1), 88, 96, 256, 288, 250),
+    WIDE_COPY(WIDE_BG(1), 96, 152, 240, 256, -272),
+    WIDE_COPY(WIDE_BG(1), 96, 152, 240, 256, -256),
+    WIDE_COPY(WIDE_BG(1), 96, 152, 240, 256, 16),
+    WIDE_COPY(WIDE_BG(1), 96, 152, 240, 256, 32),
+    WIDE_FILL(WIDE_BG(1), 152, 192, -32, 0, 0),
+    WIDE_FILL(WIDE_BG(1), 152, 192, 256, 288, 255),
+    WIDE_MOVE(WIDE_BG(1), 0, 192, 0, 256, 0),
+};
+#endif
 
 typedef struct {
     u16 limit, first, last;
@@ -328,6 +351,9 @@ static bool open_menu(FactoryMenu *menu, GameSystem *gsys)
     menu->window = BmpWindow_CreateDynamic(1, 0, 0, 32, 24, 1, TRUE);
     if (!menu->window) return false;
     menu->planes = vol3_frontier_hide_field();
+#if defined(SDK_PORT_3DS)
+    WIDE_LAYOUT(WIDE_ENGINE_MAIN, kFactoryWideMain);
+#endif
     memcpy(menu->previous, (const void *)(HW_BG_PLTT + 32), sizeof(menu->previous));
     GFL_BGSystemUploadStdPalette(1, menu->art->colors, sizeof(menu->art->colors), 32);
     GFLBitmap *bmp = BmpWindow_GetBitmap(menu->window);

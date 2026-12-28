@@ -274,7 +274,7 @@ index fe24b27faa..3e29364569 100644
      LoadInfoForNewActorModelID(system, objCode, actor);
      config = &actor->config;
 diff --git a/src/field/event/event_battle.c b/src/field/event/event_battle.c
-index 82572ed0f3..ca3d235d1b 100644
+index e6c9183efa..f93f423b4d 100644
 --- a/src/field/event/event_battle.c
 +++ b/src/field/event/event_battle.c
 @@ -19,8 +19,13 @@
@@ -330,7 +330,7 @@ index 82572ed0f3..ca3d235d1b 100644
          EventBattleCall_DecideEnvWild(species, form, work->encounterMode, work->setup->battleStyle == BTL_STYLE_DOUBLE,
                                        field, &battleWork->encounterEffect, &battleWork->setup->fieldSituation.bgm);
          bb2_battle_override_wild_env(Field_GetPlayerStateZoneID(field), &battleWork->setup->fieldSituation.bgm,
-@@ -250,6 +273,11 @@ static GameEventReturnCode EventWildBattleCall_Callback(GameEvent *event, u32 *s
+@@ -251,6 +274,11 @@ static GameEventReturnCode EventWildBattleCall_Callback(GameEvent *event, u32 *s
          break;
      }
      case WILD_BATTLE_CALL_STEP_IDLE:
@@ -342,7 +342,7 @@ index 82572ed0f3..ca3d235d1b 100644
          (*state)++;
          break;
      case WILD_BATTLE_CALL_STEP_END:
-@@ -499,11 +527,32 @@ static GameEventReturnCode EventBattleCall_Callback(GameEvent *event, u32 *state
+@@ -505,11 +533,32 @@ static GameEventReturnCode EventBattleCall_Callback(GameEvent *event, u32 *state
      case BATTLE_CALL_STEP_BATTLE:
          FieldStatus_SetBusyFlag(GameData_GetFieldStatus(gameData), FIELD_STATUS_BUSY_BATTLE);
          CommPlayerSupport_Init(GameData_GetCommPlayerSupport(gameData));
@@ -376,7 +376,7 @@ index 82572ed0f3..ca3d235d1b 100644
          if (work->setup->studioMode == BTL_STUDIO_MODE_NONE) {
              work->battleReturnParam.setup = work->setup;
              work->battleReturnParam.gameData = gameData;
-@@ -769,9 +818,13 @@ static BOOL EventBattleCall_IsResultDefeat(EventBattleCallWork *data) {
+@@ -776,9 +825,13 @@ static BOOL EventBattleCall_IsResultDefeat(EventBattleCallWork *data) {
  
  static void EventBattleCall_SyncGameDataOnReturn(EventBattleCallWork *data, GameData *gameData) {
      GameData_SetLastBattleResult(gameData, data->setup->result);

@@ -18,6 +18,7 @@ if str(ROOT) not in sys.path:
 from tools.workspace import (  # noqa: E402
     find_libretro_core,
     find_shared_save_collection,
+    find_sinnoh_rom,
     find_vanilla_black1,
     find_vanilla_black2,
     find_vanilla_white2,
@@ -139,9 +140,10 @@ def main() -> int:
     row(azahar is not None, "3DS: Azahar", azahar or "not found (needed for `make test-3ds`)", optional=True)
 
     # 3DS upstream pins & caches
-    for name in ("pokebw2", "ezequiel", "platinum"):
+    for name in ("pokebw2", "ezequiel", "platinum", "platinum-reforged-anvil", "griseous-platinum"):
         d = resolve_upstream_dir(name)
-        row(d.is_dir(), f"3DS upstream: {name}", str(d) if d.is_dir() else "missing — run `make bootstrap`", optional=True)
+        hint = "missing — run `make bootstrap`" if name in ("pokebw2", "ezequiel", "platinum") else f"optional — `python3 tools/port/bootstrap.py --source {name} --shallow`"
+        row(d.is_dir(), f"3DS upstream: {name}", str(d) if d.is_dir() else hint, optional=True)
     cia_tools = resolve_shared_dir("build/cia-tools", require_file="bin/makerom")
     row((cia_tools / "bin" / "makerom").is_file(), "3DS CIA tools", str(cia_tools) if (cia_tools / "bin" / "makerom").is_file() else "run `make cia-tools`", optional=True)
 
@@ -149,9 +151,11 @@ def main() -> int:
     b2 = find_vanilla_black2()
     w2 = find_vanilla_white2()
     b1 = find_vanilla_black1()
+    sinnoh = find_sinnoh_rom()
     row(b2 is not None, "Vanilla Black 2 ROM", str(b2) if b2 else "place in roms/ or set BLACK2_ROM")
     row(w2 is not None, "Vanilla White 2 ROM", str(w2) if w2 else "place in roms/ or set WHITE2_ROM")
     row(b1 is not None, "Vanilla Black 1 ROM", str(b1) if b1 else "place in roms/ or set BLACK1_ROM")
+    row(sinnoh is not None, "Platinum Reforged ROM (Sinnoh)", str(sinnoh) if sinnoh else "optional — place in roms/ or set SINNOH_ROM", optional=True)
 
     # Built NDS ROMs & handoff contract
     for label, rel in (

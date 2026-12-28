@@ -24,7 +24,7 @@ OUTPUT = ROOT / "build/sinnoh/maps.zip"
 LOCAL_DIR = ROOT / "build/sinnoh/vol3"
 EMPTY = 0xFFFF
 ZONE_COUNT = 593
-SCHEMA = 95
+SCHEMA = 99
 FRONTIER_PORTRAITS = (85, 97, 99, 100, 101, 102)
 # Reforged classes without matching Unova battle art.
 FIELD_PORTRAITS = (
@@ -163,8 +163,8 @@ def read_zones(arm9: bytes) -> list[dict]:
     # separate from the zone index, including shared maps and dummy headers.
     zones = []
     for i in range(ZONE_COUNT):
-        area, matrix, script, init, text, wild, events = struct.unpack_from(
-            "<Bx4H4x2H", arm9, 0xEAE28 + i * 24
+        area, matrix, script, init, text, bgm_day, bgm_night, wild, events = (
+            struct.unpack_from("<Bx8H", arm9, 0xEAE28 + i * 24)
         )
         if (
             area >= 76
@@ -182,6 +182,8 @@ def read_zones(arm9: bytes) -> list[dict]:
                 script=script,
                 init=init,
                 text=text,
+                bgm_day=bgm_day,
+                bgm_night=bgm_night,
                 wild=wild,
                 events=events,
                 label=arm9[0xEAE28 + i * 24 + 18],
@@ -1280,6 +1282,24 @@ def stage(game, archive: ZipFile) -> dict:
         149 <= item <= 174 and 1 <= count <= 3 for item, count in berries
     ):
         raise ValueError("Unexpected Reforged berry patch table")
+    write("sound/pl_sound_data.sdat", game.getFileByName("data/sound/pl_sound_data.sdat"))
+    # Platinum Sinnoh 8 Badges (tc[33] RGCN + tc[16..23] polish RLCNs) for Sinnoh Badge Case
+    tc_files = NARC(game.getFileByName("graphic/trainer_case.narc")).files
+    badge_chunks = [bytes(tc_files[33])] + [bytes(tc_files[16 + i]) for i in range(8)]
+    write(
+        "badges/trainer_case.bin",
+        b"".join(struct.pack("<I", len(c)) + c for c in badge_chunks),
+    )
+    # Platinum 8 Gym Leader VS battle-intro closeups in Platinum gym order
+    # (Roark=55, Gardenia=59, Fantina=71, Maylene=67, Wake=63, Byron=79, Candice=75, Volkner=83)
+    enc_files = NARC(game.getFileByName("graphic/field_encounteffect.narc")).files
+    vs_chunks = []
+    for base in (55, 59, 71, 67, 63, 79, 75, 83):
+        vs_chunks.extend(bytes(enc_files[base + k]) for k in range(3))
+    write(
+        "badges/vs_closeups.bin",
+        b"".join(struct.pack("<I", len(c)) + c for c in vs_chunks),
+    )
     manifest = dict(
         schema=SCHEMA,
         villa=villa,

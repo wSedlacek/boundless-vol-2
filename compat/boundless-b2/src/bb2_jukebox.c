@@ -78,7 +78,8 @@ bool bb2_jukebox_is_overridable_seq(uint16_t seq_id) {
 #ifdef VOL3_JUKEBOX_H
     if (seq_id >= 3003u) {
         return seq_id <= 3029u || (seq_id >= 3037u && seq_id <= 3209u) ||
-               (seq_id >= 3216u && seq_id <= 3349u);
+               (seq_id >= 3216u && seq_id <= 3349u) ||
+               (seq_id >= 3351u && seq_id <= 3569u);
     }
 #endif
     return bb2_jukebox_is_overridable_bgm(seq_id) != 0;
@@ -151,14 +152,39 @@ bool bb2_jukebox_filter_field_request(int *cmd, uint32_t *bgm, uint16_t *fade_ou
     return false;
 }
 
+#ifdef VOL3_JUKEBOX_H
+static bool vol3_has_hg_audio(void) {
+#if defined(SDK_PORT_3DS)
+    const NNSSndArcSeqInfo *info = NNS_SndArcGetCurrent() ? NNS_SndArcGetSeqInfo(3349) : NULL;
+    return info != NULL && info->param.volume != 0u;
+#else
+    return true;
+#endif
+}
+
+static bool vol3_has_sinnoh_audio(void) {
+#if defined(SDK_PORT_3DS)
+    const NNSSndArcSeqInfo *info = NNS_SndArcGetCurrent() ? NNS_SndArcGetSeqInfo(3551) : NULL;
+    return info != NULL && info->param.volume != 0u;
+#else
+    return true;
+#endif
+}
+
+static uint32_t vol3_extra_slot(uint32_t rel) {
+    if (!vol3_has_hg_audio() && rel >= VOL3_BASE_EXTRAS) {
+        return rel + VOL3_HG_EXTRAS;
+    }
+    return rel;
+}
+#endif
+
 uint32_t bb2_jukebox_track_count(void) {
 #ifdef VOL3_JUKEBOX_H
-#if defined(SDK_PORT_3DS)
-    if (!NNS_SndArcGetCurrent() || !NNS_SndArcGetSeqInfo(3349)) {
-        return BB2_JUKEBOX_TRACK_COUNT + VOL3_BASE_EXTRAS;
-    }
-#endif
-    return BB2_JUKEBOX_TRACK_COUNT + sizeof(kVol3Tracks) / sizeof(kVol3Tracks[0]);
+    uint32_t count = VOL3_BASE_EXTRAS;
+    if (vol3_has_hg_audio()) count += VOL3_HG_EXTRAS;
+    if (vol3_has_sinnoh_audio()) count += VOL3_SINNOH_EXTRAS;
+    return BB2_JUKEBOX_TRACK_COUNT + count;
 #else
     return BB2_JUKEBOX_TRACK_COUNT;
 #endif
@@ -167,7 +193,9 @@ uint32_t bb2_jukebox_track_count(void) {
 uint16_t bb2_jukebox_track_id(uint32_t idx) {
     if (idx < BB2_JUKEBOX_TRACK_COUNT) return kBb2JukeboxTrackIds[idx];
 #ifdef VOL3_JUKEBOX_H
-    if (idx < bb2_jukebox_track_count()) return kVol3Tracks[idx - BB2_JUKEBOX_TRACK_COUNT].id;
+    if (idx < bb2_jukebox_track_count()) {
+        return kVol3Tracks[vol3_extra_slot(idx - BB2_JUKEBOX_TRACK_COUNT)].id;
+    }
 #endif
     return 0u;
 }
@@ -178,7 +206,7 @@ uint32_t bb2_jukebox_find_index(uint16_t bgm_id) {
     if (bgm_id && !idx) {
         uint32_t count = bb2_jukebox_track_count() - BB2_JUKEBOX_TRACK_COUNT;
         for (uint32_t i = 0; i < count; ++i) {
-            if (kVol3Tracks[i].id == bgm_id) return BB2_JUKEBOX_TRACK_COUNT + i;
+            if (kVol3Tracks[vol3_extra_slot(i)].id == bgm_id) return BB2_JUKEBOX_TRACK_COUNT + i;
         }
     }
 #endif
@@ -208,11 +236,16 @@ uint32_t bb2_jukebox_step_track(uint32_t cur_idx, int dir) {
 static uint32_t category_start(uint32_t idx, const char **name) {
 #ifdef VOL3_JUKEBOX_H
     if (idx >= BB2_JUKEBOX_TRACK_COUNT) {
+        uint32_t slot = vol3_extra_slot(idx - BB2_JUKEBOX_TRACK_COUNT);
         uint32_t cat = 0;
         while (cat + 1 < sizeof(kVol3Categories) / sizeof(kVol3Categories[0]) &&
-               kVol3Categories[cat + 1].start <= idx - BB2_JUKEBOX_TRACK_COUNT) ++cat;
+               kVol3Categories[cat + 1].start <= slot) ++cat;
         if (name) *name = kVol3Categories[cat].name;
-        return BB2_JUKEBOX_TRACK_COUNT + kVol3Categories[cat].start;
+        uint32_t start = kVol3Categories[cat].start;
+        if (!vol3_has_hg_audio() && start >= VOL3_SINNOH_START) {
+            start -= VOL3_HG_EXTRAS;
+        }
+        return BB2_JUKEBOX_TRACK_COUNT + start;
     }
 #endif
     uint32_t cat = bb2_jukebox_track_category(idx);
@@ -234,7 +267,9 @@ void bb2_jukebox_format_label(uint32_t idx, char *buf, size_t cap) {
     if (idx >= bb2_jukebox_track_count()) idx = 0u;
     const char *name = bb2_jukebox_track_name(idx);
 #ifdef VOL3_JUKEBOX_H
-    if (idx >= BB2_JUKEBOX_TRACK_COUNT) name = kVol3Tracks[idx - BB2_JUKEBOX_TRACK_COUNT].name;
+    if (idx >= BB2_JUKEBOX_TRACK_COUNT) {
+        name = kVol3Tracks[vol3_extra_slot(idx - BB2_JUKEBOX_TRACK_COUNT)].name;
+    }
 #endif
     size_t len = strlen(name);
     size_t pos = 0u;

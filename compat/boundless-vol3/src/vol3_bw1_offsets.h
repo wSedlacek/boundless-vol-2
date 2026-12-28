@@ -138,6 +138,15 @@ static inline uint16_t vol3_bw1_global_entry(uint16_t start, uint16_t scriptId)
 #define VOL3_SINNOH_PLOT_TAG 0x6D60u
 #define VOL3_SINNOH_BERRY_COUNT 118u
 #define VOL3_SINNOH_HABITAT_FLAG 0x6D20u
+#define VOL3_SINNOH_NUZLOCKE_FLAG 0x6DE0u
+#define VOL3_SINNOH_NUZLOCKE_WORK 0x5120u /* 4 words (64 Sinnoh area flags) */
+#define VOL3_SINNOH_BADGE_DATE_WORK 0x5124u /* 8 words: packed Y/M/D per Sinnoh badge */
+#define VOL3_SINNOH_REGIELEKI_WORK 0x512Cu
+#define VOL3_SINNOH_REGIDRAGO_WORK 0x512Du
+#define VOL3_SINNOH_DIANCIE_WORK 0x512Eu
+#define VOL3_SINNOH_ENAMORUS_WORK 0x512Fu
+#define VOL3_SINNOH_BADGE_TEXT_BANK 505u
+#define VOL3_SINNOH_HIDDEN_TABLE_FILE 239u
 #define VOL3_SINNOH_BATTLEGROUND_WORK 0x5183u
 #define VOL3_SINNOH_HABITAT_WORK 0x5184u /* four visit words, then 24 stamp words through 519F */
 #define VOL3_BW1_HABITAT_TABLE_FILE 62u
@@ -202,6 +211,7 @@ static inline uint16_t vol3_news_next_day(uint16_t state)
 #define VOL3_BW1_WORK_COUNT         512u
 #define VOL3_BW1_BADGE_TEXT_BANK    502u
 #define VOL3_BW1_BADGE_CASE_BASE    112u
+#define VOL3_SINNOH_BADGE_CASE_BASE 126u
 #define VOL3_BW1_TOWNMAP_TEXT_BANK  503u
 #define VOL3_BW1_TOWNMAP_GRA_BASE   25u
 #define VOL3_BW1_TOWNMAP_GRA_COUNT  21u

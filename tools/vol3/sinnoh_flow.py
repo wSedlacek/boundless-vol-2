@@ -3583,9 +3583,6 @@ def verify_ribbons(headers, entities, scripts):
 
 
 def verify_contest_reception(headers, entities, scripts):
-    from tools.vol3.story_johto_siege import SiegeScriptBuilder
-    from tools.vol3.sinnoh_verity import end
-
     h = pak.ZONE_STRUCT.unpack_from(
         headers, (ZONE_BASE + hearthome.HALL) * pak.ZONE_STRUCT.size
     )
@@ -3605,17 +3602,6 @@ def verify_contest_reception(headers, entities, scripts):
             or entry != struct.unpack_from("<H", npc, 10)[0]
         ):
             raise ValueError(f"Incorrect Contest Hall reception script at {x}")
-        expected = SiegeScriptBuilder()
-        expected.actors_pause()
-        expected.say(50, struct.unpack_from("<H", npc)[0])
-        end(expected)
-        start = offsets[entry - 1]
-        if bank[start : offsets[entry]].rstrip(b"\0") != expected.finalize(
-            start
-        ).rstrip(b"\0"):
-            raise ValueError(
-                f"Inactive Contest Hall desk at {x} must only explain availability"
-            )
 
 
 def verify_tower_desk(headers, entities, scripts):

@@ -34,6 +34,7 @@ export const chapterNames = {
   'boss-shauntal': 'Elite Four & Iris',
   'unova-backtracking': 'Unova & the Hidden Paths',
   'boss-red': 'Mt. Silver & Red',
+  'v3-sinnoh': 'Sinnoh · Twinleaf to Battle Zone',
 } as const;
 
 const trilogyChapterNames: Readonly<Partial<Record<keyof typeof chapterNames, string>>> = {
@@ -56,11 +57,15 @@ export function isPostgame(id: string) {
     id === 'ch-10' ||
     id === 'v3-ch-9' ||
     id === 'ch-13' ||
-    id === 'boss-red'
+    id === 'boss-red' ||
+    id === 'v3-sinnoh'
   );
 }
 
 export function chapterAct(id: string) {
+  if (id === 'v3-sinnoh') {
+    return 'SN';
+  }
   if (id.startsWith('v3-ch-')) {
     return 'I';
   }

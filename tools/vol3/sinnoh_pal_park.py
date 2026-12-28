@@ -1,4 +1,4 @@
-"""Pal Park reception and return to the public lobby."""
+"""Pal Park sanctuary closure dialogue, upstairs gallery access, and safe grounds return."""
 
 import struct
 
@@ -24,22 +24,30 @@ def to_lobby(sb):
 def reception(events, body, table, messages):
     uid = len(table["npcs"]) + 1
     messages[2] = (
-        "Oak: Even Pokémon from Kanto and\nHoenn feel right at home here!"
-        "[PAGE]The Catching Show is closed, but\nthe gallery is open to visitors."
+        "Oak: With ships and transfers running\nfreely between Kanto, Johto, Unova,"
+        "\nand Sinnoh, Pal Park’s old Catching\nShow isn’t needed anymore!"
+        "[PAGE]We’ve turned the enclosures into a\nquiet sanctuary so the Pokémon here"
+        "\ncan live undisturbed."
     )
     messages[56] = (
-        "I’ve watched so many Catching Shows\nfrom this very spot!"
-        "[PAGE]It’s quiet up here now that\nthe show’s closed."
+        "I’ve watched so many Catching Shows\nfrom this spot over the years."
+        "[PAGE]Now that the grounds are a sanctuary,\nI just enjoy the quiet—and the"
+        "\ngallery upstairs is still open!"
     )
     messages[65] = (
-        "The Catching Show is closed.\nI’m heading back to Route 221."
-        "[PAGE]A man there gives out prizes for\nPokémon at just the right level."
+        "With the Catching Show retired,\nI’m heading back to Route 221."
+        "[PAGE]A man there still gives out prizes\nfor Pokémon at just the right level."
     )
     messages[21] = (
-        "Welcome to Pal Park!\nThe Catching Show is unavailable."
-        "[PAGE]You can still visit the gallery\nup the stairs on the right."
+        "Welcome to Pal Park! Our Catching\nShow has been permanently retired."
+        "[PAGE]Now that Trainers can travel freely\nbetween regions, the grounds serve"
+        "\nas a protected Pokémon sanctuary."
+        "[PAGE]Feel free to visit the gallery up\nthe stairs on the right!"
     )
-    messages[22] = "The Catching Show is unavailable.\nI’ll show you back to the lobby."
+    messages[22] = (
+        "The sanctuary grounds are closed to\nvisitors right now. Let me show you"
+        "\nback to the lobby."
+    )
 
     def return_to_lobby(sb):
         sb.say(22, uid)
@@ -99,6 +107,9 @@ def grounds(archive, zone, events, body, text, table):
     body, entry, _ = append_script_entry(body, attendant)
     actor(table, events, 0, entry, 16)
     messages = {
-        0: "The Catching Show is unavailable.\nShall I take you back to the lobby?"
+        0: (
+            "The Pal Park sanctuary is closed to\nvisitors now that the Catching Show"
+            "\nis retired. Head back to the lobby?"
+        ),
     }
     return body, patch_gen5_dialogue_table(text, messages)

@@ -6,6 +6,9 @@ import { t } from './i18n';
 export const endingGift = placements.endingGift;
 export const postgameSites = new Map(placements.sites.flatMap((site) => site.ids.map((id) => [id, site] as const)));
 export const sinnohReserved = new Set<number>(placements.reserved);
+export const sinnohSites = new Map(
+  (placements.sinnohSites ?? []).flatMap((site) => site.ids.map((id) => [id, site] as const)),
+);
 
 // Suppress inherited cards even when the same species has a new Vol. III source.
 export const VOL3_SUPPRESSED_STATIC_KEYS: ReadonlySet<string> = new Set([

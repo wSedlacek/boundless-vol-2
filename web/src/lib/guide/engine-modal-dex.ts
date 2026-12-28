@@ -5,7 +5,7 @@ import { moveTables, moveTabs } from '../components/guide/move-tables';
 import { battleMon, trainerDetails } from './battle-records';
 import { normalizeKey } from '../text-utils';
 import { t } from '../i18n';
-import { endingGift, postgameSites, sinnohReserved } from '../legendary-encounters';
+import { endingGift, postgameSites, sinnohReserved, sinnohSites } from '../legendary-encounters';
 import { actOne } from '../act-one';
 import { staticAnchorId } from '../vol3-anchors';
 import { appState } from '../state.svelte';
@@ -440,6 +440,7 @@ export function createModalDexController(ctx: GuideEngineContext): Omit<ModalDex
     const isTrilogy = appState.edition === 'vol3';
     const trilogy = isTrilogy ? trilogyLocations(p.n) : [];
     const site = isTrilogy && postgameSites.get(p.i);
+    const sinnohSite = isTrilogy && sinnohSites.get(p.i);
     const reserved = isTrilogy && sinnohReserved.has(p.i);
     const gift = isTrilogy && p.i === endingGift.id;
     if (gift) {
@@ -449,6 +450,9 @@ export function createModalDexController(ctx: GuideEngineContext): Omit<ModalDex
       const order =
         site.ids.length > 1 ? ` · ${t('vol3.sequence')} ${site.ids.indexOf(p.i) + 1}/${site.ids.length}` : '';
       const label = `${site.location} · ${t('vol3.postgame')} · Lv ${site.level}${order}`;
+      trilogy.push(locationChip(esc(label), '', label, true));
+    } else if (sinnohSite) {
+      const label = `${sinnohSite.location} · ${t('vol3.sinnohRegion')}`;
       trilogy.push(locationChip(esc(label), '', label, true));
     } else if (reserved) {
       const label = t('vol3.sinnohReserved');

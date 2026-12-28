@@ -1,6 +1,26 @@
 #include "vol3_castle.h"
 #include "vol3_bw1_offsets.h"
 #include "vol3_frontier_ui.h"
+#if defined(SDK_PORT_3DS)
+#include "port_wide_layout.h"
+
+/* Castle service board: repeat the 16px purple tapestry across upper wings
+ * and widen the lower gold filigree frame cleanly out to -32..288. */
+static const short kCastleWideMain[][8] = {
+    WIDE_COPY(WIDE_BG(1), 0, 80, 8, 24, -40),
+    WIDE_COPY(WIDE_BG(1), 0, 80, 8, 24, -24),
+    WIDE_COPY(WIDE_BG(1), 0, 80, 232, 248, 24),
+    WIDE_COPY(WIDE_BG(1), 0, 80, 232, 248, 40),
+    WIDE_MOVE(WIDE_BG(1), 0, 80, 0, 256, 0),
+    WIDE_MOVE(WIDE_BG(1), 80, 192, 0, 8, -32),
+    WIDE_COPY(WIDE_BG(1), 80, 192, 8, 24, -32),
+    WIDE_COPY(WIDE_BG(1), 80, 192, 8, 24, -16),
+    WIDE_MOVE(WIDE_BG(1), 80, 192, 8, 248, 0),
+    WIDE_COPY(WIDE_BG(1), 80, 192, 232, 248, 16),
+    WIDE_COPY(WIDE_BG(1), 80, 192, 232, 248, 32),
+    WIDE_MOVE(WIDE_BG(1), 80, 192, 248, 256, 32),
+};
+#endif
 #include "constants/arc.h"
 #include "constants/sound.h"
 #include "nitro/hw.h"
@@ -438,6 +458,9 @@ static bool open_board(ServiceBoard *board, TrialHouseWork *work)
     if (!board->window) return false;
     board->row = 0;
     board->planes = vol3_frontier_hide_field();
+#if defined(SDK_PORT_3DS)
+    WIDE_LAYOUT(WIDE_ENGINE_MAIN, kCastleWideMain);
+#endif
     memcpy(board->previous, (const void *)(HW_BG_PLTT + BACKDROP * 32), sizeof(board->previous));
     GFL_ArcSystemReadRange(palette, 211, 3094, 0, sizeof(palette));
     GFL_ArcSystemReadRange(BmpWindow_GetBitmap(board->window)->pixels, 211, 3094, sizeof(palette), 768 * 32);

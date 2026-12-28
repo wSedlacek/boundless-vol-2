@@ -29,6 +29,7 @@ import {
   endingGift,
   postgameSites,
   sinnohReserved,
+  sinnohSites,
   isVol3SuppressedDexId,
   isVol3SuppressedStatic,
   resetEditionRefSection,
@@ -51,6 +52,12 @@ import {
   zoneReport,
   filterZones,
 } from '../src/lib/zone-progress';
+import {
+  SINNOH_GYM_LEADERS,
+  SINNOH_LEAGUE_BOSSES,
+  SINNOH_LEVEL_CAPS,
+  VOL3_SINNOH_CHAPTER,
+} from '../src/lib/vol3-sinnoh';
 import { dreamyardGift, nuvemaStarter, rivalBranches, starterRosterIndex } from '../src/lib/vol3-starters';
 import { describe, expect, test } from 'bun:test';
 import { existsSync } from 'node:fs';
@@ -394,7 +401,16 @@ describe('Vol. 3 full collector-edition walkthrough chapters, assets & parity', 
       'v3-ch-9',
       'ch-13',
       'boss-red',
+      'v3-sinnoh',
     ]);
+    expect(parseChapter('vol3', 'sinnoh')).toEqual({ edition: 'vol3', anchor: 'v3-sinnoh' });
+    expect(SINNOH_GYM_LEADERS).toHaveLength(8);
+    expect(SINNOH_LEAGUE_BOSSES).toHaveLength(5);
+    expect(SINNOH_LEVEL_CAPS).toEqual([14, 22, 26, 32, 37, 41, 44, 50, 62]);
+    expect(VOL3_SINNOH_CHAPTER.id).toBe('v3-sinnoh');
+    for (const id of [480, 481, 482, 483, 484, 485, 486, 487, 488, 489, 490, 491, 492, 493, 967, 1030, 1070, 1071]) {
+      expect(sinnohSites.has(id)).toBe(true);
+    }
     expect(ids).not.toContain('ch-11');
     expect(ids).not.toContain('ch-12');
     expect(journeySteps('vol2').some((step) => step.sec.startsWith('v3-'))).toBe(false);

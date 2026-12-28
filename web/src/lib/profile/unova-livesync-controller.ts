@@ -994,9 +994,13 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
           PF.johtoBadgeMask = msg.johtoMask;
         }
         const badgeIdx = Math.max(0, Number(msg.badge || 1) - 1);
-        const region =
-          String(msg.region || '').toLowerCase() === 'johto' ? 'johto' : PF.vol3?.era === 'bw1' ? 'bw1' : 'unova';
-        const bName = badgeAtBit(PF_DATA, region, badgeIdx)?.name.replace(' Badge', '') || `#${msg.badge || ''}`;
+        const rawReg = String(msg.region || '').toLowerCase();
+        const isSinnohBadge = rawReg === 'sinnoh' || Number(msg.region) === 3;
+        const SINNOH_BADGE_NAMES = ['Coal', 'Forest', 'Relic', 'Cobble', 'Fen', 'Mine', 'Icicle', 'Beacon'];
+        const region = rawReg === 'johto' ? 'johto' : PF.vol3?.era === 'bw1' ? 'bw1' : 'unova';
+        const bName = isSinnohBadge
+          ? SINNOH_BADGE_NAMES[badgeIdx] || `Sinnoh #${msg.badge || ''}`
+          : badgeAtBit(PF_DATA, region, badgeIdx)?.name.replace(' Badge', '') || `#${msg.badge || ''}`;
         applySyncedProfile(PF, `Earned ${bName} Badge!`, { silent: true });
         pfToast(`Earned ${bName} Badge  -  Gym & chapter milestones checked!`, 'ok');
         break;

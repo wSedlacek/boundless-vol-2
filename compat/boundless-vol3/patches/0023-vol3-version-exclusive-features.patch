@@ -12,7 +12,7 @@ index c1e67cf20f..6c032de8e7 100644
  void TownMapGraphic_Free(TownMapGraphic *graphic);
  void TownMapGraphic_Update(TownMapGraphic *graphic);
 diff --git a/src/app/dowsing/dowsing.c b/src/app/dowsing/dowsing.c
-index cbb77b9570..d0b3946118 100644
+index 0b973f27ba..463e5e9e06 100644
 --- a/src/app/dowsing/dowsing.c
 +++ b/src/app/dowsing/dowsing.c
 @@ -33,6 +33,7 @@

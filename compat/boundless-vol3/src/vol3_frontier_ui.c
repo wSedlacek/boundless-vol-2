@@ -8,19 +8,36 @@
 #include "gfl/heap/heap.h"
 #include "pml/pml_pokemon_icon.h"
 #include "pml/pml_pokemon_party.h"
+#if defined(SDK_PORT_3DS)
+#include "port_wide_layout.h"
+#endif
 #include <nitro/gx.h>
 #include <string.h>
+
+#if defined(SDK_PORT_3DS)
+static const short kFrontierDefaultWideMain[][8] = {
+    WIDE_FILL(WIDE_BG(1), 0, 192, -32, 0, 0),
+    WIDE_FILL(WIDE_BG(1), 0, 192, 256, 288, 255),
+    WIDE_MOVE(WIDE_BG(1), 0, 192, 0, 256, 0),
+};
+#endif
 
 // Outside a 256x192 board the widescreen compositor still shows the field.
 int vol3_frontier_hide_field(void)
 {
     int planes = GX_GetVisiblePlane();
     GX_SetVisiblePlane(GX_PLANEMASK_BG1);
+#if defined(SDK_PORT_3DS)
+    WIDE_LAYOUT(WIDE_ENGINE_MAIN, kFrontierDefaultWideMain);
+#endif
     return planes;
 }
 
 void vol3_frontier_restore_field(int planes)
 {
+#if defined(SDK_PORT_3DS)
+    WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
+#endif
     GX_SetVisiblePlane(planes);
 }
 

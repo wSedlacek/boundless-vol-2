@@ -347,8 +347,23 @@ def find_vanilla_black1(explicit: str | Path | None = None) -> Path | None:
     return _find_vanilla_rom(explicit, "BLACK1_ROM", _B1_FILENAMES)
 
 
+_SINNOH_FILENAMES = (
+    "Platinum Reforged (v0.8.1-beta).nds",
+    "platinum_reforged_v0.8.1-beta.nds",
+    "platinum_reforged.nds",
+)
+
+
 def find_vanilla_white1(explicit: str | Path | None = None) -> Path | None:
     return _find_vanilla_rom(explicit, "WHITE1_ROM", _W1_FILENAMES)
+
+
+def find_sinnoh_rom(explicit: str | Path | None = None) -> Path | None:
+    if explicit and str(explicit).strip().lower() == "none":
+        return None
+    if os.environ.get("SINNOH_ROM", "").strip().lower() == "none":
+        return None
+    return _find_vanilla_rom(explicit, "SINNOH_ROM", _SINNOH_FILENAMES)
 
 
 def find_boundless_black2(explicit: str | Path | None = None) -> Path | None:
@@ -441,7 +456,7 @@ def battle_bg_mode(table_narc: bytes) -> str:
 
 def main() -> int:
     finders = {"black2": find_vanilla_black2, "white2": find_vanilla_white2, "black1": find_vanilla_black1,
-               "boundless-black2": find_boundless_black2}
+               "boundless-black2": find_boundless_black2, "sinnoh": find_sinnoh_rom}
     if len(sys.argv) != 2 or sys.argv[1] not in finders:
         print(f"usage: workspace.py {{{','.join(finders)}}}", file=sys.stderr)
         return 2

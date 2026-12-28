@@ -145,7 +145,7 @@ def pickup_lines(archive, lines, first, item, name):
     return line
 
 
-def place_hidden(archive, background, records, table, floor, body, text):
+def place_hidden(archive, background, records, table, floor, body, text, out=None, zone_id=0, outdoors=False):
     first = struct.unpack_from("<H", text, 2)[0]
     lines = {}
     placed = 0
@@ -169,6 +169,8 @@ def place_hidden(archive, background, records, table, floor, body, text):
         # predicate use the direction field to share the same saved flag.
         for y in sorted(heights):
             table["bgs"].append(struct.pack("<4H3i", script, 2, flag, 0, x, z, y))
+        if out is not None:
+            out.append(struct.pack("<HBBHHH", flag - 0xB04, int(outdoors), 0, zone_id, x, z))
         placed += 1
     if sum(row[2] == 2 for row in table["bgs"]) > 32:
         raise ValueError("Sinnoh dowsing search capacity exceeded")

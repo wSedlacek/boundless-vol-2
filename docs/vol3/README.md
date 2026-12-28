@@ -31,7 +31,7 @@ The first two endings lock you to that Trainer’s era. You cannot get Celebi or
 
 </details>
 
-After the true ending, check the [postgame encounter list](../../data/vol3/placements.json). At a shared Poké Ball, catch the first Pokémon and interact again for the next one. You can retry after fleeing or knocking it out. The Sinnoh section lists planned encounters that are unavailable in this release, including Palkia.
+After the true ending, check the [postgame encounter list](../../data/vol3/placements.json). At a shared Poké Ball, catch the first Pokémon and interact again for the next one. You can retry after fleeing or knocking it out. When built with Platinum Reforged, Sinnoh opens from Mistralton Airfield after the true ending with all 8 Gyms, Cynthia, the Distortion World, Battle Zone, five Battle Frontier facilities, Veilstone Game Corner, and all 18 Sinnoh legendaries (including Regieleki, Regidrago, Diancie, and Enamorus).
 
 Act III Johto follows Mainland-first order from Olivine Harbor north to Ecruteak: Morty (Cap 24, Surf) -> Chuck (Cap 29, Fly) -> Jasmine (Cap 34) -> Falkner (Cap 39, Strength) -> Bugsy (Cap 44, Cut) -> Whitney (Cap 49) -> Pryce (Cap 54) -> Clair (Cap 59, Waterfall/Dive). The Ilex Forest siege, Ho-Oh and Kanto follow at Cap 62. Once Blue clears the Reception Gate, take the east exit onto Route 22 and walk to Viridian Gym. After meeting Blue there, head to the Power Plant on Route 10. Restoring power opens Silph Co. in Saffron. Misty and Sabrina offer shortcuts from the shelter. Press L on the Town Map to switch between Johto and Kanto. After the ending, the Magnet Train also connects Goldenrod and Saffron. Blaine is in the Seafoam Islands. Blue waits in Viridian until you beat the other seven. [Story architecture](story_architecture.md) has the scene order and flags.
 
@@ -41,7 +41,7 @@ In Johto, talk to the extra trainers on Routes 32, 34, 35 and 38–45, in Ice Pa
 
 Talk to trainers on Kanto’s routes, in caves, at the Fighting Dojo and in Gyms to start an optional battle. You can challenge them again. Upstairs attendants at Pokémon Centers can open your PC. Celadon Department Store and the shop at Mt. Moon carry the same supplies as Poké Marts.
 
-**Jukebox** in Options lets you choose music from all three acts. Use L/R to jump between categories and Left/Right to preview tracks. HG and GB categories contain the regular and retro arrangements from Heartfelt Gold when included in your build. Confirm to keep your selection. Press Y to restore area music with your current GB Sounds setting.
+**Jukebox** in Options lets you choose music from all acts. Use L/R to jump between categories and Left/Right to preview tracks. HG, GB, and Sinnoh categories contain the regular and retro arrangements from Heartfelt Gold and the Platinum Reforged soundtrack when included in your build. Confirm to keep your selection. Press Y to restore area music with your current GB Sounds setting.
 
 **GB Sounds** is a postgame Key Item. After defeating all eight Kanto Gym Leaders, talk to the sound designer on 3F of Celadon Condos. Use GB Sounds in the Key Items pocket to switch between the regular soundtrack and retro arrangements. Your choice is saved. Tracks without a retro version keep playing normally.
 
@@ -60,6 +60,8 @@ You need the [normal setup](../operations/00_development.md) plus a clean Pokém
 For the Johto overlay, place the Heartfelt Gold v1.0.15 `Maps` directory at `roms/heartfelt-gold/Maps` in the main checkout. The packer also recognizes `build/upstream/heartfelt-gold/Maps`. Check `narc_stats.heartfelt_johto_maps` in the pack manifest to confirm the overlay was applied.
 
 For connected Kanto, keep Heartfelt Gold v1.0.15 at `roms/heartfelt_gold_v1.0.15.nds` in the main checkout. Linked worktrees share this copy, and it survives `make clean`. The packer also accepts `build/kanto_reference/heartfelt.nds` and `build/johto_reference/heartfelt_gold_v1.0.15.nds`. The packer reads the expanded map headers, terrain, events and soundtrack directly from that ROM. Kanto uses each map’s assigned theme. Keep it local. Check for `kanto_region` in the pack manifest. Without this ROM, the gate guide offers direct Gym travel only.
+
+For the Sinnoh postgame region, place the pinned Platinum Reforged v0.8.1-beta ROM (`roms/Platinum Reforged (v0.8.1-beta).nds`) in `roms/` or pass `SINNOH_ROM=/path/to/rom.nds` (pass `SINNOH_ROM=none` to omit it). The packer imports maps, battle backgrounds, Platinum day/night/battle/Frontier BGM, Sinnoh Badge Case art, and cross-zone hidden item data directly from that ROM at build time.
 
 ```sh
 make 3ds-vol3            # Vol. I + II ROMs, then the Vol. III pak, ELF and CIA
