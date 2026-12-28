@@ -44,6 +44,8 @@ def main():
     parser.add_argument('--shallow', action='store_true', help='fetch only the pinned commits (CI)')
     args = parser.parse_args()
     for name in args.source or lock['sources']:
+        if not args.source and lock['sources'][name].get('optional'):
+            continue
         checkout(name, lock['sources'][name], args.shallow)
 
 

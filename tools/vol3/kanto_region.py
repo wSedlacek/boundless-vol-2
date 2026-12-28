@@ -17,6 +17,7 @@ import ndspy.rom
 from tools.vol3 import hgss_to_bw2_map as hg
 from tools.vol3 import kanto as story
 from tools.vol3.apply_heartfelt_maps import find_heartfelt_gold_rom
+from tools.vol3.vol3_layout import VOL3_KANTO_ZONE_BASE, VOL3_KANTO_ZONE_COUNT
 
 ROOT = Path(__file__).resolve().parents[2]
 ROM_SHA256 = "9483b74b21d8771b0442cd2d3bb2cc176789c4902d42139b8763a796eb14f1a2"
@@ -265,7 +266,9 @@ INTERIORS = (
     *GROTTOS,
 )
 # The two extra coastal areas were added after the original interiors in the save layout.
-ZONE = {i: 1707 + n for n, i in enumerate((*OUTDOORS, *INTERIORS, *COAST))}
+ZONE = {i: VOL3_KANTO_ZONE_BASE + n for n, i in enumerate((*OUTDOORS, *INTERIORS, *COAST))}
+if len(ZONE) != VOL3_KANTO_ZONE_COUNT:
+    raise ValueError("Unexpected Kanto zone allocation")
 OUTDOORS.update(COAST)
 OPEN_MART = struct.pack("<3H", 0x149, 255, 0x8020)
 DIRECTIONS = ((0, -1), (0, 1), (-1, 0), (1, 0))

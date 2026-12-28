@@ -114,12 +114,23 @@ def stage_vol3_romfs(
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--pak", type=Path, default=ROOT / "build" / "vol3" / f"{VOL3_PAK_BUILD_ID}.pak")
-    parser.add_argument("--output-dir", type=Path, default=ROOT / "build" / "cia-variants" / VOL3_COMPAT_ID)
+    parser.add_argument("--pak", type=Path)
+    parser.add_argument("--output-dir", type=Path)
     parser.add_argument("--debug", action="store_true")
+    parser.add_argument("--sinnoh", action="store_true", help="Package the private Reforged build")
     parser.add_argument("--local-3d-bgs", action="store_true")
     parser.add_argument("--stage-only", action="store_true", help="Stage RomFS + recipe without invoking makerom")
     args = parser.parse_args()
+
+    if args.sinnoh:
+        from tools.vol3.import_sinnoh_maps import LOCAL_DIR
+        if args.debug or args.pak or args.output_dir:
+            parser.error("--sinnoh uses dedicated local pak and CIA paths with the release ELF")
+        args.pak = LOCAL_DIR / "pak" / f"{VOL3_PAK_BUILD_ID}.pak"
+        args.output_dir = LOCAL_DIR / "stage"
+    else:
+        args.pak = args.pak or ROOT / "build" / "vol3" / f"{VOL3_PAK_BUILD_ID}.pak"
+        args.output_dir = args.output_dir or ROOT / "build" / "cia-variants" / VOL3_COMPAT_ID
 
     if not args.pak.is_file():
         raise FileNotFoundError(f"Missing Vol. 3 .pak: {args.pak} (run `make 3ds-vol3-pak` first)")
@@ -132,6 +143,17 @@ def main() -> int:
     # Vol. I owns the 3D battle backgrounds; the pak (via Vol. 2) and the ELF must agree on which set.
     want_mode = "local" if args.local_3d_bgs else "native"
     pak_meta = json.loads((args.pak.parent / "vol3_pak_manifest.json").read_text(encoding="utf-8"))
+    sinnoh_debug = "sinnoh_debug" in pak_meta.get("narc_stats", {})
+    if args.sinnoh != ("sinnoh" in pak_meta["narc_stats"]):
+        raise ValueError("Sinnoh and standard Vol. III packages cannot be interchanged")
+    if args.sinnoh:
+        if sha256_file(args.pak) != pak_meta["narc_stats"]["sinnoh"]["pak_sha256"]:
+            raise ValueError("Sinnoh pak does not match its build manifest")
+        if sha1_file(Path(pak_meta["bw1_rom"])) != pak_meta["bw1_sha1"]:
+            raise ValueError("Black ROM changed after packing Sinnoh")
+    if sinnoh_debug:
+        if not (args.debug and args.stage_only and args.output_dir.resolve() == ROOT / "build/sinnoh/region/stage"):
+            raise ValueError("Sinnoh field tests require the isolated debug stage")
     elf_report = json.loads((elf_path.parent / "report.json").read_text(encoding="utf-8"))
     if pak_meta.get("battle_bg_mode") != want_mode or bool(elf_report.get("local_3d_bgs")) != args.local_3d_bgs:
         raise RuntimeError(
@@ -146,6 +168,12 @@ def main() -> int:
     cia_dir = args.output_dir.resolve()
     cia_dir.mkdir(parents=True, exist_ok=True)
     romfs_dir = stage_vol3_romfs(args.pak.resolve(), vol2_rom, cia_dir, bw1_rom=bw1_rom)
+    if sinnoh_debug or args.sinnoh:
+        from tools.vol3.sinnoh_defog import stage_machine
+        stage_machine(romfs_dir / "boundless_al8.bin")
+    if args.sinnoh:
+        from tools.vol3.sinnoh_flow import verify_package
+        verify_package(args.pak.parent, romfs_dir, LOCAL_DIR / "maps.zip", "sinnoh")
 
     meta = {
         "schema": 1,
@@ -160,6 +188,8 @@ def main() -> int:
         "pak_size_bytes": args.pak.stat().st_size,
         "romfs_dir": str(romfs_dir),
     }
+    if args.sinnoh:
+        meta["sinnoh"] = pak_meta["narc_stats"]["sinnoh"]
     (cia_dir / "vol3_stage.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
     print(f"[vol3-cia] Staged Vol. 3 RomFS at {romfs_dir} (ELF={elf_path.name})")
 
@@ -167,7 +197,8 @@ def main() -> int:
     # whose banner/icon may predate the current title art.
     build_cia.OUT = cia_dir
     build_cia.HOME_ART = cia_dir / "home-menu-art"
-    cia_stem = "bb2_vol3_3d" if args.local_3d_bgs else "bb2_vol3"
+    # The isolated testbed uses a single stage name for both background sets.
+    cia_stem = "bb2_vol3_3d" if args.local_3d_bgs and not sinnoh_debug else "bb2_vol3"
     identity = {
         "game_id": "black2",
         "variant_id": VOL3_COMPAT_ID,

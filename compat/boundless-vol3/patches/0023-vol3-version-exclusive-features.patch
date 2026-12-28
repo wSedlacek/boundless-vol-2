@@ -1,16 +1,29 @@
+diff --git a/include/app/town_map/town_map.h b/include/app/town_map/town_map.h
+index c1e67cf20f..6c032de8e7 100644
+--- a/include/app/town_map/town_map.h
++++ b/include/app/town_map/town_map.h
+@@ -88,6 +88,8 @@ enum {
+     TOWNMAP_ACTOR_COUNT
+ };
+ 
++BOOL TownMap_IsSinnoh(void);
++BOOL TownMap_SinnohVisited(u32 slot);
+ TownMapGraphic *TownMapGraphic_Create(HeapID heapId);
+ void TownMapGraphic_Free(TownMapGraphic *graphic);
+ void TownMapGraphic_Update(TownMapGraphic *graphic);
 diff --git a/src/app/dowsing/dowsing.c b/src/app/dowsing/dowsing.c
-index 7277d2c7a1..bb88293dd8 100644
+index cbb77b9570..d0b3946118 100644
 --- a/src/app/dowsing/dowsing.c
 +++ b/src/app/dowsing/dowsing.c
-@@ -32,6 +32,7 @@
- #include "system/ui/ui_palette_anim.h"
+@@ -33,6 +33,7 @@
  #include "system/zone/zone_data.h"
+ #include "field/event/event_data.h"
  #include "vol3_bw1_hidden_items.h"
 +#include "vol3_dragon_branch.h"
  #include "vol3_bw1_offsets.h"
  
  // The Dowsing MCHN's touch screen, named after the ROM's "dowsing.c". Every frame it looks for the closest hidden item
-@@ -42,11 +43,7 @@
+@@ -43,11 +44,7 @@
  #define ZONE_NONE 0xffff
  
  // The other version's Route 4, whose hidden items are left out of the search
@@ -23,6 +36,309 @@ index 7277d2c7a1..bb88293dd8 100644
  
  // What the search found: nothing or a hidden item
  typedef enum {
+diff --git a/src/app/town_map/town_map.c b/src/app/town_map/town_map.c
+index 0eee0170ea..4f06ac6483 100644
+--- a/src/app/town_map/town_map.c
++++ b/src/app/town_map/town_map.c
+@@ -4,6 +4,11 @@
+ #include "app/town_map/town_map_data.h"
+ #include "app/town_map/town_map_util.h"
+ #include "vol3_campaign.h"
++#include "vol3_fracture.h"
++#include "system/game/game_event_work.h"
++#include "vol3_bw1_offsets.h"
++#include "field/player/player_state.h"
++#include "field/field_grid.h"
+ #include "vol3_save_timeskip.h"
+ #include "app/ui/ui_scene.h"
+ #include "app/ui/ui_touch_bar.h"
+@@ -351,6 +356,21 @@ static BOOL TownMapTouch_GetDrag(const TownMapTouch *touch, VecFx32 *delta, u32
+ static void TownMapTouch_Restart(TownMapTouch *touch);
+ static void TownMap_VBlank(TCB *tcb, void *data);
+ 
++static BOOL sSinnohMap;
++static u32 sSinnohVisited;
++
++BOOL TownMap_SinnohVisited(u32 slot) {
++    return slot < 18 && (sSinnohVisited & (1u << slot)) != 0;
++}
++
++BOOL TownMap_IsSinnoh(void) {
++    return sSinnohMap;
++}
++
++static BOOL TownMap_SingleRegion(void) {
++    return sSinnohMap || vol3_map_is_past();
++}
++
+ static const TownMapPoint sTownMapCenter = { TOWNMAP_CENTER_X, TOWNMAP_CENTER_Y };
+ 
+ const GameProcFunctions TOWNMAP_PROC_FUNCTIONS = { TownMap_ProcInit, TownMap_ProcMain, TownMap_ProcExit };
+@@ -368,27 +388,29 @@ static BOOL TownMap_ProcInit(GameProc *proc, u32 *state, void *paramPtr, void *w
+     work = GFL_ProcInitSubsystem(proc, sizeof(TownMapWork), HEAPID_TOWNMAP);
+     MI_CpuFill8(work, 0, sizeof(TownMapWork));
+     work->param = param;
+-    // Act I has BW1's single-region map and none of the dual-region map's pan, zoom and limits
+-    work->initialPanPending = !vol3_map_is_past();
++    sSinnohMap = VOL3_IS_SINNOH_ZONE(param->zoneId);
++    sSinnohVisited = sSinnohMap ? vol3_sinnoh_visited(gameData) : 0;
++    work->initialPanPending = !TownMap_SingleRegion();
+     if (work->param->mode != TOWNMAP_MODE_FLY_ALL) {
+         all = FALSE;
+     }
+     work->font = GFL_FontCreate(ARCID_FONT, 0, 0, FALSE, HEAPID_TOWNMAP);
+     work->placeNames = GFL_MessageSystemLoadData(FALSE, ARCID_SYSTEM_MESSAGE, TEXT_BANK_PLACE_NAMES, HEAPID_TOWNMAP);
+-    work->messageData = GFL_MessageSystemLoadData(FALSE, ARCID_SYSTEM_MESSAGE, TEXT_BANK_TOWN_MAP, HEAPID_TOWNMAP);
++    work->messageData = GFL_MessageSystemLoadData(FALSE, ARCID_SYSTEM_MESSAGE, sSinnohMap ? 504 : TEXT_BANK_TOWN_MAP, HEAPID_TOWNMAP);
+     vol3_map_select_region(param->zoneId);
+     work->graphic = TownMapGraphic_Create(HEAPID_TOWNMAP);
+-    work->data = GFL_ArcSystemReadHeapNewLZ(85, vol3_map_is_kanto() ? 4 : 1, FALSE, HEAPID_TOWNMAP);
++    work->data = sSinnohMap ? GFL_ArcSystemReadHeapNew(85, 5, HEAPID_TOWNMAP)
++                            : GFL_ArcSystemReadHeapNewLZ(85, vol3_map_is_kanto() ? 4 : 1, FALSE, HEAPID_TOWNMAP);
+     TownMapSequence_Init(&work->seq, work, TownMap_SequenceFadeIn);
+     if (work->param->mode != TOWNMAP_MODE_VIEW) {
+         TownMapMessageWindow_Init(&work->messageWindow, TownMapGraphic_GetBG(work->graphic, TOWNMAP_BG_TEXT),
+                                   work->font, work->messageData, 0, 21, 24, 3, HEAPID_TOWNMAP);
+         GFL_TextRndUpdateColorIndexLUT(15, 1, 0);
+-        if (vol3_map_can_toggle()) {
++        if (!sSinnohMap && vol3_map_can_toggle()) {
+             static const u16 past[] = { 'T','r','a','v','e','l',' ',' ','P','a','s','t',' ',' ','R',':',' ','E','r','a',0xffff };
+             static const u16 future[] = { 'T','r','a','v','e','l',' ',' ','F','u','t','u','r','e',' ',' ','R',':',' ','E','r','a',0xffff };
+             StringBuf *hint = GFL_StringBufCreate(24, HEAPID_TOWNMAP);
+-            GFL_StringBufLoadString(hint, vol3_map_is_past() ? past : future);
++            GFL_StringBufLoadString(hint, TownMap_SingleRegion() ? past : future);
+             TownMapMessageWindow_PrintStringBuf(&work->messageWindow, hint, 8, 0);
+             GFL_StringBufFree(hint);
+         } else {
+@@ -463,6 +485,7 @@ static BOOL TownMap_ProcExit(GameProc *proc, u32 *state, void *paramPtr, void *w
+     GFL_MessageDataFree(work->placeNames);
+     GFL_FontFree(work->font);
+     GFL_ProcReleaseSubsystem(proc);
++    sSinnohMap = FALSE;
+     GFL_HeapDelete(HEAPID_TOWNMAP);
+     GFL_OvlUnload(OVERLAY_APP_UI);
+     return TRUE;
+@@ -578,14 +601,14 @@ static void TownMap_SequenceMain(TownMapSequence *seq, u32 *state, void *data) {
+     TownMapWork *work = data;
+     BOOL scrolled = FALSE;
+ 
+-    if (!vol3_map_is_past() && !vol3_time_map_open() && (GCTX_HIDGetPressedKeys() & PAD_BUTTON_L) &&
++    if (!sSinnohMap && !vol3_map_is_past() && !vol3_time_map_open() && (GCTX_HIDGetPressedKeys() & PAD_BUTTON_L) &&
+         TownMap_CheckFlag(work->places.gameData, 0x3ECA)) {
+         work->param->result = VOL3_MAP_CHANGE_REGION;
+         GFL_SoundSEPlay(SEQ_SE_DECIDE1);
+         TownMapSequence_SetNext(seq, TownMap_SequenceFadeOut);
+         return;
+     }
+-    if (vol3_map_can_toggle() && (GCTX_HIDGetPressedKeys() & PAD_BUTTON_R)) {
++    if (!sSinnohMap && vol3_map_can_toggle() && (GCTX_HIDGetPressedKeys() & PAD_BUTTON_R)) {
+         work->param->result = VOL3_MAP_CHANGE_ERA;
+         GFL_SoundSEPlay(SEQ_SE_DECIDE1);
+         TownMapSequence_SetNext(seq, TownMap_SequenceFadeOut);
+@@ -594,7 +617,7 @@ static void TownMap_SequenceMain(TownMapSequence *seq, u32 *state, void *data) {
+ 
+     if (!TownMapAppBar_IsTouching(&work->appBar)) {
+         // Dual-region 512px map pans at both 1x and 2x zoom (AL4 0x0221678c)
+-        if ((work->zoomed || !vol3_map_is_past()) && !TownMapMap_IsMoving(&work->map)) {
++        if ((work->zoomed || !TownMap_SingleRegion()) && !TownMapMap_IsMoving(&work->map)) {
+             TownMapPoint pos;
+             TownMapPoint scroll = { 0, 0 };
+             u32 keys;
+@@ -722,7 +745,7 @@ static void TownMap_SequenceMain(TownMapSequence *seq, u32 *state, void *data) {
+             TownMapPoint pos;
+ 
+             TownMapCursor_GetPosition(&work->cursor, &pos);
+-            if (vol3_map_is_past()) {
++            if (TownMap_SingleRegion()) {
+                 TownMapMap_StartZoom(&work->map, 2 * FX32_ONE, &sTownMapCenter, &pos);
+             } else {
+                 TownMapPoint startPos;
+@@ -749,7 +772,7 @@ static void TownMap_SequenceMain(TownMapSequence *seq, u32 *state, void *data) {
+             TownMapPoint pos;
+ 
+             TownMapCursor_GetPosition(&work->cursor, &pos);
+-            if (vol3_map_is_past()) {
++            if (TownMap_SingleRegion()) {
+                 TownMapMap_GetPosition(&work->map, &pos);
+                 pos.x += TOWNMAP_CENTER_X;
+                 pos.y += TOWNMAP_CENTER_Y;
+@@ -1083,17 +1106,19 @@ static void TownMapPlaces_Init(TownMapPlaces *places, u16 zoneId, u16 escapeZone
+     TownMapPlace *place;
+ 
+     MI_CpuFill8(places, 0, sizeof(TownMapPlaces));
+-    places->count = vol3_map_is_past() ? VOL3_BW1_TOWNMAP_PLACE_COUNT : 138 - 1;
++    u32 entries = sSinnohMap ? GFL_ArcSystemGetDataLength(85, 5) / (TOWNMAP_PARAM_COUNT * sizeof(u16))
++                             : vol3_map_is_past() ? VOL3_BW1_TOWNMAP_PLACE_COUNT : 138;
++    places->count = TownMap_SingleRegion() ? entries : entries - 1;
+     places->gameData = gameData;
+     places->places = GFL_HeapAllocate(heapId, places->count * sizeof(TownMapPlace), FALSE, "townmap.c", 2261);
+     MI_CpuFill8(places->places, 0, places->count * sizeof(TownMapPlace));
+     TownMapGraphic_GetResource(graphic, &chars, &cellAnims, &pltt);
+-    for (i = 0; i < (vol3_map_is_past() ? VOL3_BW1_TOWNMAP_PLACE_COUNT : 138); i++) {
++    for (i = 0; i < entries; i++) {
+         u32 offset = 0;
+         u16 zone = TownMapData_GetParam(data, i, TOWNMAP_PARAM_ZONE);
+ 
+         // Black City's place is followed by White Forest's, which is shown in its stead
+-        if (zone == ZONE_BLACK_CITY && !vol3_map_is_past()) {
++        if (zone == ZONE_BLACK_CITY && !TownMap_SingleRegion()) {
+             switch (GameData_GetMyCity(gameData)) {
+             case CITY_BLACK_CITY:
+                 break;
+@@ -1143,7 +1168,7 @@ static void TownMapPlaces_SetScale(TownMapPlaces *places, fx32 scale, const Town
+     u32 i;
+     TownMapPoint scroll;
+ 
+-    if (vol3_map_is_past()) {
++    if (TownMap_SingleRegion()) {
+         places->limitTop = scale == FX32_ONE ? 0 : TOWNMAP_PLACES_TOP;
+         places->limitLeft = scale == FX32_ONE ? 0 : TOWNMAP_SCROLL_LEFT;
+         places->limitRight = scale == FX32_ONE ? 0 : TOWNMAP_SCROLL_RIGHT;
+@@ -1195,6 +1220,7 @@ static TownMapPlace *TownMapPlaces_GetHit(const TownMapPlaces *places, const Tow
+     u32 i;
+     TownMapPoint pos;
+ 
++    if (sSinnohMap) return TownMapPlaces_GetNearest(places, cursor);
+     TownMapCursor_GetPosition(cursor, &pos);
+     for (i = 0; i < places->count; i++) {
+         if (TownMapPlace_IsHit(&places->places[i], &pos, &places->scroll)) {
+@@ -1217,7 +1243,9 @@ static TownMapPlace *TownMapPlaces_GetNearest(const TownMapPlaces *places, const
+     nearestDistance = 0xffffffff;
+     for (i = 0; i < places->count; i++) {
+         if (TownMapPlace_GetDistance(&places->places[i], &pos, &places->scroll, &distance)) {
+-            if (nearestDistance > distance) {
++            // A cave entrance can share its cell with a route. Prefer the player's current floor on a tie.
++            if (nearestDistance > distance ||
++                (sSinnohMap && nearestDistance == distance && places->player.place == &places->places[i])) {
+                 nearest = i;
+                 nearestDistance = distance;
+             }
+@@ -1264,6 +1292,29 @@ static void TownMapPlaces_Deselect(TownMapPlaces *places) {
+ // The place the town map shows for a zone, or NULL
+ static TownMapPlace *TownMapPlaces_GetByZone(const TownMapPlaces *places, u16 zoneId, u16 escapeZoneId) {
+     u32 i;
++    if (sSinnohMap) {
++        VecFx32 *pos = PlayerState_GetWPosition(GameData_GetPlayerState(places->gameData));
++        int x = FIELD_POSITION_TO_GRID(pos->x);
++        int z = FIELD_POSITION_TO_GRID(pos->z);
++        for (int pass = 0; pass < 2; pass++, zoneId = escapeZoneId) {
++            if (!VOL3_IS_SINNOH_ZONE(zoneId)) continue;
++            TownMapPlace *byName = NULL;
++            TownMapPlace *byZone = NULL;
++            for (i = 0; i < places->count; i++) {
++                TownMapPlace *place = &places->places[i];
++                u16 id = TownMapPlace_GetParam(place, TOWNMAP_PARAM_ZONE);
++                if (id == zoneId) {
++                    if (TownMapPlace_GetParam(place, TOWNMAP_PARAM_X) == 25 + 7 * (x / 32) &&
++                        TownMapPlace_GetParam(place, TOWNMAP_PARAM_Y) == 7 * (z / 32) - 34) return place;
++                    if (!byZone) byZone = place;
++                }
++                if (ZoneData_GetPlaceNameID(id) == ZoneData_GetPlaceNameID(zoneId)) byName = place;
++            }
++            if (byZone) return byZone;
++            if (byName) return byName;
++        }
++        return NULL;
++    }
+     u16 zone = TownMap_GetMapZone(places->gameData, zoneId);
+ 
+     for (i = 0; i < places->count; i++) {
+@@ -1307,7 +1358,10 @@ static void TownMapPlace_Init(TownMapPlace *place, void *data, u32 index, CellAc
+     for (i = 0; i < TOWNMAP_PLACE_PARAM_COUNT; i++) {
+         place->params[i] = TownMapData_GetParam(place->data, place->index, TOWNMAP_PARAM_X + i);
+     }
+-    if (all) {
++    if (sSinnohMap) {
++        u16 destination = TownMapData_GetParam(data, index, TOWNMAP_PARAM_FLY);
++        place->canFly = destination != 0 && TownMap_SinnohVisited(destination - 1);
++    } else if (all) {
+         place->canFly = TRUE;
+     } else {
+         place->canFly = place->arrived && TownMapData_GetParam(place->data, place->index, TOWNMAP_PARAM_FLY);
+@@ -1424,7 +1478,10 @@ static BOOL TownMapPlace_GetDistance(const TownMapPlace *place, const TownMapPoi
+     if (place->hidden) {
+         return FALSE;
+     }
+-    if (squareX + squareY < (radius * radius * MATH_ABS(place->scale)) >> FX32_SHIFT) {
++    if (sSinnohMap) {
++        radius = TownMapPlace_GetParam(place, TOWNMAP_PARAM_HIT_RADIUS);
++    }
++    if (squareX + squareY < (sSinnohMap ? radius * radius : (radius * radius * MATH_ABS(place->scale)) >> FX32_SHIFT)) {
+         if (distance != NULL) {
+             *distance = squareX + squareY;
+         }
+@@ -1552,7 +1609,7 @@ static void TownMapPlayer_Free(TownMapPlayer *player) {
+ }
+ 
+ static void TownMapPlayer_UpdatePosition(TownMapPlayer *player, const TownMapPoint *scroll) {
+-    CellActorPosition pos;
++    CellActorPosition pos = { 0 };
+ 
+     if (player->place != NULL) {
+         pos.x = scroll->x + TownMapPlace_GetParam(player->place, TOWNMAP_PARAM_X);
+@@ -1596,12 +1653,12 @@ static void TownMapMap_Main(TownMapMap *map, TownMapPlaces *places) {
+         moveX = (map->end.x - map->start.x) << FX32_SHIFT;
+         map->pos.x = map->start.x + ((moveX * map->frame / TOWNMAP_ZOOM_FRAMES) >> FX32_SHIFT);
+         map->pos.y = map->start.y + ((moveY * map->frame / TOWNMAP_ZOOM_FRAMES) >> FX32_SHIFT);
+-        if (vol3_map_is_past() && map->scaleEnd == FX32_ONE) {
++        if (TownMap_SingleRegion() && map->scaleEnd == FX32_ONE) {
+             map->limitTop = TOWNMAP_SCROLL_TOP - TOWNMAP_SCROLL_TOP / TOWNMAP_ZOOM_FRAMES * map->frame;
+             map->limitBottom = TOWNMAP_SCROLL_BOTTOM - TOWNMAP_SCROLL_BOTTOM / TOWNMAP_ZOOM_FRAMES * map->frame;
+             map->limitLeft = TOWNMAP_SCROLL_LEFT - TOWNMAP_SCROLL_LEFT / TOWNMAP_ZOOM_FRAMES * map->frame;
+             map->limitRight = TOWNMAP_SCROLL_RIGHT - TOWNMAP_SCROLL_RIGHT / TOWNMAP_ZOOM_FRAMES * map->frame;
+-        } else if (vol3_map_is_past()) {
++        } else if (TownMap_SingleRegion()) {
+             map->limitTop = TOWNMAP_SCROLL_TOP / TOWNMAP_ZOOM_FRAMES * map->frame;
+             map->limitBottom = TOWNMAP_SCROLL_BOTTOM / TOWNMAP_ZOOM_FRAMES * map->frame;
+             map->limitLeft = TOWNMAP_SCROLL_LEFT / TOWNMAP_ZOOM_FRAMES * map->frame;
+@@ -1621,7 +1678,7 @@ static void TownMapMap_Main(TownMapMap *map, TownMapPlaces *places) {
+             map->moving = FALSE;
+             map->scale = map->scaleEnd;
+             map->pos = map->end;
+-            if (vol3_map_is_past()) {
++            if (TownMap_SingleRegion()) {
+                 if (map->scale == FX32_ONE) {
+                     TownMapMap_SetLimits(map, 0, 0, 0, 0);
+                 } else {
+@@ -1751,7 +1808,7 @@ static void TownMapInfo_Draw(TownMapInfo *info, TownMapPlace *place) {
+         messageId = TownMapPlace_GetParam(place, TOWNMAP_PARAM_DESCRIPTION);
+         if (messageId != TOWNMAP_NO_MESSAGE) {
+             GFL_MessageDataLoadStringBuffer(info->messageData, messageId, info->stringBuffer);
+-            GFL_TextRendererDrawToBitmap(bitmap, 28, 80, info->stringBuffer, info->font);
++            GFL_TextRendererDrawToBitmap(bitmap, sSinnohMap ? 16 : 28, sSinnohMap ? 69 : 80, info->stringBuffer, info->font);
+         }
+         if (TownMapPlace_IsDescribed(place) && landmarks) {
+             messageId = TownMapPlace_GetParam(place, TOWNMAP_PARAM_LANDMARK_FIRST);
+diff --git a/src/app/town_map/town_map_graphic.c b/src/app/town_map/town_map_graphic.c
+index c4a28f37b9..054bdc65a3 100644
+--- a/src/app/town_map/town_map_graphic.c
++++ b/src/app/town_map/town_map_graphic.c
+@@ -194,7 +194,24 @@ static void TownMapBG_Init(TownMapBG *bg, HeapID heapId) {
+         GFL_BGSystemSetBGEnabled(sTownMapBGSetups[i].bg, TRUE);
+     }
+     arc = GFL_ArcSystemCreateFileHandle(ARCID_TOWNMAP_GRA, heapId);
+-    if (vol3_map_is_past()) {
++    if (TownMap_IsSinnoh()) {
++        // The Reforged route and terrain layers share one 256-colour map.
++        NNSG2dPaletteData *palette;
++        void *file = GFL_G2DIOReadNCLRArc(arc, 54, &palette, heapId);
++        u16 *colours = palette->pRawData;
++        // Eight colours per town, in discovery order. Slot 48 holds Platinum's grey block.
++        for (u32 i = 0; i < 18; i++) {
++            if (!TownMap_SinnohVisited(i)) MI_CpuCopy16(colours + 48, colours + 64 + 8 * i, 16);
++        }
++        GX_BeginLoadBGExtPltt();
++        GX_LoadBGExtPltt(colours, 0x6000, 0x2000);
++        GX_EndLoadBGExtPltt();
++        GFL_HeapFree(file);
++        GFL_BGSystemLoadArcNCGRStatic(arc, 55, 3, 0, 0, FALSE, heapId);
++        GFL_BGSystemLoadArcNCGRStatic(arc, 57, 2, 0, 0, FALSE, heapId);
++        loadBGScreenToVramByFileNoReserveNegAlign(arc, 56, 3, 0, 0x800, FALSE, heapId);
++        loadBGScreenToVramByFileNoReserveNegAlign(arc, 58, 2, 0, 0x800, FALSE, heapId);
++    } else if (vol3_map_is_past()) {
+         // Act I: BW1's single-region map (its 256-color palettes in the slots of BG3 and BG2)
+         GFL_G2DIOLoadArcNCLRDefault(arc, 0, 2, 0x6000, 0x2000, heapId);
+         GFL_G2DIOLoadArcNCLRDefault(arc, 0, 2, 0x4000, 0x2000, heapId);
 diff --git a/src/app/town_map/town_map_util.c b/src/app/town_map/town_map_util.c
 index d4daae59f2..42b92e56fd 100644
 --- a/src/app/town_map/town_map_util.c
@@ -361,10 +677,10 @@ index cbd857ab3e..2d6010193f 100644
  
  void EventGameClear_NextState(GameClearWork *work, u32 *state) {
 diff --git a/src/field/event/event_map_change.c b/src/field/event/event_map_change.c
-index 36082690bd..0735a733f9 100644
+index 62ada01c1a..791d0d143c 100644
 --- a/src/field/event/event_map_change.c
 +++ b/src/field/event/event_map_change.c
-@@ -17,6 +17,7 @@
+@@ -19,6 +19,7 @@
  #include "field/event/event_map_change.h"
  #include "bb2_overworld.h"
  #include "vol3_campaign.h"
@@ -372,7 +688,20 @@ index 36082690bd..0735a733f9 100644
  #include "vol3_save_timeskip.h"
  
  static GameEventReturnCode BB2_InstantDoneEvent_Callback(GameEvent *event, u32 *state, void *data) {
-@@ -1819,7 +1820,7 @@ void FieldMapControl_LoadZone(GameSystem *gsys, u16 zoneId) {
+@@ -412,7 +413,11 @@ GameEventReturnCode EventFieldContinue_Callback(GameEvent *event, u32 *state, vo
+             GameData_UpdatePartyForTimeOfDay(gameData);
+             EvTime_Update(gameData);
+             ZoneChange_OnGameStart(gameData, work->zoneId);
+-            UpdateWeatherToDefault(gameData, work->zoneId);
++            if (VOL3_IS_SINNOH_ZONE(work->zoneId) && !vol3_sinnoh_fog_cleared(gameData, work->zoneId)) {
++                ResetWeather(gsys, work->zoneId);
++            } else {
++                UpdateWeatherToDefault(gameData, work->zoneId);
++            }
+             cacheIdx = GetZoneNPCInfoCacheIdx(work->zoneId);
+             mmSystem = GameData_GetMMSystem(gameData);
+             if (cacheIdx < NPC_CACHE_NONE) {
+@@ -1843,7 +1848,7 @@ void FieldMapControl_LoadZone(GameSystem *gsys, u16 zoneId) {
      SetAllowVersionSpecificArea(VERSION_AREA_2, FALSE);
      if (GameData_IsMapReplaceEventSet(gameData, 0)) {
          SetAllowVersionSpecificArea(VERSION_AREA_2, TRUE);
@@ -381,7 +710,7 @@ index 36082690bd..0735a733f9 100644
      }
  }
  
-@@ -2045,19 +2046,11 @@ void CityState_InitFromSave(CityState *state, PlayerInfo *player, SaveControl *s
+@@ -2074,19 +2079,11 @@ void CityState_InitFromSave(CityState *state, PlayerInfo *player, SaveControl *s
      u32 switched = KeyInfo_GetCityKey(getKeyInfoSaveBlk(save));
  
      state->initialized = TRUE;
@@ -833,18 +1162,28 @@ index 0272ccad3a..2df6603242 100644
  
  u16 GetZoneEnvFlagsWeather(u16 zoneId) {
 diff --git a/src/system/zone/zone_weather.c b/src/system/zone/zone_weather.c
-index 02e1d55e62..5bf990abdc 100644
+index 02e1d55e62..dd8ca03660 100644
 --- a/src/system/zone/zone_weather.c
 +++ b/src/system/zone/zone_weather.c
-@@ -10,6 +10,7 @@
+@@ -10,6 +10,8 @@
  #include "system/game/game_event_work.h"
  #include "system/game/game_system.h"
  #include "system/game/game_version.h"
 +#include "vol3_dragon_branch.h"
++#include "vol3_bw1_offsets.h"
  #include "system/zone/zone_data.h"
  #include "system/zone/zone_season.h"
  
-@@ -124,7 +125,7 @@ static u32 GetRoute7WeatherIfApplicable(GameSystem *gsys, GameData *gameData, u3
+@@ -60,7 +62,7 @@ u8 GetWeatherAll(GameSystem *gsys, u32 zoneId) {
+     if (weather != WEATHER_NONE) {
+         return weather;
+     }
+-    if (IsSeasonCurrent(gameData)) {
++    if (VOL3_IS_SINNOH_ZONE(zoneId) || IsSeasonCurrent(gameData)) {
+         weather = Calendar_GetWeather(calendar, zoneId);
+         return weather;
+     }
+@@ -124,7 +126,7 @@ static u32 GetRoute7WeatherIfApplicable(GameSystem *gsys, GameData *gameData, u3
      EventWork *eventWork = GameData_GetEventWork(gameData);
  
      if (zoneId == ZONE_ROUTE_7 && EventWork_FlagGet(eventWork, FLAG_ROUTE_7_WEATHER)) {

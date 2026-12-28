@@ -1238,10 +1238,18 @@ def build_vol3_pak(
     out_dir: Path,
     *,
     local_3d_bgs: bool,
+    sinnoh_debug: bool = False,
+    sinnoh_rom: Path | None = None,
 ) -> dict:
     from tools.vol3.validate_vol3_trilogy import validate_all
     if errors := validate_all():
         raise ValueError("Trilogy validation failed: " + "; ".join(errors))
+    if sinnoh_rom is not None:
+        from tools.vol3.import_sinnoh_maps import LOCAL_DIR, import_maps
+
+        if sinnoh_debug or out_dir.resolve() != LOCAL_DIR / "pak":
+            raise ValueError("Local Reforged imports require the private Vol. III pak directory")
+        import_maps(sinnoh_rom, LOCAL_DIR / "maps.zip")
     t0 = time.monotonic()
     out_dir.mkdir(parents=True, exist_ok=True)
 
@@ -1883,6 +1891,8 @@ def build_vol3_pak(
         raise ValueError("unexpected capture demo text banks")
     for old_id, (words, flag) in enumerate(demo_b1):
         demo_v2.append((rekey_gen5_words(words, old_id, len(demo_v2)), flag))
+    if sinnoh_debug or sinnoh_rom is not None:
+        demo_v2.append(encode_gen5_ascii("Dawn used a Poké Ball!", len(demo_v2)))
     sys_txt_v2[23] = pack_gen5_text_bank(demo_v2)
 
     # Black 2 left N's Ferris wheel lines blank: they are the first three of the cutscene's messages.
@@ -2228,8 +2238,6 @@ def build_vol3_pak(
     if region_source:
         stats["kanto_region"] = kanto_region.Region(vol2, region_source, place_ids, regional_bgm).build(kanto_rows)
         townmap_data = load_narc(vol2, "a/0/8/5")
-        stats["a/0/1/2"]["total"] += len(kanto_region.ZONE)
-        stats["a/0/1/2"]["bytes"] = len(vol2.getFileByName("a/0/1/2"))
     else:
         print("[vol3-pak] Heartfelt Gold reference ROM absent. Using standalone Kanto Gyms.")
 
@@ -2238,6 +2246,17 @@ def build_vol3_pak(
     stats["a/0/1/2"]["actors_on_floor"] = check_actor_floors(
         original_entities, final_entities, load_narc(vol2, "a/0/1/2")[0],
         load_narc(vol2, "a/0/0/9"), load_narc(vol2, "a/0/0/8"), townmap_data)
+    if sinnoh_debug:
+        from tools.vol3.sinnoh import DEBUG_DIR, add_sinnoh
+        if out_dir.resolve() != DEBUG_DIR / "pak":
+            raise ValueError("Sinnoh is restricted to the isolated debug pak")
+        stats["sinnoh_debug"] = add_sinnoh(vol2)
+    elif sinnoh_rom is not None:
+        from tools.vol3.sinnoh import add_sinnoh
+        stats["sinnoh"] = add_sinnoh(vol2, LOCAL_DIR / "maps.zip")
+
+    stats["a/0/1/2"]["total"] = len(load_narc(vol2, "a/0/1/2")[0]) // ZONE_STRUCT.size
+    stats["a/0/1/2"]["bytes"] = len(vol2.getFileByName("a/0/1/2"))
 
     # Collect all NitroFS files in Vol. 2's file ID space and write the 3DS `.pak`
     stats["dynamic_title_screens"] = pack_vol3_dynamic_title_screens(vol2, bw1)
@@ -2259,6 +2278,9 @@ def build_vol3_pak(
     with tmp_pak.open("wb") as fp:
         pak_size = write_pak_v2(fp, pak_files, build_id=VOL3_PAK_BUILD_ID, rom_sha1=vol2_sha1, path_by_id=path_by_id)
     tmp_pak.replace(pak_path)
+    if sinnoh_rom is not None:
+        from tools.workspace import sha256_file
+        stats["sinnoh"]["pak_sha256"] = sha256_file(pak_path)
 
     # Emit exact matching RomFS manifest.json and rom_sha1.txt for 3ds_port/pak validation
     romfs_manifest = {
@@ -2452,11 +2474,17 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--local-3d-bgs", action="store_true", help="Build on the local HQ 3D background Vol. II ROM")
     parser.add_argument("--bw1-rom", type=Path, default=None)
-    parser.add_argument("--out-dir", type=Path, default=ROOT / "build" / "vol3")
+    parser.add_argument("--out-dir", type=Path)
+    parser.add_argument("--sinnoh-rom", type=Path, help="Import a local, pinned Platinum Reforged ROM")
     args = parser.parse_args()
 
     bw1_rom = args.bw1_rom or find_bw1_rom()
-    build_vol3_pak(vol2_rom(local_3d_bgs=args.local_3d_bgs), bw1_rom, args.out_dir, local_3d_bgs=args.local_3d_bgs)
+    default_dir = ROOT / "build" / "vol3"
+    if args.sinnoh_rom is not None:
+        from tools.vol3.import_sinnoh_maps import LOCAL_DIR
+        default_dir = LOCAL_DIR / "pak"
+    build_vol3_pak(vol2_rom(local_3d_bgs=args.local_3d_bgs), bw1_rom, args.out_dir or default_dir,
+                   local_3d_bgs=args.local_3d_bgs, sinnoh_rom=args.sinnoh_rom)
     return 0
 
 

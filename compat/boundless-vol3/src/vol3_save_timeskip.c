@@ -1,5 +1,9 @@
 #include "vol3_save_timeskip.h"
 #include "bb2_sha256.h"
+#ifdef SDK_PORT_3DS
+#include "system/save_data/save_data_box.h"
+_Static_assert(sizeof(DayCareSave) == VOL3_DAYCARE_BYTES, "Solaceon slot size");
+#endif
 
 #include <stddef.h>
 #include <string.h>
@@ -92,6 +96,400 @@ static const Vol3LinkedStatic kLinkedStatics[] = {
 };
 
 static Vol3SaveState sVol3Save;
+typedef struct {
+    Vol3WatchData watch;
+    Vol3PoffinCase poffins;
+    Vol3BerryPlot plots[VOL3_SINNOH_BERRY_COUNT];
+#ifdef SDK_PORT_3DS
+    DayCareSave daycare;
+#else
+    uint32_t daycare[VOL3_DAYCARE_BYTES / 4];
+#endif
+    Vol3HallRecord hall[2];
+    Vol3FrontierRest rest;
+} SinnohData;
+
+static SinnohData sSinnoh;
+_Static_assert(offsetof(SinnohData, plots) == 772 && offsetof(SinnohData, daycare) == 2188 &&
+               offsetof(SinnohData, hall) == 2656 && offsetof(SinnohData, rest) == 5072 &&
+               sizeof(Vol3FrontierRest) == 96 && sizeof(SinnohData) == 5168, "Sinnoh save binding size");
+_Static_assert(sizeof(Vol3WatchData) == 168 && sizeof(Vol3SaveState) <= VOL3_FRONTIER_DATA_OFFSET &&
+               VOL3_FRONTIER_DATA_OFFSET + sizeof(SinnohData) == VOL3_FLASH_COMMIT_OFFSET &&
+               sizeof(Vol3SaveState) + sizeof(SinnohData) + 32 <= VOL3_FLASH_SLOT_SIZE &&
+               offsetof(Vol3SaveState, bw1_works) + 31 * sizeof(uint16_t) == 566,
+               "Poketch slot must agree with save_factory.py and vol3-binding.ts");
+
+#define WATCH_FORMAT 0x5057u
+#define POFFIN_FORMAT 0x5058u
+#define GARDEN_FORMAT 0x5059u
+#define DAYCARE_FORMAT 0x505Au
+#define HALL_FORMAT 0x505Bu
+#define FRONTIER_FORMAT 0x505Cu
+
+/* Only the extended format uses the gap before 0xC00. Legacy banks keep
+ * their original offsets until a challenge is saved in that bank. */
+static size_t sinnoh_offset(const Vol3SaveState *st)
+{
+    return st->bw1_works[31] == FRONTIER_FORMAT ? VOL3_FRONTIER_DATA_OFFSET : VOL3_POKETCH_OFFSET;
+}
+
+static size_t sinnoh_size(const Vol3SaveState *st)
+{
+    switch (st->bw1_works[31]) {
+    case WATCH_FORMAT: return sizeof(Vol3WatchData);
+    case POFFIN_FORMAT: return offsetof(SinnohData, plots);
+    case GARDEN_FORMAT: return offsetof(SinnohData, daycare);
+    case DAYCARE_FORMAT: return offsetof(SinnohData, hall);
+    case HALL_FORMAT: return offsetof(SinnohData, rest);
+    case FRONTIER_FORMAT: return sizeof(SinnohData);
+    default: return 0;
+    }
+}
+
+/* The retired drawing pad starts with the BRY1 harvest bitmap. Keep the
+ * Tower after it, separate from the tablet and the format marker at work 31. */
+#define TOWER_OFFSET 24u
+_Static_assert(4 + (VOL3_SINNOH_BERRY_COUNT + 7) / 8 <= TOWER_OFFSET &&
+               TOWER_OFFSET + 4 + sizeof(Vol3TowerRecords) <= sizeof(sSinnoh.watch.pixels),
+               "Tower records must fit the unused part of the drawing pad");
+
+Vol3TowerRecords vol3_tower_records(void)
+{
+    Vol3TowerRecords records = {0};
+    const uint8_t *src = sSinnoh.watch.pixels + TOWER_OFFSET;
+    if (sinnoh_size(&sVol3Save) && !memcmp(src, "TWR1", 4))
+        memcpy(&records, src + 4, sizeof(records));
+    return records;
+}
+
+void vol3_tower_store(const Vol3TowerRecords *records)
+{
+    if (!sinnoh_size(&sVol3Save)) sVol3Save.bw1_works[31] = WATCH_FORMAT;
+    uint8_t *dst = sSinnoh.watch.pixels + TOWER_OFFSET;
+    memcpy(dst, "TWR1", 4);
+    memcpy(dst + 4, records, sizeof(*records));
+}
+
+#define FACTORY_OFFSET (TOWER_OFFSET + 4 + sizeof(Vol3TowerRecords))
+_Static_assert(FACTORY_OFFSET + 4 + 4 * sizeof(Vol3FactoryRecord) <= sizeof(sSinnoh.watch.pixels),
+               "Factory records must fit after Tower records");
+
+Vol3FactoryRecord vol3_factory_record(unsigned mode)
+{
+    Vol3FactoryRecord record = {0};
+    const uint8_t *src = sSinnoh.watch.pixels + FACTORY_OFFSET;
+    if (mode < 4 && sinnoh_size(&sVol3Save) && !memcmp(src, "FAC1", 4))
+        memcpy(&record, src + 4 + mode * sizeof(record), sizeof(record));
+    return record;
+}
+
+void vol3_factory_store(unsigned mode, Vol3FactoryRecord record)
+{
+    if (mode >= 4) return;
+    if (!sinnoh_size(&sVol3Save)) sVol3Save.bw1_works[31] = WATCH_FORMAT;
+    uint8_t *dst = sSinnoh.watch.pixels + FACTORY_OFFSET;
+    if (memcmp(dst, "FAC1", 4)) {
+        memcpy(dst, "FAC1", 4);
+        memset(dst + 4, 0, 4 * sizeof(record));
+    }
+    memcpy(dst + 4 + mode * sizeof(record), &record, sizeof(record));
+}
+
+#define FRONTIER_OFFSET (FACTORY_OFFSET + 4 + 4 * sizeof(Vol3FactoryRecord))
+typedef struct {
+    Vol3CastleRecord castle[2];
+    Vol3ArcadeRecord arcade[2];
+} FrontierRecords;
+_Static_assert(sizeof(FrontierRecords) == 28 &&
+               FRONTIER_OFFSET + 4 + sizeof(FrontierRecords) <= sizeof(sSinnoh.watch.pixels),
+               "Castle and Arcade records must fit after Factory records");
+
+static FrontierRecords frontier_records(void)
+{
+    FrontierRecords records = {0};
+    const uint8_t *src = sSinnoh.watch.pixels + FRONTIER_OFFSET;
+    if (sinnoh_size(&sVol3Save) && !memcmp(src, "FRT1", 4))
+        memcpy(&records, src + 4, sizeof(records));
+    return records;
+}
+
+static void store_frontier(const FrontierRecords *records)
+{
+    if (!sinnoh_size(&sVol3Save)) sVol3Save.bw1_works[31] = WATCH_FORMAT;
+    uint8_t *dst = sSinnoh.watch.pixels + FRONTIER_OFFSET;
+    memcpy(dst, "FRT1", 4);
+    memcpy(dst + 4, records, sizeof(*records));
+}
+
+Vol3CastleRecord vol3_castle_record(unsigned mode)
+{
+    return mode < 2 ? frontier_records().castle[mode] : (Vol3CastleRecord){0};
+}
+
+void vol3_castle_store(unsigned mode, Vol3CastleRecord record)
+{
+    if (mode >= 2) return;
+    FrontierRecords records = frontier_records();
+    records.castle[mode] = record;
+    store_frontier(&records);
+}
+
+Vol3ArcadeRecord vol3_arcade_record(unsigned mode)
+{
+    return mode < 2 ? frontier_records().arcade[mode] : (Vol3ArcadeRecord){0};
+}
+
+void vol3_arcade_store(unsigned mode, Vol3ArcadeRecord record)
+{
+    if (mode >= 2) return;
+    FrontierRecords records = frontier_records();
+    records.arcade[mode] = record;
+    store_frontier(&records);
+}
+
+/* The unused end of the retired drawing pad holds 128 permanent receipts
+ * followed by 32 daily receipts. Old drawings have no NPC1 marker. */
+#define NPC_OFFSET (FRONTIER_OFFSET + 4 + sizeof(FrontierRecords))
+_Static_assert(NPC_OFFSET + 4 + 20 == sizeof(sSinnoh.watch.pixels), "Sinnoh NPC receipts");
+
+bool vol3_sinnoh_npc_get(unsigned bit)
+{
+    const uint8_t *src = sSinnoh.watch.pixels + NPC_OFFSET;
+    return bit < 160 && sinnoh_size(&sVol3Save) && !memcmp(src, "NPC1", 4) &&
+           (src[4 + bit / 8] & (1u << (bit % 8)));
+}
+
+bool vol3_sinnoh_npc_set(unsigned bit)
+{
+    if (bit >= 160) return false;
+    uint8_t *dst = sSinnoh.watch.pixels + NPC_OFFSET;
+    if (!sinnoh_size(&sVol3Save) || memcmp(dst, "NPC1", 4)) {
+        if (!sinnoh_size(&sVol3Save)) sVol3Save.bw1_works[31] = WATCH_FORMAT;
+        memcpy(dst, "NPC1", 4);
+        memset(dst + 4, 0, 20);
+    }
+    dst[4 + bit / 8] |= 1u << (bit % 8);
+    return true;
+}
+
+void vol3_sinnoh_npc_new_day(void)
+{
+    uint8_t *dst = sSinnoh.watch.pixels + NPC_OFFSET;
+    if (sinnoh_size(&sVol3Save) && !memcmp(dst, "NPC1", 4)) memset(dst + 4 + 16, 0, 4);
+}
+
+/* Retired watch markers share the existing checksummed slot. Keep the
+ * pixels intact for the old berry harvest bitmap migration. */
+#define TABLET_TAG 0x314B4854u
+_Static_assert(sizeof(sSinnoh.watch.marks) >= 8 + VOL3_THANKS_LENGTH * 2, "tablet space");
+
+void vol3_tablet_write(const uint16_t *name, unsigned length)
+{
+    if (!name || !length || length > VOL3_THANKS_LENGTH) return;
+    if (!sinnoh_size(&sVol3Save)) sVol3Save.bw1_works[31] = WATCH_FORMAT;
+    uint32_t *marks = sSinnoh.watch.marks;
+    memset(marks, 0, sizeof(sSinnoh.watch.marks));
+    marks[0] = TABLET_TAG;
+    marks[1] = length;
+    memcpy(marks + 2, name, length * sizeof(*name));
+}
+
+bool vol3_tablet_read(uint16_t *name)
+{
+    const uint32_t *marks = sSinnoh.watch.marks;
+    if (!name || marks[0] != TABLET_TAG || !marks[1] || marks[1] > VOL3_THANKS_LENGTH) return false;
+    memcpy(name, marks + 2, marks[1] * sizeof(*name));
+    name[marks[1]] = 0xffff;
+    return true;
+}
+
+Vol3PoffinCase *vol3_poffin_case(void)
+{
+    if (sinnoh_size(&sVol3Save) < offsetof(SinnohData, plots)) sVol3Save.bw1_works[31] = POFFIN_FORMAT;
+    return &sSinnoh.poffins;
+}
+
+/* Keep existing saves in hours. Growth and Damp use quarter hours until fruiting,
+ * then whole hours (four stages). The top three growth bits store the mulch. */
+uint8_t vol3_berry_duration(uint16_t growth, bool ripe)
+{
+    unsigned hours = growth & 31u;
+    switch (growth >> 13) {
+    case VOL3_MULCH_GROWTH: return 3 * hours;
+    case VOL3_MULCH_DAMP: return 6 * hours;
+    case VOL3_MULCH_STABLE: return ripe ? 6 * hours : hours;
+    default: return ripe ? 4 * hours : hours;
+    }
+}
+
+static void ensure_garden(void)
+{
+    if (sinnoh_size(&sVol3Save) < offsetof(SinnohData, daycare)) {
+        const uint8_t *pad = sSinnoh.watch.pixels;
+        if (!memcmp(pad, "BRY1", 4)) {
+            for (unsigned i = 0; i < VOL3_SINNOH_BERRY_COUNT; i++)
+                if (pad[4 + i / 8] & (1u << (i % 8))) sSinnoh.plots[i].stage = 6;
+        }
+        sVol3Save.bw1_works[31] = GARDEN_FORMAT;
+    }
+}
+
+void *vol3_solaceon_daycare(void)
+{
+    if (sinnoh_size(&sVol3Save) < offsetof(SinnohData, hall)) {
+        ensure_garden();
+#ifdef SDK_PORT_3DS
+        setEggArea(&sSinnoh.daycare);
+#endif
+        sVol3Save.bw1_works[31] = DAYCARE_FORMAT;
+    }
+    return &sSinnoh.daycare;
+}
+
+Vol3HallRecord *vol3_hall_record(unsigned mode)
+{
+    if (mode >= 2) return NULL;
+    if (sinnoh_size(&sVol3Save) < offsetof(SinnohData, rest)) {
+        vol3_solaceon_daycare();
+        memset(sSinnoh.hall, 0, sizeof(sSinnoh.hall));
+        sVol3Save.bw1_works[31] = HALL_FORMAT;
+    }
+    return &sSinnoh.hall[mode];
+}
+
+/* The mandatory save before resuming must not leave a second playable
+ * checkpoint. Only a cold load of that save ends the interrupted run. */
+enum { REST_RESUMED = 1 };
+
+void vol3_frontier_mark_resumed(void)
+{
+    if (vol3_frontier_rest()) sSinnoh.rest.flags = REST_RESUMED;
+}
+
+const Vol3FrontierRest *vol3_frontier_rest(void)
+{
+    return sinnoh_size(&sVol3Save) == sizeof(SinnohData) && sSinnoh.rest.facility &&
+           sSinnoh.rest.flags != REST_RESUMED ? &sSinnoh.rest : NULL;
+}
+
+void vol3_frontier_store(const Vol3FrontierRest *rest)
+{
+    if (!rest) {
+        memset(&sSinnoh.rest, 0, sizeof(sSinnoh.rest));
+        return;
+    }
+    vol3_hall_record(0);
+    sSinnoh.rest = *rest;
+    sVol3Save.bw1_works[31] = FRONTIER_FORMAT;
+}
+
+void vol3_frontier_retire(void)
+{
+    unsigned facility = sSinnoh.rest.facility;
+    unsigned mode = sSinnoh.rest.mode;
+    vol3_frontier_store(NULL);
+    if (mode >= (facility == REST_FACTORY ? 4u : 2u)) return;
+    if (facility == REST_TOWER) {
+        Vol3TowerRecords records = vol3_tower_records();
+        records.rooms[mode] = 0;
+        vol3_tower_store(&records);
+    } else if (facility == REST_FACTORY) {
+        Vol3FactoryRecord record = vol3_factory_record(mode);
+        record.rooms = record.trades = 0;
+        vol3_factory_store(mode, record);
+    } else if (facility == REST_HALL) {
+        Vol3HallRecord *record = vol3_hall_record(mode);
+        record->wins = 0;
+        memset(record->ranks, 0, sizeof(record->ranks));
+    } else if (facility == REST_CASTLE) {
+        Vol3CastleRecord record = vol3_castle_record(mode);
+        record.rooms = record.points = record.upgrades = 0;
+        vol3_castle_store(mode, record);
+    } else if (facility == REST_ARCADE) {
+        Vol3ArcadeRecord record = vol3_arcade_record(mode);
+        record.rooms = record.board = 0;
+        vol3_arcade_store(mode, record);
+    }
+}
+
+uint16_t vol3_hall_best(const Vol3HallRecord *record, unsigned species)
+{
+    if (!species || species >= sizeof(record->best)) return 0;
+    if (record->best[species] == 255) {
+        for (unsigned i = 0; i < 40; i++)
+            if (record->extended[i][0] == species) return record->extended[i][1];
+    }
+    return record->best[species];
+}
+
+/* The 8 KiB slot fits a byte per species plus the top 40 longer streaks per format. */
+void vol3_hall_note_win(Vol3HallRecord *record)
+{
+    unsigned species = record->species;
+    if (!species || species >= sizeof(record->best)) return;
+    if (record->wins < 9999) record->wins++;
+    if (record->wins <= vol3_hall_best(record, species)) return;
+    record->best[species] = record->wins > 255 ? 255 : record->wins;
+    if (record->wins <= 255) return;
+    unsigned slot = 0;
+    for (unsigned i = 0; i < 40; i++) {
+        if (record->extended[i][0] == species) {
+            slot = i;
+            break;
+        }
+        if (record->extended[i][1] < record->extended[slot][1]) slot = i;
+    }
+    if (record->wins > record->extended[slot][1]) {
+        record->extended[slot][0] = species;
+        record->extended[slot][1] = record->wins;
+    }
+}
+
+/* Stage 0 is the original ripe plant, 1..5 are planted through ripe, 6 is soil. */
+Vol3BerryPlot *vol3_berry_plot(unsigned index, uint32_t minute)
+{
+    if (index >= VOL3_SINNOH_BERRY_COUNT) return NULL;
+    ensure_garden();
+    Vol3BerryPlot *p = &sSinnoh.plots[index];
+    if (!p->stage || p->stage == 6) return p;
+    unsigned hours = p->growth & 31u, drain = (p->growth >> 5) & 63u;
+    if (p->stage > 5 || p->item < 149 || p->item > 212 || !hours || !drain || !p->remaining) {
+        *p = (Vol3BerryPlot){.stage = 6};
+        return p;
+    }
+    unsigned mulch = p->growth >> 13;
+    bool fractional = mulch == VOL3_MULCH_GROWTH || mulch == VOL3_MULCH_DAMP;
+    if (mulch == VOL3_MULCH_GROWTH) drain += drain / 2;
+    if (mulch == VOL3_MULCH_DAMP) drain /= 2;
+    while (minute > p->minute) {
+        unsigned tick = fractional && p->stage < 5 ? 15 : 60;
+        if (minute - p->minute < tick) break;
+        p->minute += tick;
+        /* Carry partial drying hours across stage and harvest boundaries.
+         * The low nibble holds up to 15 cycles, the high one counts quarters. */
+        if (tick == 15) p->cycles += 16;
+        if (p->stage < 5 && (tick == 60 || p->cycles >= 64)) {
+            p->cycles &= 15;
+            if (!p->moisture && p->rating) p->rating--;
+            p->moisture = p->moisture > drain ? p->moisture - drain : 0;
+        }
+        if (--p->remaining) continue;
+        if (p->stage == 5) {
+            if ((p->cycles & 15) + 1 >= (mulch == VOL3_MULCH_GOOEY ? 15 : 10)) {
+                *p = (Vol3BerryPlot){.stage = 6};
+                break;
+            }
+            p->cycles++;
+            p->stage = 2;
+            p->rating = 5;
+        } else {
+            p->stage++;
+        }
+        p->remaining = vol3_berry_duration(p->growth, p->stage == 5);
+    }
+    return p;
+}
+
 static bool sReunion;
 static bool sVol3SaveReady = false;
 static uint16_t sVol3VirtualWorkStage = 0u;
@@ -139,6 +537,7 @@ static bool vol3_validate_state(const Vol3SaveState *st)
 
 void vol3_save_reset_all(void)
 {
+    memset(&sSinnoh, 0, sizeof(sSinnoh));
     sReunion = false;
     sVol3VirtualWorkStage = 0u;
     sVol3VirtualWorkIdeology = 0u;
@@ -197,13 +596,29 @@ Vol3FlashWriteFn vol3_save_get_flash_write(void)
 
 bool vol3_save_deserialize(const uint8_t *buf, size_t len)
 {
-    if (buf == NULL || len != sizeof(Vol3SaveState)) {
+    if (buf == NULL || len < sizeof(Vol3SaveState)) {
         return false;
     }
     Vol3SaveState tmp;
     memcpy(&tmp, buf, sizeof(tmp));
     if (!vol3_validate_state(&tmp)) {
         return false;
+    }
+    size_t extra = sinnoh_size(&tmp);
+    if (extra) {
+        if (len != sizeof(tmp) + extra + 32) return false;
+        Bb2Sha256Ctx ctx;
+        uint8_t digest[32];
+        bb2_sha256_init(&ctx);
+        bb2_sha256_update(&ctx, buf, len - 32);
+        bb2_sha256_final(&ctx, digest);
+        if (memcmp(buf + len - 32, digest, 32)) return false;
+        if (extra >= offsetof(SinnohData, plots) && buf[sizeof(tmp) + sizeof(Vol3WatchData)] > VOL3_POFFIN_CAPACITY) return false;
+        memset(&sSinnoh, 0, sizeof(sSinnoh));
+        memcpy(&sSinnoh, buf + sizeof(tmp), extra);
+    } else {
+        if (len != sizeof(tmp)) return false;
+        memset(&sSinnoh, 0, sizeof(sSinnoh));
     }
     sVol3Save = tmp;
     sVol3SaveReady = true;
@@ -219,36 +634,50 @@ size_t vol3_save_serialize(uint8_t *out_buf, size_t max_len)
     if (!sVol3SaveReady) {
         vol3_save_reset_all();
     }
-    if (out_buf == NULL || max_len < sizeof(Vol3SaveState)) {
+    size_t extra = sinnoh_size(&sVol3Save);
+    size_t size = sizeof(sVol3Save) + (extra ? extra + 32 : 0);
+    if (out_buf == NULL || max_len < size) {
         return 0u;
     }
     vol3_compute_sha256(&sVol3Save, sVol3Save.sha256);
     memcpy(out_buf, &sVol3Save, sizeof(Vol3SaveState));
-    return sizeof(Vol3SaveState);
+    if (extra) {
+        Bb2Sha256Ctx ctx;
+        memcpy(out_buf + sizeof(sVol3Save), &sSinnoh, extra);
+        bb2_sha256_init(&ctx);
+        bb2_sha256_update(&ctx, out_buf, size - 32);
+        bb2_sha256_final(&ctx, out_buf + size - 32);
+    }
+    return size;
 }
 
 /* B2DEXEXT's slot digest covers its generation, the main save and extension.
  * Bind the existing 16-byte commit field without moving any v3 save fields. */
-static void campaign_commit(const Vol3SaveState *st, const uint8_t binding[32], uint8_t *out)
+static void campaign_commit(const Vol3SaveState *st, const SinnohData *data,
+                            const uint8_t binding[32], uint8_t *out)
 {
     Bb2Sha256Ctx ctx;
     uint8_t digest[32];
     bb2_sha256_init(&ctx);
     bb2_sha256_update(&ctx, binding, 32);
     bb2_sha256_update(&ctx, st->sha256, 32);
+    if (sinnoh_size(st)) bb2_sha256_update(&ctx, data, sinnoh_size(st));
     bb2_sha256_final(&ctx, digest);
     memcpy(out, digest, VOL3_FLASH_COMMIT_SIZE);
 }
 
 static bool vol3_read_flash_slot(Vol3FlashReadFn read, uint32_t base, Vol3SaveState *st,
-                                 const uint8_t binding[32], uint64_t legacy_generation)
+                                 SinnohData *data, const uint8_t binding[32], uint64_t legacy_generation)
 {
     uint8_t commit[VOL3_FLASH_COMMIT_SIZE], expected[VOL3_FLASH_COMMIT_SIZE];
     if (!read(base + VOL3_FLASH_COMMIT_OFFSET, commit, sizeof(commit)) ||
         !read(base, st, sizeof(*st)) || !vol3_validate_state(st)) return false;
-    campaign_commit(st, binding, expected);
+    memset(data, 0, sizeof(*data));
+    if (sinnoh_size(st) && !read(base + sinnoh_offset(st), data, sinnoh_size(st))) return false;
+    if (data->poffins.count > VOL3_POFFIN_CAPACITY) return false;
+    campaign_commit(st, data, binding, expected);
     if (memcmp(commit, expected, sizeof(commit)) == 0) return true;
-    return legacy_generation != 0 && st->generation == legacy_generation &&
+    return !sinnoh_size(st) && legacy_generation != 0 && st->generation == legacy_generation &&
            memcmp(commit, kVol3CommitMarker, sizeof(commit)) == 0;
 }
 
@@ -256,10 +685,14 @@ bool vol3_save_load_from_flash(Vol3FlashReadFn read, const uint8_t binding[32], 
 {
     if (!read || !binding) return false;
     Vol3SaveState a, b;
-    bool okA = vol3_read_flash_slot(read, VOL3_FLASH_SLOT_A_OFFSET, &a, binding, generation);
-    bool okB = vol3_read_flash_slot(read, VOL3_FLASH_SLOT_B_OFFSET, &b, binding, generation);
+    static SinnohData wa, wb;
+    bool okA = vol3_read_flash_slot(read, VOL3_FLASH_SLOT_A_OFFSET, &a, &wa, binding, generation);
+    bool okB = vol3_read_flash_slot(read, VOL3_FLASH_SLOT_B_OFFSET, &b, &wb, binding, generation);
     if (!okA && !okB) return false;
-    sVol3Save = okB && (!okA || b.generation > a.generation) ? b : a;
+    bool newerB = okB && (!okA || b.generation > a.generation);
+    sVol3Save = newerB ? b : a;
+    sSinnoh = newerB ? wb : wa;
+    if (sSinnoh.rest.flags == REST_RESUMED) vol3_frontier_retire();
     sVol3SaveReady = true;
 #if defined(SDK_PORT_3DS)
     extern void vol3_act3_reset_hm_sync_cache(void);
@@ -287,12 +720,15 @@ bool vol3_save_write_to_flash(Vol3FlashWriteFn write, const uint8_t binding[32])
     memset(marker, 0xFF, sizeof(marker));
     if (!write(base + VOL3_FLASH_COMMIT_OFFSET, marker, sizeof(marker)) ||
         !write(base, &next, sizeof(next))) return false;
-    campaign_commit(&next, binding, marker);
+    if (sinnoh_size(&next) && !write(base + sinnoh_offset(&next), &sSinnoh, sinnoh_size(&next))) return false;
+    campaign_commit(&next, &sSinnoh, binding, marker);
     if (!write(base + VOL3_FLASH_COMMIT_OFFSET, marker, sizeof(marker))) return false;
     Vol3SaveState check;
-    if (!vol3_read_flash_slot(sFlashRead, base, &check, binding, 0) ||
+    static SinnohData savedData;
+    if (!vol3_read_flash_slot(sFlashRead, base, &check, &savedData, binding, 0) ||
         memcmp(&check, &next, sizeof(next))) return false;
     sVol3Save = next;
+    if (sSinnoh.rest.flags == REST_RESUMED) vol3_frontier_store(NULL);
     return true;
 }
 

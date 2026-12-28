@@ -28,6 +28,75 @@
 #define VOL3_BW1_FRONT_SPRITE_BASE 317u
 #define VOL3_BW1_TRAINER_BASE       1344u
 #define VOL3_BW1_TRAINER_COUNT      616u
+#define VOL3_SINNOH_STORY_WORK      0x51DAu
+#define VOL3_SINNOH_SURF_STAGE      77u
+#define VOL3_SINNOH_STRENGTH_STAGE  81u
+#define VOL3_SINNOH_PORTAL_STAGE    115u
+#define VOL3_SINNOH_WATERFALL_STAGE 124u
+#define VOL3_SINNOH_CHAMPION_STAGE  137u
+static inline uint8_t vol3_sinnoh_badges(uint16_t progress)
+{
+    /* The award precedes the TM. A full Bag leaves the reward pending. */
+    static const uint8_t awards[] = {28, 42, 52, 57, 63, VOL3_SINNOH_STRENGTH_STAGE, 90, 122};
+    uint8_t count = 0;
+    while (count < sizeof(awards) && progress >= awards[count]) ++count;
+    return count;
+}
+
+#define VOL3_KANTO_ZONE_BASE        (VOL3_BW1_ZONE_BASE + VOL3_BW1_ZONE_COUNT)
+#define VOL3_KANTO_ZONE_COUNT       204u
+#define VOL3_SINNOH_ZONE_BASE       (VOL3_KANTO_ZONE_BASE + VOL3_KANTO_ZONE_COUNT)
+#define VOL3_SINNOH_ZONE_COUNT      627u
+#define VOL3_IS_SINNOH_ZONE(z) ((uint32_t)(z) - VOL3_SINNOH_ZONE_BASE < VOL3_SINNOH_ZONE_COUNT)
+#define VOL3_SINNOH_MARSH_FIRST (VOL3_SINNOH_ZONE_BASE + 504u)
+#define VOL3_IS_MARSH_ZONE(z) ((uint32_t)(z) - VOL3_SINNOH_MARSH_FIRST < 6u)
+#define VOL3_MARSH_POOL_OFFSET 276u
+#define VOL3_MARSH_POOL_SIZE (64u * sizeof(uint16_t))
+
+/* Vol. III has no Platinum daily seed. Keep daily encounters stable across reloads. */
+static inline uint32_t vol3_sinnoh_daily_seed(uint32_t trainer, uint32_t day)
+{
+    return (trainer + day) * 0x41c64e6du + 0x6073u;
+}
+
+#define VOL3_SINNOH_FLOWER_PARADISE (VOL3_SINNOH_ZONE_BASE + 274u)
+#define VOL3_SINNOH_DEFOG_ITEM      1177u
+#define VOL3_SINNOH_UNDERGROUND    (VOL3_SINNOH_ZONE_BASE + 2u)
+#define VOL3_SINNOH_SURFACE_WORK   0x50B0u /* zone, tile x/z and signed world height */
+#define VOL3_SINNOH_GARDEN_CURRENT  0x50B4u
+#define VOL3_SINNOH_GARDEN_PREVIOUS 0x50B5u
+#define VOL3_SINNOH_GARDEN_TODAY    0x50B6u
+/* Reuse the retired surface X word after migration. 0xffff means idle.
+ * Active saves hold a tag, nine bits of remaining steps and five bits of balls. */
+#define VOL3_MARSH_SESSION 0x50B1u
+#define VOL3_MARSH_ACTIVE(v) (((v) & 0xc000u) == 0x8000u)
+#define VOL3_MARSH_BALLS(v) ((v) & 31u)
+#define VOL3_MARSH_STEPS(v) (((v) >> 5) & 511u)
+#define VOL3_MARSH_END_SCRIPT 1996u
+#define VOL3_SINNOH_POFFIN_SCRIPT  1997u
+#define VOL3_SINNOH_DEFOG_SCRIPT    1998u
+#define VOL3_SINNOH_DAWN_CLASS      96u
+#define VOL3_SINNOH_ROUTE_202       (VOL3_SINNOH_ZONE_BASE + 343u)
+#define VOL3_SINNOH_PARTNER_WORK    0x51DBu
+#define VOL3_SINNOH_TRAINER_BASE    2072u
+#define VOL3_SINNOH_TRAINER_COUNT   928u
+/* One bit per source trainer in the existing RGNV works 0x51A0..0x51D9. */
+#define VOL3_SINNOH_WIN_WORK        0x51A0u
+
+static inline int vol3_is_sinnoh_trainer(uint32_t id)
+{
+    return id - VOL3_SINNOH_TRAINER_BASE < VOL3_SINNOH_TRAINER_COUNT;
+}
+
+static inline uint16_t vol3_sinnoh_win_work(uint16_t id)
+{
+    return (uint16_t)(VOL3_SINNOH_WIN_WORK + (id - VOL3_SINNOH_TRAINER_BASE) / 16u);
+}
+
+static inline uint16_t vol3_sinnoh_win_mask(uint16_t id)
+{
+    return (uint16_t)(1u << ((id - VOL3_SINNOH_TRAINER_BASE) % 16u));
+}
 #define VOL3_BW1_ENCOUNTER_BASE     224u
 
 #define VOL3_IS_BW1_TRAINER(t) \
@@ -66,7 +135,61 @@ static inline uint16_t vol3_bw1_global_entry(uint16_t start, uint16_t scriptId)
 #define VOL3_BW1_FLAG_COUNT         3072u
 #define VOL3_BW1_HABITAT_FLAG       0x0B60u
 #define VOL3_BW1_NUZLOCKE_FLAG      0x0BB0u
+#define VOL3_SINNOH_PLOT_TAG 0x6D60u
+#define VOL3_SINNOH_BERRY_COUNT 118u
+#define VOL3_SINNOH_HABITAT_FLAG 0x6D20u
+#define VOL3_SINNOH_BATTLEGROUND_WORK 0x5183u
+#define VOL3_SINNOH_HABITAT_WORK 0x5184u /* four visit words, then 24 stamp words through 519F */
 #define VOL3_BW1_HABITAT_TABLE_FILE 62u
+/* BW1 redirects only 4020..41FF. Its local 4000..401F have no persistent mirror.
+ * Use the first 20 spare words for four records matching Mesprit's layout. */
+#define VOL3_CRESSELIA_STATE 0x6000u
+#define VOL3_MOLTRES_STATE   0x6005u
+#define VOL3_ZAPDOS_STATE    0x600Au
+#define VOL3_ARTICUNO_STATE  0x600Fu
+
+#define VOL3_LUNAR_QUEST     0x51E5u
+#define VOL3_AMITY_ZONE (VOL3_SINNOH_ZONE_BASE + 253u)
+#define VOL3_AMITY_WALK 0x50B3u /* bits 0..1 Quick Tram, 2..9 steps, 10..12 party slot + 1 */
+#define VOL3_AMITY_TALK 8u
+#define VOL3_VILLA_OWNED 0x515Au /* two ten-bit furniture sets */
+#define VOL3_VILLA_VISITOR 0x515Cu
+#define VOL3_VILLA_NO_GUEST 99u /* 1..15 are pending purchase visits */
+#define VOL3_VILLA_PLANTINGS 0x515Eu
+#define VOL3_VILLA_EGGS 0x515Fu
+#define VOL3_MAID_TURNS 0x508Bu
+#define VOL3_MAID_TARGET 0x508Cu
+#define VOL3_RESTAURANT_FIRST 0x508Du
+#define VOL3_RESTAURANT_LAST 0x508Eu
+#define VOL3_NEWS_WORK 0x508Fu
+#define VOL3_NEWS_MISSED 2000u
+#define VOL3_NEWS_READY 2001u
+#define VOL3_NEWS_PAID 2002u
+#define VOL3_NEWS_HELD 2100u
+#define VOL3_NEWS_OVERDUE 2200u
+
+/* Keep yesterday's unpaid prize without consuming today's assignment. */
+static inline uint16_t vol3_news_next_day(uint16_t state)
+{
+    if (state && state < VOL3_NEWS_MISSED) return VOL3_NEWS_MISSED;
+    if (state == VOL3_NEWS_PAID) return VOL3_NEWS_READY;
+    if (state >= VOL3_NEWS_HELD && state < VOL3_NEWS_OVERDUE)
+        return state + VOL3_NEWS_OVERDUE - VOL3_NEWS_HELD;
+    return state;
+}
+
+#define VOL3_MESPRIT_STATE 0x5094u
+#define VOL3_MESPRIT_ZONE  0x5095u
+#define VOL3_MESPRIT_SEED  0x5096u
+#define VOL3_MESPRIT_HP    0x5097u
+#define VOL3_MESPRIT_STATUS 0x5098u
+/* Sinnoh hidden BG events carry this flag in the unused direction field.
+ * Map their source IDs to HVAR works 509E..50AF, below the trainer wins. */
+#define VOL3_SINNOH_HIDDEN_FLAG 0x6C00u
+#define VOL3_SINNOH_HIDDEN_COUNT 284u
+#define VOL3_SINNOH_HIDDEN_WORK 0x509Eu
+#define VOL3_IS_SINNOH_HIDDEN(flag) ((u32)(flag) - VOL3_SINNOH_HIDDEN_FLAG < VOL3_SINNOH_HIDDEN_COUNT)
+
 #define VOL3_BW1_HIDDEN_ITEM_SCRIPT_START 8000u
 #define VOL3_BW1_HIDDEN_ITEM_COUNT  177u
 #define VOL3_BW1_XTRANS_SCRIPT_BASE 10u

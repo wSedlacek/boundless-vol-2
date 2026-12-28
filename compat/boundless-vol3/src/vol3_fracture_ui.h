@@ -14,6 +14,7 @@ extern "C" {
 #endif
 
 #if !defined(BB2_HOST_TEST)
+
 /* Panels 03-04: Native 400x240 BW2 Unova Pokedex Owner-ID Lockout close-up.
  * Plays immediately after Ghetsis's mid-battle lockout fades to black and
  * before Giant Chasm Cave (z=604) resumes. */

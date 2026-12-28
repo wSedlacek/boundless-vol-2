@@ -11,20 +11,26 @@ index 951eea8a69..0cd7c33b49 100644
  GameEvent *EventMapChangeDiveIn_Create(GameSystem *gsys, u16 zoneId);
  GameEvent *EventMapChangeWarpPad_Create(GameSystem *gsys, Field *field, u16 zoneId, const VecFx32 *pos, u16 dir);
 diff --git a/src/app/party_list/party_list_menu.c b/src/app/party_list/party_list_menu.c
-index 045e58ad7d..fa7c6ab4b5 100644
+index 045e58ad7d..3bdfbeddd8 100644
 --- a/src/app/party_list/party_list_menu.c
 +++ b/src/app/party_list/party_list_menu.c
-@@ -6,6 +6,9 @@
+@@ -6,6 +6,15 @@
  #include "bb2_hm_field.h"
  #include "constants/arc.h"
  #include "constants/pokemon.h"
 +#include "constants/species.h"
 +#include "vol3_campaign.h"
++#include "vol3_bw1_offsets.h"
++#include "constants/weather.h"
++#include "pml/pml_item.h"
++#include "system/game/game_data.h"
++#include "system/game/game_system.h"
++#include "system/save_data/save_data_bag.h"
 +#include "vol3_save_timeskip.h"
  #include "constants/text_banks.h"
  #include "gfl/archive/archive_arc_util.h"
  #include "gfl/heap/heap.h"
-@@ -22,7 +25,7 @@
+@@ -22,7 +31,7 @@
  // The items: 0 summary, 1 the moves usable outside battle, 2 the moves to restore, 3 switch, 4 item, 5 mail,
  // 6 back, 7 select, 8 joining or leaving a battle's order, 9 give, 10 take, 11 choose, 12 read, 13 take mail,
  // 14 yes, 15 no, 16 to 19 the moves, and 16 also ends a list, 20 join, 21 leave, 22 and 23 move an item or mail
@@ -33,7 +39,7 @@ index 045e58ad7d..fa7c6ab4b5 100644
  
  struct PokemonListMenu {
      u8 count;
-@@ -108,7 +111,7 @@ void PokemonListMenu_Open(PokemonListWork *work, PokemonListMenu *menu, const u3
+@@ -108,7 +117,7 @@ void PokemonListMenu_Open(PokemonListWork *work, PokemonListMenu *menu, const u3
      setup.x = 32;
      setup.y = 24;
      setup.width = 13;
@@ -42,7 +48,7 @@ index 045e58ad7d..fa7c6ab4b5 100644
      GCTX_HIDSetUsingTouch(work->touch);
      menu->taskMenu = AppTaskMenu_Create(&setup, work->taskMenuResource);
  }
-@@ -191,6 +194,9 @@ static void PokemonListMenu_SetItems(PokemonListWork *work, PokemonListMenu *men
+@@ -191,6 +200,9 @@ static void PokemonListMenu_SetItems(PokemonListWork *work, PokemonListMenu *men
          case PARTY_LIST_MENU_FIELD_MOVES: {
              u8 slot;
  
@@ -52,17 +58,33 @@ index 045e58ad7d..fa7c6ab4b5 100644
              for (slot = 0; slot < 4; slot++) {
                  if (PokemonList_GetHMResult(work->pkm, slot) != 0) {
                      menu->items[menu->count] = PARTY_LIST_MENU_MOVE1 + slot;
-@@ -294,7 +300,8 @@ static void PokemonListMenu_SetItems(PokemonListWork *work, PokemonListMenu *men
+@@ -200,6 +212,15 @@ static void PokemonListMenu_SetItems(PokemonListWork *work, PokemonListMenu *men
+             {
+                 int remainingStatic = count - (i + 1);
+                 int maxAdd = PARTY_LIST_MENU_MAX - menu->count - remainingStatic;
++                if (maxAdd > 0 && VOL3_IS_SINNOH_ZONE(work->param->zoneId) &&
++                    work->param->mode == PARTY_LIST_MODE_FIELD &&
++                    !PokemonParty_GetParam(work->pkm, PKM_PARAM_IS_EGG, NULL) &&
++                    GetNowWeather(GSYS_GetGameData(work->param->action.gsys)) == WEATHER_TINT_9 &&
++                    BagSave_GetExistingItemCount(work->param->bag, VOL3_SINNOH_DEFOG_ITEM) &&
++                    canPkmLearnTM_Wrapper(work->pkm, PML_ItemGetTMBitMask(VOL3_SINNOH_DEFOG_ITEM))) {
++                    menu->items[menu->count++] = VOL3_DEFOG_MENU;
++                    maxAdd--;
++                }
+                 if (maxAdd > 0) {
+                     u16 added[6];
+                     u32 nAdd = bb2_hm_collect_party_menu_items(work, work->pkm, (u32)maxAdd, added);
+@@ -294,7 +315,8 @@ static void PokemonListMenu_SetItems(PokemonListWork *work, PokemonListMenu *men
      }
      for (i = 0; i < menu->count; i++) {
          menu->entries[i].str = PokemonListMenu_GetItemName(work, menu, menu->items[i]);
 -        if (((menu->items[i] >= PARTY_LIST_MENU_MOVE1 && menu->items[i] <= PARTY_LIST_MENU_MOVE1 + 3) ||
-+        if ((menu->items[i] == VOL3_TIME_TRAVEL ||
++        if ((menu->items[i] == VOL3_TIME_TRAVEL || menu->items[i] == VOL3_DEFOG_MENU ||
 +             (menu->items[i] >= PARTY_LIST_MENU_MOVE1 && menu->items[i] <= PARTY_LIST_MENU_MOVE1 + 3) ||
               bb2_hm_party_menu_move_id(menu->items[i]) != 0) &&
              work->param->mode != PARTY_LIST_MODE_USE_ITEM) {
              menu->entries[i].color = 0x35e0;
-@@ -308,7 +315,11 @@ static void PokemonListMenu_SetItems(PokemonListWork *work, PokemonListMenu *men
+@@ -308,15 +330,20 @@ static void PokemonListMenu_SetItems(PokemonListWork *work, PokemonListMenu *men
  static StringBuf *PokemonListMenu_GetItemName(PokemonListWork *work, PokemonListMenu *menu, int item) {
      StringBuf *str;
  
@@ -75,8 +97,19 @@ index 045e58ad7d..fa7c6ab4b5 100644
          u32 move = PokemonParty_GetParam(work->pkm, PKM_PARAM_MOVE1 + item - PARTY_LIST_MENU_MOVE1, NULL);
          MessageData *moveNames =
              GFL_MessageSystemLoadData(FALSE, ARCID_SYSTEM_MESSAGE, TEXT_BANK_MOVE_NAMES, work->heapId);
+ 
+         str = GFL_MessageDataLoadStringBufferNew(moveNames, move);
+         GFL_MessageDataFree(moveNames);
+-    } else if (bb2_hm_party_menu_move_id((u32)item) != 0) {
+-        u32 move = bb2_hm_party_menu_move_id((u32)item);
++    } else if (item == VOL3_DEFOG_MENU || bb2_hm_party_menu_move_id((u32)item) != 0) {
++        u32 move = item == VOL3_DEFOG_MENU ? PML_ItemGetTMMoveID(VOL3_SINNOH_DEFOG_ITEM)
++                                          : bb2_hm_party_menu_move_id((u32)item);
+         MessageData *moveNames =
+             GFL_MessageSystemLoadData(FALSE, ARCID_SYSTEM_MESSAGE, TEXT_BANK_MOVE_NAMES, work->heapId);
+ 
 diff --git a/src/app/party_list/party_list_system.c b/src/app/party_list/party_list_system.c
-index 0830a6ff7c..59152ac347 100644
+index 0830a6ff7c..a7352f4eac 100644
 --- a/src/app/party_list/party_list_system.c
 +++ b/src/app/party_list/party_list_system.c
 @@ -1,5 +1,6 @@
@@ -86,10 +119,15 @@ index 0830a6ff7c..59152ac347 100644
  #include "bb2_nuzlocke.h"
  #include "bb2_ui.h"
  #include "bb2_capture_swap.h"
-@@ -2677,6 +2678,15 @@ static void PokemonList_DoMenuItem(PokemonListWork *work) {
+@@ -2677,6 +2678,20 @@ static void PokemonList_DoMenuItem(PokemonListWork *work) {
          work->param->index = work->cursorPos;
          work->param->result = PARTY_LIST_RESULT_DONE;
          break;
++    case VOL3_DEFOG_MENU:
++        work->state = PARTY_LIST_STATE_EXIT_WAIT_BUTTON;
++        work->param->index = work->cursorPos;
++        work->param->result = PARTY_LIST_RESULT_FLASH;
++        break;
 +    case VOL3_TIME_TRAVEL:
 +        if (EventFly_Check(&work->param->action) != PARTY_LIST_HM_CHECK_ALLOWED) {
 +            PokemonList_ShowMessage(work, PartyList_Text_CantUseHere, TRUE, PokemonList_MessageDoneSelect);
@@ -287,7 +325,7 @@ index d436e6e3b4..d4daae59f2 100644
      return EventWork_FlagGet(eventWork, flag);
  }
 diff --git a/src/communication/communication_field_trade.c b/src/communication/communication_field_trade.c
-index a450b54c2a..6ced859ac0 100644
+index a450b54c2a..d0d8f033fc 100644
 --- a/src/communication/communication_field_trade.c
 +++ b/src/communication/communication_field_trade.c
 @@ -30,7 +30,9 @@ FieldTradeInput *FieldTradeInput_Create(u32 heapId, u32 offerIndex) {
@@ -301,6 +339,43 @@ index a450b54c2a..6ced859ac0 100644
      input->tradeData = GFL_HeapAllocate(heapId, sizeof(PartyPkm), FALSE, "fld_trade.c", 0x67);
      input->trainer = PlayerInfo_Create(heapId);
      PlayerInfo_Init(input->trainer);
+@@ -80,8 +82,13 @@ void EventFieldTrade_CreatePkm(GameData *gameData, HeapID heapId, PartyPkm *pkm,
+     if (sexMode == FIELD_TRADE_VALUE_RANDOM) {
+         sexMode = 2;
+     }
+-    pid = PML_GenPID(offer->trainerId, (u16)offer->species, (u16)offer->form, sexMode, offer->abilitySlot,
+-                     PID_RARE_NEVER);
++    // Sinnoh offers carry the original personality and ability ID in place of generated traits.
++    if (offer->unk54 != 0 && offer->index >= 48 && offer->index < 52) {
++        pid = offer->unk54;
++    } else {
++        pid = PML_GenPID(offer->trainerId, (u16)offer->species, (u16)offer->form, sexMode, offer->abilitySlot,
++                         PID_RARE_NEVER);
++    }
+     PokemonParty_CreatePkm(pkm, (u16)offer->species, (u16)offer->level, offer->trainerId, PKM_IVS_RANDOM, pid);
+     PokemonParty_SetParam(pkm, PKM_PARAM_FORM, offer->form);
+     EventFieldTrade_DebugLogPkm(pkm);
+@@ -108,7 +115,9 @@ void EventFieldTrade_CreatePkm(GameData *gameData, HeapID heapId, PartyPkm *pkm,
+     if (offer->ivs[5] != FIELD_TRADE_VALUE_RANDOM) {
+         PokemonParty_SetParam(pkm, PKM_PARAM_IV_SP_DEFENSE, offer->ivs[5]);
+     }
+-    if (offer->abilitySlot == ABILITY_SLOT_HIDDEN) {
++    if (offer->unk54 != 0 && offer->index >= 48 && offer->index < 52) {
++        PokemonParty_SetParam(pkm, PKM_PARAM_ABILITY, offer->abilitySlot);
++    } else if (offer->abilitySlot == ABILITY_SLOT_HIDDEN) {
+         PokemonParty_SetHiddenAbil(pkm, offer->species, offer->form);
+     }
+     if (offer->nature != FIELD_TRADE_VALUE_RANDOM) {
+@@ -203,6 +212,9 @@ GameEventReturnCode EventFieldTrade_Callback(GameEvent *event, u32 *state, void
+     switch (*state) {
+     case FIELD_TRADE_STEP_CREATE_OFFER:
+         work->input = FieldTradeInput_Create(HEAPID_GAME_EVENT, work->offerIndex);
++        if (work->input->offerData->level == 0) {
++            work->input->offerData->level = PokemonParty_GetParam(pkm, PKM_PARAM_LEVEL, NULL);
++        }
+         EventFieldTrade_CreatePkm(gameData, HEAPID_GAME_EVENT, work->input->tradeData, work->input->offerData,
+                                   work->offerIndex);
+         EventFieldTrade_DebugLogPkm(work->input->tradeData);
 diff --git a/src/field/event/event_hm_event.c b/src/field/event/event_hm_event.c
 index 3fe995047e..ff9c60b762 100644
 --- a/src/field/event/event_hm_event.c
@@ -324,12 +399,29 @@ index 3fe995047e..ff9c60b762 100644
      return EventFly_CreateMapChangeEvent(context->gsys, context->field, args->value);
  }
 diff --git a/src/field/event/event_map_change.c b/src/field/event/event_map_change.c
-index fd8b298b00..36082690bd 100644
+index fd8b298b00..62ada01c1a 100644
 --- a/src/field/event/event_map_change.c
 +++ b/src/field/event/event_map_change.c
-@@ -1317,12 +1317,22 @@ GameEvent *EventMapChangeDig_Create(GameSystem *gsys) {
+@@ -13,6 +13,8 @@
+ #include "field/actor/actor.h"
+ #include "field/effect/effect_go_out_effect.h"
+ #include "field/event/event_3d_demo.h"
++#include "vol3_fracture.h"
++#include "vol3_bw1_offsets.h"
+ #include "field/event/event_data.h"
+ #include "field/event/event_map_change.h"
+ #include "bb2_overworld.h"
+@@ -1316,13 +1318,30 @@ GameEvent *EventMapChangeDig_Create(GameSystem *gsys) {
+ }
  
  GameEvent *EventMapChangeTeleport_Create(GameSystem *gsys) {
++    u16 center = vol3_sinnoh_return_center(GSYS_GetGameData(gsys));
++    if (center) {
++        GameEvent *event = EventMapChangeTimeTravel_Create(gsys, center);
++        EventMapChange *work = GameEvent_GetData(event);
++        CreateRespawnZoneChangeData(&work->spawn, center, 0, 8, 6);
++        return event;
++    }
      u16 returnLocation = GetReturnLocationIdx(GSYS_GetGameData(gsys));
 +    return EventMapChangeTimeTravel_Create(gsys, GetRespawnZoneMainZone(returnLocation));
 +}
@@ -351,15 +443,67 @@ index fd8b298b00..36082690bd 100644
      work->departureTransitionType = WARP_TRANSITION_NONE;
      return event;
  }
-@@ -1540,6 +1550,8 @@ void FieldMapControl_LoadBlackoutZone(GameSystem *gsys) {
+@@ -1534,13 +1553,29 @@ GameEvent *EventMapChangeEnding_Create(GameSystem *gsys, Field *field, u16 zoneI
+     return event;
+ }
+ 
++static BOOL SetupBlackoutSpawn(GameData *gameData, ZoneSpawnInfo *spawn) {
++    u16 center = vol3_sinnoh_return_center(gameData);
++    if (center) {
++        CreateRespawnZoneChangeData(spawn, center, 0, 8, 6);
++        return TRUE;
++    }
++    SetupTeleportZoneChange(GetReturnLocationIdx(gameData), spawn);
++    return FALSE;
++}
++
+ void FieldMapControl_LoadBlackoutZone(GameSystem *gsys) {
+     GameData *gameData = GSYS_GetGameData(gsys);
+     ZoneSpawnInfo spawn;
      ZoneSpawnInfo escapeRopeSpawn;
  
-     SetupTeleportZoneChange(GetReturnLocationIdx(gameData), &spawn);
+-    SetupTeleportZoneChange(GetReturnLocationIdx(gameData), &spawn);
+-    LoadZoneSpawnInfoCheckRail(&escapeRopeSpawn, GetRespawnZoneMainZone(GetReturnLocationIdx(gameData)));
++    BOOL localCenter = SetupBlackoutSpawn(gameData, &spawn);
 +    // The last heal point may belong to the other era
 +    vol3_travel_to_era(gsys, spawn.zoneId);
-     LoadZoneSpawnInfoCheckRail(&escapeRopeSpawn, GetRespawnZoneMainZone(GetReturnLocationIdx(gameData)));
++    if (localCenter) {
++        escapeRopeSpawn = spawn;
++    } else {
++        LoadZoneSpawnInfoCheckRail(&escapeRopeSpawn, GetRespawnZoneMainZone(GetReturnLocationIdx(gameData)));
++    }
      GameData_SetEscapeRopeZone(gameData, &escapeRopeSpawn);
      FieldMapControl_DeleteAllActors(gsys);
+     FieldMapControl_LoadZone(gsys, spawn.zoneId);
+@@ -1593,7 +1628,7 @@ GameEvent *EventMapChangeBlackout_Create(GameSystem *gsys) {
+ 
+     work->gsys = gsys;
+     work->gameData = GSYS_GetGameData(gsys);
+-    SetupTeleportZoneChange(GetReturnLocationIdx(work->gameData), &work->spawn);
++    SetupBlackoutSpawn(work->gameData, &work->spawn);
+     return event;
+ }
+ 
+@@ -1646,6 +1681,7 @@ void FieldMapControl_InitSpawn(GameSystem *gsys, ZoneSpawnInfo *next) {
+ 
+     InteractiveSound_ChangeZone(GameSystem_GetInteractiveSound(gsys), spawn.zoneId);
+     SetGameDataNowSpawnZone(gameData, &spawn);
++    vol3_sinnoh_visit_center(gameData, spawn.zoneId);
+     respawnLocation = GetRespawnLocationIndexForRespawnZone(spawn.zoneId);
+     if (respawnLocation != 0) {
+         SetCurrentTeleportOrDeathZone(gameData, respawnLocation);
+@@ -1989,6 +2025,11 @@ void GameData_UpdateEscapeRopeZone(GameData *gameData, const ZoneSpawnInfo *spaw
+ 
+ // An Escape Rope used outside the Abyssal Ruins leads to the next zone instead
+ void AdjustEscapeRopeSpawn(GameData *gameData, ZoneSpawnInfo *spawn) {
++    // Old saves can still remember an exit from the previous region.
++    if (VOL3_IS_SINNOH_ZONE(GetGameDataNowSpawnZone(gameData)->zoneId) && !VOL3_IS_SINNOH_ZONE(spawn->zoneId)) {
++        SetupBlackoutSpawn(gameData, spawn);
++        return;
++    }
+     if (IsZoneAbyssalRuinsOutside(GetGameDataNowSpawnZone(gameData)->zoneId)) {
+         *spawn = *GameData_GetNextZone(gameData);
+     }
 diff --git a/src/field/event/event_proc_link.c b/src/field/event/event_proc_link.c
 index 3bc5a59160..43f55e7f5e 100644
 --- a/src/field/event/event_proc_link.c

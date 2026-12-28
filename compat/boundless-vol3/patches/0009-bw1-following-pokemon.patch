@@ -1,5 +1,5 @@
 diff --git a/port/game/src/bb2_follower.c b/port/game/src/bb2_follower.c
-index d3a03b18aa..dd7bbb30a0 100644
+index d3a03b18aa..c1f2824765 100644
 --- a/port/game/src/bb2_follower.c
 +++ b/port/game/src/bb2_follower.c
 @@ -16,6 +16,7 @@
@@ -10,10 +10,11 @@ index d3a03b18aa..dd7bbb30a0 100644
  
  #include "types.h"
  #include "constants/directions.h"
-@@ -357,6 +358,10 @@ static void follower_ensure_init(void) {
+@@ -357,6 +358,11 @@ static void follower_ensure_init(void) {
   * ============================================================================ */
  
  static BOOL follower_is_zone_allowed(u32 zoneId) {
++    if (zoneId == VOL3_AMITY_ZONE) return TRUE;
 +    zoneId = vol3_bb2_equivalent_zone(zoneId);
 +    if (zoneId == VOL3_NO_BB2_ZONE) {
 +        return TRUE; /* Act I towns, routes and caves Black 2 doesn't have */
@@ -21,7 +22,57 @@ index d3a03b18aa..dd7bbb30a0 100644
      if (zoneId > 0x04F3u) {
          return FALSE;
      }
-@@ -2284,8 +2289,11 @@ BOOL bb2_follower_handle_mark_wait_excl(FieldActor *actor) {
+@@ -493,9 +499,14 @@ static BOOL follower_is_step_passable(MMSystem *sys, FieldActor *player, Bb2Grid
+     return TRUE;
+ }
+ 
++static u16 follower_talk_script(void) {
++    if (sFollower.lastZoneId == VOL3_AMITY_ZONE) return VOL3_AMITY_TALK;
++    return follower_is_zone_allowed(sFollower.lastZoneId) ? BB2_FOLLOWER_TALK_SCRIPT : 0xFFFFu;
++}
++
+ static void follower_sync_script_and_params(FieldActor *actor) {
+     if (actor == NULL) return;
+-    actor->scriptId = follower_is_zone_allowed(sFollower.lastZoneId) ? BB2_FOLLOWER_TALK_SCRIPT : 0xFFFFu;
++    actor->scriptId = follower_talk_script();
+     actor->userParam0 = sFollower.partySlot;
+     actor->userParam1 = sFollower.heldItem;
+     actor->userParam2 = sFollower.dialogueParam;
+@@ -784,7 +795,14 @@ static PartyPkm *follower_get_lead_pkm(Field *field, u32 *outSlot) {
+     if (party == NULL) return NULL;
+     count = PokemonParty_GetPkmCount(party);
+     if (count > 6u) count = 6u;
+-    for (i = 0; i < count; i++) {
++    i = 0;
++    if (Field_GetPlayerStateZoneID(field) == VOL3_AMITY_ZONE) {
++        const u16 *walk = bb2_event_work_get_work_ptr(VOL3_AMITY_WALK);
++        if (!walk || !(*walk >> 10) || (*walk >> 10) > count) return NULL;
++        count = *walk >> 10;
++        i = count - 1;
++    }
++    for (; i < count; i++) {
+         PartyPkm *pkm = PokemonParty_GetPkm(party, i);
+         if (pkm == NULL) continue;
+         if (PokemonParty_GetParam(pkm, PKM_PARAM_IS_EGG, NULL) != 0u) continue;
+@@ -841,7 +859,7 @@ static BOOL follower_spawn_actor(MMSystem *sys, Bb2GridXZ tile, fx32 y, u32 dir)
+     npc.moveCode = 0;
+     npc.evType = 0;
+     npc.spawnFlag = 0xFFFFu;
+-    npc.scriptId = follower_is_zone_allowed(sFollower.lastZoneId) ? BB2_FOLLOWER_TALK_SCRIPT : 0xFFFFu;
++    npc.scriptId = follower_talk_script();
+     npc.direction = (u16)dir;
+     npc.areaW = 1;
+     npc.areaH = 1;
+@@ -1457,7 +1475,7 @@ void bb2_follower_update(MMSystem *sys) {
+     }
+ 
+     /* EventWork 0x5004 recall/toggle control */
+-    work5004 = bb2_event_work_get_work_ptr(BB2_WORK_FOLLOWER_TOGGLE);
++    work5004 = zoneId == VOL3_AMITY_ZONE ? NULL : bb2_event_work_get_work_ptr(BB2_WORK_FOLLOWER_TOGGLE);
+     if (work5004 != NULL) {
+         if (*work5004 == 3u) {
+             if (sFollower.tempRecallZoneId == 0xFFFFu) {
+@@ -2284,8 +2302,11 @@ BOOL bb2_follower_handle_mark_wait_excl(FieldActor *actor) {
              dir = GetActorFaceDirection(actor);
              ctx.facingCat = (dir <= 3u) ? bb2_al4_u8(BB2_AL4_FACE_CATS + dir) : 0u;
  
@@ -35,8 +86,35 @@ index d3a03b18aa..dd7bbb30a0 100644
              }
              ctx.zoneRuleGroup = zoneMeta[0];
              ctx.zoneTag = zoneMeta[1];
+diff --git a/src/field/script/script_command_pokemon_display.c b/src/field/script/script_command_pokemon_display.c
+index aacbdfca55..2f98f2d025 100644
+--- a/src/field/script/script_command_pokemon_display.c
++++ b/src/field/script/script_command_pokemon_display.c
+@@ -14,7 +14,9 @@
+ #include "field/camera/camera.h"
+ #include "field/event/event_one_time_gifts.h"
+ #include "field/gimmick/gimmick_special_pokemon_event.h"
++#include "field/map/map.h"
+ #include "field/script/script_command_pokemon_display.h"
++#include "vol3_bw1_offsets.h"
+ #include "gfl/gfl_random.h"
+ #include "gfl/graphics/graphics_cell_actor.h"
+ #include "gfl/heap/heap.h"
+@@ -87,7 +89,11 @@ BOOL ScriptCommand_PokemonDisplay_CallPokemonPreview(VM *vm, FieldScriptEnv *env
+     GameEvent *event;
+     EventFieldPokemonDisplay *data;
+ 
+-    GSYS_GetField(gsys);
++    Field *field = GSYS_GetField(gsys);
++    if (VOL3_IS_SINNOH_ZONE(Field_GetPlayerStateZoneID(field))) {
++        // A preceding yes/no prompt loads the lower menu palette, not BG1's preview frame.
++        LoadSystemMessageBox(1, 1, 10, 0, HEAPID_FIELD_MAP);
++    }
+     species = ScriptReadAny(vm, env);
+     form = ScriptReadAny(vm, env);
+     sex = ScriptReadAny(vm, env);
 diff --git a/src/field/script/script_system.c b/src/field/script/script_system.c
-index 128f40f270..ea16c40e2d 100644
+index 128f40f270..05c6dd90e9 100644
 --- a/src/field/script/script_system.c
 +++ b/src/field/script/script_system.c
 @@ -569,7 +569,7 @@ VM *FieldScript_CreateVM(HeapID heapId, ScriptWork *work, u16 zoneId, u16 script
@@ -57,11 +135,19 @@ index 128f40f270..ea16c40e2d 100644
          FieldScript_AttachOpcodeGuard(vm);
      }
      return vm;
-@@ -606,7 +606,7 @@ void FieldScript_FreeVM(VM *vm) {
+@@ -606,7 +606,15 @@ void FieldScript_FreeVM(VM *vm) {
  }
  
  u32 FieldScript_ResolveSCRID(u32 zoneId, u16 scriptId, u16 *fileId, u16 *messageArcId, u16 *messageFileNumber) {
 -    if ((VOL3_IS_BW1_ZONE(zoneId) || vol3_is_bw1_era()) && scriptId != 10091u) { /* Boundless SELECT Quick Menu */
++    if (VOL3_IS_SINNOH_ZONE(zoneId) &&
++        scriptId >= VOL3_MARSH_END_SCRIPT && scriptId <= VOL3_SINNOH_DEFOG_SCRIPT) {
++        // The shared field travel bank immediately precedes the region's zone banks.
++        *fileId = ZoneData_GetScriptDataID(VOL3_SINNOH_ZONE_BASE) - 1;
++        *messageArcId = ARCID_SCRIPT_MESSAGE;
++        *messageFileNumber = ZoneData_GetTextDataID(VOL3_SINNOH_ZONE_BASE) - 1;
++        return VOL3_SINNOH_DEFOG_SCRIPT - scriptId;
++    }
 +    if (vol3_bw1_runs_script(zoneId, scriptId)) {
          return vol3_bw1_resolve_scrid(zoneId, scriptId, fileId, messageArcId, messageFileNumber);
      }

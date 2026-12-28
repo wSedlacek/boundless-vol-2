@@ -24,7 +24,7 @@ uint8_t vol3_campaign_get_pending_new_game_era(void);
 void vol3_campaign_select_new_game_era(uint8_t era);
 void vol3_campaign_apply_era_protagonist(void);
 void vol3_campaign_prepare_act_intro(SaveControl *save, Config *config);
-enum { VOL3_SWITCH_TRAINER = 0x7F02, VOL3_MAP_CHANGE_ERA = 0x7F03, VOL3_MAP_CHANGE_REGION = 0x7F04, VOL3_TIME_TRAVEL = 33, VOL3_TRAVEL_TARGET = 0x10000 };
+enum { VOL3_SWITCH_TRAINER = 0x7F02, VOL3_MAP_CHANGE_ERA = 0x7F03, VOL3_MAP_CHANGE_REGION = 0x7F04, VOL3_TIME_TRAVEL = 33, VOL3_DEFOG_MENU = 34, VOL3_TRAVEL_TARGET = 0x10000 };
 bool vol3_can_travel(GameData *gd);
 bool vol3_map_is_past(void);
 bool vol3_time_map_open(void);
@@ -85,6 +85,16 @@ enum {
     VOL3_LOSS_GIOVANNI,
     VOL3_LOSS_GHETSIS_RETURN,
 };
+typedef struct {
+    u16 stateWork;
+    u16 species;
+    u8 level;
+} Vol3Roamer;
+
+#define VOL3_ROAMER_COUNT 5
+extern const Vol3Roamer vol3_roamers[VOL3_ROAMER_COUNT];
+void vol3_roamers_move(GameData *game, u16 zone);
+void vol3_roamers_battle_end(GameData *game, BattleSetup *setup);
 void vol3_campaign_note_trainer_battle(const BattleSetup *setup);
 enum {
     VOL3_HG_OFFSET = 3030 - 1004,
@@ -103,6 +113,7 @@ GameEvent *vol3_campaign_create_boss_loss_ending(GameSystem *gsys);
 /* The credits, then THE END. Every act ends with it. The field must be closed. START skips the credits. */
 GameEvent *vol3_campaign_create_credits_event(GameSystem *gsys);
 void vol3_campaign_red_defeated(void);
+u16 vol3_sinnoh_npc_action(GameData *game, u16 action);
 /* Midnight clears the visible era's daily flags. This clears the other era's. */
 void vol3_campaign_reset_other_daily(EventWork *live);
 bool vol3_campaign_return_to_title(void);

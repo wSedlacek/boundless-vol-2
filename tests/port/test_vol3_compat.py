@@ -100,6 +100,16 @@ class TestVol3Compat(unittest.TestCase):
             "VOL3_BW1_TRAINER_BASE",
             "VOL3_KANTO_TRAINER_COUNT",
             "VOL3_JOHTO_EXTRA_COUNT",
+            "VOL3_SINNOH_ZONE_COUNT",
+            "VOL3_SINNOH_CHAMPION_STAGE",
+            "VOL3_SINNOH_STORY_WORK",
+            "VOL3_SINNOH_SURF_STAGE",
+            "VOL3_SINNOH_STRENGTH_STAGE",
+            "VOL3_SINNOH_PORTAL_STAGE",
+            "VOL3_SINNOH_WATERFALL_STAGE",
+            "VOL3_SINNOH_TRAINER_BASE",
+            "VOL3_SINNOH_TRAINER_COUNT",
+            "VOL3_SINNOH_WIN_WORK",
             "VOL3_BW1_ENCOUNTER_BASE",
             "VOL3_BW1_FLAG_BASE",
             "VOL3_BW1_FLAG_COUNT",
@@ -140,6 +150,8 @@ class TestVol3Compat(unittest.TestCase):
 #include <string.h>
 #include "vol3_save_timeskip.h"
 #include "vol3_bw1_offsets.h"
+#include "bb2_sha256.h"
+#include <stddef.h>
 
 static uint8_t binding[32];
 static bool failBody;
@@ -175,9 +187,35 @@ int main(int argc, char **argv) {
     assert(vol3_uses_extended_trainer_data(1959));
     for (unsigned id = 1960; id < 2069; ++id) {
         assert(vol3_uses_extended_trainer_data(id));
+        assert(!vol3_is_sinnoh_trainer(id));
         assert(!VOL3_IS_BW1_TRAINER(id));
     }
     assert(!vol3_uses_extended_trainer_data(2069));
+    assert(vol3_news_next_day(0) == 0);
+    assert(vol3_news_next_day(25) == VOL3_NEWS_MISSED);
+    assert(vol3_news_next_day(VOL3_NEWS_MISSED) == VOL3_NEWS_MISSED);
+    assert(vol3_news_next_day(VOL3_NEWS_PAID) == VOL3_NEWS_READY);
+    assert(vol3_news_next_day(VOL3_NEWS_HELD + 15) == VOL3_NEWS_OVERDUE + 15);
+    assert(vol3_news_next_day(VOL3_NEWS_OVERDUE + 15) == VOL3_NEWS_OVERDUE + 15);
+    const uint8_t awards[] = { SINNOH_AWARDS };
+    for (unsigned i = 0; i < 8; ++i) {
+        assert(vol3_sinnoh_badges(awards[i] - 1) == i);
+        assert(vol3_sinnoh_badges(awards[i]) == i + 1);
+        assert(vol3_sinnoh_badges(awards[i] + 1) == i + 1);
+    }
+    assert(vol3_sinnoh_badges(VOL3_SINNOH_CHAMPION_STAGE) == 8);
+    assert(!vol3_is_sinnoh_trainer(VOL3_SINNOH_TRAINER_BASE - 1));
+    assert(!vol3_is_sinnoh_trainer(VOL3_SINNOH_TRAINER_BASE + VOL3_SINNOH_TRAINER_COUNT));
+    uint16_t wins[58] = {0};
+    for (unsigned i = 0; i < VOL3_SINNOH_TRAINER_COUNT; ++i) {
+        uint16_t id = VOL3_SINNOH_TRAINER_BASE + i;
+        assert(vol3_is_sinnoh_trainer(id));
+        assert(!vol3_uses_extended_trainer_data(id));
+        unsigned word = vol3_sinnoh_win_work(id) - 0x51A0u;
+        assert(word < 58 && !(wins[word] & vol3_sinnoh_win_mask(id)));
+        wins[word] |= vol3_sinnoh_win_mask(id);
+    }
+    for (unsigned i = 0; i < 58; ++i) assert(wins[i] == 0xFFFFu);
     assert(vol3_bw1_global_entry(7000, 7042) == 42);
 
     assert(argc == 2);
@@ -371,14 +409,281 @@ int main(int argc, char **argv) {
     assert(vol3_legacy_box_has_unclaimed_team()); /* Still true until legacy_box_claimed==1 */
     vol3_save_set_vault_claimed_count(0u);
 
+    /* Emulate an older watch-only save without reintroducing its gameplay API. */
+    uint8_t snapshot[8192];
+    Vol3SaveState legacy;
+    Vol3WatchData watch = {0};
+    watch.marks[5] = 2;
+    watch.pixels[119] = 0xc0;
+    memcpy(watch.pixels, "BRY1", 4);
+    watch.pixels[4] = 1;
+    watch.pixels[18] = 32;
+    assert(vol3_save_serialize(snapshot, sizeof(snapshot)) == sizeof(legacy));
+    memcpy(&legacy, snapshot, sizeof(legacy));
+    legacy.bw1_works[31] = 0x5057;
+    Bb2Sha256Ctx digest;
+    bb2_sha256_init(&digest);
+    bb2_sha256_update(&digest, &legacy, offsetof(Vol3SaveState, sha256));
+    bb2_sha256_final(&digest, legacy.sha256);
+    memcpy(snapshot, &legacy, sizeof(legacy));
+    memcpy(snapshot + sizeof(legacy), &watch, sizeof(watch));
+    size_t length = sizeof(legacy) + sizeof(watch) + 32;
+    bb2_sha256_init(&digest);
+    bb2_sha256_update(&digest, snapshot, length - 32);
+    bb2_sha256_final(&digest, snapshot + length - 32);
+    vol3_save_reset_all();
+    assert(vol3_save_deserialize(snapshot, length));
+    assert(vol3_save_serialize(snapshot, sizeof(snapshot)) == length);
+    assert(!memcmp(snapshot + sizeof(legacy), &watch, sizeof(watch)));
+    snapshot[length - 33] ^= 1;
+    assert(!vol3_save_deserialize(snapshot, length));
+
+    /* A watch-only save upgrades on the first Poffin and keeps both payloads. */
+    Vol3PoffinCase *box = vol3_poffin_case();
+    assert(!box->count);
+    box->entries[0] = (Vol3Poffin){{60,30,30,30,30},40};
+    box->count = box->hall_gift = 1;
+    length = vol3_save_serialize(snapshot, sizeof(snapshot));
+    assert(!memcmp(snapshot + sizeof(legacy), &watch, sizeof(watch)));
+    assert(length == sizeof(Vol3SaveState) + 772 + 32);
+    vol3_save_reset_all();
+    assert(vol3_save_deserialize(snapshot, length));
+    assert(vol3_poffin_case()->entries[0].smoothness == 40);
+    snapshot[length - 33] ^= 1;
+    assert(!vol3_save_deserialize(snapshot, length));
+
     /* Second native flash write (Slot A, gen=2) */
     assert(vol3_save_write_to_flash(mock_flash_write, binding));
 
+    sMockFlash[VOL3_FLASH_SLOT_A_OFFSET + VOL3_POKETCH_OFFSET] ^= 1;
+    assert(!vol3_save_load_from_flash(mock_flash_read, binding, 0) || vol3_save_get_state()->generation == 1);
+    sMockFlash[VOL3_FLASH_SLOT_A_OFFSET + VOL3_POKETCH_OFFSET] ^= 1;
+    sMockFlash[VOL3_FLASH_SLOT_A_OFFSET + VOL3_POKETCH_OFFSET + 172] ^= 1;
+    assert(!vol3_save_load_from_flash(mock_flash_read, binding, 0));
+    binding[0] = 0;
+    assert(vol3_save_load_from_flash(mock_flash_read, binding, 0));
+    assert(vol3_save_get_state()->generation == 1 && !vol3_poffin_case()->count);
+    binding[0] = 1;
+    sMockFlash[VOL3_FLASH_SLOT_A_OFFSET + VOL3_POKETCH_OFFSET + 172] ^= 1;
     /* Reset RAM and reload directly from native 2 MiB save.sav flash image */
     vol3_save_reset_all();
     assert(vol3_save_get_state()->bw1_completed == 0u);
     assert(vol3_save_load_from_flash(mock_flash_read, binding, 0));
     assert(vol3_save_get_state()->bw1_completed == 1u);
+    assert(vol3_save_serialize(snapshot, sizeof(snapshot)) == length);
+    assert(!memcmp(snapshot + sizeof(legacy), &watch, sizeof(watch)));
+    assert(vol3_poffin_case()->count == 1 && vol3_poffin_case()->hall_gift);
+    assert(vol3_poffin_case()->entries[0].flavor[0] == 60);
+    uint16_t dedication[VOL3_THANKS_LENGTH + 1];
+    const uint16_t tablet_name[] = {'F','r','i','e','n','d','s',' ','1','2',0xffff};
+    assert(!vol3_tablet_read(dedication));
+    assert(vol3_tower_records().rooms[0] == 0);
+    for (unsigned mode = 0; mode < 4; mode++) {
+        assert(vol3_factory_record(mode).rooms == 0);
+        vol3_factory_store(mode, (Vol3FactoryRecord){mode + 1, 14 + mode, 3 * mode});
+    }
+    Vol3TowerRecords tower = {{7, 3}, {52, 28}};
+    vol3_tower_store(&tower);
+    vol3_tablet_write(tablet_name, VOL3_THANKS_LENGTH);
+    assert(vol3_berry_plot(0, 60)->stage == 6);
+    assert(vol3_berry_plot(117, 60)->stage == 6);
+    assert(vol3_berry_plot(1, 60)->stage == 0);
+    assert(!vol3_berry_plot(118, 60));
+    Vol3BerryPlot *tree = vol3_berry_plot(0, 60);
+    *tree = (Vol3BerryPlot){60, (1 << 11) | (15 << 5) | 3, 150, 1, 3, 100, 5, 0};
+    assert(vol3_berry_plot(0, 239)->stage == 1);
+    assert(vol3_berry_plot(0, 240)->stage == 2);
+    assert(vol3_berry_plot(0, 1)->moisture == 55);
+    assert(vol3_berry_plot(0, 420)->stage == 3);
+    assert(tree->moisture == 10);
+    tree->moisture = 100;
+    assert(vol3_berry_plot(0, 600)->stage == 4);
+    assert(vol3_berry_plot(0, 780)->stage == 5 && tree->rating == 5);
+    assert(vol3_poffin_case()->entries[0].smoothness == 40);
+    length = vol3_save_serialize(snapshot, sizeof(snapshot));
+    assert(length == sizeof(Vol3SaveState) + 2188 + 32);
+    assert(vol3_save_deserialize(snapshot, length));
+    uint8_t *nursery = vol3_solaceon_daycare();
+    assert(nursery[0] == 0 && nursery[VOL3_DAYCARE_BYTES - 1] == 0);
+    assert(vol3_tower_records().best[1] == 28);
+    tower.rooms[1] = 0;
+    vol3_tower_store(&tower);
+    assert(vol3_save_get_state()->bw1_works[31] == 0x505A);
+    nursery[0] = 47;
+    nursery[VOL3_DAYCARE_BYTES - 1] = 90;
+    length = vol3_save_serialize(snapshot, sizeof(snapshot));
+    assert(length == sizeof(Vol3SaveState) + 2656 + 32);
+    assert(vol3_save_deserialize(snapshot, length));
+    assert(!vol3_castle_record(0).rooms && !vol3_arcade_record(1).best);
+    for (unsigned i = 0; i < 2; i++) {
+        vol3_castle_store(i, (Vol3CastleRecord){i + 2, 21 + i, 400 + i, 9});
+        vol3_arcade_store(i, (Vol3ArcadeRecord){i + 3, 49 + i, 3, 8 + i});
+    }
+    vol3_castle_store(2, (Vol3CastleRecord){0});
+    vol3_arcade_store(2, (Vol3ArcadeRecord){0});
+    Vol3HallRecord *hall = vol3_hall_record(1);
+    assert(hall->wins == 0 && !vol3_hall_record(2));
+    hall->species = 1025;
+    hall->wins = 255;
+    hall->ranks[16] = 6;
+    vol3_hall_note_win(hall);
+    assert(vol3_solaceon_daycare() == nursery && vol3_save_get_state()->bw1_works[31] == 0x505B);
+    length = vol3_save_serialize(snapshot, sizeof(snapshot));
+    assert(length == sizeof(Vol3SaveState) + 5072 + 32);
+    uint8_t oldB[VOL3_FLASH_SLOT_SIZE];
+    memcpy(oldB, sMockFlash + VOL3_FLASH_SLOT_B_OFFSET, sizeof(oldB));
+    assert(vol3_save_write_to_flash(mock_flash_write, binding));
+    vol3_save_reset_all();
+    assert(vol3_save_load_from_flash(mock_flash_read, binding, 0));
+    assert(vol3_save_get_state()->generation == 3);
+    /* Upgrade a Hall-era slot without moving its preceding records in the export. */
+    assert(!vol3_frontier_rest());
+    Vol3FrontierRest rest = {
+        .facility = 4, .mode = 1, .round = 3,
+        .trainers = {87, 93, 102, 106, 114, 118, 121},
+        .slots = {5, 2, 0}, .levels = {70, 40, 50},
+        .pid = {0x12345678, 0x12345679, 0x1234567a}, .ot = {855, 376, 33},
+        .payload = {42, 7, [35] = 0xa5},
+    };
+    uint8_t checkpoint[8192], oldA[VOL3_FLASH_SLOT_SIZE];
+    memcpy(oldA, sMockFlash + VOL3_FLASH_SLOT_A_OFFSET, sizeof(oldA));
+    vol3_frontier_store(&rest);
+    assert(vol3_save_get_state()->bw1_works[31] == 0x505C);
+    size_t checkpoint_len = vol3_save_serialize(checkpoint, sizeof(checkpoint));
+    assert(checkpoint_len == length + 96);
+    assert(!memcmp(checkpoint + sizeof(legacy), snapshot + sizeof(legacy), 5072));
+    assert(!memcmp(checkpoint + length - 32, &rest, sizeof(rest)));
+    vol3_save_reset_all();
+    assert(!vol3_frontier_rest());
+    assert(!vol3_save_deserialize(checkpoint, checkpoint_len - 1));
+    assert(vol3_save_deserialize(checkpoint, checkpoint_len));
+    assert(vol3_frontier_rest() && !memcmp(vol3_frontier_rest(), &rest, sizeof(rest)));
+    checkpoint[checkpoint_len - 33] ^= 1;
+    assert(!vol3_save_deserialize(checkpoint, checkpoint_len));
+    uint8_t next_binding[32] = {2};
+    assert(vol3_save_write_to_flash(mock_flash_write, next_binding));
+    vol3_save_reset_all();
+    assert(vol3_save_load_from_flash(mock_flash_read, next_binding, 0));
+    assert(vol3_save_get_state()->generation == 4);
+    assert(vol3_frontier_rest() && !memcmp(vol3_frontier_rest(), &rest, sizeof(rest)));
+    assert(vol3_hall_best(vol3_hall_record(1), 1025) == 256);
+    nursery = vol3_solaceon_daycare();
+    assert(nursery[0] == 47);
+    assert(vol3_save_get_state()->bw1_works[31] == 0x505C);
+    vol3_frontier_store(NULL);
+    assert(vol3_save_serialize(checkpoint, sizeof(checkpoint)) == checkpoint_len);
+    assert(vol3_save_deserialize(checkpoint, checkpoint_len) && !vol3_frontier_rest());
+
+    /* The compulsory resume save retires only on a cold load, never during
+     * write verification or on a later, ordinary save in the same session. */
+    uint8_t campaigns[2 * VOL3_FLASH_SLOT_SIZE], resume_binding[32] = {3};
+    memcpy(campaigns, sMockFlash + VOL3_FLASH_SLOT_A_OFFSET, sizeof(campaigns));
+    for (unsigned facility = REST_TOWER; facility <= REST_ARCADE; ++facility) {
+        assert(vol3_save_deserialize(checkpoint, checkpoint_len));
+        Vol3TowerRecords before = {{2, 3}, {24, 25}};
+        vol3_tower_store(&before);
+        hall = vol3_hall_record(1);
+        hall->wins = 169;
+        hall->prints = 1;
+        memset(hall->ranks, 10, sizeof(hall->ranks));
+        hall->ranks[0] = 9;
+        Vol3FrontierRest pending = {.facility = facility, .mode = 1, .round = 3};
+        vol3_frontier_store(&pending);
+        vol3_frontier_mark_resumed();
+        assert(!vol3_frontier_rest());
+        failBody = true;
+        assert(!vol3_save_write_to_flash(mock_flash_write, resume_binding));
+        failBody = false;
+        vol3_frontier_store(&pending); /* 0x2D6 rolls back the failed save */
+        assert(!memcmp(vol3_frontier_rest(), &pending, sizeof(pending)));
+        vol3_frontier_mark_resumed();
+        assert(vol3_save_write_to_flash(mock_flash_write, resume_binding));
+        assert(!vol3_frontier_rest() && hall->wins == 169);
+        assert(vol3_tower_records().rooms[1] && vol3_factory_record(1).trades);
+        assert(vol3_castle_record(1).points && vol3_arcade_record(1).board);
+        assert(vol3_save_write_to_flash(mock_flash_write, next_binding));
+        vol3_save_reset_all();
+        assert(vol3_save_load_from_flash(mock_flash_read, next_binding, 0));
+        assert(!vol3_frontier_rest() && vol3_hall_record(1)->wins == 169);
+        assert(vol3_tower_records().rooms[1] && vol3_factory_record(1).trades);
+        assert(vol3_castle_record(1).points && vol3_arcade_record(1).board);
+        vol3_save_reset_all();
+        assert(vol3_save_load_from_flash(mock_flash_read, resume_binding, 0));
+        assert(!vol3_frontier_rest());
+        Vol3TowerRecords t = vol3_tower_records();
+        Vol3FactoryRecord f = vol3_factory_record(1);
+        Vol3CastleRecord c = vol3_castle_record(1);
+        Vol3ArcadeRecord a = vol3_arcade_record(1);
+        hall = vol3_hall_record(1);
+        assert(t.rooms[0] == 2 && t.best[1] == 25 && t.rooms[1] == (facility == REST_TOWER ? 0 : 3));
+        assert(f.best == 15 && f.rooms == (facility == REST_FACTORY ? 0 : 2));
+        assert(f.trades == (facility == REST_FACTORY ? 0 : 3));
+        assert(hall->prints == 1 && vol3_hall_best(hall, 1025) == 256);
+        assert(hall->wins == (facility == REST_HALL ? 0 : 169));
+        assert(hall->ranks[16] == (facility == REST_HALL ? 0 : 10));
+        assert(c.best == 22 && c.rooms == (facility == REST_CASTLE ? 0 : 3));
+        assert(c.points == (facility == REST_CASTLE ? 0 : 401));
+        assert(c.upgrades == (facility == REST_CASTLE ? 0 : 9));
+        assert(a.best == 50 && a.prints == 3 && a.rooms == (facility == REST_ARCADE ? 0 : 4));
+        assert(a.board == (facility == REST_ARCADE ? 0 : 9));
+    }
+    memcpy(sMockFlash + VOL3_FLASH_SLOT_A_OFFSET, campaigns, sizeof(campaigns));
+
+    /* The last payload byte sits immediately before the commit marker. */
+    sMockFlash[VOL3_FLASH_SLOT_A_OFFSET + VOL3_FLASH_COMMIT_OFFSET - 1] ^= 1;
+    vol3_save_reset_all();
+    /* A previous campaign can only recover with its matching stock bank. */
+    assert(!vol3_save_load_from_flash(mock_flash_read, next_binding, 0));
+    assert(vol3_save_load_from_flash(mock_flash_read, binding, 0));
+    assert(vol3_save_get_state()->generation == 3 && !vol3_frontier_rest());
+    assert(vol3_save_get_state()->bw1_works[31] == 0x505B);
+    memcpy(sMockFlash + VOL3_FLASH_SLOT_A_OFFSET, oldA, sizeof(oldA));
+    for (unsigned i = 0; i < 2; i++) {
+        Vol3CastleRecord castle = vol3_castle_record(i);
+        Vol3ArcadeRecord arcade = vol3_arcade_record(i);
+        assert(castle.rooms == i + 2 && castle.best == 21 + i && castle.points == 400 + i && castle.upgrades == 9);
+        assert(arcade.rooms == i + 3 && arcade.best == 49 + i && arcade.prints == 3 && arcade.board == 8 + i);
+    }
+    assert(vol3_hall_best(vol3_hall_record(1), 1025) == 256);
+    assert(vol3_hall_record(1)->ranks[16] == 6 && !vol3_hall_record(0)->wins);
+    nursery = vol3_solaceon_daycare();
+    assert(nursery[0] == 47 && nursery[VOL3_DAYCARE_BYTES - 1] == 90);
+    for (unsigned mode = 0; mode < 4; mode++) {
+        Vol3FactoryRecord record = vol3_factory_record(mode);
+        assert(record.rooms == mode + 1 && record.best == 14 + mode && record.trades == 3 * mode);
+    }
+    Vol3TowerRecords restored = vol3_tower_records();
+    assert(!memcmp(&restored, &tower, sizeof(tower)));
+    assert(vol3_poffin_case()->entries[0].smoothness == 40);
+    assert(vol3_tablet_read(dedication) && !memcmp(tablet_name, dedication, sizeof(tablet_name)));
+    assert(vol3_berry_plot(0, 780)->stage == 5);
+    sMockFlash[VOL3_FLASH_SLOT_B_OFFSET + VOL3_POKETCH_OFFSET + 2187] ^= 1;
+    assert(vol3_save_load_from_flash(mock_flash_read, binding, 0));
+    assert(vol3_save_get_state()->generation == 2);
+    memcpy(sMockFlash + VOL3_FLASH_SLOT_B_OFFSET, oldB, sizeof(oldB));
+    assert(vol3_save_deserialize(snapshot, length));
+    assert(vol3_berry_plot(0, 1500)->stage == 2);
+    assert(vol3_berry_plot(0, 2040)->rating == 0);
+    assert(vol3_berry_plot(0, 999999)->stage == 6);
+    /* Chesto normally takes three hours per stage, losing 15 moisture per hour. */
+    for (unsigned mulch = 1; mulch <= 4; ++mulch) {
+        uint16_t growth = (mulch << 13) | (1 << 11) | (15 << 5) | 3;
+        Vol3BerryPlot *plot = vol3_berry_plot(mulch, 0);
+        *plot = (Vol3BerryPlot){0, growth, 150, 1, vol3_berry_duration(growth, false), 100, 5, 0};
+        unsigned duration = mulch == 1 ? 135 : mulch == 2 ? 270 : 180;
+        assert(vol3_berry_plot(mulch, duration - 1)->stage == 1);
+        assert(vol3_berry_plot(mulch, duration)->stage == 2);
+        assert(plot->moisture == (mulch == 1 ? 56 : mulch == 2 ? 72 : 55));
+        assert(vol3_berry_plot(mulch, 4 * duration - 1)->stage == 4);
+        assert(vol3_berry_plot(mulch, 4 * duration)->stage == 5);
+        unsigned harvest = (mulch == 3 ? 6 : 4) * duration;
+        assert(vol3_berry_plot(mulch, 4 * duration + harvest - 1)->stage == 5);
+        assert(vol3_berry_plot(mulch, 4 * duration + harvest)->stage == 2);
+        unsigned lifetime = duration + (mulch == 4 ? 15 : 10) * (duration * 3 + harvest);
+        assert(vol3_berry_plot(mulch, lifetime - 1)->stage == 5);
+        assert(vol3_berry_plot(mulch, lifetime)->stage == 6);
+    }
+    assert(vol3_poffin_case()->entries[0].smoothness == 40);
     assert(vol3_save_is_bw2_intro_pending());
     assert(vol3_save_is_bw1_mega_ring_claimed());
     assert(vol3_save_get_bw1_mega_stone_count() == 2u);
@@ -529,6 +834,7 @@ int main(int argc, char **argv) {
                 f'assert(!vol3_static_is_flag_suppressed({row["bw2_flag"]}u, false));'
                 for row in inherited
             )
+            harness = harness.replace("SINNOH_AWARDS", ", ".join(map(str, vol3_layout.VOL3_SINNOH_BADGE_STAGES)))
             main_c.write_text(harness.replace("/* INHERITED_BATTLES */", checks), encoding="utf-8")
             cmd = [
                 "cc",

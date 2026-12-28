@@ -13,6 +13,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from tools.vol3 import apply_heartfelt_maps as applier  # noqa: E402
+from tools.vol3 import import_sinnoh_maps as sinnoh
 from tools.vol3 import hgss_to_bw2_map as conv  # noqa: E402
 
 
@@ -299,6 +300,60 @@ def _build_synthetic_entities(
 
 
 class TestHgssToBw2Map(unittest.TestCase):
+    def test_sinnoh_binding_requires_identical_donor_data(self) -> None:
+        original = _build_full_btx0_with_pixels([("floor", bytes(32))], [("base", bytes(32))])
+        shadow = ("shadow", bytes(range(32)))
+        palette = ("shade", bytes(reversed(range(32))))
+        first = _build_full_btx0_with_pixels([shadow], [palette])
+        second = _build_full_btx0_with_pixels([("extra", bytes(32)), shadow], [palette])
+        request = (0, {"textures": ["shadow"], "palettes": ["shade"]})
+        banks = [original, first, second]
+        self.assertEqual(len(sinnoh.restore_bindings(banks, [request])), 1)
+        merged = conv.read_nitro_tex_set(banks[0])
+        self.assertEqual(merged.texels, bytes(32) + shadow[1])
+        self.assertEqual(merged.palette_data, bytes(32) + palette[1])
+        self.assertEqual(banks[1:], [first, second])
+
+        for incompatible in (
+            _build_full_btx0_with_pixels([("shadow", bytes(32))], [palette]),
+            _build_full_btx0_with_pixels([shadow], [("shade", bytes(32))]),
+        ):
+            banks = [original, first, incompatible]
+            self.assertFalse(sinnoh.restore_bindings(banks, [request]))
+            self.assertEqual(banks[0], original)
+
+    def test_sinnoh_matrix_keeps_elevations_separate_from_zone_and_land_ids(self) -> None:
+        raw = struct.pack("<5B3s2H2B2H", 2, 1, 1, 1, 3, b"map", 411, 65535, 6, 0, 0, 65535)
+        data, matrix = sinnoh.convert_matrix(raw, 1)
+        self.assertEqual(matrix["heights"], [6, 0])
+        self.assertEqual(struct.unpack("<4H4I", data), (1, 0, 2, 1, 0, 0xFFFFFFFF, 411, 0xFFFFFFFF))
+        for broken in (raw[:-1], raw + b"x", raw[:-2] + b"\x01\x00"):
+            with self.assertRaises(ValueError):
+                sinnoh.convert_matrix(broken, 1)
+
+    def test_sinnoh_placement_trailer_and_model_remap(self) -> None:
+        model = _build_synthetic_bmd0(["floor"], ["floor_pl"])
+        height = _build_synthetic_bdhc(
+            [(-16, -16), (16, 16)], [(0, 1, 0)], [0], [(0, 1, 0, 0)], [(16, 1, 0)], [0]
+        )
+        buildings = b"".join(
+            struct.pack("<IiiiIIIiiiII", mid, 1, 2, 3, 0, 0, 0, 4096, 4096, 4096, 0, 0)
+            for mid in (253, 253, 621)
+        )
+        header = struct.pack("<4I", 2048, 146, len(model), len(height))
+        raw = header + bytes(2048) + buildings + b"\r\n" + model + height
+        resources = {}
+        wb, used = sinnoh.convert_land(506, raw, resources)
+        props = conv.unpack_bw2_props(conv.unpack_bw2_wb_chunk(wb)[2])
+        self.assertEqual(used, {253, 621})
+        self.assertEqual(resources, {253: 0, 621: 1})
+        self.assertEqual([p["resource_id"] for p in props], [0, 0, 1])
+        self.assertEqual(props[2]["z"], -3)
+        with self.assertRaises(ValueError):
+            sinnoh.convert_land(505, raw, {})
+        with self.assertRaises(ValueError):
+            sinnoh.convert_land(506, raw.replace(b"\r\n", b"xx"), {})
+
     def test_parse_hgss_per_valid_and_invalid_sizes(self) -> None:
         raw = bytearray(conv.HGSS_PER_SIZE)
         raw[0] = 0x02  # (0, 0) tall grass
@@ -313,6 +368,19 @@ class TestHgssToBw2Map(unittest.TestCase):
 
         with self.assertRaises(ValueError):
             conv.parse_hgss_per(b"\x00" * 100)
+
+    def test_overpass_preserves_first_plate_and_exposes_the_lower_road(self) -> None:
+        bdhc = _build_synthetic_bdhc(
+            pts=[(-16.0, -16.0), (16.0, 16.0)],
+            slopes=[(0.0, 1.0, 0.0)],
+            consts=[-4.0, -2.0, -3.0],
+            plates=[(0, 1, 0, i) for i in range(3)],
+            stripes=[(16.0, 3, 0)],
+            plate_indices=[0, 1, 2],
+        )
+        self.assertEqual(conv.parse_hgss_bdhc(bdhc)[8][8].y_world, 64)
+        self.assertEqual(conv.parse_hgss_bdhc(bdhc, lowest=True)[8][8].y_world, 32)
+        self.assertEqual(conv.parse_hgss_bdhc(bdhc, first_plate=2)[8][8].y_world, 48)
 
     def test_parse_hgss_bdhc_flat_sloped_and_fallback(self) -> None:
         for bad in (b"", b"NOPE" + b"\x00" * 32, b"BDHC" + b"\x00" * 12):

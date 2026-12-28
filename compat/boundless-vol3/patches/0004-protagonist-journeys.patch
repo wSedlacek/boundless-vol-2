@@ -1,14 +1,15 @@
 diff --git a/port/game/src/bb2_ext_save.c b/port/game/src/bb2_ext_save.c
-index efd90aa435..3d38dd68ce 100644
+index efd90aa435..314678247b 100644
 --- a/port/game/src/bb2_ext_save.c
 +++ b/port/game/src/bb2_ext_save.c
-@@ -1,4 +1,5 @@
+@@ -1,4 +1,6 @@
  #include "bb2_ext_save.h"
 +#include "vol3_save_timeskip.h"
++#include "vol3_bw1_offsets.h"
  #include "bb2_compat.h"
  #include "bb2_sha256.h"
  #if !defined(BB2_HOST_TEST)
-@@ -760,6 +761,8 @@ static bool load_ext_from_flash(const Bb2SaveCtx *ctx)
+@@ -760,6 +762,8 @@ static bool load_ext_from_flash(const Bb2SaveCtx *ctx)
          }
      }
  
@@ -17,7 +18,7 @@ index efd90aa435..3d38dd68ce 100644
      sActiveHdr = hdrs[slot];
      sExt.active_slot = slot;
      sExt.payload_size = psz;
-@@ -966,7 +969,10 @@ uint32_t bb2_on_save_load(const Bb2SaveCtx *ctx, uint32_t stock_load_result)
+@@ -966,7 +970,10 @@ uint32_t bb2_on_save_load(const Bb2SaveCtx *ctx, uint32_t stock_load_result)
          return BB2_SAVE_LOAD_OK;
      }
      if (stock_load_result == BB2_SAVE_LOAD_OK_PARTIAL) {
@@ -29,7 +30,7 @@ index efd90aa435..3d38dd68ce 100644
  #if !defined(BB2_HOST_TEST)
          if (ctx->data != NULL && ctx->get_block_offset != NULL) {
              bb2_col_sync_themes_from_cfg(ctx->data + ctx->get_block_offset(ctx->sv, 0x1Bu));
-@@ -1308,6 +1314,12 @@ uint32_t bb2_on_save_step_single(const Bb2SaveCtx *ctx, int *pass_ended)
+@@ -1308,6 +1315,12 @@ uint32_t bb2_on_save_step_single(const Bb2SaveCtx *ctx, int *pass_ended)
              sExt.save_phase = 0;
              return BB2_SAVE_STEP_NG;
          }
@@ -42,7 +43,16 @@ index efd90aa435..3d38dd68ce 100644
          sExt.save_phase = 2u;
          /* Fall through into phase 2 */
      }
-@@ -1932,3 +1944,68 @@ const uint8_t *bb2_ext_get_hvar_buf(uint16_t *out_len)
+@@ -1477,6 +1490,8 @@ uint32_t bb2_get_load_generation(void)
+ 
+ int32_t bb2_item_ext_dense_index(uint32_t item_id)
+ {
++    /* HM08 shares HM07's disc graphics and pocket, but has its own ownership bit. */
++    if (item_id == VOL3_SINNOH_DEFOG_ITEM && bb2_extra_tmhm_is_hm(item_id)) item_id = 1178u;
+     if (item_id == 534u) return 0;
+     if (item_id == 535u) return 1;
+     if (item_id < 639u || item_id > BB2_ITEM_LAST) {
+@@ -1932,3 +1947,68 @@ const uint8_t *bb2_ext_get_hvar_buf(uint16_t *out_len)
      if (out_len != NULL) *out_len = (uint16_t)sizeof(sHvarBuf);
      return sHvarBuf;
  }
@@ -111,6 +121,24 @@ index efd90aa435..3d38dd68ce 100644
 +    vol3_checkpoint_reset_ext_for_bw1();
 +    return true;
 +}
+diff --git a/port/game/src/bb2_pml.c b/port/game/src/bb2_pml.c
+index bf5b8b238a..2e78c5ae68 100644
+--- a/port/game/src/bb2_pml.c
++++ b/port/game/src/bb2_pml.c
+@@ -1,4 +1,5 @@
+ #include "bb2_pml.h"
++#include "vol3_bw1_offsets.h"
+ #include "bb2_compat.h"
+ #include "bb2_ext_save.h"
+ 
+@@ -488,6 +489,7 @@ bool bb2_item_get_ext_graphics_id(uint16_t item, uint32_t is_palette, unsigned i
+ 
+ bool bb2_item_is_unholdable(uint16_t item)
+ {
++    if (item == VOL3_SINNOH_DEFOG_ITEM && bb2_extra_tmhm_is_hm(item)) return true;
+     if (item > BB2_ITEM_LAST) return false;
+     const uint8_t *tbl = bb2_al4_ptr(AL4_UNHOLDABLE_ITEMS, 37u * 4u);
+     if (tbl == NULL) return false;
 diff --git a/src/demo/intro/intro_command.c b/src/demo/intro/intro_command.c
 index 7edf3a3ce5..90d1735231 100644
 --- a/src/demo/intro/intro_command.c

@@ -181,18 +181,28 @@ index ee7660931a..6bef7b6dd9 100644
          GFL_ProcReleaseSubsystem(proc);
          GameStart_NewGame();
 diff --git a/src/field/encounter/encounter_pokemon_set.c b/src/field/encounter/encounter_pokemon_set.c
-index 3e85ce5358..1ffb47644f 100644
+index 3e85ce5358..52bc0f7ff9 100644
 --- a/src/field/encounter/encounter_pokemon_set.c
 +++ b/src/field/encounter/encounter_pokemon_set.c
-@@ -2,6 +2,7 @@
+@@ -2,6 +2,9 @@
  // the roaming Pokémon and N's Pokémon. The name is descriptive; the ROM has no string for this file.
  // Function names from swan (https://github.com/ds-pokemon-hacking/swan, GPL-3.0)
  #include "types.h"
 +#include "vol3_save_timeskip.h"
++#include "vol3_bw1_offsets.h"
++#include "vol3_campaign.h"
  #include "constants/abilities.h"
  #include "constants/flags.h"
  #include "constants/items.h"
-@@ -183,7 +184,8 @@ void CreateEncounterManager(EncounterManager *manager, GameData *gameData, int e
+@@ -15,6 +18,7 @@
+ #include "field/map/map.h"
+ #include "gfl/gfl_gf_standard.h"
+ #include "gfl/gfl_random.h"
++#include "gfl/gfl_rtc_cache.h"
+ #include "pml/pml_pokemon_party.h"
+ #include "pml/pml_pokemon_personal.h"
+ #include "system/game/game_data.h"
+@@ -183,7 +187,8 @@ void CreateEncounterManager(EncounterManager *manager, GameData *gameData, int e
              manager->compoundEyes = TRUE;
          }
      }
@@ -202,7 +212,48 @@ index 3e85ce5358..1ffb47644f 100644
      if (bb2_is_infinite_repel_active() || !EncounterSave_IsRepelDepleted(SaveControl_GetEncounterSave(save))) {
          manager->repelActive = TRUE;
      }
-@@ -485,7 +487,8 @@ const SwarmData *getSwarmDataPtr(GameData *gameData) {
+@@ -261,6 +266,29 @@ int FieldEncounter_GenWilds(EncounterData *encounterData, EncounterManager *mana
+ }
+ 
+ RoamingPkm *FieldEncounter_RndCheckRoaming(EncounterManager *manager, u32 zoneId) {
++    // The native encounter consumes this record synchronously. Keep both Unova save slots intact.
++    if (VOL3_IS_SINNOH_ZONE(zoneId)) {
++        static RoamingPkm visitor;
++        EventWork *work = GameData_GetEventWork(manager->gameData);
++        const Vol3Roamer *eligible[VOL3_ROAMER_COUNT];
++        unsigned count = 0;
++        for (unsigned i = 0; i < VOL3_ROAMER_COUNT; ++i) {
++            const Vol3Roamer *r = &vol3_roamers[i];
++            const u16 *record = EventWork_GetWorkPtr(work, r->stateWork);
++            if (record[0] == 1 && record[1] == zoneId && !FieldEncounter_CheckLevelRepelled(manager, r->level))
++                eligible[count++] = r;
++        }
++        if (!count || GFL_RandomLCAlt(2)) return NULL;
++        const Vol3Roamer *r = eligible[count == 1 ? 0 : GFL_RandomLCAlt(count)];
++        const u16 *record = EventWork_GetWorkPtr(work, r->stateWork);
++        u32 pid = record[2] * 1103515245u + 12345u;
++        visitor = (RoamingPkm){
++            .zone = zoneId, .species = r->species, .level = r->level, .personality = pid, .nature = pid % 25,
++            .ivs = (pid * 1103515245u + 12345u) & 0x3fffffffu,
++            .hp = record[3], .status = record[4], .active = 1, .spawned = 1,
++        };
++        return &visitor;
++    }
+     RoamingPkm *roaming[ENCOUNTER_SAVE_ROAMING_COUNT];
+     u8 count = 0;
+     u8 i;
+@@ -379,6 +407,10 @@ void FieldEncounter_GenRoamingPkm(PartyPkm *pkm, const EncounterManager *manager
+                           EncounterSave_GetRoamingPkmParam(roamingPkm, ROAMING_PKM_PARAM_STATUS));
+     PokemonParty_SetParam(pkm, PKM_PARAM_HP, EncounterSave_GetRoamingPkmParam(roamingPkm, ROAMING_PKM_PARAM_HP));
+     PokemonParty_RecalcStats(pkm);
++    if (VOL3_IS_SINNOH_ZONE(roamingPkm->zone)) {
++        u32 hp = roamingPkm->hp ? roamingPkm->hp : PokemonParty_GetParam(pkm, PKM_PARAM_MAX_HP, NULL);
++        PokemonParty_SetParam(pkm, PKM_PARAM_HP, hp);
++    }
+ }
+ 
+ void makeNPokemonFromData(PartyPkm *pkm, u8 index) {
+@@ -485,7 +517,8 @@ const SwarmData *getSwarmDataPtr(GameData *gameData) {
      SaveControl *save = GameData_GetSaveControl(gameData);
      u8 location;
  
@@ -212,19 +263,38 @@ index 3e85ce5358..1ffb47644f 100644
          return NULL;
      }
      location = EncounterSave_GetSwarmLocation(SaveControl_GetEncounterSave(save));
+@@ -532,6 +565,17 @@ static u8 FieldEncounter_PrepareActiveSlots(EncounterData *encounterData, Encoun
+     case ENCTYPE_GRASS:
+         count = 12;
+         src = encounterData->grass;
++        if (VOL3_IS_SINNOH_ZONE(zoneId)) {
++            // Sinnoh's dormant dark and shaking grass banks carry day and night slots.
++            // Read the clock per battle so waiting on a route changes its encounters.
++            int hour = RTC_ConvertDaySecondsCached() / 3600;
++            if (hour < 4 || hour >= 20) {
++                src = encounterData->grassShaking;
++            } else if (hour >= 10) {
++                src = encounterData->grassRare;
++            }
++            if (!src[0].species) src = encounterData->grass;
++        }
+         break;
+     case ENCTYPE_GRASS_RARE:
+         count = 12;
 diff --git a/src/field/event/event_battle_lose.c b/src/field/event/event_battle_lose.c
-index 06e6f1f0bb..50a7cef6aa 100644
+index 06e6f1f0bb..82d105a27a 100644
 --- a/src/field/event/event_battle_lose.c
 +++ b/src/field/event/event_battle_lose.c
-@@ -11,6 +11,7 @@
+@@ -11,6 +11,8 @@
  #include "system/game/game_system.h"
  #include "system/ui/ui_brightness.h"
  #include "system/zone/zone_data.h"
 +#include "vol3_campaign.h"
++#include "vol3_fracture.h"
  
  // EventBattleLose_Callback's steps: the message and the screen's fade, the blackout, the script, and the end
  enum {
-@@ -32,6 +33,11 @@ GameEventReturnCode EventBattleLose_Callback(GameEvent *event, u32 *state, void
+@@ -32,6 +34,11 @@ GameEventReturnCode EventBattleLose_Callback(GameEvent *event, u32 *state, void
          (*state)++;
          break;
      case BATTLE_LOSE_STEP_BLACKOUT:
@@ -236,6 +306,15 @@ index 06e6f1f0bb..50a7cef6aa 100644
          BrightnessController_SetScreenBrightness(0, 0x3f, 3);
          GameEvent_ChainNext(event, EventMapChangeBlackout_CreateExternal(work->gsys));
          (*state)++;
+@@ -55,7 +62,7 @@ GameEvent *EventBattleLose_Create(GameSystem *gsys) {
+     GameEvent *event = GameEvent_Create(gsys, NULL, EventBattleLose_Callback, 12);
+     BattleLoseData *data = GameEvent_GetData(event);
+     data->gsys = gsys;
+-    data->returnNonLeague = IsReturnLocationNonLeaguePokemonCenter(gameData);
++    data->returnNonLeague = vol3_sinnoh_return_center(gameData) || IsReturnLocationNonLeaguePokemonCenter(gameData);
+     data->playerInfo = GetGameDataPlayerInfo(gameData);
+     PleasureBoat_Free(GameData_GetPleasureBoatPtr(gameData));
+     GSYS_SetGameCommPaused(gsys, 0);
 diff --git a/src/field/event/event_game_clear.c b/src/field/event/event_game_clear.c
 index 2f6961a8df..cbd857ab3e 100644
 --- a/src/field/event/event_game_clear.c

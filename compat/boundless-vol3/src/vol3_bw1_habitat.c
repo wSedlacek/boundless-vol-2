@@ -6,6 +6,8 @@
 #include "app/pokedex/pokedex_habitat.h"
 #include "app/town_map/town_map_util.h"
 #include "constants/arc.h"
+#include "field/player/player_state.h"
+#include "field/script/script_command_leaves.h"
 #include "gfl/archive/archive_arc_util.h"
 #include "gfl/graphics/graphics_bg_system.h"
 #include "nitro/gx.h"
@@ -34,6 +36,7 @@ typedef struct {
 static struct {
     bool loaded;
     bool johto;
+    bool sinnoh;
     u16 placeCount;
     u16 zoneCount;
     PokedexHabitatTableEntry entries[VOL3_HABITAT_MAX_PLACES];
@@ -42,12 +45,19 @@ static struct {
 } sHabitat;
 
 static bool sJohto;
+static bool sSinnoh;
+
+bool vol3_habitat_sinnoh(void)
+{
+    return sSinnoh;
+}
 
 static void vol3_habitat_load(bool johto)
 {
-    u16 table = VOL3_BW1_HABITAT_TABLE_FILE + johto;
+    u16 table = sSinnoh ? 173 : VOL3_BW1_HABITAT_TABLE_FILE + johto;
     sHabitat.placeCount = sHabitat.zoneCount = 0;
     sHabitat.johto = johto;
+    sHabitat.sinnoh = sSinnoh;
     u8 header[8];
     u32 size = GFL_ArcSystemGetDataLength(ARCID_POKEDEX_HABITAT, table);
 
@@ -60,7 +70,7 @@ static void vol3_habitat_load(bool johto)
     u16 zones = (u16)(header[6] | (header[7] << 8));
     u32 recordsSize = places * sizeof(Vol3HabitatRecord);
     if (header[0] != 'V' || header[1] != '3' || header[2] != 'H' || header[3] != 'B' ||
-        places > (johto ? 57 : 51) || zones > VOL3_HABITAT_MAX_ZONES ||
+        places > (sSinnoh ? VOL3_HABITAT_MAX_PLACES : johto ? 57 : 51) || zones > VOL3_HABITAT_MAX_ZONES ||
         size < sizeof(header) + recordsSize + zones * 4u) {
         return;
     }
@@ -68,10 +78,10 @@ static void vol3_habitat_load(bool johto)
         Vol3HabitatRecord rec;
         GFL_ArcSystemReadRange(&rec, ARCID_POKEDEX_HABITAT, table,
                                sizeof(header) + i * sizeof(rec), sizeof(rec));
-        sHabitat.entries[i].flag = (u16)(VOL3_BW1_FLAG_BASE + (johto ? 0 : VOL3_BW1_HABITAT_FLAG) + i);
+        sHabitat.entries[i].flag = sSinnoh ? VOL3_SINNOH_HABITAT_FLAG + i : (u16)(VOL3_BW1_FLAG_BASE + (johto ? 0 : VOL3_BW1_HABITAT_FLAG) + i);
         sHabitat.entries[i].zone = rec.zone;
         sHabitat.entries[i].file = rec.file;
-        if (rec.slot != (johto ? 121 : 70) + i) return;
+        if (rec.slot != (sSinnoh ? 178 : johto ? 121 : 70) + i) return;
         sHabitat.slot[i] = rec.slot;
     }
     GFL_ArcSystemReadRange(sHabitat.zones, ARCID_POKEDEX_HABITAT, table,
@@ -83,10 +93,10 @@ static void vol3_habitat_load(bool johto)
 bool vol3_habitat_active(void)
 {
     bool johto = vol3_habitat_johto();
-    if (!vol3_is_bw1_era() && !johto) {
+    if (!vol3_is_bw1_era() && !johto && !sSinnoh) {
         return false;
     }
-    if (!sHabitat.loaded || sHabitat.johto != johto) {
+    if (!sHabitat.loaded || sHabitat.johto != johto || sHabitat.sinnoh != sSinnoh) {
         vol3_habitat_load(johto);
     }
     return sHabitat.placeCount != 0;
@@ -120,7 +130,7 @@ int vol3_habitat_index_for_zone(u16 zone)
 
 int vol3_habitat_index_for_place(u16 placeZone)
 {
-    if (sHabitat.johto) return vol3_habitat_index_for_zone(placeZone);
+    if (sHabitat.johto || sHabitat.sinnoh) return vol3_habitat_index_for_zone(placeZone);
     u16 zone = vol3_relocate_bw1_zone_if_needed(placeZone);
     int index = vol3_habitat_index_for_zone(zone);
     if (index >= 0) {
@@ -141,8 +151,32 @@ int vol3_habitat_slot(int index)
     return sHabitat.slot[index];
 }
 
+bool vol3_habitat_sinnoh_reward(GameData *gameData)
+{
+    if (!gameData || !sSinnoh || !vol3_habitat_active()) return false;
+    u16 zone = PlayerState_GetZoneID(GameData_GetPlayerState(gameData));
+    u8 category;
+    switch (zone - VOL3_SINNOH_ZONE_BASE) {
+    case 288: case 346: case 354: category = 0; break;
+    case 373: category = 1; break;
+    default: return false;
+    }
+    int index = vol3_habitat_index_for_zone(zone);
+    if (index < 0) return false;
+    // The native script command only searches Unova's fixed 57-entry directory.
+    u8 file = sHabitat.entries[index].file;
+    u32 size = GFL_ArcSystemGetDataLength(ARCID_POKEDEX_HABITAT, file);
+    HabitatList list;
+    if (size < 10 || size > sizeof(list)) return false;
+    GFL_ArcSystemRead(&list, ARCID_POKEDEX_HABITAT, file);
+    if (!list.unk00[3 + category] || !list.count || size != 10 + list.count * sizeof(HabitatListEntry))
+        return false;
+    return CheckHabitatList(&list, GameData_GetPokedex(gameData), category, FALSE);
+}
+
 void vol3_habitat_on_zone_enter(GameData *gameData, u16 zone)
 {
+    sSinnoh = VOL3_IS_SINNOH_ZONE(zone);
     sJohto = (zone >= 1024 && zone < VOL3_BW1_ZONE_BASE) || (zone >= 617 && zone <= 625);
     if (!vol3_is_bw1_era() && !sJohto) {
         static const u16 extra[] = {584, 228, 614, 616, 635, 636};
@@ -181,6 +215,12 @@ bool vol3_habitat_johto(void)
 
 u16 vol3_habitat_map_zone(GameData *gameData, u16 zone)
 {
+    if (sSinnoh) {
+        if (zone == VOL3_SINNOH_ZONE_BASE + 271) return VOL3_SINNOH_ZONE_BASE + 267;
+        if (zone == VOL3_SINNOH_ZONE_BASE + 513) return VOL3_SINNOH_ZONE_BASE + 286;
+        int index = vol3_habitat_index_for_zone(zone);
+        return index < 0 ? zone : sHabitat.entries[index].zone;
+    }
     if (vol3_habitat_johto()) {
         int index = vol3_habitat_index_for_zone(zone);
         if (index >= 0) zone = sHabitat.entries[index].zone;

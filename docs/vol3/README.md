@@ -2,6 +2,8 @@
 
 Vol. III joins Pokémon Black, Vol. II and Johto in one 24-badge campaign. It runs on New Nintendo 3DS only and is in alpha.
 
+See the [Sinnoh menu TODO](sinnoh-menu-todo.md) for unavailable services and remaining interface work.
+
 ## The campaign
 
 | Act | Player | Story |

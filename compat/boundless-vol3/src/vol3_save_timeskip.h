@@ -36,6 +36,8 @@ extern "C" {
 #define VOL3_FLASH_SLOT_A_OFFSET    0x0FC000u
 #define VOL3_FLASH_SLOT_B_OFFSET    0x0FE000u
 #define VOL3_FLASH_SLOT_SIZE        0x002000u
+#define VOL3_POKETCH_OFFSET         0x000C00u
+#define VOL3_FRONTIER_DATA_OFFSET   0x000BC0u
 #define VOL3_FLASH_COMMIT_OFFSET    0x001FF0u
 #define VOL3_FLASH_COMMIT_SIZE      16u
 
@@ -259,6 +261,97 @@ bool vol3_save_deserialize(const uint8_t *buf, size_t len);
 size_t vol3_save_serialize(uint8_t *out_buf, size_t max_len);
 
 /* Native dual-bank flash persistence inside 2 MiB save.sav (0x0FC000..0x17FFFF). */
+typedef struct {
+    uint32_t marks[12];
+    uint8_t pixels[120]; /* Four 2-bit dots per byte, 24 by 20. */
+} Vol3WatchData;
+
+enum { REST_TOWER = 1, REST_FACTORY, REST_HALL, REST_CASTLE, REST_ARCADE };
+
+typedef struct Vol3FrontierRest {
+    uint8_t facility, mode, round, flags;
+    uint16_t trainers[7];
+    uint8_t slots[4], levels[4];
+    uint16_t party_signature;
+    uint32_t pid[4], ot[4];
+    uint8_t payload[36];
+} Vol3FrontierRest;
+
+const Vol3FrontierRest *vol3_frontier_rest(void);
+void vol3_frontier_store(const Vol3FrontierRest *rest);
+void vol3_frontier_mark_resumed(void);
+void vol3_frontier_retire(void);
+
+typedef struct {
+    uint16_t rooms[2];
+    uint16_t best[2];
+} Vol3TowerRecords;
+Vol3TowerRecords vol3_tower_records(void);
+void vol3_tower_store(const Vol3TowerRecords *records);
+
+typedef struct {
+    uint16_t rooms, best, trades;
+} Vol3FactoryRecord;
+Vol3FactoryRecord vol3_factory_record(unsigned mode);
+void vol3_factory_store(unsigned mode, Vol3FactoryRecord record);
+
+typedef struct {
+    uint16_t rooms, best, points, upgrades;
+} Vol3CastleRecord;
+Vol3CastleRecord vol3_castle_record(unsigned mode);
+void vol3_castle_store(unsigned mode, Vol3CastleRecord record);
+
+typedef struct {
+    uint16_t rooms, best;
+    uint8_t prints, board;
+} Vol3ArcadeRecord;
+Vol3ArcadeRecord vol3_arcade_record(unsigned mode);
+void vol3_arcade_store(unsigned mode, Vol3ArcadeRecord record);
+
+bool vol3_sinnoh_npc_get(unsigned bit);
+bool vol3_sinnoh_npc_set(unsigned bit);
+void vol3_sinnoh_npc_new_day(void);
+
+typedef struct {
+    uint16_t species, wins;
+    uint8_t ranks[17], prints;
+    uint8_t best[1026];
+    uint16_t extended[40][2];
+} Vol3HallRecord;
+Vol3HallRecord *vol3_hall_record(unsigned mode);
+uint16_t vol3_hall_best(const Vol3HallRecord *record, unsigned species);
+void vol3_hall_note_win(Vol3HallRecord *record);
+
+#define VOL3_THANKS_LENGTH 10
+void vol3_tablet_write(const uint16_t *name, unsigned length);
+bool vol3_tablet_read(uint16_t *name);
+
+
+#define VOL3_POFFIN_CAPACITY 100
+typedef struct {
+    uint8_t flavor[5];
+    uint8_t smoothness;
+} Vol3Poffin;
+
+typedef struct {
+    uint8_t count, hall_visit, hall_gift, reserved;
+    Vol3Poffin entries[VOL3_POFFIN_CAPACITY];
+} Vol3PoffinCase;
+
+Vol3PoffinCase *vol3_poffin_case(void);
+
+typedef struct {
+    uint32_t minute;
+    uint16_t growth;
+    uint8_t item, stage, remaining, moisture, rating, cycles;
+} Vol3BerryPlot;
+
+enum { VOL3_MULCH_GROWTH = 1, VOL3_MULCH_DAMP, VOL3_MULCH_STABLE, VOL3_MULCH_GOOEY };
+uint8_t vol3_berry_duration(uint16_t growth, bool ripe);
+#define VOL3_DAYCARE_BYTES 468u
+void *vol3_solaceon_daycare(void);
+Vol3BerryPlot *vol3_berry_plot(unsigned index, uint32_t minute);
+uint16_t vol3_berry_model(unsigned index, uint16_t original);
 bool vol3_save_load_from_flash(Vol3FlashReadFn flash_read, const uint8_t binding[32], uint64_t generation);
 bool vol3_save_write_to_flash(Vol3FlashWriteFn flash_write, const uint8_t binding[32]);
 bool vol3_save_erase_from_flash(Vol3FlashWriteFn flash_write);

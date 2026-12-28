@@ -29,9 +29,15 @@
     "patches/0020-vol3-dragon-branching.patch",
     "patches/0021-vol3-dynamic-title-screen.patch",
     "patches/0022-vol3-act3-hm-gates.patch",
-    "patches/0023-vol3-version-exclusive-features.patch"
+    "patches/0023-vol3-version-exclusive-features.patch",
+    "patches/0024-sinnoh-factory-level.patch",
+    "patches/0025-veilstone-slots.patch"
   ],
   "files": [
+    {
+      "src": "src/vol3_safari.h",
+      "dst": "include/vol3_safari.h"
+    },
     {
       "src": "src/vol3_bw1_offsets.h",
       "dst": "include/vol3_bw1_offsets.h"
@@ -111,6 +117,58 @@
     {
       "src": "src/vol3_bw1_hidden_items.c",
       "dst": "port/game/src/vol3_bw1_hidden_items.c"
+    },
+    {
+      "src": "src/vol3_grotto.h",
+      "dst": "include/vol3_grotto.h"
+    },
+    {
+      "src": "src/vol3_grotto.c",
+      "dst": "port/game/src/vol3_grotto.c"
+    },
+    {
+      "src": "src/vol3_slots.h",
+      "dst": "include/vol3_slots.h"
+    },
+    {
+      "src": "src/vol3_frontier_ui.h",
+      "dst": "include/vol3_frontier_ui.h"
+    },
+    {
+      "src": "src/vol3_frontier_ui.c",
+      "dst": "port/game/src/vol3_frontier_ui.c"
+    },
+    {
+      "src": "src/vol3_arcade.h",
+      "dst": "include/vol3_arcade.h"
+    },
+    {
+      "src": "src/vol3_arcade.c",
+      "dst": "port/game/src/vol3_arcade.c"
+    },
+    {
+      "src": "src/vol3_castle.h",
+      "dst": "include/vol3_castle.h"
+    },
+    {
+      "src": "src/vol3_castle.c",
+      "dst": "port/game/src/vol3_castle.c"
+    },
+    {
+      "src": "src/vol3_hall.h",
+      "dst": "include/vol3_hall.h"
+    },
+    {
+      "src": "src/vol3_hall.c",
+      "dst": "port/game/src/vol3_hall.c"
+    },
+    {
+      "src": "src/vol3_factory.h",
+      "dst": "include/vol3_factory.h"
+    },
+    {
+      "src": "src/vol3_factory.c",
+      "dst": "port/game/src/vol3_factory.c"
     },
     {
       "src": "src/vol3_fracture.h",

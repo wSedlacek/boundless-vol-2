@@ -3,10 +3,14 @@
 #include "vol3_bw1_statics.h"
 #include "vol3_campaign.h"
 #include "vol3_fracture.h"
+#include "vol3_fracture_ui.h"
 #include "vol3_save_timeskip.h"
 #include "vol3_ui_events.h"
 
 #include "constants/arc.h"
+#include "constants/items.h"
+#include "field/field_grid.h"
+#include "system/zone/zone_data.h"
 #include "constants/directions.h"
 #include "constants/sound.h"
 #include "field/actor/actor.h"
@@ -648,6 +652,36 @@ void vol3_bw1_gyms_tick(Field *field)
     GameSystem *gsys = GSYS_GetActive();
     GameData *gd = (gsys != NULL) ? GSYS_GetGameData(gsys) : NULL;
 
+    if (gd && VOL3_IS_SINNOH_ZONE(Field_GetPlayerStateZoneID(field))) {
+        vol3_mud_tick(field);
+        // Saves made in the retired tunnels still have a surface spawn in these four works.
+        u16 *origin = EventWork_GetWorkPtr(GameData_GetEventWork(gd), VOL3_SINNOH_SURFACE_WORK);
+        if (Field_GetPlayerStateZoneID(field) == VOL3_SINNOH_UNDERGROUND) {
+            if (!GSYS_CheckNowEvent(gsys) && Field_GetMessageBGSystem(field)) {
+                u16 zone = VOL3_SINNOH_ZONE_BASE + 411;
+                VecFx32 dst = { FIELD_GRID_TO_FX32(112), 16 * FX32_ONE, FIELD_GRID_TO_FX32(880) };
+                if (VOL3_IS_SINNOH_ZONE(origin[0]) && origin[1] < 960 && origin[2] < 960 &&
+                    GetZoneMatrixId(origin[0]) == GetZoneMatrixId(zone)) {
+                    zone = origin[0];
+                    dst.x = FIELD_GRID_TO_FX32(origin[1]);
+                    dst.z = FIELD_GRID_TO_FX32(origin[2]);
+                    dst.y = (s16)origin[3] * FX32_ONE;
+                }
+                GameEvent *warp = EventMapChangeWarp_CreateGrid(gsys, field, zone, &dst, DIR_DOWN, FALSE);
+                if (warp) GSYS_SetNowEvent(gsys, warp);
+            }
+            return;
+        }
+        if (!(origin[1] & 0x8000u)) {
+            BagSave *bag = GameData_GetBag(gd);
+            if (bag && (!BagSave_GetExistingItemCount(bag, ITEM_EXPLORER_KIT) ||
+                        BagSave_SubItem(bag, ITEM_EXPLORER_KIT, 1, HEAPID_USER))) {
+                origin[1] = 0xffff;
+                origin[3] = 0; /* Quick Tram starts at the southern platform */
+                origin[2] = 0; /* clear the former Z coordinate before tracking carryover rewards */
+            }
+        }
+    }
     vol3_ui_events_tick(field);
     vol3_campaign_check_final_save(gsys, gd);
     vol3_fracture_check_return1_warp(gsys, gd);

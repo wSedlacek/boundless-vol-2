@@ -29,7 +29,7 @@ index 2f58e90a91..c3dc7c38be 100644
      u16 effectId;
      u32 i;
 diff --git a/src/field/encounter/encounter.c b/src/field/encounter/encounter.c
-index d28059d573..4cf3c76e36 100644
+index c9602ce2c9..05cf90cacf 100644
 --- a/src/field/encounter/encounter.c
 +++ b/src/field/encounter/encounter.c
 @@ -35,6 +35,7 @@
@@ -345,18 +345,19 @@ index 523b300d51..049c2c8688 100644
      u8 withArticle = VM_Read8(vm);
  
 diff --git a/src/pml/pml_trainer_tool.c b/src/pml/pml_trainer_tool.c
-index 869ea70303..5dc8b6de05 100644
+index 9cc057377a..922ced0507 100644
 --- a/src/pml/pml_trainer_tool.c
 +++ b/src/pml/pml_trainer_tool.c
-@@ -25,6 +25,7 @@
- #include "system/save_data/save_data_save_control.h"
+@@ -26,6 +26,8 @@
  #include "bb2_pml.h"
+ #include "vol3_fracture.h"
  #include "vol3_save_timeskip.h"
 +#include "vol3_dragon_branch.h"
++#include "vol3_bw1_offsets.h"
  
  static inline u16 bb2_decode_trainer_class(const TrainerData *data) {
      const u8 *raw = (const u8 *)data;
-@@ -608,6 +609,7 @@ u32 CheckOverridenTrainerBattleBG(u32 trainerClass, u32 bg) {
+@@ -610,11 +612,12 @@ u32 CheckOverridenTrainerBattleBG(u32 trainerClass, u32 bg) {
  void TrainerUtil_LoadTrainer(GameData *gameData, int trainerId, BattleSetupTrainer *trainer, HeapID heapId) {
      TrainerData *data = GFL_HeapAllocate(heapId, sizeof(TrainerData), FALSE, "tr_tool.c", 523);
  
@@ -364,7 +365,13 @@ index 869ea70303..5dc8b6de05 100644
      TrainerData_ReadTrainerData(trainerId, data);
      trainer->trainerId = trainerId;
      trainer->trainerClass = bb2_decode_trainer_class(data);
-@@ -641,6 +643,8 @@ void TrainerUtil_LoadParty(int trainerId, PokemonParty *party, HeapID heapId) {
+     trainer->aiFlags = data->aiFlags;
+-    if (trainer->trainerClass == TRAINER_CLASS_PKMN_TRAINER_RIVAL) {
++    if (trainer->trainerClass == TRAINER_CLASS_PKMN_TRAINER_RIVAL && !vol3_is_sinnoh_trainer(trainerId)) {
+         GFL_StringBufLoadString(trainer->name,
+                                 getPtrToRivalName(getHollow_RivalData(GameData_GetSaveControl(gameData))));
+     } else {
+@@ -643,6 +646,8 @@ void TrainerUtil_LoadParty(int trainerId, PokemonParty *party, HeapID heapId) {
      int i;
      int j;
  
@@ -373,7 +380,7 @@ index 869ea70303..5dc8b6de05 100644
      PokemonParty_InitCore(party, 6);
      data = GFL_HeapAllocate(HEAPID_TAIL(heapId), sizeof(TrainerData), FALSE, "tr_tool.c", 573);
      pokes = GFL_HeapAllocate(HEAPID_TAIL(heapId), sizeof(TrainerPokemonItemMoves) * 6, FALSE, "tr_tool.c", 574);
-@@ -681,19 +685,20 @@ void TrainerUtil_LoadParty(int trainerId, PokemonParty *party, HeapID heapId) {
+@@ -683,19 +688,20 @@ void TrainerUtil_LoadParty(int trainerId, PokemonParty *party, HeapID heapId) {
          TrainerPokemon *pokemon = pokes;
  
          for (i = 0; i < data->pokemonCount; i++) {
@@ -397,7 +404,7 @@ index 869ea70303..5dc8b6de05 100644
                                     PACK_IVS(iv, iv, iv, iv, iv, iv), rnd);
              TrainerUtil_SetupPkm(trainerId, pkm, pokemon[i].form, pokemon[i].genderAbility);
              PokemonParty_AddPkm(party, pkm);
-@@ -704,19 +709,20 @@ void TrainerUtil_LoadParty(int trainerId, PokemonParty *party, HeapID heapId) {
+@@ -706,19 +712,20 @@ void TrainerUtil_LoadParty(int trainerId, PokemonParty *party, HeapID heapId) {
          TrainerPokemonMoves *pokemon = pokes;
  
          for (i = 0; i < data->pokemonCount; i++) {
@@ -421,7 +428,7 @@ index 869ea70303..5dc8b6de05 100644
                                     PACK_IVS(iv, iv, iv, iv, iv, iv), rnd);
              for (j = 0; j < 4; j++) {
                  PokemonParty_SetMove(pkm, pokemon[i].moves[j], j);
-@@ -730,19 +736,20 @@ void TrainerUtil_LoadParty(int trainerId, PokemonParty *party, HeapID heapId) {
+@@ -732,19 +739,20 @@ void TrainerUtil_LoadParty(int trainerId, PokemonParty *party, HeapID heapId) {
          TrainerPokemonItem *pokemon = pokes;
  
          for (i = 0; i < data->pokemonCount; i++) {
@@ -445,7 +452,7 @@ index 869ea70303..5dc8b6de05 100644
                                     PACK_IVS(iv, iv, iv, iv, iv, iv), rnd);
              PokemonParty_SetParam(pkm, PKM_PARAM_ITEM, pokemon[i].item);
              TrainerUtil_SetupPkm(trainerId, pkm, pokemon[i].base.form, pokemon[i].base.genderAbility);
-@@ -754,19 +761,20 @@ void TrainerUtil_LoadParty(int trainerId, PokemonParty *party, HeapID heapId) {
+@@ -756,19 +764,20 @@ void TrainerUtil_LoadParty(int trainerId, PokemonParty *party, HeapID heapId) {
          TrainerPokemonItemMoves *pokemon = pokes;
  
          for (i = 0; i < data->pokemonCount; i++) {

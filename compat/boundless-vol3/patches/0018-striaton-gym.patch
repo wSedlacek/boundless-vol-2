@@ -1,3 +1,25 @@
+diff --git a/src/demo/egg/egg_demo.c b/src/demo/egg/egg_demo.c
+index 8517e6f413..e040ae8bc9 100644
+--- a/src/demo/egg/egg_demo.c
++++ b/src/demo/egg/egg_demo.c
+@@ -1,4 +1,6 @@
+ #include "types.h"
++#include "bb2_ext_save.h"
++#include "vol3_bw1_offsets.h"
+ #include "app/name_input/name_input_setup.h"
+ #include "constants/arc.h"
+ #include "constants/pokemon.h"
+@@ -279,6 +281,10 @@ static BOOL EggDemo_Main(GameProc *proc, u32 *state, void *param, void *data) {
+             LiveSyncGame_OnEggHatched(demoParam->pkm);
+         }
+ #endif
++        {
++            u16 *hatched = bb2_event_work_get_work_ptr(VOL3_VILLA_EGGS);
++            if (hatched && *hatched < 30) ++*hatched;
++        }
+         pokedex = GameData_GetPokedex(demoParam->gameData);
+         PokemonDex_RegistPkm(pokedex, demoParam->pkm);
+         addPkmToDex(pokedex, demoParam->pkm);
 diff --git a/src/field/gimmick/gimmick.c b/src/field/gimmick/gimmick.c
 index 47a533f563..2871b62085 100644
 --- a/src/field/gimmick/gimmick.c
@@ -67,28 +89,249 @@ index 6a57b137da..920c235be9 100644
              (*state)++;
          }
          break;
+diff --git a/src/field/map/map_chunk_wb.c b/src/field/map/map_chunk_wb.c
+index d728ef9557..cca90074ab 100644
+--- a/src/field/map/map_chunk_wb.c
++++ b/src/field/map/map_chunk_wb.c
+@@ -1,4 +1,5 @@
+ #include "types.h"
++#include "vol3_fracture.h"
+ #include "bb2_ext_save.h"
+ #include "field/map/map_attribute.h"
+ #include "field/map/map_build_model.h"
+@@ -20,6 +21,27 @@ typedef struct {
+     u32 endOffset;
+ } WBChunkFile;
+ 
++// Villa placements follow the room's static props. Compact them before
++// instantiation so unowned furniture has neither a model nor collision.
++static void ResolveVillaFurniture(WBChunkFile *file, FieldChunkProps *props) {
++    if (file->propsOffset - file->terrainOffset != 8196 + 4 + 23 * 8 || props->count < 23) return;
++    u8 *grid = (u8 *)file + file->terrainOffset;
++    if (*(const u32 *)(grid + 8196) != 0x414C4956u) return;
++    FieldPropSourceInfo *infos = (FieldPropSourceInfo *)(props + 1);
++    u32 start = props->count - 23;
++    props->count = start;
++    for (u32 i = 0; i < 23; ++i) {
++        const u8 *row = grid + 8200 + 8 * i;
++        const u16 *owned = bb2_event_work_get_work_ptr(*(const u16 *)row);
++        if (!owned || !(*owned & (1u << row[2]))) continue;
++        infos[props->count++] = infos[start + i];
++        if (!row[3]) continue;
++        for (u32 z = row[4]; z <= row[6]; ++z)
++            for (u32 x = row[3]; x <= row[5]; ++x)
++                *(u32 *)(grid + 8 + (32 * z + x) * 8) = 0x00810001;
++    }
++}
++
+ // Canalave stores a flag and endpoint for the last N props after its 32x32 terrain.
+ static void ResolveCanalavePlatforms(WBChunkFile *file, FieldChunkProps *props) {
+     const u32 gridSize = 4 + 32 * 32 * 8;
+@@ -87,6 +109,11 @@ BOOL FieldChunkAccessor_WB_Update(FieldChunk *chunk, FieldChunkContext *context)
+         if (file->propsOffset != file->endOffset) {
+             FieldChunkProps *props = (FieldChunkProps *)((u8 *)container + file->propsOffset);
+ 
++            if (file->propsOffset - file->terrainOffset == 8196 + 4 + 1048) {
++                const u8 *extra = (const u8 *)file + file->terrainOffset + 8196;
++                if (*(const u32 *)extra == 0x53474142u) vol3_boxing_load(extra + 4);
++            }
++            ResolveVillaFurniture(file, props);
+             ResolveCanalavePlatforms(file, props);
+             FieldPropSystem_InstantiateProps(FieldChunkContext_GetPropSystem(context), chunk,
+                                              (const FieldPropSourceInfo *)(props + 1), props->count);
+diff --git a/src/field/map/map_g3d_map.c b/src/field/map/map_g3d_map.c
+index 1419756a6b..e0b86be4c1 100644
+--- a/src/field/map/map_g3d_map.c
++++ b/src/field/map/map_g3d_map.c
+@@ -1,5 +1,7 @@
+ // The ROM names this file field_g3d_map.c.
+ #include "types.h"
++#include "vol3_fracture.h"
++#include "vol3_bw1_offsets.h"
+ #include "field/map/map_attribute.h"
+ #include "field/map/map_build_model.h"
+ #include "field/map/map_g3d_map.h"
+@@ -8,6 +10,7 @@
+ #include "gfl/heap/heap.h"
+ #include "nitro/fx.h"
+ #include "nitro/gx.h"
++#include "nitro/os.h"
+ 
+ const VecFx32 FIELD_CHUNK_TRANSLATION_IDENTITY = { 0, 0, 0 };
+ const VecFx32 FIELD_CHUNK_SCALE_IDENTITY = { FX32_ONE, FX32_ONE, FX32_ONE };
+@@ -471,8 +474,22 @@ void FieldChunk_RenderProps(FieldChunk *chunk, G3DCamera *camera) {
+         if (mdl == NULL) {
+             continue;
+         }
+-        sin = FX_SinIdx(chunk->propInstances[i].pos.rotationY);
+-        cos = FX_CosIdx(chunk->propInstances[i].pos.rotationY);
++        u16 rotation = chunk->propInstances[i].pos.rotationY;
++        if ((u16)(rotation - 0x5D00) < 32) {
++            u16 zone = vol3_fracture_get_active_zone_id() - VOL3_SINNOH_ZONE_BASE;
++            if (zone == 588 || zone == 590 || zone == 592) {
++                if (((rotation >> 3) & 3) != ((OS_GetVBlankCount() / 10) & 3) ||
++                    !vol3_ruins_dot_visible(rotation)) continue;
++                rotation = 0;
++            }
++        }
++        if ((u16)(rotation - 0x5B00) < 11 && vol3_fracture_get_active_zone_id() == VOL3_SINNOH_ZONE_BASE + 133) {
++            VecFx32 *pos = &chunk->propInstances[i].pos.position;
++            if (!vol3_boxing_draw(rotation - 0x5B00, &pos->x, &pos->z)) continue;
++            rotation = 0;
++        }
++        sin = FX_SinIdx(rotation);
++        cos = FX_CosIdx(rotation);
+         NNS_G3dGeLoadMtx43(&NNS_G3dGlb.cameraMtx);
+         VEC_Add(&chunk->worldPosition, &chunk->propInstances[i].pos.position, &mtx.rt.trans);
+         MTX_RotY33_(&mtx.rt.rot, sin, cos);
 diff --git a/src/field/player/player_grid.c b/src/field/player/player_grid.c
-index c88cfc6277..50558fc1ee 100644
+index c88cfc6277..fcb1e9d073 100644
 --- a/src/field/player/player_grid.c
 +++ b/src/field/player/player_grid.c
-@@ -2,6 +2,7 @@
+@@ -2,6 +2,9 @@
  // Names from swan (https://github.com/ds-pokemon-hacking/swan, GPL-3.0).
  // Additional helper and table names are our descriptive guesses.
  #include "types.h"
++#include "vol3_fracture.h"
 +#include "vol3_bw1_gyms.h"
++#include "vol3_bw1_offsets.h"
  #include "constants/sound.h"
  #include "field/actor/actor.h"
  #include "field/actor/actor_action_command.h"
-@@ -1250,6 +1251,9 @@ static u32 PlayerMoveCollCheck(FieldPlayerGrid *grid, FieldActor *actor, u16 dir
+@@ -94,6 +97,7 @@ struct FieldPlayerGrid {
+     Field *field;
+     u16 balanceTime;
+     u8 balanceKept;
++    u8 snowSpeed;
+     u16 stepSE;
+     u16 stepCount;
+     BOOL verticalMoveOnly;
+@@ -532,6 +536,11 @@ static u32 FieldPlayerGrid_DecideCommandNormalMoving(FieldPlayerGrid *grid, Fiel
+         return FieldPlayerGrid_DecideCommandNormalIdle(grid, actor, input);
+     }
+     hit = PlayerMoveCollCheck(grid, actor, input->dir, &tileType);
++    if (!hit && Field_GetPlayerStateZoneID(grid->field) == VOL3_SINNOH_ZONE_BASE + 133 &&
++        vol3_boxing_push(GetGPositionX(actor), GetGPositionZ(actor),
++                          GetDirectionVectorCompX(input->dir), GetDirectionVectorCompZ(input->dir))) {
++        hit |= 4;
++    }
+     if (input->force == TRUE && hit != 0 && !(hit & 0x10)) {
+         hit = 0;
+     }
+@@ -1238,6 +1247,19 @@ static void FieldPlayerGrid_UpdateSurfBrake(FieldPlayerGrid *grid, FieldActor *a
+     }
+ }
+ 
++static BOOL SnowpointGym(FieldPlayerGrid *grid) {
++    return Field_GetPlayerStateZoneID(grid->field) == VOL3_SINNOH_ZONE_BASE + 167;
++}
++
++// Reforged's 0x49 and 0x4a ramps allow travel along one axis only.
++static BOOL SnowpointCrossRamp(s16 x, s16 z, u16 dir) {
++    if (dir == DIR_LEFT || dir == DIR_RIGHT) {
++        return x == 11 && (z == 5 || z == 7 || z == 10 || z == 13 || z == 17 || z == 20 || z == 23);
++    }
++    return (x == 19 && z == 8) || (x == 16 && z == 11) || (x == 13 && z == 14) ||
++           (x == 9 && z == 16) || (x == 6 && z == 19) || (x == 3 && z == 22);
++}
++
+ // ActorRouteCollCheck for a step in a direction, and the tile type there, TILE_TYPE_NONE if there is none. A boulder in
+ // a hole ahead makes the hole passable
+ static u32 PlayerMoveCollCheck(FieldPlayerGrid *grid, FieldActor *actor, u16 dir, u32 *tileType) {
+@@ -1250,6 +1272,13 @@ static u32 PlayerMoveCollCheck(FieldPlayerGrid *grid, FieldActor *actor, u16 dir
      x += GetDirectionVectorCompX(dir);
      z += GetDirectionVectorCompZ(dir);
      hit = ActorRouteCollCheck(actor, x, y, z, dir);
++    if (SnowpointGym(grid) && (SnowpointCrossRamp(x, z, dir) ||
++        SnowpointCrossRamp(GetGPositionX(actor), GetGPositionZ(actor), dir))) {
++        hit |= 4;
++    }
 +    if (vol3_gym_blocked(grid->field, x, z, dir)) {
 +        hit |= 4;
 +    }
      CopyActorWPosition(actor, &pos);
      ExpandVecInGridDirection(dir, &pos, FIELD_GRID_SIZE);
      if (GetTileTypeAtPositionByActor(actor, &pos, tileType) == FALSE) {
+@@ -1427,7 +1456,52 @@ static BOOL FieldPlayerGrid_ConstMoveUpdate_STRAIGHT(FieldPlayerGrid *grid, u16
+     FieldActor *actor = FieldPlayerCore_GetActor(grid->core);
+     u16 motionDirection = GetActorMotionDirection(actor);
+ 
+-    if (PlayerMoveCollCheck(grid, actor, motionDirection, &tileType) != 0) {
++    BOOL uphill = FALSE;
++    BOOL stop = FALSE;
++    if (SnowpointGym(grid)) {
++        VecFx32 pos;
++        fx32 height;
++        if (!FieldPlayerGrid_CheckConstMoveFlag(grid)) {
++            grid->snowSpeed = 0;
++        }
++        if (grid->snowSpeed) {
++            s16 x = GetGPositionX(actor) + GetDirectionVectorCompX(motionDirection);
++            s16 z = GetGPositionZ(actor) + GetDirectionVectorCompZ(motionDirection);
++            for (u16 uid = 128; uid < 147; uid++) {
++                FieldActor *ball = FindFieldActor(GetActorMModelSystem(actor), uid);
++                if (ball && GetGPositionX(ball) == x && GetGPositionZ(ball) == z) {
++                    DeleteActor(ball);
++                    break;
++                }
++            }
++        }
++        CopyActorWPosition(actor, &pos);
++        fx32 center;
++        BOOL ground = GetHeightFromMap(actor, &pos, &center);
++        ExpandVecInGridDirection(motionDirection, &pos, FIELD_GRID_SIZE / 4);
++        if (ground && GetHeightFromMap(actor, &pos, &height)) {
++            if (height < center - FX32_ONE && grid->snowSpeed < 3) {
++                grid->snowSpeed++;
++            } else if (height > center + FX32_ONE) {
++                uphill = TRUE;
++                if (grid->snowSpeed) {
++                    grid->snowSpeed--;
++                } else {
++                    stop = TRUE;
++                }
++            }
++        }
++    }
++    if (stop || PlayerMoveCollCheck(grid, actor, motionDirection, &tileType) != 0) {
++        if (uphill) {
++            u16 back = GetInverseDirection(motionDirection);
++            if (!PlayerMoveCollCheck(grid, actor, back, &tileType)) {
++                FieldPlayerGrid_SetConstMoveEndSpotFlag(grid);
++                FieldActor_SetActionCommand(actor, GetActionCommandForDirection(back, ACTION_COMMAND_WALK_4F));
++                grid->state = GRID_STATE_MOVE;
++                return TRUE;
++            }
++        }
+         FieldPlayerGrid_ClearConstMove(grid);
+         FieldPlayerGrid_SetConstMoveEndSpotFlag(grid);
+         FieldPlayerCore_SetMoveStatus(grid->core, PLAYER_MOVE_STATUS_NONE);
+diff --git a/src/field/player/player_grid_event.c b/src/field/player/player_grid_event.c
+index 29752bea43..b9125cea9d 100644
+--- a/src/field/player/player_grid_event.c
++++ b/src/field/player/player_grid_event.c
+@@ -4,6 +4,7 @@
+ // Names from swan (https://github.com/ds-pokemon-hacking/swan, GPL-3.0).
+ // Additional helper and table names are our descriptive guesses.
+ #include "types.h"
++#include "vol3_bw1_offsets.h"
+ #include "constants/obj_codes.h"
+ #include "constants/sound.h"
+ #include "field/actor/actor.h"
+@@ -224,7 +225,12 @@ static GameEvent *FieldPlayerGrid_CheckStrengthRockPushEvent(FieldPlayerGrid *gr
+ 
+     if (contType == MOVE_DIRECTION_CONT_MOVE) {
+         rock = FieldPlayerGrid_FindFrontActor(grid, dir);
+-        if (rock != NULL && IsNPCStrengthRock(FieldActor_GetObjCode(rock)) == TRUE) {
++        // The Distortion World uses the same sprite with scripted falling rocks.
++        u32 room = Field_GetPlayerStateZoneID(FieldPlayerCore_GetField(FieldPlayerGrid_GetPlayerCore(grid)))
++                   - (VOL3_SINNOH_ZONE_BASE);
++        if (rock != NULL && (IsNPCStrengthRock(FieldActor_GetObjCode(rock)) == TRUE ||
++                             (room < VOL3_SINNOH_ZONE_COUNT && room != 579 && room != 580 &&
++                              FieldActor_GetObjCode(rock) == 11084))) {
+             space = StrengthRockSpaceCheck(
+                 rock, dir, Field_GetG3DMapper(FieldPlayerCore_GetField(FieldPlayerGrid_GetPlayerCore(grid))));
+             coll = ActorRouteCollCheckOneTileInDirection(rock, dir) & ~ACTOR_COLL_WALK_AREA;
 diff --git a/src/system/zone/zone_data.c b/src/system/zone/zone_data.c
 index 77281cf608..0272ccad3a 100644
 --- a/src/system/zone/zone_data.c

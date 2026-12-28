@@ -106,8 +106,10 @@ uint16_t vol3_story_write_virtual_work_core(
     uint16_t *out_warp_zone);
 
 #if !defined(BB2_HOST_TEST)
+void vol3_mud_tick(Field *field);
 void vol3_fracture_reset_battle_lockout(void);
 uint16_t vol3_fracture_get_active_zone_id(void);
+bool vol3_ruins_dot_visible(uint16_t tag);
 bool vol3_fracture_check_lethal_lockout(
     BattleMainModule *mainModule, BattlePokemonCon *pokemonCon, BattleMon *target, u16 *damage);
 bool vol3_fracture_check_faint_lockout(
@@ -122,6 +124,21 @@ void vol3_fracture_check_return1_warp(GameSystem *gsys, GameData *gameData);
 void vol3_prepare_true_ending_continue_spawn(GameSystem *gsys, GameData *gameData);
 void vol3_act3_vault_hms(SaveControl *save);
 void vol3_act3_reset_hm_sync_cache(void);
+bool vol3_sinnoh_begin_party(GameData *gameData, PartyPkm *starter);
+bool vol3_sinnoh_trainer_back(uint32_t trainerClass, uint16_t *sprite);
+uint32_t vol3_sinnoh_visited(GameData *gameData);
+uint16_t vol3_sinnoh_marsh_visitor(GameData *game, uint16_t zone);
+uint16_t vol3_sinnoh_outbreak(GameData *game);
+void vol3_sinnoh_discover(GameData *gameData, uint16_t zone);
+void vol3_sinnoh_visit_center(GameData *gameData, uint16_t zone);
+uint16_t vol3_sinnoh_return_center(GameData *gameData);
+bool vol3_sinnoh_fog_cleared(GameData *gameData, uint16_t zone);
+uint8_t vol3_battle_badges(GameData *gameData, uint8_t fallback);
+uint16_t vol3_obedience_limit(GameData *gameData, uint8_t badges);
+void vol3_boxing_load(const uint8_t *rails);
+bool vol3_boxing_push(int x, int z, int dx, int dz);
+bool vol3_boxing_draw(unsigned i, s32 *x, s32 *z);
+bool vol3_sinnoh_pc_locked(GameData *gameData);
 void vol3_act3_sync_hms(GameData *gameData, bool announce);
 bool vol3_act3_hm_item_allowed(GameData *gameData, u16 item_id);
 bool vol3_act3_hm_event_allowed(GameData *gameData, u32 hm_event_kind);
@@ -130,6 +147,9 @@ GameEvent *vol3_fracture_create_exit_event(GameSystem *gsys);
 bool vol3_fracture_prepare_act3_return(SaveControl *save);
 bool vol3_fracture_restore_vault2(GameData *gameData, BoxSaveAccessor *boxes);
 u16 vol3_story_execute_action(GameSystem *gsys, u16 action);
+u8 vol3_honey_shakes(u32 tree);
+bool vol3_tablet_interact(FieldScriptEnv *env, u16 *result, u16 action);
+u16 vol3_berry_interact(FieldScriptEnv *env, u16 action);
 u16 vol3_story_execute_action_ex(GameSystem *gsys, u16 action, bool *out_chained_event);
 #endif
 
