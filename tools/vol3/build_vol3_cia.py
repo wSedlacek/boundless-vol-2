@@ -130,7 +130,7 @@ def main() -> int:
         raise FileNotFoundError(f"Missing Vol. 3 ELF: {elf_path} (run `make 3ds-vol3-elf` first)")
 
     # Vol. I owns the 3D battle backgrounds; the pak (via Vol. 2) and the ELF must agree on which set.
-    want_mode = "local" if args.local_3d_bgs else "definitive"
+    want_mode = "local" if args.local_3d_bgs else "native"
     pak_meta = json.loads((args.pak.parent / "vol3_pak_manifest.json").read_text(encoding="utf-8"))
     elf_report = json.loads((elf_path.parent / "report.json").read_text(encoding="utf-8"))
     if pak_meta.get("battle_bg_mode") != want_mode or bool(elf_report.get("local_3d_bgs")) != args.local_3d_bgs:

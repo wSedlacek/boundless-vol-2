@@ -55,7 +55,7 @@ and rebuild the native targets you need. The main checkout refuses cleanup.
 
 ## Daily builds (NDS & New 3DS)
 
-Default targets always build the clean public configuration (standard 3D backgrounds off by default, resident 3DS runtime, animated 3D Kyurem banner, 60 FPS HD intro FMVs, and pre-xBRZ `texcache.bin`):
+Default targets always build the clean public configuration (base battle backgrounds, resident 3DS runtime, animated 3D Kyurem banner, 60 FPS HD intro FMVs, and pre-xBRZ `texcache.bin`):
 
 ```sh
 make nds            # Vol. I + Vol. II + verify + build/handoff.json
@@ -137,7 +137,7 @@ Vol. III is exclusive to New 3DS. Full web releases also require clean Pokémon 
 
 ### Desktop, CDN and preview builds
 
-These commands do not trigger Pages deployment. Public releases **never** use local settings (`LOCAL_3D_BGS=1`, `BOUNDLESS_LOCAL_EXTENSION`, `BOUNDLESS_LOCAL_3D_BGS`, `LOCAL_FEATURES_MK`). Both `Makefile` and `tools/release_cia.py` refuse active local env vars, sanitize subprocess environments, build in isolated public staging directories (`build/release/cia-stage/`), and verify standard 3D NARC counts (`a/0/1/1` = 2221 files, `a/1/5/1` = 5 files, `a/1/5/1[0]` = 968 bytes) and clean ELF provenance (`local_3d_bgs == false`) before emitting deltas:
+These commands do not trigger Pages deployment. Public releases **never** use local settings (`LOCAL_3D_BGS=1`, `BOUNDLESS_LOCAL_EXTENSION`, `BOUNDLESS_LOCAL_3D_BGS`, `LOCAL_FEATURES_MK`). Both `Makefile` and `tools/release_cia.py` refuse active local env vars, sanitize subprocess environments, build in isolated public staging directories (`build/release/cia-stage/`), and verify base background NARC counts (`a/0/1/1` = 593 files, `a/1/5/1` = 3 files, `a/1/5/1[0]` = 968 bytes) and clean ELF provenance (`local_3d_bgs == false`) before emitting deltas:
 
 ```sh
 # Public NDS ROM + round-trip-verified desktop .xdelta patches + handoff.json

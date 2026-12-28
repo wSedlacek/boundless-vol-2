@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build, verify, and stage clean public website deltas (NDS .nds + New 3DS .cia).
 
-Public website releases ALWAYS build fresh standard 3D artifacts and
+Public website releases ALWAYS build fresh artifacts with base battle backgrounds and
 refuse/strip every local-only build setting (LOCAL_3D_BGS, BOUNDLESS_LOCAL_EXTENSION,
 BOUNDLESS_LOCAL_3D_BGS, LOCAL_FEATURES_MK). Every generated NDS ROM, 3DS ELF,
 staged CIA RomFS pack, and compressed browser VCDIFF delta is verified before
@@ -69,12 +69,8 @@ LOCAL_BUILD_ENV_VARS = (
 _TRUTHY_ENV_VALUES = frozenset({"1", "true", "yes", "on"})
 
 # Canonical battle background NitroFS invariants for public releases:
-# - Public Definitive Edition 3D BGs (OFF by default): a/0/1/1 has 2221 files,
-#   a/1/5/1 has 5 files ([3]=3D, [4]=Classic 2D) with a/1/5/1[0] still 968 bytes.
-# - Local private 3D BGs (MUST be rejected): a/0/1/1 has 890 files and
-#   a/1/5/1[0] is 84*44 = 3696 bytes.
 NATIVE_BATTLE_BG_ARC = "a/0/1/1"
-DEFINITIVE_BATTLE_BG_FILE_COUNT = 2221
+NATIVE_BATTLE_BG_FILE_COUNT = 593
 NATIVE_BATTLE_BG_TABLE_ARC = "a/1/5/1"
 NATIVE_BATTLE_BG_TABLE_MEMBER0_BYTES = 22 * 44  # 968 bytes (22 native bgIDs * 44 bytes)
 
@@ -215,30 +211,30 @@ def _read_nds_nitrofs_files(rom_path: Path, wanted_paths: set[str]) -> dict[str,
 def _assert_standard_battle_bg_narcs(bg_arc_bytes: bytes, table_arc_bytes: bytes, source_label: str) -> None:
     """Assert that a/0/1/1 and a/1/5/1 contain only public battle backgrounds (zero local private 3D BG assets)."""
     bg_count, _ = _inspect_narc_bytes(bg_arc_bytes, f"{source_label}:{NATIVE_BATTLE_BG_ARC}")
-    if bg_count != DEFINITIVE_BATTLE_BG_FILE_COUNT:
+    if bg_count != NATIVE_BATTLE_BG_FILE_COUNT:
         raise RuntimeError(
             f"Refusing public release: {source_label} {NATIVE_BATTLE_BG_ARC} has {bg_count} files "
-            f"(expected public count {DEFINITIVE_BATTLE_BG_FILE_COUNT} for standard 3D backgrounds)"
+            f"(expected public count {NATIVE_BATTLE_BG_FILE_COUNT} for base backgrounds)"
         )
     tbl_count, tbl_entries = _inspect_narc_bytes(table_arc_bytes, f"{source_label}:{NATIVE_BATTLE_BG_TABLE_ARC}")
     if tbl_count < 1:
         raise RuntimeError(f"Refusing public release: {source_label} {NATIVE_BATTLE_BG_TABLE_ARC} is empty")
-    if tbl_count != 5:
+    if tbl_count != 3:
         raise RuntimeError(
             f"Refusing public release: {source_label} {NATIVE_BATTLE_BG_TABLE_ARC} has {tbl_count} files "
-            f"(expected 5 for public Definitive 3D backgrounds)"
+            f"(expected 3 for base backgrounds)"
         )
     m0_start, m0_end = tbl_entries[0]
     m0_size = m0_end - m0_start
     if m0_size != NATIVE_BATTLE_BG_TABLE_MEMBER0_BYTES:
         raise RuntimeError(
             f"Refusing public release: {source_label} {NATIVE_BATTLE_BG_TABLE_ARC}[0] is {m0_size} bytes "
-            f"(expected Definitive size {NATIVE_BATTLE_BG_TABLE_MEMBER0_BYTES}; local 3D battle backgrounds detected?)"
+            f"(expected native size {NATIVE_BATTLE_BG_TABLE_MEMBER0_BYTES}; local 3D battle backgrounds detected?)"
         )
 
 
 def verify_clean_nds_rom(rom_path: Path) -> None:
-    """Verify an NDS ROM contains standard 3D battle backgrounds (never local 3D BGs)."""
+    """Verify an NDS ROM contains base battle backgrounds (never local 3D BGs)."""
     if not rom_path.is_file():
         raise FileNotFoundError(f"NDS ROM not found: {rom_path}")
     files = _read_nds_nitrofs_files(rom_path, {NATIVE_BATTLE_BG_ARC, NATIVE_BATTLE_BG_TABLE_ARC})
@@ -720,11 +716,11 @@ def main() -> int:
             "id": f"boundless-b2-vol{volume}-{ext}",
             "volume": volume,
             "title": "Boundless Black 2 Vol. " + "I" * volume,
-            "subtitle": "Standard 3D",
+            "subtitle": "Classic 2D",
             "version": args.version or f"{base_ver}-vol{volume}",
             "platform": "nds-rom" if ext == "nds" else "3ds-cia",
             "featured": volume == 2 and ext == "cia",
-            "has3dBackgrounds": True,
+            "has3dBackgrounds": False,
             "companionPatch": COMPANION_PATCH,
             "builtAt": now_iso,
             "outputFilename": filename,
@@ -756,7 +752,7 @@ def main() -> int:
         return web_release(volume, "cia", build_public_cia(vanilla_rom, clean_env, volume))
 
     # The payload targets share build/nds objects, so only one make that links them runs at a time.
-    print(f"Building clean standard 3D artifacts in {ROOT} ...", flush=True)
+    print(f"Building clean artifacts with base battle backgrounds in {ROOT} ...", flush=True)
     with ThreadPoolExecutor(max_workers=PARALLEL_STEPS) as pool:
         try:
             if args.nds_only:

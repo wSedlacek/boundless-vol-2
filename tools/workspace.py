@@ -424,21 +424,18 @@ def vol2_rom(*, local_3d_bgs: bool) -> Path:
 
 
 def battle_bg_mode(table_narc: bytes) -> str:
-    """Classify a/1/5/1 as 'definitive' (Definitive Edition) or 'local' (local HQ set).
-
-    Every Boundless ROM carries one of the two; anything else is a broken build.
-    """
+    """Identify the base or local battle background table in a/1/5/1."""
     if table_narc[:4] != b"NARC" or table_narc[0x10:0x14] != b"BTAF":
         raise ValueError("a/1/5/1 is not a NARC")
     count = struct.unpack_from("<H", table_narc, 0x18)[0]
     start, end = struct.unpack_from("<II", table_narc, 0x1C) if count else (0, 0)
-    if count == 5 and end - start == 22 * 44:
-        return "definitive"
+    if count == 3 and end - start == 22 * 44:
+        return "native"
     if end - start == 84 * 44:
         return "local"
     raise ValueError(
         f"a/1/5/1 has {count} files with a {end - start}-byte table; "
-        "expected Definitive Edition (5 files, 968 B) or local HQ (3696 B) 3D battle backgrounds"
+        "expected native (3 files, 968 B) or local HQ (3696 B) battle backgrounds"
     )
 
 

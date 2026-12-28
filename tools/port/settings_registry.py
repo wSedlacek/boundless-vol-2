@@ -146,7 +146,7 @@ SAVE_SETTINGS: tuple[SaveSettingDef, ...] = (
     ),
     SaveSettingDef(
         key="3d_backdrops", kind="pad2_bit_inv", mask=1, shift=11, values=2, default=0,
-        scope="boundless", description="3D animated battle backgrounds (Definitive default off; local override default on) (on|off)",
+        scope="boundless", description="Enhanced battle backgrounds when installed (default off, local HQ default on) (on|off)",
         aliases=_BOOL_ALIASES,
     ),
     SaveSettingDef(

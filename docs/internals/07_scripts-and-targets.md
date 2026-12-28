@@ -4,7 +4,7 @@
 
 `make` prints the documented targets, taken from the `##` comments in the `Makefile`: give each new public target one, and no aliases.
 
-Default targets always build the clean public configuration (standard 3D backgrounds off by default, resident 3DS runtime, animated 3D banner, HD intro FMVs, pre-xBRZ `texcache.bin`). Pass `LOCAL_3D_BGS=1` **only** for local NDS/3DS dev & hardware install targets.
+Default targets always build the clean public configuration (base battle backgrounds, resident 3DS runtime, animated 3D banner, HD intro FMVs, pre-xBRZ `texcache.bin`). Pass `LOCAL_3D_BGS=1` **only** for local NDS/3DS dev & hardware install targets.
 
 | Category | Targets | Notes |
 | --- | --- | --- |

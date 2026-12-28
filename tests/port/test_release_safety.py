@@ -168,7 +168,7 @@ class ReleaseSafetyTests(unittest.TestCase):
                     (root / name).write_bytes(data)
                     url = f"./patcher/releases/test/{name}"
                     manifest["releases"].append({
-                        "volume": volume, "platform": platform, "has3dBackgrounds": True, "builtAt": "now",
+                        "volume": volume, "platform": platform, "has3dBackgrounds": False, "builtAt": "now",
                         "patchSha256": digest, "patchSize": len(data),
                         "parts": [{"url": url, "size": len(data), "sha256": digest}],
                     })
@@ -258,22 +258,19 @@ class ReleaseSafetyTests(unittest.TestCase):
             return hdr + bytes(btaf)
 
         native_bg = make_narc([4] * 593)
-        native_tbl = make_narc([release_cia.NATIVE_BATTLE_BG_TABLE_MEMBER0_BYTES, 16])
-        with self.assertRaisesRegex(RuntimeError, 'a/0/1/1 has 593 files'):
-            release_cia._assert_standard_battle_bg_narcs(native_bg, native_tbl, 'native.nds')
+        native_tbl = make_narc([release_cia.NATIVE_BATTLE_BG_TABLE_MEMBER0_BYTES, 16, 16])
+        release_cia._assert_standard_battle_bg_narcs(native_bg, native_tbl, 'native.nds')
 
-        local_3d_bg = make_narc([4] * 890)
-        with self.assertRaisesRegex(RuntimeError, 'a/0/1/1 has 890 files'):
-            release_cia._assert_standard_battle_bg_narcs(local_3d_bg, native_tbl, 'local3d.nds')
-
-        definitive_bg = make_narc([8] * 2221)
-        local_3d_tbl = make_narc([84 * 44, 16, 16, 7108, 970])
-        with self.assertRaisesRegex(RuntimeError, 'a/1/5/1\\[0\\] is 3696 bytes'):
-            release_cia._assert_standard_battle_bg_narcs(definitive_bg, local_3d_tbl, 'local3d.nds')
-
-        # Public Definitive Edition 3D backgrounds (2221 files, 5-file a/1/5/1, 968-byte [0]) are allowed.
+        for count in (890, 2221):
+            with self.assertRaisesRegex(RuntimeError, f'a/0/1/1 has {count} files'):
+                release_cia._assert_standard_battle_bg_narcs(make_narc([4] * count), native_tbl, 'enhanced.nds')
         definitive_tbl = make_narc([22 * 44, 16, 16, 7108, 970])
-        release_cia._assert_standard_battle_bg_narcs(definitive_bg, definitive_tbl, 'definitive.nds')
+        with self.assertRaisesRegex(RuntimeError, 'a/1/5/1 has 5 files'):
+            release_cia._assert_standard_battle_bg_narcs(native_bg, definitive_tbl, 'definitive.nds')
+        local_3d_bg = make_narc([4] * 890)
+        local_3d_tbl = make_narc([84 * 44, 16, 16])
+        with self.assertRaisesRegex(RuntimeError, r'a/1/5/1\[0\] is 3696 bytes'):
+            release_cia._assert_standard_battle_bg_narcs(native_bg, local_3d_tbl, 'local3d.nds')
 
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -335,14 +332,14 @@ class ReleaseSafetyTests(unittest.TestCase):
                         expected_nds_sha256='nds-sha-ok',
                         expected_elf_report_path=clean_elf_rep,
                     )
-                # Replace with standard 3D pak -> passes!
+                # Replace with base pak -> passes!
                 with pak.open('wb') as f:
-                    write_pak(f, [(10, definitive_bg), (11, definitive_tbl)], build_id='black2-nitrofs-1', rom_sha1=ROM_SHA1['black2'])
+                    write_pak(f, [(10, native_bg), (11, native_tbl)], build_id='black2-nitrofs-1', rom_sha1=ROM_SHA1['black2'])
                 (romfs / 'manifest.json').write_text(json.dumps({
                     'rom_sha1': ROM_SHA1['black2'],
                     'files': [
-                        {'id': 10, 'size': len(definitive_bg), 'path': 'a/0/1/1'},
-                        {'id': 11, 'size': len(definitive_tbl), 'path': 'a/1/5/1'},
+                        {'id': 10, 'size': len(native_bg), 'path': 'a/0/1/1'},
+                        {'id': 11, 'size': len(native_tbl), 'path': 'a/1/5/1'},
                     ],
                 }))
                 release_cia.verify_clean_cia_stage(

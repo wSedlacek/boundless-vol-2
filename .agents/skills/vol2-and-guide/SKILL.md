@@ -79,7 +79,7 @@ make test-web
 
 ## 3. Client-Side 3DS CIA / NDS ROM Patcher Releases
 
-Public website deltas ALWAYS build clean standard 3D NDS + New 3DS CIA artifacts (refusing and stripping `LOCAL_3D_BGS=1` and all local extensions):
+Public website deltas ALWAYS build public NDS + New 3DS CIA artifacts (refusing and stripping `LOCAL_3D_BGS=1` and all local extensions):
 
 ```sh
 # Rebuild Vol. I and II NDS and CIA patches. Vol. III needs clean Black and stays local.

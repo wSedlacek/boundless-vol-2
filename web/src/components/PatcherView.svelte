@@ -732,15 +732,13 @@
             aria-labelledby="patch-volume-label"
             class="ml-auto w-fit max-w-full grid-cols-[1fr_1fr_auto] gap-0.5 rounded-[7px] border border-border bg-background p-[3px]"
           >
-            {#each [1, 2] as choice (choice)}
+            {#each [1, 2] as const as choice (choice)}
               <RadioGroup.Item
                 value={String(choice)}
                 data-patch-control={`vol-${choice}`}
                 disabled={patching ||
                   !manifestLoaded ||
-                  !manifest?.releases.some(
-                    (r) => r.volume === choice && r.has3dBackgrounds && r.platform === outputPlatform,
-                  )}
+                  !resolvePatcherRelease(manifest?.releases, outputPlatform, choice)}
                 class={[
                   'flex min-h-8 min-w-16 appearance-none items-center justify-center rounded-[4px] border-0 px-3 text-[13px] font-semibold leading-none transition-colors focus-visible:outline-2! focus-visible:outline-offset-1! focus-visible:outline-ring! focus-visible:ring-0 disabled:cursor-not-allowed pointer-coarse:min-h-10',
                   volume === choice
@@ -868,9 +866,11 @@
                 <span class="pl2-node is-done">{outputExt}</span>
               {/if}
             </div>
-            <p class="m-0 text-[11.5px] leading-snug text-muted-foreground">
-              Standard 3D backgrounds are off by default. Turn on 3D Backdrops in Options.
-            </p>
+            {#if selectedRelease?.has3dBackgrounds}
+              <p class="m-0 text-[11.5px] leading-snug text-muted-foreground">
+                Standard 3D backgrounds are off by default. Turn on 3D Backdrops in Options.
+              </p>
+            {/if}
           </div>
         {/if}
 
