@@ -100,13 +100,20 @@ enum {
     VOL3_HG_OFFSET = 3030 - 1004,
     VOL3_HG_CYCLING = VOL3_HG_OFFSET + 1013,
     VOL3_HG_SURF = VOL3_HG_OFFSET + 1014,
+    VOL3_PT_BASE = 3351,
+    VOL3_PT_OFFSET = VOL3_PT_BASE - 1004,
+    VOL3_PT_END = VOL3_PT_BASE + 219 - 1,
+    VOL3_PT_SURF = VOL3_PT_OFFSET + 1151,
+    VOL3_PT_BICYCLE = VOL3_PT_OFFSET + 1189,
 };
 bool vol3_toggle_gb_sounds(GameData *gd);
 u16 vol3_music(GameData *gd, u16 seq);
+u8 vol3_zone_bgm_season(GameData *gd, s32 zoneId, u8 season);
 void vol3_battle_music(GameData *gd, u16 *bgm, u16 *win);
 u32 vol3_travel_bgm(u16 zone, u32 original);
-void vol3_campaign_override_wild_bgm(u16 zone, u16 *bgm, u16 *winBgm);
+void vol3_campaign_override_wild_bgm(u16 zone, u16 species, u16 *bgm, u16 *winBgm);
 void vol3_campaign_override_trainer_bgm(u16 trainerId, u16 zone, u16 *bgm, u16 *winBgm);
+void vol3_campaign_override_frontier_bgm(u16 zone, u16 trainerFileNo, u16 *bgm, u16 *winBgm);
 u32 vol3_campaign_boss_loss_message(void);
 u32 vol3_campaign_credits_speed(void);
 GameEvent *vol3_campaign_create_boss_loss_ending(GameSystem *gsys);
@@ -124,6 +131,11 @@ void vol3_campaign_get_protagonist_name_utf8(bool hilbert, char out_utf8[24]);
 void vol3_campaign_fill_wordset_slot(WordSet *wordSet, u32 index);
 void vol3_campaign_on_bw1_badge_awarded(GameData *gameData, u8 badge_idx);
 void vol3_campaign_on_bw1_trainer_defeated(GameData *gameData, u16 trainerId);
+u16 vol3_sinnoh_badge_leader_class(u8 badge);
+bool vol3_sinnoh_badge_obtained(GameData *gd, u8 badge);
+bool vol3_sinnoh_badge_case_unlocked(GameData *gd);
+void vol3_sinnoh_badge_get_date(GameData *gd, u8 badge, u8 *year, u8 *month, u8 *day);
+void vol3_sinnoh_sync_badge_dates(GameData *gd);
 
 /* Act I reads BW1's town map (art, places, text) and its own Pokédex area maps: Black 2's file -> Act I's. */
 u32 vol3_bw1_remap_arc_file(u32 arcId, u32 fileId);

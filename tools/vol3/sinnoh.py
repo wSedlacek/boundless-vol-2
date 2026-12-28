@@ -497,6 +497,7 @@ def convert_events(archive, data, lands, locations, first, trainers, pickups):
         shaymin.ROUTE: partial(shaymin.field, base=ZONE_BASE),
         shaymin.PARADISE: shaymin.paradise,
         ruins.TEMPLE: ruins.temple,
+        ruins.IRON_CHAMBER: ruins.diancie,
         rotom.TV: rotom.television,
         rotom.ROOM: rotom.room,
         moon.HOUSE: moon.house,
@@ -592,6 +593,7 @@ def convert_events(archive, data, lands, locations, first, trainers, pickups):
         return None if tile is None else tile["y_world"]
 
     hidden_count = 0
+    hidden_table = []
     trees = data["tree_locations"]
     routes = grotto.entrances(archive, data, walkable_height)
     for i, zone in enumerate(zones):
@@ -926,6 +928,9 @@ def convert_events(archive, data, lands, locations, first, trainers, pickups):
             floor,
             script,
             text,
+            out=hidden_table,
+            zone_id=ZONE_BASE + i,
+            outdoors=zone["matrix"] == 0,
         )
         hidden_count += placed
         if i in (29, 306, 571):
@@ -988,6 +993,7 @@ def convert_events(archive, data, lands, locations, first, trainers, pickups):
             cut_trees=tree_count,
             field_pickups=pickup_count,
             hidden_pickups=hidden_count,
+            hidden_table=b"".join(hidden_table),
             conversations=conversations,
             scenery_interactions=scenery_count,
             trainer_battles=battles,
@@ -1143,7 +1149,16 @@ def add_sinnoh(rom, archive_path=OUTPUT):
         ):
             raise ValueError("Unexpected starter selector archive layout")
 
+        from tools.vol3 import sinnoh_badge_case
+
         sinnoh_town_map.install(rom, archive, ZONE_BASE, kanto=kanto)
+        sdat_fid = rom.filenames.idOf("swan_sound_data.sdat")
+        merged_sdat, pt_bgm_map, pt_tracks = pak.merge_bgm_into_sdat(
+            archive.read("sound/pl_sound_data.sdat"),
+            rom.files[sdat_fid],
+            platinum=True,
+        )
+        rom.files[sdat_fid] = merged_sdat
         honey = struct.unpack("<18I", archive.read("wild/honey.bin"))
         garden = struct.unpack("<16I", archive.read("wild/garden.bin"))
         install_weather(
@@ -1154,6 +1169,13 @@ def add_sinnoh(rom, archive_path=OUTPUT):
         )
         install_actors(rom, archive, data["actors"])
         trainers = add_trainers(rom, archive, data)
+        card = pak.load_narc(rom, "a/0/3/9")
+        tr_art = pak.load_narc(rom, "a/0/7/1")
+        pak.save_narc(
+            rom,
+            "a/0/3/9",
+            card + sinnoh_badge_case.build_sinnoh_badge_case(card, tr_art, archive),
+        )
         sinnoh_frontier.install_rosters(rom, archive, pak)
         existing = pak.load_narc(rom, "a/0/0/8")
         data["tree_locations"] = sinnoh_honey.locations(archive, data)
@@ -1430,6 +1452,63 @@ def add_sinnoh(rom, archive_path=OUTPUT):
         text[109], dict(enumerate(data["names"], place))
     )
     pak.save_narc(rom, "a/0/0/2", text)
+    sinnoh_badge_bank = patch_gen5_dialogue_table(
+        text[379],
+        {
+            65: "Oreburgh City Gym Leader Roark",
+            66: "Call Me Roark the Rock!",
+            67: "My love for Rock-type Pokémon is as solid as bedrock!",
+            68: "Eterna City Gym Leader Gardenia",
+            69: "Master of Vivid Plant Pokémon!",
+            70: "Your Grass-type Pokémon are radiating such bright energy!",
+            71: "Hearthome City Gym Leader Fantina",
+            72: "The Alluring, Soulful Dancer!",
+            73: "Oui! Let us dance together with our Ghost-type Pokémon!",
+            74: "Veilstone City Gym Leader Maylene",
+            75: "The Barefoot, Fighting Genius!",
+            76: "I still have a lot to learn, so let's keep training together!",
+            77: "Pastoria City Gym Leader Crasher Wake",
+            78: "The Torrential Masked Master!",
+            79: "Wahaha! Let the crashing waves test your fighting spirit!",
+            80: "Canalave City Gym Leader Byron",
+            81: "The Man with the Steel Body!",
+            82: "Hmph! A steadfast defense forged like tempered steel!",
+            83: "Snowpoint City Gym Leader Candice",
+            84: "The Diamond Dust Girl!",
+            85: "Focus is everything! Keep your cool in any blizzard!",
+            86: "Sunyshore City Gym Leader Volkner",
+            87: "The Shining, Shocking Star!",
+            88: "Now that's the spark I've been waiting for!",
+            89: "Coal Badge\nReceived: \uf000\u0201\u0001\u0001/\uf000\u0201\u0001\u0002/\uf000\u0203\u0001\u0000",
+            90: "Allows use of HM06 Rock Smash outside battle.",
+            91: "Oreburgh City Gym Badge.",
+            92: "Forest Badge\nReceived: \uf000\u0201\u0001\u0001/\uf000\u0201\u0001\u0002/\uf000\u0203\u0001\u0000",
+            93: "Allows use of HM01 Cut. Traded Pokémon up to Lv. 30 obey.",
+            94: "Eterna City Gym Badge.",
+            95: "Relic Badge\nReceived: \uf000\u0201\u0001\u0001/\uf000\u0201\u0001\u0002/\uf000\u0203\u0001\u0000",
+            96: "Allows use of HM05 Defog outside battle.",
+            97: "Hearthome City Gym Badge.",
+            98: "Cobble Badge\nReceived: \uf000\u0201\u0001\u0001/\uf000\u0201\u0001\u0002/\uf000\u0203\u0001\u0000",
+            99: "Allows use of HM02 Fly. Traded Pokémon up to Lv. 50 obey.",
+            100: "Veilstone City Gym Badge.",
+            101: "Fen Badge\nReceived: \uf000\u0201\u0001\u0001/\uf000\u0201\u0001\u0002/\uf000\u0203\u0001\u0000",
+            102: "Allows use of HM03 Surf outside battle.",
+            103: "Pastoria City Gym Badge.",
+            104: "Mine Badge\nReceived: \uf000\u0201\u0001\u0001/\uf000\u0201\u0001\u0002/\uf000\u0203\u0001\u0000",
+            105: "Allows use of HM04 Strength. Traded Pokémon up to Lv. 70 obey.",
+            106: "Canalave City Gym Badge.",
+            107: "Icicle Badge\nReceived: \uf000\u0201\u0001\u0001/\uf000\u0201\u0001\u0002/\uf000\u0203\u0001\u0000",
+            108: "Allows use of HM08 Rock Climb outside battle.",
+            109: "Snowpoint City Gym Badge.",
+            110: "Beacon Badge\nReceived: \uf000\u0201\u0001\u0001/\uf000\u0201\u0001\u0002/\uf000\u0203\u0001\u0000",
+            111: "Allows use of HM07 Waterfall. All traded Pokémon obey.",
+            112: "Sunyshore City Gym Badge.",
+        },
+    )
+    if len(text) != 505:
+        raise ValueError(f"Expected 505 system text banks before Sinnoh badges, got {len(text)}")
+    text.append(sinnoh_badge_bank)
+    pak.save_narc(rom, "a/0/0/2", text)
     if len(data["zones"]) != VOL3_SINNOH_ZONE_COUNT:
         raise ValueError(f"Unexpected Sinnoh zone allocation: {len(data['zones'])}")
     arrivals = sinnoh_travel.landings(data, locations, lands, len(existing))
@@ -1450,6 +1529,15 @@ def add_sinnoh(rom, archive_path=OUTPUT):
             script + 2 * i + 1,
             text_base + i,
         ]
+        def map_bgm(src_bgm, fallback):
+            if src_bgm == 3000:
+                return 1080  # BW2 Hidden Grotto (SEQ_BGM_D_06)
+            if src_bgm in (1001, 1002):
+                return src_bgm
+            return pt_bgm_map.get(src_bgm, fallback)
+        day_bgm = map_bgm(zone.get("bgm_day", 1000), header[7])
+        night_bgm = map_bgm(zone.get("bgm_night", 1000), day_bgm)
+        header[7:11] = [day_bgm, night_bgm, day_bgm, night_bgm]
         wild = 0x1FFF if zone["wild"] == EMPTY else wild_base + zone["wild"]
         header[11:15] = [
             wild,
@@ -1470,6 +1558,12 @@ def add_sinnoh(rom, archive_path=OUTPUT):
     sinnoh_town_map.install_areas(
         rom, headers, ZONE_BASE, garden, data["honey_trees"], honey
     )
+    hidden_blob = stats.pop("hidden_table")
+    habitats = pak.load_narc(rom, "a/2/9/6")
+    if len(habitats) != 239:
+        raise ValueError(f"Expected 239 habitat files before Sinnoh hidden table, got {len(habitats)}")
+    habitats.append(hidden_blob)
+    pak.save_narc(rom, "a/2/9/6", habitats)
     return dict(
         zone_base=ZONE_BASE,
         land=len(lands),
@@ -1477,6 +1571,7 @@ def add_sinnoh(rom, archive_path=OUTPUT):
         entities=len(entities),
         actor_sheets=len(data["actors"]),
         room_cameras=len(cameras),
+        bgm_tracks=len(pt_tracks),
         source=SOURCE_SHA256,
         **stats,
     )
@@ -1562,6 +1657,9 @@ def main():
         ("courier", 34, 4, 8, 0, sinnoh_frontier.NATIONAL),
         ("dialga", special.DIALGA, 29, 18, 48, sinnoh_frontier.NATIONAL),
         ("palkia", special.PALKIA, 33, 18, 48, sinnoh_frontier.NATIONAL),
+        ("snowpoint-regis", ruins.TEMPLE, 11, 13, 16, league.CHAMP),
+        ("iron-diancie", ruins.IRON_CHAMBER, 9, 10, 144, league.CHAMP),
+        ("sendoff-enamorus", distortion.SPRING, 33, 20, 32, league.CHAMP),
         ("arceus", special.HALL, 31, 28, 256, sinnoh_frontier.NATIONAL),
     ):
         spawn(DEBUG_DIR / f"{name}.sav", room, x, z, height, opening=progress)

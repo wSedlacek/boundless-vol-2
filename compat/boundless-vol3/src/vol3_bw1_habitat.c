@@ -200,6 +200,16 @@ bool vol3_bw1_nuzlocke_area_flag(u16 zone, u16 *outFlag)
         *outFlag = 0u;
         return true;
     }
+    if (VOL3_IS_SINNOH_ZONE(zone)) {
+        bool prev = sSinnoh;
+        sSinnoh = true;
+        int index = vol3_habitat_active() ? vol3_habitat_index_for_zone(zone) : -1;
+        sSinnoh = prev;
+        *outFlag = (index >= 0 && index < VOL3_HABITAT_MAX_PLACES)
+                       ? (u16)(VOL3_SINNOH_NUZLOCKE_FLAG + (u16)index)
+                       : 0u;
+        return true;
+    }
     if (!VOL3_IS_BW1_ZONE(zone)) {
         return false;
     }

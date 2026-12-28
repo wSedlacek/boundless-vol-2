@@ -300,5 +300,43 @@
       "ids": [1000, 1056, 971],
       "region": "unova"
     }
+  ],
+  "sinnohSites": [
+    {
+      "location": "Lake Verity, Valor and Acuity",
+      "ids": [481, 482, 480]
+    },
+    {
+      "location": "Spear Pillar and the Distortion World",
+      "ids": [483, 484, 487, 493]
+    },
+    {
+      "location": "Snowpoint Temple",
+      "ids": [486, 1070, 1071]
+    },
+    {
+      "location": "Stark Mountain",
+      "ids": [485]
+    },
+    {
+      "location": "Fullmoon and Newmoon Islands",
+      "ids": [488, 491]
+    },
+    {
+      "location": "Flower Paradise",
+      "ids": [492]
+    },
+    {
+      "location": "Canalave and the Day Care",
+      "ids": [490, 489]
+    },
+    {
+      "location": "Iron Island",
+      "ids": [967]
+    },
+    {
+      "location": "Sendoff Spring",
+      "ids": [1030]
+    }
   ]
 }

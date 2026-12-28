@@ -15,6 +15,7 @@
 #include "field/player/player_state.h"
 #include "gfl/heap/heap.h"
 #include "gfl/gfl_random.h"
+#include "gfl/archive/archive_arc_tool.h"
 #include "system/save_data/save_data_player.h"
 #include "constants/sound.h"
 #include "nnsys/snd.h"
@@ -39,8 +40,10 @@
 #include "nitro/rtc.h"
 #include "pml/pml_pokemon_party.h"
 #include "pml/pml_pokemon_personal.h"
+#include "pml/pml_trainer_tool.h"
 #include "system/battle/battle_setup.h"
 #include "system/game/game_data.h"
+#include "system/game/game_rtc.h"
 #include "system/game/game_event.h"
 #include "system/game/game_event_work.h"
 #include "system/game/game_field_event.h"
@@ -969,19 +972,81 @@ void vol3_battle_music(GameData *gd, u16 *bgm, u16 *win)
     *win = vol3_music(gd, *win);
 }
 
+static bool sinnoh_audio_ready(void)
+{
+    const NNSSndArcSeqInfo *info = NNS_SndArcGetSeqInfo(VOL3_PT_OFFSET + 1116);
+    return info != NULL && info->param.volume != 0u;
+}
+
+u8 vol3_zone_bgm_season(GameData *gd, s32 zoneId, u8 season)
+{
+    if (gd != NULL && VOL3_IS_SINNOH_ZONE(zoneId)) {
+        return IsDayPeriodNight((int)GameData_GetDayPeriod(gd)) ? 1u : 0u;
+    }
+    return season;
+}
+
 u32 vol3_travel_bgm(u16 zone, u32 original)
 {
-    if (is_kanto_zone(zone) || (zone >= 1024u && zone < 1268u && NNS_SndArcGetSeqInfo(VOL3_HG_SURF) != NULL)) {
+    if (VOL3_IS_SINNOH_ZONE(zone) && sinnoh_audio_ready()) {
+        return original == SEQ_BGM_BICYCLE ? VOL3_PT_BICYCLE : VOL3_PT_SURF;
+    }
+    if (is_kanto_zone(zone) || (zone >= 1024u && zone < 1268u && NNS_SndArcGetSeqInfo(VOL3_HG_SURF) != NULL &&
+                                NNS_SndArcGetSeqInfo(VOL3_HG_SURF)->param.volume != 0u)) {
         return original == SEQ_BGM_BICYCLE ? VOL3_HG_CYCLING : VOL3_HG_SURF;
     }
     return original;
 }
 
-void vol3_campaign_override_wild_bgm(u16 zone, u16 *bgm, u16 *winBgm)
+void vol3_campaign_override_wild_bgm(u16 zone, u16 species, u16 *bgm, u16 *winBgm)
 {
+    if (VOL3_IS_SINNOH_ZONE(zone) && sinnoh_audio_ready()) {
+        *winBgm = VOL3_PT_OFFSET + 1127; /* SEQ_WINPOKE */
+        switch (species) {
+        case 480u: case 481u: case 482u: /* Uxie, Mesprit, Azelf */
+            *bgm = VOL3_PT_OFFSET + 1118;
+            return;
+        case 483u: case 484u: /* Dialga, Palkia */
+            *bgm = VOL3_PT_OFFSET + 1121;
+            return;
+        case 487u: /* Giratina */
+            *bgm = VOL3_PT_OFFSET + 1201;
+            return;
+        case 493u: /* Arceus */
+            *bgm = VOL3_PT_OFFSET + 1126;
+            return;
+        case 377u: case 378u: case 379u: case 486u: /* Regirock, Regice, Registeel, Regigigas */
+        case 1070u: case 1071u: /* Regieleki, Regidrago */
+            *bgm = VOL3_PT_OFFSET + 1204;
+            return;
+        case 144u: case 145u: case 146u: /* Legendary Birds */
+        case 442u: case 479u: case 485u: case 488u: case 491u: case 492u: /* Spiritomb, Rotom, Heatran, Cresselia, Darkrai, Shaymin */
+        case 967u: case 1030u: /* Diancie, Enamorus */
+            *bgm = VOL3_PT_OFFSET + 1125;
+            return;
+        default:
+            *bgm = VOL3_PT_OFFSET + 1116;
+            return;
+        }
+    }
     if (is_kanto_zone(zone) && *bgm == SEQ_BGM_VS_NORAPOKE) {
         *bgm = VOL3_HG_OFFSET + 1125;
         *winBgm = VOL3_HG_OFFSET + 1128;
+    }
+}
+
+void vol3_campaign_override_frontier_bgm(u16 zone, u16 trainerFileNo, u16 *bgm, u16 *winBgm)
+{
+    if (!VOL3_IS_SINNOH_ZONE(zone) || !sinnoh_audio_ready()) {
+        return;
+    }
+    /* Sinnoh Frontier pools start at 329; Brains occupy pool indices 305..314 (634..643). */
+    if (trainerFileNo >= 329u + 305u) {
+        *bgm = VOL3_PT_OFFSET + 1202; /* SEQ_PL_BA_BRAIN */
+        *winBgm = VOL3_PT_OFFSET + 1203; /* SEQ_PL_WINBRAIN */
+    } else {
+        *bgm = VOL3_PT_OFFSET + 1137; /* SEQ_BA_TOWER */
+        *winBgm = VOL3_PT_OFFSET + 1128; /* SEQ_WINTRAIN */
     }
 }
 
@@ -989,6 +1054,48 @@ void vol3_campaign_override_trainer_bgm(u16 trainerId, u16 zone, u16 *bgm, u16 *
 {
     if (vol3_is_bw1_era() || vol3_save_get_campaign_stage() < VOL3_STAGE_ACT3_JOHTO) {
         return;
+    }
+    if ((VOL3_IS_SINNOH_ZONE(zone) || vol3_is_sinnoh_trainer(trainerId)) && sinnoh_audio_ready()) {
+        u32 cls = TrainerData_GetParam((int)trainerId, TRAINER_PARAM_CLASS);
+        switch (cls) {
+        case 99u: case 47u: case 208u: case 206u:
+        case 205u: case 203u: case 209u: case 210u: /* Sinnoh Gym Leaders */
+            *bgm = VOL3_PT_OFFSET + 1117;
+            *winBgm = VOL3_PT_OFFSET + 1129;
+            return;
+        case 211u: case 212u: case 213u: case 214u: /* Sinnoh Elite Four */
+            *bgm = VOL3_PT_OFFSET + 1136;
+            *winBgm = VOL3_PT_OFFSET + 1133;
+            return;
+        case 215u: /* Champion Cynthia */
+            *bgm = VOL3_PT_OFFSET + 1122;
+            *winBgm = VOL3_PT_OFFSET + 1130;
+            return;
+        case 103u: /* Rival Barry */
+            *bgm = VOL3_PT_OFFSET + 1124;
+            *winBgm = VOL3_PT_OFFSET + 1128;
+            return;
+        case 204u: /* Galactic Boss Cyrus */
+            *bgm = VOL3_PT_OFFSET + 1120;
+            *winBgm = VOL3_PT_OFFSET + 1132;
+            return;
+        case 94u: case 56u: case 207u: /* Mars, Saturn, Jupiter */
+            *bgm = VOL3_PT_OFFSET + 1134;
+            *winBgm = VOL3_PT_OFFSET + 1131;
+            return;
+        case 93u: case 82u: /* Galactic Grunts */
+            *bgm = VOL3_PT_OFFSET + 1123;
+            *winBgm = VOL3_PT_OFFSET + 1131;
+            return;
+        case 264u: case 259u: case 267u: case 261u: case 270u: case 262u: /* Frontier Brains */
+            *bgm = VOL3_PT_OFFSET + 1202;
+            *winBgm = VOL3_PT_OFFSET + 1203;
+            return;
+        default:
+            *bgm = VOL3_PT_OFFSET + 1119;
+            *winBgm = VOL3_PT_OFFSET + 1128;
+            return;
+        }
     }
     if (trainerId >= VOL3_KANTO_TRAINER_BASE && trainerId < VOL3_KANTO_TRAINER_BASE + VOL3_KANTO_TRAINER_COUNT) {
         *bgm = VOL3_HG_OFFSET + 1126;
@@ -1485,6 +1592,73 @@ void vol3_campaign_on_bw1_badge_awarded(GameData *gameData, u8 badge_idx)
                   (unsigned)badge_idx, (unsigned)stone);
 }
 
+void vol3_sinnoh_sync_badge_dates(GameData *gd)
+{
+    if (gd == NULL) return;
+    EventWork *ew = GameData_GetEventWork(gd);
+    if (ew == NULL) return;
+    u16 *progress = EventWork_GetWorkPtr(ew, VOL3_SINNOH_STORY_WORK);
+    uint8_t count = vol3_sinnoh_badges(progress != NULL ? *progress : 0u);
+    if (count == 0u) return;
+    RTCDate d;
+    RTC_GetDate(&d);
+    u16 packed = (u16)((((u32)d.year & 0x7Fu) << 9) | (((u32)d.month & 0x0Fu) << 5) | ((u32)d.day & 0x1Fu));
+    if (packed == 0u) packed = 1u;
+    for (uint8_t i = 0u; i < count && i < 8u; ++i) {
+        u16 *slot = EventWork_GetWorkPtr(ew, (u16)(VOL3_SINNOH_BADGE_DATE_WORK + i));
+        if (slot != NULL && *slot == 0u) {
+            *slot = packed;
+        }
+    }
+}
+
+u16 vol3_sinnoh_badge_leader_class(u8 badge)
+{
+    static const u16 kSinnohLeaders[8] = { 99u, 47u, 208u, 206u, 205u, 203u, 209u, 210u };
+    return kSinnohLeaders[badge & 7u];
+}
+
+bool vol3_sinnoh_badge_obtained(GameData *gd, u8 badge)
+{
+    if (gd == NULL || badge >= 8u) return false;
+    EventWork *ew = GameData_GetEventWork(gd);
+    if (ew == NULL) return false;
+    u16 *progress = EventWork_GetWorkPtr(ew, VOL3_SINNOH_STORY_WORK);
+    return progress != NULL && vol3_sinnoh_badges(*progress) > badge;
+}
+
+static bool vol3_gd_in_sinnoh(GameData *gd)
+{
+    if (gd == NULL) return false;
+    PlayerState *ps = GameData_GetPlayerState(gd);
+    return ps != NULL && VOL3_IS_SINNOH_ZONE(PlayerState_GetZoneID(ps));
+}
+
+bool vol3_sinnoh_badge_case_unlocked(GameData *gd)
+{
+    if (gd == NULL || vol3_is_bw1_era()) return false;
+    if (GFL_ArcSystemGetDataLength(ARCID_SYSTEM_MESSAGE, VOL3_SINNOH_BADGE_TEXT_BANK) == 0u) return false;
+    if (vol3_gd_in_sinnoh(gd)) return true;
+    EventWork *ew = GameData_GetEventWork(gd);
+    if (ew == NULL) return false;
+    u16 *progress = EventWork_GetWorkPtr(ew, VOL3_SINNOH_STORY_WORK);
+    return progress != NULL && *progress != 0u;
+}
+
+void vol3_sinnoh_badge_get_date(GameData *gd, u8 badge, u8 *year, u8 *month, u8 *day)
+{
+    vol3_sinnoh_sync_badge_dates(gd);
+    u16 packed = 0u;
+    if (gd != NULL && badge < 8u) {
+        EventWork *ew = GameData_GetEventWork(gd);
+        u16 *slot = ew != NULL ? EventWork_GetWorkPtr(ew, (u16)(VOL3_SINNOH_BADGE_DATE_WORK + badge)) : NULL;
+        if (slot != NULL) packed = *slot;
+    }
+    if (year != NULL) *year = (u8)((packed >> 9) & 0x7Fu);
+    if (month != NULL) *month = (u8)((packed >> 5) & 0x0Fu);
+    if (day != NULL) *day = (u8)(packed & 0x1Fu);
+}
+
 static uint8_t vol3_count_johto_badges(EventWork *ew)
 {
     if (ew == NULL) {
@@ -1502,6 +1676,33 @@ static uint8_t vol3_count_johto_badges(EventWork *ew)
 u32 vol3_get_effective_level_cap(u32 bw2_badge_mask)
 {
     if (!vol3_is_bw1_era()) {
+        GameData *gd = (GameData *)bb2_get_cached_game_data();
+        if (vol3_gd_in_sinnoh(gd)) {
+            if (bb2_battle_get_difficulty_mode() == 0u) {
+                return 0u; /* Easy Mode disables level caps in all acts */
+            }
+            u16 over = bb2_get_level_cap_override();
+            if (over > 99u) {
+                return 0u;
+            }
+            EventWork *ew = GameData_GetEventWork(gd);
+            u16 *prog = ew != NULL ? EventWork_GetWorkPtr(ew, VOL3_SINNOH_STORY_WORK) : NULL;
+            u16 stage = prog != NULL ? *prog : 0u;
+            u32 cap;
+            if (stage >= VOL3_SINNOH_CHAMPION_STAGE) {
+                cap = 100u;
+            } else {
+                /* Platinum Reforged Gym & Champion ace levels: Roark 14 .. Volkner 50, Cynthia 62. */
+                static const uint8_t kSinnohBadgeCaps[9] = { 14u, 22u, 26u, 32u, 37u, 41u, 44u, 50u, 62u };
+                uint8_t sb = vol3_sinnoh_badges(stage);
+                if (sb > 8u) sb = 8u;
+                cap = kSinnohBadgeCaps[sb];
+            }
+            if (over > cap) {
+                cap = over;
+            }
+            return cap;
+        }
         uint8_t stage = vol3_save_get_campaign_stage();
         if (stage >= VOL3_STAGE_ACT3_JOHTO) {
             if (bb2_battle_get_difficulty_mode() == 0u) {

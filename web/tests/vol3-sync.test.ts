@@ -7,10 +7,13 @@ import {
   ACT_THREE_EXTRA_KEYS,
   VOL3_BW1_FLAG_BASE,
   VOL3_BW1_TRAINER_BASE,
+  VOL3_SINNOH_STORY_WORK,
   VOL3_WORK_CAMPAIGN_STAGE,
   evaluateVol3Progress,
   resolveVol3TrainerSync,
+  vol3SinnohBadgesFromWork,
 } from '../src/lib/vol3-sync';
+import { badgeBreakdown, badgeScore, campaignBadgeCounts } from '../src/lib/profile/campaign-badges';
 import vol3Data from '../src/lib/vol3-data.json';
 import vol3Act3Bosses from '../src/lib/vol3-act3-bosses.json';
 import { VOL3_ACT3_CHAPTERS } from '../src/lib/vol3-act3';
@@ -261,5 +264,40 @@ describe('Vol. III 100% LiveSync & Save-Sync Integration', () => {
     }
     // Unova maps stay unchanged across both editions
     expect(resolveMapAssetKey('427', 'vol3')).toBe('427');
+  });
+
+  test('tracks Sinnoh badges and objectives from RGNV work 0x51DA in Vol. III saves', () => {
+    expect(vol3SinnohBadgesFromWork(0)).toBe(0);
+    expect(vol3SinnohBadgesFromWork(29)).toBe(1);
+    expect(vol3SinnohBadgesFromWork(53)).toBe(3);
+    expect(vol3SinnohBadgesFromWork(97)).toBe(8);
+
+    const counts = campaignBadgeCounts({
+      vol3: { era: 'bw2', bw1BadgeMask: 0xff },
+      unovaBadgeMask: 0xff,
+      johtoBadgeMask: 0xff,
+      workVars: { [VOL3_SINNOH_STORY_WORK]: 97 },
+    });
+    expect(counts.sinnohBadges).toBe(8);
+    expect(counts.badges).toBe(32);
+    expect(counts.badgeTotal).toBe(32);
+    expect(badgeScore(counts)).toBe('32/32');
+    expect(badgeBreakdown(counts)).toContain('8 Sinnoh');
+
+    const keys = evaluateVol3Progress({
+      vol3: null,
+      activeFlags: new Set(),
+      workVars: { [VOL3_SINNOH_STORY_WORK]: 106 },
+      trainerWins: new Set(),
+      visitedZones: new Set(),
+      zoneId: 0,
+      johtoBadgeMask: 0,
+      ownedItemIds: new Set(),
+      caughtIds: new Set(),
+    });
+    const keySet = new Set(keys.map(([k]) => k));
+    expect(keySet.has('obj:v3-sinnoh:0')).toBe(true);
+    expect(keySet.has('obj:v3-sinnoh:3')).toBe(true);
+    expect(keySet.has('obj:v3-sinnoh:4')).toBe(true);
   });
 });

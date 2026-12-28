@@ -42,7 +42,8 @@ else
 CIA_OUT := build/cia-variants/boundless-b2$(CIA_3D)/bb2_vol2$(ROM_3D).cia
 endif
 VOL3_CIA := build/cia-variants/boundless-vol3/bb2_vol3$(ROM_3D).cia
-ifneq ($(strip $(SINNOH_ROM)),)
+SINNOH_ROM ?= $(shell $(PYTHON) tools/workspace.py sinnoh 2>/dev/null)
+ifneq ($(filter-out none,$(strip $(SINNOH_ROM))),)
 export SINNOH_ROM
 VOL3_REGION_PAK := --sinnoh-rom "$$SINNOH_ROM"
 VOL3_REGION_CIA := --sinnoh
@@ -390,7 +391,7 @@ audit-contrast: guide-data $(WEB_MODULES) ## Browser contrast audit
 	cd web && bun run build && bunx playwright-core install chromium && \
 		bun run audit:contrast -- --only modal:tracker --themes dark,light
 
-WEB_RELEASE := env -u BOUNDLESS_LOCAL_EXTENSION -u BOUNDLESS_LOCAL_3D_BGS -u LOCAL_FEATURES_MK LOCAL_3D_BGS=0 PUBLIC_RELEASE=1 \
+WEB_RELEASE := env -u BOUNDLESS_LOCAL_EXTENSION -u BOUNDLESS_LOCAL_3D_BGS -u LOCAL_FEATURES_MK -u SINNOH_ROM LOCAL_3D_BGS=0 PUBLIC_RELEASE=1 \
 	$(PYTHON) tools/release_cia.py
 
 release-pages: ## Prepare the Pages patch bundle and receipt

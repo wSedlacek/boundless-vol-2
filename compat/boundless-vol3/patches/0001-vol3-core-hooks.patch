@@ -904,7 +904,7 @@ index 6595be014b..d428a7cb58 100644
          }
      }
 diff --git a/src/field/event/event_battle.c b/src/field/event/event_battle.c
-index b011f07a73..82572ed0f3 100644
+index b011f07a73..e6c9183efa 100644
 --- a/src/field/event/event_battle.c
 +++ b/src/field/event/event_battle.c
 @@ -18,6 +18,10 @@
@@ -928,18 +928,19 @@ index b011f07a73..82572ed0f3 100644
          pkm = PokemonParty_GetPkm(BattleSetup_GetParty(work->setup, 1), 0);
          species = PokemonParty_GetParam(pkm, PKM_PARAM_SPECIES, NULL);
          form = PokemonParty_GetParam(pkm, PKM_PARAM_FORM, NULL);
-@@ -201,6 +208,10 @@ static GameEventReturnCode EventWildBattleCall_Callback(GameEvent *event, u32 *s
+@@ -201,6 +208,11 @@ static GameEventReturnCode EventWildBattleCall_Callback(GameEvent *event, u32 *s
                                        field, &battleWork->encounterEffect, &battleWork->setup->fieldSituation.bgm);
          bb2_battle_override_wild_env(Field_GetPlayerStateZoneID(field), &battleWork->setup->fieldSituation.bgm,
                                       &battleWork->setup->fieldSituation.windowBgm);
-+        vol3_campaign_override_wild_bgm(Field_GetPlayerStateZoneID(field), &battleWork->setup->fieldSituation.bgm,
++        vol3_campaign_override_wild_bgm(Field_GetPlayerStateZoneID(field), (u16)species,
++                                        &battleWork->setup->fieldSituation.bgm,
 +                                        &battleWork->setup->fieldSituation.windowBgm);
 +        vol3_battle_music(GSYS_GetGameData(gsys), &battleWork->setup->fieldSituation.bgm,
 +                          &battleWork->setup->fieldSituation.windowBgm);
          GameEvent_ChainNext(event, battle);
          (*state)++;
          break;
-@@ -324,6 +335,10 @@ GameEvent *EventTrainerBattleCall_Create(GameSystem *gsys, Field *field, u32 sty
+@@ -324,6 +336,10 @@ GameEvent *EventTrainerBattleCall_Create(GameSystem *gsys, Field *field, u32 sty
      EventBattleCall_DecideEnvTrainer(trainerId, field, &data->encounterEffect, &data->setup->fieldSituation.bgm);
      bb2_battle_override_trainer_env((u16)trainerId, Field_GetPlayerStateZoneID(field), &data->encounterEffect,
                                      &data->setup->fieldSituation.bgm, &data->setup->fieldSituation.windowBgm);
@@ -950,7 +951,19 @@ index b011f07a73..82572ed0f3 100644
      EffectEncounter_ConsumeSpot(Field_GetEncounterSystem(field));
      return event;
  }
-@@ -397,13 +412,22 @@ GameEvent *EventCaptureDemo_Create(GameSystem *gsys, Field *field, HeapID heapId
+@@ -351,6 +367,11 @@ GameEvent *CreateTrialHouseBattleEvent(GameSystem *gsys, Field *field, BattleSet
+     data->noBlackout = TRUE;
+     data->encounterEffect = 9;
+     data->setup->fieldSituation.bgm = SEQ_BGM_VS_SUBWAY_TRAINER;
++    vol3_campaign_override_frontier_bgm(
++        Field_GetPlayerStateZoneID(field),
++        (setup->trainers[1] != NULL) ? setup->trainers[1]->trainerId : 0u,
++        &data->setup->fieldSituation.bgm,
++        &data->setup->fieldSituation.windowBgm);
+     EffectEncounter_ConsumeSpot(Field_GetEncounterSystem(field));
+     return event;
+ }
+@@ -397,13 +418,22 @@ GameEvent *EventCaptureDemo_Create(GameSystem *gsys, Field *field, HeapID heapId
      GameEvent *event;
      EventBattleCallWork *data;
  
@@ -975,7 +988,7 @@ index b011f07a73..82572ed0f3 100644
      PokemonParty_SetMove(pkm, MOVE_SCRATCH, 0);
      PokemonParty_SetMove(pkm, MOVE_GROWL, 1);
      PokemonParty_SetMove(pkm, 0, 2);
-@@ -420,7 +444,7 @@ GameEvent *EventCaptureDemo_Create(GameSystem *gsys, Field *field, HeapID heapId
+@@ -420,7 +450,7 @@ GameEvent *EventCaptureDemo_Create(GameSystem *gsys, Field *field, HeapID heapId
      data = GameEvent_GetData(event);
      EventBattleCall_Setup(data, gsys, setup);
      data->callerReturns = TRUE;
@@ -984,7 +997,15 @@ index b011f07a73..82572ed0f3 100644
                                    &data->setup->fieldSituation.bgm);
      bb2_battle_override_wild_env(Field_GetPlayerStateZoneID(field), &data->setup->fieldSituation.bgm,
                                   &data->setup->fieldSituation.windowBgm);
-@@ -691,11 +715,21 @@ static void EventBattleCall_BroadcastBattleResult(EventBattleCallWork *data) {
+@@ -526,6 +556,7 @@ static GameEventReturnCode EventBattleCall_Callback(GameEvent *event, u32 *state
+         }
+ #endif
+         EventBattleCall_SyncGameDataOnReturn(work, gameData);
++        vol3_sinnoh_sync_badge_dates(gameData);
+         if (work->isTrialHouse) {
+             SyncTrialHouseWorkStatsFromBattle(*GetTrialHouseWorkPPtr(gameData), work->setup);
+         }
+@@ -691,11 +722,21 @@ static void EventBattleCall_BroadcastBattleResult(EventBattleCallWork *data) {
              EventBattleCall_BroadcastWildBattle(setup, BATTLE_BEACON_FOE_FLED);
          } else if (setup->result == BATTLE_RESULT_VICTORY) {
              EventBattleCall_BroadcastWildBattle(setup, BATTLE_BEACON_WIN);
@@ -2340,7 +2361,7 @@ index 7c6e86ed64..df40d75215 100644
      u32 badges;
  
 diff --git a/src/system/sound/sound_field_sound.c b/src/system/sound/sound_field_sound.c
-index 9c07f0c923..3a84e58e3c 100644
+index 9c07f0c923..39fb399ee5 100644
 --- a/src/system/sound/sound_field_sound.c
 +++ b/src/system/sound/sound_field_sound.c
 @@ -5,6 +5,8 @@
@@ -2352,16 +2373,17 @@ index 9c07f0c923..3a84e58e3c 100644
  #include "field/player/player_state.h"
  #include "system/game/game_data.h"
  #include "system/game/game_event_work.h"
-@@ -120,7 +122,7 @@ static u32 GetPlayerLandSurfCycleState(GameData *gameData) {
+@@ -120,7 +122,8 @@ static u32 GetPlayerLandSurfCycleState(GameData *gameData) {
  }
  
  static u32 GetRegularZoneBGMID(GameData *gameData, s32 zoneId, u8 season) {
 -    return DecideZoneHeaderBGMID(zoneId, season);
-+    return bb2_jukebox_decide_zone_bgm(vol3_music(gameData, DecideZoneHeaderBGMID(zoneId, season)));
++    u8 effectiveSeason = vol3_zone_bgm_season(gameData, zoneId, season);
++    return bb2_jukebox_decide_zone_bgm(vol3_music(gameData, DecideZoneHeaderBGMID(zoneId, effectiveSeason)));
  }
  
  static u32 GetZoneBGMOverrideID(GameData *gameData, s32 zoneId) {
-@@ -165,10 +167,10 @@ static u32 GetMapBGMIDByPlayerState(GameData *gameData, s32 zoneId, u8 season) {
+@@ -165,10 +168,10 @@ static u32 GetMapBGMIDByPlayerState(GameData *gameData, s32 zoneId, u8 season) {
          return bgm;
      }
      if (exState == FIELD_PLAYER_EXSTATE_SURF && GetZoneFlagsEnableCycleSurfBGM(zoneId)) {

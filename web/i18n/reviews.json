@@ -679,6 +679,58 @@
       "targetHash": "ca896eb738f36f1cb18e0f7510650a5e1cae8b8bb7503f4909c0dd143182f709"
     }
   },
+  "dict/vol3.sinnohRegion": {
+    "es": {
+      "reviewer": "antigravity-bilingual-review",
+      "sourceHash": "39ecd614164f36b3e446f04cdade9a5b9a9af7ddaf20c62aad7d9f289eefefc4",
+      "status": "approved",
+      "targetHash": "d530c151e4746d51b78794260240e3a5fc3cc284d80b4821ee1c44f20c737bd0"
+    },
+    "fr": {
+      "reviewer": "antigravity-bilingual-review",
+      "sourceHash": "39ecd614164f36b3e446f04cdade9a5b9a9af7ddaf20c62aad7d9f289eefefc4",
+      "status": "approved",
+      "targetHash": "3602baf863b4773d2e02a90771ad965f30bb11975ffd59066e11794bdb967ea8"
+    },
+    "it": {
+      "reviewer": "antigravity-bilingual-review",
+      "sourceHash": "39ecd614164f36b3e446f04cdade9a5b9a9af7ddaf20c62aad7d9f289eefefc4",
+      "status": "approved",
+      "targetHash": "39ecd614164f36b3e446f04cdade9a5b9a9af7ddaf20c62aad7d9f289eefefc4"
+    },
+    "ja": {
+      "reviewer": "antigravity-bilingual-review",
+      "sourceHash": "39ecd614164f36b3e446f04cdade9a5b9a9af7ddaf20c62aad7d9f289eefefc4",
+      "status": "approved",
+      "targetHash": "033100da85d40a010f88cd0956b63b5fe80d9ec4aad57c08a893186f90cf6057"
+    }
+  },
+  "dict/vol3.sinnohReserved": {
+    "es": {
+      "reviewer": "antigravity-bilingual-review",
+      "sourceHash": "5ecdcc16166b898f390ec35529572b4dd0d8d5fcfd6db373aa2436ff40a79e0c",
+      "status": "approved",
+      "targetHash": "c4f2c9779f984d6e5fd7dec3eae36d782c6f42bc32a65b0d7cc2341d4b36d944"
+    },
+    "fr": {
+      "reviewer": "antigravity-bilingual-review",
+      "sourceHash": "5ecdcc16166b898f390ec35529572b4dd0d8d5fcfd6db373aa2436ff40a79e0c",
+      "status": "approved",
+      "targetHash": "257b53ebb94cc2cb61e7b6c0d681129e20c55154c70d20cda080a7199ec9fbaa"
+    },
+    "it": {
+      "reviewer": "antigravity-bilingual-review",
+      "sourceHash": "5ecdcc16166b898f390ec35529572b4dd0d8d5fcfd6db373aa2436ff40a79e0c",
+      "status": "approved",
+      "targetHash": "341b3c00567c2210b409c419a17db888a25054155fff90d00c5488d96ba645af"
+    },
+    "ja": {
+      "reviewer": "antigravity-bilingual-review",
+      "sourceHash": "5ecdcc16166b898f390ec35529572b4dd0d8d5fcfd6db373aa2436ff40a79e0c",
+      "status": "approved",
+      "targetHash": "960773599c8f7636f50248cf917633289acadcc9703e2b9b97517bcf32ac1a2f"
+    }
+  },
   "dict/vol3.startRosa": {
     "es": {
       "reviewer": "Antigravity",

@@ -1,5 +1,16 @@
 #include "vol3_hall.h"
 #include "vol3_frontier_ui.h"
+#if defined(SDK_PORT_3DS)
+#include "port_wide_layout.h"
+
+/* Hall rank board: extend the clean slate-blue architectural wall from col 0 on both wings
+ * (col 255 touches the rightmost card shadows; col 0 is pure slate wall + bottom rail). */
+static const short kHallWideMain[][8] = {
+    WIDE_FILL(WIDE_BG(1), 0, 192, -32, 0, 0),
+    WIDE_FILL(WIDE_BG(1), 0, 192, 256, 288, 0),
+    WIDE_MOVE(WIDE_BG(1), 0, 192, 0, 256, 0),
+};
+#endif
 #include "vol3_bw1_offsets.h"
 #include "battle/facility/facility_tool.h"
 #include "field/event/event_trial_house_work.h"
@@ -291,6 +302,9 @@ static bool hall_open(GameSystem *gsys, HallBoard *board)
     board->art = art;
     board->delay = 6;
     board->planes = vol3_frontier_hide_field();
+#if defined(SDK_PORT_3DS)
+    WIDE_LAYOUT(WIDE_ENGINE_MAIN, kHallWideMain);
+#endif
     memcpy(board->previous, (const void *)(HW_BG_PLTT + HALL_BG * 32), sizeof(board->previous));
     // Alternate rows of badges end halfway through an 8x8 tile. The two
     // unused icon colors carry the card edge and cursor through that tile.

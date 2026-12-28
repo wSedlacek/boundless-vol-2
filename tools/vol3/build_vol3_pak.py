@@ -225,15 +225,15 @@ def _read_sdat_symb_list(sdat_bytes: bytes, list_idx: int) -> dict[int, str]:
     return out
 
 
-def merge_bgm_into_sdat(source: bytes, target: bytes, *, heartfelt=False) -> tuple[bytes, dict[int, int], list[tuple[int, int, str]]]:
+def merge_bgm_into_sdat(source: bytes, target: bytes, *, heartfelt=False, platinum=False) -> tuple[bytes, dict[int, int], list[tuple[int, int, str]]]:
     """Append local Nitro music and its bank and wave dependencies to the compact BB2 archive."""
     src_seq_names = _read_sdat_symb_list(source, 0)
     src_bnk_names = _read_sdat_symb_list(source, 2)
     src_wa_names = _read_sdat_symb_list(source, 3)
 
     def target_ids(table):
-        # Heartfelt uses its own instrument banks even where the symbol names match.
-        if heartfelt:
+        # Heartfelt and Platinum use their own instrument banks even where symbol names match.
+        if heartfelt or platinum:
             return {}
         return {name: i for i, name in _read_sdat_symb_list(target, table).items()}
 
@@ -267,17 +267,28 @@ def merge_bgm_into_sdat(source: bytes, target: bytes, *, heartfelt=False) -> tup
     old_wa_cnt = struct.unpack_from("<I", target, io2 + tbl_rel[3])[0]
     old_fat_cnt = struct.unpack_from("<I", target, fo2 + 8)[0]
 
+    pad_seqs = 0
     if heartfelt:
         # Main score and GB Sounds, excluding tests, item jingles and sound effects.
         if old_seq_cnt != 3030:
             raise ValueError("Heartfelt sequence base no longer matches VOL3_HG_OFFSET")
         missing = [(i, src_seq_names[i]) for i in (*range(1004, 1183), *range(1216, 1358))]
+    elif platinum:
+        # Keep Platinum sequences at a fixed base (3351) whether Heartfelt Gold is present or not.
+        if old_seq_cnt == 3030:
+            pad_seqs = 321
+        elif old_seq_cnt != 3351:
+            raise ValueError(f"Platinum sequence base {old_seq_cnt} disagrees with VOL3_PT_BASE (3351)")
+        missing = [(i, src_seq_names[i]) for i in range(1004, 1223) if i in src_seq_names]
     else:
         missing = sorted((i, name) for i, name in src_seq_names.items()
                          if "BGM" in name and name not in dst_seq_by_name)
 
     new_blobs: list[bytes] = []
     new_seq_recs = bytearray()
+    if pad_seqs:
+        # Volume=0 sentinel entries keep VOL3_PT_BASE stable while letting Jukebox detect absent HG.
+        new_seq_recs.extend(bytes(12) * pad_seqs)
     new_bnk_recs = bytearray()
     new_wa_recs = bytearray()
 
@@ -296,10 +307,10 @@ def merge_bgm_into_sdat(source: bytes, target: bytes, *, heartfelt=False) -> tup
         return fid
 
     for k, (sid, name) in enumerate(missing):
-        vol3_sid = old_seq_cnt + k
+        vol3_sid = old_seq_cnt + pad_seqs + k
         seo = struct.unpack_from("<I", source, io1 + l1_seq + 4 + sid * 4)[0]
         sfid, _sunk, src_bank, vol, cpr, ppr, ply = struct.unpack_from("<HHHBBBB", source, io1 + seo)
-        if heartfelt:
+        if heartfelt or platinum:
             ply = 0  # Gen V routes both field and battle music to the BGM player.
         new_sfid = alloc_file(src_file(sfid, b"SSEQ"))
 
@@ -344,14 +355,14 @@ def merge_bgm_into_sdat(source: bytes, target: bytes, *, heartfelt=False) -> tup
     d3 = len(new_wa_recs)
     d_tail = d0 + d2 + d3
     new_info_sz = isz2 + d_tail
-    if new_info_sz > 0x11000:
-        raise ValueError(f"Merged SDAT INFO size 0x{new_info_sz:x} exceeds static sBoundlessSndArcInfoBuf (0x11000)")
+    if new_info_sz > 0x14000:
+        raise ValueError(f"Merged SDAT INFO size 0x{new_info_sz:x} exceeds static sBoundlessSndArcInfoBuf (0x14000)")
 
     old_info = target[io2 : io2 + isz2]
     t0, t1, t2, t3, t4 = tbl_rel[0], tbl_rel[1], tbl_rel[2], tbl_rel[3], tbl_rel[4]
 
     seg_hdr_t0 = bytearray(old_info[:t1])
-    struct.pack_into("<I", seg_hdr_t0, t0, old_seq_cnt + len(imported))
+    struct.pack_into("<I", seg_hdr_t0, t0, old_seq_cnt + pad_seqs + len(imported))
     seg_t1_t2 = bytearray(old_info[t1:t3])
     struct.pack_into("<I", seg_t1_t2, t2 - t1, old_bnk_cnt + len(added_bnk_map))
     seg_t3 = bytearray(old_info[t3:t4])

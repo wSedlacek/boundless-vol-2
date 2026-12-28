@@ -17,6 +17,8 @@
 bool vol3_bw1_hidden_items_load(const uint8_t *buf, size_t len);
 /* NULL with *count 0 until the table loads. */
 const HiddenItem *vol3_bw1_hidden_items(u16 *count);
+/* Flat Sinnoh hidden item table loaded lazily from a/2/9/6[VOL3_SINNOH_HIDDEN_TABLE_FILE]. */
+const HiddenItem *vol3_sinnoh_hidden_items(u16 *count);
 /* TRUE in a BW1 zone, where `scriptId` is a BW1 hidden item; *outFlag is its saved BW1 flag. */
 bool vol3_bw1_hidden_item_flag(u32 zoneId, u16 scriptId, u16 *outFlag);
 

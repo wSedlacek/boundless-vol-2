@@ -3,6 +3,7 @@ import { META } from '../assets';
 import type { GuideEdition } from '../state.svelte';
 import { ACT_ONE_CHAPTERS, ACT_ONE_STORY_CHAPTERS } from '../act-one-index';
 import { ACT_THREE_CHAPTERS } from '../act-three-index';
+import { VOL3_SINNOH_CHAPTER } from '../vol3-sinnoh';
 interface ParsedMilestone {
   className: string;
   sec: string;
@@ -70,6 +71,7 @@ const VOL3_POSTGAME_ORDER: ReadonlyArray<string> = [
   'v3-ch-9',
   'ch-13',
   'boss-red',
+  'v3-sinnoh',
 ];
 
 const VOL3_LEVEL_OVERRIDES: Readonly<Record<string, string>> = {
@@ -79,6 +81,7 @@ const VOL3_LEVEL_OVERRIDES: Readonly<Record<string, string>> = {
   'v3-ch-9': 'Cap 75',
   'ch-13': 'Cap 82/86',
   'boss-red': 'Cap 95',
+  'v3-sinnoh': 'Cap 14–62',
 };
 
 export function journeySteps(edition: GuideEdition): ParsedMilestone[] {
@@ -139,8 +142,22 @@ export function journeySteps(edition: GuideEdition): ParsedMilestone[] {
       label: chapter.shortLabel,
       level: chapter.capLabel,
     }));
+    const sinnohStep: ParsedMilestone = {
+      sec: VOL3_SINNOH_CHAPTER.id,
+      className: 'j-step',
+      fallbackSec: undefined,
+      boss: undefined,
+      color: VOL3_SINNOH_CHAPTER.accent,
+      title: VOL3_SINNOH_CHAPTER.title,
+      tip: VOL3_SINNOH_CHAPTER.title,
+      label: VOL3_SINNOH_CHAPTER.shortLabel,
+      level: 'Cap 14–62',
+    };
     const postgameById = new Map(
-      [...baseSteps.filter((step) => isPostgame(step.sec)), ...act1Postgame].map((step) => [step.sec, step]),
+      [...baseSteps.filter((step) => isPostgame(step.sec)), ...act1Postgame, sinnohStep].map((step) => [
+        step.sec,
+        step,
+      ]),
     );
     const unifiedPostgame = VOL3_POSTGAME_ORDER.flatMap((id) => {
       const step = postgameById.get(id);

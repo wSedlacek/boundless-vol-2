@@ -1248,11 +1248,18 @@ export const DICT: Record<string, Record<GuideLang, string>> = {
     ja: 'Vol. I・Vol. II・Vol. III・New 3DS の機能',
   },
   'vol3.sinnohReserved': {
-    en: 'Reserved for Sinnoh · Currently unavailable',
-    fr: 'Réservé à Sinnoh · Indisponible actuellement',
-    it: 'Riservato a Sinnoh · Non ancora disponibile',
-    es: 'Reservado para Sinnoh · No disponible actualmente',
-    ja: 'シンオウ地方で登場予定・現在は入手不可',
+    en: 'Sinnoh Postgame · Available in Sinnoh',
+    fr: 'Post-jeu de Sinnoh · Disponible à Sinnoh',
+    it: 'Postgame di Sinnoh · Disponibile a Sinnoh',
+    es: 'Postjuego de Sinnoh · Disponible en Sinnoh',
+    ja: 'シンオウ地方ポストゲーム・入手可能',
+  },
+  'vol3.sinnohRegion': {
+    en: 'Sinnoh · Postgame',
+    fr: 'Sinnoh · Post-jeu',
+    it: 'Sinnoh · Postgame',
+    es: 'Sinnoh · Postjuego',
+    ja: 'シンオウ地方・クリア後',
   },
   'vol3.postgame': {
     en: 'After the true ending',

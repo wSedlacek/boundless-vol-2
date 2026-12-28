@@ -145,7 +145,7 @@ index 9f9cb6d3b7..d4006ae5f5 100644
  
  static BOOL PokedexHabitat_ProcInit(GameProc *proc, u32 *state, void *param, void *data) {
 diff --git a/src/app/pokedex/pokedex_habitat_graphic.c b/src/app/pokedex/pokedex_habitat_graphic.c
-index 0895f5e052..6f6f950519 100644
+index 0895f5e052..48460f94ba 100644
 --- a/src/app/pokedex/pokedex_habitat_graphic.c
 +++ b/src/app/pokedex/pokedex_habitat_graphic.c
 @@ -1,4 +1,7 @@
@@ -169,7 +169,7 @@ index 0895f5e052..6f6f950519 100644
      graphic->iconArc = GFL_ArcSystemCreateFileHandle(ARCID_POKEICON, HEAPID_POKEDEX_HABITAT);
      graphic->gameData = gameData;
      graphic->blinkStopped = FALSE;
-@@ -124,7 +131,15 @@ void PokedexHabitatGraphic_Init(PokedexHabitatGraphic *graphic, GameData *gameDa
+@@ -124,7 +131,23 @@ void PokedexHabitatGraphic_Init(PokedexHabitatGraphic *graphic, GameData *gameDa
      PokedexHabitatGraphic_InitBG();
  #if defined(SDK_PORT_3DS)
      WIDE_LAYOUT(WIDE_ENGINE_MAIN, sPokedexHabitatWideMain);
@@ -180,13 +180,21 @@ index 0895f5e052..6f6f950519 100644
 +        MI_CpuCopy8(sPokedexHabitatWideSub, wide, sizeof(sPokedexHabitatWideSub));
 +        MI_CpuCopy8(terrain, wide[NELEMS(sPokedexHabitatWideSub)], sizeof(terrain));
 +        WIDE_LAYOUT(WIDE_ENGINE_SUB, wide);
++    } else if (vol3_habitat_sinnoh()) {
++        short wide[NELEMS(sPokedexHabitatWideSub) + 2][8];
++        const short seaLeft[8]  = WIDE_FILL(WIDE_BG(2), 0, 192, -32, 0, 0);
++        const short seaRight[8] = WIDE_FILL(WIDE_BG(2), 0, 192, 256, 288, 255);
++        MI_CpuCopy8(sPokedexHabitatWideSub, wide, sizeof(sPokedexHabitatWideSub));
++        MI_CpuCopy8(seaLeft, wide[NELEMS(sPokedexHabitatWideSub)], sizeof(seaLeft));
++        MI_CpuCopy8(seaRight, wide[NELEMS(sPokedexHabitatWideSub) + 1], sizeof(seaRight));
++        WIDE_LAYOUT(WIDE_ENGINE_SUB, wide);
 +    } else {
 +        WIDE_LAYOUT(WIDE_ENGINE_SUB, sPokedexHabitatWideSub);
 +    }
  #endif
      PokedexHabitatGraphic_InitObj(graphic);
      PokedexHabitatGraphic_InitWindows(graphic);
-@@ -389,6 +404,10 @@ static void PokedexHabitatGraphic_InitBG(void) {
+@@ -389,6 +412,10 @@ static void PokedexHabitatGraphic_InitBG(void) {
                            GX_BG_AREAOVER_XLU,
                            FALSE };
  
@@ -197,7 +205,7 @@ index 0895f5e052..6f6f950519 100644
          GFL_BGSystemCreateBG(6, &setup, BGMODE_TEXT);
          GFL_BGSystemClearScript(6);
          GFL_BGSystemQueueScriptLoad(6);
-@@ -401,7 +420,7 @@ static void PokedexHabitatGraphic_InitBG(void) {
+@@ -401,7 +428,7 @@ static void PokedexHabitatGraphic_InitBG(void) {
                            0,
                            BGRES_256x256,
                            GX_BG_COLORMODE_256,
@@ -206,7 +214,7 @@ index 0895f5e052..6f6f950519 100644
                            GX_BG_CHARBASE(0x1c000),
                            0x8000,
                            GX_BG_EXTPLTT_23,
-@@ -471,12 +490,23 @@ static void PokedexHabitatGraphic_LoadBG(void) {
+@@ -471,12 +498,23 @@ static void PokedexHabitatGraphic_LoadBG(void) {
      GFL_ArcToolFree(arc);
  
      arc = GFL_ArcSystemCreateFileHandle(ARCID_TOWNMAP_GRA, HEAPID_POKEDEX_HABITAT);
@@ -236,7 +244,7 @@ index 0895f5e052..6f6f950519 100644
      GFL_ArcToolFree(arc);
  
      GFL_BGSystemLoadNCLRDefault(ARCID_FONT, 5, PALTYPE_MAIN_BG, 0x1e0, 0x20, HEAPID_POKEDEX_HABITAT);
-@@ -868,9 +898,11 @@ static void PokedexHabitatGraphic_GetCellPosition(u8 cell, CellActorPosition *po
+@@ -868,9 +906,11 @@ static void PokedexHabitatGraphic_GetCellPosition(u8 cell, CellActorPosition *po
  }
  
  void PokedexHabitatGraphic_SetArea(PokedexHabitatGraphic *graphic, u16 zone) {
@@ -249,7 +257,7 @@ index 0895f5e052..6f6f950519 100644
      CellActor_SetSequence(graphic->actors[POKEDEX_HABITAT_OBJ_AREA],
                            TownMapData_GetParam(graphic->townmap, place, TOWNMAP_PARAM_AREA_ANIM));
      MI_CpuFill8(&pos, 0, sizeof(pos));
-@@ -985,7 +1017,7 @@ void PokedexHabitatGraphic_UpdatePlayerMarker(PokedexHabitatGraphic *graphic) {
+@@ -985,7 +1025,7 @@ void PokedexHabitatGraphic_UpdatePlayerMarker(PokedexHabitatGraphic *graphic) {
      CellActor *actor = graphic->actors[POKEDEX_HABITAT_OBJ_PLAYER];
      u16 place = TownMapData_GetPlaceByZone(
          graphic->townmap,

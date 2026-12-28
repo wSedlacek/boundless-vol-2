@@ -492,6 +492,20 @@
         {"shot": "arena"}
       ],
       "assert": {"min_shots": 100, "min_overlays": {"ov168": 2}, "black_wipe_edges": true}
+    },
+    "sinnoh-new-legends": {
+      "description": "Snowpoint Temple B5F post-Cynthia Regieleki and Regidrago twin shrines.",
+      "platforms": ["3ds"],
+      "save": "build/sinnoh/region/snowpoint-regis.sav",
+      "target": "sinnoh-debug",
+      "tags": ["vol3", "sinnoh", "legends"],
+      "crop": "top",
+      "cols": 3,
+      "steps": [
+        {"boot": "continue", "wait_after": 120},
+        {"shot": "01_snowpoint_b5f"}
+      ],
+      "assert": {"no_fatal": true, "no_black": true, "min_shots": 1}
     }
   }
 }

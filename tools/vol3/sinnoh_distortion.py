@@ -592,6 +592,11 @@ def giratina(archive, zone, events, body, text, table, *, zone_base):
 
 
 def spring(archive, zone, events, body, text, table):
+    from tools.vol3.sinnoh_actors import ACTOR_BASE
+    from tools.vol3.sinnoh_events import encounter as wild_encounter
+    from tools.vol3.story_scripts import CMP_LT, make_npc_record
+    from tools.vol3.vol3_layout import VOL3_SINNOH_CHAMPION_STAGE, VOL3_SINNOH_ENAMORUS_WORK
+
     _, messages = scene_data(archive, zone, range(4))
     uid = len(table["npcs"]) + 1
 
@@ -609,5 +614,46 @@ def spring(archive, zone, events, body, text, table):
 
     body, script, _ = append_script_entry(body, home)
     actor(table, events, 0, script, 32, LOCAL_FLAG)
-    body = visibility(body, table, [(RETURN, ROWAN + 1)], [(OPENING, RETURN, script)])
+
+    shrine_uid = len(table["npcs"]) + 1
+    first = max(10, struct.unpack_from("<H", text, 2)[0])
+    messages[first] = "A warm spring breeze swirls over the\nmire. Challenge Enamorus?"
+    messages[first + 1] = "Enamorus descended on the spring wind!"
+    messages[first + 2] = "A gentle breeze lingers by the spring.\nReturn as Sinnoh Champion."
+
+    def enamorus(sb):
+        sb.actors_pause()
+        sb.work_cmp_const(OPENING, VOL3_SINNOH_CHAMPION_STAGE)
+        sb.jump_if(CMP_LT, "locked")
+        sb.confirm(first, "cancel")
+        sb.narrate(first + 1)
+        wild_encounter(sb, 1030, 70, VOL3_SINNOH_ENAMORUS_WORK, shrine_uid)
+        sb.label("locked")
+        sb.narrate(first + 2)
+        sb.label("cancel")
+        end(sb)
+
+    def setup_enamorus(sb):
+        sb.flag_reset(LOCAL_FLAG + 1)
+        sb.work_cmp_const(VOL3_SINNOH_ENAMORUS_WORK, 1)
+        sb.jump_if(CMP_NE, "keep_enamorus")
+        sb.flag_set(LOCAL_FLAG + 1)
+        sb.label("keep_enamorus")
+
+    body, shrine_scr, _ = append_script_entry(body, enamorus)
+    table["npcs"].append(
+        make_npc_record(
+            uid=shrine_uid,
+            obj_id=ACTOR_BASE + 87,
+            scr_id=shrine_scr,
+            x=33,
+            z=18,
+            direction=DIR_DOWN,
+            y_fx=32 * 4096,
+            flag=LOCAL_FLAG + 1,
+        )
+    )
+    body = visibility(
+        body, table, [(RETURN, ROWAN + 1)], [(OPENING, RETURN, script)], setup=setup_enamorus
+    )
     return body, patch_gen5_dialogue_table(text, messages)

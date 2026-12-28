@@ -49,14 +49,14 @@ index b1e5b17629..061e6875a8 100644
  void NNS_SndStrmHandleRelease(NNSSndStrmHandle *handle);
  // In milliseconds
 diff --git a/lib/nnsys/src/snd/snd_arc.c b/lib/nnsys/src/snd/snd_arc.c
-index 61e6ec2346..5316726b76 100644
+index 61e6ec2346..59853731d8 100644
 --- a/lib/nnsys/src/snd/snd_arc.c
 +++ b/lib/nnsys/src/snd/snd_arc.c
 @@ -13,6 +13,43 @@ static void FatDisposeCallback(void *mem, u32 size, u32 data1, u32 data2);
  static void SymbolDisposeCallback(void *mem, u32 size, u32 data1, u32 data2);
  
  static NNSSndArc *sCurrent;
-+static u8 sBoundlessSndArcInfoBuf[0x11000];
++static u8 sBoundlessSndArcInfoBuf[0x14000];
 +static NNSSndArc *sBoundlessSndArcInfoOwner;
 +
 +typedef struct {

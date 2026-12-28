@@ -201,6 +201,8 @@ def guide_index(plan):
         'reserved': sorted(map(species, reservations(plan))),
         'sites': [{'location': g['location'], 'level': g['level'], 'ids': list(map(species, g['captures'])),
                    'region': 'johto' if g['zone'] >= 1024 else 'unova'} for g in plan['postgame']],
+        'sinnohSites': [{'location': loc, 'ids': list(map(species, names))}
+                        for loc, names in plan['sinnoh'].items()],
     }
 
 

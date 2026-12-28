@@ -269,13 +269,28 @@ def hall(archive, zone, events, body, text, table):
     actor(table, events, 6, 0, 0, LOCAL_FLAG)
     body, script, _ = append_script_entry(body, invite)
     actor(table, events, 10, script, 0, LOCAL_FLAG + 1)
-    messages[50] = "Super Contests are unavailable\nin this game."
+    messages[50] = (
+        "I’m sorry, Super Contests are\nsuspended for the season."
+        "[PAGE]The stage lighting and sound rigs\nhaven’t passed inspection since\nthe tremors from Mt. Coronet."
+        "[PAGE]The committee is overhauling the\nauditorium. Until we reopen, folks\nhave been visiting Unova’s Musical!"
+    )
+    messages[51] = (
+        "Practice stages are closed while\ncrews rebuild the main hall."
+        "[PAGE]Fantina still drops by between\nGym matches to check on the rigs,\nso we hope to reopen next season!"
+    )
+    messages[52] = (
+        "Wireless Contest booths are offline\nduring the hall renovations."
+        "[PAGE]You’re welcome to look around the\nlobby, though!"
+    )
+
     for obj in (0, 1, 2):
         uid = len(table["npcs"]) + 1
+        msg_id = 50 + obj
 
-        def reception(sb):
+        def reception(sb, actor_uid=uid, message_id=msg_id):
             sb.actors_pause()
-            sb.say(50, uid)
+            sb.face_player()
+            sb.say(message_id, actor_uid)
             end(sb)
 
         body, entry, _ = append_script_entry(body, reception)

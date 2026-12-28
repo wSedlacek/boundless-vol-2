@@ -8,6 +8,24 @@ export const VOL3_BW1_TRAINER_COUNT = 616;
 export const VOL3_BW1_ZONE_BASE = 1280;
 export const VOL3_WORK_CAMPAIGN_STAGE = 0x51_f0;
 export const VOL3_WORK_IDEOLOGY_CHOICE = 0x51_f1;
+export const VOL3_SINNOH_STORY_WORK = 0x51_da;
+
+const SINNOH_BADGE_THRESHOLDS: readonly number[] = [29, 43, 53, 68, 72, 78, 86, 97];
+
+export function vol3SinnohBadgesFromWork(progress: number): number {
+  let count = 0;
+  for (const threshold of SINNOH_BADGE_THRESHOLDS) {
+    if (progress >= threshold) {
+      count++;
+    }
+  }
+  return count;
+}
+
+export function vol3SinnohBadgeMaskFromWork(progress: number): number {
+  const count = vol3SinnohBadgesFromWork(progress);
+  return count > 0 ? (1 << count) - 1 : 0;
+}
 
 /** Option A Mainland-first Johto Gym badge bit index in RGNF 0x3F62..0x3F69 for Act III chapters v3-a3-2..v3-a3-9. */
 export const ACT3_MAINLAND_BADGE_BITS: readonly number[] = [3, 4, 5, 0, 1, 2, 6, 7];
@@ -875,6 +893,23 @@ export function evaluateVol3Progress(input: Vol3SyncInput): Array<[string, strin
       ['obj:v3-ch-9:4', 'Act I Post Game · Elite Four Rematch & Champion Alder', hasBw1Win(407)],
     ];
     for (const [k, lbl, ok] of act1Objectives) {
+      if (ok) {
+        add(k, lbl);
+      }
+    }
+  }
+
+  const sinnohProgress = Number(workVars[VOL3_SINNOH_STORY_WORK] ?? 0);
+  if (sinnohProgress > 0) {
+    const sBadges = vol3SinnohBadgesFromWork(sinnohProgress);
+    const sinnohObjectives: ReadonlyArray<readonly [string, string, boolean]> = [
+      ['obj:v3-sinnoh:0', 'Sinnoh · Twinleaf & Lake Verity Starter', sinnohProgress >= 9],
+      ['obj:v3-sinnoh:1', 'Sinnoh · Coal, Forest, Relic & Cobble Badges', sBadges >= 4],
+      ['obj:v3-sinnoh:2', 'Sinnoh · Fen, Mine, Icicle & Distortion World', sBadges >= 7],
+      ['obj:v3-sinnoh:3', 'Sinnoh · Beacon Badge & Champion Cynthia', sinnohProgress >= 105],
+      ['obj:v3-sinnoh:4', 'Sinnoh · Battle Zone & National Dex', sinnohProgress >= 106],
+    ];
+    for (const [k, lbl, ok] of sinnohObjectives) {
       if (ok) {
         add(k, lbl);
       }

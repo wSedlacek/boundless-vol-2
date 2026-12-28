@@ -12,6 +12,17 @@
 #include "constants/types.h"
 #include "field/event/event_trial_house_work.h"
 #include "vol3_frontier_ui.h"
+#if defined(SDK_PORT_3DS)
+#include "port_wide_layout.h"
+
+/* Arcade game board: black left curtain (col 35, clear of player icons) and
+ * crimson right curtain (col 220, clear of foe icons) fill the wide wings. */
+static const short kArcadeWideMain[][8] = {
+    WIDE_FILL(WIDE_BG(1), 0, 192, -32, 0, 35),
+    WIDE_FILL(WIDE_BG(1), 0, 192, 256, 288, 220),
+    WIDE_MOVE(WIDE_BG(1), 0, 192, 0, 256, 0),
+};
+#endif
 #include "nitro/hw.h"
 #include "gfl/gfl_graphics.h"
 #include "gfl/graphics/graphics_bg_system.h"
@@ -105,6 +116,9 @@ static bool start_board(Board *board, TrialHouseWork *work)
     GFL_ArcSystemRead(board->panels, 211, 3090);
     u16 backdrop[16];
     board->planes = vol3_frontier_hide_field();
+#if defined(SDK_PORT_3DS)
+    WIDE_LAYOUT(WIDE_ENGINE_MAIN, kArcadeWideMain);
+#endif
     memcpy(board->previous, (const void *)(HW_BG_PLTT + BOARD_PALETTE * 32), sizeof(board->previous));
     GFL_ArcSystemReadRange(backdrop, 211, 3091, 0, 32);
     GFL_ArcSystemReadRange(BmpWindow_GetBitmap(board->window)->pixels, 211, 3091, 32, 768 * 32);

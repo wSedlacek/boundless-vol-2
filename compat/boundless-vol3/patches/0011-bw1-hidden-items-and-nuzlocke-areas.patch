@@ -62,7 +62,7 @@ index eddd76907e..0dddc0a88f 100644
  }
  
 diff --git a/src/app/dowsing/dowsing.c b/src/app/dowsing/dowsing.c
-index eaff442b4b..cbb77b9570 100644
+index eaff442b4b..0b973f27ba 100644
 --- a/src/app/dowsing/dowsing.c
 +++ b/src/app/dowsing/dowsing.c
 @@ -31,6 +31,9 @@
@@ -86,39 +86,59 @@ index eaff442b4b..cbb77b9570 100644
  } DowsingSearch;
  
  // A hidden item that the search found
-@@ -287,6 +294,31 @@ static BOOL DowsingSearch_Next(DowsingSearch *search, DowsingHit *hit, u32 mode,
+@@ -287,13 +294,49 @@ static BOOL DowsingSearch_Next(DowsingSearch *search, DowsingHit *hit, u32 mode,
      const HiddenItem *items = GetHiddenItems(&count);
      const HiddenItem *extraItems = (const HiddenItem *)bb2_al4_ptr(0x02217E9Cu, 144u * sizeof(HiddenItem));
      u32 totalCount = (extraItems != NULL) ? (213u + 144u) : (u32)count;
 +    u16 bw1Count;
 +    const HiddenItem *bw1Items = VOL3_IS_BW1_ZONE(zoneId) ? vol3_bw1_hidden_items(&bw1Count) : NULL;
++    BOOL customTable = FALSE;
 +
 +    if (zoneId - VOL3_SINNOH_ZONE_BASE < VOL3_SINNOH_ZONE_COUNT) {
-+        if (zoneId != search->sinnohZone) {
-+            u32 n;
-+            ZoneBGEntity *bg = GetZoneProxiesAndCount(GameData_GetEventData(search->game), &n);
-+            search->sinnohCount = 0;
-+            search->sinnohZone = zoneId;
-+            search->index = 0;
-+            for (u32 i = 0; i < n && search->sinnohCount < NELEMS(search->sinnoh); ++i) {
-+                if (bg[i].condition != BG_ENTITY_CONDITION_HIDDEN_ITEM || !VOL3_IS_SINNOH_HIDDEN(bg[i].direction)) {
-+                    continue;
++        u16 sinnohAllCount = 0;
++        const HiddenItem *sinnohAll = vol3_sinnoh_hidden_items(&sinnohAllCount);
++        if (sinnohAll != NULL) {
++            items = sinnohAll;
++            totalCount = sinnohAllCount;
++            customTable = TRUE;
++        } else {
++            if (zoneId != search->sinnohZone) {
++                u32 n;
++                ZoneBGEntity *bg = GetZoneProxiesAndCount(GameData_GetEventData(search->game), &n);
++                search->sinnohCount = 0;
++                search->sinnohZone = zoneId;
++                search->index = 0;
++                for (u32 i = 0; i < n && search->sinnohCount < NELEMS(search->sinnoh); ++i) {
++                    if (bg[i].condition != BG_ENTITY_CONDITION_HIDDEN_ITEM || !VOL3_IS_SINNOH_HIDDEN(bg[i].direction)) {
++                        continue;
++                    }
++                    HiddenItem *item = &search->sinnoh[search->sinnohCount++];
++                    *item = (HiddenItem){ bg[i].direction - HIDDEN_ITEM_FLAG_START, 0, 0, zoneId,
++                                          bg[i].pos.grid[0], bg[i].pos.grid[2] };
 +                }
-+                HiddenItem *item = &search->sinnoh[search->sinnohCount++];
-+                *item = (HiddenItem){ bg[i].direction - HIDDEN_ITEM_FLAG_START, 0, 0, zoneId,
-+                                      bg[i].pos.grid[0], bg[i].pos.grid[2] };
 +            }
++            items = search->sinnoh;
++            totalCount = search->sinnohCount;
++            customTable = TRUE;
 +        }
-+        items = search->sinnoh;
-+        totalCount = search->sinnohCount;
 +    } else if (bw1Items != NULL) {
 +        items = bw1Items;
 +        totalCount = bw1Count;
++        customTable = TRUE;
 +    }
  
      if (mode <= 1) {
          if (!GetZoneIsHiddenGroto(zoneId)) {
-@@ -358,6 +390,8 @@ DowsingWork *Dowsing_Create(HeapID heapId, HeapID subscreenHeapId, FieldSubscree
+             while (search->index < totalCount) {
+                 candidate.type = HIT_HIDDEN_ITEM;
+-                candidate.item = (search->index < 213u) ? &items[search->index]
+-                                                        : &extraItems[search->index - 213u];
++                candidate.item = (customTable || search->index < 213u) ? &items[search->index]
++                                                                       : &extraItems[search->index - 213u];
+                 if (DowsingSearch_IsHere(search, &candidate)) {
+                     found = TRUE;
+                     hit->type = candidate.type;
+@@ -358,6 +401,8 @@ DowsingWork *Dowsing_Create(HeapID heapId, HeapID subscreenHeapId, FieldSubscree
      eventWork = GameData_GetEventWork(gameData);
      GameData_GetSaveControl(gameData);
      work->search = DowsingSearch_Create(work->heapId, eventWork);
@@ -127,13 +147,15 @@ index eaff442b4b..cbb77b9570 100644
      G2x_SetBlendAlpha_(REG_DB_BLDCNT_ADDR, 0x10, 0x18, 1, 7);
      GFL_NetSetIconScreen(FALSE, work->heapId);
      return work;
-@@ -447,7 +481,8 @@ void Dowsing_Update(DowsingWork *work, BOOL active) {
+@@ -447,7 +492,10 @@ void Dowsing_Update(DowsingWork *work, BOOL active) {
      zoneIsMatrix0 = FALSE;
      if (RangeCheckChunkCoordinateWorld(matrix, pos->x, pos->z) == TRUE) {
          zoneId = GetZoneIDAtMatrixXZWorld(matrix, pos->x, pos->z);
 -        zoneIsMatrix0 = GetIsZoneMatrix0(zoneId);
 +        zoneIsMatrix0 = GetIsZoneMatrix0(zoneId) ||
-+                        (VOL3_IS_BW1_ZONE(zoneId) && GetZoneMatrixId(zoneId) == VOL3_BW1_MATRIX_BASE);
++                        (VOL3_IS_BW1_ZONE(zoneId) && GetZoneMatrixId(zoneId) == VOL3_BW1_MATRIX_BASE) ||
++                        (VOL3_IS_SINNOH_ZONE(zoneId) &&
++                         GetZoneMatrixId(zoneId) == GetZoneMatrixId(VOL3_SINNOH_ZONE_BASE + 3u));
      }
  
      minX = playerX - SEARCH_LEFT;
@@ -213,7 +235,7 @@ index dcc20a706f..9e6c55f691 100644
  }
  
 diff --git a/src/system/game/game_event_work.c b/src/system/game/game_event_work.c
-index 2146c94123..e604cdedf0 100644
+index 2146c94123..7d283c874f 100644
 --- a/src/system/game/game_event_work.c
 +++ b/src/system/game/game_event_work.c
 @@ -4,6 +4,7 @@
@@ -224,13 +246,18 @@ index 2146c94123..e604cdedf0 100644
  #include "vol3_save_timeskip.h"
  #include "vol3_campaign.h"
  
-@@ -90,6 +91,16 @@ static u8 *EventWork_GetFlagBytePtr(EventWork *eventWork, u16 flag) {
+@@ -90,6 +91,21 @@ static u8 *EventWork_GetFlagBytePtr(EventWork *eventWork, u16 flag) {
      if (flag == 0) {
          return NULL;
      }
 +    if ((u32)(flag - VOL3_SINNOH_HABITAT_FLAG) < 64u) {
 +        unsigned index = flag - VOL3_SINNOH_HABITAT_FLAG;
 +        u16 *word = bb2_event_work_get_work_ptr(VOL3_SINNOH_HABITAT_WORK + index / 16);
++        return (u8 *)word + (index % 16) / 8;
++    }
++    if ((u32)(flag - VOL3_SINNOH_NUZLOCKE_FLAG) < 64u) {
++        unsigned index = flag - VOL3_SINNOH_NUZLOCKE_FLAG;
++        u16 *word = bb2_event_work_get_work_ptr(VOL3_SINNOH_NUZLOCKE_WORK + index / 16);
 +        return (u8 *)word + (index % 16) / 8;
 +    }
 +    if (VOL3_IS_SINNOH_HIDDEN(flag)) {

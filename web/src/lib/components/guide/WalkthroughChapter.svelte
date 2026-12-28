@@ -203,7 +203,11 @@
 
     {#each content.blocks.slice(range?.start, range?.end) as item (item.key)}
       {#if item.kind === 'stage'}
-        <WalkthroughStage stage={item.stage} id={item.id} machineScope={section.act} />
+        <WalkthroughStage
+          stage={item.stage}
+          id={item.id}
+          machineScope={section.act === 'sinnoh' ? undefined : section.act}
+        />
       {:else if item.kind === 'zone'}
         <div
           id={`v3-a3-${item.zoneId}`}

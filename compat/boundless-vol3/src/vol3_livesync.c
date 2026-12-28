@@ -25,6 +25,8 @@ static uint16_t sShadowBw1Works[VOL3_BW1_WORK_COUNT];
 static uint8_t sShadowCampaignStage;
 static uint8_t sShadowIdeologyChoice;
 static uint8_t sShadowBw1Badges;
+static uint16_t sShadowSinnohStage;
+static uint8_t sShadowSinnohBadges;
 
 static void vol3_u16_to_utf8(const uint16_t *src, size_t maxChars, char *dst, size_t dstCap)
 {
@@ -158,9 +160,32 @@ void LiveSyncExt_DiffVol3(void)
         sShadowCampaignStage = st->campaign_stage;
         sShadowIdeologyChoice = st->bw1_ideology_choice;
         sShadowBw1Badges = st->bw1_badges;
+        {
+            uint16_t *sp = bb2_event_work_get_work_ptr(VOL3_SINNOH_STORY_WORK);
+            sShadowSinnohStage = sp != NULL ? *sp : 0u;
+            sShadowSinnohBadges = vol3_sinnoh_badges(sShadowSinnohStage);
+        }
         sVol3ShadowGen = gen;
         sVol3ShadowInit = 1u;
         return;
+    }
+
+    {
+        uint16_t *sp = bb2_event_work_get_work_ptr(VOL3_SINNOH_STORY_WORK);
+        uint16_t curStage = sp != NULL ? *sp : 0u;
+        if (curStage != sShadowSinnohStage) {
+            uint16_t prevStage = sShadowSinnohStage;
+            uint8_t curBadges = vol3_sinnoh_badges(curStage);
+            sShadowSinnohStage = curStage;
+            NitroPort_LiveSyncEmitWork(VOL3_SINNOH_STORY_WORK, prevStage, curStage);
+            if (curBadges > sShadowSinnohBadges) {
+                uint8_t mask = (uint8_t)((1u << curBadges) - 1u);
+                for (uint8_t b = sShadowSinnohBadges; b < curBadges; ++b) {
+                    NitroPort_LiveSyncEmitBadge(3u, (uint8_t)(b + 1u), mask, LiveSyncExt_GetJohtoBadgeMask());
+                }
+                sShadowSinnohBadges = curBadges;
+            }
+        }
     }
 
     if (st->campaign_stage != sShadowCampaignStage) {
