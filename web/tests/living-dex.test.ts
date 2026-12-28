@@ -156,12 +156,12 @@ describe('Boundless Black 2 1 MiB Living Dex Organizer', () => {
 
   test.each([
     [0, 0],
-    [0x5057, 168],
-    [0x5058, 772],
-    [0x5059, 2188],
-    [0x505a, 2656],
-    [0x505b, 5072],
-    [0x505c, 5168],
+    [0x50_57, 168],
+    [0x50_58, 772],
+    [0x50_59, 2188],
+    [0x50_5a, 2656],
+    [0x50_5b, 5072],
+    [0x50_5c, 5168],
   ])('Vol. III banks and vault survive Living Dex export (format %i, %i bytes)', (format, size) => {
     const save = new Uint8Array(2 ** 21);
     save.set(makeSyntheticBb2Save());
@@ -172,7 +172,7 @@ describe('Boundless Black 2 1 MiB Living Dex Organizer', () => {
     campaign.writeUInt16LE(format, 566);
     const digest = createHash('sha256').update(campaign.subarray(0, 2948)).digest();
     campaign.set(digest, 2948);
-    const start = format === 0x505c ? 3008 : 3072;
+    const start = format === 0x50_5c ? 3008 : 3072;
     const marker = (raw: Uint8Array) =>
       createHash('sha256')
         .update(slotHash(raw))
