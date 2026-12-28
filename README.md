@@ -161,6 +161,7 @@ PYTHONPATH=. .venv/bin/python3 tools/vol2/generate_vol2_docs.py
 - **Background_Border_33 & rep0mancer** — *Boundless Black 2 Definitive Edition* (63 extra moves over Base `v1.1.0`, learnsets & TM195–TM199)
 - **teezgo** — *Boundless Black 2 Complete OST Patch (Trainers & Legendaries)* (`V26`) and *Boundless Black 2 Battle Transitions* (`V28`, 35 legendary cut-ins)
 - **CharizardMT** — *Boundless Black 2 Deluxe Edition* patch. We adapted his [242-track jukebox catalog](shared/jukebox_catalog.h) and its 11 categories for DS and New 3DS. His patch also supplied [130 dialogue and tournament text edits](data/nds/deluxe_dialogue_polish.json) and fixes for truncated Pokédex entries.
+- **KarasKoa** — *Boundless Black 2 Hardcore* ([Alpha 1.6 documentation](https://docs.google.com/spreadsheets/d/1uHE3KfQQvRcA8Cb6KaOfgcs6k1xuo2aiUbBLWfw-1fY/edit?gid=18193042#gid=18193042)). Inspired Vol. II & Vol. III's symmetric Gym & Elite Four Field Effects (beginning from Virbank's Live Amplifiers, Castelia's Silk Canopy, and Opelucid's Counterweight), stone-based Eeveelutions, and targeted evolution, learnset, and accuracy refinements.
 - **Overworld Encounters** ([shared by Background_Border_33](https://www.reddit.com/r/PkmnBoundlessBlack2/comments/1y8s7gt/romhack_author_gave_me_the_ok_to_share_the/)) — *Boundless Black 2 Overworld Encounters*
 
 See the full recursive attribution list (base-hack artists, native 3DS engine upstreams, research sources, tooling, and AI disclosures) on the [Strategy Guide Credits page](https://vol2.pokebw.dev/credits).

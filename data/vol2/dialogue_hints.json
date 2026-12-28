@@ -11,49 +11,49 @@
       "gym": "Virbank City Gym (Roxie)",
       "bank_id": 181,
       "line_id": 1,
-      "text": "Roxie leaves Toxic Spikes at your\nfeet. Poison makes Venoshock sting[SCROLL]\ntwice as much![PAGE]\nSend in a grounded Poison type to soak\nup the spikes. A Pecha Berry cures[SCROLL]\npoison once."
+      "text": "Roxie leaves Toxic Spikes at your\nfeet. Poison makes Venoshock sting[SCROLL]\ntwice as much![PAGE]\nField - Live Amplifiers: sound moves\ndeal 20% more damage for both sides![PAGE]\nSend in a grounded Poison type to soak\nup the spikes. A Pecha Berry cures[SCROLL]\npoison once."
     },
     {
       "gym": "Castelia City Gym (Burgh)",
       "bank_id": 35,
       "line_id": 6,
-      "text": "Climb through the cocoons to reach\nBurgh. Sticky Web slows newcomers.[PAGE]\nClear the web or send in a flier. Save\na Fire attack for Mega Scizor!"
+      "text": "Climb through the cocoons to reach\nBurgh. Sticky Web slows newcomers.[PAGE]\nField - Silk Canopy: targets with\nlowered Speed take 20% more damage![PAGE]\nClear the web or send in a flier. Save\na Fire attack for Mega Scizor!"
     },
     {
       "gym": "Nimbasa City Gym (Elesa)",
       "bank_id": 73,
       "line_id": 20,
-      "text": "Follow the catwalk to Elesa.[PAGE]\nVolt Switch lets her hit you and\nslip away. A Ground type can break[SCROLL]\nthe chain. Watch for coverage!"
+      "text": "Follow the catwalk to Elesa.[PAGE]\nField - Catwalk Spotlight: pivoting\nattacks hit 30% harder for both sides![PAGE]\nVolt Switch lets her hit you and\nslip away. A Ground type can break[SCROLL]\nthe chain. Watch for coverage!"
     },
     {
       "gym": "Driftveil City Gym (Clay)",
       "bank_id": 108,
       "line_id": 22,
-      "text": "Clay likes a Sandstorm. His ace gets\nfaster in the sand![PAGE]\nChange the weather or bring a Water\nattack that strikes first."
+      "text": "Clay's Gym opens in a Sandstorm.\nHis ace gets faster in the sand![PAGE]\nChange the weather or bring a Water\nattack that strikes first."
     },
     {
       "gym": "Mistralton City Gym (Skyla)",
       "bank_id": 127,
       "line_id": 8,
-      "text": "Hide behind the walls when the wind\npicks up. Skyla uses Tailwind to race[SCROLL]\nahead.[PAGE]\nSlow her team down or stall out the\nwind. Rock attacks help too!"
+      "text": "Hide behind the walls when the wind\npicks up. Skyla uses Tailwind to race[SCROLL]\nahead.[PAGE]\nField - Wind Tunnel: Flying-type moves\ndeal 20% more damage for both sides![PAGE]\nSlow her team down or stall out the\nwind. Rock attacks help too!"
     },
     {
       "gym": "Mistralton City Gym (Skyla - alt line)",
       "bank_id": 127,
       "line_id": 9,
-      "text": "Hide behind the walls when the wind\npicks up. Skyla uses Tailwind to race[SCROLL]\nahead.[PAGE]\nSlow her team down or stall out the\nwind. Rock attacks help too!"
+      "text": "Hide behind the walls when the wind\npicks up. Skyla uses Tailwind to race[SCROLL]\nahead.[PAGE]\nField - Wind Tunnel: Flying-type moves\ndeal 20% more damage for both sides![PAGE]\nSlow her team down or stall out the\nwind. Rock attacks help too!"
     },
     {
       "gym": "Opelucid City Gym (Drayden)",
       "bank_id": 140,
       "line_id": 21,
-      "text": "Ride the dragon's head up to Drayden.\nHis Haxorus can build speed and power.[PAGE]\nKeep the pressure on. Save an Ice\nattack or a Fairy type for the climb."
+      "text": "Ride the dragon's head up to Drayden.\nHis Haxorus can build speed and power.[PAGE]\nField - Counterweight: taking a hit\nfirst boosts your attack by 20%![PAGE]\nKeep the pressure on. Save an Ice\nattack or a Fairy type for the climb."
     },
     {
       "gym": "Humilau City Gym (Marlon)",
       "bank_id": 190,
       "line_id": 10,
-      "text": "Hop across the lily pads to Marlon.\nRain speeds up his swimmers and powers[SCROLL]\nup Water attacks.[PAGE]\nChange the weather or bring a sturdy\nGrass type. Keep an eye out for Ice[SCROLL]\nattacks!"
+      "text": "Hop across the lily pads to Marlon.\nThis arena opens in steady Rain![PAGE]\nRain speeds up his swimmers and powers\nup Water attacks for both sides.[PAGE]\nChange the weather or bring a sturdy\nGrass type. Keep an eye out for Ice[SCROLL]\nattacks!"
     },
     {
       "gym": "Violet City Gym (Falkner)",
@@ -65,7 +65,7 @@
       "gym": "Azalea Town Gym (Bugsy)",
       "bank_id": 798,
       "line_id": 0,
-      "text": "Bugsy likes to switch attackers to\nkeep you guessing.[PAGE]\nPack Flying for Mega Heracross and\nFire for Scizor! Rocks punish swaps."
+      "text": "Bugsy likes to switch attackers to\nkeep you guessing.[PAGE]\nField - Swarm Season: Bug-type moves\ndeal 20% more damage for both sides![PAGE]\nPack Flying for Mega Heracross and\nFire for Scizor! Rocks punish swaps."
     },
     {
       "gym": "Goldenrod City Gym (Whitney)",
@@ -77,31 +77,31 @@
       "gym": "Ecruteak City Gym (Morty)",
       "bank_id": 771,
       "line_id": 7,
-      "text": "Morty likes to disrupt your plans\nbefore Gengar takes the stage.[PAGE]\nDark attacks help. A quick strike can\nfinish a fast Ghost."
+      "text": "Morty likes to disrupt your plans\nbefore Gengar takes the stage.[PAGE]\nField - Haunted Floor: Ghost-type moves\ndeal 20% more damage for both sides![PAGE]\nDark attacks help. A quick strike can\nfinish a fast Ghost."
     },
     {
       "gym": "Cianwood City Gym (Chuck)",
       "bank_id": 754,
       "line_id": 2,
-      "text": "Chuck hits hard with Fighting moves\nfrom both sides.[PAGE]\nOne tough defender may not be enough.\nBring a flier and a Fairy type."
+      "text": "Chuck's waterfall opens the fight\nin steady Rain for both sides![PAGE]\nHe hits hard with Fighting moves from\nboth sides. Bring a flier and a Fairy."
     },
     {
       "gym": "Olivine City Gym (Jasmine)",
       "bank_id": 749,
       "line_id": 9,
-      "text": "Jasmine's Magnezone floats on\nan Air Balloon.[PAGE]\nPop the balloon with a hit first. Save\na special Water attack for Steelix."
+      "text": "Jasmine's Magnezone floats on\nan Air Balloon.[PAGE]\nField - Lighthouse Forge: Steel moves\ndeal 20% more damage for both sides![PAGE]\nPop the balloon with a hit first. Save\na special Water attack for Steelix."
     },
     {
       "gym": "Blackthorn City Gym (Clair)",
       "bank_id": 845,
       "line_id": 0,
-      "text": "Clair's Garchomp carries a berry that\nsoftens Ice hits. Watch Kingdra![PAGE]\nTry a Fairy attack, but keep an answer\nfor Poison types in reserve."
+      "text": "Clair's Garchomp carries a berry that\nsoftens Ice hits. Watch Kingdra![PAGE]\nField - Dragon's Den: Dragon-type moves\ndeal 20% more damage for both sides![PAGE]\nTry a Fairy attack, but keep an answer\nfor Poison types in reserve."
     },
     {
       "gym": "Mahogany Town Gym (Pryce)",
       "bank_id": 835,
       "line_id": 0,
-      "text": "Pryce calls in snow with Abomasnow.\nHis team can race ahead in it.[PAGE]\nChange the weather early. Keep a Fire\nor Steel attack ready."
+      "text": "Pryce's rink opens in Snow, backed by\nAbomasnow. His team races ahead in it.[PAGE]\nChange the weather early. Keep a Fire\nor Steel attack ready."
     },
     {
       "gym": "Unova Pokémon League Lobby (Elite Four & Iris)",
@@ -113,7 +113,7 @@
       "gym": "Unova Pokémon League Plaza Statue (Individual E4 & Iris Briefings)",
       "bank_id": 156,
       "line_id": 0,
-      "text": "Engraved on the League Statue:[PAGE]\nSW - Shauntal: Will-O-Wisp, Hex, and\nMega Chandelure. Bring Dark breakers![PAGE]\nNW - Grimsley: Knock Off, Dark pivots,\nand Mega Absol. Bring Fairy or Fighting![PAGE]\nSE - Marshal: Guts Conkeldurr, Fighting\nbruisers, and Mega Lucario. Go Flying![PAGE]\nNE - Caitlin: Calm Mind sweepers,\nMetagross, Mega Gardevoir. Bring Dark![PAGE]\nSummit - Champion Iris: Hydreigon,\nMega Salamence, and Sash Haxorus![SCROLL]\nPrep Fairy, Ice, and priority moves!"
+      "text": "Engraved on the League Statue:[PAGE]\nSW - Shauntal (Cliffhanger: <=1/3 HP\n+30%): Will-O-Wisp, Hex, Mega[SCROLL]\nChandelure. Bring Dark breakers![PAGE]\nNW - Grimsley (All In: <100% acc +20%):\nKnock Off, Dark pivots, Mega Absol.[SCROLL]\nBring Fairy or Fighting![PAGE]\nSE - Marshal (Iron Dojo: contact +20%):\nGuts Conkeldurr, Mega Lucario. Flying![PAGE]\nNE - Caitlin (Astral Chamber: her type\n+20%): Calm Mind sweepers, Metagross,[SCROLL]\nMega Gardevoir. Bring Dark![PAGE]\nSummit - Champion Iris: clean rules!\nHydreigon, Mega Salamence, Haxorus![SCROLL]\nPrep Fairy, Ice, and priority moves!"
     },
     {
       "gym": "Cianwood Gym Leader Intro (Chuck - Unova Champ Reactivity)",

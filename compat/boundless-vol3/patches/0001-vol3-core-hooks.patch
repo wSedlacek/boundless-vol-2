@@ -523,7 +523,7 @@ index 54fae2a877..d436e6e3b4 100644
      return EventWork_FlagGet(eventWork, flag);
  }
 diff --git a/src/battle/server/server_flow.c b/src/battle/server/server_flow.c
-index b5d60a0ee5..9e7fc2fd0f 100644
+index 04a99f3586..eb1e4ab0b2 100644
 --- a/src/battle/server/server_flow.c
 +++ b/src/battle/server/server_flow.c
 @@ -4,6 +4,7 @@
@@ -534,7 +534,7 @@ index b5d60a0ee5..9e7fc2fd0f 100644
  #include "battle/battle_action.h"
  #include "battle/battle_action_order.h"
  #include "battle/battle_display.h"
-@@ -1003,7 +1004,7 @@ u32 ServerControl_CheckObedience(BattleServerFlow *flow, BattleMon *mon) {
+@@ -1007,7 +1008,7 @@ u32 ServerControl_CheckObedience(BattleServerFlow *flow, BattleMon *mon) {
              badges = GetBadgeCount(flow->mainModule);
              if (badges < 8) {
                  level = GetBattleMonStat(mon, BATTLEMON_LEVEL);
@@ -543,7 +543,7 @@ index b5d60a0ee5..9e7fc2fd0f 100644
                  if (level <= maxLevel) {
                      return OBEDIENCE_OBEYS;
                  }
-@@ -5768,7 +5769,7 @@ BOOL ServerControl_GiveExp(BattleServerFlow *flow, BattleParty *party, const Bat
+@@ -5772,7 +5773,7 @@ BOOL ServerControl_GiveExp(BattleServerFlow *flow, BattleParty *party, const Bat
          if (entries[i].exp != 0) {
              BattleMon *mon = BattleParty_GetMon(party, i);
              u32 exp = entry->exp;

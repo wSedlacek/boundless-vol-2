@@ -17065,12 +17065,12 @@
       "name": "Leader Lenora (Nacrene Gym)",
       "split": 1,
       "cap": 21,
-      "bw1Lesson": "Keep a resist healthy for the turn after a knockout. Switch if Hypnosis puts your attacker to sleep.",
+      "bw1Lesson": "Field Effect — Museum Hush: Damaging sound moves deal half damage in the quiet library. Keep a resist healthy for the turn after a knockout. Switch if Hypnosis puts your attacker to sleep.",
       "plan": {
         "title": "Block the revenge hit",
         "tag": "3 PICKS",
         "prep": "Catch these partners in grass at the listed levels. Keep the moves shown as you train to Lv 21.",
-        "gameplan": "Keep a resist healthy for the turn after a knockout. Switch if Hypnosis puts your attacker to sleep.",
+        "gameplan": "Field Effect — Museum Hush: Damaging sound moves deal half damage in the quiet library. Keep a resist healthy for the turn after a knockout. Switch if Hypnosis puts your attacker to sleep.",
         "counters": [
           {
             "species": "Aron",
@@ -17164,12 +17164,12 @@
       "name": "Leader Burgh (BW1 Castelia Gym)",
       "split": 2,
       "cap": 25,
-      "bw1Lesson": "Keep birds out of Rock Blast. Once Dwebble falls, use physical attacks that ignore Struggle Bug’s Special Attack drop.",
+      "bw1Lesson": "Field Effect — Silk Canopy: Attacks deal 20% more damage to targets with lowered Speed. Keep birds out of Rock Blast. Once Dwebble falls, use physical attacks that ignore Struggle Bug’s Special Attack drop.",
       "plan": {
         "title": "Break the shell before switching",
         "tag": "3 PICKS",
         "prep": "Catch these partners in grass at the listed levels. Keep the moves shown as you train to Lv 25.",
-        "gameplan": "Keep birds out of Rock Blast. Once Dwebble falls, use physical attacks that ignore Struggle Bug’s Special Attack drop.",
+        "gameplan": "Field Effect — Silk Canopy: Attacks deal 20% more damage to targets with lowered Speed. Keep birds out of Rock Blast. Once Dwebble falls, use physical attacks that ignore Struggle Bug’s Special Attack drop.",
         "counters": [
           {
             "species": "Doduo",
@@ -17276,12 +17276,12 @@
       "name": "Leader Elesa (BW1 Nimbasa Roller Coaster)",
       "split": 3,
       "cap": 30,
-      "bw1Lesson": "Open with damage so Encore cannot trap a setup move. Emolga and Manectric can paralyze you, which doubles Toxtricity’s Hex. Keep a special attacker in reserve.",
+      "bw1Lesson": "Field Effect — Catwalk Spotlight: U-turn, Volt Switch, and Flip Turn deal 30% more damage. Open with damage so Encore cannot trap a setup move. Emolga and Manectric can paralyze you, which doubles Toxtricity’s Hex. Keep a special attacker in reserve.",
       "plan": {
         "title": "Escape the Encore trap",
         "tag": "3 PICKS",
         "prep": "Catch these partners in grass at the listed levels. Keep the moves shown as you train to Lv 30.",
-        "gameplan": "Open with damage so Encore cannot trap a setup move. Emolga and Manectric can paralyze you, which doubles Toxtricity’s Hex. Keep a special attacker in reserve.",
+        "gameplan": "Field Effect — Catwalk Spotlight: U-turn, Volt Switch, and Flip Turn deal 30% more damage. Open with damage so Encore cannot trap a setup move. Emolga and Manectric can paralyze you, which doubles Toxtricity’s Hex. Keep a special attacker in reserve.",
         "counters": [
           {
             "species": "Baltoy",
@@ -17388,12 +17388,12 @@
       "name": "Leader Clay (BW1 Driftveil Gym)",
       "split": 4,
       "cap": 35,
-      "bw1Lesson": "Hit Toedscruel with Ice before Trick Room pays off. Count the remaining turns before bringing a fast attacker into Mega Camerupt.",
+      "bw1Lesson": "Field Effect — Mine Dust: Battle opens in a Sandstorm until either side changes weather. Hit Toedscruel with Ice before Trick Room pays off. Count the remaining turns before bringing a fast attacker into Mega Camerupt.",
       "plan": {
         "title": "Run down Trick Room",
         "tag": "3 PICKS",
         "prep": "Catch these partners in grass at the listed levels. Keep the moves shown as you train to Lv 35.",
-        "gameplan": "Hit Toedscruel with Ice before Trick Room pays off. Count the remaining turns before bringing a fast attacker into Mega Camerupt.",
+        "gameplan": "Field Effect — Mine Dust: Battle opens in a Sandstorm until either side changes weather. Hit Toedscruel with Ice before Trick Room pays off. Count the remaining turns before bringing a fast attacker into Mega Camerupt.",
         "counters": [
           {
             "species": "Maractus",
@@ -17513,12 +17513,12 @@
       "name": "Leader Skyla (BW1 Mistralton Cannon Gym)",
       "split": 5,
       "cap": 40,
-      "bw1Lesson": "Keep an Electric attacker ready for Skarmory. Limit grounded switches after Spikes and push Archeops below half health quickly.",
+      "bw1Lesson": "Field Effect — Wind Tunnel: Flying-type moves deal 20% more damage for both sides. Keep an Electric attacker ready for Skarmory. Limit grounded switches after Spikes and push Archeops below half health quickly.",
       "plan": {
         "title": "Deny safe landings",
         "tag": "3 PICKS",
         "prep": "Catch these partners in grass at the listed levels. Keep the moves shown as you train to Lv 40.",
-        "gameplan": "Keep an Electric attacker ready for Skarmory. Limit grounded switches after Spikes and push Archeops below half health quickly.",
+        "gameplan": "Field Effect — Wind Tunnel: Flying-type moves deal 20% more damage for both sides. Keep an Electric attacker ready for Skarmory. Limit grounded switches after Spikes and push Archeops below half health quickly.",
         "counters": [
           {
             "species": "Zebstrika",
@@ -17638,12 +17638,12 @@
       "name": "Leader Brycen (Icirrus Ice Gym)",
       "split": 6,
       "cap": 44,
-      "bw1Lesson": "Use physical attacks into Mirror Coat. Save a non-damaging move for the turn after Froslass uses Destiny Bond.",
+      "bw1Lesson": "Field Effect — Glacier Rink: Battle opens in Snow until either side changes weather. Use physical attacks into Mirror Coat. Save a non-damaging move for the turn after Froslass uses Destiny Bond.",
       "plan": {
         "title": "Wait out Destiny Bond",
         "tag": "3 PICKS",
         "prep": "Catch these partners in grass at the listed levels. Keep the moves shown as you train to Lv 44.",
-        "gameplan": "Use physical attacks into Mirror Coat. Save a non-damaging move for the turn after Froslass uses Destiny Bond.",
+        "gameplan": "Field Effect — Glacier Rink: Battle opens in Snow until either side changes weather. Use physical attacks into Mirror Coat. Save a non-damaging move for the turn after Froslass uses Destiny Bond.",
         "counters": [
           {
             "species": "Gurdurr",
@@ -17763,12 +17763,12 @@
       "name": "Leader Drayden / Iris (BW1 Opelucid Gym)",
       "split": 7,
       "cap": 48,
-      "bw1Lesson": "Deal with the rock setter first. Haxorus uses Dragon Tail to drag teammates through hazards. A Fairy can stop that attack.",
+      "bw1Lesson": "Field Effect — Counterweight: Taking damage earlier in the turn boosts your attack by 20%. Deal with the rock setter first. Haxorus uses Dragon Tail to drag teammates through hazards. A Fairy can stop that attack.",
       "plan": {
         "title": "Stop the forced switches",
         "tag": "3 PICKS",
         "prep": "Catch these partners in grass at the listed levels. Keep the moves shown as you train to Lv 48.",
-        "gameplan": "Deal with the rock setter first. Haxorus uses Dragon Tail to drag teammates through hazards. A Fairy can stop that attack.",
+        "gameplan": "Field Effect — Counterweight: Taking damage earlier in the turn boosts your attack by 20%. Deal with the rock setter first. Haxorus uses Dragon Tail to drag teammates through hazards. A Fairy can stop that attack.",
         "counters": [
           {
             "species": "Cryogonal",
@@ -18000,12 +18000,12 @@
       "name": "Elite Four Shauntal (BW1)",
       "split": 8,
       "cap": 55,
-      "bw1Lesson": "Lead with a special attacker or a Fire type. Preserve a Dark attacker for Golurk and watch for Drain Punch.",
+      "bw1Lesson": "Field Effect — Cliffhanger: Pokémon at or below 1/3 HP deal 30% more damage. Lead with a special attacker or a Fire type. Preserve a Dark attacker for Golurk and watch for Drain Punch.",
       "plan": {
         "title": "Turn burns into free switches",
         "tag": "3 PICKS",
         "prep": "Catch these partners in grass at the listed levels. Keep the moves shown as you train to Lv 55.",
-        "gameplan": "Lead with a special attacker or a Fire type. Preserve a Dark attacker for Golurk and watch for Drain Punch.",
+        "gameplan": "Field Effect — Cliffhanger: Pokémon at or below 1/3 HP deal 30% more damage. Lead with a special attacker or a Fire type. Preserve a Dark attacker for Golurk and watch for Drain Punch.",
         "counters": [
           {
             "species": "Thievul",
@@ -18125,12 +18125,12 @@
       "name": "Elite Four Grimsley (BW1)",
       "split": 8,
       "cap": 55,
-      "bw1Lesson": "Expect Sharpedo to spend a turn protecting itself. Use that opening to set up or bring in a Water resist.",
+      "bw1Lesson": "Field Effect — All In: Moves with under 100% accuracy deal 20% more damage. Expect Sharpedo to spend a turn protecting itself. Use that opening to set up or bring in a Water resist.",
       "plan": {
         "title": "Cut off the cleanup",
         "tag": "3 PICKS",
         "prep": "Catch these partners in grass at the listed levels. Keep the moves shown as you train to Lv 55.",
-        "gameplan": "Expect Sharpedo to spend a turn protecting itself. Use that opening to set up or bring in a Water resist.",
+        "gameplan": "Field Effect — All In: Moves with under 100% accuracy deal 20% more damage. Expect Sharpedo to spend a turn protecting itself. Use that opening to set up or bring in a Water resist.",
         "counters": [
           {
             "species": "Toxicroak",
@@ -18250,12 +18250,12 @@
       "name": "Elite Four Marshal (BW1)",
       "split": 8,
       "cap": 55,
-      "bw1Lesson": "Storm Throw ignores defensive boosts. Bring a Ghost into the Fighting move and watch for Knock Off before committing a bird.",
+      "bw1Lesson": "Field Effect — Iron Dojo: Contact moves deal 20% more damage for both sides. Storm Throw ignores defensive boosts. Bring a Ghost into the Fighting move and watch for Knock Off before committing a bird.",
       "plan": {
         "title": "Respect guaranteed critical hits",
         "tag": "3 PICKS",
         "prep": "Catch these partners in grass at the listed levels. Keep the moves shown as you train to Lv 55.",
-        "gameplan": "Storm Throw ignores defensive boosts. Bring a Ghost into the Fighting move and watch for Knock Off before committing a bird.",
+        "gameplan": "Field Effect — Iron Dojo: Contact moves deal 20% more damage for both sides. Storm Throw ignores defensive boosts. Bring a Ghost into the Fighting move and watch for Knock Off before committing a bird.",
         "counters": [
           {
             "species": "Staraptor",
@@ -18375,12 +18375,12 @@
       "name": "Elite Four Caitlin (BW1)",
       "split": 8,
       "cap": 55,
-      "bw1Lesson": "Bring a Dark type into Stored Power. Save a Steel attack for Mega Audino and watch for Flamethrower.",
+      "bw1Lesson": "Field Effect — Astral Chamber: Psychic-type moves deal 20% more damage for both sides. Bring a Dark type into Stored Power. Save a Steel attack for Mega Audino and watch for Flamethrower.",
       "plan": {
         "title": "Race Stored Power",
         "tag": "3 PICKS",
         "prep": "Catch these partners in grass at the listed levels. Keep the moves shown as you train to Lv 55.",
-        "gameplan": "Bring a Dark type into Stored Power. Save a Steel attack for Mega Audino and watch for Flamethrower.",
+        "gameplan": "Field Effect — Astral Chamber: Psychic-type moves deal 20% more damage for both sides. Bring a Dark type into Stored Power. Save a Steel attack for Mega Audino and watch for Flamethrower.",
         "counters": [
           {
             "species": "Durant",

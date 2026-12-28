@@ -13,6 +13,7 @@ extern int bb2_ai_is_sound_or_bulletproof_blocked(u32 moveId, u32 abil);
 #include "battle/battle_field.h"
 #include "constants/types.h"
 #include "battle_ai_policy.h"
+#include "gym_field_rules.h"
 #include "battle/battle_pokemon_param.h"
 #include "battle/server/server_calculation.h"
 #include "battle/view/view_core.h"
@@ -814,6 +815,8 @@ void bb2_battle_info_draw_move_effectiveness(void *bitmap, uint32_t battle_rule,
         /* Right-aligned cleanly INSIDE the move button's dark grid (border starts at x=117/245) */
         int xRight = (m & 1) ? 242 : 114;
         int yBase  = (m >= 2) ? 48 : 0;
+        BattleMainModule *mm = BB2_BattleViewCore_GetMainModule(sActiveViewCore);
+        BattleMon *atk = bb2_get_current_move_input_mon();
 
         for (int t = 0; t < targetCount; t++) {
             BattleMon *foe = BattleViewCore_GetMonAtViewPosition(sActiveViewCore, startViewPos + (uint32_t)t * 2u);
@@ -827,13 +830,28 @@ void bb2_battle_info_draw_move_effectiveness(void *bitmap, uint32_t battle_rule,
             int tokCount = 0;
             uint8_t fillC = 14u, hiC = 2u, shC = 11u;
             int pillW = 22;
-            if (!eff_resolve_pill(eff, &toks, &tokCount, &fillC, &hiC, &shC, &pillW)) {
-                continue;
+            int effRight = xRight;
+            if (eff_resolve_pill(eff, &toks, &tokCount, &fillC, &hiC, &shC, &pillW)) {
+                int x0 = xRight - pillW;
+                int y0 = yBase + yOff[t];
+                eff_draw_capsule(bmp, x0, y0, pillW, pillH, fillC, hiC, shC, 11u, toks, tokCount);
+                effRight = x0 - 1;
             }
-
-            int x0 = xRight - pillW;
-            int y0 = yBase + yOff[t];
-            eff_draw_capsule(bmp, x0, y0, pillW, pillH, fillC, hiC, shC, 11u, toks, tokCount);
+            if (eff > 0) {
+                uint32_t gfr = bb2_gym_field_eval_ratio(mm, atk, foe, move, (uint8_t)moveType);
+                if (gfr != GFR_RATIO_ONE) {
+                    static const uint8_t kFldUp[] = { EFF_G_UP };
+                    static const uint8_t kFldDn[] = { EFF_G_DN };
+                    int fw = 9;
+                    int fx = effRight - fw;
+                    int fy = yBase + yOff[t];
+                    if (gfr > GFR_RATIO_ONE) {
+                        eff_draw_capsule(bmp, fx, fy, fw, pillH, 15u, 3u, 4u, 11u, kFldUp, 1);
+                    } else {
+                        eff_draw_capsule(bmp, fx, fy, fw, pillH, 13u, 7u, 8u, 11u, kFldDn, 1);
+                    }
+                }
+            }
         }
     }
 }

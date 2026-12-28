@@ -582,16 +582,24 @@ def export_guide_data(*, trainers_out_path: Path = TRAINERS_OUT_PATH) -> dict:
             if not b or not b.get("roster"):
                 continue
             rosters.append(_serialize_roster(b))
+        fe_slug = next((tr_by_id[int(tid)].get("field_effect") for tid in m["bw1_trainer_ids"] if int(tid) in tr_by_id and tr_by_id[int(tid)].get("field_effect")), None)
+        fe_prefix = ""
+        if fe_slug:
+            from tools.vol2.gym_fields import FIELD_BY_SLUG
+            spec = FIELD_BY_SLUG.get(fe_slug)
+            if spec:
+                fe_prefix = f"Field Effect — {spec.name}: {spec.summary} "
+        lesson_text = f"{fe_prefix}{_clean_copy(m['lesson'])}"
         bosses.append(
             {
                 "id": m["id"],
                 "name": _clean_copy(m["boss"]),
                 "split": int(m["split"]),
                 "cap": int(m["cap"]),
-                "bw1Lesson": _clean_copy(m["lesson"]),
+                "bw1Lesson": lesson_text,
                 "plan": {"title": m["title"], "tag": f"{len(picks)} PICKS",
                          "prep": f"Catch these partners in grass at the listed levels. Keep the moves shown as you train to Lv {m['cap']}.",
-                         "gameplan": m["lesson"], "counters": picks},
+                         "gameplan": lesson_text, "counters": picks},
                 "bw2Contrast": _clean_copy(m["bw2_contrast"]),
                 "megaAce": m.get("mega_ace"),
                 "megaStone": stone_by_milestone.get(m["id"]),

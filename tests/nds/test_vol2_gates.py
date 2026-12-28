@@ -1069,7 +1069,7 @@ class TestVol2Gates(unittest.TestCase):
         def mut_sacred_fire(d):
             for h in d['hints']:
                 if h.get('bank_id') == 156 and h.get('line_id') == 0:
-                    h['text'] = h['text'].replace('NW - Grimsley: Knock Off', 'NW - Grimsley: Sacred Fire, Knock Off')
+                    h['text'] = h['text'].replace('Knock Off, Dark pivots', 'Sacred Fire, Knock Off, Dark pivots')
                     break
         e1 = self._validate_with_override('dialogue_hints.json', mut_sacred_fire)
         self.assertTrue(any('[Law 13a Briefing Move]' in x and 'Sacred Fire' in x for x in e1))
@@ -1078,7 +1078,7 @@ class TestVol2Gates(unittest.TestCase):
         def mut_calm_mind(d):
             for h in d['hints']:
                 if h.get('bank_id') == 156 and h.get('line_id') == 0:
-                    h['text'] = h['text'].replace('NW - Grimsley: Knock Off', 'NW - Grimsley: Calm Mind, Knock Off')
+                    h['text'] = h['text'].replace('Knock Off, Dark pivots', 'Calm Mind, Knock Off, Dark pivots')
                     break
         e2 = self._validate_with_override('dialogue_hints.json', mut_calm_mind)
         self.assertTrue(any('[Law 13a Briefing Move]' in x and 'Calm Mind' in x and 'Grimsley' in x for x in e2))

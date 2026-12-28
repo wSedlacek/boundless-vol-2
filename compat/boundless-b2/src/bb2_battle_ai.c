@@ -2,6 +2,7 @@
 #include "bb2_battle.h"
 #include "bb2_battle_moves.h"
 #include "battle_ai_strategy.h"
+#include "gym_field_rules.h"
 #include "battle/handler/handler_ability_handlers.h"
 
 extern int bb2_room_after_setup(u32 move);
@@ -216,7 +217,8 @@ static u32 calc_type_eff_vs_mon(u32 type, u32 move, u32 ability, PokemonTypePair
 }
 
 int bb2_ai_is_sound_or_bulletproof_blocked(u32 moveId, u32 abil) {
-    if (abil == BB2_ABIL_SOUNDPROOF && getMoveFlag((u16)moveId, MOVE_FLAG_SOUND)) return 1;
+    if (abil == BB2_ABIL_SOUNDPROOF &&
+        gfr_is_sound_move((uint16_t)moveId, (uint8_t)(getMoveFlag((u16)moveId, MOVE_FLAG_SOUND) != 0))) return 1;
     if (abil == BB2_ABIL_BULLETPROOF && move_in_table(kBulletproofMoves, NELEMS(kBulletproofMoves), moveId)) return 1;
     if (abil == BB2_ABIL_WIND_RIDER && move_in_table(kWindMoves, NELEMS(kWindMoves), moveId)) return 1;
     return 0;
@@ -714,6 +716,13 @@ static u32 adjust_switch_move_power(BattleClient *client, BattleMon *candMon, Ba
         } else if (PML_MoveGetParam((u16)moveId, MOVE_PARAM_CATEGORY) == 1) {
             if (enemyAbil == BB2_ABIL_HEAVY_METAL) val -= (val >> 3) + (val >> 4);
             else if (enemyAbil == BB2_ABIL_LIGHT_METAL) val += (val >> 2);
+        }
+    }
+
+    {
+        uint32_t gfr = bb2_gym_field_eval_ratio(sf->mainModule, candMon, enemyMon, (uint16_t)moveId, (uint8_t)moveType);
+        if (gfr != GFR_RATIO_ONE) {
+            val = (u32)(((uint64_t)val * (uint64_t)gfr) >> 12);
         }
     }
 

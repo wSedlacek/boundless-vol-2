@@ -424,10 +424,13 @@ def build_vol2(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = VOL2_
     })
     n002.files[54] = patch_intro_text(bytes(n002.files[54]), 'II')
     n002.files[375] = patch_gen5_text_table(bytes(n002.files[375]), ABILITY_DESCRIPTIONS)
+    from tools.vol2.gym_fields import battle_start_message_overrides
+    gf_msgs = battle_start_message_overrides()
+    n002.files[19] = patch_gen5_dialogue_table(bytes(n002.files[19]), gf_msgs)
     rom.files[fid_002] = n002.save()
     print(
-        f'  Patched a/0/0/2[54,63,375,396,402,442,444,450,451,471]: {len(dex_ov)} curated Pokédex entries '
-        f'+ {len(dex_ov_450)} Mega form names/heights/weights + Psyshock/Eelevate descriptions updated'
+        f'  Patched a/0/0/2[19,54,63,375,396,402,442,444,450,451,471]: {len(dex_ov)} curated Pokédex entries '
+        f'+ {len(dex_ov_450)} Mega form names/heights/weights + {len(gf_msgs)} gym field banners updated'
     )
 
     # Step 7d: Law 14 Battle Facilities Sanitization (Battle Subway + PWT: 6 NARCs, zero RNG cheese)

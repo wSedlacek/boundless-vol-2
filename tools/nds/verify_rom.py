@@ -722,7 +722,7 @@ def main():
             from tools.vol2.vol2_lib import souvenir_descriptions, patch_gen5_dialogue_table, BB2Lookup
             expected = patch_gen5_dialogue_table(bytes(n002_def.files[63]), souvenir_descriptions(BB2Lookup(r_enh)))
             assert bytes(n002_enh.files[63]) == expected, 'Vol. II souvenir descriptions differ'
-        elif with_vol2 and idx in (381, 396, 402, 442, 444, 450, 451, 471):
+        elif with_vol2 and idx in (19, 381, 396, 402, 442, 444, 450, 451, 471):
             if idx == 396:
                 _verify_gen5_forward_key(bytes(n002_enh.files[396]), [1, 312], 'a/0/0/2[396]')
             elif idx == 402:
@@ -998,6 +998,11 @@ def main():
                 assert bytes(n_rx.files[450]) == exp_450, 'Vol. II a/0/0/2[450] Mega form names mismatch!'
                 assert bytes(n_rx.files[451]) == exp_451, 'Vol. II a/0/0/2[451] Mega heights mismatch!'
                 assert bytes(n_rx.files[471]) == exp_471, 'Vol. II a/0/0/2[471] Mega weights mismatch!'
+                from tools.vol2.gym_fields import battle_start_message_overrides as _gf_msgs_fn
+                _gf_msgs_rx = _gf_msgs_fn()
+                exp_19 = patch_gen5_dialogue_table(bytes(n002_def.files[19]), _gf_msgs_rx)
+                assert bytes(n_rx.files[19]) == exp_19, 'Vol. II a/0/0/2[19] gym field battle-start banners mismatch!'
+                _verify_gen5_forward_key(bytes(n_rx.files[19]), sorted(_gf_msgs_rx.keys()), 'Vol. II a/0/0/2[19]')
                 if dex_ov_rx:
                     _verify_gen5_forward_key(bytes(n_rx.files[442]), sorted(dex_ov_rx.keys()), 'Vol. II a/0/0/2[442]')
                     _verify_gen5_forward_key(bytes(n_rx.files[444]), sorted(dex_ov_444.keys()), 'Vol. II a/0/0/2[444]')

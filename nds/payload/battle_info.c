@@ -16,6 +16,11 @@
 
 #include "bw2_addrs.h"
 #include "battle_ai_policy.h"
+#include "gym_field_rules.h"
+
+extern uint8_t  nds_gym_field_rule_for_mainmod(void* mainMod);
+extern uint32_t nds_gym_field_eval_ratio(void* mainMod, void* atk, void* def,
+                                         uint16_t moveId, uint8_t moveType);
 
 #define ABIL_EELEVATE 312u
 
@@ -570,6 +575,10 @@ void c_hook_print_move_name(void* bmp, int32_t x, int32_t y, void* str, void* fo
         int32_t w = (int32_t)B2_FontGetBlockWidth(str, font, 0u);
         int32_t tileLeft = (x < 128) ? 14 : 142;
         int32_t maxRight = (x < 128) ? 87 : 215;
+        void* vc = *B2_COL_VIEW_CORE_PTR;
+        if (vc != (void*)0 && gfr_rule_is_damage(nds_gym_field_rule_for_mainmod(*(void* const*)vc))) {
+            maxRight -= 10;
+        }
         if (x + w > maxRight) {
             x = maxRight - w;
             if (x < tileLeft) {
@@ -855,6 +864,12 @@ void c_hook_battle_info_draw_move_tiles(void* input, const uint16_t* moves) {
         uint32_t moveType = B2_AL4_GetMoveType(move, input);
         int xRight = (m & 1) ? 242 : 114;
         int yBase  = (m >= 2) ? 48 : 0;
+        void* mainMod = *(void* const*)vc;
+        uint32_t sSlot = *(const uint32_t*)((const uint8_t*)input + 0x68u);
+        void* atk = (sSlot != 0xFFFFFFFFu)
+            ? *(void* const*)((const uint8_t*)input + 0x330u + ((sSlot >> 17) & 0xCu))
+            : (void*)0;
+        if (atk == (void*)0) atk = *(void* const*)0x02211FA8u;
 
         for (int t = 0; t < targetCount; t++) {
             void* foe = B2_OV167_ViewCore_GetMon(vc, startViewPos + (uint32_t)t * 2u);
@@ -863,13 +878,28 @@ void c_hook_battle_info_draw_move_tiles(void* input, const uint16_t* moves) {
             }
             uint32_t eff = eff_apply_immunity(input, foe, move, moveType, B2_OV167_GetTypePairEff(moveType, B2_OV167_GetPokeType(foe)));
 
+            int effRight = xRight;
             const EffPill* p = eff_resolve_pill(eff);
-            if (p == (const EffPill*)0) {
-                continue;
+            if (p != (const EffPill*)0) {
+                eff_draw_capsule(bmp, xRight - (int)p->w, yBase + yOff[t], (int)p->w, pillH,
+                                 p->fill, p->hi, p->shade, p->toks, (int)p->count);
+                effRight = xRight - (int)p->w - 1;
             }
-
-            eff_draw_capsule(bmp, xRight - (int)p->w, yBase + yOff[t], (int)p->w, pillH,
-                             p->fill, p->hi, p->shade, p->toks, (int)p->count);
+            if (eff > 0u) {
+                uint32_t gfr = nds_gym_field_eval_ratio(mainMod, atk, foe, move, (uint8_t)moveType);
+                if (gfr != GFR_RATIO_ONE) {
+                    static const uint8_t kFldUp[1] = { EFF_G_UP };
+                    static const uint8_t kFldDn[1] = { EFF_G_DN };
+                    int fw = 9;
+                    int fx = effRight - fw;
+                    int fy = yBase + yOff[t];
+                    if (gfr > GFR_RATIO_ONE) {
+                        eff_draw_capsule(bmp, fx, fy, fw, pillH, 15u, 3u, 4u, kFldUp, 1);
+                    } else {
+                        eff_draw_capsule(bmp, fx, fy, fw, pillH, 13u, 7u, 8u, kFldDn, 1);
+                    }
+                }
+            }
         }
     }
 }

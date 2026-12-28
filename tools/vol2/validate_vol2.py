@@ -4578,6 +4578,26 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
                         errors.append(f"[Law 1a TS-Sync] level-caps-data.ts row '{_rid_ts}' challengeAce={_m_ca.group(1) if _m_ca else '?'} != expected {_exp_ca}")
             stats['c_payload_sync'] = f'kUnovaVol2={_uvol2_c}, kJohtoVol2Caps={_jcaps_c}, {_matched_act2}/6 Act II bosses & TS synced'
 
+    # Gym Field Effects C-vs-JSON Sync Gate (shared/gym_field_rules.h <-> trainers_unova.json + trainers_johto.json)
+    from tools.vol2.gym_fields import FIELD_BY_SLUG as _GF_BY_SLUG, parse_c_gym_field_tables as _parse_gf_c
+    try:
+        _gf_v2_c, _ = _parse_gf_c()
+        _gf_v2_json: dict[int, str] = {}
+        for _tr_g in unova_cfg.get('trainers', []) + johto_cfg.get('trainers', []):
+            _fe = _tr_g.get('field_effect')
+            if _fe is not None:
+                if _fe not in _GF_BY_SLUG:
+                    errors.append(f"[Gym Fields] tr_{_tr_g['id']} unknown field_effect {_fe!r}")
+                else:
+                    _gf_v2_json[int(_tr_g['id'])] = _fe
+        if _gf_v2_c != _gf_v2_json:
+            errors.append(
+                f"[Gym Fields C-Sync] shared/gym_field_rules.h kVol2GymFields ({len(_gf_v2_c)}) "
+                f"!= Vol. II trainer JSON ({len(_gf_v2_json)})"
+            )
+    except Exception as _gf_exc:
+        errors.append(f'[Gym Fields C-Sync] {_gf_exc}')
+
     # Law 12a (Mart Schema & Evolution-Item Progression Gate):
     # 1. No mart may set BOTH replace_items and non-empty add_items (prevents silent item loss like Opelucid Mart).
     # 2. No Split 0-1 mart may sell standard Evolution Stones (prevents 555 BST Arcanine before Gym 2 Roxie).

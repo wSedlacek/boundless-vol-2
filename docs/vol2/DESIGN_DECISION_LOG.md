@@ -20,6 +20,7 @@ Explicit **adopted / rejected / deferred** design decisions grounded in cross-ha
 | **Separate structural vs. feel evidence** | Keep **SQLite/automated structural metrics** distinct from blind playtests | Cross-hack methodology | Audits and docs explicitly separate static/modeled coverage from playtest feel |
 | **Transparency on switches** | Document **when** AI switches and what it knows; never use input reading | Unbound FAQ; XY deterministic stack | Published in [BATTLE_AI_PLAYER_FAQ.md](BATTLE_AI_PLAYER_FAQ.md) |
 | **Johto Act II dynamic boss levels** | Scale open-order Act II Gyms to live Johto badge count | [VOL2_VS_LEGACY_COMPARISON.md](../../research/notes/legacy/VOL2_VS_LEGACY_COMPARISON.md) | Shipped in `Hook_TrainerParty_Difficulty` (`nds/payload/difficulty_rules.c`) across `kJohtoVol2Caps[jb]` (`72 → 74 → 76 → 78 → 80`) and verified by `Law 1c` |
+| **Symmetric Gym & E4 field effects** | Give Gym Leaders and Elite Four rooms readable, symmetric arena effects (damage rules + opening weather) with full Battle Info, AI, and NDS/3DS parity | *Boundless Black 2 Hardcore* by KarasKoa (Live Amplifiers, Silk Canopy, Counterweight), generalized across Unova, Johto, Indigo, Kanto, and Act I without player-only bans | Shared table & rules in `shared/gym_field_rules.h`; battle-start banners in `a/0/0/2[19]`; Gym Guide briefings & Strategy Guide cards |
 
 ---
 

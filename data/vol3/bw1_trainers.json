@@ -424,7 +424,8 @@
         ],
         "iv_byte": 210,
         "ability_slot": 2
-      }
+      },
+      "field_effect": "museum_hush"
     },
     {
       "bw1_trainer_id": 22,
@@ -538,7 +539,8 @@
         ],
         "iv_byte": 210,
         "ability_slot": 1
-      }
+      },
+      "field_effect": "silk_canopy"
     },
     {
       "bw1_trainer_id": 23,
@@ -652,7 +654,8 @@
         ],
         "iv_byte": 210,
         "ability_slot": 1
-      }
+      },
+      "field_effect": "catwalk_spotlight"
     },
     {
       "bw1_trainer_id": 24,
@@ -787,7 +790,8 @@
         ],
         "iv_byte": 210,
         "ability_slot": 1
-      }
+      },
+      "field_effect": "weather_sand"
     },
     {
       "bw1_trainer_id": 25,
@@ -922,7 +926,8 @@
         ],
         "iv_byte": 210,
         "ability_slot": 1
-      }
+      },
+      "field_effect": "wind_tunnel"
     },
     {
       "bw1_trainer_id": 131,
@@ -1057,7 +1062,8 @@
         ],
         "iv_byte": 210,
         "ability_slot": 3
-      }
+      },
+      "field_effect": "weather_snow"
     },
     {
       "bw1_trainer_id": 133,
@@ -1214,7 +1220,8 @@
         "iv_byte": 230,
         "ability_slot": 1,
         "replaces": "Flygon"
-      }
+      },
+      "field_effect": "counterweight"
     },
     {
       "bw1_trainer_id": 132,
@@ -1506,7 +1513,8 @@
         ],
         "iv_byte": 210,
         "ability_slot": 1
-      }
+      },
+      "field_effect": "cliffhanger"
     },
     {
       "bw1_trainer_id": 230,
@@ -1641,7 +1649,8 @@
         ],
         "iv_byte": 210,
         "ability_slot": 1
-      }
+      },
+      "field_effect": "all_in"
     },
     {
       "bw1_trainer_id": 229,
@@ -1776,7 +1785,8 @@
         ],
         "iv_byte": 210,
         "ability_slot": 1
-      }
+      },
+      "field_effect": "iron_dojo"
     },
     {
       "bw1_trainer_id": 231,
@@ -1911,7 +1921,8 @@
         ],
         "iv_byte": 210,
         "ability_slot": 1
-      }
+      },
+      "field_effect": "astral_chamber"
     },
     {
       "bw1_trainer_id": 586,
@@ -2517,7 +2528,8 @@
           "iv_byte": 255,
           "ability_slot": 1
         }
-      ]
+      ],
+      "field_effect": "cliffhanger"
     },
     {
       "bw1_trainer_id": 564,
@@ -2652,7 +2664,8 @@
           "iv_byte": 255,
           "ability_slot": 3
         }
-      ]
+      ],
+      "field_effect": "iron_dojo"
     },
     {
       "bw1_trainer_id": 565,
@@ -2787,7 +2800,8 @@
           "iv_byte": 255,
           "ability_slot": 3
         }
-      ]
+      ],
+      "field_effect": "all_in"
     },
     {
       "bw1_trainer_id": 566,
@@ -2922,7 +2936,8 @@
           "iv_byte": 255,
           "ability_slot": 2
         }
-      ]
+      ],
+      "field_effect": "astral_chamber"
     },
     {
       "bw1_trainer_id": 407,

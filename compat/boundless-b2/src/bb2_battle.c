@@ -40,6 +40,7 @@
 #include "system/save_data/save_data_save_control.h"
 #include "system/ui/ui_key_info.h"
 #include "difficulty_picker.h"
+#include "gym_field_rules.h"
 
 extern GameSystem *g_GameSystem;
 
@@ -674,6 +675,10 @@ void bb2_battle_call_handlers_wrapped(BattleServerFlow *flow, u32 event, u32 fac
         coreFn(flow, event, factorType, checkSkip);
     }
 
+    if (event == BATTLE_EVENT_CALCULATION_DAMAGE && factorType == BATTLE_EVENT_FACTOR_ALL) {
+        bb2_gym_field_apply_damage(flow);
+    }
+
     if (!s_oppSuppress &&
         (event == BATTLE_EVENT_MOVE_SEQUENCE_END || event == BATTLE_EVENT_CHANGE_ABILITY_AFTER ||
          event == BATTLE_EVENT_SWITCH_OUT || event == BATTLE_EVENT_TURN_CHECK_END)) {
@@ -690,6 +695,124 @@ void bb2_battle_call_handlers_wrapped(BattleServerFlow *flow, u32 event, u32 fac
     if (event == BATTLE_EVENT_MEMBER_IN || event == BATTLE_EVENT_CHANGE_ABILITY_AFTER ||
         event == BATTLE_EVENT_SWITCH_OUT || event == BATTLE_EVENT_BEFORE_FAINT) {
         bb2_primal_weather_validate(flow, 24u);
+    }
+}
+
+/* ============================================================================
+ * Symmetric Gym & Elite Four Field Effects (Vol. II & Vol. III)
+ * ============================================================================ */
+
+uint8_t bb2_gym_field_rule_for_mainmod(BattleMainModule *mainMod) {
+    BattleSetup *setup;
+    uint16_t t1 = 0u, t3 = 0u;
+    if (mainMod == NULL || !bb2_is_vol2()) {
+        return GFR_NONE;
+    }
+    setup = GetBattleSetupParam(mainMod);
+    if (setup == NULL || setup->battleType != 1u || setup->fieldSituation.commMode != 0u) {
+        return GFR_NONE;
+    }
+    if (setup->trainers[1] != NULL) {
+        t1 = (uint16_t)setup->trainers[1]->trainerId;
+    }
+    if (setup->trainers[3] != NULL) {
+        t3 = (uint16_t)setup->trainers[3]->trainerId;
+    }
+    return gfr_rule_for_trainers(t1, t3);
+}
+
+static uint32_t bb2_gym_field_eval_rule(uint8_t rule, BattleMon *atk, BattleMon *def,
+                                        uint16_t moveId, uint8_t moveType) {
+    GymFieldMoveCtx ctx;
+    if (!gfr_rule_is_damage(rule) || moveId == 0u) {
+        return GFR_RATIO_ONE;
+    }
+    MI_CpuFill8(&ctx, 0, sizeof(ctx));
+    ctx.move_id       = moveId;
+    ctx.move_type     = moveType;
+    ctx.move_acc      = (uint8_t)PML_MoveGetParam(moveId, MOVE_PARAM_ACCURACY);
+    ctx.move_priority = (int8_t)PML_MoveGetParam(moveId, MOVE_PARAM_PRIORITY);
+    ctx.is_sound      = (uint8_t)gfr_is_sound_move(moveId, (uint8_t)(getMoveFlag(moveId, 8) != 0));
+    ctx.is_contact    = (uint8_t)(getMoveFlag(moveId, 0) != 0);
+    ctx.is_punch      = (uint8_t)(getMoveFlag(moveId, 7) != 0);
+    ctx.def_speed_stage = 6u;
+    if (atk != NULL) {
+        ctx.atk_hp          = (uint16_t)GetBattleMonStat(atk, BATTLEMON_HP);
+        ctx.atk_max_hp      = (uint16_t)GetBattleMonStat(atk, BATTLEMON_MAX_HP);
+        ctx.atk_took_damage = (uint8_t)(GetTurnFlag(atk, 2) != 0);
+    }
+    if (def != NULL) {
+        u32 st;
+        ctx.def_hp          = (uint16_t)GetBattleMonStat(def, BATTLEMON_HP);
+        ctx.def_max_hp      = (uint16_t)GetBattleMonStat(def, BATTLEMON_MAX_HP);
+        ctx.def_speed_stage = (uint8_t)GetBattleMonStat(def, BATTLEMON_SPEED_STAGE);
+        ctx.def_poisoned    = (uint8_t)(CheckCondition(def, CONDITION_POISON) != 0);
+        for (st = BATTLEMON_ATTACK_STAGE; st <= BATTLEMON_EVASION_STAGE; st++) {
+            if (GetBattleMonStat(def, st) > 6u) {
+                ctx.def_has_boost = 1u;
+                break;
+            }
+        }
+    }
+    return gfr_damage_ratio(rule, &ctx);
+}
+
+uint32_t bb2_gym_field_eval_ratio(BattleMainModule *mainMod, BattleMon *atk, BattleMon *def,
+                                  uint16_t moveId, uint8_t moveType) {
+    uint8_t rule = bb2_gym_field_rule_for_mainmod(mainMod);
+    return bb2_gym_field_eval_rule(rule, atk, def, moveId, moveType);
+}
+
+void bb2_gym_field_on_start_weather(BattleServerFlow *flow, u8 *weatherInOut) {
+    uint8_t rule, w;
+    if (flow == NULL || weatherInOut == NULL || *weatherInOut != 0u) {
+        return;
+    }
+    rule = bb2_gym_field_rule_for_mainmod(flow->mainModule);
+    w = gfr_opening_weather(rule);
+    if (w != 0u) {
+        *weatherInOut = w;
+    }
+}
+
+BOOL bb2_gym_field_on_battle_start(BattleServerFlow *flow) {
+    uint8_t rule;
+    uint16_t msgId;
+    if (flow == NULL) {
+        return FALSE;
+    }
+    rule = bb2_gym_field_rule_for_mainmod(flow->mainModule);
+    msgId = gfr_start_msg_id(rule);
+    if (msgId == 0u) {
+        return FALSE;
+    }
+    BattleServerCommandQueue_PutMessage(flow->queue, SC_MESSAGE_STD, msgId, SC_MESSAGE_ARG_END);
+    return TRUE;
+}
+
+void bb2_gym_field_apply_damage(BattleServerFlow *flow) {
+    uint8_t rule;
+    uint32_t ratio;
+    u8 atkId, defId;
+    u16 moveId;
+    u8 moveType;
+    BattleMon *atk, *def;
+    if (flow == NULL) {
+        return;
+    }
+    rule = bb2_gym_field_rule_for_mainmod(flow->mainModule);
+    if (!gfr_rule_is_damage(rule)) {
+        return;
+    }
+    atkId    = (u8)BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER);
+    defId    = (u8)BattleEventVar_GetValue(BATTLE_EVAR_DEFENDER);
+    moveId   = (u16)BattleEventVar_GetValue(BATTLE_EVAR_MOVE);
+    moveType = (u8)BattleEventVar_GetValue(BATTLE_EVAR_MOVE_TYPE);
+    atk      = (atkId < 24u) ? GetBattleMon(flow, atkId) : NULL;
+    def      = (defId < 24u) ? GetBattleMon(flow, defId) : NULL;
+    ratio    = bb2_gym_field_eval_rule(rule, atk, def, moveId, moveType);
+    if (ratio != GFR_RATIO_ONE) {
+        BattleEventVar_MulValue(BATTLE_EVAR_RATIO, (s32)ratio);
     }
 }
 
