@@ -41,14 +41,7 @@ u8 bb2_battle_scan_get_client_id(BattleMainModule *mainModule, BattleClient *cli
     return BattleClient_GetClientId(client);
 }
 
-/* ============================================================================
- * Feature 2: 3D Animated Battle Backgrounds (Definitive Edition, from Vol. I's a/1/5/1)
- * Every build ships 3D backgrounds: Definitive's 5-file table ([3]=3D, [4]=Classic 2D),
- * or the local HQ set via patches/local/bb2_battle_bg_3d.c (LOCAL_3D_BGS=1).
- * bb2_battle_bg_table_id() and bb2_battle_resolve_def_3d_bg() live in bb2_collection.c
- * so local overrides of bb2_battle_ext.c link with zero extra symbols.
- * ============================================================================ */
-
+/* Local background extensions replace these stubs. */
 void bb2_battle_apply_3d_bg(BattleFieldStatus *status, GameData *gameData, u16 zoneId) {
     (void)status; (void)gameData; (void)zoneId;
 }

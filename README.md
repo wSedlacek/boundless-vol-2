@@ -119,7 +119,7 @@ make test-3ds         # hidden Azahar 3DS smoke replay suite
 make test-parity      # side-by-side NDS <-> 3DS parity tests
 make test-web         # Strategy Guide typecheck, lint, unit tests, and build
 
-# 8. Clean public release & website delta replace (always Definitive Edition 3D backgrounds)
+# 8. Clean public release & website delta replace (always base battle backgrounds)
 make release
 make release-pages  # from a clean commit, prepare guide + browser patches for Pages
 PYTHONPATH=. .venv/bin/python3 tools/vol2/generate_vol2_docs.py

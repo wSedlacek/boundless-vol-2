@@ -16,16 +16,25 @@ const manifest = JSON.parse(
 ) as PatchManifest;
 
 describe('Public patcher releases', () => {
-  test('advertises only standard 3D builds with a clean Black 2 source', () => {
+  test('declares background availability and requires a clean Black 2 source', () => {
     expect(manifest.schemaVersion).toBe(1);
 
     for (const release of manifest.releases) {
-      expect(release.has3dBackgrounds).toBe(true);
+      expect(typeof release.has3dBackgrounds).toBe('boolean');
       expect(release.volume === 1 || release.volume === 2).toBe(true);
       expect(release.expectedInputSha256).toBe(CLEAN_B2_SHA256);
       expect(release.expectedInputSize).toBe(CLEAN_B2_SIZE);
       expect(release.expectedInputGameCode).toBe('IREO');
       expect(release.companionPatch?.mode).toBe('chain');
+    }
+  });
+
+  test('selects builds with base backgrounds on both platforms', () => {
+    const releases = manifest.releases.map((r) => ({ ...r, has3dBackgrounds: false }));
+    for (const platform of ['nds-rom', '3ds-cia'] as const) {
+      for (const volume of [1, 2] as const) {
+        expect(resolvePatcherRelease(releases, platform, volume)).toMatchObject({ platform, volume });
+      }
     }
   });
 

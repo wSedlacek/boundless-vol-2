@@ -10,7 +10,7 @@ Players run the same 1 MiB save across Nintendo DS hardware/emulators, native wi
 
 ### 1. Clean-room & open at the core
 
-We ship only our own code, patch diffs, data specs, and web assets. Never commit copyrighted ROMs (`.nds`), `.cia`, `.bnr`, `.pak`, `.sav`, `build/`, `roms/`, or private local extensions (`patches/local/`). Public builds and website deltas (`make release`, `make release-web`) always use Definitive Edition 3D battle backgrounds and verified upstream provenance (`upstream.lock`, `patches/nds/manifest.json`).
+We ship only our own code, patch diffs, data specs, and web assets. Never commit copyrighted ROMs (`.nds`), `.cia`, `.bnr`, `.pak`, `.sav`, `build/`, `roms/`, or private local extensions (`patches/local/`). Public builds and website deltas (`make release`, `make release-web`) always use base battle backgrounds and verified upstream provenance (`upstream.lock`, `patches/nds/manifest.json`).
 
 ### 2. Performance & hardware fidelity without compromise
 
@@ -57,7 +57,7 @@ The most common defect in this repo is a feature or bug fix that lands on NDS an
 - **1 MiB Save ABI (`boundless-1m`).** Any save struct, offset, flag, or `B2DEXEXT` change stays bit-for-bit identical across NDS (`nds/`), 3DS (`compat/boundless-b2/src/bb2_ext_save.*`, `tools/port/save_factory.py`), and `web/` save parsing. Vol. III's extra slots (`vol3_save_timeskip.h`) stay in step with `save_factory.py` and `web/`.
 - **Options & settings.** New user options work end-to-end across in-game menus, save/`settings.bin` persistence, and `tools/port/settings_registry.py`, with clean default/off states.
 - **Campaign doctrine & Strategy Guide (`web/`).** Apply the campaign progression rules across every region, form, and difficulty (`make validate-vol2`, `make validate-vol3`, `make verify-docs`). Never weaken reviewed coverage floors to clear a failure. Translate new `web/` user-facing copy (`bun run i18n:check`).
-- **Website patcher deltas.** Public web releases (`make release-web` / `make release-web-local`) always emit clean Definitive-3D-background NDS + 3DS CIA deltas for Vol. I and II and refuse local toggles. Vol. III's delta stays local while the patcher lists it as coming soon.
+- **Website patcher deltas.** Public web releases (`make release-web` / `make release-web-local`) always emit clean NDS + 3DS CIA deltas with base battle backgrounds for Vol. I and II and refuse local toggles. Vol. III's delta stays local while the patcher lists it as coming soon.
 - **Docs & skills.** Check whether the change makes existing guidance inaccurate. Follow [Documentation](#documentation).
 
 ## Builds, dev servers, and test data

@@ -2396,20 +2396,14 @@ def patch_arm9(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
     return new_arena_lo
 
 
-DEF_OV168_BG_START   = 0x021DEE08
-DEF_OV168_BG_END     = 0x021DF138
-DEF_OV168_BG_LOAD_BL = 0x021DEEE8
-
-
 def patch_overlays(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDSRom,
-                   rom_def: ndspy.rom.NintendoDSRom, ost_c: dict, tr_v28: dict, syms: dict[str, int],
-                   hooks: dict[str, list], *, bg_mode: str = 'definitive'):
-    """Decompress and patch overlays (preserving Collection r31 hooks, plus Definitive moves/3D BGs & all Layer 1 features)."""
+                   ost_c: dict, tr_v28: dict, syms: dict[str, int],
+                   hooks: dict[str, list]):
+    """Decompress and patch overlays (preserving Collection r31 hooks, plus Definitive moves & all Layer 1 features)."""
     _ = ost_c  # 2026-12-22 OST patch lives entirely in AL[4] + PWT + SDAT (no OV 36 patch)
 
     tbl = bytearray(rom_col.arm9OverlayTable)
     tbl_clean = rom_clean.arm9OverlayTable
-    tbl_def = rom_def.arm9OverlayTable
 
     bl_by_ov: dict[int, list] = {}
     for oid, addr, sym_name, expected_tgt in hooks['ov_bl']:
@@ -2437,7 +2431,7 @@ def patch_overlays(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.Ninten
 
     target_ovs = (
         set(bl_by_ov) | set(entry_by_ov) | set(ptr_hooks_by_ov) | set(data_ptr_by_ov)
-        | set(byte_patches_by_ov) | set(veneers_by_ov) | {36, 140, 146, 167, 168, 302}
+        | set(byte_patches_by_ov) | set(veneers_by_ov) | {36, 140, 146, 167, 302}
     )
 
     for off in range(0, len(tbl), 32):
@@ -2553,25 +2547,6 @@ def patch_overlays(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.Ninten
             ov140_hi = ramAddr + len(data) + new_bss
             struct.pack_into('<I', tbl, off + 12, new_bss)
             print(f'  Extended OV 140 @ 0x0219f314: +{len(ov140_ext)} B -> ramSize={len(data):#x}, bssSize={new_bss:#x} (end={ov140_hi:#x}, Options Menu Extension)')
-
-        if ovId == 168 and bg_mode == 'definitive':
-            # Merge Definitive Edition's self-contained 3D Battle BG loader (BattleViewEffect_Init + zone table resolver)
-            # and route its a/1/5/1 table load through Hook_Def3DBg_LoadTable (unified 3D BACKDROPS option, OFF by default).
-            _, _, _, _, _, _, fid_c, cf_c = struct.unpack_from('<8I', tbl_clean, off)
-            _, _, _, _, _, _, fid_d, cf_d = struct.unpack_from('<8I', tbl_def, off)
-            raw_c = bytes(rom_clean.files[fid_c])
-            raw_d = bytes(rom_def.files[fid_d])
-            clean_ov168 = blz_decompress(raw_c) if ((cf_c >> 24) & 1) else raw_c
-            def_ov168 = blz_decompress(raw_d) if ((cf_d >> 24) & 1) else raw_d
-            lo = DEF_OV168_BG_START - ramAddr
-            hi = DEF_OV168_BG_END - ramAddr
-            assert bytes(data[lo:hi]) == clean_ov168[lo:hi], 'OV 168 conflict in Definitive 3D BG region!'
-            data[lo:hi] = def_ov168[lo:hi]
-            bl_off = DEF_OV168_BG_LOAD_BL - ramAddr
-            orig_tgt = decode_thumb_bl(DEF_OV168_BG_LOAD_BL, bytes(data[bl_off : bl_off + 4]))
-            assert orig_tgt == 0x0204A934, f'Unexpected Definitive OV 168 BG load BL target: {orig_tgt:#x}'
-            data[bl_off : bl_off + 4] = encode_thumb_bl(DEF_OV168_BG_LOAD_BL, syms['Hook_Def3DBg_LoadTable'])
-            print(f'  Merged Definitive 3D Battle BG loader into OV 168 ({hi - lo} B @ {DEF_OV168_BG_START:#x}..{DEF_OV168_BG_END:#x}, hooked @ {DEF_OV168_BG_LOAD_BL:#x} -> Hook_Def3DBg_LoadTable)')
 
         if ovId == 302:
             # Append compiled Pokédex Strategy Guide extension @ 0x021AE5E0 (0 bytes permanent Main RAM!)
@@ -2765,7 +2740,7 @@ def build_bw1_xtransceiver_assets(rom_bw1: ndspy.rom.NintendoDSRom) -> list[byte
 
 def merge_narcs(rom_bb: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDSRom,
                 rom_def: ndspy.rom.NintendoDSRom,
-                rom_bw1: ndspy.rom.NintendoDSRom, tr_v28: dict, *, bg_mode: str = 'definitive'):
+                rom_bw1: ndspy.rom.NintendoDSRom, tr_v28: dict, *, bg_mode: str = 'native'):
     """Merge Vol. I text/scripts/UI/BW1 assets & optional 3D Backgrounds while preserving Base BB2 moves, TMs, learnsets, egg moves & TM compat untouched."""
     # 1. a/0/0/2: Vol. I UI/intro/Battle Scan text only (zero move/TM text changes; Definitive moves belong to Vol. II)
     fid_002_bb = rom_bb.filenames.idOf('a/0/0/2')
@@ -2814,17 +2789,13 @@ def merge_narcs(rom_bb: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
     if bg_mode == 'local':
         from tools.nds.local_extensions import load_local_extension
         load_local_extension().apply(rom_bb)
-    elif bg_mode == 'definitive':
-        for bg_narc in ('a/0/1/1', 'a/1/5/1'):
-            rom_bb.setFileByName(bg_narc, bytes(rom_def.getFileByName(bg_narc)))
+    else:
         # Deduplicate a/0/1/4 using Definitive's subfile-identical FAT-deduped NARC (-18.1 MB, keeps NTR < TWL_NEW_BASE)
         n014_bb = ndspy.narc.NARC(rom_bb.getFileByName('a/0/1/4'))
         n014_def_raw = bytes(rom_def.getFileByName('a/0/1/4'))
         n014_def = ndspy.narc.NARC(n014_def_raw)
         assert n014_def.files == n014_bb.files, 'Definitive a/0/1/4 subfiles differ from base!'
         rom_bb.setFileByName('a/0/1/4', n014_def_raw)
-        print(f'  Merged Definitive 3D Battle Backgrounds (a/0/1/1={len(rom_bb.getFileByName("a/0/1/1")):,} B, a/1/5/1={len(rom_bb.getFileByName("a/1/5/1")):,} B; deduped a/0/1/4={len(n014_def_raw):,} B)')
-
     # 5. SELECT Quick Menu (10091 in a/0/5/6[1244], a/0/0/3[479]), Home Wii Infinite Repel unlock,
     #    Fast Pokémon Center, Goldenrod Radio Tower 1F flag fix (1573), and Tierno dialogue typo fix (170).
     fid_003_bb = rom_bb.filenames.idOf('a/0/0/3')
@@ -2973,7 +2944,7 @@ def main():
     from tools.workspace import find_boundless_black2
     validate_payload_configuration()
     has_local_ext = bool(os.environ.get("BOUNDLESS_LOCAL_EXTENSION"))
-    bg_mode = 'local' if has_local_ext else 'definitive'
+    bg_mode = 'local' if has_local_ext else 'native'
     out_rom = args.out or ('build/nds/bb2_vol1_3d.nds' if has_local_ext else 'build/nds/bb2_vol1.nds')
     Path(out_rom).parent.mkdir(parents=True, exist_ok=True)
     bb2_path = find_boundless_black2()
@@ -2990,7 +2961,7 @@ def main():
     opt_def_off = syms['BB2_DEFAULT_OPT_FLAGS'] - PAYLOAD_ADDR
     assert struct.unpack_from('<I', payload_buf, opt_def_off)[0] == 0x1F21
     if bg_mode == 'local':
-        # Local 3D background extensions override Definitive and default 3D BACKDROPS to ON (bit 11 = 0).
+        # Local 3D background extensions default 3D BACKDROPS to ON (bit 11 = 0).
         struct.pack_into('<I', payload_buf, opt_def_off, 0x1721)
     payload_bytes = bytes(payload_buf)
     feat_counts = validate_feature_registry(LAYER1_FEATURES, syms)
@@ -3017,7 +2988,7 @@ def main():
     patch_arm9(rom_bb, rom_clean, rom_def, payload_bytes, ow_al6, ow_al7, ost_c, syms, hooks)
 
     print('\n=== Step 4: Patch Overlays (Collection r31 + Transitions V28 + optional 3D BGs + all Vol. I features) ===')
-    patch_overlays(rom_bb, rom_clean, rom_def, ost_c, tr_v28, syms, hooks, bg_mode=bg_mode)
+    patch_overlays(rom_bb, rom_clean, ost_c, tr_v28, syms, hooks)
 
     print('\n=== Step 5: Merge NARCs & OST Audio/PWT (Vol. I UI/QoL, Transitions V28, optional 3D BGs, AI, BW1 Trainers, PWT, SDAT) ===')
     merge_narcs(rom_bb, rom_clean, rom_def, rom_bw1, tr_v28, bg_mode=bg_mode)

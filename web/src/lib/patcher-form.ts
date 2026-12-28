@@ -49,7 +49,7 @@ export function resolvePatcherRelease(
   platform: OutputPlatform,
   volume: 1 | 2,
 ): PatchReleaseEntry | null {
-  return releases?.find((r) => r.platform === platform && r.volume === volume && r.has3dBackgrounds) ?? null;
+  return releases?.find((r) => r.platform === platform && r.volume === volume) ?? null;
 }
 
 /**

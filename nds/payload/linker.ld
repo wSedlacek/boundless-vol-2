@@ -50,7 +50,6 @@ Hook_DexNav_ClampLevel = c_hook_dexnav_clamp_level;
 Hook_Challenge_GetBattleStyle = c_hook_get_battle_style;
 Hook_Challenge_NoBattleItems = c_hook_challenge_no_battle_items;
 Hook_Collection_GetOptionFlags = c_hook_collection_get_option_flags;
-Hook_Def3DBg_LoadTable = c_hook_def_3d_bg_arc_load;
 Hook_MemoryLink_GetPlayerGender = c_hook_memory_link_get_gender;
 Hook_MemoryLink_GetPlayerName = c_hook_memory_link_get_name;
 Hook_StartMenu_NewGame = c_hook_start_menu_new_game;

@@ -604,7 +604,7 @@ int main(void) {
         ):
             self.assertIn(f, file_srcs)
 
-        # Every build ships 3D battle backdrops, so the Options row is never hidden; Definitive defaults OFF.
+        # Keep the Options row visible even when only base backgrounds are installed.
         col_c = (ROOT / "compat/boundless-b2/src/bb2_collection.c").read_text()
         self.assertIn("bb2_battle_bg_table_id", col_c)
         self.assertIn("bb2_battle_resolve_def_3d_bg", col_c)

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Bridge connecting the NDS ROM build and 3DS CIA packaging in boundless-vol-2.
 
-Supports Vol. I and Vol. II with standard 3D backgrounds or local-only enhanced
+Supports Vol. I and Vol. II with base battle backgrounds or local-only enhanced
 background builds (`--local-3d-bgs` / `LOCAL_3D_BGS=1`):
   - Default: reads/refreshes `build/handoff.json`, builds incremental 3DS resident ELF
     (`--compat boundless-b2`), and packages/repackages `build/cia-variants/boundless-b2/bb2_vol2.cia`
@@ -284,7 +284,7 @@ def cmd_sync(args: argparse.Namespace) -> int:
             elf_3d_mismatch = True
 
     if args.rebuild_elf or not elf_path.is_file() or elf_3d_mismatch:
-        mode_label = "local 3D BGs" if local_3d else "standard 3D BGs"
+        mode_label = "local 3D BGs" if local_3d else "base battle BGs"
         print(f"Building incremental 3DS resident ELF (--compat boundless-b2, {mode_label})...", flush=True)
         cmd = [sys.executable, str(TOOLS_DIR / "build_sdk.py"), "--compat", "boundless-b2"]
         if local_3d:

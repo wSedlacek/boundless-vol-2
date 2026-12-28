@@ -1242,10 +1242,10 @@ def build_vol3_pak(
     vol2 = ndspy.rom.NintendoDSRom.fromFile(str(vol2_rom_path))
     verify_vol2_parties(load_narc(vol2, "a/0/9/2"))
     bg_mode = battle_bg_mode(bytes(vol2.getFileByName("a/1/5/1")))
-    if bg_mode != ("local" if local_3d_bgs else "definitive"):
+    if bg_mode != ("local" if local_3d_bgs else "native"):
         raise ValueError(
             f"{vol2_rom_path.name} carries {bg_mode} 3D battle backgrounds, but this build expects "
-            f"{'local' if local_3d_bgs else 'definitive'}; rebuild Vol. II with the same LOCAL_3D_BGS"
+            f"{'local' if local_3d_bgs else 'native'}; rebuild Vol. II with the same LOCAL_3D_BGS"
         )
     print(f"[vol3-pak] Loading BW1 ROM:    {bw1_rom_path.name} ({bw1_sha1[:12]}...)")
     bw1 = ndspy.rom.NintendoDSRom.fromFile(str(bw1_rom_path))

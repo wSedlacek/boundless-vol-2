@@ -19,7 +19,6 @@ from tools.nds.build_patch import (
     load_payload_symbols, build_ow_encounters_blobs, build_definitive_moves_al8,
     remap_def_move_addr, load_ost_patch_data, load_transitions_v28_data, apply_transitions_v28_overlay,
     build_ost_al4, build_ost_pwt, build_ost_sdat, extract_autoloads,
-    DEF_OV168_BG_START, DEF_OV168_BG_END, DEF_OV168_BG_LOAD_BL,
     ABILITY_DESC_UPDATES, patch_intro_text,
     START_MENU_TEXT_UPDATES, POKEDEX_TRUNCATED_ENTRY_FIXES,
     DIALOGUE_TYPO_FIXES_003_170, GOLDENROD_RADIO_TOWER_SCRIPT_IDX,
@@ -66,7 +65,7 @@ def main():
     validate_payload_configuration()
     with_vol2 = args.with_vol2
     has_local_ext = bool(os.environ.get("BOUNDLESS_LOCAL_EXTENSION"))
-    bg_mode = 'local' if has_local_ext else 'definitive'
+    bg_mode = 'local' if has_local_ext else 'native'
     enh_path = args.rom or ('build/nds/bb2_vol1_3d.nds' if has_local_ext else 'build/nds/bb2_vol1.nds')
     def_moves_base = DEF_MOVES_BASE
     bb2_found = find_boundless_black2()
@@ -464,15 +463,6 @@ def main():
                 d_col.extend(bytes(bss_c) + ai_vm)
             if oid == 140:
                 d_col.extend(ov140_ext)
-            if oid == 168 and bg_mode == 'definitive':
-                _, _, _, _, _, _, fid_d168, cf_d168 = struct.unpack_from('<8I', tbl_def, off)
-                raw_d168 = bytes(r_def.files[fid_d168])
-                d_def168 = blz_decompress(raw_d168) if ((cf_d168 >> 24) & 1) else raw_d168
-                lo = DEF_OV168_BG_START - ram
-                hi = DEF_OV168_BG_END - ram
-                d_col[lo:hi] = d_def168[lo:hi]
-                bl_off = DEF_OV168_BG_LOAD_BL - ram
-                d_col[bl_off : bl_off + 4] = encode_thumb_bl(DEF_OV168_BG_LOAD_BL, syms['Hook_Def3DBg_LoadTable'])
             if oid == 302:
                 d_col.extend(pokedex_ext)
             assert len(d_enh) == len(d_col) == rsz
@@ -504,7 +494,7 @@ def main():
     en_cnt = sum(len(v) for v in entry_map.values())
     ptr_cnt = sum(len(v) for v in ptr_hook_map.values())
     bp_cnt = sum(len(v) for v in byte_patch_map.values())
-    print(f'[PASS] All {len(LAYER1_FEATURES)} Layer 1 features verified ({bl_cnt} BL, {en_cnt} Entry, {ptr_cnt} Ptr, {bp_cnt} Byte patches + Definitive OV167/OV168 + Collection r31 overlays); 0 unintended diffs across all 344 overlays')
+    print(f'[PASS] All {len(LAYER1_FEATURES)} Layer 1 features verified ({bl_cnt} BL, {en_cnt} Entry, {ptr_cnt} Ptr, {bp_cnt} Byte patches + Definitive OV167 + Collection r31 overlays); 0 unintended diffs across all 344 overlays')
 
     # Verify native AI scripts and expected background assets.
     for name in ('a/1/6/9',):
@@ -519,7 +509,7 @@ def main():
             r_col.setFileByName(name, raw)
     else:
         for name in ('a/0/1/1', 'a/1/5/1'):
-            assert r_enh.getFileByName(name) == r_def.getFileByName(name), name
+            assert r_enh.getFileByName(name) == r_col.getFileByName(name), name
         assert ndspy.narc.NARC(r_enh.getFileByName('a/0/1/4')).files == ndspy.narc.NARC(r_col.getFileByName('a/0/1/4')).files, 'a/0/1/4 subfile mismatch'
     print(f'[PASS] Native AI and battle background assets verified (mode={bg_mode})')
 
@@ -537,12 +527,14 @@ def main():
     assert set(f_enh.keys()) == set(f_col.keys()) == set(f_bb.keys()) == set(f_def.keys())
     changed_vs_col = [fn for fn in sorted(f_enh) if r_enh.files[f_enh[fn]] != r_col.files[f_col[fn]]]
     expected_changed = [
-        'a/0/0/2', 'a/0/0/3', 'a/0/1/1',
+        'a/0/0/2', 'a/0/0/3',
         'a/0/3/0', 'a/0/3/9', 'a/0/5/6', 'a/0/6/5', 'a/0/9/2', 'a/1/1/6', 'a/1/3/2',
-        'a/1/5/1', 'a/1/5/7', 'a/1/6/8', 'a/2/4/7',
+        'a/1/5/7', 'a/1/6/8', 'a/2/4/7',
         'a/2/8/7', 'a/2/9/6', 'swan_sound_data.sdat',
     ]
-    if bg_mode == 'definitive':
+    if bg_mode == 'local':
+        expected_changed = sorted(set(expected_changed) | {'a/0/1/1', 'a/1/5/1'})
+    else:
         expected_changed = sorted(set(expected_changed) | {'a/0/1/4'})
     if with_vol2:
         expected_changed = sorted(set(expected_changed) | {
@@ -1515,7 +1507,7 @@ def main():
             _dead_jb.append((_jbi, hex(_jbs)))
     assert not _dead_jb, f'Jukebox catalog contains dead/NULL SDAT track IDs: {_dead_jb}'
     print(f'[PASS] Jukebox SDAT integrity: all {len(_jb_ids) - 1} non-default catalog tracks resolve to live SSEQ/STRM entries!')
-    print(f'[PASS] NitroFS integrity: ONLY {len(changed_vs_col)} expected files modified (Definitive moves/TMs, 3D BGs, AI, OST verified; 0 non-move Definitive leaks; all {len(f_enh) - len(changed_vs_col)} other Collection files 100% intact!)')
+    print(f'[PASS] NitroFS integrity: ONLY {len(changed_vs_col)} expected files modified (Definitive moves/TMs, backgrounds, AI, OST verified; 0 non-move Definitive leaks; all {len(f_enh) - len(changed_vs_col)} other Collection files 100% intact!)')
     print('\nALL VERIFICATION CHECKS PASSED!')
 
 

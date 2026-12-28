@@ -47,7 +47,7 @@ def verify_bundle(patcher: Path, manifest: dict) -> set[str]:
     names = set()
     for release in manifest["releases"]:
         key = (release["volume"], release["platform"])
-        if key not in required or release["has3dBackgrounds"] is not True or not release["parts"]:
+        if key not in required or release["has3dBackgrounds"] is not False or not release["parts"]:
             raise ValueError(f"Invalid Pages release {key}")
         if not manifest["updatedAt"] or release["builtAt"] != manifest["updatedAt"]:
             raise ValueError(f"Stale Pages patch for {key}")
