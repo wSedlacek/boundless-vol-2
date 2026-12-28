@@ -849,7 +849,7 @@
           "move": "Encore"
         },
         {
-          "level": 36,
+          "level": 26,
           "move": "Moonlight"
         },
         {
@@ -1697,7 +1697,7 @@
           "move": "Acid Spray"
         },
         {
-          "level": 40,
+          "level": 30,
           "move": "Poison Jab"
         },
         {
@@ -4118,6 +4118,10 @@
         {
           "level": 58,
           "move": "Hurricane"
+        },
+        {
+          "level": 30,
+          "move": "Roost"
         }
       ]
     },
@@ -4250,7 +4254,14 @@
         {
           "level": 36,
           "move": "Silk Trap"
+        },
+        {
+          "level": 30,
+          "move": "Toxic Spikes"
         }
+      ],
+      "remove_moves": [
+        "Absorb"
       ]
     },
     {
@@ -4858,7 +4869,7 @@
           "move": "Aura Sphere"
         },
         {
-          "level": 46,
+          "level": 40,
           "move": "Calm Mind"
         }
       ]
@@ -4883,7 +4894,7 @@
           "move": "Toxic"
         },
         {
-          "level": 46,
+          "level": 40,
           "move": "Calm Mind"
         },
         {
@@ -6408,6 +6419,10 @@
         {
           "level": 20,
           "move": "Razor Wind"
+        },
+        {
+          "level": 21,
+          "move": "Synthesis"
         }
       ],
       "remove_moves": [
@@ -8359,10 +8374,15 @@
         {
           "level": 42,
           "move": "Freeze-Dry"
+        },
+        {
+          "level": 24,
+          "move": "Flip Turn"
         }
       ],
       "remove_moves": [
-        "Lovely Kiss"
+        "Lovely Kiss",
+        "Captivate"
       ]
     },
     {
@@ -8784,7 +8804,7 @@
           "move": "Hammer Arm"
         },
         {
-          "level": 48,
+          "level": 36,
           "move": "Nasty Plot"
         },
         {
@@ -9247,6 +9267,10 @@
         {
           "level": 58,
           "move": "Rock Wrecker"
+        },
+        {
+          "level": 32,
+          "move": "Body Press"
         }
       ],
       "remove_moves": [
@@ -10793,6 +10817,10 @@
         {
           "level": 40,
           "move": "Hyper Voice"
+        },
+        {
+          "level": 42,
+          "move": "Sacred Sword"
         }
       ]
     },
@@ -12456,6 +12484,10 @@
         {
           "level": 42,
           "move": "Silk Trap"
+        },
+        {
+          "level": 36,
+          "move": "Sticky Web"
         }
       ],
       "remove_moves": [
@@ -16648,7 +16680,7 @@
           "move": "Psyshock"
         },
         {
-          "level": 46,
+          "level": 40,
           "move": "Calm Mind"
         },
         {
@@ -23549,6 +23581,12 @@
         "Thief"
       ],
       "form": 1
+    },
+    {
+      "species": "Leavanny",
+      "add_tms": [
+        "U-turn"
+      ]
     }
   ],
   "ext_tm_additions": [

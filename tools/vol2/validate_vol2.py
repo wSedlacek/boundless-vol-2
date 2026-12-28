@@ -45,7 +45,7 @@ from tools.vol2.vol2_lib import (
     STRICT_AQUATIC_LAND_BAN, ALLOWED_AQUATIC_NON_WATER, FISHING_BIRD_BAN, SNOW_SPECIES,
     SNOW_FORMS, HEAT_SPECIES, WINTER_AREAS, climate_requirement,
     BB2Lookup, ability_item_issue, item_issue, norm_key, personal_index_for, read_personal, write_personal,
-    write_move, patch_evolution_levels, patch_learnset_detailed, patch_script_items, disable_infinite_repel_script, record_red_victory, replace_bianca_habitat_upgrade, patch_early_journey,
+    write_move, apply_evolution_spec, patch_learnset_detailed, patch_script_items, disable_infinite_repel_script, record_red_victory, replace_bianca_habitat_upgrade, patch_early_journey,
     patch_custom_mart_prices,
     patch_gen5_dialogue_table, encode_trainer, rescale_trainer_levels,
     patch_encounter_file, read_levelup_moves, build_tm_move_map,
@@ -164,8 +164,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
     for e in species_cfg.get('evolutions', []):
         try:
             rom_species = lut.rom_species(e['species'])
-            target = lut.rom_species(e['target']) if 'target' in e else None
-            n019.files[rom_species] = patch_evolution_levels(bytes(n019.files[rom_species]), int(e['new_level']), target, replace_method=e.get('replace_method'))
+            n019.files[rom_species] = apply_evolution_spec(bytes(n019.files[rom_species]), e, lut)
         except Exception as exc:
             errors.append(f"[balance_evolutions] {e.get('species')}: {exc}")
     stats['species_patched'] = len(species_cfg.get('species', []))

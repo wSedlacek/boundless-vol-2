@@ -776,7 +776,7 @@ def main():
             read_boss_override_table, sync_boss_trainer_overrides, build_ext_tm_bit_map,
             build_tm_bit_map, patch_tm_compat, patch_tml1_compat, patch_hidden_grotto,
             personal_index_for, BB2Lookup, write_move, write_personal, read_personal,
-            patch_evolution_levels, patch_learnset, dedupe_learnset_bytes, patch_script_items, disable_infinite_repel_script, record_red_victory, replace_bianca_habitat_upgrade, patch_early_journey,
+            apply_evolution_spec, patch_learnset, dedupe_learnset_bytes, patch_script_items, disable_infinite_repel_script, record_red_victory, replace_bianca_habitat_upgrade, patch_early_journey,
             law8z_kit_for_learnset, law8z_mega_battle_context,
             patch_gen5_dialogue_table, patch_trainer_reward_dialogue, encode_trainer, rescale_trainer_levels, patch_encounter_file,
             parse_mega_table, sync_mega_forms, sync_alternate_forms, patch_field_trade, patch_gift_scripts,
@@ -815,8 +815,7 @@ def main():
         n019_exp = ndspy.narc.NARC(r_col.files[f_col['a/0/1/9']])
         for ev in sp_cfg_rx.get('evolutions', []):
             rom_species = lut_rx.rom_species(ev['species'])
-            tgt = lut_rx.rom_species(ev['target']) if 'target' in ev else None
-            n019_exp.files[rom_species] = patch_evolution_levels(bytes(n019_exp.files[rom_species]), int(ev['new_level']), tgt, replace_method=ev.get('replace_method'))
+            n019_exp.files[rom_species] = apply_evolution_spec(bytes(n019_exp.files[rom_species]), ev, lut_rx)
 
         ls_rx_cfg = load_vol2_json('balance_learnsets.json', {'learnsets': [], 'tm_additions': [], 'ext_tm_additions': []})
         n018_exp = ndspy.narc.NARC(base_018_raw)

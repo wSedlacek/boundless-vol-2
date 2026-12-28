@@ -4763,7 +4763,7 @@
       "pidx": 294,
       "abilities": ["Serene Grace", "Simple", "Rattled"],
       "s": "206_f0",
-      "t": ["Normal"],
+      "t": ["Normal", "Ground"],
       "st": [100, 70, 70, 65, 65, 45]
     },
     "Yamper": {

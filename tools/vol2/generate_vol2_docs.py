@@ -23,6 +23,7 @@ from tools.vol2.vol2_lib import (
     VOL2_DATA_DIR,
     BB2Lookup,
     decode_evo_target,
+    evolution_spec_label,
     personal_index_for,
     law8z_kit_for_learnset,
     law8z_mega_battle_context,
@@ -202,11 +203,11 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
         '',
         f'## 3. Evolution Adjustments ({len(sp_cfg["evolutions"])})',
         '',
-        '| Pokémon | Target | New Evo Level | Note |',
+        '| Pokémon | Target | New Condition | Note |',
         '|---|---|---:|---|',
     ]
     for e in sp_cfg['evolutions']:
-        pk_lines.append(f"| **{e['species']}** | {e.get('target', '—')} | **Lv {e['new_level']}** | {e.get('note', '')} |")
+        pk_lines.append(f"| **{e['species']}** | {e.get('target', '—')} | **{evolution_spec_label(e)}** | {e.get('note', '')} |")
 
     pk_lines += [
         '',
