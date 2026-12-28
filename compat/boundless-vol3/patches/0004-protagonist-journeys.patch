@@ -574,6 +574,34 @@ index 8f4d419df3..ee7660931a 100644
      NameEntryParam_Free(work->nameEntryParam);
      GFL_ProcReleaseSubsystem(proc);
      GCTX_ProcManagerReplaceProc(OVERLAY_NONE, &GAMESYSTEM_PROC_FUNCTIONS, procData);
+diff --git a/src/demo/title/title_new_game.c b/src/demo/title/title_new_game.c
+index 1633491ab2..9ba8ade88b 100644
+--- a/src/demo/title/title_new_game.c
++++ b/src/demo/title/title_new_game.c
+@@ -9,6 +9,8 @@
+ #include "system/save_data/save_data_dream_world.h"
+ #include "system/save_data/save_data_save_control.h"
+ 
++#include "vol3_save_timeskip.h"
++
+ // Overlay 279 is only loaded to set up the save data of a new game
+ 
+ void InitItemBag_(GameData *gameData, u32 heapId);
+@@ -16,9 +18,12 @@ void InitDreamRadarFlagSave_(GameData *gameData);
+ 
+ void InitItemBag_(GameData *gameData, u32 heapId) {
+     BagSave *bag = GameData_GetBag(gameData);
+-    PlayerInfo *player = GetGameDataPlayerInfo(gameData);
+-
+     BagSave_Init(bag);
++    if (vol3_is_bw1_era()) {
++        return;
++    }
++
++    PlayerInfo *player = GetGameDataPlayerInfo(gameData);
+     if (getTrainerGender(player) == GENDER_MALE) {
+         BagSave_AddItem(bag, ITEM_XTRANSCEIVER_MALE, 1, heapId);
+     } else {
 diff --git a/src/demo/title/title_start_menu.c b/src/demo/title/title_start_menu.c
 index 102481421a..8ed0ce2997 100644
 --- a/src/demo/title/title_start_menu.c
