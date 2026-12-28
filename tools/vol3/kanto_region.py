@@ -17,10 +17,8 @@ import ndspy.rom
 from tools.vol3 import hgss_to_bw2_map as hg
 from tools.vol3 import kanto as story
 from tools.vol3.apply_heartfelt_maps import find_heartfelt_gold_rom
-from tools.workspace import shared_dirs
 
 ROOT = Path(__file__).resolve().parents[2]
-REFERENCE = ROOT / "build/kanto_reference"
 ROM_SHA256 = "9483b74b21d8771b0442cd2d3bb2cc176789c4902d42139b8763a796eb14f1a2"
 TOWNS = {
     49: "Pallet Town",
@@ -302,16 +300,7 @@ def interior_cast(trainers):
 
 
 def sources():
-    rom = next(
-        (
-            d / "heartfelt.nds"
-            for d in shared_dirs(REFERENCE, "build/kanto_reference")
-            if (d / "heartfelt.nds").is_file()
-        ),
-        None,
-    )
-    if not rom:
-        rom = find_heartfelt_gold_rom()
+    rom = find_heartfelt_gold_rom()
     if not rom:
         return None
     with rom.open("rb") as f:

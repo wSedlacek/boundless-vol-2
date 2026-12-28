@@ -652,6 +652,10 @@
         [
           13,
           20
+        ],
+        [
+          17,
+          22
         ]
       ]
     },
@@ -6207,7 +6211,13 @@
       "y_shift_world": 0.0,
       "building_strategy": "inject_hgss_props",
       "entity_overrides": {},
-      "acknowledged_critical_drifts": []
+      "acknowledged_critical_drifts": [],
+      "preserve_base_tiles": [
+        [
+          6,
+          15
+        ]
+      ]
     },
     {
       "id": "m524_slowpoke_well_b2f_0_0",

@@ -683,14 +683,14 @@
       "ai_flags": 7,
       "pokemon": [
         {
-          "species": "Venomoth",
+          "species": "Raticate",
           "level": 54,
-          "ability": "Shield Dust",
+          "ability": "Guts",
           "moves": [
-            "Bug Buzz",
-            "Psychic",
-            "Energy Ball",
-            "Toxic Spikes"
+            "Double-Edge",
+            "Wild Charge",
+            "Swords Dance",
+            "Iron Tail"
           ]
         },
         {
@@ -719,14 +719,14 @@
       "ai_flags": 7,
       "pokemon": [
         {
-          "species": "Lumineon",
+          "species": "Lanturn",
           "level": 53,
-          "ability": "Storm Drain",
+          "ability": "Volt Absorb",
           "moves": [
-            "Scald",
+            "Hydro Pump",
+            "Thunderbolt",
             "Ice Beam",
-            "Signal Beam",
-            "Toxic"
+            "Signal Beam"
           ]
         },
         {
@@ -860,14 +860,14 @@
       "ai_flags": 135,
       "pokemon": [
         {
-          "species": "Darumaka",
+          "species": "Growlithe",
           "level": 27,
-          "ability": "Reckless",
+          "ability": "Intimidate",
           "moves": [
-            "Flare Blitz",
-            "Thrash",
-            "Brick Break",
-            "Rock Slide"
+            "Fire Fang",
+            "Body Slam",
+            "Crunch",
+            "Aerial Ace"
           ]
         },
         {
@@ -967,14 +967,14 @@
       "ai_flags": 135,
       "pokemon": [
         {
-          "species": "Ducklett",
+          "species": "Wingull",
           "level": 27,
-          "ability": "No Guard",
+          "ability": "Drizzle",
           "moves": [
-            "Scald",
-            "Air Slash",
-            "Facade",
-            "Toxic"
+            "Water Pulse",
+            "Air Cutter",
+            "Quick Attack",
+            "Growl"
           ]
         },
         {
@@ -3227,14 +3227,14 @@
       "ai_flags": 135,
       "pokemon": [
         {
-          "species": "Darmanitan",
+          "species": "Pyroar",
           "level": 41,
-          "ability": "Reckless",
+          "ability": "Competitive",
           "moves": [
-            "Flare Blitz",
-            "Superpower",
-            "Thrash",
-            "Taunt"
+            "Overheat",
+            "Hyper Voice",
+            "Dark Pulse",
+            "Earth Power"
           ]
         },
         {
@@ -3274,14 +3274,14 @@
           ]
         },
         {
-          "species": "Darmanitan",
+          "species": "Arcanine",
           "level": 63,
-          "ability": "Reckless",
+          "ability": "Intimidate",
           "moves": [
             "Flare Blitz",
-            "Brick Break",
             "Thrash",
-            "Taunt"
+            "Will-O-Wisp",
+            "Head Smash"
           ]
         },
         {
@@ -3326,14 +3326,14 @@
       "ai_flags": 135,
       "pokemon": [
         {
-          "species": "Zebstrika",
+          "species": "Manectric",
           "level": 41,
-          "ability": "Reckless",
+          "ability": "Lightningrod",
           "moves": [
-            "Wild Charge",
-            "Flare Blitz",
-            "Double-Edge",
-            "Thunder Wave"
+            "Thunderbolt",
+            "Overheat",
+            "Uproar",
+            "Signal Beam"
           ]
         },
         {
@@ -3514,14 +3514,14 @@
       "ai_flags": 135,
       "pokemon": [
         {
-          "species": "Liepard",
+          "species": "Absol",
           "level": 63,
-          "ability": "Stakeout",
+          "ability": "Sharpness",
           "moves": [
-            "Foul Play",
-            "Gunk Shot",
-            "Seed Bomb",
-            "Hyper Voice"
+            "Night Slash",
+            "Play Rough",
+            "Sacred Sword",
+            "X-Scissor"
           ]
         },
         {
@@ -3677,14 +3677,14 @@
           ]
         },
         {
-          "species": "Swanna",
+          "species": "Kingdra",
           "level": 63,
-          "ability": "Drizzle",
+          "ability": "Sniper",
           "moves": [
             "Hydro Pump",
-            "Air Slash",
-            "Defog",
-            "Uproar"
+            "Outrage",
+            "Yawn",
+            "Ice Beam"
           ]
         },
         {
@@ -4720,14 +4720,14 @@
       "ai_flags": 7,
       "pokemon": [
         {
-          "species": "Slowbro",
+          "species": "Starmie",
           "level": 54,
-          "ability": "Unaware",
+          "ability": "Natural Cure",
           "moves": [
-            "Scald",
+            "Surf",
             "Psychic",
-            "Flamethrower",
-            "Ice Beam"
+            "Power Gem",
+            "Flip Turn"
           ]
         },
         {
@@ -4911,14 +4911,14 @@
       "ai_flags": 7,
       "pokemon": [
         {
-          "species": "Clefable",
+          "species": "Blissey",
           "level": 54,
-          "ability": "Magic Guard",
+          "ability": "Serene Grace",
           "moves": [
-            "Moonblast",
-            "Flamethrower",
+            "Hyper Voice",
+            "Softboiled",
             "Ice Beam",
-            "Stealth Rock"
+            "Thunder Wave"
           ]
         },
         {
@@ -4994,14 +4994,14 @@
       "ai_flags": 7,
       "pokemon": [
         {
-          "species": "Cherrim",
+          "species": "Sunflora",
           "level": 54,
-          "ability": "Flower Gift",
+          "ability": "Drought",
           "moves": [
             "Petal Dance",
-            "Flamethrower",
-            "Double-Edge",
-            "Will-O-Wisp"
+            "Overheat",
+            "Earth Power",
+            "Sludge Bomb"
           ]
         },
         {
@@ -5030,14 +5030,14 @@
       "ai_flags": 7,
       "pokemon": [
         {
-          "species": "Weezing",
+          "species": "Muk",
           "level": 54,
-          "ability": "Neutralizing Gas",
+          "ability": "Poison Touch",
           "moves": [
-            "Sludge Wave",
-            "Flamethrower",
-            "Toxic",
-            "Psybeam"
+            "Gunk Shot",
+            "Fire Punch",
+            "Ice Punch",
+            "Toxic"
           ]
         },
         {
@@ -5238,14 +5238,14 @@
       "ai_flags": 7,
       "pokemon": [
         {
-          "species": "Dugtrio",
+          "species": "Excadrill",
           "level": 54,
-          "ability": "Arena Trap",
+          "ability": "Mold Breaker",
           "moves": [
-            "Earthquake",
+            "High Horsepower",
             "Iron Head",
-            "Night Slash",
-            "Shadow Claw"
+            "Swords Dance",
+            "X-Scissor"
           ]
         },
         {
@@ -5274,14 +5274,14 @@
       "ai_flags": 7,
       "pokemon": [
         {
-          "species": "Mr. Mime",
+          "species": "Jynx",
           "level": 54,
-          "ability": "Filter",
+          "ability": "Refrigerate",
           "moves": [
-            "Psychic",
-            "Dazzling Gleam",
-            "Energy Ball",
-            "Thunderbolt"
+            "Ice Beam",
+            "Psystrike",
+            "Hyper Voice",
+            "Nasty Plot"
           ]
         },
         {
@@ -5505,14 +5505,14 @@
       "ai_flags": 7,
       "pokemon": [
         {
-          "species": "Golem",
+          "species": "Rhyperior",
           "level": 54,
-          "ability": "Rock Head",
+          "ability": "Solid Rock",
           "moves": [
-            "Head Smash",
-            "Headlong Rush",
-            "Double-Edge",
-            "Stealth Rock"
+            "High Horsepower",
+            "Stone Edge",
+            "Brick Break",
+            "Outrage"
           ]
         },
         {
@@ -14404,58 +14404,58 @@
       "ai_flags": 7,
       "pokemon": [
         {
+          "species": "Milotic",
+          "level": 60,
+          "ability": "Marvel Scale",
+          "moves": [
+            "Scald",
+            "Moonblast",
+            "Dragon Pulse",
+            "Recover"
+          ]
+        },
+        {
           "species": "Gyarados",
           "level": 60,
-          "ability": "Intimidate",
+          "ability": "Moxie",
           "moves": [
-            "Aqua Tail",
-            "Hurricane",
+            "Waterfall",
+            "Crunch",
+            "Ice Fang",
+            "Dragon Dance"
+          ]
+        },
+        {
+          "species": "Sharpedo",
+          "level": 60,
+          "ability": "Speed Boost",
+          "moves": [
+            "Liquidation",
+            "Crunch",
+            "Psychic Fangs",
+            "Protect"
+          ]
+        },
+        {
+          "species": "Whiscash",
+          "level": 60,
+          "ability": "Water Absorb",
+          "moves": [
+            "Wave Crash",
+            "High Horsepower",
             "Thrash",
             "Dragon Dance"
           ]
         },
         {
-          "species": "Gyarados",
-          "level": 60,
-          "ability": "Moxie",
-          "moves": [
-            "Waterfall",
-            "Crunch",
-            "Ice Fang",
-            "Dragon Dance"
-          ]
-        },
-        {
-          "species": "Gyarados",
-          "level": 60,
-          "ability": "Intimidate",
-          "moves": [
-            "Waterfall",
-            "Earthquake",
-            "Stone Edge",
-            "Protect"
-          ]
-        },
-        {
-          "species": "Gyarados",
-          "level": 60,
-          "ability": "Intimidate",
-          "moves": [
-            "Waterfall",
-            "Stone Edge",
-            "Ice Fang",
-            "Taunt"
-          ]
-        },
-        {
-          "species": "Gyarados",
+          "species": "Kingdra",
           "level": 61,
-          "ability": "Moxie",
+          "ability": "Sniper",
           "moves": [
-            "Waterfall",
-            "Crunch",
-            "Iron Head",
-            "Protect"
+            "Hydro Pump",
+            "Outrage",
+            "Yawn",
+            "Ice Beam"
           ]
         }
       ],
@@ -21531,14 +21531,14 @@
           ]
         },
         {
-          "species": "Altaria",
+          "species": "Noivern",
           "level": 57,
-          "ability": "Natural Cure",
+          "ability": "Punk Rock",
           "moves": [
-            "Moonblast",
+            "Hurricane",
             "Draco Meteor",
-            "Protect",
-            "Flamethrower"
+            "Boomburst",
+            "Nasty Plot"
           ]
         },
         {
@@ -22200,25 +22200,25 @@
           ]
         },
         {
-          "species": "Castform",
+          "species": "Victreebel",
           "level": 60,
-          "ability": "Forecast",
+          "ability": "Corrosion",
           "moves": [
-            "Rain Dance",
-            "Weather Ball",
-            "Thunder",
-            "Thunder Wave"
+            "Leaf Storm",
+            "Sludge Wave",
+            "Sucker Punch",
+            "Toxic Spikes"
           ]
         },
         {
-          "species": "Castform",
+          "species": "Ninetales",
           "level": 60,
-          "ability": "Forecast",
+          "ability": "Flash Fire",
           "moves": [
-            "Hail",
-            "Weather Ball",
-            "Blizzard",
-            "Hydro Pump"
+            "Overheat",
+            "Moonblast",
+            "Energy Ball",
+            "Will-O-Wisp"
           ]
         }
       ],
@@ -22584,14 +22584,14 @@
       "ai_flags": 7,
       "pokemon": [
         {
-          "species": "Gigalith",
+          "species": "Machamp",
           "level": 47,
-          "ability": "Sand Stream",
+          "ability": "Guts",
           "moves": [
-            "Stone Edge",
-            "Body Press",
+            "Close Combat",
             "Earthquake",
-            "Stealth Rock"
+            "Knock Off",
+            "Bulk Up"
           ]
         },
         {
@@ -31249,14 +31249,14 @@
           ]
         },
         {
-          "species": "Magnezone",
+          "species": "Beheeyem",
           "level": 60,
-          "ability": "Analytic",
+          "ability": "Psychic Surge",
           "moves": [
-            "Volt Switch",
-            "Flash Cannon",
-            "Tri Attack",
-            "Magnet Rise"
+            "Psychic",
+            "Energy Ball",
+            "Dark Pulse",
+            "Flash Cannon"
           ]
         },
         {

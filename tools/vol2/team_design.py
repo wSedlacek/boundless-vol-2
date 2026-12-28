@@ -20,6 +20,9 @@ SLOW = {(p['species'], p.get('form', 0))
 
 
 def set_issues(trainer):
+    species = [mon['species'] for mon in trainer['pokemon']]
+    if len(set(species)) != len(species):
+        yield f"duplicate species in {species}"
     for mon in trainer['pokemon']:
         moves = set(mon['moves'])
         item = mon.get('item') or ''

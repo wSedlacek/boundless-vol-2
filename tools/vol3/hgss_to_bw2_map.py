@@ -1973,6 +1973,33 @@ def parse_bw2_entities(entities_blob: bytes) -> dict:
     }
 
 
+def align_wall_warp_heights(
+    sec1: bytes, entities_blob: bytes, origin_x: int, origin_z: int
+) -> bytes:
+    """Match a push-in warp to its landing when the wall samples a different plane."""
+    out = bytearray(sec1)
+    for warp in parse_bw2_entities(entities_blob)["warps"]:
+        if warp["is_rail"] or warp["width"] != 1 or warp["height"] != 1:
+            continue
+        x, z = warp["x"] - origin_x, warp["z"] - origin_z
+        # A chunk edge cannot establish a unique approach without its neighbor.
+        if not (0 < x < CHUNK_TILES - 1 and 0 < z < CHUNK_TILES - 1):
+            continue
+        tile = decode_bw2_sec1_tile(sec1, x, z)
+        y = warp["world_y"]
+        if not tile["blocked"] or round(tile["y_world"]) == y:
+            continue
+        approaches = []
+        for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            neighbor = decode_bw2_sec1_tile(sec1, x + dx, z + dz)
+            if not neighbor["blocked"]:
+                approaches.append(neighbor["y_world"])
+        if len(approaches) == 1 and round(approaches[0]) == y:
+            slope, offset = quantize_bw2_height_plane(x, z, y)
+            struct.pack_into("<HH", out, 4 + 8 * (z * CHUNK_TILES + x), slope << 2, offset)
+    return bytes(out)
+
+
 def audit_entity_walkability(
     sec1: bytes,
     base_bb2_sec1: bytes,

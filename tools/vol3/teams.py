@@ -60,13 +60,14 @@ def act_one_teams():
             if int(tid) in aces or not 1 <= level <= 100:
                 raise ValueError(f"Invalid Act I route level in {area['area']} for trainer {tid}")
             aces[int(tid)] = level
-    return aces, {int(tid): party for tid, party in data['guests'].items()}
+    guests = {int(tid): party for tid, party in data['guests'].items()}
+    return aces, guests, {int(tid): lineup for tid, lineup in data['lineups'].items()}
 
 
 def encode_guests(rom, guests, headers):
     lookup = BB2Lookup(rom)
     personal = ndspy.narc.NARC(rom.getFileByName('a/0/1/6'))
-    _, parties = act_one_teams()
+    _, parties, _ = act_one_teams()
     return {
         tid: encode_trainer(headers[guest.source], {
             'id': tid, 'pokemon': parties[tid], 'money': headers[guest.source][17],

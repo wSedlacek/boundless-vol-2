@@ -9,7 +9,7 @@ from collections import Counter, defaultdict
 from functools import lru_cache
 from pathlib import Path
 
-from tools.vol2.vol2_lib import ENC_TO_LOGICAL_AREA, TYPES, norm_key
+from tools.vol2.vol2_lib import ENC_TO_LOGICAL_AREA, TYPES, duplicate_species, norm_key
 from tools.vol2.vol2_matchups import multiplier
 from tools.vol3 import wild_laws
 
@@ -69,18 +69,40 @@ def act_three_teams():
 
 def rescaled():
     """Laws 14 and 15 for the teams that tools, not people, move to Vol. III's levels."""
+    from tools.vol3.teams import act_one_teams
     from tools.vol3.trainer_profiles import IDLE_MOVES, UNFAIR_MOVES
 
+    errors = []
+    _, _, lineups = act_one_teams()
+
+    def check_species(label, names, bw1_tid=None):
+        try:
+            ids = [wild_laws.facts({'name': name})['i'] for name in names]
+        except KeyError as exc:
+            errors.append(f'[Law 15 Species] {label}: unknown species {exc}')
+            return
+        if duplicate_species(ids, bw1_tid=bw1_tid):
+            errors.append(f'[Law 15b Duplicate Species] {label}: {names}')
+
+    for tid, lineup in lineups.items():
+        check_species(f'Act I tr_{tid}', lineup, tid)
     windows, party = act_three_teams()
     teams = {f'Act III tr_{tid}': party(tid) for tid in windows}
+    for label, team in teams.items():
+        check_species(label, [m['species'] for m in team])
     areas = json.loads((DATA / 'vol3/bw1_world_pickups.json').read_text())
     for area in (*areas['areas'].values(), *areas['landmarks'].values()):
         for trainer in area.get('trainers', []):
-            teams[f"Act I tr_{trainer['tid']} {trainer['name']}"] = trainer['party']
+            tid = trainer['tid']
+            label = f"Act I tr_{tid} {trainer['name']}"
+            teams[label] = trainer['party']
+            names = [m['species'] for m in trainer['party']]
+            if tid in lineups and names != lineups[tid]:
+                errors.append(f'[Law 15 Team] {label}: regenerate the Act I guide roster')
+            check_species(label, names, tid)
     # Handmade bosses may use Explosion or Trick on purpose. validate_vol2 and doctrine.py judge those sets.
     planned = {'selfdestruct', 'explosion', 'trick', 'switcheroo', 'curse', 'memento', 'focuspunch'}
     power = {move[0]: move[3] for move in wild_laws.guide_data()[1]['MOVES'].values()}
-    errors = []
     for label, team in teams.items():
         if not team:
             errors.append(f'[Law 15 Team] {label}: the guide export has no team. Regenerate it.')

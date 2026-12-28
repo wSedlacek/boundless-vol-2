@@ -1902,23 +1902,33 @@ int main(void) {
         self.assertEqual([sum(slot(586, 1, i)[2]) == 508 for i in range(3)], [False, False, True])
         self.assertLessEqual(sum(slot(594, 1, 2)[2]), 40)
 
+    def test_only_micks_exact_magikarp_party_can_repeat(self):
+        def party(tid, species):
+            raw = b"".join(struct.pack("<BBHHH", 0, 16, 60, sp, 0) for sp in species)
+            return trainer_profiles.upgrade_route_party(bytes([0, 0, 0, len(species)]), raw, {}, {}, tid=tid, fair=True)
+
+        self.assertEqual(party(434, [129] * 6)[2], [(129, 60)] * 6)
+        for tid, species in ((433, [129] * 6), (434, [129] * 5), (434, [130] * 6), (434, [129] * 5 + [130])):
+            with self.subTest(tid=tid, species=species), self.assertRaisesRegex(ValueError, "repeats species"):
+                party(tid, species)
+
     def test_route_party_upgrade_uses_team_level_and_preserves_moves_and_items(self):
         policy = json.loads((ROOT / "data/vol3/bw1_trainers.json").read_text())["global_bw1_trainer_policy"]
         stats = {611: (66, 117, 70, 67, 40, 50)}
         moves = struct.pack("<4H", 349, 442, 269, 406)
-        lead = struct.pack("<BBHHH", 0, 16, 40, 611, 0)
+        lead = struct.pack("<BBHHH", 0, 16, 40, 621, 0)
         ace = struct.pack("<BBHHH", 0, 16, 41, 611, 0)
         header, team, slots = trainer_profiles.upgrade_route_party(
-            bytes([1, 0, 0, 2]), lead + moves + ace + moves, stats, policy,
+            bytes([1, 0, 0, 2]), lead + moves + ace + moves, stats, policy, tid=271,
         )
         self.assertEqual(header[0], 3)
-        self.assertEqual(slots, [(611, 43), (611, 44)])
+        self.assertEqual(slots, [(621, 43), (611, 44)])
         self.assertEqual(struct.unpack_from("<H", team, 8)[0], 0)
         self.assertEqual(struct.unpack_from("<H", team, 26)[0], 266)
         self.assertEqual(team[10:18], moves)
         self.assertEqual(team[28:], moves)
         _, original, _ = trainer_profiles.upgrade_route_party(
-            bytes([2, 0, 0, 1]), ace + struct.pack("<H", 158), stats, policy,
+            bytes([2, 0, 0, 1]), ace + struct.pack("<H", 158), stats, policy, tid=271,
         )
         self.assertEqual(struct.unpack_from("<H", original, 8)[0], 158)
 

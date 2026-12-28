@@ -208,7 +208,7 @@ def main() -> int:
     stats = personal_stats(ndspy.narc.NARC(vol2.files[vol2.filenames.idOf("a/0/1/6")]).files)
     route_sets = RouteSets(vol2)
     guest_classes = ndspy.narc.NARC(vol2.getFileByName("a/0/9/1")).files
-    route_levels, guest_teams = act_one_teams()
+    route_levels, guest_teams, lineups = act_one_teams()
     del vol2
     rom = ndspy.rom.NintendoDSRom.fromFile(str(build_vol3_pak.find_bw1_rom()))
 
@@ -217,7 +217,7 @@ def main() -> int:
 
     sys_txt = load_narc("a/0/0/2")
     item_names = decode_gen5_text(bytes(sys_txt[54]))
-    species_names = decode_gen5_text(bytes(sys_txt[70]))
+    species_names = route_sets.lookup.species_names
     tr_names = decode_gen5_text(bytes(sys_txt[190]))
     tr_classes = decode_gen5_text(bytes(sys_txt[191]))
 
@@ -325,8 +325,10 @@ def main() -> int:
         tp = trp_files[tid]
         if len(td) < 4:
             return None
-        td, tp, _ = upgrade_route_party(td, tp, stats, policy, ace_level=route_levels.get(tid),
-                                     fair=tid in fair_rivals, sets=route_sets)
+        td, tp, _ = upgrade_route_party(
+            td, tp, stats, policy, tid=tid, lineup=lineups.get(tid), ace_level=route_levels.get(tid),
+            fair=tid in fair_rivals, sets=route_sets,
+        )
         fmt, tcls, btype, num_mons = td[0], td[1], td[2], td[3]
         if num_mons == 0 or num_mons > 6:
             return None

@@ -439,6 +439,26 @@ class TestHgssToBw2Map(unittest.TestCase):
         self.assertEqual(res_bad.missing_textures, ["cliff02"])
         self.assertEqual(res_bad.missing_palettes, ["grass01_pl"])
 
+    def test_wall_warp_height_requires_a_unique_matching_approach(self) -> None:
+        per = [[(0, 0x80) for _ in range(32)] for _ in range(32)]
+        per[4][5] = (0, 0)
+        heights = [[24.0] * 32 for _ in range(32)]
+        heights[4][4] = 32.0
+        entities = _build_synthetic_entities(warps=[(36, 68, 24, 1, 1)])
+        terrain = conv.translate_per_to_bw2_sec1(per, heights)
+        fixed = conv.align_wall_warp_heights(terrain, entities, 32, 64)
+        tile = conv.decode_bw2_sec1_tile(fixed, 4, 4)
+        self.assertTrue(tile["blocked"])
+        self.assertAlmostEqual(tile["y_world"], 24.0, delta=0.05)
+        self.assertEqual(conv.audit_entity_walkability(fixed, terrain, entities, 32, 64).warning_count, 0)
+
+        for approach_y, second_open in ((0.0, False), (24.0, True)):
+            heights[4][5] = approach_y
+            per[4][3] = (0, 0 if second_open else 0x80)
+            terrain = conv.translate_per_to_bw2_sec1(per, heights)
+            self.assertEqual(conv.align_wall_warp_heights(terrain, entities, 32, 64), terrain)
+            self.assertEqual(conv.audit_entity_walkability(terrain, terrain, entities, 32, 64).warning_count, 1)
+
     def test_audit_entity_walkability_detects_all_drifts_and_clean_pass(self) -> None:
         base_per = [[(0x00, 0x00) for _ in range(32)] for _ in range(32)]
         base_per[4][4] = (0x69, 0x80)  # door warp (blocked)

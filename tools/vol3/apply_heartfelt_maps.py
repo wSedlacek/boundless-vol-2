@@ -2,7 +2,7 @@
 """Clean-room, opt-in Heartfelt-Gold Johto map overlay applier for Boundless Vol. III.
 
 Applies the verified Johto chunks listed in `data/vol3/heartfelt_johto_maps.json`
-from `build/upstream/heartfelt-gold/` into an in-memory `ndspy.rom.NintendoDSRom`:
+from `roms/heartfelt-gold/` into an in-memory `ndspy.rom.NintendoDSRom`:
   1. Gracefully skips (returning `{"applied": 0, "skipped": True}`) if the
      local untracked Heartfelt-Gold upstream checkout is absent, so ROM-free CI
      and clean checkouts never fail.
@@ -15,7 +15,7 @@ from `build/upstream/heartfelt-gold/` into an in-memory `ndspy.rom.NintendoDSRom
      all 4 seasonal slots (`+0..+3` when `byte 9 == 1`), automatically cloning
      all 4 slots (and repointing `a/0/1/2`) whenever an area ID is shared with
      any unmodified zone.
-  4. When `build/johto_reference/heartfelt_gold_v1.0.15.nds` (or explicit
+  4. When `roms/heartfelt_gold_v1.0.15.nds` (or explicit
      `hg_building_models`) is present, injects all non-duplicate HGSS `.bld`
      static town buildings (houses, Pokémon Centers, Marts, Labs, Gyms, Towers,
      Gates, Signs) into cloned per-matrix BW2 `a/2/2/5` (`AB` prop bundles) +
@@ -48,6 +48,7 @@ if str(ROOT) not in sys.path:
 from tools.vol3.hgss_to_bw2_map import (  # noqa: E402
     BW2_PROP_CAPACITY_PER_CHUNK,
     CHUNK_TILES,
+    align_wall_warp_heights,
     allocate_prop_resource_ids,
     append_models_to_prop_bundle,
     apply_base_tile_overrides_to_sec1,
@@ -71,10 +72,15 @@ from tools.vol3.hgss_to_bw2_map import (  # noqa: E402
     verify_nsbmd_textures,
     write_nitro_tex_set,
 )
-from tools.workspace import find_boundless_black2, resolve_upstream_dir  # noqa: E402
+from tools.workspace import find_boundless_black2, search_roots  # noqa: E402
 
 DEFAULT_MANIFEST_PATH = ROOT / "data" / "vol3" / "heartfelt_johto_maps.json"
-DEFAULT_HG_ROM_REL = Path("build/johto_reference/heartfelt_gold_v1.0.15.nds")
+HG_ROM_NAME = "heartfelt_gold_v1.0.15.nds"
+HG_ROM_PATHS = (
+    Path("roms") / HG_ROM_NAME,
+    Path("build/kanto_reference/heartfelt.nds"),
+    Path("build/johto_reference") / HG_ROM_NAME,
+)
 ZONE_RECORD_SIZE = 48
 AREA_RECORD_SIZE = 10
 VALID_BUILDING_STRATEGIES = frozenset(
@@ -83,18 +89,25 @@ VALID_BUILDING_STRATEGIES = frozenset(
 VALID_ROLES = frozenset({"playable", "border"})
 
 
+def find_heartfelt_maps() -> Path | None:
+    """Use the local checkout first, then the main checkout's shared maps."""
+    for root in search_roots(ROOT):
+        for rel in ("roms/heartfelt-gold", "build/upstream/heartfelt-gold"):
+            path = root / rel
+            if (path / "Maps").is_dir():
+                return path
+    return None
+
+
 def find_heartfelt_gold_rom(explicit: Path | None = None) -> Path | None:
     """Locate local untracked Heartfelt-Gold v1.0.15 NDS ROM (worktree-aware)."""
     if explicit is not None:
         return explicit if explicit.is_file() else None
-    candidates = [ROOT / DEFAULT_HG_ROM_REL]
-    # Worktree fallback: check sibling build/ beside resolved upstream dir.
-    hg_up = resolve_upstream_dir("heartfelt-gold")
-    if hg_up.parent.name == "upstream" and hg_up.parent.parent.name == "build":
-        candidates.append(hg_up.parent.parent / "johto_reference" / DEFAULT_HG_ROM_REL.name)
-    for cand in candidates:
-        if cand.is_file():
-            return cand
+    for root in search_roots(ROOT):
+        for rel in HG_ROM_PATHS:
+            path = root / rel
+            if path.is_file():
+                return path
     return None
 
 
@@ -330,17 +343,13 @@ def apply_heartfelt_johto_maps(
     provided), degrades gracefully by preserving Base BB2 `sec2` props without
     injecting static `.bld` shells.
     """
-    hg_dir = (
-        Path(heartfelt_dir)
-        if heartfelt_dir is not None
-        else resolve_upstream_dir("heartfelt-gold")
-    )
-    if not hg_dir.is_dir() or not (hg_dir / "Maps").is_dir():
+    hg_dir = Path(heartfelt_dir) if heartfelt_dir is not None else find_heartfelt_maps()
+    if hg_dir is None or not (hg_dir / "Maps").is_dir():
         return {
             "applied": 0,
             "skipped": True,
-            "reason": f"Heartfelt-Gold upstream directory not present: {hg_dir}",
-            "heartfelt_dir": str(hg_dir),
+            "reason": f"Heartfelt Gold maps missing from {hg_dir or 'roms/heartfelt-gold and build/upstream/heartfelt-gold'}",
+            "heartfelt_dir": str(hg_dir) if hg_dir else None,
             "manifest": str(manifest_path),
         }
 
@@ -909,6 +918,9 @@ def apply_heartfelt_johto_maps(
         if preserve_tiles:
             sec1 = apply_base_tile_overrides_to_sec1(sec1, base_sec1, preserve_tiles)
 
+        origin_x, origin_z = int(entry["chunk_origin"][0]), int(entry["chunk_origin"][1])
+        sec1 = align_wall_warp_heights(sec1, bytes(ents[ent_id]), origin_x, origin_z)
+
         wb_chunk = pack_bw2_wb_chunk(
             model_bmd, sec1, props=props_blob, strip_embedded_tex=False
         )
@@ -923,7 +935,6 @@ def apply_heartfelt_johto_maps(
                 f"missing_palettes={tv.missing_palettes}"
             )
 
-        origin_x, origin_z = int(entry["chunk_origin"][0]), int(entry["chunk_origin"][1])
         audit = audit_entity_walkability(
             sec1,
             base_sec1,
@@ -1035,7 +1046,7 @@ def main(argv: list[str] | None = None) -> int:
         "--heartfelt-dir",
         type=Path,
         default=None,
-        help="Path to Heartfelt-Gold upstream checkout (default: build/upstream/heartfelt-gold).",
+        help="Heartfelt Gold directory containing Maps (default: roms/heartfelt-gold).",
     )
     parser.add_argument(
         "--hg-rom",

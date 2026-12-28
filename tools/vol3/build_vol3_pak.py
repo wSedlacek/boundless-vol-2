@@ -64,7 +64,7 @@ from tools.vol3.story_johto_siege import (  # noqa: E402
     patch_giovanni_ow_sprite,
 )
 from tools.vol2.team_design import challenge_roster  # noqa: E402
-from tools.vol2.vol2_lib import BB2Lookup  # noqa: E402
+from tools.vol2.vol2_lib import BB2Lookup, _decode_raw_n092_party, duplicate_species  # noqa: E402
 from tools.vol3.trainer_profiles import (  # noqa: E402
     PackedTeams, RouteSets, act_one_tier, build_tr3d_trainer_block, personal_stats, upgrade_route_party,
 )
@@ -1567,7 +1567,7 @@ def build_vol3_pak(
     trd_b1_raw = load_narc(bw1, "a/0/9/2")
     trp_b1_raw = load_narc(bw1, "a/0/9/3")
     bw1_upgraded_route_count = 0
-    route_levels, _ = act_one_teams()
+    route_levels, _, lineups = act_one_teams()
     fair_rivals = {int(t) for t in bw1_global_policy.get("fair_opening_rival_tids", [])}
 
     def remap_and_upgrade_bw1_trainer(tid: int, trdata_blob: bytes, trpoke_blob: bytes, *, challenge=False) -> tuple[bytes, bytes, list[tuple[int, int]]]:
@@ -1607,7 +1607,10 @@ def build_vol3_pak(
                 mons.append((sp, lv))
             return bytes(out_d), bytes(out_p), mons
 
-        data, party, slots = upgrade_route_party(bytes(out_d), trpoke_blob, sp_stats, bw1_global_policy, ov, ace_level=route_levels.get(tid), fair=tid in fair_rivals, sets=route_sets)
+        data, party, slots = upgrade_route_party(
+            bytes(out_d), trpoke_blob, sp_stats, bw1_global_policy, ov, tid=tid, lineup=lineups.pop(tid, None),
+            ace_level=route_levels.get(tid), fair=tid in fair_rivals, sets=route_sets,
+        )
         if slots:
             bw1_upgraded_route_count += 1
         return data, party, slots
@@ -1629,6 +1632,8 @@ def build_vol3_pak(
         trp_b1.append(p_new)
         bw1_mons_by_tid.append(mons)
 
+    if lineups:
+        raise ValueError(f"Unused Act I lineups: {sorted(lineups)}")
     trd_out = pad_and_extend_narc(trd_v2, VOL3_BW1_TRAINER_BASE, trd_b1, pad_blob=trd_v2[0])
     if max(len(trd_v2), len(trp_v2_body)) > min(GUESTS) or max(GUESTS) >= VOL3_BW1_TRAINER_BASE:
         raise ValueError("Act I guest slots overlap the trainer banks")
@@ -1704,6 +1709,15 @@ def build_vol3_pak(
 
     packed_headers = load_narc(vol2, "a/0/9/1")
     packed_parties = load_narc(vol2, "a/0/9/2")
+    for tid, header in enumerate(packed_headers):
+        if len(header) < 4 or not header[3]:
+            continue
+        party = _decode_raw_n092_party(header, packed_parties[tid])
+        if len(party) != header[3]:
+            raise ValueError(f"Invalid packed party size for trainer {tid}")
+        species = [m["rom_species"] & 0x7FF for m in party]
+        if repeated := duplicate_species(species, bw1_tid=tid - VOL3_BW1_TRAINER_BASE):
+            raise ValueError(f"Packed trainer {tid} repeats species {sorted(repeated)}")
     for tid, boss in bw1_trainer_overrides.items():
         if not boss.get("challenge_addition"):
             continue
