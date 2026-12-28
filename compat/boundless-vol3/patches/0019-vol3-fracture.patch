@@ -197,7 +197,7 @@ index e276804cca..be97c75e15 100644
      total[0] = total[1] = 0;
      for (i = 0; i < 4; i++) {
 diff --git a/src/field/event/event_battle.c b/src/field/event/event_battle.c
-index 32b3808772..c7d6084c04 100644
+index c6b3961ea5..1b5feeb3b1 100644
 --- a/src/field/event/event_battle.c
 +++ b/src/field/event/event_battle.c
 @@ -19,6 +19,7 @@
@@ -208,7 +208,7 @@ index 32b3808772..c7d6084c04 100644
  #include "vol3_save_timeskip.h"
  #include "field/encounter/encounter_pokemon_set.h"
  #include "field/event/event_battle.h"
-@@ -487,6 +488,17 @@ static GameEventReturnCode EventBattleCall_Callback(GameEvent *event, u32 *state
+@@ -493,6 +494,17 @@ static GameEventReturnCode EventBattleCall_Callback(GameEvent *event, u32 *state
          break;
      case BATTLE_CALL_STEP_BATTLE_RETURN:
          bb2_capswap_reset();

@@ -752,8 +752,23 @@ index b3dfa67297..8e1018767d 100644
      }
      return respawnLocation;
  }
+diff --git a/src/system/game/game_main.c b/src/system/game/game_main.c
+index 9a3e15987b..e29ca2ed37 100644
+--- a/src/system/game/game_main.c
++++ b/src/system/game/game_main.c
+@@ -128,7 +128,9 @@ static void bb2_updateStreamedBgm(void) {
+         if (jbDepth >= 0 && !GFL_SoundBGMStack_HasMeAbove(jbDepth)) {
+             seqNo = jbTrack;
+             depth = jbDepth;
+-            strmNo = bb2_bgm_seq_to_stream(seqNo);
++            // Two unused OST sequence slots carry the standalone title and Warp Ride streams
++            // only during jukebox playback. Ordinary game requests keep the original lookup.
++            strmNo = seqNo == 2974 ? 0 : seqNo == 2975 ? 4 : bb2_bgm_seq_to_stream(seqNo);
+         } else {
+             seqNo = GFL_SoundGetLastResourceID();
+             if (seqNo != 0 && NNS_SndPlayerCountPlayingSeqBySeqNo((int)seqNo) != 0) {
 diff --git a/src/system/zone/zone_data.c b/src/system/zone/zone_data.c
-index 0272ccad3a..9fa5813ed0 100644
+index 0272ccad3a..2df6603242 100644
 --- a/src/system/zone/zone_data.c
 +++ b/src/system/zone/zone_data.c
 @@ -18,6 +18,7 @@
@@ -802,7 +817,7 @@ index 0272ccad3a..9fa5813ed0 100644
      return areaId;
  }
  
-@@ -431,11 +429,9 @@ u16 DecideZoneHeaderBGMID(u16 zoneId, u8 season) {
+@@ -431,12 +429,10 @@ u16 DecideZoneHeaderBGMID(u16 zoneId, u8 season) {
          break;
      }
  
@@ -816,6 +831,7 @@ index 0272ccad3a..9fa5813ed0 100644
 +    return bgmId;
  }
  
+ u16 GetZoneEnvFlagsWeather(u16 zoneId) {
 diff --git a/src/system/zone/zone_weather.c b/src/system/zone/zone_weather.c
 index 02e1d55e62..5bf990abdc 100644
 --- a/src/system/zone/zone_weather.c
@@ -837,18 +853,3 @@ index 02e1d55e62..5bf990abdc 100644
              return 7;
          }
          return 6;
-
-diff --git a/src/system/game/game_main.c b/src/system/game/game_main.c
---- a/src/system/game/game_main.c
-+++ b/src/system/game/game_main.c
-@@ -128,7 +128,9 @@ static void bb2_updateStreamedBgm(void) {
-         if (jbDepth >= 0 && !GFL_SoundBGMStack_HasMeAbove(jbDepth)) {
-             seqNo = jbTrack;
-             depth = jbDepth;
--            strmNo = bb2_bgm_seq_to_stream(seqNo);
-+            // Two unused OST sequence slots carry the standalone title and Warp Ride streams
-+            // only during jukebox playback. Ordinary game requests keep the original lookup.
-+            strmNo = seqNo == 2974 ? 0 : seqNo == 2975 ? 4 : bb2_bgm_seq_to_stream(seqNo);
-         } else {
-             seqNo = GFL_SoundGetLastResourceID();
-             if (seqNo != 0 && NNS_SndPlayerCountPlayingSeqBySeqNo((int)seqNo) != 0) {
