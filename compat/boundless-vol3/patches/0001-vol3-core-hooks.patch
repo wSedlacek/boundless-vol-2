@@ -26,10 +26,10 @@ index e8d7fc5a65..15c74ce961 100644
  
  struct MapReplace {
 diff --git a/port/game/resident/main_3ds.c b/port/game/resident/main_3ds.c
-index f31b5f3eb7..0983455054 100644
+index c14bb4eee3..6dcd038cce 100644
 --- a/port/game/resident/main_3ds.c
 +++ b/port/game/resident/main_3ds.c
-@@ -747,7 +747,43 @@ static void InitRuntimePaths(void)
+@@ -753,7 +753,43 @@ static void InitRuntimePaths(void)
              }
          }
          {
@@ -74,7 +74,7 @@ index f31b5f3eb7..0983455054 100644
              char ver_buf[128];
              ver_buf[0] = '\0';
              FILE *vf = fopen("romfs:/compat_version.txt", "rb");
-@@ -758,10 +794,13 @@ static void InitRuntimePaths(void)
+@@ -764,10 +800,13 @@ static void InitRuntimePaths(void)
                  fclose(vf);
              }
              sCompatRomfsErr[0] = '\0';
