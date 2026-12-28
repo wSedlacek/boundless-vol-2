@@ -1082,6 +1082,7 @@ int main(void) {
     assert(!vol3_can_switch_trainer_in_zone(1120u));
     assert(!vol3_can_switch_trainer_in_zone(604u));
     assert(!vol3_can_switch_trainer_in_zone(1677u));
+    vol3_save_set_ideology_choice(VOL3_IDEOLOGY_NEGATED);
     vol3_save_set_campaign_stage(VOL3_STAGE_TRUE_ENDING);
     assert(vol3_can_switch_trainer_in_zone(1120u));
     /* C3 regression: Perish Song / Destiny Bond faint lockout guards Ghetsis's final mon in Act II. */
@@ -1470,7 +1471,7 @@ static void archive_hilbert_vault1_5_mons(const uint16_t *hname, uint8_t starter
 }
 
 static void claim_vault1_into_pc(MockLivePc *pc) {
-    assert(vol3_reunited());
+    assert(vol3_vault1_is_claimable());
     assert(vol3_legacy_box_has_unclaimed_team());
     uint16_t count = vol3_vault_read_begin(mock_flash_read);
     assert(count == 5u);
@@ -1631,6 +1632,27 @@ static void run_act3_to_true_ending(
     assert(read_vwork(VOL3_WORK_CAMPAIGN_STAGE) == VOL3_STAGE_RETURN1_CLEARED);
     assert(!vol3_reunited()); /* Still locked during RETURN1_CLEARED! */
 
+    claim_vault1_into_pc(&live_pc);
+
+    /* Before the sacrifice, check every recovered partner: 4 Johto + 8 Act II + 5 Act I = 17 mons! */
+    assert(live_pc.count == 17u);
+    uint8_t count_act1 = 0u, count_act2_party = 0u, count_act2_dc = 0u, count_act2_pc = 0u, count_johto = 0u;
+    for (uint16_t i = 0u; i < live_pc.count; ++i) {
+        switch (live_pc.slots[i][0]) {
+        case 0x70u: count_act1++; break;
+        case 0x10u: count_act2_party++; break;
+        case 0x20u: count_act2_dc++; break;
+        case 0x30u: count_act2_pc++; break;
+        case 0x90u: count_johto++; break;
+        default: assert(0 && "Unexpected mon tag");
+        }
+    }
+    assert(count_act1 == 5u);
+    assert(count_act2_party == 3u);
+    assert(count_act2_dc == 1u);
+    assert(count_act2_pc == 4u);
+    assert(count_johto == 4u);
+
     /* Constrained Return #2 Celebi warp: ONLY Accumula Town (1677) allowed into BW1! */
     assert(vol3_can_cross_era_to_zone(VOL3_BW1_ACCUMULA_ZONE));
     assert(!vol3_can_cross_era_to_zone(VOL3_BW1_NUVEMA_EXT_ZONE));
@@ -1649,7 +1671,28 @@ static void run_act3_to_true_ending(
     assert(vol3_can_cross_era_to_zone(427u)); /* Clean return to BW2 allowed */
     assert(!vol3_reunited());
 
-    /* Return #2 Accumula Binary Negation -> TRUE_ENDING reconciliation! */
+    /* Verify each ending survives a reload, then reset the stage and era for the next answer. */
+    assert(vol3_save_write_to_flash(mock_flash_write, binding));
+    for (uint8_t answer = VOL3_IDEOLOGY_TRUTH; answer <= VOL3_IDEOLOGY_IDEALS; ++answer) {
+        bool same = answer == expected_initial_ideology;
+        assert(write_vwork(VOL3_WORK_IDEOLOGY_CHOICE, answer, live_dex, NULL) == answer);
+        assert(write_vwork(VOL3_WORK_STORY_ACTION, VOL3_STORY_ACT_TRUE_ENDING, live_dex, &warp) == 1u);
+        if (!same) vol3_cross_time(bw2_events, 0u);
+        assert(vol3_save_write_to_flash(mock_flash_write, binding));
+        vol3_save_reset_all();
+        assert(vol3_save_load_from_flash(mock_flash_read, binding, 0));
+        assert(vol3_ending() == (same ? VOL3_ENDING_HILBERT : VOL3_ENDING_ROSA));
+        assert(vol3_playing_hilbert() == same);
+        assert(vol3_is_bw1_era() == same);
+        assert(!vol3_reunited() && !vol3_can_switch_trainer());
+        assert(!vol3_can_cross_era_to_zone(same ? 427u : VOL3_BW1_NUVEMA_EXT_ZONE));
+        assert(read_vwork(VOL3_WORK_BW1_IDEOLOGY) == expected_initial_ideology);
+        assert(read_vwork(VOL3_WORK_IDEOLOGY_CHOICE) == answer);
+        assert(write_vwork(VOL3_WORK_STORY_ACTION, VOL3_STORY_ACT_TRUE_ENDING, live_dex, &warp) == 0u);
+        vol3_save_set_campaign_stage(VOL3_STAGE_RETURN1_CLEARED);
+        vol3_set_active_era(VOL3_ERA_BW1);
+    }
+    assert(write_vwork(VOL3_WORK_IDEOLOGY_CHOICE, VOL3_IDEOLOGY_NEGATED, live_dex, NULL) == VOL3_IDEOLOGY_NEGATED);
     assert(write_vwork(VOL3_WORK_STORY_ACTION, VOL3_STORY_ACT_TRUE_ENDING, live_dex, &warp) == 1u);
     assert(read_vwork(VOL3_WORK_IDEOLOGY_CHOICE) == VOL3_IDEOLOGY_NEGATED);
     /* Act I's original Truth/Ideals pick in bw1_works[0x1F0] MUST survive True Ending negation! */
@@ -1662,32 +1705,15 @@ static void run_act3_to_true_ending(
     assert(live_dex[0x008u] == (uint8_t)(0x03u | 0x0Cu | johto_dex_bit)); /* Dex1 | Dex2 | Johto */
     assert(live_dex[0x05Cu] == (uint8_t)(0x07u | 0x1Cu | johto_dex_bit));
 
-    /* Return to present (BW2 era), verify open-era Celebi travel + claim Vault #1 (5 Hilbert mons)! */
+    assert(vol3_ending() == VOL3_ENDING_BOTH);
+    assert(vol3_is_bw1_era()); /* Nuvema homecoming */
     assert(vol3_can_cross_era_to_zone(427u));
     vol3_cross_time(bw2_events, 0u);
     assert(!vol3_is_bw1_era());
     assert(vol3_can_cross_era_to_zone(VOL3_BW1_NUVEMA_EXT_ZONE));
-    assert(vol3_save_take_reunion());
-    claim_vault1_into_pc(&live_pc);
-
-    /* Zero Pokemon lost across all 3 acts: 4 Johto + 8 Act II + 5 Act I = 17 mons! */
-    assert(live_pc.count == 17u);
-    uint8_t count_act1 = 0u, count_act2_party = 0u, count_act2_dc = 0u, count_act2_pc = 0u, count_johto = 0u;
-    for (uint16_t i = 0u; i < live_pc.count; ++i) {
-        switch (live_pc.slots[i][0]) {
-        case 0x70u: count_act1++; break;
-        case 0x10u: count_act2_party++; break;
-        case 0x20u: count_act2_dc++; break;
-        case 0x30u: count_act2_pc++; break;
-        case 0x90u: count_johto++; break;
-        default: assert(0 && "Unexpected mon tag");
-        }
-    }
-    assert(count_act1 == 5u);
-    assert(count_act2_party == 3u);
-    assert(count_act2_dc == 1u);
-    assert(count_act2_pc == 4u);
-    assert(count_johto == 4u);
+    assert(!vol3_save_take_reunion());
+    assert(!vol3_legacy_box_has_unclaimed_team());
+    assert(!vol3_save_is_act2_fracture_vault_active());
 
     /* Flash persistence check after True Ending */
     assert(vol3_save_write_to_flash(mock_flash_write, binding));

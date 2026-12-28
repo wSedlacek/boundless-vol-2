@@ -443,7 +443,7 @@ export function createModalDexController(ctx: GuideEngineContext): Omit<ModalDex
     const reserved = isTrilogy && sinnohReserved.has(p.i);
     const gift = isTrilogy && p.i === endingGift.id;
     if (gift) {
-      const label = `Lv ${endingGift.level} · ${t('vol3.endingGift')} ${t('vol3.giftRecovery')}`;
+      const label = t('vol3.endingGift');
       trilogy.push(locationChip(esc(label), '', label, true));
     } else if (site) {
       const order =

@@ -4,8 +4,7 @@
 Patches five NARC file lists in memory (called from `build_vol3_pak.py`):
   1. Act I Accumula Town Truth/Ideals choice (`BW1 z=397`, `scr=794`, `txt=436`)
      writing `1` (Truth) or `2` (Ideals) to `VOL3_BW1_WORK_IDEOLOGY` (`0x41F0`),
-     plus Return #2 Binary Negation (`scr=12`, `scr=11`, `init=795`) writing
-     `VOL3_WORK_STORY_ACTION = 5` (`0x51F2`) on `campaign_stage == 5`.
+     plus Return #2 (`scr=12`, `scr=11`, `init=795`) ending the game on any answer (action 5).
   2. Act I & Act II surgical foreshadowing beats (`F02/F03/F05/F06`) in BW1
      Nimbasa (`txt=69[7]`), BW1 Mistralton (`txt=112[27]`), BW2 Aspertia Gym
      (`txt=171[11]`), and BW2 Route 4 (`txt=525[9]`).
@@ -51,10 +50,9 @@ from tools.vol3.story_dialogue import (  # noqa: E402
     ACCUMULA_REPLY_TRUTH,
     ACCUMULA_RETURN2_ARRIVAL_TEXT,
     ACCUMULA_RETURN2_CHALLENGE_TEXT,
-    ACCUMULA_RETURN2_LOOP_WARN_TEXT,
-    ACCUMULA_RETURN2_N_REALIZE_TEXT,
     ACCUMULA_RETURN2_OPT_IDEALS,
-    ACCUMULA_RETURN2_OPT_NEGATE,
+    ACCUMULA_RETURN2_REASK,
+    ACCUMULA_RETURN2_CONFUSED,
     ACCUMULA_RETURN2_OPT_TRUTH,
     ASPERTIA_MOM_WAKEUP_TEXT,
     ASPERTIA_POKEDEX_GLITCH_TEXT,
@@ -95,8 +93,8 @@ from tools.vol3.story_dialogue import (  # noqa: E402
     ILEX_SHRINE_RETURN1_NARRATE_TEXT,
     ILEX_SHRINE_RETURN1_PROMPT_HILBERT_TEXT,
     ILEX_SHRINE_RETURN1_PROMPT_TEXT,
-    ILEX_SHRINE_RETURN2_CONFIRM_HILBERT_TEXT,
-    ILEX_SHRINE_RETURN2_CONFIRM_TEXT,
+    ILEX_SHRINE_RETURN2_URGENT_HILBERT_TEXT,
+    ILEX_SHRINE_RETURN2_URGENT_TEXT,
     ILEX_SHRINE_RETURN2_DEPART_HILBERT_TEXT,
     ILEX_SHRINE_RETURN2_DEPART_TEXT,
     ILEX_SHRINE_RETURN2_N_FAREWELL_HILBERT_TEXT,
@@ -161,7 +159,7 @@ ACTION_ACT3_OPENING_DONE = 1
 ACTION_CELEBI_RETURN1_WARP = 3
 ACTION_CELEBI_RETURN2_WARP = 4
 ACTION_RETURN2_TRUE_ENDING = 5
-ACTION_RETURN2_BAD_ENDING_ERASE = 6
+ACTION_CELEBI_LIGHT = 8
 ACTION_ESCAPE_BEGIN = 9
 ACTION_ESCAPE_JOIN = 10
 ACTION_GAG_ENDING = 11
@@ -251,11 +249,6 @@ OBJ_CELEBI = 10894  # Custom overworld Celebi sprite (a/0/4/8[1641])
 OBJ_ROSA_COMPANION = 10895 # Unremapped Rosa companion sprite (a/0/4/8[3999])
 
 # Script / Text / Entity File IDs
-BW1_BEDROOM_ENT = 391
-BW1_BEDROOM_SCR = 782
-BW1_BEDROOM_INIT = 783
-BW1_BEDROOM_TXT = 430
-BW1_CELEBI_PENDING = 0x41F1
 BW1_ACCUMULA_SCR = 794
 BW1_ACCUMULA_INIT_SCR = 795
 BW1_ACCUMULA_TXT = 436
@@ -310,6 +303,7 @@ DRAGONS_DEN_HILBERT_UID = 10
 DRAGONS_DEN_N_UID = 11
 DRAGONS_DEN_ROSA_UID = 12
 
+ILEX_RETURN_PENDING = 0x4005
 ILEX_FOREST_SCR = 1523
 ILEX_FOREST_TXT = 793
 ILEX_FOREST_ENT = 733
@@ -924,7 +918,7 @@ def _install_entry_trampoline(
 
 
 # ---------------------------------------------------------------------------
-# Patch 1: Accumula Town Act I Truth/Ideals + Return #2 Binary Negation
+# Patch 1: Accumula Town Act I Truth/Ideals + Return #2 final answer
 #          (BW1 z=397, scr=794, init=795, txt=436)
 # ---------------------------------------------------------------------------
 
@@ -989,37 +983,6 @@ def _give_celebi(sb, messages: list[int], already_claimed: str) -> None:
     sb.system_msg_close()
 
 
-def _install_celebi_continue(scripts, texts, entities):
-    from tools.vol3.story_johto_siege import append_script_entry
-
-    init = scripts[BW1_BEDROOM_INIT]
-    if init != bytes.fromhex("01000200000000008140000005000000"):
-        raise ValueError("Unexpected Nuvema bedroom scene table")
-    texts[BW1_BEDROOM_TXT], messages = _append_texts(texts[BW1_BEDROOM_TXT], CELEBI_GIFT_MESSAGES)
-
-    def on_continue(sb):
-        sb.work_set_const(BW1_CELEBI_PENDING, 0)
-        sb.work_cmp_const(VOL3_WORK_CAMPAIGN_STAGE, STAGE_TRUE_ENDING)
-        sb.jump_if(CMP_NE, "done")
-        sb.actors_pause()
-        _give_celebi(sb, messages, "resume")
-        sb.label("resume")
-        sb.finish_all()
-        sb.actors_unpause()
-        sb.label("done")
-        sb.halt()
-
-    scripts[BW1_BEDROOM_SCR], entry, _ = append_script_entry(scripts[BW1_BEDROOM_SCR], on_continue)
-    scripts[BW1_BEDROOM_INIT] = init[:-2] + struct.pack("<4H", BW1_CELEBI_PENDING, 1, entry, 0)
-    if entities is not None:
-        # FieldScript_CheckSceneChangeEvent reads the copy embedded in the entity table.
-        room = entities[BW1_BEDROOM_ENT]
-        offset = 4 + struct.unpack_from("<I", room)[0]
-        if room[offset:] != init:
-            raise ValueError("Nuvema bedroom entity and scene table disagree")
-        entities[BW1_BEDROOM_ENT] = room[:offset] + scripts[BW1_BEDROOM_INIT]
-
-
 def patch_accumula_ideology_choice(scr_794: bytes, txt_436: bytes) -> tuple[bytes, bytes, dict]:
     """Patch BW1 Accumula Town (`scr=794`, `txt=436`) for both Act I and Return #2.
 
@@ -1028,8 +991,8 @@ def patch_accumula_ideology_choice(scr_794: bytes, txt_436: bytes) -> tuple[byte
        `1` or `2` into `VOL3_BW1_WORK_IDEOLOGY` (`0x41F0`).
     2. Return #2 (`scr=12 @0x0553` auto-triggered by `init=795` + `scr=11 @0x053F`
        plaza sign fallback): when `VOL3_WORK_CAMPAIGN_STAGE (0x51F0) == 5`, plays N's
-       Return #2 confrontation where refusing the forced binary writes `3` to both
-       `0x41F0` and `0x51F1` and `5` (`ACTION_RETURN2_TRUE_ENDING`) to `0x51F2`.
+       Return #2 confrontation. Preserve the original dragon choice. The answer
+       goes to 0x51F1 and immediately starts the ending.
     """
     expected_battle = struct.pack("<HHHH", 0x0085, 64, 0, 0)
     expected_post_msg = struct.pack("<6H", OP_ACTOR_MSG, MSGFILE_SCRIPT, 29, BW1_ACCUMULA_N_ACTOR, 0, 0)
@@ -1051,9 +1014,8 @@ def patch_accumula_ideology_choice(scr_794: bytes, txt_436: bytes) -> tuple[byte
             ACCUMULA_RETURN2_CHALLENGE_TEXT,
             ACCUMULA_RETURN2_OPT_TRUTH,
             ACCUMULA_RETURN2_OPT_IDEALS,
-            ACCUMULA_RETURN2_OPT_NEGATE,
-            ACCUMULA_RETURN2_LOOP_WARN_TEXT,
-            ACCUMULA_RETURN2_N_REALIZE_TEXT,
+            ACCUMULA_RETURN2_REASK,
+            ACCUMULA_RETURN2_CONFUSED,
         ),
     )
     (
@@ -1066,9 +1028,8 @@ def patch_accumula_ideology_choice(scr_794: bytes, txt_436: bytes) -> tuple[byte
         msg_r2_challenge,
         msg_r2_truth,
         msg_r2_ideals,
-        msg_r2_negate,
-        msg_r2_loop_warn,
-        msg_r2_n_realize,
+        msg_r2_reask,
+        msg_r2_confused,
     ) = appended
 
     data = bytearray(scr_794)
@@ -1104,7 +1065,7 @@ def patch_accumula_ideology_choice(scr_794: bytes, txt_436: bytes) -> tuple[byte
     call_rel = routine_off - (BW1_ACCUMULA_POST_MSG_OFF + 6)
     struct.pack_into("<HiHHH", data, BW1_ACCUMULA_POST_MSG_OFF, OP_CALL, call_rel, OP_NOP, OP_NOP, OP_NOP)
 
-    # --- Return #2 Binary Negation routine (wired to scr=12 & scr=11 when stage==5) ---
+    # --- Return #2 final answer routine (wired to scr=12 & scr=11 when stage==5) ---
     r2_off = None
     entries = script_entries(bytes(data))
     if len(entries) >= 12:
@@ -1116,15 +1077,14 @@ def patch_accumula_ideology_choice(scr_794: bytes, txt_436: bytes) -> tuple[byte
         from tools.story.cinematic_director import (
             CinematicScriptBuilder,
             face_cmd,
-            walk_cmd,
         )
 
         sb_r2 = CinematicScriptBuilder()
         sb_r2.work_cmp_const(VOL3_WORK_CAMPAIGN_STAGE, STAGE_ACT3_RETURN1_CLEARED)
         sb_r2.jump_if(CMP_NE, "r2_exit")
         sb_r2.actors_pause()
-        # Keep rally crowd hidden while keeping BOTH N (0x020C) AND Cheren (0x0210) on-map.
-        for rally_flag in (0x0208, 0x0209, 0x020A, 0x020B, 0x020D):
+        # The spectators have dispersed before N asks his question.
+        for rally_flag in (0x0208, 0x0209, 0x020A, 0x020B, 0x020D, 0x027D):
             sb_r2.flag_set(rally_flag)
         # Exact Act I S1-02 Accumula Plaza framing & positions (no custom camera zoom):
         # Hilbert at (786, 658) facing UP, Cheren (uid=10) at (785, 658) facing UP,
@@ -1138,58 +1098,24 @@ def patch_accumula_ideology_choice(scr_794: bytes, txt_436: bytes) -> tuple[byte
         })
         sb_r2.actor_msg(msg_r2_arrival, BW1_ACCUMULA_N_ACTOR)
         sb_r2.last_key_wait()
-        sb_r2.actor_msg(msg_r2_challenge, BW1_ACCUMULA_N_ACTOR)
-        sb_r2.list_menu_top_right(0x8020, y=8)
-        sb_r2.list_menu_add(msg_r2_truth, IDEOLOGY_TRUTH)
-        sb_r2.list_menu_add(msg_r2_ideals, IDEOLOGY_IDEALS)
-        sb_r2.list_menu_add(msg_r2_negate, IDEOLOGY_NEGATED)
-        sb_r2.list_menu_show()
-        sb_r2.actor_msg_close()
-        sb_r2.work_cmp_const(0x8020, IDEOLOGY_NEGATED)
-        sb_r2.jump_if(CMP_EQ, "r2_negated")
-        # Picking Truth alone or Ideals alone repeats Act I's split: N replies and walks off,
-        # narration reads "...But nothing changed.", then fades to black and erases the save.
-        sb_r2.work_cmp_const(0x8020, IDEOLOGY_IDEALS)
-        sb_r2.jump_if(CMP_EQ, "r2_bad_ideals")
-        sb_r2.actor_msg(msg_reply_truth, BW1_ACCUMULA_N_ACTOR)
-        sb_r2.jump("r2_bad_after_reply")
-        sb_r2.label("r2_bad_ideals")
-        sb_r2.actor_msg(msg_reply_ideals, BW1_ACCUMULA_N_ACTOR)
-        sb_r2.label("r2_bad_after_reply")
-        sb_r2.last_key_wait()
-        sb_r2.actor_msg_close()
-        sb_r2.actor_move(BW1_ACCUMULA_N_ACTOR, (walk_cmd(DIR_UP, 10, speed="walk"),))
-        sb_r2.actor_move_wait()
-        sb_r2.actor_delete(BW1_ACCUMULA_N_ACTOR)
-        sb_r2.flag_set(0x020C)
-        sb_r2.sleep(16)
-        sb_r2.system_msg(msg_r2_loop_warn)
-        sb_r2.last_key_wait()
-        sb_r2.system_msg_close()
-        sb_r2.sleep(12)
-        sb_r2.work_set_const(VOL3_WORK_STORY_ACTION, ACTION_RETURN2_BAD_ENDING_ERASE)
-        sb_r2.jump("r2_exit")
-        sb_r2.label("r2_negated")
-        # Exact S1-02 posture: Hilbert and Cheren stay facing UP; nobody turns away.
-        # N simply pauses in place with (...) before speaking, then walks straight NORTH off screen.
-        sb_r2.actor_move(BW1_ACCUMULA_N_ACTOR, ((MOV_ELLIPSIS, 1),))
-        sb_r2.actor_move_wait()
-        sb_r2.sleep(8)
-        sb_r2.actor_msg(msg_r2_n_realize, BW1_ACCUMULA_N_ACTOR)
-        sb_r2.last_key_wait()
-        sb_r2.actor_msg_close()
-        # N walks straight NORTH (WALK_U 10) off Accumula Plaza -- exact same exit as S1-02.
-        sb_r2.actor_move(BW1_ACCUMULA_N_ACTOR, (walk_cmd(DIR_UP, 10, speed="walk"),))
-        sb_r2.actor_move_wait()
-        sb_r2.actor_delete(BW1_ACCUMULA_N_ACTOR)
-        sb_r2.flag_set(0x020C)
-        sb_r2.sleep(16)
-        sb_r2.flag_set(0x0210)
-        # Preserve Act I's original Truth/Ideals dragon pick in VOL3_BW1_WORK_IDEOLOGY (0x41F0);
-        # record negation in VOL3_WORK_IDEOLOGY_CHOICE (0x51F1) + ACTION_RETURN2_TRUE_ENDING.
-        # final_save performs the single native fade-out to black -> silent save -> Title Screen (zero flash).
-        sb_r2.work_set_const(VOL3_WORK_IDEOLOGY_CHOICE, IDEOLOGY_NEGATED)
-        sb_r2.work_set_const(BW1_CELEBI_PENDING, 1)
+        for prompt in (msg_r2_challenge, msg_r2_reask, msg_r2_confused):
+            sb_r2.actor_msg(prompt, BW1_ACCUMULA_N_ACTOR)
+            sb_r2.list_menu_top_right(0x8020, y=8, cancellable=1)
+            sb_r2.list_menu_add(msg_r2_truth, IDEOLOGY_TRUTH)
+            sb_r2.list_menu_add(msg_r2_ideals, IDEOLOGY_IDEALS)
+            sb_r2.list_menu_show()
+            sb_r2.actor_msg_close()
+            for answer in (IDEOLOGY_TRUTH, IDEOLOGY_IDEALS):
+                sb_r2.work_cmp_const(0x8020, answer)
+                sb_r2.jump_if(CMP_EQ, f"answer_{answer}")
+            # Only cancelling the menu reaches the next prompt.
+        for answer in (IDEOLOGY_NEGATED, IDEOLOGY_TRUTH, IDEOLOGY_IDEALS):
+            sb_r2.label(f"answer_{answer}")
+            sb_r2.work_set_const(VOL3_WORK_IDEOLOGY_CHOICE, answer)
+            sb_r2.jump("end_game")
+        sb_r2.label("end_game")
+        for flag in (0x020C, 0x0210):
+            sb_r2.flag_set(flag)
         sb_r2.work_set_const(VOL3_WORK_STORY_ACTION, ACTION_RETURN2_TRUE_ENDING)
         sb_r2.label("r2_exit")
         sb_r2.finish_all()
@@ -1878,10 +1804,11 @@ def patch_ilex_forest_shrine(
       - `< 4`: quiet inscription (`txt[28]`) & Celebi resonance (`txt[29]`).
       - `== 4` (`ACT3_HILBERT_FOUND`): Yes/No prompt to anchor Return #1 to Giant Chasm
         -> writes `VOL3_WORK_STORY_ACTION = 3`.
-      - `== 5` (`ACT3_RETURN1_CLEARED`): Twist #2 black-box diagnostic + Yes/No prompt
-        to anchor Return #2 to Accumula Town -> writes `VOL3_WORK_STORY_ACTION = 4`.
+      - `== 5` (`ACT3_RETURN1_CLEARED`): The farewell starts on arrival and sends
+        Hilbert back to Accumula Town -> writes `VOL3_WORK_STORY_ACTION = 4`.
       - `>= 6` (`TRUE_ENDING`): calm reflection beneath the cedar shrine.
     """
+
     data = bytearray(scr_1523)
 
     # 1. Decouple fallback `scr=32` from Sada's `work 0x5077 != 0` gate.
@@ -1929,8 +1856,8 @@ def patch_ilex_forest_shrine(
             ILEX_SHRINE_RETURN2_N_FAREWELL_HILBERT_TEXT,
             ILEX_SHRINE_RETURN1_CONFIRM_TEXT,
             ILEX_SHRINE_RETURN1_CONFIRM_HILBERT_TEXT,
-            ILEX_SHRINE_RETURN2_CONFIRM_TEXT,
-            ILEX_SHRINE_RETURN2_CONFIRM_HILBERT_TEXT,
+            ILEX_SHRINE_RETURN2_URGENT_TEXT,
+            ILEX_SHRINE_RETURN2_URGENT_HILBERT_TEXT,
             ILEX_SHRINE_RETURN2_PARADOX_TEXT,
             ILEX_SHRINE_RETURN2_PUZZLED_HILBERT_TEXT,
             ILEX_SHRINE_N_TALK_TEXT,
@@ -1942,6 +1869,14 @@ def patch_ilex_forest_shrine(
             ILEX_COLRESS_KANTO_TALK_TEXT,
             ILEX_SHRINE_RETURN2_COLRESS_ASK_TEXT,
             ILEX_SHRINE_RETURN2_N_ANSWER_TEXT,
+            _SCENE_STRINGS["ILEX_SHRINE_RETURN2_SLEEVE_TEXT"],
+            _SCENE_STRINGS["ILEX_SHRINE_RETURN2_LAST_TEXT"],
+            _SCENE_STRINGS["SHRINE_THAW"],
+            _SCENE_STRINGS["SHRINE_REWIND"],
+            _SCENE_STRINGS["SHRINE_LET_GO"],
+            _SCENE_STRINGS["SHRINE_SPLIT"],
+            _SCENE_STRINGS["SHRINE_REMEMBER"],
+            _SCENE_STRINGS["SHRINE_THANKS"],
             *CELEBI_GIFT_MESSAGES,
         ),
     )
@@ -1963,8 +1898,8 @@ def patch_ilex_forest_shrine(
         msg_r2_n_farewell_h,
         msg_r1_confirm,
         msg_r1_confirm_h,
-        msg_r2_confirm,
-        msg_r2_confirm_h,
+        msg_r2_urgent,
+        msg_r2_urgent_h,
         msg_r2_paradox,
         msg_r2_puzzled_h,
         msg_n_talk,
@@ -1976,8 +1911,12 @@ def patch_ilex_forest_shrine(
         msg_colress_kanto,
         msg_r2_colress_ask,
         msg_r2_n_answer,
+        msg_r2_sleeve,
+        msg_r2_last,
+        thaw, rewind, let_go, split, remember, thanks,
         *gift_messages,
     ) = appended_msgs
+
 
     # 4b. Hook zone-change init `scr=28` (@0x0248: `2300 7d3f 2300 8d31`) to show
     # stage-gated shrine actors BEFORE MapObject spawn:
@@ -1991,6 +1930,7 @@ def patch_ilex_forest_shrine(
     init28_routine_off = _align4(data)
     sb_init28 = ScriptBuilder()
     sb_init28.emit(init28_expected)
+    sb_init28.work_set_const(ILEX_RETURN_PENDING, 0)
     sb_init28.flag_set(VOL3_FLAG_HIDE_ILEX_N)
     sb_init28.flag_set(VOL3_FLAG_HIDE_ILEX_COLRESS)
     sb_init28.flag_set(VOL3_FLAG_HIDE_ILEX_HILBERT)
@@ -2017,6 +1957,7 @@ def patch_ilex_forest_shrine(
     sb_init28.work_cmp_const(VOL3_WORK_CAMPAIGN_STAGE, STAGE_ACT3_RETURN1_CLEARED)
     sb_init28.jump_if(CMP_NE, "init28_ret")
     sb_init28.flag_reset(VOL3_FLAG_HIDE_ILEX_N)
+    sb_init28.work_set_const(ILEX_RETURN_PENDING, 1)
     sb_init28.flag_reset(VOL3_FLAG_HIDE_ILEX_COLRESS)
     sb_init28.label("show_companion")
     sb_init28.work_cmp_const(VOL3_WORK_PLAYING_HILBERT, 1)
@@ -2045,6 +1986,7 @@ def patch_ilex_forest_shrine(
         OP_FADE_OUT_WHITE_Q,
         OP_FADE_WAIT,
         SHOT_CLOSEUP,
+        SHOT_WIDE,
         SPECIES_CELEBI,
         CinematicScriptBuilder as _ShrineBuilder,
         face_cmd,
@@ -2066,6 +2008,8 @@ def patch_ilex_forest_shrine(
         # Recover a deferred gift or an older save that already cleared the ending.
         sb.work_cmp_const(VOL3_WORK_CAMPAIGN_STAGE, STAGE_TRUE_ENDING)
         sb.jump_if(CMP_LT, "shrine_reflection")
+        sb.work_cmp_const(VOL3_WORK_IDEOLOGY_CHOICE, IDEOLOGY_NEGATED)
+        sb.jump_if(CMP_NE, "shrine_reflection")
         _give_celebi(sb, gift_messages, "shrine_reflection")
         sb.jump("shrine_end")
         sb.label("shrine_reflection")
@@ -2155,7 +2099,7 @@ def patch_ilex_forest_shrine(
         def _emit_stage_r2(
             companion_uid: int,
             prompt_id: int,
-            confirm_id: int,
+            urgent_id: int,
             depart_id: int,
             suffix: str,
             player_is_hilbert: bool,
@@ -2166,7 +2110,16 @@ def patch_ilex_forest_shrine(
             sb.follower_recall()
             sb.camera_take_control()
             sb.camera_pan(48, 87.5, frames=20, distance=SHOT_CLOSEUP)
-            # Step 5: N, Colress, and Hilbert/Rosa can't figure out why Celebi's light won't fade!
+
+            def weather(effect: int) -> None:
+                sb.emit(struct.pack("<3H", 0x0136, effect, 1))
+                sb.sleep(32)
+
+            def quake(strength: int) -> None:
+                sb.se_play(0x0568)
+                sb.camera_shake(amp_x=strength, amp_y=strength, period=3)
+                sb.camera_shake(amp_x=-strength, amp_y=strength // 2, period=2)
+
             sb.choreograph({
                 ILEX_N_UID: (face_cmd(DIR_LEFT, step_in_place=True), (MOV_ELLIPSIS, 1)),
                 ACTOR_UID_PLAYER: (face_cmd(DIR_RIGHT, step_in_place=True),),
@@ -2176,7 +2129,13 @@ def patch_ilex_forest_shrine(
             sb.actor_msg(puzzled_id, ILEX_N_UID)
             sb.last_key_wait()
             sb.actor_msg_close()
-            # Step 6: Colress traces the real origin to Accumula Plaza two years ago (one-way trip).
+            sb.system_msg(thaw)
+            sb.last_key_wait()
+            sb.system_msg_close()
+            sb.sleep(48)
+            sb.bgm_silence(12)
+            quake(5)
+            sb.sleep(24)
             sb.actor_move(ILEX_COLRESS_UID, (walk_cmd(DIR_UP, 1, speed="walk"), face_cmd(DIR_LEFT, step_in_place=True), (MOV_EXMARK, 1)))
             sb.actor_move_wait()
             sb.actor_msg(prompt_id, ILEX_COLRESS_UID)
@@ -2195,8 +2154,18 @@ def patch_ilex_forest_shrine(
                 (walk_cmd(DIR_DOWN, 1, speed="walk"), face_cmd(DIR_UP, step_in_place=True)),
             )
             sb.actor_move_wait()
-            # N and Hilbert exchange their quiet last words before the one-way return.
-            sb.bgm(BGM_N_AND_HILBERT, 40)
+            sb.system_msg(rewind)
+            sb.last_key_wait()
+            sb.system_msg_close()
+            # Replay Colress's approach and the same speech before N reacts.
+            sb.flash_white(hold_frames=2)
+            sb.actor_move(ILEX_COLRESS_UID, (walk_cmd(DIR_UP, 1), face_cmd(DIR_LEFT), (MOV_EXMARK, 1)))
+            sb.actor_move_wait()
+            sb.actor_msg(prompt_id, ILEX_COLRESS_UID)
+            sb.last_key_wait()
+            sb.actor_msg_close()
+            sb.actor_move(ILEX_COLRESS_UID, (walk_cmd(DIR_DOWN, 1), face_cmd(DIR_UP)))
+            sb.actor_move_wait()
             sb.actor_move(ILEX_N_UID, ((MOV_ELLIPSIS, 1), face_cmd(DIR_LEFT, step_in_place=True)))
             sb.actor_move_wait()
             sb.actor_msg(farewell_id, ILEX_N_UID)
@@ -2207,6 +2176,16 @@ def patch_ilex_forest_shrine(
                 ((MOV_EXMARK, 1), walk_cmd(DIR_UP, 1, speed="walk"), face_cmd(DIR_RIGHT, step_in_place=True)),
             )
             sb.actor_move_wait()
+            sb.flash_white(hold_frames=2)
+            sb.camera_pan(48, 87.5, frames=20, distance=SHOT_WIDE)
+            quake(9)
+            weather(1)
+            sb.sleep(30)
+            sb.flash_white(hold_frames=2)
+            weather(2)
+            sb.sleep(30)
+            sb.flash_white(hold_frames=3)
+            weather(0xFFFF)
             sb.actor_msg(msg_r2_colress_ask, ILEX_COLRESS_UID)
             sb.last_key_wait()
             sb.actor_msg_close()
@@ -2218,12 +2197,48 @@ def patch_ilex_forest_shrine(
                 (walk_cmd(DIR_DOWN, 1, speed="walk"), face_cmd(DIR_UP, step_in_place=True)),
             )
             sb.actor_move_wait()
-            # Separate system box for YES/NO confirmation.
-            sb.system_msg(confirm_id)
-            sb.yes_no(0x8020)
+            rosa = companion_uid if player_is_hilbert else ACTOR_UID_PLAYER
+            hilbert = ACTOR_UID_PLAYER if player_is_hilbert else companion_uid
+            sb.choreograph({companion_uid: (walk_cmd(DIR_RIGHT, 1, speed="slow"),)})
+            sb.choreograph({
+                rosa: (face_cmd(DIR_RIGHT if player_is_hilbert else DIR_LEFT, step_in_place=True),),
+                hilbert: (face_cmd(DIR_LEFT if player_is_hilbert else DIR_RIGHT, step_in_place=True),),
+            })
+            sb.camera_pan(48, 87.5, frames=24, distance=SHOT_CLOSEUP)
+            sb.system_msg(msg_r2_sleeve)
+            sb.last_key_wait()
             sb.system_msg_close()
-            sb.work_cmp_const(0x8020, 0)
-            sb.jump_if(CMP_NE, f"declined_r2_{suffix}")
+            sb.choreograph({
+                hilbert: (face_cmd(DIR_RIGHT),),
+                rosa: (face_cmd(DIR_RIGHT),),
+                ILEX_COLRESS_UID: (face_cmd(DIR_LEFT),),
+            })
+            for line in (split, urgent_id):
+                sb.actor_msg(line, ILEX_COLRESS_UID)
+                sb.last_key_wait()
+                sb.actor_msg_close()
+            sb.bgm(BGM_N_AND_HILBERT, 40)
+            sb.sleep(48)
+            for line in (msg_r2_last, remember):
+                sb.actor_msg(line, ILEX_N_UID)
+                sb.last_key_wait()
+                sb.actor_msg_close()
+            if not player_is_hilbert:
+                sb.choreograph({rosa: (walk_cmd(DIR_DOWN, 1), face_cmd(DIR_UP))})
+            sb.choreograph({hilbert: (walk_cmd(DIR_RIGHT, 1, speed="slow"),)})
+            sb.sleep(32)
+            sb.actor_msg(thanks, ILEX_N_UID)
+            sb.last_key_wait()
+            sb.actor_msg_close()
+            sb.choreograph({hilbert: (walk_cmd(DIR_LEFT, 1), face_cmd(DIR_LEFT if player_is_hilbert else DIR_RIGHT)),})
+            if not player_is_hilbert:
+                sb.choreograph({rosa: (walk_cmd(DIR_UP, 1), face_cmd(DIR_LEFT))})
+            sb.system_msg(let_go)
+            sb.last_key_wait()
+            sb.system_msg_close()
+            sb.sleep(40)
+            sb.bgm_silence(12)
+            quake(13)
             sb.choreograph({
                 companion_uid: (face_cmd(DIR_UP, step_in_place=True),) if player_is_hilbert else (face_cmd(DIR_UP, step_in_place=True), (MOV_ELLIPSIS, 1)),
                 ACTOR_UID_PLAYER: (walk_cmd(DIR_DOWN, 1, speed="slow"), face_cmd(DIR_UP, step_in_place=True), (MOV_ELLIPSIS, 1)) if player_is_hilbert else (walk_cmd(DIR_DOWN, 1, speed="slow"), face_cmd(DIR_UP, step_in_place=True)),
@@ -2236,24 +2251,17 @@ def patch_ilex_forest_shrine(
             sb.pokemon_cry(SPECIES_CELEBI, wait=True)
             sb.actor_move(ILEX_CELEBI_UID, (hop_in_place_cmd(DIR_DOWN),))
             sb.actor_move_wait()
-            sb.system_msg(depart_id)
+            sb.choreograph({ILEX_N_UID: (face_cmd(DIR_LEFT),), hilbert: (face_cmd(DIR_RIGHT),)})
+            sb.actor_msg(depart_id, ILEX_N_UID)
             sb.last_key_wait()
-            sb.system_msg_close()
+            sb.actor_msg_close()
+            sb.se_play(0x0568)
             sb.emit(struct.pack("<H", OP_FADE_OUT_WHITE_Q))
             sb.emit(struct.pack("<H", OP_FADE_WAIT))
             sb.actor_delete(ILEX_CELEBI_UID)
             sb.camera_release(1)
             sb.work_set_const(VOL3_WORK_STORY_ACTION, ACTION_CELEBI_RETURN2_WARP)
             sb.jump("shrine_end")
-
-            sb.label(f"declined_r2_{suffix}")
-            sb.choreograph({
-                companion_uid: (walk_cmd(DIR_DOWN, 1, speed="walk"), face_cmd(DIR_UP, step_in_place=True)),
-                ILEX_N_UID: (face_cmd(DIR_UP, step_in_place=True),),
-                ILEX_COLRESS_UID: (face_cmd(DIR_UP, step_in_place=True),),
-                ACTOR_UID_PLAYER: (face_cmd(DIR_UP, step_in_place=True),),
-            })
-            sb.jump("declined")
 
         # Stage == 4: Return #1 -> Giant Chasm (`0x51F2 = 3`), supporting BOTH Rosa POV & Hilbert POV!
         sb.label("stage_r1")
@@ -2265,11 +2273,12 @@ def patch_ilex_forest_shrine(
 
         # Stage == 5: Twist #2 + Return #2 -> Accumula Town (`0x51F2 = 4`), supporting BOTH POVs!
         sb.label("stage_r2")
+        sb.work_set_const(ILEX_RETURN_PENDING, 0)
         sb.work_cmp_const(VOL3_WORK_PLAYING_HILBERT, 1)
         sb.jump_if(CMP_EQ, "stage_r2_hilbert")
-        _emit_stage_r2(ILEX_HILBERT_UID, msg_r2_prompt, msg_r2_confirm, msg_r2_depart, "r", False)
+        _emit_stage_r2(ILEX_HILBERT_UID, msg_r2_prompt, msg_r2_urgent, msg_r2_depart, "r", False)
         sb.label("stage_r2_hilbert")
-        _emit_stage_r2(ILEX_ROSA_UID, msg_r2_prompt_h, msg_r2_confirm_h, msg_r2_depart_h, "h", True)
+        _emit_stage_r2(ILEX_ROSA_UID, msg_r2_prompt_h, msg_r2_urgent_h, msg_r2_depart_h, "h", True)
 
         sb.label("declined")
         sb.system_msg(msg_wait)
@@ -2396,6 +2405,14 @@ def patch_ilex_forest_shrine(
     ):
         patched_ent = append_npc_to_entity_table(patched_ent, npc_rec)
 
+    entities = parse_entity_table(patched_ent)
+    init = entities["trailer"]
+    if len(init) % 6 != 2 or init[-2:] != b"\0\0" or any(
+        struct.unpack_from("<H", init, i)[0] == 1 for i in range(0, len(init) - 2, 6)
+    ):
+        raise ValueError("Unexpected Ilex scene table")
+    entities["trailer"] = struct.pack("<HI", 1, len(init)) + init + struct.pack("<4H", ILEX_RETURN_PENDING, 1, 32, 0)
+    patched_ent = build_entity_table(entities)
     return patched_scr, patched_txt, patched_ent, {
         "script_id": ILEX_FOREST_SCR,
         "text_bank": ILEX_FOREST_TXT,
@@ -4162,12 +4179,13 @@ def apply_vol3_story_scripts(
 
     Updates the NARC file lists in place and returns a structured audit summary.
     """
-    # 1. Accumula Town Act I Truth/Ideals + Return #2 Binary Negation
+    from tools.vol3.story_finale import install_epilogues
+
+    # 1. Accumula Town Act I Truth/Ideals + Return #2 final answer
     bw1_scripts[BW1_ACCUMULA_SCR], bw1_texts[BW1_ACCUMULA_TXT], accumula = patch_accumula_ideology_choice(
         bw1_scripts[BW1_ACCUMULA_SCR],
         bw1_texts[BW1_ACCUMULA_TXT],
     )
-    _install_celebi_continue(bw1_scripts, bw1_texts, bw1_entities)
     accumula_init = None
     r2_pos_scr = accumula.get("return2_pos_script")
     if BW1_ACCUMULA_INIT_SCR < len(bw1_scripts) and bw1_scripts[BW1_ACCUMULA_INIT_SCR]:
@@ -4198,6 +4216,7 @@ def apply_vol3_story_scripts(
     )
     if "patched_entity" in aspertia_house:
         vol2_entities[ASPERTIA_HOUSE_ENT] = aspertia_house.pop("patched_entity")
+    install_epilogues(bw1_scripts, bw1_texts, bw1_entities, vol2_scripts, vol2_texts, vol2_entities)
     aspertia_ent_in = (
         vol2_entities[ASPERTIA_CITY_ENT]
         if ASPERTIA_CITY_ENT < len(vol2_entities) and vol2_entities[ASPERTIA_CITY_ENT]
@@ -4235,6 +4254,9 @@ def apply_vol3_story_scripts(
         vol2_texts[ILEX_FOREST_TXT],
         vol2_entities[ILEX_FOREST_ENT],
     )
+
+
+    vol2_scripts[ILEX_FOREST_SCR + 1] = parse_entity_table(vol2_entities[ILEX_FOREST_ENT])["trailer"]
 
     # 6. Johto Team Flare / Lysandre / duplicate-clone cleanup
     johto = patch_johto_cleanup(vol2_scripts, vol2_entities, vol2_texts)
@@ -4380,7 +4402,7 @@ def verify_dry_run(vol2_rom_path: Path, bw1_rom_path: Path) -> dict:
 
     # 1. Verify all script entry pointer tables stay intact (accounting for appended entries).
     assert len(script_entries(bw1_scripts[BW1_ACCUMULA_SCR])) == len(orig_entries["bw1_accumula"]) + 1
-    assert len(script_entries(vol2_scripts[ASPERTIA_HOUSE_SCR])) == len(orig_entries["aspertia_house"]) + 1
+    assert len(script_entries(vol2_scripts[ASPERTIA_HOUSE_SCR])) == len(orig_entries["aspertia_house"]) + 2
     assert len(script_entries(vol2_scripts[ASPERTIA_CITY_SCR])) == len(orig_entries["aspertia_city"]) + 1
     assert script_entries(vol2_scripts[CASTELIA_PIER_SCR]) == orig_entries["castelia"]
     assert len(script_entries(vol2_scripts[ILEX_FOREST_SCR])) == len(orig_entries["ilex"]) + 3
@@ -4407,7 +4429,8 @@ def verify_dry_run(vol2_rom_path: Path, bw1_rom_path: Path) -> dict:
     assert acc_txt[len(orig_accumula_txt)] == _plain(ACCUMULA_QUESTION_TEXT)
     assert acc_txt[len(orig_accumula_txt) + 1] == ACCUMULA_CHOICE_TRUTH
     assert acc_txt[len(orig_accumula_txt) + 2] == ACCUMULA_CHOICE_IDEALS
-    assert acc_txt[len(orig_accumula_txt) + 9] == ACCUMULA_RETURN2_OPT_NEGATE
+    assert acc_txt[len(orig_accumula_txt) + 9] == _plain(ACCUMULA_RETURN2_REASK)
+    assert acc_txt[len(orig_accumula_txt) + 10] == _plain(ACCUMULA_RETURN2_CONFUSED)
 
     # 3. Verify Foreshadowing text round-trip (including Order 2 Cheren paradox branch).
     assert decode_gen5_text(bw1_texts[BW1_NIMBASA_FERRIS_TXT])[7] == _plain(BW1_NIMBASA_N_FORESHADOW)

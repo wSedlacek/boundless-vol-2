@@ -471,32 +471,6 @@
       "targetHash": "2c8bddca1436ea77dd846baffb649ca73fb8453b5dc3d1b6dfb9b518fb963625"
     }
   },
-  "dict/vol3.act3Continue": {
-    "es": {
-      "reviewer": "claude-code",
-      "sourceHash": "13d70e35001bc1019f1368c6cb57aec949e99f98b7ab49bc96acf32f2850da0e",
-      "status": "approved",
-      "targetHash": "3d167818d6919950ee4342b95d73a47f0a62a9fa6cf8ef3bda663d1f92c431ed"
-    },
-    "fr": {
-      "reviewer": "claude-code",
-      "sourceHash": "13d70e35001bc1019f1368c6cb57aec949e99f98b7ab49bc96acf32f2850da0e",
-      "status": "approved",
-      "targetHash": "39fa5fd44c5665a7ab3dd25fb7ff675c953dd716eccbe93087b428fa6383df38"
-    },
-    "it": {
-      "reviewer": "claude-code",
-      "sourceHash": "13d70e35001bc1019f1368c6cb57aec949e99f98b7ab49bc96acf32f2850da0e",
-      "status": "approved",
-      "targetHash": "3bb632f2874ccacfd02d0c0ed33815dd987f8e2bbe38988902e28e493b72b938"
-    },
-    "ja": {
-      "reviewer": "claude-code",
-      "sourceHash": "13d70e35001bc1019f1368c6cb57aec949e99f98b7ab49bc96acf32f2850da0e",
-      "status": "approved",
-      "targetHash": "886e1624df36aa20ec465db8763b1be5861bb151879869121051033b770ce11f"
-    }
-  },
   "dict/vol3.actContinue": {
     "es": {
       "reviewer": "claude-code",
@@ -651,32 +625,6 @@
       "sourceHash": "d0d5e905b9caa0f5a139346b723af9f6db464e7828b99854a6d5e355427214fd",
       "status": "approved",
       "targetHash": "7ba0008346248d75d0c056731bb82ec8beaa22844f0daada03de64ee761ff876"
-    }
-  },
-  "dict/vol3.postgameBandSub": {
-    "es": {
-      "reviewer": "Antigravity",
-      "sourceHash": "d7981556b89edb56ff2f362ee947f63e8488dd7b78b0eebd74e33f6037616ba1",
-      "status": "approved",
-      "targetHash": "051d9bf30db8270b6935e37695946999bb449033ce6ff92ad6656be94c4f4bc2"
-    },
-    "fr": {
-      "reviewer": "Antigravity",
-      "sourceHash": "d7981556b89edb56ff2f362ee947f63e8488dd7b78b0eebd74e33f6037616ba1",
-      "status": "approved",
-      "targetHash": "c7e1e0632539a6e6469833a5e1350189d000de12040e8f4a46b294437c26b465"
-    },
-    "it": {
-      "reviewer": "Antigravity",
-      "sourceHash": "d7981556b89edb56ff2f362ee947f63e8488dd7b78b0eebd74e33f6037616ba1",
-      "status": "approved",
-      "targetHash": "e82814b035b4fd7453c0f89dc15cbdbe699d59f391a2d98c4b76e75f93e3f65c"
-    },
-    "ja": {
-      "reviewer": "Antigravity",
-      "sourceHash": "d7981556b89edb56ff2f362ee947f63e8488dd7b78b0eebd74e33f6037616ba1",
-      "status": "approved",
-      "targetHash": "1fd572342dd04ea2ef22d86c70a90681efce469e4e14415f411d48c7d89294e1"
     }
   },
   "dict/vol3.postgameBandTitle": {

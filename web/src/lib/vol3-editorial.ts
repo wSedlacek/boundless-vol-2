@@ -1047,7 +1047,7 @@ export const VOL3_CHAPTER_EDITORIAL: Readonly<Record<string, Vol3ChapterEditoria
         location: 'Nuvema Town & Routes 11 to 15',
         tag: 'TWO YEARS EARLIER',
         title: 'Take the road east of Opelucid City',
-        body: 'Choose Continue after the true ending. You wake up in Hilbert’s bedroom in Nuvema Town and receive Lv 70 Celebi. Check your PC if your party is full. Head downstairs so Looker can give you the Super Rod and ask for help finding the Seven Sages. Travel to Opelucid City, leave by the east gate and cross Village Bridge. Continue through Lacunosa Town to Undella Town, where Cynthia is staying at the villa. Route 14 leads to Abundant Shrine for TM35 Flamethrower and TM92 Trick Room. Finish at Marvelous Bridge.',
+        body: 'Repeat your first answer to N or press B at all three prompts to continue in Nuvema Town. Return to the house for the Super Rod and Looker’s request to find the Seven Sages. Travel to Opelucid City, leave by the east gate and cross Village Bridge. Continue through Lacunosa Town to Undella Town, where Cynthia is staying at the villa. Route 14 leads to Abundant Shrine for TM35 Flamethrower and TM92 Trick Room. Finish at Marvelous Bridge.',
         reward: 'Super Rod (Looker), HM06 Dive (Undella Town), TM35 Flamethrower, TM92 Trick Room',
       },
       {

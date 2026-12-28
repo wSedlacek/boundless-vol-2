@@ -59,7 +59,7 @@ def audit(plan, manifest, statics, wild):
     flags = [int(f, 16) for g in plan['postgame'] for f in g['captures'].values()]
     gift = plan['ending_gift']
     flags.append(int(gift['flag'], 16))
-    if (gift['species'] != 'Celebi' or not 1 <= gift['level'] <= 95 or int(gift['flag'], 16) != 0x3EB1
+    if (gift['species'] != 'Celebi' or gift['level'] != 5 or int(gift['flag'], 16) != 0x3EB1
             or 'Celebi' in set(names) | linked | set(plan['inherited'])):
         errors.append('Celebi must be the one-time true ending gift')
     actors = [(g['zone'], g.get('uid')) for g in plan['postgame']]
@@ -216,36 +216,46 @@ def check_gifts(scripts, present, entities, zone_data, zone_struct):
 
 
 def check_celebi_continue(scripts, present, entities):
+    from tools.vol3 import story_finale as finale
     from tools.vol3 import story_scripts as story
     from tools.vol3.field_events import script_entries
 
+    for bank, scr, init, work, values in (
+        (scripts, finale.NUVEMA_HOME_SCR, finale.NUVEMA_HOME_INIT, finale.EPILOGUE_PENDING, (finale.HILBERT,)),
+        (scripts, finale.BEDROOM_SCR, finale.BEDROOM_INIT, finale.EPILOGUE_PENDING, (finale.BOTH,)),
+        (present, story.ASPERTIA_HOUSE_SCR, finale.ASPERTIA_HOME_INIT, finale.ASPERTIA_EPILOGUE_PENDING, (finale.ROSA,)),
+    ):
+        entries = script_entries(bank[scr])
+        kind, offset = struct.unpack_from('<HI', bank[init])
+        triggers = b''.join(struct.pack('<3H', work, value, len(entries)) for value in values)
+        if kind != 1 or not bank[init][6 + offset:].startswith(triggers):
+            raise ValueError(f'Missing Continue trigger in home scene {init}')
+        if not bank[scr][entries[-1]:].startswith(struct.pack('<3H', story.OP_WORK_SET_CONST, work, 0)):
+            raise ValueError(f'Home scene {scr} must clear its trigger on first use')
+    room = entities[finale.NUVEMA_HOME_ENT]
+    if room[4 + struct.unpack_from('<I', room)[0]:] != scripts[finale.NUVEMA_HOME_INIT]:
+        raise ValueError('Missing Continue trigger in Nuvema home entities')
+
     gift = load()['ending_gift']
     sid, level, flag = species(gift['species']), gift['level'], int(gift['flag'], 16)
-    ending = scripts[story.BW1_ACCUMULA_SCR]
-    save = struct.pack('<3H', story.OP_WORK_SET_CONST, story.VOL3_WORK_STORY_ACTION, story.ACTION_RETURN2_TRUE_ENDING)
-    queue = struct.pack('<3H', story.OP_WORK_SET_CONST, story.BW1_CELEBI_PENDING, 1)
-    bedroom = scripts[story.BW1_BEDROOM_SCR]
-    entries = script_entries(bedroom)
-    trigger = struct.pack('<4H', story.BW1_CELEBI_PENDING, 1, len(entries), 0)
-    room = entities[story.BW1_BEDROOM_ENT]
-    if room[4 + struct.unpack_from('<I', room)[0]:] != scripts[story.BW1_BEDROOM_INIT]:
-        raise ValueError('Missing Celebi Continue trigger in Nuvema bedroom entities')
-    if (ending.count(queue + save) != 1 or not scripts[story.BW1_BEDROOM_INIT].endswith(trigger)
-            or struct.pack('<5H', story.OP_POKEMON_PARTY_ADD, 0x8010, sid, 0, level) in ending):
-        raise ValueError('Celebi must wait for Continue after the true ending')
-    resume = bedroom[entries[-1]:]
-    if not resume.startswith(struct.pack('<3H', story.OP_WORK_SET_CONST, story.BW1_CELEBI_PENDING, 0)):
-        raise ValueError('Celebi Continue trigger must clear on first use')
-    for script in (resume, present[story.ILEX_FOREST_SCR]):
-        offset = 0
-        for command in (struct.pack('<3H', story.OP_FLAG_GET, flag, 0x8010),
-                        struct.pack('<5H', story.OP_POKEMON_PARTY_ADD, 0x8010, sid, 0, level),
-                        struct.pack('<5H', story.OP_POKEMON_BOX_ADD, 0x8010, sid, 0, level),
-                        struct.pack('<2H', story.OP_FLAG_SET, flag)):
-            pos = script.find(command, offset)
-            if pos < 0:
-                raise ValueError('Incomplete Celebi gift on Continue or at the Ilex shrine')
-            offset = pos + len(command)
+    give = struct.pack('<5H', story.OP_POKEMON_PARTY_ADD, 0x8010, sid, 0, level)
+    if any(give in script for script in (scripts[story.BW1_ACCUMULA_SCR], scripts[finale.NUVEMA_HOME_SCR],
+                                          present[story.ASPERTIA_HOUSE_SCR])):
+        raise ValueError('Only the bedroom scene can give Celebi on Continue')
+    if scripts[finale.BEDROOM_SCR].count(give) != 1:
+        raise ValueError('Missing bedroom Celebi gift')
+    # Existing clears can still recover an unclaimed gift, but only for Neither.
+    shrine = present[story.ILEX_FOREST_SCR]
+    offset = 0
+    for command in (struct.pack('<4HB', story.OP_WORK_CMP_CONST, story.VOL3_WORK_IDEOLOGY_CHOICE,
+                                 story.IDEOLOGY_NEGATED, story.OP_JUMP_IF, story.CMP_NE),
+                    struct.pack('<3H', story.OP_FLAG_GET, flag, 0x8010), give,
+                    struct.pack('<5H', story.OP_POKEMON_BOX_ADD, 0x8010, sid, 0, level),
+                    struct.pack('<2H', story.OP_FLAG_SET, flag)):
+        pos = shrine.find(command, offset)
+        if pos < 0:
+            raise ValueError('Missing guarded Celebi recovery at the Ilex shrine')
+        offset = pos + len(command)
 
 
 def check_packed_wild(wild):

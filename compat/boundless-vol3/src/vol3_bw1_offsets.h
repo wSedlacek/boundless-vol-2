@@ -105,7 +105,6 @@ static inline uint16_t vol3_bw1_global_entry(uint16_t start, uint16_t scriptId)
 #define VOL3_STORY_ACT_RETURN1_GIANT_CHASM 3u
 #define VOL3_STORY_ACT_RETURN2_ACCUMULA    4u
 #define VOL3_STORY_ACT_TRUE_ENDING         5u
-#define VOL3_STORY_ACT_BAD_ENDING_ERASE    6u
 #define VOL3_STORY_ACT_CHASM_DRAGON_SURGE  7u
 #define VOL3_STORY_ACT_CHASM_CELEBI_LEAF   8u
 #define VOL3_STORY_ACT_ESCAPE_BEGIN        9u

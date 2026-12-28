@@ -358,8 +358,14 @@ bool vol3_story_apply_true_ending_core(void *live_dex_buf, uint32_t live_dex_siz
     if (vol3_save_get_campaign_stage() != VOL3_STAGE_RETURN1_CLEARED) {
         return false;
     }
-    vol3_save_set_ideology_choice(VOL3_IDEOLOGY_NEGATED);
+    uint8_t ending = vol3_ending_for_answer(vol3_save_get_ideology_choice());
+    if (ending == VOL3_ENDING_NONE) return false;
     vol3_save_set_campaign_stage(VOL3_STAGE_TRUE_ENDING);
+    if (ending != VOL3_ENDING_HILBERT) {
+        vol3_save_set_vault_claimed_count(vol3_save_get_state()->vault_mon_count);
+        vol3_legacy_box_mark_claimed();
+    }
+    if (ending != VOL3_ENDING_ROSA) vol3_save_set_act2_fracture_vault_active(false);
     if (live_dex_buf != NULL && live_dex_size == VOL3_STOCK_DEX_BYTES) {
         uint8_t snap[VOL3_STOCK_DEX_BYTES];
         if (vol3_dex_snapshot_exists(VOL3_DEX_SLOT_ACT1) &&
@@ -372,7 +378,6 @@ bool vol3_story_apply_true_ending_core(void *live_dex_buf, uint32_t live_dex_siz
         }
     }
     vol3_save_set_hilbert_dex_active(false);
-    vol3_save_request_vault_claim();
     return true;
 }
 
@@ -435,9 +440,6 @@ uint16_t vol3_story_execute_action_core(
         break;
     case VOL3_STORY_ACT_TRUE_ENDING:
         res = vol3_story_apply_true_ending_core(live_dex_buf, live_dex_size) ? 1u : 0u;
-        break;
-    case VOL3_STORY_ACT_BAD_ENDING_ERASE:
-        res = (vol3_save_get_campaign_stage() == VOL3_STAGE_RETURN1_CLEARED) ? 1u : 0u;
         break;
     case VOL3_STORY_ACT_CHASM_DRAGON_SURGE:
     case VOL3_STORY_ACT_CHASM_CELEBI_LEAF:
@@ -925,8 +927,19 @@ static void vol3_set_continue_spawn(
         playerSave->location.isRail = FALSE;
         playerSave->location.exState = 0u;
         PlayerSave_SetPlaceNameZoneID(playerSave, zone_id);
-        LoadZoneSpawnInfoCheckRail(PlayerSave_GetNowSpawnZone(playerSave), zone_id);
-        LoadZoneSpawnInfoCheckRail(PlayerSave_GetNextSpawnZone(playerSave), zone_id);
+        /* A fresh Continue rebuild uses nowSpawn, not location. The house fly point
+         * would start the kitchen walk at the table and take Hilbert into the wall. */
+        if (vol3_save_is_true_ending()) {
+            ZoneSpawnInfo *spawn = PlayerSave_GetNowSpawnZone(playerSave);
+            CreateZoneChangeData(spawn, zone_id, (s16)rotation, pos.x, pos.y, pos.z);
+            *PlayerSave_GetNextSpawnZone(playerSave) = *spawn;
+            /* Return locations are table indices, not zone IDs. */
+            SetCurrentTeleportOrDeathZone(gameData, vol3_is_bw1_era() ? 1u : 18u);
+            GameData_SetEscapeRopeZone(gameData, spawn);
+        } else {
+            LoadZoneSpawnInfoCheckRail(PlayerSave_GetNowSpawnZone(playerSave), zone_id);
+            LoadZoneSpawnInfoCheckRail(PlayerSave_GetNextSpawnZone(playerSave), zone_id);
+        }
     }
 
     /* Trigger EventFieldContinue's fresh zone/actor rebuild on Continue without running script 0x83b. */
@@ -1214,6 +1227,7 @@ static bool vol3_box_pkm_insert_cb(const uint8_t box_mon_136[VOL3_BOX_MON_RAW_BY
     }
     BoxPkm copy;
     memcpy(&copy, box_mon_136, sizeof(copy));
+    vol3_tag_collection(&copy, VOL3_ENDING_ROSA);
     bool placed = false;
     for (u32 tray = work->firstTray; tray < BB2_BOX_MAX_TRAY && !placed; ++tray) {
         vol3_reunion_open_boxes(work->boxes, tray + 1u); /* Inserting into a locked box is a fatal assertion */
@@ -1544,18 +1558,27 @@ void vol3_prepare_true_ending_continue_spawn(GameSystem *gsys, GameData *gameDat
     if (gameData == NULL) {
         return;
     }
-    if (gsys != NULL) {
-        vol3_ensure_playing_character_for_warp(gsys, true);
-    } else {
-        /* already Hilbert when gsys==NULL */
-    }
-    vol3_set_active_era(VOL3_ERA_BW1);
-    /* Preserve every flag cleared across Acts I, II, and III while putting Hilbert's BW1
-     * world into its clean post-E4 state: re-hide Return #2's temporary Accumula Plaza
-     * actors, keep the bedroom starter gift scene and 1F first-departure intro cleared,
-     * unlock BW1 post-HOF Eastern Unova if not yet unlocked, flush any remaining Vault #1
-     * or Vault #2 Pokemon into the shared PC Boxes, and restore all 6 HMs. */
+    const u8 ending = vol3_ending();
     EventWork *ew = GameData_GetEventWork(gameData);
+    SaveControl *save = GameData_GetSaveControl(gameData);
+    BoxSaveAccessor *boxes = GameData_GetBoxSaveAccessor(gameData);
+    if (ending == VOL3_ENDING_ROSA) {
+        /* The plaza always uses Hilbert. Restore Rosa's event block before accessing her house. */
+        if (vol3_is_bw1_era()) vol3_cross_time(ew, 0u);
+        if (vol3_save_get_state()->header_flags & VOL3_HDR_FLAG_HILBERT) vol3_campaign_swap_trainer(gameData);
+        EventWork_FlagReset(ew, 0x02E4u);
+        EventWork_FlagSet(ew, 0x02E3u);
+        *EventWork_GetWorkPtr(ew, 0x41ADu) = 4u;
+        (void)vol3_fracture_restore_vault2(gameData, boxes);
+        vol3_act3_sync_hms(gameData, false);
+        VecFx32 home;
+        LoadZoneFlyPositionToVecFx32(VOL3_ASPERTIA_HOUSE_ZONE_ID, &home);
+        home.x = (4 << 16) + 0x8000;
+        home.z = (6 << 16) + 0x8000;
+        vol3_set_continue_spawn(save, gameData, VOL3_ASPERTIA_HOUSE_ZONE_ID, home, 0u);
+        return;
+    }
+    if (!vol3_is_bw1_era()) vol3_cross_time(ew, 67u);
     if (ew != NULL) {
         EventWork_FlagSet(ew, EVENT_FLAG_FIELD_MENU_HAS_POKEMON);
         EventWork_FlagSet(ew, EVENT_FLAG_FIELD_MENU_HAS_POKEDEX);
@@ -1583,21 +1606,20 @@ void vol3_prepare_true_ending_continue_spawn(GameSystem *gsys, GameData *gameDat
         }
         EventWork_FlagSet(ew, EVENT_FLAG_GAME_CLEARED);
     }
-    BoxSaveAccessor *boxes = GameData_GetBoxSaveAccessor(gameData);
-    if (boxes != NULL) {
+    EventWork_FlagSet(ew, 0x02E0u);
+    EventWork_FlagSet(ew, 0x0217u);
+    *EventWork_GetWorkPtr(ew, 0x41F1u) = ending == VOL3_ENDING_HILBERT ? 2u : 3u;
+    if (ending == VOL3_ENDING_HILBERT) {
         (void)vol3_campaign_deposit_legacy_box_to_pc_ex(gameData, boxes, false);
-        (void)vol3_fracture_restore_vault2(gameData, boxes);
     }
     vol3_act3_sync_hms(gameData, false);
-    (void)vol3_prepare_partner(gameData);
-    SaveControl *save = GameData_GetSaveControl(gameData);
-    if (save != NULL) {
-        VecFx32 bedroom_pos;
-        bedroom_pos.x = (5 << 16) + 0x8000;
-        bedroom_pos.y = 0;
-        bedroom_pos.z = (6 << 16) + 0x8000;
-        vol3_set_continue_spawn(save, gameData, (u16)VOL3_BW1_START_ZONE, bedroom_pos, 1u);
+    if (ending == VOL3_ENDING_BOTH) {
+        VecFx32 room = { (5 << 16) + 0x8000, 0, (6 << 16) + 0x8000 };
+        vol3_set_continue_spawn(save, gameData, VOL3_BW1_START_ZONE, room, 0u);
+        return;
     }
+    VecFx32 home = { (5 << 16) + 0x8000, 0, (8 << 16) + 0x8000 };
+    vol3_set_continue_spawn(save, gameData, VOL3_BW1_ZONE_BASE + VOL3_BW1_RAW_PLAYER_HOUSE_1F, home, 0u);
 }
 
 /* The same door, camera and walk-in as when the player uses the entrance by hand. */
@@ -1638,6 +1660,15 @@ u16 vol3_story_execute_action_ex(GameSystem *gsys, u16 action, bool *out_chained
     }
     GameData *gameData = (gsys != NULL) ? GSYS_GetGameData(gsys) : NULL;
     PokemonDexSave *dex = (gameData != NULL) ? GameData_GetPokedex(gameData) : NULL;
+    if (action == VOL3_STORY_ACT_TRUE_ENDING) {
+        u8 ending = vol3_ending_for_answer(vol3_save_get_ideology_choice());
+        if (vol3_save_get_campaign_stage() != VOL3_STAGE_RETURN1_CLEARED ||
+            !gameData || !ending || !vol3_is_bw1_era() ||
+            !vol3_finish_collection(gameData, ending)) {
+            vol3_save_set_story_action_result(0u);
+            return 0u;
+        }
+    }
     uint16_t warp_zone = 0u;
     uint16_t res = vol3_story_execute_action_core(
         action, dex, (dex != NULL) ? (uint32_t)sizeof(*dex) : 0u, &warp_zone);
@@ -1737,6 +1768,8 @@ u16 vol3_story_execute_action_ex(GameSystem *gsys, u16 action, bool *out_chained
                         EventWork_FlagSet(ew, 0x020Au);
                         EventWork_FlagSet(ew, 0x020Bu);
                         EventWork_FlagReset(ew, 0x020Cu);
+                        /* The two bystanders and the rally crowd leave separately in Act I. */
+                        EventWork_FlagSet(ew, 0x027Du);
                         EventWork_FlagSet(ew, 0x020Du);
                         EventWork_FlagReset(ew, 0x0210u);
                     }
@@ -1798,11 +1831,6 @@ u16 vol3_story_execute_action_ex(GameSystem *gsys, u16 action, bool *out_chained
         }
         break;
     }
-
-    case VOL3_STORY_ACT_BAD_ENDING_ERASE:
-        vol3_campaign_request_bad_ending_erase();
-        NitroPort_Log("[vol3] Story Action 6: Return #2 bad ending (Truth/Ideals chosen) -> queuing save erase & Title Screen\n");
-        break;
 
     case VOL3_STORY_ACT_CHASM_DRAGON_SURGE:
         if (gsys != NULL) {

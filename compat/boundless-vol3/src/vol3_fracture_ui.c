@@ -886,6 +886,25 @@ static BOOL vol3_celebi_leaf_task(void *data)
     }
 
     int f = sCelebiLeafFrame++;
+    if (vol3_save_is_true_ending()) {
+        /* The bedroom light fades on its own. Giant Chasm has a separate stop cue. */
+        if (f >= 90) {
+            vol3_fracture_ui_stop_celebi_leaf();
+            return TRUE;
+        }
+        memset(sFrameBuf, 0, FUI_FRAME_BYTES);
+        int brightness = f < 30 ? 2 * f : 90 - f;
+        for (int y = -40; y <= 40; ++y) {
+            for (int x = -40; x <= 40; ++x) {
+                int falloff = 1600 - (x * x + y * y);
+                if (falloff <= 0) continue;
+                int alpha = (brightness * falloff * falloff) / 640000;
+                fui_put_px(270 + x, 60 + y, fui_rgba(118, 255, 171, alpha));
+            }
+        }
+        NitroPort_CutsceneOverlayPresent(sFrameBuf);
+        return FALSE;
+    }
     /* Gentle drift from upper-right (x=310, y=28) down-left across Giant Chasm */
     int lx = 305 - (f * 3) / 4;
     int ly = 26 + (f / 2);

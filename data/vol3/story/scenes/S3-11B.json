@@ -1,0 +1,50 @@
+{
+  "scene_id": "S3-11B",
+  "title": "Nuvema Town: Dinner's Ready",
+  "act": "act3",
+  "era": "bw1",
+  "zone_id": 390,
+  "scene_mode": "new",
+  "summary": "Hilbert comes home alone. His mother has set a place for someone else.",
+  "director_plan": {
+    "backdrop_summary": "Hold on the empty chair beside the kitchen table.",
+    "actors": {
+      "hilbert": {
+        "x": 5,
+        "z": 8,
+        "dir": "UP"
+      },
+      "hilbert_mom": {
+        "uid": 0,
+        "x": 6,
+        "z": 5,
+        "dir": "LEFT"
+      }
+    }
+  },
+  "beats": [
+    {
+      "kind": "narration",
+      "key": "HOME_HILBERT_DEX",
+      "text": "The Pokédex lights up.\n[HILBERT].[PAGE]You wait for the other name."
+    },
+    {
+      "kind": "dialogue",
+      "key": "HOME_WELCOME",
+      "speaker": "hilbert_mom",
+      "text": "Mom: [HILBERT]! Dinner's ready![PAGE]Oh, honey. You can put your\nbag down. You're home."
+    },
+    {
+      "kind": "dialogue",
+      "key": "HOME_ALONE",
+      "speaker": "hilbert_mom",
+      "text": "Mom: Who's the other plate for?[PAGE]...All right. Leave it there.[PAGE]I'll keep it warm."
+    }
+  ],
+  "stays": [
+    {
+      "line": "HOME_WELCOME",
+      "why": "Hilbert's mother waits at the kitchen table."
+    }
+  ]
+}

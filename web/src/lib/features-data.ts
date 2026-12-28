@@ -1103,7 +1103,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
         id: 'vol3-reunion',
         label: 'Team Reunions, Switching & Post Game',
         icon: 'icon-[lucide--history]',
-        summary: 'Reunite all three squads and explore every era’s post-game from one save.',
+        summary: 'Reunite your teams before deciding which journey to keep.',
         entries: [
           {
             id: 'vol3-encounters',
@@ -1122,16 +1122,16 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
             blurb:
               'Switch between Rosa and Hilbert via SELECT once he joins at Kanto’s Power Plant, and travel across eras in post-game.',
             details:
-              'Choose Continue after the true ending to receive Celebi in Nuvema Town. With Celebi in your party, use Time Travel to move between Act I Post Game (Alder Cap 75), Act II Post Game (Iris Cap 67), and Act III Post Game (Indigo Plateau Cap 86 and Red on Mt. Silver at Cap 95).',
+              'Press B at each of N’s three prompts to give up every Pokémon and start again with Lv 5 Celebi. With Celebi in your party, use Time Travel to move between Act I Post Game (Alder Cap 75), Act II Post Game (Iris Cap 67), and Act III Post Game (Indigo Plateau Cap 86 and Red on Mt. Silver at Cap 95).',
           },
           {
             id: 'vol3-vault',
             name: 'Full Multi-Act PC Storage (2 MiB Save)',
             layer: 'vol3',
             category: 'vol3-reunion',
-            blurb: 'Reunite your Act I, Act II, and Act III teams without losing a single Pokémon.',
+            blurb: 'Bring your teams together before the final choice.',
             details:
-              'Hilbert’s Act I and Johto teams join your PC Boxes when he meets Rosa at Kanto’s Power Plant. Recover Rosa’s Act II party and PC Boxes at Return #1 in Giant Chasm so every partner and Mega Stone from all three acts can challenge Post Game together.',
+              'Hilbert’s Act I and Johto teams join your PC Boxes when he meets Rosa at Kanto’s Power Plant. Recover Rosa’s Act II party and PC Boxes at Return #1 in Giant Chasm before you answer N in Accumula. Only the Pokémon of the Trainer you keep can stay.',
           },
         ],
       },

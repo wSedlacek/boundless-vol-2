@@ -349,7 +349,7 @@ export function attachGuideSections(section: HTMLElement, trilogy: boolean) {
         },
         10: {
           cap: 'POST GAME · CAP 67',
-          lead: 'Choose Continue after the true ending to receive Lv 70 Celebi in Nuvema Town. With Celebi in your party, use Time Travel to return to Rosa’s Unova. Clear Champion Iris (Cap 67), explore N’s Castle and Dragonspiral Tower, and sweep Unova’s eastern routes, legendaries, and League rematches.',
+          lead: 'Press B at each of N’s three prompts to start again with only Lv 5 Celebi. With Celebi in your party, use Time Travel to return to Rosa’s Unova. Clear Champion Iris (Cap 67), explore N’s Castle and Dragonspiral Tower, and sweep Unova’s eastern routes, legendaries, and League rematches.',
         },
         13: {
           cap: 'POST GAME · CAP 82 / 86 / 95',

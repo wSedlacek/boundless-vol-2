@@ -884,15 +884,16 @@ _OP_SIZES: dict[int, int] = {
     0x00A8: 2,   # SE_WAIT
     0x00AB: 6,   # PV_PLAY
     0x00AC: 2,   # PV_WAIT
-    0x00AF: 10,  # LIST_MENU_ADD
+    0x00AF: 8,   # LIST_MENU_ADD
     0x00B0: 2,   # LIST_MENU_SHOW
-    0x00B2: 12,  # LIST_MENU_TOP_RIGHT
+    0x00B2: 9,   # LIST_MENU_TOP_RIGHT
     0x00B3: 10,  # FADE_EX
     0x00B4: 2,   # FADE_EX_WAIT
     0x00C2: 10,  # MAP_CHANGE_WARP
     0x00C4: 12,  # MAP_CHANGE_CORE
     0x0104: 2,   # PARTY_RECOVER_ALL
-    0x010C: 8,   # POKEMON_PARTY_ADD
+    0x010C: 10,   # POKEMON_PARTY_ADD
+    0x0136: 6,   # WEATHER_CHANGE
     0x013F: 2,   # EVCAMERA_INIT
     0x0140: 2,   # EVCAMERA_END
     0x0141: 2,   # EVCAMERA_UNBIND
@@ -1228,6 +1229,8 @@ def audit_script_scene(
             entered_body = True
             screen_faded = False
         elif op == OP_FADE_EX:
+            _, _, end = struct.unpack_from("<3H", scr_bytes, pc + 2)
+            screen_faded = end == 16
             used_flash = True
             entered_body = True
         elif op == OP_VM_SLEEP:
@@ -1496,6 +1499,7 @@ def run_vol3_scene_audit() -> list[SceneAuditReport]:
         apply_johto_siege_and_epilogue_patches,
         patch_giovanni_ow_sprite,
     )
+    from tools.vol3.story_finale import BEDROOM_ENT, BEDROOM_SCR, NUVEMA_HOME_ENT, NUVEMA_HOME_SCR
     from tools.vol3.story_scripts import (
         BURNED_TOWER_1F_ENT,
         BURNED_TOWER_1F_SCR,
@@ -1914,7 +1918,18 @@ def run_vol3_scene_audit() -> list[SceneAuditReport]:
             target_stage=5,
             playing_hilbert=1,
         ),
-
+        dict(
+            scene_id="S3-11C",
+            name="Aspertia: The Scratch",
+            zone_id=428,
+            script_id=856,
+            entry_num=len(script_entries(vol2_scripts[856])),
+            scr_bytes=vol2_scripts[856],
+            ent_bytes=vol2_entities[167],
+            player_start=(4, 6),
+            active_actor_uids={0},
+            target_stage=6,
+        ),
     ]
     reports = [audit_script_scene(inspector, **spec) for spec in specs]
     # Verify every active or dynamically spawned NPC sprite across all audited scenes has zero BTX0 'X' placeholders
@@ -1935,6 +1950,25 @@ def run_vol3_scene_audit() -> list[SceneAuditReport]:
                     rep.staging_warnings.append(
                         f"Placeholder sprite defect: obj_id={obj_id} (a/0/4/8[{tex_id}]) has monochrome X frames {bad_frames}"
                     )
+    bw1_inspector = RomStageLoader(era="bw1", rom_path=bw1_rom_path)
+    for sid, name, scr, ent, start, actors in (
+        ("S3-11A", "An Empty Poké Ball", BEDROOM_SCR, BEDROOM_ENT, (5, 6), set()),
+        ("S3-11B", "Dinner's Ready", NUVEMA_HOME_SCR, NUVEMA_HOME_ENT, (5, 8), {0}),
+    ):
+        reports.append(audit_script_scene(
+            bw1_inspector,
+            scene_id=sid,
+            name=name,
+            zone_id=ent,
+            script_id=scr,
+            entry_num=len(script_entries(bw1_scripts[scr])),
+            scr_bytes=bw1_scripts[scr],
+            ent_bytes=bw1_entities[ent],
+            player_start=start,
+            active_actor_uids=actors,
+            target_stage=6,
+            playing_hilbert=1,
+        ))
     return reports
 
 
