@@ -93,10 +93,10 @@ index fbe7b03809..dc0002064c 100644
  }
  
 diff --git a/src/field/script/script_command_game_state.c b/src/field/script/script_command_game_state.c
-index 305cb1881e..cc05e2099d 100644
+index 3c0bfe1bb7..44038ba6bb 100644
 --- a/src/field/script/script_command_game_state.c
 +++ b/src/field/script/script_command_game_state.c
-@@ -36,6 +36,7 @@
+@@ -38,6 +38,7 @@
  #include "system/save_data/save_data_save_control.h"
  #include "system/zone/zone_data.h"
  #include "vol3_campaign.h"
@@ -104,7 +104,7 @@ index 305cb1881e..cc05e2099d 100644
  #include "vol3_save_timeskip.h"
  
  BOOL ScriptCommand_GameState_GameGetVersion(VM *vm, FieldScriptEnv *env) {
-@@ -584,21 +585,24 @@ BOOL ScriptCommand_GameState_ObjInitNPCGPosition(VM *vm, FieldScriptEnv *env) {
+@@ -586,21 +587,24 @@ BOOL ScriptCommand_GameState_ObjInitNPCGPosition(VM *vm, FieldScriptEnv *env) {
  
  BOOL ScriptCommand_GameState_TrainerFlagSet(VM *vm, FieldScriptEnv *env) {
      EventWork *eventWork = GameData_GetEventWork(FieldScriptEnv_GetGameData(env));
@@ -130,8 +130,8 @@ index 305cb1881e..cc05e2099d 100644
 +    u16 trainerId = vol3_dragon_resolve_trainer_id(vol3_relocate_bw1_trainer_if_needed(ScriptReadAny(vm, env)),
 +                                                   vol3_is_bw1_era());
      u16 *result = ScriptReadVar(vm, env);
-     *result = TrainerFlagGet(eventWork, trainerId);
-     return FALSE;
+     u16 flag = TrainerFlagGet(eventWork, trainerId);
+     if (flag != 0) {
 diff --git a/src/field/script/script_command_item.c b/src/field/script/script_command_item.c
 index 329eab8df7..c577801b4f 100644
 --- a/src/field/script/script_command_item.c

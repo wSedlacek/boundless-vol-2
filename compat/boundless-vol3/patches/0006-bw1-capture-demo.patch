@@ -40,7 +40,7 @@ index 93103e1f52..737fe137a0 100644
              BattleViewLowerScreen_ResetScreen(core->lowerScreen);
              (*seq)++;
 diff --git a/src/move_effect/move_effect_battle_view_effect.c b/src/move_effect/move_effect_battle_view_effect.c
-index c656904ff2..2e4d2fd316 100644
+index 22afaa7eb2..fd799a6333 100644
 --- a/src/move_effect/move_effect_battle_view_effect.c
 +++ b/src/move_effect/move_effect_battle_view_effect.c
 @@ -34,6 +34,9 @@
@@ -53,7 +53,7 @@ index c656904ff2..2e4d2fd316 100644
  #include "nitro/fx.h"
  #include "nitro/gx.h"
  #include "nnsys/g3d.h"
-@@ -670,6 +673,16 @@ BOOL BattleViewEffect_CheckExist(int pos) {
+@@ -679,6 +682,16 @@ BOOL BattleViewEffect_CheckExist(int pos) {
  }
  
  void BattleViewEffect_SetTrainer(s32 trainerType, BattleViewMultiCellSpritePosition pos, fx32 x, fx32 y, fx32 z) {

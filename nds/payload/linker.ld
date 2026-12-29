@@ -118,6 +118,8 @@ Hook_HM_PartyMenuSetItems = c_hook_hm_party_menu_set_items;
 Hook_HM_PartyGetHMResult = c_hook_hm_party_get_hm_result;
 Hook_HM_PartyDoMenuItem = c_hook_hm_party_do_menu_item;
 Hook_HM_SummarySkillKeys = c_hook_hm_summary_skill_keys;
+Hook_ScriptCmd_TrainerFlagGet = c_hook_script_trainer_flag_get;
+Hook_BattleClient_ScChangeForm = c_hook_battle_sc_change_form;
 
 /* Direct Thumb BL symbols for hot OV167 / ARM9 battle helpers (all within +/-4 MB) */
 B2_PML_MoveGetParam_FN       = 0x02021281;

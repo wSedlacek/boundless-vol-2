@@ -1,5 +1,6 @@
 #include "bb2_battle_ext.h"
 #include "bb2_collection.h"
+#include "pc_battle_bgs.h"
 
 #include "battle/battle_main.h"
 #include "battle/client/client.h"
@@ -41,10 +42,32 @@ u8 bb2_battle_scan_get_client_id(BattleMainModule *mainModule, BattleClient *cli
     return BattleClient_GetClientId(client);
 }
 
-/* Local background extensions replace these stubs. */
-void bb2_battle_apply_3d_bg(BattleFieldStatus *status, GameData *gameData, u16 zoneId) {
-    (void)status; (void)gameData; (void)zoneId;
+static BOOL bb2_battle_has_pc_stages(void) {
+    static s8 sHasPcStages = -1;
+    if (sHasPcStages < 0) {
+        u32 len = GFL_ArcSystemGetDataLength(ARCID_BATTLE_BG_DATA, 0);
+        sHasPcStages = (len >= BB2_PC_BG_TOTAL_COUNT * 44u) ? 1 : 0;
+    }
+    return sHasPcStages != 0 ? TRUE : FALSE;
 }
+
+void bb2_battle_apply_3d_bg(BattleFieldStatus *status, GameData *gameData, u16 zoneId) {
+    (void)gameData;
+    if (status == NULL || !bb2_battle_has_pc_stages() || !bb2_col_is_3d_backdrops_enabled()) {
+        return;
+    }
+    int bg = bb2_pc_zone_battle_bg(zoneId);
+    if (bg >= 0) {
+        status->bgId = (u32)bg;
+    }
+}
+
 void bb2_battle_apply_trainer_bg(BattleFieldStatus *status, u32 trainerId) {
-    (void)status; (void)trainerId;
+    if (status == NULL || !bb2_battle_has_pc_stages() || !bb2_col_is_3d_backdrops_enabled()) {
+        return;
+    }
+    int bg = bb2_pc_trainer_battle_bg(trainerId);
+    if (bg >= 0) {
+        status->bgId = (u32)bg;
+    }
 }

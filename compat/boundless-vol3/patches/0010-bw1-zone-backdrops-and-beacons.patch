@@ -80,10 +80,10 @@ index 85674727e6..0112458fad 100644
          return zone_id;
      }
 diff --git a/src/battle/view/view_field.c b/src/battle/view/view_field.c
-index a7549e3287..d4d60b6635 100644
+index 3ca250fb6a..38c2ddf540 100644
 --- a/src/battle/view/view_field.c
 +++ b/src/battle/view/view_field.c
-@@ -63,7 +63,7 @@ static void BattleViewField_FreeResources(BattleViewField *field);
+@@ -66,7 +66,7 @@ static void BattleViewField_FreeResources(BattleViewField *field);
  // others 3 more
  static const u8 FIELD_PARAM_VARIANTS[] = { 0, 4, 5, 6, 7 };
  
@@ -208,7 +208,7 @@ index 4ff2166ab9..d728ef9557 100644
                                               (const FieldPropSourceInfo *)(props + 1), props->count);
          }
 diff --git a/src/move_effect/move_effect_battle_view_effect.c b/src/move_effect/move_effect_battle_view_effect.c
-index 2e4d2fd316..135c0306eb 100644
+index fd799a6333..be39a34823 100644
 --- a/src/move_effect/move_effect_battle_view_effect.c
 +++ b/src/move_effect/move_effect_battle_view_effect.c
 @@ -35,7 +35,7 @@
@@ -220,7 +220,7 @@ index 2e4d2fd316..135c0306eb 100644
  #include "system/player/player_my_status.h"
  #include "nitro/fx.h"
  #include "nitro/gx.h"
-@@ -325,34 +325,85 @@ void BattleViewEffect_Init(BattleViewEffectSetup *setup, Font *font, HeapID heap
+@@ -328,34 +328,85 @@ void BattleViewEffect_Init(BattleViewEffectSetup *setup, Font *font, HeapID heap
      }
  
      u32 bgTableId = bb2_battle_bg_table_id();

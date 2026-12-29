@@ -985,10 +985,10 @@ index d57cb09f1f..11ba90432a 100644
      VecFx32 lightPositions[4] = {
          { FX32_CONST(184), FX32_CONST(0), FX32_CONST(112) },
 diff --git a/src/field/script/script_command_game_state.c b/src/field/script/script_command_game_state.c
-index cc05e2099d..aaa936424c 100644
+index 44038ba6bb..ce3a5e545f 100644
 --- a/src/field/script/script_command_game_state.c
 +++ b/src/field/script/script_command_game_state.c
-@@ -41,15 +41,7 @@
+@@ -43,15 +43,7 @@
  
  BOOL ScriptCommand_GameState_GameGetVersion(VM *vm, FieldScriptEnv *env) {
      u16 *value = ScriptReadVar(vm, env);

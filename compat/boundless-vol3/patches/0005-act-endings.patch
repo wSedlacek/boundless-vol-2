@@ -22,10 +22,10 @@ index 6dc7beef90..34df890808 100644
  
  #endif // POKEBW2_SYSTEM_GAME_GAME_BOOT_PROC_H
 diff --git a/port/game/resident/port_compose_pica.c b/port/game/resident/port_compose_pica.c
-index fd56471c04..0c53a38838 100644
+index ffa18c2711..935b682666 100644
 --- a/port/game/resident/port_compose_pica.c
 +++ b/port/game/resident/port_compose_pica.c
-@@ -11413,7 +11413,9 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -11427,7 +11427,9 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
      int fastFwd = NitroPort_SpeedComposeEvery() > 1;
      sComposeFastFwd = fastFwd;
      sDetailDrawnThisFrame = 0;

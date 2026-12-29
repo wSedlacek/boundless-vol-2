@@ -159,6 +159,8 @@ describe('Credits & Attributions completeness', () => {
       'pokémon unbound',
       'charizardmt',
       'jukebox',
+      'millennium005',
+      'mnghhub',
       'tanstack',
       'lucide',
       'playwright',

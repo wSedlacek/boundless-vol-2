@@ -783,6 +783,19 @@ LAYER1_FEATURES: tuple[FeaturePatch, ...] = (
             (207, 0x021B97D2, 'Hook_HM_SummarySkillKeys',  0x021B9804),
         ),
     ),
+    FeaturePatch(
+        id='trainer_rematch_mega_roar',
+        name='Talk-to-Rematch Beaten Trainers, Mega Roar & PC-Port 3D Battle Stages',
+        source='nds/payload/trainer_rematch.c + shared/trainer_rematch.h + shared/pc_battle_bgs.h',
+        ov_bl_hooks=(
+            (36, 0x021A1B08, 'Hook_PcBattleSceneZone',    0x020173AC),
+            (36, 0x021A1DF6, 'Hook_PcBattleSceneTrainer', 0x020307FC),
+        ),
+        ov_ptr_hooks=(
+            (12,  0x0216B794, 'Hook_ScriptCmd_TrainerFlagGet',  0x02155FF1),
+            (167, 0x021D740C, 'Hook_BattleClient_ScChangeForm', 0x022216E1),
+        ),
+    ),
 )
 
 

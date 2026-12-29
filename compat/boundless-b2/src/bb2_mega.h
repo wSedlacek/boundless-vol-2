@@ -28,6 +28,13 @@ void bb2_mega_on_switch_in_restore(BattleMon *mon);
 void bb2_mega_on_fainted_revert(BattleMon *mon);
 void bb2_mega_on_write_to_src_revert(BattleMon *mon);
 
+/* Client-side Mega Evolution animation hook (client.c BattleClient_ScChangeForm).
+ * Returns -1 if this SC_CHANGE_FORM is not a Mega Evolution (caller runs vanilla path),
+ * 0 while the cutscene is still playing, or 1 when finished. */
+int bb2_mega_sc_change_form_step(BattleMainModule *mainModule, BattlePokemonCon *pokemonCon,
+                                 BattleViewCore *viewCore, s32 *seq, u8 monId, u8 dstForm,
+                                 BOOL chapterSkipping);
+
 #ifdef __cplusplus
 }
 #endif

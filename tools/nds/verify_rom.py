@@ -513,8 +513,13 @@ def main():
         for name, raw in original_backgrounds.items():
             r_col.setFileByName(name, raw)
     else:
+        from tools.nds.pc_battle_bgs import apply_pc_battle_bgs
+        original_backgrounds = {name: r_col.getFileByName(name) for name in ('a/0/1/1', 'a/1/5/1')}
+        apply_pc_battle_bgs(r_col)
         for name in ('a/0/1/1', 'a/1/5/1'):
             assert r_enh.getFileByName(name) == r_col.getFileByName(name), name
+        for name, raw in original_backgrounds.items():
+            r_col.setFileByName(name, raw)
         assert ndspy.narc.NARC(r_enh.getFileByName('a/0/1/4')).files == ndspy.narc.NARC(r_col.getFileByName('a/0/1/4')).files, 'a/0/1/4 subfile mismatch'
     print(f'[PASS] Native AI and battle background assets verified (mode={bg_mode})')
 
@@ -533,13 +538,12 @@ def main():
     changed_vs_col = [fn for fn in sorted(f_enh) if r_enh.files[f_enh[fn]] != r_col.files[f_col[fn]]]
     expected_changed = [
         'a/0/0/2', 'a/0/0/3',
+        'a/0/1/1',
         'a/0/3/0', 'a/0/3/9', 'a/0/5/6', 'a/0/6/5', 'a/0/9/2', 'a/1/1/6', 'a/1/3/2',
-        'a/1/5/7', 'a/1/6/8', 'a/2/4/7',
+        'a/1/5/1', 'a/1/5/7', 'a/1/6/8', 'a/2/4/7',
         'a/2/8/7', 'a/2/9/6', 'swan_sound_data.sdat',
     ]
-    if bg_mode == 'local':
-        expected_changed = sorted(set(expected_changed) | {'a/0/1/1', 'a/1/5/1'})
-    else:
+    if bg_mode != 'local':
         expected_changed = sorted(set(expected_changed) | {'a/0/1/4'})
     if with_vol2:
         expected_changed = sorted(set(expected_changed) | {

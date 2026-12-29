@@ -13,6 +13,7 @@
 #include "bb2_battle.h"
 #include "bb2_mega_pokedex.h"
 #ifdef __3DS__
+#include <nitro_port_gx3d.h>
 #include <nitro_port_otel.h>
 #endif
 
@@ -24,6 +25,9 @@
 #include "battle/handler/handler_ability_handlers.h"
 #include "battle/server/server_command.h"
 #include "battle/server/server_flow.h"
+#include "battle/view/view_camera.h"
+#include "battle/view/view_core.h"
+#include "battle/view/view_multi_cell_sprite.h"
 #include "constants/battle.h"
 #include "constants/pokemon.h"
 #include "constants/sound.h"
@@ -35,6 +39,7 @@
 #include "gfl/input/input_key.h"
 #include "gfl/input/input_touch_panel.h"
 #include "move_effect/move_effect_battle_view_effect.h"
+#include "nitro/fx.h"
 #include "pml/pml_pokemon_party.h"
 #include "pml/pml_pokemon_personal.h"
 #include "system/battle/battle_setup.h"
@@ -85,6 +90,30 @@ static bool sMegaLoaded = false;
 static u8  sMegaSideUsed[2];
 static u32 sMegaArmedMask;
 static u32 sMegaActiveMask;
+static u32 sMegaPendingAnimMask;
+#ifdef __3DS__
+typedef struct {
+    BOOL    active;
+    BOOL    frontSwapped;
+    BOOL    bystandersHidden;
+    u8      viewPos;
+    u8      monId;
+    u8      dstForm;
+    u8      side;
+    u8      lingerParity;
+    u16     gaugeMask;
+    int     frame;
+    VecFx32 savedCamPos;
+    VecFx32 savedCamTarget;
+    VecFx32 frontClosePos;
+    VecFx32 frontCloseTgt;
+    VecFx32 frontPullPos;
+    VecFx32 frontPullTgt;
+    VecFx32 monPos;
+} Bb2MegaAnimState;
+
+static Bb2MegaAnimState sMegaAnim;
+#endif
 static u8  sMegaBaseForm[24];
 static u8  sMegaDstForm[24];
 static u16 sMegaBaseAbility[24];
@@ -534,6 +563,11 @@ void bb2_mega_init_battle(void) {
     sMegaSideUsed[1] = 0;
     sMegaArmedMask = 0;
     sMegaActiveMask = 0;
+    sMegaPendingAnimMask = 0;
+#ifdef __3DS__
+    sMegaAnim.active = FALSE;
+    NitroPort_MegaAnimEnd();
+#endif
     for (int i = 0; i < 24; i++) {
         sMegaBaseForm[i] = 0;
         sMegaDstForm[i] = 0;
@@ -699,7 +733,24 @@ static void bb2_mega_apply_transform(BattleServerFlow *flow, BattleMon *mon, con
         bb2_mega_swap_mon_move(mon, e->moveFrom, e->moveTo);
     }
 
-    /* 5. Queue visual form change + completion message */
+    /* 5. Queue Mega Evolution animation + form change + completion message.
+     *    On 3DS, Mega Evolutions (isMegaMsg) run the full PC-port layered
+     *    cutscene inside SC_CHANGE_FORM; Primal/Crowned keep the quick burst. */
+#ifdef __3DS__
+    if (isMegaMsg) {
+        sMegaPendingAnimMask |= (1u << monId);
+    } else {
+        if (heldItem != 0u) {
+            BattleServerCommandQueue_Put(flow->queue, SC_USE_HELD_ITEM, monId);
+        }
+        BattleServerCommandQueue_Put(flow->queue, SC_STAT_UP_EFFECT, monId, 0, 1);
+    }
+#else
+    if (heldItem != 0u) {
+        BattleServerCommandQueue_Put(flow->queue, SC_USE_HELD_ITEM, monId);
+    }
+    BattleServerCommandQueue_Put(flow->queue, SC_STAT_UP_EFFECT, monId, 0, 1);
+#endif
     BattleServerCommandQueue_Put(flow->queue, SC_CHANGE_FORM, monId, e->dstForm);
     BattleServerCommandQueue_PutMessage(flow->queue, SC_MESSAGE_SET,
                                         isMegaMsg ? BB2_MSG_MEGA_EVOLVED : BB2_MSG_TRANSFORMED,
@@ -813,7 +864,13 @@ void bb2_mega_process_turn_evolutions(BattleServerFlow *flow) {
  * ============================================================================ */
 
 BOOL bb2_mega_is_mon_mega(u8 monId) {
-    return (monId < 24 && (sMegaActiveMask & (1u << monId)) != 0u) ? TRUE : FALSE;
+    if (monId >= 24u) return FALSE;
+#ifdef __3DS__
+    /* Do not reveal the Mega symbol on the HP gauge before the Mega cutscene finishes. */
+    if ((sMegaPendingAnimMask & (1u << monId)) != 0u) return FALSE;
+    if (sMegaAnim.active && sMegaAnim.monId == monId) return FALSE;
+#endif
+    return ((sMegaActiveMask & (1u << monId)) != 0u) ? TRUE : FALSE;
 }
 
 BOOL bb2_mega_get_active_form(u8 monId, u8 *outForm) {
@@ -872,4 +929,376 @@ void bb2_mega_on_write_to_src_revert(BattleMon *mon) {
         }
         sMegaActiveMask &= ~(1u << id);
     }
+}
+
+/* ============================================================================
+ * 6. Client-Side PC-Port Mega Evolution Cutscene Choreography (3DS)
+ * ============================================================================ */
+
+#ifdef __3DS__
+static void bb2_mega_anim_compute_cam(const VecFx32 *monPos, u8 side, BOOL pulledBack,
+                                      VecFx32 *outPos, VecFx32 *outTarget) {
+    /* Frame the evolving Pokemon dead-center on the 400x240 top screen so it
+     * sits directly inside the swirling vortex & cocoon and right beneath the
+     * gleaming Rainbow Mega DNA Helix Crest. For player Megas (side 0), turn
+     * the camera 180 degrees around to face the Pokemon from the front! */
+    outTarget->x = monPos->x;
+    outTarget->y = monPos->y + (pulledBack ? FX32_CONST(3.1) : FX32_CONST(2.5));
+    outTarget->z = monPos->z;
+
+    if (side == 0u) {
+        outPos->x = monPos->x + (pulledBack ? FX32_CONST(1.9) : FX32_CONST(1.5));
+        outPos->y = monPos->y + (pulledBack ? FX32_CONST(4.7) : FX32_CONST(3.7));
+        outPos->z = monPos->z - (pulledBack ? FX32_CONST(16.4) : FX32_CONST(13.6));
+    } else {
+        outPos->x = monPos->x + (pulledBack ? FX32_CONST(1.9) : FX32_CONST(1.4));
+        outPos->y = monPos->y + (pulledBack ? FX32_CONST(4.7) : FX32_CONST(3.7));
+        outPos->z = monPos->z + (pulledBack ? FX32_CONST(16.4) : FX32_CONST(13.4));
+    }
+}
+
+static void bb2_mega_orbit_cam(const VecFx32 *monPos,
+                               const VecFx32 *fromPos, const VecFx32 *fromTgt,
+                               const VecFx32 *toPos,   const VecFx32 *toTgt,
+                               int step, int totalSteps, BOOL toFront,
+                               VecFx32 *outPos, VecFx32 *outTgt) {
+    if (step < 0) step = 0;
+    if (step > totalSteps) step = totalSteps;
+    /* Smoothstep ease-in-out in fx32: u^2 * (3 - 2u) */
+    fx32 u = FX_Div(FX32_CONST(step), FX32_CONST(totalSteps));
+    fx32 u2 = FX_Mul(u, u);
+    fx32 s = FX_Mul(u2, FX32_CONST(3) - 2 * u);
+
+    /* Lock look-at target rapidly onto monPos when orbiting to front (first 1/4 of
+     * orbit) and keep it locked on monPos until the final 1/3 of the return orbit,
+     * so the Pokemon stays centered on screen throughout the entire 180-degree arc. */
+    fx32 uTgt;
+    if (toFront) {
+        int tgtSteps = totalSteps / 4;
+        if (tgtSteps < 1) tgtSteps = 1;
+        uTgt = (step >= tgtSteps) ? FX32_ONE : FX_Div(FX32_CONST(step), FX32_CONST(tgtSteps));
+    } else {
+        int hold = (totalSteps * 2) / 3;
+        int span = totalSteps - hold;
+        if (span < 1) span = 1;
+        uTgt = (step <= hold) ? 0 : FX_Div(FX32_CONST(step - hold), FX32_CONST(span));
+    }
+    fx32 sTgt = FX_Mul(FX_Mul(uTgt, uTgt), FX32_CONST(3) - 2 * uTgt);
+
+    fx32 fx0 = fromPos->x - monPos->x;
+    fx32 fz0 = fromPos->z - monPos->z;
+    fx32 fx1 = toPos->x - monPos->x;
+    fx32 fz1 = toPos->z - monPos->z;
+
+    /* Compute radii using 64-bit intermediate to avoid fx32 overflow */
+    fx32 r0 = FX_Sqrt((fx32)(((s64)fx0 * fx0 + (s64)fz0 * fz0) >> FX32_SHIFT));
+    fx32 r1 = FX_Sqrt((fx32)(((s64)fx1 * fx1 + (s64)fz1 * fz1) >> FX32_SHIFT));
+
+    /* Azimuth in 0..65535 (0 = +Z behind player, 0x4000 = +X right, 0x8000 = -Z front) */
+    s32 a0 = (s32)FX_Atan2Idx(fx0, fz0);
+    s32 a1 = (s32)FX_Atan2Idx(fx1, fz1);
+    s32 da = a1 - a0;
+    if (toFront) {
+        while (da < 0) da += 0x10000;
+    } else {
+        while (da > 0) da -= 0x10000;
+    }
+
+    fx32 r = r0 + FX_Mul(r1 - r0, s);
+    int a = (int)((u16)(a0 + (s32)(((s64)da * s) >> FX32_SHIFT)));
+
+    outPos->x = monPos->x + FX_Mul(FX_SinIdx(a), r);
+    outPos->y = fromPos->y + FX_Mul(toPos->y - fromPos->y, s);
+    outPos->z = monPos->z + FX_Mul(FX_CosIdx(a), r);
+
+    outTgt->x = fromTgt->x + FX_Mul(toTgt->x - fromTgt->x, sTgt);
+    outTgt->y = fromTgt->y + FX_Mul(toTgt->y - fromTgt->y, sTgt);
+    outTgt->z = fromTgt->z + FX_Mul(toTgt->z - fromTgt->z, sTgt);
+}
+
+static void bb2_mega_load_front_sprite(BattleViewMultiCellSprite *mcss, BattleMon *mon,
+                                       u8 viewPos, int overrideForm) {
+    if (!mcss || !mon) return;
+    PartyPkm *pkm = GetSrcData(mon);
+    if (!pkm) return;
+
+    u32 savedForm = 0;
+    if (overrideForm >= 0) {
+        savedForm = PokemonParty_GetParam(pkm, PKM_PARAM_FORM, NULL);
+        PokemonParty_SetParam(pkm, PKM_PARAM_FORM, (u32)overrideForm);
+    }
+    MultiCellSpriteLoadInfo frontInfo;
+    /* Odd pos tells SetupPokemonLoadInfo to load the front-facing animated sprite. */
+    BattleViewMultiCellSprite_SetupPokemonLoadInfo(mcss, pkm, &frontInfo, (int)(viewPos | 1u));
+    if (overrideForm >= 0) {
+        PokemonParty_SetParam(pkm, PKM_PARAM_FORM, savedForm);
+    }
+    BattleViewMultiCellSprite_ReloadSprite(mcss, viewPos, &frontInfo);
+    sMegaAnim.frontSwapped = TRUE;
+}
+
+static void bb2_mega_anim_finish(BattleViewMultiCellSprite *mcss, BattleViewCamera *cam,
+                                 BattlePokemonCon *pokemonCon) {
+    NitroPort_MegaAnimEnd();
+    if (mcss != NULL) {
+        if (sMegaAnim.frontSwapped && pokemonCon != NULL) {
+            BattleMon *mon = GetPokemonParam(pokemonCon, sMegaAnim.monId);
+            if (mon != NULL) {
+                BattleViewEffect_ChangeSprite(GetSrcData(mon), sMegaAnim.viewPos);
+            }
+            sMegaAnim.frontSwapped = FALSE;
+        }
+        BattleViewMultiCellSprite_StartPaletteFade(mcss, sMegaAnim.viewPos, 0, 0, 0, 0x7FFFu);
+        BattleViewMultiCellSprite_SetPosition(mcss, sMegaAnim.viewPos,
+                                              sMegaAnim.monPos.x, sMegaAnim.monPos.y, sMegaAnim.monPos.z);
+        {
+            VecFx32 oneScale = { FX32_ONE, FX32_ONE, FX32_ONE };
+            BattleViewMultiCellSprite_MoveScaleOffset(mcss, sMegaAnim.viewPos, BATTLE_VIEW_EFFTOOL_MOVE_STEP,
+                                                      &oneScale, 1, 0, 1);
+        }
+        if (sMegaAnim.bystandersHidden) {
+            BattleViewMultiCellSprite_RestoreVanish(mcss);
+            sMegaAnim.bystandersHidden = FALSE;
+        }
+        BattleViewMultiCellSprite_SetVanish(mcss, sMegaAnim.viewPos, BATTLE_VIEW_MULTI_CELL_SPRITE_VANISH_SHOW);
+    }
+    if (cam != NULL) {
+        BattleViewCamera_SetPositionTarget(cam, &sMegaAnim.savedCamPos, &sMegaAnim.savedCamTarget);
+    }
+    for (u32 p = 0; p < 8u; p++) {
+        if ((sMegaAnim.gaugeMask & (1u << p)) != 0u) {
+            BattleViewEffect_SetGaugeDrawEnable(TRUE, p);
+        }
+    }
+    sMegaAnim.active = FALSE;
+}
+#endif
+
+int bb2_mega_sc_change_form_step(BattleMainModule *mainModule, BattlePokemonCon *pokemonCon,
+                                 BattleViewCore *viewCore, s32 *seq, u8 monId, u8 dstForm,
+                                 BOOL chapterSkipping) {
+#ifdef __3DS__
+    if (monId >= 24u) return -1;
+
+    if (*seq == 0) {
+        if ((sMegaPendingAnimMask & (1u << monId)) == 0u) {
+            return -1;
+        }
+        sMegaPendingAnimMask &= ~(1u << monId);
+
+        /* Note: pokebw2's IsBattleSceneOff() returns non-zero when Battle Scene is ON. */
+        if (chapterSkipping || !IsBattleSceneOff(mainModule)) {
+            return -1;
+        }
+        if (!NitroPort_MegaAnimBegin()) {
+            return -1;
+        }
+
+        u8 bpos = MonIDToBattlePosition(mainModule, pokemonCon, monId);
+        u8 vpos = BattlePositionToViewPosition(mainModule, bpos);
+        BattleViewMultiCellSprite *mcss = BattleViewEffect_GetMultiCellSprite();
+        BattleViewCamera *cam = BattleViewEffect_GetCamera();
+        if (!mcss || !cam) {
+            NitroPort_MegaAnimEnd();
+            return -1;
+        }
+
+        sMegaAnim.active = TRUE;
+        sMegaAnim.frontSwapped = FALSE;
+        sMegaAnim.bystandersHidden = FALSE;
+        sMegaAnim.viewPos = vpos;
+        sMegaAnim.monId = monId;
+        sMegaAnim.dstForm = dstForm;
+        sMegaAnim.side = GetSideFromMonID(monId);
+        sMegaAnim.lingerParity = 0;
+        sMegaAnim.frame = 0;
+        sMegaAnim.gaugeMask = 0;
+
+        BattleViewCamera_GetPositionTarget(cam, &sMegaAnim.savedCamPos, &sMegaAnim.savedCamTarget);
+        BattleViewMultiCellSprite_GetDefaultPosition(mcss, &sMegaAnim.monPos, vpos);
+        bb2_mega_anim_compute_cam(&sMegaAnim.monPos, sMegaAnim.side, FALSE,
+                                  &sMegaAnim.frontClosePos, &sMegaAnim.frontCloseTgt);
+        bb2_mega_anim_compute_cam(&sMegaAnim.monPos, sMegaAnim.side, TRUE,
+                                  &sMegaAnim.frontPullPos, &sMegaAnim.frontPullTgt);
+
+        /* Hide battle message box and HP gauges; bystander Pokemon stay visible
+         * until the camera pans past them (t=24) so they never pop out on screen. */
+        BattleViewCore_StartHideMessageWindow(viewCore);
+        for (u32 p = 0; p < 8u; p++) {
+            if (BattleViewEffect_CheckGaugeExist(p)) {
+                sMegaAnim.gaugeMask |= (u16)(1u << p);
+                BattleViewEffect_SetGaugeDrawEnable(FALSE, p);
+            }
+        }
+
+        /* Opponent Pokemon already face the player: glide directly into close-up.
+         * Player Pokemon orbit 180 degrees around the +X side across t=0..48. */
+        if (sMegaAnim.side != 0u) {
+            BattleViewCamera_MoveTo(cam, &sMegaAnim.frontClosePos, &sMegaAnim.frontCloseTgt, 26, 0, 10);
+        }
+
+        NitroPort_MegaAnimSetFrame(0);
+        *seq = 100; /* Dedicated Mega cutscene sequence state */
+        return 0;
+    }
+
+    if (*seq != 100 || !sMegaAnim.active) {
+        return -1;
+    }
+
+    BattleViewMultiCellSprite *mcss = BattleViewEffect_GetMultiCellSprite();
+    BattleViewCamera *cam = BattleViewEffect_GetCamera();
+    int prev = sMegaAnim.frame;
+    /* BattleClient runs at 60Hz: advance 1 curve frame per tick (authentic 1.0x
+     * 6.9s pacing), and linger at half-speed across the peak Rainbow Mega DNA Helix
+     * Crest showcase (t=276..312, +0.6s extra shimmer) before the shockwave! */
+    int step = 1;
+    if (prev >= 276 && prev < 312) {
+        sMegaAnim.lingerParity ^= 1u;
+        step = (sMegaAnim.lingerParity != 0u) ? 1 : 0;
+    }
+    int t = prev + step;
+    sMegaAnim.frame = t;
+    NitroPort_MegaAnimSetFrame(t);
+
+    /* Player Pokemon: smoothly swing 3D camera around to face the Pokemon front-on */
+    if (sMegaAnim.side == 0u && cam != NULL && t <= 48) {
+        VecFx32 cPos, cTgt;
+        bb2_mega_orbit_cam(&sMegaAnim.monPos,
+                           &sMegaAnim.savedCamPos, &sMegaAnim.savedCamTarget,
+                           &sMegaAnim.frontClosePos, &sMegaAnim.frontCloseTgt,
+                           t, 48, TRUE, &cPos, &cTgt);
+        BattleViewCamera_SetPositionTarget(cam, &cPos, &cTgt);
+    }
+    if (prev < 24 && t >= 24 && mcss != NULL) {
+        /* Bystanders have now left the frame: hide them for the close-up hero shot. */
+        if (!sMegaAnim.bystandersHidden) {
+            BattleViewMultiCellSprite_SaveVanish(mcss);
+            for (int p = 0; p < 8; p++) {
+                if (p != (int)sMegaAnim.viewPos && BattleViewMultiCellSprite_Exists(mcss, p)) {
+                    BattleViewMultiCellSprite_SetVanish(mcss, p, BATTLE_VIEW_MULTI_CELL_SPRITE_VANISH_HIDE);
+                }
+            }
+            sMegaAnim.bystandersHidden = TRUE;
+        }
+        if (sMegaAnim.side == 0u) {
+            /* Past the 90-degree flank: switch player sprite to its front-facing base form */
+            BattleMon *mon = GetPokemonParam(pokemonCon, sMegaAnim.monId);
+            bb2_mega_load_front_sprite(mcss, mon, sMegaAnim.viewPos, (int)sMegaBaseForm[sMegaAnim.monId]);
+        }
+    }
+
+    /* Sound beats synced to visual keyframes */
+    if (prev < 60 && t >= 60) {
+        GFL_SoundSEPlay(SEQ_SE_SHINKA_W060C); /* Key Stone starburst */
+    }
+    if (prev < 100 && t >= 100) {
+        GFL_SoundSEPlay(SEQ_SE_SHINKA_W062);  /* Swirling vortex & cocoon */
+    }
+    if (prev < 156 && t >= 156) {
+        GFL_SoundSEPlay(SEQ_SE_SHINKA_W080);  /* Cocoon cracking swell */
+    }
+    if (prev < 192 && t >= 192) {
+        GFL_SoundSEPlay(SEQ_SE_SHINKA_W025);  /* Cocoon shatter burst! */
+    }
+    if (prev < 260 && t >= 260) {
+        GFL_SoundSEPlay(SEQ_SE_W465_01);      /* Rainbow DNA Helix Crest gleam! */
+    }
+
+    /* Pokemon sprite choreography (pure-white glow is driven frame-accurately on GPU
+     * via mega_anim.bin's monWhite curve in port_gx3d_pica.c, with zero async lag). */
+    if (mcss != NULL) {
+        if (prev < 96 && t >= 96) {
+            /* Smoothly shrink the glowing-white Pokemon dead-center into the swirling ball */
+            VecFx32 shrinkScale = { FX32_CONST(0.14), FX32_CONST(0.14), FX32_ONE };
+            VecFx32 ballCenter = sMegaAnim.monPos;
+            ballCenter.x += (sMegaAnim.side == 0u) ? -FX32_CONST(0.70) : FX32_CONST(0.70);
+            ballCenter.y += FX32_CONST(0.15);
+            BattleViewMultiCellSprite_MoveScaleOffset(mcss, sMegaAnim.viewPos, BATTLE_VIEW_EFFTOOL_MOVE_STEP,
+                                                      &shrinkScale, 20, 0, 1);
+            BattleViewMultiCellSprite_MovePosition(mcss, sMegaAnim.viewPos, BATTLE_VIEW_EFFTOOL_MOVE_STEP,
+                                                   &ballCenter, 20, 0, 1);
+        }
+        if (prev < 116 && t >= 116) {
+            /* Fully shrunk inside the swirling purple/white Mega ball: hide & reset scale for shatter */
+            VecFx32 oneScale = { FX32_ONE, FX32_ONE, FX32_ONE };
+            BattleViewMultiCellSprite_SetVanish(mcss, sMegaAnim.viewPos, BATTLE_VIEW_MULTI_CELL_SPRITE_VANISH_HIDE);
+            BattleViewMultiCellSprite_MoveScaleOffset(mcss, sMegaAnim.viewPos, BATTLE_VIEW_EFFTOOL_MOVE_STEP,
+                                                      &oneScale, 1, 0, 1);
+        }
+        if (prev < 192 && t >= 192) {
+            /* Exact shatter frame: swap form instantly & reveal immediately — GPU monWhite
+             * is already 1.0 on frame 192 so the very first visible pixel is pure radiant white! */
+            BattleMon *mon = GetPokemonParam(pokemonCon, sMegaAnim.monId);
+            bb2_change_form_wrapped(mon, sMegaAnim.dstForm, FALSE);
+            if (sMegaAnim.side == 0u) {
+                /* Keep facing the front of the newly Mega Evolved player Pokemon! */
+                BattleViewMultiCellSprite_ChangePokemon(mcss, sMegaAnim.viewPos, GetSrcData(mon));
+                bb2_mega_load_front_sprite(mcss, mon, sMegaAnim.viewPos, -1);
+            } else {
+                BattleViewEffect_ChangeSprite(GetSrcData(mon), sMegaAnim.viewPos);
+            }
+            {
+                VecFx32 oneScale = { FX32_ONE, FX32_ONE, FX32_ONE };
+                BattleViewMultiCellSprite_MoveScaleOffset(mcss, sMegaAnim.viewPos, BATTLE_VIEW_EFFTOOL_MOVE_STEP,
+                                                          &oneScale, 1, 0, 1);
+            }
+            BattleViewMultiCellSprite_SetPosition(mcss, sMegaAnim.viewPos,
+                                                  sMegaAnim.monPos.x, sMegaAnim.monPos.y, sMegaAnim.monPos.z);
+            BattleViewMultiCellSprite_SetVanish(mcss, sMegaAnim.viewPos, BATTLE_VIEW_MULTI_CELL_SPRITE_VANISH_SHOW);
+            if (cam != NULL) {
+                BattleViewCamera_MoveTo(cam, &sMegaAnim.frontPullPos, &sMegaAnim.frontPullTgt, 24, 0, 10);
+                BattleViewCamera_Shake(cam, 0, FX32_CONST(0.35), 0, 3, 0, 4);
+            }
+        }
+        if (prev < 216 && t >= 216) {
+            /* Dramatic Mega Roar! */
+            BattleViewMultiCellSprite_PlayCry(mcss, sMegaAnim.viewPos, 0, 127, 0, 0, 0);
+        }
+    }
+
+    /* Return camera to standard battle view during the sweeping crimson/dark shockwave
+     * (t=320..372) so the camera is already back on the -Z skybox side before it clears! */
+    if (sMegaAnim.side == 0u) {
+        if (cam != NULL && t >= 320 && t <= 372) {
+            VecFx32 cPos, cTgt;
+            bb2_mega_orbit_cam(&sMegaAnim.monPos,
+                               &sMegaAnim.frontPullPos, &sMegaAnim.frontPullTgt,
+                               &sMegaAnim.savedCamPos, &sMegaAnim.savedCamTarget,
+                               t - 320, 52, FALSE, &cPos, &cTgt);
+            BattleViewCamera_SetPositionTarget(cam, &cPos, &cTgt);
+        }
+        if (prev < 346 && t >= 346 && mcss != NULL) {
+            /* Past the 90-degree return flank (while bystanders are still off-screen):
+             * restore Mega form's back sprite and unhide bystanders so they glide back in smoothly! */
+            if (sMegaAnim.frontSwapped) {
+                BattleMon *mon = GetPokemonParam(pokemonCon, sMegaAnim.monId);
+                BattleViewEffect_ChangeSprite(GetSrcData(mon), sMegaAnim.viewPos);
+                sMegaAnim.frontSwapped = FALSE;
+            }
+            if (sMegaAnim.bystandersHidden) {
+                BattleViewMultiCellSprite_RestoreVanish(mcss);
+                BattleViewMultiCellSprite_SetVanish(mcss, sMegaAnim.viewPos, BATTLE_VIEW_MULTI_CELL_SPRITE_VANISH_SHOW);
+                sMegaAnim.bystandersHidden = FALSE;
+            }
+        }
+    } else if (prev < 328 && t >= 328 && cam != NULL) {
+        if (sMegaAnim.bystandersHidden && mcss != NULL) {
+            BattleViewMultiCellSprite_RestoreVanish(mcss);
+            BattleViewMultiCellSprite_SetVanish(mcss, sMegaAnim.viewPos, BATTLE_VIEW_MULTI_CELL_SPRITE_VANISH_SHOW);
+            sMegaAnim.bystandersHidden = FALSE;
+        }
+        BattleViewCamera_MoveTo(cam, &sMegaAnim.savedCamPos, &sMegaAnim.savedCamTarget, 26, 0, 10);
+    }
+
+    if (t >= 414) {
+        bb2_mega_anim_finish(mcss, cam, pokemonCon);
+        return 1;
+    }
+    return 0;
+#else
+    (void)mainModule; (void)pokemonCon; (void)viewCore; (void)seq;
+    (void)monId; (void)dstForm; (void)chapterSkipping;
+    return -1;
+#endif
 }

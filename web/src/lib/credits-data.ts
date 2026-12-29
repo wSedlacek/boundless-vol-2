@@ -379,13 +379,25 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         ],
       },
       {
+        id: 'millennium005-native-pc',
+        name: 'Boundless Black 2 PC Port',
+        author: 'Millennium005',
+        version: 'v1.0.30',
+        role: '3D Battle Stages, Mega Cutscene & Polish',
+        details:
+          'Supplied six handmade 3D battle stages (Aspertia Lookout, Virbank Gym, Nimbasa Roller Coaster, Plasma Frigate, Giant Chasm / Ghetsis’s cave, and Mt. Silver) for DS and New 3DS, the updated layered Mega Evolution cutscene & roar adapted to the 3DS PICA200 renderer, and overworld atmosphere polish (night glowing lamps/windows, indoor snow suppression, grounded indoor character shadows).',
+        url: 'https://github.com/Millennium005/Boundless-Black-2-Native-PC',
+        urlLabel: 'GitHub',
+        tags: ['3D Battle Stages', 'Mega Evolution', 'Lighting', 'Atmosphere'],
+      },
+      {
         id: 'platinum-reforged-anvil',
         name: 'Platinum Reforged',
         author: 'smoldice',
         version: 'v0.8.2-beta',
         role: 'Vol. III · Sinnoh maps and battle backgrounds',
         details:
-          'Local Vol. III builds import Sinnoh maps, music and battle backgrounds from your Platinum Reforged ROM. Selected battles in Johto, Kanto and Unova also use these backgrounds.',
+          'Local Vol. III builds import Sinnoh maps, music and battle backgrounds from your Platinum Reforged ROM, reused broadly across Kanto, Johto, Act I Unova, and Black 2 Unova battles.',
         url: 'https://github.com/smoldice/platinum-reforged-anvil',
         urlLabel: 'Platinum Reforged · Anvil',
         secondaryUrl: `${REPOSITORY_URL}/blob/main/docs/vol3/reforged-battle-backgrounds.md`,
@@ -562,6 +574,17 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         urlLabel: 'Hardcore Alpha 1.6 Sheet',
         tags: ['Gym Fields', 'Evolutions', 'Learnsets', 'Boundless Ecosystem'],
         wide: true,
+      },
+      {
+        id: 'mnghhub-bb2-hardcore',
+        name: 'BB2 Hardcore (mnghhub)',
+        author: 'mnghhub',
+        role: 'Talk-to-Rematch Field Trainers',
+        details:
+          'Inspired Talk-to-Rematch for beaten generic field trainers across DS and New 3DS without re-enabling line-of-sight ambushes, while keeping story, gym, Doctor/Nurse healer, and reward-item scripts untouched (clean-room C implementation).',
+        url: 'https://github.com/mnghhub/bb2-hardcore',
+        urlLabel: 'GitHub',
+        tags: ['Trainer Rematch', 'QoL', 'Boundless Ecosystem'],
       },
       {
         id: 'community-romhacks',

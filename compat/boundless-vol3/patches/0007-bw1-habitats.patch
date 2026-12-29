@@ -130,7 +130,7 @@ index a494323903..9f9cb6d3b7 100644
      for (i = 0; i < (int)NELEMS(sPokedexHabitatAreas); i++) {
          if (zone == sPokedexHabitatAreas[i].zone) {
 diff --git a/src/field/map/map.c b/src/field/map/map.c
-index 70d3324f3a..c7e2f3cff2 100644
+index 9ebe4408dc..3dbbae03ab 100644
 --- a/src/field/map/map.c
 +++ b/src/field/map/map.c
 @@ -99,6 +99,8 @@
@@ -142,7 +142,7 @@ index 70d3324f3a..c7e2f3cff2 100644
  
  // What a field routine returns: run on, with the other of its pair next frame; go on to the next routine; or end the
  // field
-@@ -1178,6 +1180,8 @@ void Field_SwapZoneByMatrix(Field *field) {
+@@ -1191,6 +1193,8 @@ void Field_SwapZoneByMatrix(Field *field) {
      EventData_LoadEntities(eventData, zoneId, GameData_GetSeason(gameData));
      MI_SetMainMemoryPriority(MI_PROCESSOR_ARM7);
      ZoneChange_OnSeamless(gameData, field);

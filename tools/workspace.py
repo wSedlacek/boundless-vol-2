@@ -446,13 +446,13 @@ def battle_bg_mode(table_narc: bytes) -> str:
         raise ValueError("a/1/5/1 is not a NARC")
     count = struct.unpack_from("<H", table_narc, 0x18)[0]
     start, end = struct.unpack_from("<II", table_narc, 0x1C) if count else (0, 0)
-    if count == 3 and end - start == 22 * 44:
+    if count == 3 and end - start in (22 * 44, 28 * 44):
         return "native"
     if end - start == 84 * 44:
         return "local"
     raise ValueError(
         f"a/1/5/1 has {count} files with a {end - start}-byte table; "
-        "expected native (3 files, 968 B) or local HQ (3696 B) battle backgrounds"
+        "expected native (3 files, 968 or 1232 B) or local HQ (3696 B) battle backgrounds"
     )
 
 

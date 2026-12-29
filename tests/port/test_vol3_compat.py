@@ -187,6 +187,12 @@ int main(int argc, char **argv) {
     assert(vol3_regional_scene(1120, 4, 0) == 0);
     assert(vol3_regional_scene(346, 9, 2) == 147);
     assert(vol3_regional_scene(346, 9, 3) == 0);
+    assert(vol3_regional_scene(489, 4, 0) == 27);
+    assert(vol3_regional_scene(531, 10, 0) == 150);
+    assert(vol3_regional_scene(200, 10, 0) == 151);
+    assert(vol3_regional_scene(1098, 4, 0) == 154);
+    assert(vol3_regional_scene(1271, 4, 0) == 47);
+    assert(vol3_regional_scene(VOL3_KANTO_ZONE_BASE + 120, 4, 0) == 152);
     for (unsigned start = 3000; start <= 5000; start += 2000) {
         for (unsigned i = 0; i < VOL3_BW1_TRAINER_COUNT; ++i) {
             assert(vol3_bw1_global_entry(start, start + VOL3_BW1_TRAINER_BASE + i) == i);

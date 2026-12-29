@@ -70,9 +70,9 @@ _TRUTHY_ENV_VALUES = frozenset({"1", "true", "yes", "on"})
 
 # Canonical battle background NitroFS invariants for public releases:
 NATIVE_BATTLE_BG_ARC = "a/0/1/1"
-NATIVE_BATTLE_BG_FILE_COUNT = 593
+NATIVE_BATTLE_BG_FILE_COUNT = 608  # 593 base + 15 PC-port 3D stage files
 NATIVE_BATTLE_BG_TABLE_ARC = "a/1/5/1"
-NATIVE_BATTLE_BG_TABLE_MEMBER0_BYTES = 22 * 44  # 968 bytes (22 native bgIDs * 44 bytes)
+NATIVE_BATTLE_BG_TABLE_MEMBER0_BYTES = 28 * 44  # 1232 bytes (22 base + 6 PC-port stages * 44 bytes)
 
 COMPANION_PATCH = {
     "mode": "chain",

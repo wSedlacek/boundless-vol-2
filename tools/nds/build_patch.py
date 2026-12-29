@@ -2916,6 +2916,8 @@ def merge_narcs(rom_bb: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
         from tools.nds.local_extensions import load_local_extension
         load_local_extension().apply(rom_bb)
     else:
+        from tools.nds.pc_battle_bgs import apply_pc_battle_bgs
+        apply_pc_battle_bgs(rom_bb)
         # Deduplicate a/0/1/4 using Definitive's subfile-identical FAT-deduped NARC (-18.1 MB, keeps NTR < TWL_NEW_BASE)
         n014_bb = ndspy.narc.NARC(rom_bb.getFileByName('a/0/1/4'))
         n014_def_raw = bytes(rom_def.getFileByName('a/0/1/4'))
