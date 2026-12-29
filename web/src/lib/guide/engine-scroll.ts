@@ -1,7 +1,7 @@
 import { upgradeEncounterMoves } from './engine-encounter-moves';
 import { flushSync } from 'svelte';
-import { actOneTargetForAnchor } from '../act-one-index';
-import { actThreeTargetForAnchor, resolveActThreeZoneAnchor } from '../act-three-index';
+import { walkthroughTargetForAnchor } from './sections';
+import { resolveActThreeZoneAnchor } from '../act-three-index';
 import { showNearby } from './nearby';
 import { revealTrainer } from './filters';
 import { Effect } from 'effect';
@@ -1782,7 +1782,7 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
     // Only navigation may mount a chapter. Probing an anchor must never unmount the visible page.
     const owner =
       curView === 'guide' && state.guidePages && !o.landingReady
-        ? (actOneTargetForAnchor(id) ?? actThreeTargetForAnchor(id) ?? (o.page ? { chapter: o.page } : undefined))
+        ? (walkthroughTargetForAnchor(id) ?? (o.page ? { chapter: o.page } : undefined))
         : undefined;
     const section = owner ? document.getElementById(owner.chapter) : null;
     if (section?.id === id && !isBoot && !o.openingReady && isHiddenChapter(section)) {

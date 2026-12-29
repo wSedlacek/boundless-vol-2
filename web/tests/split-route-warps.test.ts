@@ -6,20 +6,18 @@ import path from 'node:path';
 const repoRoot = path.resolve(import.meta.dirname, '../..');
 
 describe('split-route warp landings', () => {
-  it('documents Virbank Gate → Route 20 East and peer adjacencies in build_full_guide', () => {
+  it('selects the adjacent half for exterior and interior warps', () => {
     const src = spawnSync(
       'python3',
       [
         '-c',
         `
-from pathlib import Path
-text = Path('tools/guide/build_full_guide.py').read_text()
-assert '447: 44602' in text  # Virbank Gate → Route 20 East
-assert '448: 44602' in text  # Virbank City → Route 20 East
-assert '51: 32601' in text   # Castelia Gate → Route 4 South
-assert '517: 44603' in text  # Cave of Being → Route 20 South
-assert '376: 37402' in text  # Abundant Shrine → Route 14 plateau
-assert 'list(maps_manifest) + list(interior_manifest)' in text
+from tools.guide.route_landings import adjust_split_dest
+for src, dest, expected in [(447,446,44602),(448,446,44602),(51,326,32601),
+                            (517,446,44603),(376,374,37402),(999,446,446)]:
+    assert adjust_split_dest(src, dest) == expected
+assert adjust_split_dest(999, 446, 447) == 44602
+assert adjust_split_dest(517, 446, 447) == 44603
 print('ok')
 `,
       ],

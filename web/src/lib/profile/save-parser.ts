@@ -1,5 +1,5 @@
-import { mainDigest, slotDigest } from './bank-digest';
-import { campaignSlots, matchesCampaign } from './unwritten-binding';
+import { boxDataOffset, resolveGeneration } from './save-generation';
+export { crc16Ccitt as crc16 } from './save-generation';
 import { Data, Effect } from 'effect';
 import type { BoxEntry } from '../box-utils';
 import { NATURE_LIST } from '../stat-math';
@@ -9,7 +9,7 @@ import { evaluateUnovaRematch, readCustomBoxNames, readHallOfFameCount, readShad
 import type { RematchStatus, ShadowSnapshot } from '../save-flags';
 import type { Difficulty, Starter } from '../types';
 
-import { UNWRITTEN_SAVE_SIZE } from './save-format';
+import { RAW_SAVE_SIZE, UNWRITTEN_SAVE_SIZE } from './save-format';
 export { RAW_SAVE_SIZE, UNWRITTEN_SAVE_SIZE, DESMUME_FOOTER_SIZE, DESMUME_FOOTER_MAGIC } from './save-format';
 export interface UnwrittenSaveSummary {
   readonly version: number;
@@ -205,17 +205,6 @@ export const PK5_PERMS: ReadonlyArray<ReadonlyArray<number>> = (() => {
   return out;
 })();
 
-export function crc16(a: Uint8Array, start: number, size: number): number {
-  let c = 0xff_ff;
-  for (let i = start; i < start + size; i++) {
-    c ^= (a[i] ?? 0) << 8;
-    for (let j = 0; j < 8; j++) {
-      c = ((c << 1) ^ (c & 0x80_00 ? 0x10_21 : 0)) & 0xff_ff;
-    }
-  }
-  return c;
-}
-
 export function readAscii(a: Uint8Array, o: number, n: number): string {
   let s = '';
   for (let i = 0; i < n; i++) {
@@ -260,7 +249,7 @@ export function stripDesmumeFooter(buf: ArrayBuffer | Uint8Array): Uint8Array | 
   const bytes = ArrayBuffer.isView(buf)
     ? new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength)
     : new Uint8Array(buf);
-  if (bytes.length === UNWRITTEN_SAVE_SIZE) {
+  if (bytes.length === RAW_SAVE_SIZE || bytes.length === UNWRITTEN_SAVE_SIZE) {
     return bytes;
   }
   return null;
@@ -269,26 +258,12 @@ export function stripDesmumeFooter(buf: ArrayBuffer | Uint8Array): Uint8Array | 
 function parseUnwrittenSlot(
   a: Uint8Array,
   v: DataView,
-  slot: number,
+  bestOff: number | undefined,
 ): { readonly summary: UnwrittenSaveSummary; readonly offset: number } | null {
-  if (a.length < UNWRITTEN_SAVE_SIZE) {
+  if (bestOff === undefined) {
     return null;
   }
-  let bestOff = -1;
-  let bestGen = -1n;
-  for (const off of campaignSlots) {
-    if (!matchesCampaign(a, off, slot)) {
-      continue;
-    }
-    const gen = BigInt(v.getUint32(off + 8, true)) | (BigInt(v.getUint32(off + 12, true)) << 32n);
-    if (gen > bestGen) {
-      bestGen = gen;
-      bestOff = off;
-    }
-  }
-  if (bestOff < 0) {
-    return null;
-  }
+  const bestGen = v.getBigUint64(bestOff + 8, true);
   const version = v.getUint16(bestOff + 4, true);
   const headerFlags = v.getUint16(bestOff + 6, true);
   const activeEra = a[bestOff + 16] ?? 0;
@@ -357,7 +332,8 @@ function parseUnwrittenSlot(
 }
 
 export function parseUnwrittenMetadata(a: Uint8Array, v: DataView, slot: number): UnwrittenSaveSummary | null {
-  return parseUnwrittenSlot(a, v, slot)?.summary ?? null;
+  const active = resolveGeneration(a);
+  return active?.offset === slot ? (parseUnwrittenSlot(a, v, active.campaign)?.summary ?? null) : null;
 }
 
 export function decodePk5(
@@ -508,21 +484,12 @@ export function decodePk5(
   };
 }
 
-interface DexSlot {
-  offset: number;
-  length: number;
-  seq: number;
-  caught: Array<number>;
-  seen: Array<number>;
-  shinyDex: Array<number>;
-}
-
 export function parseBb2Save(buf: ArrayBuffer | Uint8Array, options: SaveParseOptions = {}): ParsedSave {
   const a = stripDesmumeFooter(buf);
   if (!a) {
     throw new SaveParseError({
       reason: 'size',
-      message: options.saveSizeError ?? 'Expected a 2 MiB Pokémon Unwritten save file (.sav / .srm).',
+      message: options.saveSizeError ?? 'Expected a 1 MiB Vol. I or 2 MiB Pokémon Unwritten save file (.sav / .srm).',
     });
   }
   const extNationalDex = options.extNationalDex;
@@ -530,98 +497,43 @@ export function parseBb2Save(buf: ArrayBuffer | Uint8Array, options: SaveParseOp
   const u16 = (o: number): number => v.getUint16(o, true);
   const u32 = (o: number): number => v.getUint32(o, true);
 
-  // Find latest valid B2DEXEXT slot (0x80000 or 0xA0000)
-  const slots: Array<DexSlot> = [];
-  for (const o of [0x8_00_00, 0xa_00_00]) {
-    if (readAscii(a, o, 8) !== 'B2DEXEXT' || u16(o + 8) !== 1 || u16(o + 10) !== 0x80 || u32(o + 16) !== 4096) {
-      continue;
-    }
-    const length = u32(o + 12);
-    if (length < 5 * 512 || length > 0x2_00_00 - 0x80) {
-      continue;
-    }
-    if (a.length === UNWRITTEN_SAVE_SIZE) {
-      const matchesBank = [0, 0xc_50_00].some(
-        (base) => u32(base + 0x3_62_b4) === u32(o + 20) && mainDigest(a, base).every((b, i) => a[o + 52 + i] === b),
-      );
-      if (
-        !matchesBank ||
-        readAscii(a, o + 0x1_ff_f0, 16) !== 'B2DEX-COMMIT-v1!' ||
-        !slotDigest(a.subarray(o), length).every((b, i) => a[o + 84 + i] === b)
-      ) {
-        continue;
-      }
-    }
-    const caught: Array<number> = [];
-    const seen: Array<number> = [];
-    const shinyDex: Array<number> = [];
-    for (let romSpecies = 1; romSpecies <= 1085; romSpecies++) {
-      const nationalDex = romSpeciesToNationalDex(romSpecies, extNationalDex);
-      if (!nationalDex) {
-        continue;
-      }
-      const off = o + 0x80 + (romSpecies >>> 3);
-      const mask = 1 << (romSpecies & 7);
-      const c = Boolean((a[off] ?? 0) & mask);
-      const sm = Boolean((a[off + 0x2_00] ?? 0) & mask);
-      const sf = Boolean((a[off + 0x4_00] ?? 0) & mask);
-      const ssm = Boolean((a[off + 0x6_00] ?? 0) & mask);
-      const ssf = Boolean((a[off + 0x8_00] ?? 0) & mask);
-      if (c) {
-        caught.push(nationalDex);
-      }
-      if (c || sm || sf || ssm || ssf) {
-        seen.push(nationalDex);
-      }
-      if (ssm || ssf) {
-        shinyDex.push(nationalDex);
-      }
-    }
-    slots.push({ offset: o, length, seq: u32(o + 20), caught, seen, shinyDex });
-  }
-  if (slots.length === 0) {
+  const active = resolveGeneration(a);
+  if (!active) {
     throw new SaveParseError({
       reason: 'dex-block',
-      message: options.dexBlockError ?? 'No valid B2DEXEXT extended save block found.',
+      message: options.dexBlockError ?? 'No committed save generation found.',
     });
   }
-  slots.sort(
-    (x, y) =>
-      (y.seq - x.seq) | 0 ||
-      (a.length === UNWRITTEN_SAVE_SIZE
-        ? Number(v.getBigUint64(y.offset + 28, true) - v.getBigUint64(x.offset + 28, true))
-        : 0),
-  );
-  const slot = slots[0];
-  if (!slot) {
-    throw new SaveParseError({
-      reason: 'dex-block',
-      message: options.dexBlockError ?? 'No valid B2DEXEXT extended save block found.',
-    });
+  const { offset: o, base } = active;
+  const caught: Array<number> = [];
+  const seen: Array<number> = [];
+  const shinyDex: Array<number> = [];
+  for (let romSpecies = 1; romSpecies <= 1085; romSpecies++) {
+    const nationalDex = romSpeciesToNationalDex(romSpecies, extNationalDex);
+    if (!nationalDex) {
+      continue;
+    }
+    const off = o + 0x80 + (romSpecies >>> 3);
+    const mask = 1 << (romSpecies & 7);
+    const c = Boolean((a[off] ?? 0) & mask);
+    const sm = Boolean((a[off + 0x2_00] ?? 0) & mask);
+    const sf = Boolean((a[off + 0x4_00] ?? 0) & mask);
+    const ssm = Boolean((a[off + 0x6_00] ?? 0) & mask);
+    const ssf = Boolean((a[off + 0x8_00] ?? 0) & mask);
+    if (c) {
+      caught.push(nationalDex);
+    }
+    if (c || sm || sf || ssm || ssf) {
+      seen.push(nationalDex);
+    }
+    if (ssm || ssf) {
+      shinyDex.push(nationalDex);
+    }
   }
-
-  // Pick latest valid standard save bank (main 0, vanilla backup 0x26000, or Boundless 1 MiB backup 0xC5000)
-  const latestBank = (blkOff: number, blkSz: number): number => {
-    const ok = [0, 0x2_60_00, 0xc_50_00].filter(
-      (b) => b + blkOff + blkSz + 4 <= a.length && crc16(a, b + blkOff, blkSz) === u16(b + blkOff + blkSz + 2),
-    );
-    const first = ok[0];
-    if (first === undefined) {
-      return -1;
-    }
-    let best = first;
-    for (const b of ok.slice(1)) {
-      if (((u16(b + blkOff + blkSz) - u16(best + blkOff + blkSz)) << 16) >> 16 > 0) {
-        best = b;
-      }
-    }
-    return best;
-  };
 
   let tower: TowerProgress | null = null;
-  const keyBank = latestBank(0x2_58_00, 0x60);
-  if (keyBank >= 0) {
-    const key = keyBank + 0x2_58_00;
+  {
+    const key = base + 0x2_58_00;
     const black = a[key + 32] ?? 255;
     const white = a[key + 31] ?? 255;
     const floor = a[key + 29] ?? 255;
@@ -640,50 +552,35 @@ export function parseBb2Save(buf: ArrayBuffer | Uint8Array, options: SaveParseOp
       };
     }
   }
-  const pBank = latestBank(0x1_94_00, 0xb0);
-  let gender = 0;
-  let money: number | null = null;
-  let playSeconds = 0;
-  let sid = 0;
-  let tid = 0;
-  let trainer = 'Trainer';
-  let unovaBadgeMask = 0;
-  if (pBank >= 0) {
-    const po = pBank + 0x1_94_00;
-    trainer = readU16Str(v, po + 4, 8) || 'Trainer';
-    tid = u16(po + 0x14);
-    sid = u16(po + 0x16);
-    const rawGender = a[po + 0x21] ?? 0;
-    gender = rawGender <= 1 ? rawGender : 0;
-    playSeconds = u16(po + 0x24) * 3600 + (a[po + 0x26] ?? 0) * 60 + (a[po + 0x27] ?? 0);
-    if (crc16(a, pBank + 0x2_11_00, 0xf0) === u16(pBank + 0x2_11_f2)) {
-      money = u32(pBank + 0x2_11_00);
-      unovaBadgeMask = a[pBank + 0x2_11_04] ?? 0;
-    }
-  }
-
-  const posBank = latestBank(0x1_95_00, 0xa8);
-  const zoneId = posBank >= 0 ? u16(posBank + 0x1_95_04) : null;
+  const po = base + 0x1_94_00;
+  const trainer = readU16Str(v, po + 4, 8) || 'Trainer';
+  const tid = u16(po + 0x14);
+  const sid = u16(po + 0x16);
+  const rawGender = a[po + 0x21] ?? 0;
+  const gender = rawGender <= 1 ? rawGender : 0;
+  const playSeconds = u16(po + 0x24) * 3600 + (a[po + 0x26] ?? 0) * 60 + (a[po + 0x27] ?? 0);
+  const money = u32(base + 0x2_11_00);
+  const unovaBadgeMask = a[base + 0x2_11_04] ?? 0;
+  const zoneId = u16(base + 0x1_95_04);
 
   // EventWork: Unova trainer wins, Hall of Fame, Starter var, standard flags 0..3063 & works 0x4020..0x41AE
-  const evBank = latestBank(0x1_ff_00, 0x4_e0);
-  let firstLeague = false;
+  const firstLeague = Boolean((a[base + 0x2_02_5e + (0x9_60 >>> 3)] ?? 0) & 1);
   let grottoVisitedMask = 0;
   let starter: Starter | null = null;
   const trainerWins = new Set<number>();
   const activeFlags = new Set<number>();
   const workVars: Record<number, number> = {};
   const completedTradeIds = new Set<number>();
-  if (evBank >= 0) {
-    const wkBase = evBank + 0x1_ff_00;
+  {
+    const wkBase = base + 0x1_ff_00;
     for (let wi = 0x20; wi <= 0x1_ae; wi++) {
       const wv = u16(wkBase + wi * 2);
       if (wv) {
         workVars[0x40_00 + wi] = wv;
       }
     }
-    const flBase = evBank + 0x2_02_5e;
-    firstLeague = Boolean((a[flBase + (0x9_60 >>> 3)] ?? 0) & (1 << (0x9_60 & 7)));
+    const flBase = base + 0x2_02_5e;
+
     for (let bitIdx = 1; bitIdx < 3064; bitIdx++) {
       if ((a[flBase + (bitIdx >>> 3)] ?? 0) & (1 << (bitIdx & 7))) {
         activeFlags.add(bitIdx);
@@ -710,10 +607,10 @@ export function parseBb2Save(buf: ArrayBuffer | Uint8Array, options: SaveParseOp
   let johtoBadgeMask = 0;
   let johtoLeague = false;
   const ownedItems = new Set<number>();
-  const shinySet = new Set<number>(slot.shinyDex);
+  const shinySet = new Set<number>(shinyDex);
   const formsSet = new Set<string>();
-  const sStart = slot.offset + 0x80;
-  const sEnd = sStart + slot.length;
+  const sStart = active.offset + 0x80;
+  const sEnd = sStart + active.length;
   if (sStart + 0x44_e0 <= sEnd) {
     const fCnt = Math.min(512, u32(sStart + 0x44_dc));
     for (let fi = 0; fi < fCnt && sStart + 0x44_e0 + (fi + 1) * 20 <= sEnd; fi++) {
@@ -825,9 +722,8 @@ export function parseBb2Save(buf: ArrayBuffer | Uint8Array, options: SaveParseOp
   }
 
   // MISC (Block 66: HollowRivalSave Xtransceiver + HiddenHollow)
-  const miscBank = latestBank(0x2_3b_00, 0xfc);
-  if (miscBank >= 0) {
-    const mo = miscBank + 0x2_3b_00;
+  {
+    const mo = base + 0x2_3b_00;
     const xHasSpecies = Boolean((a[mo + 0xc5] ?? 0) & 2);
     const xCounter = workVars[0x41_89] || 0;
     const xBase = gender === 1 ? 12 : 0;
@@ -842,9 +738,8 @@ export function parseBb2Save(buf: ArrayBuffer | Uint8Array, options: SaveParseOp
   }
 
   // TRADED_POKEMON (Block 65: 4x 0x20B slots, +0x1A bit 0 = traded)
-  const trdBank = latestBank(0x2_3a_00, 0x80);
-  if (trdBank >= 0) {
-    const to = trdBank + 0x2_3a_00;
+  {
+    const to = base + 0x2_3a_00;
     const slotMap: ReadonlyArray<ReadonlyArray<number>> = [[24, 25], [24, 25], [29], [30]];
     for (let si = 0; si < 4; si++) {
       if ((a[to + si * 0x20 + 0x1a] ?? 0) & 1) {
@@ -855,9 +750,8 @@ export function parseBb2Save(buf: ArrayBuffer | Uint8Array, options: SaveParseOp
 
   // Bag items (Gen 5 B2W2 inventory block 0x18400, size 0x9ec, CRC at +0x9ee)
   const bagItems = new Set<number>();
-  const bagBank = latestBank(0x1_84_00, 0x9_ec);
-  if (bagBank >= 0) {
-    const bo = bagBank + 0x1_84_00;
+  {
+    const bo = base + 0x1_84_00;
     for (let off = 0; off < 0x9_ec; off += 4) {
       const iid = u16(bo + off);
       const qty = u16(bo + off + 2);
@@ -885,11 +779,10 @@ export function parseBb2Save(buf: ArrayBuffer | Uint8Array, options: SaveParseOp
       formsSet.add(`${m.species}-${m.form}`);
     }
   };
-  const ptBank = latestBank(0x1_8e_00, 0x5_34);
-  if (ptBank >= 0) {
-    const pCnt = Math.min(6, a[ptBank + 0x1_8e_04] ?? 0);
+  {
+    const pCnt = Math.min(6, a[base + 0x1_8e_04] ?? 0);
     for (let i = 0; i < pCnt; i++) {
-      const m = decodePk5(v, ptBank + 0x1_8e_08 + i * 220, true, extNationalDex);
+      const m = decodePk5(v, base + 0x1_8e_08 + i * 220, true, extNationalDex);
       if (m) {
         m.slot = i;
         party.push(m);
@@ -897,10 +790,9 @@ export function parseBb2Save(buf: ArrayBuffer | Uint8Array, options: SaveParseOp
       }
     }
   }
-  const readBoxAt = (boxOff: number, bIdx: number): void => {
-    if (crc16(a, boxOff, 0xf_f0) !== u16(boxOff + 0xf_f2)) {
-      return;
-    }
+  const customBoxNames = readCustomBoxNames(a, active);
+  for (let bIdx = 0; bIdx < 40; bIdx++) {
+    const boxOff = boxDataOffset(base, bIdx);
     const mons: Array<ParsedMon> = [];
     for (let s = 0; s < 30; s++) {
       const m = decodePk5(v, boxOff + s * 136, false, extNationalDex);
@@ -910,17 +802,7 @@ export function parseBb2Save(buf: ArrayBuffer | Uint8Array, options: SaveParseOp
         recordMon(m);
       }
     }
-    boxes[bIdx] = { name: `Box ${bIdx + 1}`, mons };
-  };
-  if (pBank >= 0) {
-    for (let i = 0; i < 24; i++) {
-      readBoxAt(pBank + 0x4_00 + i * 0x10_00, i);
-    }
-  }
-  if (readAscii(a, 0xc_00_00, 8) === 'B2DEXNAV' && u16(0xc_00_08) === 2) {
-    for (let i = 0; i < 16; i++) {
-      readBoxAt(0xe_af_00 + i * 0x10_00, 24 + i);
-    }
+    boxes[bIdx] = { name: customBoxNames?.[bIdx] ?? `Box ${bIdx + 1}`, mons };
   }
 
   const megaStones = options.megaStones ?? {};
@@ -928,17 +810,6 @@ export function parseBb2Save(buf: ArrayBuffer | Uint8Array, options: SaveParseOp
     const ms = megaStones[String(iid)];
     if (ms) {
       formsSet.add(`${ms[0]}-${ms[1]}`);
-    }
-  }
-
-  const customBoxNames = readCustomBoxNames(a, slot.seq);
-  if (customBoxNames) {
-    for (let bi = 0; bi < 40; bi++) {
-      const box = boxes[bi];
-      const customName = customBoxNames[bi];
-      if (box && customName) {
-        box.name = customName;
-      }
     }
   }
 
@@ -951,12 +822,12 @@ export function parseBb2Save(buf: ArrayBuffer | Uint8Array, options: SaveParseOp
     zoneId,
     activeFlags,
   });
-  const shadowSnapshot = readShadowSnapshot(a);
+  const shadowSnapshot = readShadowSnapshot(a, base);
   const shadowIdentity = trainer ? JSON.stringify([trainer, tid, sid, gender]) : null;
   const shadowPpUp = activeFlags.has(0x05_2b);
   const schoolComplete = activeFlags.has(0x30_90);
 
-  const unwrittenSlot = parseUnwrittenSlot(a, v, slot.offset);
+  const unwrittenSlot = parseUnwrittenSlot(a, v, active.campaign);
   const unwritten = unwrittenSlot?.summary ?? null;
   if (a.length === UNWRITTEN_SAVE_SIZE && !unwritten) {
     throw new SaveParseError({
@@ -1039,9 +910,9 @@ export function parseBb2Save(buf: ArrayBuffer | Uint8Array, options: SaveParseOp
     shadowIdentity,
     shadowPpUp,
     schoolComplete,
-    sequence: slot.seq,
-    caughtIds: slot.caught,
-    seenIds: slot.seen,
+    sequence: active.counter,
+    caughtIds: caught,
+    seenIds: seen,
     shinySpeciesIds: [...shinySet].sort((x, y) => x - y),
     ownedForms: [...formsSet],
     ownedItemIds: [...ownedItems],

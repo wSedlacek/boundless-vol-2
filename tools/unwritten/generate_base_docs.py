@@ -857,7 +857,7 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
 
 **Vol. II** (`build/release/boundless-black-2-v1.1.0-vol1.xdelta`) builds on **Vol. I**, including its optional Nuzlocke rules. Across 16 badges, look for hints in the teams you face, check [shops and field rewards](ITEMS_AND_MARTS.md) and build a plan around your favorite catches. On Normal and Challenge, the level cap rises from 62 at Iris to 95 at Red. Five Johto Gyms scale with your badges so you can choose their order. Easy leaves you free to level up without a cap.
 
-On New 3DS, [Unwritten](../unwritten/README.md) places this story in a 24-badge trilogy that begins with the events of Pokémon Black.
+On New 3DS, [Unwritten](../README.md) places this story in a 24-badge trilogy that begins with the events of Pokémon Black.
 
 > **Starting a New Save (Required):** Always start a **fresh save file** for Vol. II. Gen 5 saves store each caught Pokémon's ability ID directly, so loading a pre-Vol. II save leaves older party Pokémon with outdated abilities and movesets.
 
@@ -912,7 +912,7 @@ Detailed mode rules, Edge EXP vs. soft/hard caps & prep checklist: **[LEVEL_CAPS
 - [ITEM_OBTAINABILITY.md](ITEM_OBTAINABILITY.md) — Law 12a player item obtainability audit
 - [DESIGN_DECISION_LOG.md](DESIGN_DECISION_LOG.md) — Cross-hack adopted, rejected, and deferred design decisions
 
-*Looking for developer internals, NARC tables, or automated 23-Law doctrine gates? See [DESIGN_PHILOSOPHY.md](DESIGN_PHILOSOPHY.md) and [FEATURE_CATALOG.md](../nds/FEATURE_CATALOG.md).*
+*Looking for developer internals, NARC tables, or automated 23-Law doctrine gates? See [DESIGN_PHILOSOPHY.md](DESIGN_PHILOSOPHY.md) and [FEATURE_CATALOG.md](../../nds/FEATURE_CATALOG.md).*
 """
     (out_dir / 'README.md').write_text(hub, encoding='utf-8')
     # Normalize all 27 ROM 10-char truncated species names & raw Trainer glyphs across all 6 generated Markdown docs

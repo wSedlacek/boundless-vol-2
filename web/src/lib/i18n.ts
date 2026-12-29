@@ -155,11 +155,11 @@ export const DICT: Record<string, Record<GuideLang, string>> = {
     ja: 'カスタム VCDIFF コードテーブルには対応していません。',
   },
   'error.saveSize': {
-    en: 'Unsupported save size. Expected a 2 MiB Pokémon Unwritten .sav/.srm file.',
-    fr: 'Taille non prise en charge. Utilisez une sauvegarde Pokémon Unwritten de 2 Mio au format .sav/.srm.',
-    it: 'Dimensione non supportata. Usa un salvataggio Pokémon Unwritten da 2 MiB in formato .sav/.srm.',
-    es: 'Tamaño no admitido. Usa un guardado de Pokémon Unwritten de 2 MiB en formato .sav/.srm.',
-    ja: 'サイズが違います。2 MiB の Pokémon Unwritten の .sav/.srm ファイルを選んでください。',
+    en: 'Choose a 1 MiB Vol. I or 2 MiB Pokémon Unwritten .sav/.srm file.',
+    fr: 'Choisissez un fichier .sav/.srm de 1 Mio (Vol. I) ou de 2 Mio (Pokémon Unwritten).',
+    it: 'Scegli un file .sav/.srm da 1 MiB (Vol. I) o 2 MiB (Pokémon Unwritten).',
+    es: 'Elige un archivo .sav/.srm de 1 MiB (Vol. I) o 2 MiB (Pokémon Unwritten).',
+    ja: 'Vol. I（1 MiB）または Pokémon Unwritten（2 MiB）の .sav/.srm ファイルを選んでください。',
   },
   'error.patchSource': {
     en: 'No patch source provided.',

@@ -1,7 +1,7 @@
 import type { GuideEdition } from '../state.svelte';
-import { ACT_ONE_CHAPTERS } from '../act-one-index';
-import { ACT_THREE_CHAPTERS } from '../act-three-index';
-import { KANTO_CHAPTER_META, SINNOH_CHAPTER_META } from '../regional-index';
+import { ACT_ONE_CHAPTERS, actOneTargetForAnchor } from '../act-one-index';
+import { ACT_THREE_CHAPTERS, actThreeTargetForAnchor } from '../act-three-index';
+import { KANTO_CHAPTER_META, SINNOH_CHAPTER_META, regionalTargetForAnchor } from '../regional-index';
 import type { SectionMeta } from '../types';
 
 export interface ChapterIntro {
@@ -40,4 +40,8 @@ export function guideSections(edition: GuideEdition, sections: readonly SectionM
     ...(trilogy ? [...chapters('act1'), ...chapters('act3'), ...chapters('kanto'), ...chapters('sinnoh')] : []),
     ...sections.map((sec, index) => ({ ...sec, index, trilogy })),
   ];
+}
+
+export function walkthroughTargetForAnchor(id: string): { chapter: string; block?: number } | undefined {
+  return actOneTargetForAnchor(id) ?? actThreeTargetForAnchor(id) ?? regionalTargetForAnchor(id);
 }

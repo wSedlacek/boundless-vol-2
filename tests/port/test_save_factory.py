@@ -69,6 +69,7 @@ def _make_synthetic_boundless_1m() -> bytes:
     hdr[0:8] = save_factory.BB2_DEXEXT_MAGIC
     struct.pack_into("<HHI", hdr, 8, 1, save_factory.BB2_DEXEXT_HEADER_SIZE, payload_size)
     struct.pack_into("<II", hdr, 16, 0x1000, scount)
+    hdr[36:52] = bytes.fromhex("9331c9a0cdb746259048c48a276ce1af")
     hdr[0x34:0x54] = main_sha
     payload = bytes(payload_size)
     hdr[0x54:0x74] = hashlib.sha256(bytes(hdr) + payload).digest()

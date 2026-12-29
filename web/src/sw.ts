@@ -8,11 +8,12 @@ declare const self: ServiceWorkerGlobalScope;
 // The build stamps both. A new shell must not discard sprites and chapters that did not change.
 const SHELL_VERSION = 'dev-shell';
 const CONTENT_VERSION = 'dev-content';
-const CACHE_NAME = `unwritten-guide-${SHELL_VERSION}`;
-const DATA_CACHE_NAME = `unwritten-guide-data-${CONTENT_VERSION}`;
-const ASSET_CACHE_NAME = `unwritten-guide-assets-${CONTENT_VERSION}`;
+const CACHE_PREFIX = 'unwritten-guide-';
+const CACHE_NAME = `${CACHE_PREFIX}${SHELL_VERSION}`;
+const DATA_CACHE_NAME = `${CACHE_PREFIX}data-${CONTENT_VERSION}`;
+const ASSET_CACHE_NAME = `${CACHE_PREFIX}assets-${CONTENT_VERSION}`;
 // Artwork has its own bucket so browsing it cannot evict modules or maps.
-const ART_CACHE_NAME = `unwritten-guide-art-${CONTENT_VERSION}`;
+const ART_CACHE_NAME = `${CACHE_PREFIX}art-${CONTENT_VERSION}`;
 const ACTIVE_CACHES = new Set([CACHE_NAME, DATA_CACHE_NAME, ASSET_CACHE_NAME, ART_CACHE_NAME]);
 
 const MAX_DATA_ENTRIES = 160;
@@ -140,7 +141,7 @@ self.addEventListener('activate', (event) => {
       .then(async (keys) =>
         Promise.all(
           keys
-            .filter((k) => k.startsWith('bb2-vol2-guide-') && !ACTIVE_CACHES.has(k))
+            .filter((k) => (k.startsWith(CACHE_PREFIX) || k.startsWith('bb2-vol2-guide-')) && !ACTIVE_CACHES.has(k))
             .map(async (k) => caches.delete(k)),
         ),
       )

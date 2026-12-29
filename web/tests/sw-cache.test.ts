@@ -315,6 +315,15 @@ describe('sw.js service worker caching and routing', () => {
   test('activate prunes obsolete guide caches while keeping active and foreign caches', async () => {
     const sw = createSwHarness();
 
+    const obsolete = [
+      'unwritten-guide-old',
+      'unwritten-guide-data-old',
+      'unwritten-guide-art-old',
+      'unwritten-guide-assets-old',
+    ];
+    for (const name of obsolete) {
+      await sw.caches.open(name);
+    }
     await sw.caches.open('bb2-vol2-guide-v1');
     await sw.caches.open('bb2-vol2-guide-data-v1');
     await sw.caches.open('bb2-vol2-guide-assets-v1');
@@ -331,6 +340,9 @@ describe('sw.js service worker caching and routing', () => {
     expect(remaining).toContain(DATA_CACHE_NAME);
     expect(remaining).toContain(ASSET_CACHE_NAME);
     expect(remaining).toContain('third-party-cache-v1');
+    for (const name of obsolete) {
+      expect(remaining).not.toContain(name);
+    }
     expect(remaining).not.toContain('bb2-vol2-guide-v1');
     expect(remaining).not.toContain('bb2-vol2-guide-data-v1');
     expect(remaining).not.toContain('bb2-vol2-guide-assets-v1');

@@ -4,6 +4,7 @@
  * open `openAtlasZoomByZid`.
  */
 
+import { SvelteMap } from 'svelte/reactivity';
 import { normalizePlace } from './text-utils';
 import { MAPS_META, ensureCoreLoaded } from './data';
 import { t } from './i18n';
@@ -260,7 +261,11 @@ type Openers = Readonly<{
 }>;
 
 // Mounted chapter maps own the floor switch, overlay pins and zoomed view.
-const chapterMaps = new Map<string, () => void>();
+const chapterMaps = new SvelteMap<string, () => void>();
+
+export function chapterMapViewer(zone: string) {
+  return chapterMaps.get(zone);
+}
 
 export function registerChapterMap(zone: string, open: () => void) {
   chapterMaps.set(zone, open);
@@ -273,7 +278,7 @@ export function registerChapterMap(zone: string, open: () => void) {
 
 export const openWhereMapTarget = (target: WhereMapTarget, openers: Openers = globalThis as Openers): void => {
   if (target.mode === 'chapter') {
-    chapterMaps.get(target.zid)?.();
+    chapterMapViewer(target.zid)?.();
     return;
   }
   if (target.mode === 'interior') {

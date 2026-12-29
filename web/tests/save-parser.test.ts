@@ -1,4 +1,4 @@
-import { mainDigest, slotDigest } from '../src/lib/profile/bank-digest';
+import { BB2_BLOCKS, mainDigest, slotDigest } from '../src/lib/profile/bank-digest';
 import { Sha256 } from '../src/lib/sha256';
 import { expect, test } from 'bun:test';
 import { required } from '../src/lib/required';
@@ -147,10 +147,20 @@ function encodeSyntheticPk5(spec: SyntheticMonSpec): Uint8Array {
 
 function sealSyntheticUnwrittenSave(buf: Uint8Array): Uint8Array {
   const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  for (const [i, [off, size]] of BB2_BLOCKS.entries()) {
+    const crc = crc16(buf, off, size);
+    dv.setUint16(off + size + 2, crc, true);
+    dv.setUint16(0x3_62_00 + i * 2, crc, true);
+  }
+  dv.setUint16(0x3_62_c2, crc16(buf, 0x3_62_00, 180), true);
+  dv.setUint32(0x3_62_b8, 0x3_62_c4, true);
+  dv.setUint32(0x3_62_bc, 0x31_05_35_27, true);
+  buf.set(Buffer.from('9331c9a0cdb746259048c48a276ce1af', 'hex'), 0x8_00_00 + 36);
+  buf.fill(255, 0x8_00_00 + 128 + 0x56_58, 0x9_ff_f0);
   dv.setBigUint64(0x8_00_00 + 28, 2n, true);
   dv.setUint32(0x3_62_b4, 9, true);
   buf.set(mainDigest(buf, 0), 0x8_00_00 + 52);
-  buf.set(slotDigest(buf.subarray(0x8_00_00), 0x60_00), 0x8_00_00 + 84);
+  buf.set(slotDigest(buf.subarray(0x8_00_00), 0x56_58), 0x8_00_00 + 84);
   writeAscii(buf, 0x9_ff_f0, 'B2DEX-COMMIT-v1!');
   writeAscii(buf, 0x0f_c0_00, 'UNWR');
   dv.setUint16(0x0f_c0_04, 3, true);
@@ -176,7 +186,7 @@ function buildSyntheticBb2Save(): Uint8Array {
   writeAscii(buf, 0xa_00_00, 'B2DEXEXT');
   dv.setUint16(0xa_00_08, 1, true);
   dv.setUint16(0xa_00_0a, 0x80, true);
-  dv.setUint32(0xa_00_0c, 0x60_00, true);
+  dv.setUint32(0xa_00_0c, 0x56_58, true);
   dv.setUint32(0xa_00_10, 4096, true);
   dv.setUint32(0xa_00_14, 3, true);
 
@@ -185,7 +195,7 @@ function buildSyntheticBb2Save(): Uint8Array {
   writeAscii(buf, slotOff, 'B2DEXEXT');
   dv.setUint16(slotOff + 8, 1, true);
   dv.setUint16(slotOff + 10, 0x80, true);
-  dv.setUint32(slotOff + 12, 0x60_00, true);
+  dv.setUint32(slotOff + 12, 0x56_58, true);
   dv.setUint32(slotOff + 16, 4096, true);
   dv.setUint32(slotOff + 20, 9, true);
 
@@ -335,7 +345,7 @@ test('Tower and Treehollow progress use the newest valid key block and isolate c
     run: { floor: 18, room: 2, flags: [0x80_00_00_01, 0, 0, 0, 0] },
   });
   save[key + 28] = 0;
-  expect(parseBb2Save(sealSyntheticUnwrittenSave(save)).tower).toBeNull();
+  expect(() => parseBb2Save(save)).toThrow();
   view.setUint16(key + 0x62, crc16(save, key, 0x60), true);
   expect(parseBb2Save(sealSyntheticUnwrittenSave(save)).tower?.run).toBeNull();
 });
@@ -414,10 +424,53 @@ test('parseBb2Save decodes a synthetic 2 MiB Pokémon Unwritten save including p
   expect(viaEffect.trainer).toBe('Hilbert');
 });
 
-test('stripDesmumeFooter and parseBb2Save reject 1 MiB and .dsv saves', () => {
+test.each([0, 0xc_50_00])('reads all 40 boxes and trainer only from committed bank %i', (base) => {
+  const bytes = buildSyntheticBb2Save();
+  bytes.copyWithin(0x2_5f_00, 0x4_00, 0x14_00);
+  bytes.copyWithin(0x3_4f_00, 0x4_00, 0x14_00);
+  sealSyntheticUnwrittenSave(bytes);
+  bytes.copyWithin(0xc_50_00, 0, 0x3_63_00);
+  const other = 0xc_50_00 - base;
+  const v = new DataView(bytes.buffer);
+  const trainer = other + 0x1_94_00;
+  writeU16Str(v, trainer + 4, 'Other');
+  v.setUint16(trainer + 0xb0, 10, true);
+  v.setUint16(trainer + 0xb2, crc16(bytes, trainer, 0xb0), true);
+  bytes.fill(0, other + 0x2_5f_00, other + 0x3_5f_00);
+  const parsed = parseBb2Save(bytes);
+  expect(parsed.trainer).toBe('Hilbert');
+  expect(parsed.boxes?.[24]?.mons).toHaveLength(1);
+  expect(parsed.boxes?.[39]?.mons).toHaveLength(1);
+});
+
+test('a fully checksummed newer bank without a campaign commit cannot shadow the last complete generation', () => {
+  const bytes = buildSyntheticBb2Save();
+  const v = new DataView(bytes.buffer);
+  const backup = 0xc_50_00;
+  const extension = 0xa_00_00;
+  bytes.copyWithin(backup, 0, 0x3_63_00);
+  bytes.copyWithin(extension, 0x8_00_00, 0xa_00_00);
+  v.setUint32(backup + 0x3_62_b4, 10, true);
+  v.setUint32(extension + 20, 10, true);
+  bytes.set(mainDigest(bytes, backup), extension + 52);
+  bytes.set(slotDigest(bytes.subarray(extension), 0x56_58), extension + 84);
+  expect(parseBb2Save(bytes).sequence).toBe(9);
+  expect(parseBb2Save(bytes.subarray(0, RAW_SAVE_SIZE)).sequence).toBe(10);
+});
+
+test('conflicting committed extensions at equal generation fail closed even with identical banks', () => {
+  const bytes = buildSyntheticBb2Save().subarray(0, RAW_SAVE_SIZE);
+  bytes.copyWithin(0xc_50_00, 0, 0x3_63_00);
+  bytes.copyWithin(0xa_00_00, 0x8_00_00, 0xa_00_00);
+  bytes[0xa_00_80] = 1;
+  bytes.set(slotDigest(bytes.subarray(0xa_00_00), 0x56_58), 0xa_00_00 + 84);
+  expect(() => parseBb2Save(bytes)).toThrow();
+});
+
+test('accepts raw Vol. I and rejects .dsv containers', () => {
   const raw1m = buildSyntheticBb2Save().subarray(0, RAW_SAVE_SIZE);
-  expect(stripDesmumeFooter(raw1m)).toBeNull();
-  expect(() => parseBb2Save(raw1m)).toThrow();
+  expect(stripDesmumeFooter(raw1m)?.length).toBe(RAW_SAVE_SIZE);
+  expect(parseBb2Save(raw1m).unwritten).toBeNull();
   const dsv = new Uint8Array(RAW_SAVE_SIZE + DESMUME_FOOTER_SIZE);
   dsv.set(raw1m, 0);
   writeAscii(dsv, dsv.length - DESMUME_FOOTER_MAGIC.length, DESMUME_FOOTER_MAGIC);
@@ -433,7 +486,7 @@ test('parseBb2Save decodes native 2 MiB Pokémon Unwritten saves with dual-bank 
   dv.setBigUint64(0x8_00_00 + 28, 2n, true);
   dv.setUint32(0x3_62_b4, 9, true);
   unwritten.set(mainDigest(unwritten, 0), 0x8_00_00 + 52);
-  unwritten.set(slotDigest(unwritten.subarray(0x8_00_00), 0x60_00), 0x8_00_00 + 84);
+  unwritten.set(slotDigest(unwritten.subarray(0x8_00_00), 0x56_58), 0x8_00_00 + 84);
   writeAscii(unwritten, 0x9_ff_f0, 'B2DEX-COMMIT-v1!');
   const seal = (off: number) =>
     unwritten.set(new Sha256().update(unwritten.subarray(off, off + 2948)).digestBytes(), off + 2948);

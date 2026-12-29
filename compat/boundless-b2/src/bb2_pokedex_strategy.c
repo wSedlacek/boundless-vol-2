@@ -7,6 +7,7 @@
  * and locked 60 FPS event-driven rendering.
  */
 
+#include "pokedex_forms.h"
 #include "bb2_pokedex_strategy.h"
 #include "bb2_ext_save.h"
 #include "bb2_pml.h"
@@ -132,12 +133,6 @@ typedef struct {
     u32 magic;
     u16 chars[STRBUF_CAP];
 } LocalStrBuf;
-
-typedef struct {
-    u16 species;
-    u16 form;
-    u16 egg_idx;
-} EggFormEntry;
 
 typedef struct {
     u8  hp, atk, def, spe, spa, spd;
@@ -309,23 +304,6 @@ static u8  s_tml1_cache[TML1_CACHE_CAP];
 static u32 s_tml1_cache_sz = 0u;
 static u8  s_mega_cache[MEGA_CACHE_BYTES];
 static u8  s_mega_cache_ready = 0u;
-
-/* Exact regional/alternate form Egg Move index table */
-static const EggFormEntry kEggFormTable[50] = {
-    {   19u,  1u, 1086u }, {   20u,  1u, 1086u }, {   27u,  1u, 1087u }, {   28u,  1u, 1087u },
-    {   37u,  1u, 1088u }, {   38u,  1u, 1088u }, {   50u,  1u, 1089u }, {   51u,  1u, 1089u },
-    {   52u,  1u, 1090u }, {   52u,  2u, 1091u }, {   53u,  1u, 1090u }, {   58u,  1u, 1092u },
-    {   59u,  1u, 1092u }, {   74u,  1u, 1093u }, {   75u,  1u, 1093u }, {   76u,  1u, 1093u },
-    {   77u,  1u, 1094u }, {   78u,  1u, 1094u }, {   79u,  1u, 1095u }, {   80u,  1u, 1095u },
-    {   83u,  1u, 1096u }, {   88u,  1u, 1097u }, {   89u,  1u, 1097u }, {  100u,  1u, 1098u },
-    {  101u,  1u, 1098u }, {  128u,  1u, 1099u }, {  128u,  2u, 1100u }, {  128u,  3u, 1101u },
-    {  194u,  1u, 1102u }, {  199u,  1u, 1095u }, {  211u,  1u, 1103u }, {  215u,  1u, 1104u },
-    {  222u,  1u, 1105u }, {  263u,  1u, 1106u }, {  264u,  1u, 1106u }, {  550u,  2u, 1107u },
-    {  554u,  1u, 1108u }, {  555u,  2u, 1108u }, {  562u,  1u, 1109u }, {  570u,  1u, 1110u },
-    {  571u,  1u, 1110u }, {  618u,  1u, 1111u }, {  929u,  1u, 1112u }, {  929u,  2u, 1113u },
-    {  929u,  3u, 1114u }, {  930u,  1u, 1115u }, {  930u,  2u, 1116u }, {  930u,  3u, 1117u },
-    {  941u,  1u, 1118u }, {  941u,  2u, 1119u },
-};
 
 static const u16 kDexPanelPal[16] = {
     0x0000u,
@@ -1150,24 +1128,6 @@ static void draw_wrapped_msg_desc(GFLBitmap *bmp, s32 x, s32 y, u32 max_w,
 /* ============================================================================
  * Bounds-Safe Live ROM NARC Loaders
  * ============================================================================ */
-
-static u32 resolve_entry_idx(u32 species, u32 form, u16 form_base, u8 form_cnt) {
-    if (form > 0u && form < form_cnt && form_base > 0u) {
-        return (u32)form_base + (form - 1u);
-    }
-    return species;
-}
-
-static u32 resolve_egg_idx(u32 species, u32 form) {
-    if (form > 0u) {
-        for (u32 i = 0u; i < 50u; i++) {
-            if (kEggFormTable[i].species == species && kEggFormTable[i].form == form) {
-                return kEggFormTable[i].egg_idx;
-            }
-        }
-    }
-    return species;
-}
 
 static void parse_personal_bytes(const u8 *raw, u32 sz, PersonalInfo *out) {
     memset(out, 0, sizeof(*out));

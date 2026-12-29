@@ -2,7 +2,7 @@
  * Extended ROM-verified Boundless Black 2 save flags, WorkVars, block readers, and story gates
  * (HoF/E4 rematch, Shadow Triad, Trainers' School, 40 PC box names, special bosses, pickups, story arcs).
  */
-import { crc16Ccitt } from './living-dex';
+import { boxNameOffset, crc16Ccitt, resolveGeneration } from './profile/save-generation';
 
 // 1. Hall of Fame Counter (0x74000 / 0x75800) & Unova E4 Rematch Detection
 export interface RematchStatus {
@@ -111,40 +111,10 @@ export interface ShadowTrackerState {
   candidates: number; // 0..3 verified Shadow Triad wins
 }
 
-function latestStdBank(bytes: Uint8Array, off: number, size: number): number | null {
-  const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-
-  const copies = [0, 0x2_60_00, 0xc_50_00].filter(
-    (b) =>
-      b + off + size + 4 <= bytes.length && crc16Ccitt(bytes, b + off, size) === dv.getUint16(b + off + size + 2, true),
-  );
-
-  if (copies[0] === undefined) {
-    return null;
-  }
-
-  let best = copies[0];
-
-  for (const b of copies.slice(1)) {
-    const diff = ((dv.getUint16(b + off + size, true) - dv.getUint16(best + off + size, true)) << 16) >> 16;
-
-    if (diff > 0) {
-      best = b;
-    }
-  }
-
-  return best + off;
-}
-
-export function readShadowSnapshot(bytes: Uint8Array): ShadowSnapshot | null {
-  const pos = latestStdBank(bytes, 0x1_95_00, 0xa8);
-  const rec = latestStdBank(bytes, 0x1_da_00, 0x1_e0);
-  const ev = latestStdBank(bytes, 0x1_ff_00, 0x4_e0);
-
-  if (pos === null || rec === null || ev === null) {
-    return null;
-  }
-
+export function readShadowSnapshot(bytes: Uint8Array, base: number): ShadowSnapshot | null {
+  const pos = base + 0x1_95_00;
+  const rec = base + 0x1_da_00;
+  const ev = base + 0x1_ff_00;
   const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
 
   // Decrypt Game Records copy without mutating caller's buffer
@@ -256,63 +226,13 @@ export function advanceShadowTracker(
 }
 
 // 3. Custom 40 PC Box Names Reader (CRC-validated Blocks 0 & 89)
-export function readCustomBoxNames(bytes: Uint8Array, sequence?: number): Array<string> | null {
-  if (bytes.length < 0x10_00_00) {
+export function readCustomBoxNames(bytes: Uint8Array, active = resolveGeneration(bytes)): Array<string> | null {
+  if (!active) {
     return null;
   }
-
   const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  const table = 0x3_62_00;
-
-  const isValidBase = (b: number) => {
-    if (b + 0x3_63_00 > bytes.length) {
-      return false;
-    }
-
-    if (sequence !== null && sequence !== undefined && dv.getUint32(b + 0x3_62_b4, true) !== sequence) {
-      return false;
-    }
-
-    if (crc16Ccitt(bytes, b + table, 180) !== dv.getUint16(b + 0x3_62_c2, true)) {
-      return false;
-    }
-
-    const checks: Array<[number, number, number]> = [
-      [0, 0x3_e0, 0],
-      [0x3_5f_00, 0x2_90, 89],
-    ];
-
-    return checks.every(([off, len, idx]) => {
-      const c = crc16Ccitt(bytes, b + off, len);
-
-      return c === dv.getUint16(b + off + len + 2, true) && c === dv.getUint16(b + table + idx * 2, true);
-    });
-  };
-
-  let base = [0, 0xc_50_00].find(isValidBase);
-
-  if (base === undefined && sequence !== null && sequence !== undefined) {
-    // Fallback without strict sequence equality (pick highest valid counter)
-    const valid = [0, 0xc_50_00].filter((b) => {
-      if (b + 0x3_63_00 > bytes.length) {
-        return false;
-      }
-
-      return crc16Ccitt(bytes, b + table, 180) === dv.getUint16(b + 0x3_62_c2, true);
-    });
-
-    if (valid.length > 0) {
-      valid.sort((a, b) => dv.getUint32(b + 0x3_62_b4, true) - dv.getUint32(a + 0x3_62_b4, true));
-      base = valid[0];
-    }
-  }
-
-  if (base === undefined) {
-    return null;
-  }
-
   return Array.from({ length: 40 }, (_, i) => {
-    const off = base + (i < 24 ? 4 + i * 40 : 0x3_5f_00 + (i - 24) * 40);
+    const off = boxNameOffset(active.base, i);
     let s = '';
 
     for (let j = 0; j < 20; j++) {
