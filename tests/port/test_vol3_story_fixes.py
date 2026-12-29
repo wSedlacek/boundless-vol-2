@@ -86,6 +86,7 @@ from tools.vol3.story_act3_expansion import (
     patch_olivine_plaza_n_scene,
     patch_pinwheel_plasma_ambush,
     patch_skyarrow_gate_unlock,
+    patch_vol3_cameo_mart_rewards,
 )
 from tools.vol3.story_johto_siege import (
     ILEX_GATE_N_ENT,
@@ -584,6 +585,27 @@ class TestIlexShrineAndParadoxAndSiegeFixes(unittest.TestCase):
         res = validate_scene_payload("S3-02B", bad_scene)
         self.assertFalse(res["ok"])
         self.assertTrue(any("BLACK-BOX VIOLATION" in e for e in res["errors"]))
+
+    def test_cameo_mart_rewards_relocate_tm96_floettite_and_kanto_gmax_stones(self):
+        marts = [b""] * 101
+        marts[10] = struct.pack("<3H", 400, 401, 343)
+        marts[96] = struct.pack("<3HH3I", 702, 703, 704, 0xFFFF, 50000, 50000, 50000)
+        marts[100] = struct.pack("<2HH2I", 856, 859, 0xFFFF, 50000, 50000)
+
+        patch_vol3_cameo_mart_rewards(marts)
+        self.assertEqual(struct.unpack("<4H", marts[10]), (400, 401, 343, 1024))
+        self.assertEqual(
+            struct.unpack("<4HH4I", marts[96]),
+            (702, 703, 704, 706, 0xFFFF, 50000, 50000, 50000, 50000),
+        )
+        self.assertEqual(
+            struct.unpack("<4HH4I", marts[100]),
+            (856, 859, 854, 857, 0xFFFF, 50000, 50000, 50000, 50000),
+        )
+        # Idempotent on repeat calls
+        snap = (marts[10], marts[96], marts[100])
+        patch_vol3_cameo_mart_rewards(marts)
+        self.assertEqual((marts[10], marts[96], marts[100]), snap)
 
 
 if __name__ == "__main__":

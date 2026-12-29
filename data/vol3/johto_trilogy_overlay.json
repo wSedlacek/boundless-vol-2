@@ -950,8 +950,8 @@
         },
         {
           "slot": 1,
-          "species": 278,
-          "name": "Wingull",
+          "species": 458,
+          "name": "Mantyke",
           "min_lv": 22,
           "max_lv": 25
         },
@@ -1028,8 +1028,8 @@
         },
         {
           "slot": 1,
-          "species": 278,
-          "name": "Wingull",
+          "species": 937,
+          "name": "Finizen",
           "min_lv": 22,
           "max_lv": 25
         },
@@ -1106,8 +1106,8 @@
         },
         {
           "slot": 1,
-          "species": 278,
-          "name": "Wingull",
+          "species": 79,
+          "name": "Slowpoke",
           "min_lv": 23,
           "max_lv": 26
         },
@@ -1191,8 +1191,8 @@
         },
         {
           "slot": 2,
-          "species": 278,
-          "name": "Wingull",
+          "species": 170,
+          "name": "Chinchou",
           "min_lv": 23,
           "max_lv": 26
         },
@@ -2311,8 +2311,8 @@
       "surf_slots": [
         {
           "slot": 0,
-          "species": 61,
-          "name": "Poliwhirl",
+          "species": 271,
+          "name": "Lombre",
           "min_lv": 33,
           "max_lv": 36
         },
@@ -2348,8 +2348,8 @@
       "super_rod_slots": [
         {
           "slot": 0,
-          "species": 61,
-          "name": "Poliwhirl",
+          "species": 745,
+          "name": "Arrokuda",
           "min_lv": 33,
           "max_lv": 36
         },
@@ -2991,8 +2991,8 @@
       "surf_slots": [
         {
           "slot": 0,
-          "species": 61,
-          "name": "Poliwhirl",
+          "species": 183,
+          "name": "Marill",
           "min_lv": 33,
           "max_lv": 36
         },
@@ -3028,8 +3028,8 @@
       "super_rod_slots": [
         {
           "slot": 0,
-          "species": 61,
-          "name": "Poliwhirl",
+          "species": 339,
+          "name": "Barboach",
           "min_lv": 33,
           "max_lv": 36
         },
@@ -4243,8 +4243,8 @@
         },
         {
           "slot": 1,
-          "species": 61,
-          "name": "Poliwhirl",
+          "species": 186,
+          "name": "Politoed",
           "min_lv": 42,
           "max_lv": 45
         },
@@ -4619,8 +4619,8 @@
         },
         {
           "slot": 2,
-          "species": 342,
-          "name": "Crawdaunt",
+          "species": 746,
+          "name": "Barraskewda",
           "min_lv": 44,
           "max_lv": 47
         },
@@ -4824,8 +4824,8 @@
       "surf_slots": [
         {
           "slot": 0,
-          "species": 55,
-          "name": "Golduck",
+          "species": 131,
+          "name": "Lapras",
           "min_lv": 47,
           "max_lv": 50
         },
@@ -4868,8 +4868,8 @@
         },
         {
           "slot": 1,
-          "species": 340,
-          "name": "Whiscash",
+          "species": 940,
+          "name": "Dondozo",
           "min_lv": 47,
           "max_lv": 50
         },
@@ -5078,22 +5078,22 @@
       "surf_slots": [
         {
           "slot": 0,
-          "species": 195,
-          "name": "Quagsire",
+          "species": 423,
+          "name": "Gastrodon",
           "min_lv": 49,
           "max_lv": 52
         },
         {
           "slot": 1,
-          "species": 184,
-          "name": "Azumarill",
+          "species": 131,
+          "name": "Lapras",
           "min_lv": 49,
           "max_lv": 52
         },
         {
           "slot": 2,
-          "species": 195,
-          "name": "Quagsire",
+          "species": 423,
+          "name": "Gastrodon",
           "min_lv": 49,
           "max_lv": 52
         },
@@ -5115,15 +5115,15 @@
       "super_rod_slots": [
         {
           "slot": 0,
-          "species": 340,
-          "name": "Whiscash",
+          "species": 350,
+          "name": "Milotic",
           "min_lv": 49,
           "max_lv": 52
         },
         {
           "slot": 1,
-          "species": 342,
-          "name": "Crawdaunt",
+          "species": 171,
+          "name": "Lanturn",
           "min_lv": 49,
           "max_lv": 52
         },
@@ -5242,8 +5242,8 @@
       "surf_slots": [
         {
           "slot": 0,
-          "species": 184,
-          "name": "Azumarill",
+          "species": 131,
+          "name": "Lapras",
           "min_lv": 49,
           "max_lv": 52
         },
@@ -5279,15 +5279,15 @@
       "super_rod_slots": [
         {
           "slot": 0,
-          "species": 342,
-          "name": "Crawdaunt",
+          "species": 171,
+          "name": "Lanturn",
           "min_lv": 49,
           "max_lv": 52
         },
         {
           "slot": 1,
-          "species": 184,
-          "name": "Azumarill",
+          "species": 131,
+          "name": "Lapras",
           "min_lv": 49,
           "max_lv": 52
         },
@@ -5300,15 +5300,15 @@
         },
         {
           "slot": 3,
-          "species": 342,
-          "name": "Crawdaunt",
+          "species": 171,
+          "name": "Lanturn",
           "min_lv": 50,
           "max_lv": 52
         },
         {
           "slot": 4,
-          "species": 342,
-          "name": "Crawdaunt",
+          "species": 171,
+          "name": "Lanturn",
           "min_lv": 50,
           "max_lv": 52
         }
@@ -5451,8 +5451,8 @@
         },
         {
           "slot": 1,
-          "species": 342,
-          "name": "Crawdaunt",
+          "species": 319,
+          "name": "Sharpedo",
           "min_lv": 48,
           "max_lv": 51
         },
@@ -5465,15 +5465,15 @@
         },
         {
           "slot": 3,
-          "species": 342,
-          "name": "Crawdaunt",
+          "species": 319,
+          "name": "Sharpedo",
           "min_lv": 49,
           "max_lv": 51
         },
         {
           "slot": 4,
-          "species": 342,
-          "name": "Crawdaunt",
+          "species": 319,
+          "name": "Sharpedo",
           "min_lv": 49,
           "max_lv": 51
         }
@@ -5693,8 +5693,8 @@
         },
         {
           "slot": 1,
-          "species": 340,
-          "name": "Whiscash",
+          "species": 224,
+          "name": "Octillery",
           "min_lv": 51,
           "max_lv": 54
         },

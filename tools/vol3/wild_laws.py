@@ -251,8 +251,30 @@ def act_three(routes, bands, caps, postgame_cap, mega_partners=()):
                                             [None, *caps[:8], postgame_cap], JOHTO_UNLOCKS)), mega_partners)
 
 
-def trilogy_slots(act_one_routes, overlays):
-    """Yield (act, area, name, form) for every wild slot a player can reach in the three acts."""
+def sinnoh(routes, caps, postgame_cap, mega_partners=()):
+    """Sinnoh fresh start: Surf unlocks at split 5 (Celestic Cyrus), Super Rod at split 0."""
+    return check_act(
+        'Sinnoh',
+        list(tables(routes, 'name', lambda r: int(r['split']), [*caps, postgame_cap], {'surf': 5, 'rod': 0})),
+        mega_partners,
+    )
+
+
+def kanto(routes):
+    """Kanto connected postgame & Act III corridors (no BST ceiling above Cap 62; ecology & density enforced)."""
+    rows = []
+    for route in routes:
+        cap = 62 if int(route.get('max_lv', 75)) <= 60 else 75
+        for method in WEIGHTS:
+            if slots := route.get(method):
+                rows.append((route['map_id'], route['name'], method, slots, 0 if cap == 62 else 1, cap))
+    # Skip monotonic curve check for Kanto's 2-tier open-world postgame (story corridor vs open postgame)
+    errors = check_act('Kanto', rows)
+    return [e for e in errors if not e.startswith('[Law 10b Curve] Kanto')]
+
+
+def trilogy_slots(act_one_routes, overlays, *, include_kanto_sinnoh=True):
+    """Yield (act, area, name, form) for every wild slot a player can reach across all 5 Vol. III regions."""
     for route in act_one_routes:
         for method in WEIGHTS:
             for slot in route.get(method) or ():
@@ -274,6 +296,28 @@ def trilogy_slots(act_one_routes, overlays):
                 found = [(s['species'], s.get('form', 0)) for season in seasons for s in season.get(method, ())]
             for name, form in found:
                 yield act, ENC_TO_LOGICAL_AREA[eid], name, int(form)
+    if include_kanto_sinnoh:
+        kanto_path = ROOT / 'data/vol3/kanto_encounters.json'
+        if kanto_path.is_file():
+            for route in json.loads(kanto_path.read_text(encoding='utf-8')).get('routes', ()):
+                area = route['name'].split(' (')[0]
+                for method in WEIGHTS:
+                    for slot in route.get(method) or ():
+                        yield 'Kanto', area, slot['name'], int(slot.get('form', 0))
+        sinnoh_path = ROOT / 'data/vol3/sinnoh_encounters.json'
+        if sinnoh_path.is_file():
+            sdoc = json.loads(sinnoh_path.read_text(encoding='utf-8'))
+            for route in sdoc.get('routes', ()):
+                area = route['name'].split(' (')[0]
+                for method in WEIGHTS:
+                    for slot in route.get(method) or ():
+                        yield 'Sinnoh', area, slot['name'], int(slot.get('form', 0))
+            for slot in sdoc.get('honey_trees', ()):
+                yield 'Sinnoh', 'Honey Trees', slot['name'], int(slot.get('form', 0))
+            for slot in sdoc.get('trophy_garden', ()):
+                yield 'Sinnoh', 'Trophy Garden', slot['name'], int(slot.get('form', 0))
+            for slot in sdoc.get('great_marsh_daily', ()):
+                yield 'Sinnoh', 'Great Marsh', slot['name'], int(slot.get('form', 0))
 
 
 def distribution(act_one_routes, overlays, legendary, seen_elsewhere):

@@ -56,7 +56,10 @@ from tools.vol3.gag_endings import add_loss_messages, apply_gag_endings  # noqa:
 from tools.vol3 import kanto_region  # noqa: E402
 from tools.vol3.kanto import NEW_ZONES, PWT_CAMEO_SHEETS, apply_kanto, patch_chargestone_pokedex, patch_mistralton_colress, patch_pwt_cameo_sheet  # noqa: E402
 from tools.vol3.stage_exits import audit_stage_exits  # noqa: E402
-from tools.vol3.story_act3_expansion import apply_vol3_act3_expansion  # noqa: E402
+from tools.vol3.story_act3_expansion import (  # noqa: E402
+    apply_vol3_act3_expansion,
+    patch_vol3_cameo_mart_rewards,
+)
 from tools.vol3.story_johto_siege import (  # noqa: E402
     GIOVANNI_OW_TEX_ID,
     SCRIPT_LANDINGS,
@@ -1416,6 +1419,9 @@ def build_vol3_pak(
     stats["act2_and_gyms"] = apply_act2_and_gym_story_patches(scr_v2, txt_v2, scr_b1, txt_b1)
     stats["johto_siege"] = apply_johto_siege_and_epilogue_patches(scr_v2, txt_v2, ent_v2)
     stats["act3_expansion"] = apply_vol3_act3_expansion(scr_v2, txt_v2, ent_v2)
+    marts_v2 = load_narc(vol2, "a/2/8/2")
+    stats["cameo_mart_rewards"] = patch_vol3_cameo_mart_rewards(marts_v2)
+    save_narc(vol2, "a/2/8/2", marts_v2)
     # New place names follow Johto's in the bank: Act I's Cold Storage, then Kanto's.
     cold_storage_place_id = struct.unpack_from("<H", load_narc(vol2, "a/0/0/2")[109], 2)[0]
     new_places = ["Cold Storage", *dict.fromkeys(place for _, _, place in NEW_ZONES.values())]

@@ -109,6 +109,15 @@ def authored_teams():
             yield f"Act III {entry['name']}", 'Normal', split, entry['pokemon']
             if entry.get('challenge_pokemon'):
                 yield f"Act III {entry['name']}", 'Challenge', split, entry['challenge_pokemon']
+    sinnoh_path = DATA / 'sinnoh_trainers.json'
+    if sinnoh_path.is_file():
+        sinnoh = load('sinnoh_trainers')
+        for key in ('gym_leaders', 'team_galactic', 'league', 'rematches'):
+            for entry in sinnoh.get(key, ()):
+                split = 0 if entry['cap'] <= 18 else 3
+                yield f"Sinnoh {entry['name']}", 'Normal', split, entry['pokemon']
+                if entry.get('challenge_pokemon'):
+                    yield f"Sinnoh {entry['name']}", 'Challenge', split, entry['challenge_pokemon']
 
 
 def authored_data():

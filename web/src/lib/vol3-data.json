@@ -24,7 +24,7 @@
     "gen1To5Total": 649,
     "gen6To9Obtainable": 372,
     "gen6To9Total": 376,
-    "bw1Gen6To9Wild": 124,
+    "bw1Gen6To9Wild": 127,
     "trilogyObtainable": 1007,
     "trilogyTotal": 1025,
     "wildAndEvoObtainable": 915,
@@ -734,185 +734,95 @@
       "t": ["Grass"],
       "st": [40, 45, 35, 65, 55, 70]
     },
-    "Poliwag": {
-      "i": 60,
-      "d": 60,
-      "pidx": 102,
-      "abilities": ["Water Absorb", "Swift Swim", "Iron Fist"],
-      "s": "60_f0",
+    "Basculin": {
+      "i": 550,
+      "d": 550,
+      "pidx": 724,
+      "abilities": ["Adaptability", "Rock Head", "Mold Breaker"],
+      "s": "550_f0",
       "t": ["Water"],
-      "st": [51, 60, 47, 46, 46, 90]
+      "st": [78, 112, 70, 80, 65, 110]
     },
-    "Wooper": {
-      "i": 194,
-      "d": 194,
-      "pidx": 280,
-      "abilities": ["Unaware", "Water Absorb", "Thick Fat"],
-      "s": "194_f0",
-      "t": ["Water", "Ground"],
-      "st": [70, 60, 60, 40, 40, 30]
-    },
-    "Lotad": {
-      "i": 270,
-      "d": 270,
-      "pidx": 372,
-      "abilities": ["Swift Swim", "Rain Dish", "Dancer"],
-      "s": "270_f0",
-      "t": ["Water", "Grass"],
-      "st": [55, 45, 45, 55, 65, 45]
-    },
-    "Barboach": {
-      "i": 339,
-      "d": 339,
-      "pidx": 450,
-      "abilities": ["Water Absorb", "Simple", "Hydration"],
-      "s": "339_f0",
-      "t": ["Water", "Ground"],
-      "st": [65, 69, 53, 50, 51, 60]
-    },
-    "Goldeen": {
-      "i": 118,
-      "d": 118,
-      "pidx": 183,
-      "abilities": ["Lightningrod", "Swift Swim", "Water Veil"],
-      "s": "118_f0",
-      "t": ["Water"],
-      "st": [51, 77, 66, 41, 56, 69]
-    },
-    "Magikarp": {
-      "i": 129,
-      "d": 129,
-      "pidx": 200,
-      "abilities": ["Intimidate", "Moxie", "Multiscale"],
-      "s": "129_f0",
-      "t": ["Water"],
-      "st": [35, 39, 70, 30, 35, 81]
-    },
-    "Chewtle": {
-      "i": 743,
-      "d": 833,
-      "pidx": 1134,
-      "abilities": ["Strong Jaw", "Swift Swim", "Solid Rock"],
-      "s": "743_f0",
-      "t": ["Water"],
-      "st": [60, 74, 60, 48, 48, 54]
-    },
-    "Corphish": {
-      "i": 341,
-      "d": 341,
-      "pidx": 452,
-      "abilities": ["Adaptability", "Tough Claws", "Hyper Cutter"],
-      "s": "341_f0",
-      "t": ["Water"],
-      "st": [49, 90, 71, 56, 41, 41]
-    },
-    "Feebas": {
-      "i": 349,
-      "d": 349,
-      "pidx": 460,
-      "abilities": ["Marvel Scale", "Competitive", "Cute Charm"],
-      "s": "349_f0",
-      "t": ["Water", "Fairy"],
-      "st": [35, 30, 35, 39, 70, 81]
-    },
-    "Pelipper": {
-      "i": 279,
-      "d": 279,
-      "pidx": 381,
-      "abilities": ["Drizzle", "Rain Dish", "Natural Cure"],
-      "s": "279_f0",
+    "Ducklett": {
+      "i": 580,
+      "d": 580,
+      "pidx": 765,
+      "abilities": ["No Guard", "Drizzle", "Serene Grace"],
+      "s": "580_f0",
       "t": ["Water", "Flying"],
-      "st": [72, 50, 105, 103, 80, 70]
+      "st": [68, 54, 56, 50, 56, 61]
     },
-    "Tentacool": {
-      "i": 72,
-      "d": 72,
-      "pidx": 117,
-      "abilities": ["Clear Body", "Rain Dish", "Liquid Ooze"],
-      "s": "72_f0",
-      "t": ["Water", "Poison"],
-      "st": [46, 46, 41, 60, 106, 76]
-    },
-    "Staryu": {
-      "i": 120,
-      "d": 120,
-      "pidx": 185,
-      "abilities": ["Natural Cure", "Analytic", "Competitive"],
-      "s": "120_f0",
-      "t": ["Water"],
-      "st": [36, 51, 61, 80, 61, 91]
-    },
-    "Finizen": {
-      "i": 937,
-      "d": 963,
-      "pidx": 1296,
-      "abilities": ["Water Veil"],
-      "s": "937_f0",
-      "t": ["Water"],
-      "st": [76, 55, 46, 51, 46, 81]
-    },
-    "Mantyke": {
-      "i": 458,
-      "d": 458,
-      "pidx": 595,
-      "abilities": ["Water Absorb", "Swift Swim", "Drizzle"],
-      "s": "458_f0",
+    "Swanna": {
+      "i": 581,
+      "d": 581,
+      "pidx": 766,
+      "abilities": ["No Guard", "Drizzle", "Serene Grace"],
+      "s": "581_f0",
       "t": ["Water", "Flying"],
-      "st": [51, 26, 56, 70, 126, 56]
+      "st": [80, 77, 68, 102, 68, 105]
     },
-    "Chinchou": {
-      "i": 170,
-      "d": 170,
-      "pidx": 255,
-      "abilities": ["Volt Absorb", "Water Absorb", "Natural Cure"],
-      "s": "170_f0",
-      "t": ["Water", "Electric"],
-      "st": [82, 44, 44, 66, 62, 72]
+    "Sharpedo": {
+      "i": 319,
+      "d": 319,
+      "pidx": 427,
+      "abilities": ["Speed Boost", "Rough Skin", "Infiltrator"],
+      "s": "319_f0",
+      "t": ["Water", "Dark"],
+      "st": [72, 125, 45, 100, 45, 103]
     },
-    "Krabby": {
-      "i": 98,
-      "d": 98,
-      "pidx": 156,
-      "abilities": ["Sheer Force", "Shell Armor", "Hyper Cutter"],
-      "s": "98_f0",
-      "t": ["Water", "Steel"],
-      "st": [36, 115, 96, 31, 31, 56]
+    "Seismitoad": {
+      "i": 537,
+      "d": 537,
+      "pidx": 709,
+      "abilities": ["Swift Swim", "Water Absorb", "Poison Touch"],
+      "s": "537_f0",
+      "t": ["Water", "Ground"],
+      "st": [108, 112, 85, 70, 80, 80]
     },
-    "Shellder": {
-      "i": 90,
-      "d": 90,
-      "pidx": 146,
-      "abilities": ["Skill Link", "Overcoat", "Filter"],
-      "s": "90_f0",
+    "Basculegion": {
+      "i": 958,
+      "d": 902,
+      "pidx": 1228,
+      "abilities": ["Adaptability", "Swift Swim", "Mold Breaker"],
+      "s": "958_f0",
+      "t": ["Water", "Ghost"],
+      "st": [120, 115, 68, 85, 77, 80]
+    },
+    "Carracosta": {
+      "i": 565,
+      "d": 565,
+      "pidx": 747,
+      "abilities": ["Solid Rock", "Swift Swim", "Sturdy"],
+      "s": "565_f0",
+      "t": ["Water", "Rock"],
+      "st": [80, 115, 135, 85, 72, 38]
+    },
+    "Alomomola": {
+      "i": 594,
+      "d": 594,
+      "pidx": 779,
+      "abilities": ["Regenerator", "Thick Fat", "Hydration"],
+      "s": "594_f0",
       "t": ["Water"],
-      "st": [36, 75, 106, 51, 31, 46]
+      "st": [165, 75, 88, 50, 62, 65]
     },
-    "Clauncher": {
-      "i": 860,
-      "d": 692,
-      "pidx": 935,
+    "Clawitzer": {
+      "i": 861,
+      "d": 693,
+      "pidx": 936,
       "abilities": ["Mega Launcher", "Filter", "Sniper"],
-      "s": "860_f0",
+      "s": "861_f0",
       "t": ["Water"],
-      "st": [56, 59, 68, 68, 69, 50]
+      "st": [76, 73, 92, 125, 92, 67]
     },
-    "Mareanie": {
-      "i": 821,
-      "d": 747,
-      "pidx": 1010,
-      "abilities": ["Regenerator", "Merciless", "Iron Barbs"],
-      "s": "821_f0",
-      "t": ["Poison", "Water"],
-      "st": [55, 63, 69, 55, 58, 45]
-    },
-    "Skrelp": {
-      "i": 737,
-      "d": 690,
-      "pidx": 932,
-      "abilities": ["Adaptability", "Merciless", "Poison Touch"],
-      "s": "737_f0",
-      "t": ["Poison", "Water"],
-      "st": [56, 70, 66, 66, 66, 36]
+    "Dhelmise": {
+      "i": 768,
+      "d": 781,
+      "pidx": 1071,
+      "abilities": ["Steelworker", "Mold Breaker", "Overcoat"],
+      "s": "768_f0",
+      "t": ["Ghost", "Grass"],
+      "st": [78, 132, 102, 86, 92, 40]
     },
     "Stunfisk": {
       "i": 618,
@@ -985,15 +895,6 @@
       "s": "738_f0",
       "t": ["Poison", "Dragon"],
       "st": [72, 75, 92, 108, 125, 48]
-    },
-    "Seismitoad": {
-      "i": 537,
-      "d": 537,
-      "pidx": 709,
-      "abilities": ["Swift Swim", "Water Absorb", "Poison Touch"],
-      "s": "537_f0",
-      "t": ["Water", "Ground"],
-      "st": [108, 112, 85, 70, 80, 80]
     },
     "Araquanid": {
       "i": 740,
@@ -1310,6 +1211,15 @@
       "t": ["Ghost", "Grass"],
       "st": [49, 80, 54, 56, 66, 44]
     },
+    "Lotad": {
+      "i": 270,
+      "d": 270,
+      "pidx": 372,
+      "abilities": ["Swift Swim", "Rain Dish", "Dancer"],
+      "s": "270_f0",
+      "t": ["Water", "Grass"],
+      "st": [55, 45, 45, 55, 65, 45]
+    },
     "Lombre": {
       "i": 271,
       "d": 271,
@@ -1327,6 +1237,15 @@
       "s": "318_f0",
       "t": ["Water", "Dark"],
       "st": [51, 100, 26, 71, 26, 71]
+    },
+    "Feebas": {
+      "i": 349,
+      "d": 349,
+      "pidx": 460,
+      "abilities": ["Marvel Scale", "Competitive", "Cute Charm"],
+      "s": "349_f0",
+      "t": ["Water", "Fairy"],
+      "st": [35, 30, 35, 39, 70, 81]
     },
     "Darumaka": {
       "i": 554,
@@ -1418,24 +1337,6 @@
       "t": ["Ghost"],
       "st": [44, 36, 93, 65, 71, 34]
     },
-    "Golett": {
-      "i": 622,
-      "d": 622,
-      "pidx": 810,
-      "abilities": ["Iron Fist", "No Guard", "Sand Force"],
-      "s": "622_f0",
-      "t": ["Ground", "Ghost"],
-      "st": [65, 84, 56, 41, 56, 41]
-    },
-    "Natu": {
-      "i": 177,
-      "d": 177,
-      "pidx": 262,
-      "abilities": ["Magic Bounce", "Tinted Lens", "Synchronize"],
-      "s": "177_f0",
-      "t": ["Psychic", "Flying"],
-      "st": [46, 56, 51, 80, 51, 76]
-    },
     "Baltoy": {
       "i": 343,
       "d": 343,
@@ -1445,6 +1346,24 @@
       "t": ["Ground", "Psychic"],
       "st": [46, 50, 61, 46, 76, 61]
     },
+    "Elgyem": {
+      "i": 605,
+      "d": 605,
+      "pidx": 791,
+      "abilities": ["Analytic", "Psychic Surge", "Telepathy"],
+      "s": "605_f0",
+      "t": ["Psychic"],
+      "st": [61, 61, 61, 95, 61, 36]
+    },
+    "Golett": {
+      "i": 622,
+      "d": 622,
+      "pidx": 810,
+      "abilities": ["Iron Fist", "No Guard", "Sand Force"],
+      "s": "622_f0",
+      "t": ["Ground", "Ghost"],
+      "st": [65, 84, 56, 41, 56, 41]
+    },
     "Honedge": {
       "i": 901,
       "d": 679,
@@ -1453,6 +1372,24 @@
       "s": "901_f0",
       "t": ["Steel", "Ghost"],
       "st": [51, 90, 106, 41, 43, 34]
+    },
+    "Sandshrew": {
+      "i": 27,
+      "d": 27,
+      "pidx": 56,
+      "abilities": ["Sand Rush", "Tough Claws", "Sand Veil"],
+      "s": "27_f0",
+      "t": ["Ground"],
+      "st": [56, 85, 91, 26, 36, 46]
+    },
+    "Doublade": {
+      "i": 902,
+      "d": 680,
+      "pidx": 919,
+      "abilities": ["No Guard"],
+      "s": "902_f0",
+      "t": ["Steel", "Ghost"],
+      "st": [59, 110, 150, 45, 49, 35]
     },
     "Sandygast": {
       "i": 880,
@@ -1472,32 +1409,23 @@
       "t": ["Ghost", "Steel"],
       "st": [68, 50, 145, 105, 108, 34]
     },
-    "Doublade": {
-      "i": 902,
-      "d": 680,
-      "pidx": 919,
-      "abilities": ["No Guard"],
-      "s": "902_f0",
-      "t": ["Steel", "Ghost"],
-      "st": [59, 110, 150, 45, 49, 35]
+    "Krookodile": {
+      "i": 553,
+      "d": 553,
+      "pidx": 729,
+      "abilities": ["Intimidate", "Moxie", "Strong Jaw"],
+      "s": "553_f0",
+      "t": ["Ground", "Dark"],
+      "st": [95, 122, 80, 65, 72, 96]
     },
-    "Larvesta": {
-      "i": 636,
-      "d": 636,
-      "pidx": 826,
-      "abilities": ["Flame Body", "Shield Dust", "Swarm"],
-      "s": "636_f0",
-      "t": ["Bug", "Fire"],
-      "st": [63, 85, 59, 54, 59, 64]
-    },
-    "Golurk": {
-      "i": 623,
-      "d": 623,
-      "pidx": 811,
-      "abilities": ["Iron Fist", "No Guard", "Sand Force"],
-      "s": "623_f0",
-      "t": ["Ground", "Ghost"],
-      "st": [95, 128, 85, 55, 85, 67]
+    "Beheeyem": {
+      "i": 606,
+      "d": 606,
+      "pidx": 792,
+      "abilities": ["Analytic", "Psychic Surge", "Telepathy"],
+      "s": "606_f0",
+      "t": ["Psychic"],
+      "st": [88, 65, 85, 135, 105, 57]
     },
     "Claydol": {
       "i": 344,
@@ -1508,6 +1436,60 @@
       "t": ["Ground", "Psychic"],
       "st": [75, 70, 110, 85, 120, 75]
     },
+    "Golurk": {
+      "i": 623,
+      "d": 623,
+      "pidx": 811,
+      "abilities": ["Iron Fist", "No Guard", "Sand Force"],
+      "s": "623_f0",
+      "t": ["Ground", "Ghost"],
+      "st": [95, 128, 85, 55, 85, 67]
+    },
+    "Palossand": {
+      "i": 976,
+      "d": 770,
+      "pidx": 1034,
+      "abilities": ["Water Compaction", "Sand Stream", "Sand Veil"],
+      "s": "976_f0",
+      "t": ["Ghost", "Ground"],
+      "st": [92, 75, 115, 110, 88, 35]
+    },
+    "Rabsca": {
+      "i": 906,
+      "d": 954,
+      "pidx": 1287,
+      "abilities": ["Magic Bounce", "Regenerator", "Synchronize"],
+      "s": "906_f0",
+      "t": ["Bug", "Psychic"],
+      "st": [80, 50, 90, 120, 105, 55]
+    },
+    "Camerupt": {
+      "i": 323,
+      "d": 323,
+      "pidx": 432,
+      "abilities": ["Solid Rock", "Earth Eater", "Anger Point"],
+      "s": "323_f0",
+      "t": ["Fire", "Ground"],
+      "st": [85, 100, 80, 115, 85, 45]
+    },
+    "Larvesta": {
+      "i": 636,
+      "d": 636,
+      "pidx": 826,
+      "abilities": ["Flame Body", "Shield Dust", "Swarm"],
+      "s": "636_f0",
+      "t": ["Bug", "Fire"],
+      "st": [63, 85, 59, 54, 59, 64]
+    },
+    "Ninetales": {
+      "i": 38,
+      "d": 38,
+      "pidx": 71,
+      "abilities": ["Flash Fire", "Drought", "Serene Grace"],
+      "s": "38_f0",
+      "t": ["Fire", "Fairy"],
+      "st": [78, 61, 75, 101, 105, 105]
+    },
     "Sandslash": {
       "i": 28,
       "d": 28,
@@ -1517,104 +1499,23 @@
       "t": ["Ground"],
       "st": [80, 110, 115, 45, 65, 75]
     },
-    "Rhydon": {
-      "i": 112,
-      "d": 112,
-      "pidx": 176,
-      "abilities": ["Solid Rock", "Reckless", "Lightningrod"],
-      "s": "112_f0",
-      "t": ["Ground", "Rock"],
-      "st": [105, 130, 120, 45, 45, 40]
-    },
-    "Turtonator": {
-      "i": 931,
-      "d": 776,
-      "pidx": 1064,
-      "abilities": ["Well-Baked Body", "Bulletproof", "Shell Armor"],
-      "s": "931_f0",
-      "t": ["Fire", "Dragon"],
-      "st": [75, 73, 135, 100, 90, 42]
-    },
-    "Flygon": {
-      "i": 330,
-      "d": 330,
-      "pidx": 440,
-      "abilities": ["Levitate", "Tinted Lens", "Sand Stream"],
-      "s": "330_f0",
-      "t": ["Ground", "Dragon"],
-      "st": [85, 110, 80, 100, 80, 100]
-    },
-    "Hippowdon": {
-      "i": 450,
-      "d": 450,
-      "pidx": 587,
-      "abilities": ["Sand Stream", "Sand Force", "Solid Rock"],
-      "s": "450_f0",
-      "t": ["Ground"],
-      "st": [108, 112, 118, 68, 72, 47]
-    },
-    "Krookodile": {
-      "i": 553,
-      "d": 553,
-      "pidx": 729,
-      "abilities": ["Intimidate", "Moxie", "Strong Jaw"],
-      "s": "553_f0",
-      "t": ["Ground", "Dark"],
-      "st": [95, 122, 80, 65, 72, 96]
-    },
-    "Gible": {
-      "i": 443,
-      "d": 443,
-      "pidx": 576,
-      "abilities": ["Rough Skin", "Sand Force", "Sand Veil"],
-      "s": "443_f0",
-      "t": ["Dragon", "Ground"],
-      "st": [64, 80, 51, 46, 51, 48]
-    },
-    "Runerigus": {
-      "i": 1067,
-      "d": 867,
-      "pidx": 1178,
+    "Galarian Yamask": {
+      "i": 1389,
+      "d": 562,
+      "pidx": 744,
       "abilities": ["Iron Barbs", "Wandering Spirit"],
-      "s": "1067_f0",
+      "s": "562_f1",
       "t": ["Ground", "Ghost"],
-      "st": [78, 100, 145, 50, 105, 37]
+      "st": [43, 60, 96, 35, 71, 35]
     },
-    "Bronzor": {
-      "i": 436,
-      "d": 436,
-      "pidx": 569,
-      "abilities": ["Levitate", "Heatproof", "Heavy Metal"],
-      "s": "436_f0",
-      "t": ["Steel", "Psychic"],
-      "st": [63, 34, 92, 30, 92, 29]
-    },
-    "Cubone": {
-      "i": 104,
-      "d": 104,
-      "pidx": 166,
-      "abilities": ["Rock Head", "Lightningrod", "Battle Armor"],
-      "s": "104_f0",
-      "t": ["Ground"],
-      "st": [56, 60, 101, 46, 56, 41]
-    },
-    "Elgyem": {
-      "i": 605,
-      "d": 605,
-      "pidx": 791,
-      "abilities": ["Analytic", "Psychic Surge", "Telepathy"],
-      "s": "605_f0",
-      "t": ["Psychic"],
-      "st": [61, 61, 61, 95, 61, 36]
-    },
-    "Gimmighoul": {
-      "i": 904,
-      "d": 999,
-      "pidx": 1340,
-      "abilities": ["Rattled"],
-      "s": "904_f0",
-      "t": ["Ghost"],
-      "st": [51, 36, 76, 85, 76, 16]
+    "Natu": {
+      "i": 177,
+      "d": 177,
+      "pidx": 262,
+      "abilities": ["Magic Bounce", "Tinted Lens", "Synchronize"],
+      "s": "177_f0",
+      "t": ["Psychic", "Flying"],
+      "st": [46, 56, 51, 80, 51, 76]
     },
     "Herdier": {
       "i": 507,
@@ -2057,15 +1958,6 @@
       "t": ["Dragon"],
       "st": [61, 84, 65, 70, 70, 70]
     },
-    "Basculegion": {
-      "i": 958,
-      "d": 902,
-      "pidx": 1228,
-      "abilities": ["Adaptability", "Swift Swim", "Mold Breaker"],
-      "s": "958_f0",
-      "t": ["Water", "Ghost"],
-      "st": [120, 115, 68, 85, 77, 80]
-    },
     "Drednaw": {
       "i": 744,
       "d": 834,
@@ -2083,15 +1975,6 @@
       "s": "158_f0",
       "t": ["Water"],
       "st": [50, 65, 64, 44, 48, 43]
-    },
-    "Sharpedo": {
-      "i": 319,
-      "d": 319,
-      "pidx": 427,
-      "abilities": ["Speed Boost", "Rough Skin", "Infiltrator"],
-      "s": "319_f0",
-      "t": ["Water", "Dark"],
-      "st": [72, 125, 45, 100, 45, 103]
     },
     "Drakloak": {
       "i": 935,
@@ -2111,15 +1994,6 @@
       "t": ["Flying", "Dragon"],
       "st": [50, 40, 45, 55, 50, 65]
     },
-    "Heatmor": {
-      "i": 631,
-      "d": 631,
-      "pidx": 821,
-      "abilities": ["Flash Fire", "Tough Claws", "White Smoke"],
-      "s": "631_f0",
-      "t": ["Fire", "Steel"],
-      "st": [92, 100, 78, 115, 78, 77]
-    },
     "Durant": {
       "i": 632,
       "d": 632,
@@ -2129,14 +2003,50 @@
       "t": ["Bug", "Steel"],
       "st": [64, 115, 115, 48, 54, 114]
     },
-    "Aggron": {
-      "i": 306,
-      "d": 306,
-      "pidx": 411,
-      "abilities": ["Rock Head", "Heavy Metal", "Filter"],
-      "s": "306_f0",
-      "t": ["Steel"],
-      "st": [80, 120, 180, 50, 65, 50]
+    "Heatmor": {
+      "i": 631,
+      "d": 631,
+      "pidx": 821,
+      "abilities": ["Flash Fire", "Tough Claws", "White Smoke"],
+      "s": "631_f0",
+      "t": ["Fire", "Steel"],
+      "st": [92, 100, 78, 115, 78, 77]
+    },
+    "Rhydon": {
+      "i": 112,
+      "d": 112,
+      "pidx": 176,
+      "abilities": ["Solid Rock", "Reckless", "Lightningrod"],
+      "s": "112_f0",
+      "t": ["Ground", "Rock"],
+      "st": [105, 130, 120, 45, 45, 40]
+    },
+    "Audino": {
+      "i": 531,
+      "d": 531,
+      "pidx": 702,
+      "abilities": ["Regenerator", "Magic Bounce", "Healer"],
+      "s": "531_f0",
+      "t": ["Normal", "Fairy"],
+      "st": [112, 60, 98, 90, 98, 62]
+    },
+    "Swoobat": {
+      "i": 528,
+      "d": 528,
+      "pidx": 698,
+      "abilities": ["Simple", "Unaware", "Tinted Lens"],
+      "s": "528_f0",
+      "t": ["Psychic", "Flying"],
+      "st": [75, 57, 65, 92, 65, 116]
+    },
+    "Poliwag": {
+      "i": 60,
+      "d": 60,
+      "pidx": 102,
+      "abilities": ["Water Absorb", "Swift Swim", "Iron Fist"],
+      "s": "60_f0",
+      "t": ["Water"],
+      "st": [51, 60, 47, 46, 46, 90]
     },
     "Poliwhirl": {
       "i": 61,
@@ -2147,15 +2057,6 @@
       "t": ["Water"],
       "st": [73, 69, 69, 54, 54, 90]
     },
-    "Basculin": {
-      "i": 550,
-      "d": 550,
-      "pidx": 724,
-      "abilities": ["Adaptability", "Rock Head", "Mold Breaker"],
-      "s": "550_f0",
-      "t": ["Water"],
-      "st": [78, 112, 70, 80, 65, 110]
-    },
     "Poliwrath": {
       "i": 62,
       "d": 62,
@@ -2164,15 +2065,6 @@
       "s": "62_f0",
       "t": ["Water", "Fighting"],
       "st": [95, 105, 100, 70, 90, 70]
-    },
-    "Zweilous": {
-      "i": 634,
-      "d": 634,
-      "pidx": 824,
-      "abilities": ["Hustle", "Levitate", "--"],
-      "s": "634_f0",
-      "t": ["Dark", "Dragon"],
-      "st": [72, 85, 70, 65, 70, 58]
     },
     "Mienshao": {
       "i": 620,
@@ -2192,14 +2084,41 @@
       "t": ["Dark", "Steel"],
       "st": [65, 125, 100, 60, 70, 70]
     },
-    "Corviknight": {
-      "i": 757,
-      "d": 823,
-      "pidx": 1122,
-      "abilities": ["Mirror Armor", "Stamina", "Pressure"],
-      "s": "757_f0",
-      "t": ["Flying", "Steel"],
-      "st": [100, 92, 108, 53, 90, 72]
+    "Bouffalant": {
+      "i": 626,
+      "d": 626,
+      "pidx": 815,
+      "abilities": ["Reckless", "Sap Sipper", "Rock Head"],
+      "s": "626_f0",
+      "t": ["Normal", "Ground"],
+      "st": [105, 125, 102, 40, 98, 70]
+    },
+    "Rufflet": {
+      "i": 627,
+      "d": 627,
+      "pidx": 816,
+      "abilities": ["Sheer Force", "Defiant", "Keen Eye"],
+      "s": "627_f0",
+      "t": ["Normal", "Flying"],
+      "st": [74, 87, 54, 41, 54, 64]
+    },
+    "Scrafty": {
+      "i": 560,
+      "d": 560,
+      "pidx": 740,
+      "abilities": ["Intimidate", "Moxie", "Shed Skin"],
+      "s": "560_f0",
+      "t": ["Dark", "Fighting"],
+      "st": [72, 100, 115, 45, 115, 63]
+    },
+    "Vullaby": {
+      "i": 629,
+      "d": 629,
+      "pidx": 819,
+      "abilities": ["Overcoat", "Regenerator", "Weak Armor"],
+      "s": "629_f0",
+      "t": ["Dark", "Flying"],
+      "st": [74, 59, 79, 49, 69, 64]
     },
     "Braviary": {
       "i": 628,
@@ -2219,6 +2138,15 @@
       "t": ["Dark", "Flying"],
       "st": [112, 65, 108, 55, 100, 85]
     },
+    "Archeops": {
+      "i": 567,
+      "d": 567,
+      "pidx": 749,
+      "abilities": ["Rock Head", "Tough Claws", "Early Bird"],
+      "s": "567_f0",
+      "t": ["Rock", "Flying"],
+      "st": [75, 130, 65, 100, 65, 110]
+    },
     "Staraptor": {
       "i": 398,
       "d": 398,
@@ -2228,23 +2156,14 @@
       "t": ["Fighting", "Flying"],
       "st": [90, 125, 72, 50, 65, 108]
     },
-    "Garchomp": {
-      "i": 445,
-      "d": 445,
-      "pidx": 578,
-      "abilities": ["Rough Skin", "Sand Force", "Sand Veil"],
-      "s": "445_f0",
-      "t": ["Dragon", "Ground"],
-      "st": [108, 130, 95, 80, 85, 102]
-    },
-    "Salamence": {
-      "i": 373,
-      "d": 373,
-      "pidx": 492,
-      "abilities": ["Intimidate", "Moxie", "Rock Head"],
-      "s": "373_f0",
-      "t": ["Dragon", "Flying"],
-      "st": [95, 135, 80, 110, 80, 100]
+    "Talonflame": {
+      "i": 715,
+      "d": 663,
+      "pidx": 865,
+      "abilities": ["Gale Wings", "Flame Body", "Reckless"],
+      "s": "715_f0",
+      "t": ["Fire", "Flying"],
+      "st": [82, 90, 72, 74, 71, 126]
     },
     "Fennekin": {
       "i": 812,
@@ -2255,59 +2174,14 @@
       "t": ["Fire"],
       "st": [40, 45, 40, 62, 60, 60]
     },
-    "Audino": {
-      "i": 531,
-      "d": 531,
-      "pidx": 702,
-      "abilities": ["Regenerator", "Magic Bounce", "Healer"],
-      "s": "531_f0",
-      "t": ["Normal", "Fairy"],
-      "st": [112, 60, 98, 90, 98, 62]
-    },
-    "Hydreigon": {
-      "i": 635,
-      "d": 635,
-      "pidx": 825,
-      "abilities": ["Levitate", "--"],
-      "s": "635_f0",
+    "Zweilous": {
+      "i": 634,
+      "d": 634,
+      "pidx": 824,
+      "abilities": ["Hustle", "Levitate", "--"],
+      "s": "634_f0",
       "t": ["Dark", "Dragon"],
-      "st": [92, 105, 90, 125, 90, 98]
-    },
-    "Archaludon": {
-      "i": 1020,
-      "d": 1018,
-      "pidx": 1362,
-      "abilities": ["Stamina", "Sturdy", "Stalwart"],
-      "s": "1020_f0",
-      "t": ["Steel", "Dragon"],
-      "st": [90, 105, 130, 125, 65, 85]
-    },
-    "Dragapult": {
-      "i": 936,
-      "d": 887,
-      "pidx": 1205,
-      "abilities": ["Clear Body", "Infiltrator", "Cursed Body"],
-      "s": "936_f0",
-      "t": ["Dragon", "Ghost"],
-      "st": [88, 120, 75, 100, 75, 142]
-    },
-    "Metagross": {
-      "i": 376,
-      "d": 376,
-      "pidx": 496,
-      "abilities": ["Clear Body", "Light Metal", "Analytic"],
-      "s": "376_f0",
-      "t": ["Steel", "Psychic"],
-      "st": [80, 135, 130, 95, 90, 70]
-    },
-    "Tyranitar": {
-      "i": 248,
-      "d": 248,
-      "pidx": 344,
-      "abilities": ["Sand Stream", "Solid Rock", "Unnerve"],
-      "s": "248_f0",
-      "t": ["Rock", "Dark"],
-      "st": [100, 134, 110, 95, 100, 61]
+      "st": [72, 85, 70, 65, 70, 58]
     },
     "Cetitan": {
       "i": 955,
@@ -2335,6 +2209,15 @@
       "s": "473_f0",
       "t": ["Ice", "Ground"],
       "st": [110, 130, 80, 70, 60, 80]
+    },
+    "Metagross": {
+      "i": 376,
+      "d": 376,
+      "pidx": 496,
+      "abilities": ["Clear Body", "Light Metal", "Analytic"],
+      "s": "376_f0",
+      "t": ["Steel", "Psychic"],
+      "st": [80, 135, 130, 95, 90, 70]
     },
     "Tangrowth": {
       "i": 465,
@@ -2408,6 +2291,24 @@
       "t": ["Dragon", "Flying"],
       "st": [91, 134, 95, 100, 100, 80]
     },
+    "Garchomp": {
+      "i": 445,
+      "d": 445,
+      "pidx": 578,
+      "abilities": ["Rough Skin", "Sand Force", "Sand Veil"],
+      "s": "445_f0",
+      "t": ["Dragon", "Ground"],
+      "st": [108, 130, 95, 80, 85, 102]
+    },
+    "Hydreigon": {
+      "i": 635,
+      "d": 635,
+      "pidx": 825,
+      "abilities": ["Levitate", "--"],
+      "s": "635_f0",
+      "t": ["Dark", "Dragon"],
+      "st": [92, 105, 90, 125, 90, 98]
+    },
     "Crustle": {
       "i": 558,
       "d": 558,
@@ -2416,15 +2317,6 @@
       "s": "558_f0",
       "t": ["Bug", "Rock"],
       "st": [78, 112, 128, 65, 82, 50]
-    },
-    "Scrafty": {
-      "i": 560,
-      "d": 560,
-      "pidx": 740,
-      "abilities": ["Intimidate", "Moxie", "Shed Skin"],
-      "s": "560_f0",
-      "t": ["Dark", "Fighting"],
-      "st": [72, 100, 115, 45, 115, 63]
     },
     "Porygon2": {
       "i": 233,
@@ -2516,23 +2408,14 @@
       "t": ["Water", "Flying"],
       "st": [90, 40, 75, 92, 140, 73]
     },
-    "Starmie": {
-      "i": 121,
-      "d": 121,
-      "pidx": 186,
-      "abilities": ["Natural Cure", "Analytic", "Competitive"],
-      "s": "121_f0",
-      "t": ["Water", "Psychic"],
-      "st": [65, 75, 85, 105, 85, 115]
-    },
-    "Tentacruel": {
-      "i": 73,
-      "d": 73,
-      "pidx": 118,
-      "abilities": ["Clear Body", "Corrosion", "Liquid Ooze"],
-      "s": "73_f0",
-      "t": ["Water", "Poison"],
-      "st": [85, 70, 72, 92, 120, 101]
+    "Wailmer": {
+      "i": 320,
+      "d": 320,
+      "pidx": 429,
+      "abilities": ["Thick Fat", "Multiscale", "Water Veil"],
+      "s": "320_f0",
+      "t": ["Water"],
+      "st": [130, 55, 55, 70, 55, 35]
     },
     "Wailord": {
       "i": 321,
@@ -2543,50 +2426,41 @@
       "t": ["Water"],
       "st": [170, 55, 70, 105, 65, 35]
     },
-    "Cramorant": {
-      "i": 865,
-      "d": 845,
-      "pidx": 1149,
-      "abilities": ["Gulp Missile", "Swift Swim", "Drizzle"],
-      "s": "865_f0",
-      "t": ["Flying", "Water"],
-      "st": [82, 60, 75, 112, 98, 98]
+    "Palafin": {
+      "i": 938,
+      "d": 964,
+      "pidx": 1297,
+      "abilities": ["Zero to Hero"],
+      "s": "938_f0",
+      "t": ["Water"],
+      "st": [100, 70, 72, 53, 62, 100]
     },
-    "Cloyster": {
-      "i": 91,
-      "d": 91,
-      "pidx": 147,
-      "abilities": ["Skill Link", "Overcoat", "Filter"],
-      "s": "91_f0",
+    "Huntail": {
+      "i": 367,
+      "d": 367,
+      "pidx": 486,
+      "abilities": ["Strong Jaw", "Swift Swim", "Moxie"],
+      "s": "367_f0",
+      "t": ["Water", "Dark"],
+      "st": [65, 112, 108, 94, 75, 61]
+    },
+    "Relicanth": {
+      "i": 369,
+      "d": 369,
+      "pidx": 488,
+      "abilities": ["Rock Head", "Swift Swim", "Sturdy"],
+      "s": "369_f0",
+      "t": ["Water", "Rock"],
+      "st": [105, 105, 130, 45, 70, 65]
+    },
+    "Gorebyss": {
+      "i": 368,
+      "d": 368,
+      "pidx": 487,
+      "abilities": ["Swift Swim", "Dazzling", "Hydration"],
+      "s": "368_f0",
       "t": ["Water", "Ice"],
-      "st": [55, 100, 180, 85, 50, 70]
-    },
-    "Lanturn": {
-      "i": 171,
-      "d": 171,
-      "pidx": 256,
-      "abilities": ["Volt Absorb", "Water Absorb", "Natural Cure"],
-      "s": "171_f0",
-      "t": ["Water", "Electric"],
-      "st": [125, 58, 68, 92, 90, 72]
-    },
-    "Toxapex": {
-      "i": 822,
-      "d": 748,
-      "pidx": 1011,
-      "abilities": ["Regenerator", "Merciless", "Iron Barbs"],
-      "s": "822_f0",
-      "t": ["Poison", "Water"],
-      "st": [55, 63, 152, 58, 142, 35]
-    },
-    "Ducklett": {
-      "i": 580,
-      "d": 580,
-      "pidx": 765,
-      "abilities": ["No Guard", "Drizzle", "Serene Grace"],
-      "s": "580_f0",
-      "t": ["Water", "Flying"],
-      "st": [68, 54, 56, 50, 56, 61]
+      "st": [65, 84, 105, 120, 80, 61]
     },
     "Taillow": {
       "i": 276,
@@ -2732,15 +2606,6 @@
       "t": ["Water", "Psychic"],
       "st": [90, 115, 73, 68, 65, 94]
     },
-    "Swanna": {
-      "i": 581,
-      "d": 581,
-      "pidx": 766,
-      "abilities": ["No Guard", "Drizzle", "Serene Grace"],
-      "s": "581_f0",
-      "t": ["Water", "Flying"],
-      "st": [80, 77, 68, 102, 68, 105]
-    },
     "Swellow": {
       "i": 277,
       "d": 277,
@@ -2749,6 +2614,15 @@
       "s": "277_f0",
       "t": ["Normal", "Flying"],
       "st": [65, 95, 65, 85, 55, 130]
+    },
+    "Pelipper": {
+      "i": 279,
+      "d": 279,
+      "pidx": 381,
+      "abilities": ["Drizzle", "Rain Dish", "Natural Cure"],
+      "s": "279_f0",
+      "t": ["Water", "Flying"],
+      "st": [72, 50, 105, 103, 80, 70]
     },
     "Lillipup": {
       "i": 506,
@@ -2839,6 +2713,15 @@
       "s": "427_f0",
       "t": ["Normal"],
       "st": [59, 70, 48, 48, 60, 89]
+    },
+    "Magikarp": {
+      "i": 129,
+      "d": 129,
+      "pidx": 200,
+      "abilities": ["Intimidate", "Moxie", "Multiscale"],
+      "s": "129_f0",
+      "t": ["Water"],
+      "st": [35, 39, 70, 30, 35, 81]
     },
     "Surskit": {
       "i": 283,
@@ -3020,6 +2903,24 @@
       "t": ["Fairy", "Steel"],
       "st": [60, 55, 55, 45, 74, 68]
     },
+    "Corphish": {
+      "i": 341,
+      "d": 341,
+      "pidx": 452,
+      "abilities": ["Adaptability", "Tough Claws", "Hyper Cutter"],
+      "s": "341_f0",
+      "t": ["Water"],
+      "st": [49, 90, 71, 56, 41, 41]
+    },
+    "Goldeen": {
+      "i": 118,
+      "d": 118,
+      "pidx": 183,
+      "abilities": ["Lightningrod", "Swift Swim", "Water Veil"],
+      "s": "118_f0",
+      "t": ["Water"],
+      "st": [51, 77, 66, 41, 56, 69]
+    },
     "Geodude": {
       "i": 74,
       "d": 74,
@@ -3065,6 +2966,15 @@
       "t": ["Rock", "Poison"],
       "st": [52, 39, 46, 109, 64, 64]
     },
+    "Chewtle": {
+      "i": 743,
+      "d": 833,
+      "pidx": 1134,
+      "abilities": ["Strong Jaw", "Swift Swim", "Solid Rock"],
+      "s": "743_f0",
+      "t": ["Water"],
+      "st": [60, 74, 60, 48, 48, 54]
+    },
     "Slowpoke": {
       "i": 79,
       "d": 79,
@@ -3073,6 +2983,15 @@
       "s": "79_f0",
       "t": ["Water", "Psychic"],
       "st": [96, 75, 71, 46, 46, 21]
+    },
+    "Barboach": {
+      "i": 339,
+      "d": 339,
+      "pidx": 450,
+      "abilities": ["Water Absorb", "Simple", "Hydration"],
+      "s": "339_f0",
+      "t": ["Water", "Ground"],
+      "st": [65, 69, 53, 50, 51, 60]
     },
     "Tirtouga": {
       "i": 564,
@@ -3110,15 +3029,6 @@
       "t": ["Fire"],
       "st": [50, 60, 50, 60, 50, 45]
     },
-    "Sandshrew": {
-      "i": 27,
-      "d": 27,
-      "pidx": 56,
-      "abilities": ["Sand Rush", "Tough Claws", "Sand Veil"],
-      "s": "27_f0",
-      "t": ["Ground"],
-      "st": [56, 85, 91, 26, 36, 46]
-    },
     "Scraggy": {
       "i": 559,
       "d": 559,
@@ -3145,6 +3055,33 @@
       "s": "794_f0",
       "t": ["Ground"],
       "st": [58, 67, 81, 41, 56, 52]
+    },
+    "Clauncher": {
+      "i": 860,
+      "d": 692,
+      "pidx": 935,
+      "abilities": ["Mega Launcher", "Filter", "Sniper"],
+      "s": "860_f0",
+      "t": ["Water"],
+      "st": [56, 59, 68, 68, 69, 50]
+    },
+    "Staryu": {
+      "i": 120,
+      "d": 120,
+      "pidx": 185,
+      "abilities": ["Natural Cure", "Analytic", "Competitive"],
+      "s": "120_f0",
+      "t": ["Water"],
+      "st": [36, 51, 61, 80, 61, 91]
+    },
+    "Finizen": {
+      "i": 937,
+      "d": 963,
+      "pidx": 1296,
+      "abilities": ["Water Veil"],
+      "s": "937_f0",
+      "t": ["Water"],
+      "st": [76, 55, 46, 51, 46, 81]
     },
     "Wiglett": {
       "i": 749,
@@ -3308,15 +3245,6 @@
       "t": ["Ground", "Grass"],
       "st": [46, 46, 41, 60, 106, 76]
     },
-    "Camerupt": {
-      "i": 323,
-      "d": 323,
-      "pidx": 432,
-      "abilities": ["Solid Rock", "Earth Eater", "Anger Point"],
-      "s": "323_f0",
-      "t": ["Fire", "Ground"],
-      "st": [85, 100, 80, 115, 85, 45]
-    },
     "Pincurchin": {
       "i": 866,
       "d": 871,
@@ -3397,15 +3325,6 @@
       "s": "751_f0",
       "t": ["Grass", "Ground"],
       "st": [70, 69, 52, 66, 61, 56]
-    },
-    "Rufflet": {
-      "i": 627,
-      "d": 627,
-      "pidx": 816,
-      "abilities": ["Sheer Force", "Defiant", "Keen Eye"],
-      "s": "627_f0",
-      "t": ["Normal", "Flying"],
-      "st": [74, 87, 54, 41, 54, 64]
     },
     "Furfrou": {
       "i": 915,
@@ -3550,6 +3469,15 @@
       "s": "748_f0",
       "t": ["Electric"],
       "st": [112, 64, 95, 110, 89, 45]
+    },
+    "Whiscash": {
+      "i": 340,
+      "d": 340,
+      "pidx": 451,
+      "abilities": ["Water Absorb", "Simple", "Hydration"],
+      "s": "340_f0",
+      "t": ["Water", "Ground"],
+      "st": [115, 108, 88, 50, 84, 60]
     },
     "Skorupi": {
       "i": 451,
@@ -3758,24 +3686,6 @@
       "t": ["Grass", "Dragon"],
       "st": [60, 60, 75, 60, 75, 83]
     },
-    "Vullaby": {
-      "i": 629,
-      "d": 629,
-      "pidx": 819,
-      "abilities": ["Overcoat", "Regenerator", "Weak Armor"],
-      "s": "629_f0",
-      "t": ["Dark", "Flying"],
-      "st": [74, 59, 79, 49, 69, 64]
-    },
-    "Bouffalant": {
-      "i": 626,
-      "d": 626,
-      "pidx": 815,
-      "abilities": ["Reckless", "Sap Sipper", "Rock Head"],
-      "s": "626_f0",
-      "t": ["Normal", "Ground"],
-      "st": [105, 125, 102, 40, 98, 70]
-    },
     "Greedent": {
       "i": 726,
       "d": 820,
@@ -3956,15 +3866,6 @@
       "t": ["Dark", "Fairy"],
       "st": [70, 130, 65, 65, 65, 105]
     },
-    "Archeops": {
-      "i": 567,
-      "d": 567,
-      "pidx": 749,
-      "abilities": ["Rock Head", "Tough Claws", "Early Bird"],
-      "s": "567_f0",
-      "t": ["Rock", "Flying"],
-      "st": [75, 130, 65, 100, 65, 110]
-    },
     "Bombirdier": {
       "i": 857,
       "d": 962,
@@ -4019,6 +3920,15 @@
       "t": ["Water"],
       "st": [50, 40, 40, 70, 40, 70]
     },
+    "Toxapex": {
+      "i": 822,
+      "d": 748,
+      "pidx": 1011,
+      "abilities": ["Regenerator", "Merciless", "Iron Barbs"],
+      "s": "822_f0",
+      "t": ["Poison", "Water"],
+      "st": [55, 63, 152, 58, 142, 35]
+    },
     "Tropius": {
       "i": 357,
       "d": 357,
@@ -4054,15 +3964,6 @@
       "s": "946_f0",
       "t": ["Normal", "Dragon"],
       "st": [88, 60, 90, 138, 98, 41]
-    },
-    "Beheeyem": {
-      "i": 606,
-      "d": 606,
-      "pidx": 792,
-      "abilities": ["Analytic", "Psychic Surge", "Telepathy"],
-      "s": "606_f0",
-      "t": ["Psychic"],
-      "st": [88, 65, 85, 135, 105, 57]
     },
     "Sprigatito": {
       "i": 991,
@@ -4127,15 +4028,6 @@
       "t": ["Psychic", "Fairy"],
       "st": [62, 90, 98, 138, 108, 29]
     },
-    "Ninetales": {
-      "i": 38,
-      "d": 38,
-      "pidx": 71,
-      "abilities": ["Flash Fire", "Drought", "Serene Grace"],
-      "s": "38_f0",
-      "t": ["Fire", "Fairy"],
-      "st": [78, 61, 75, 101, 105, 105]
-    },
     "Noctowl": {
       "i": 164,
       "d": 164,
@@ -4199,6 +4091,15 @@
       "t": ["Dark", "Fairy"],
       "st": [98, 122, 70, 95, 80, 60]
     },
+    "Archaludon": {
+      "i": 1020,
+      "d": 1018,
+      "pidx": 1362,
+      "abilities": ["Stamina", "Sturdy", "Stalwart"],
+      "s": "1020_f0",
+      "t": ["Steel", "Dragon"],
+      "st": [90, 105, 130, 125, 65, 85]
+    },
     "Kangaskhan": {
       "i": 115,
       "d": 115,
@@ -4253,6 +4154,15 @@
       "t": ["Ground", "Normal"],
       "st": [130, 140, 105, 45, 80, 50]
     },
+    "Tyranitar": {
+      "i": 248,
+      "d": 248,
+      "pidx": 344,
+      "abilities": ["Sand Stream", "Solid Rock", "Unnerve"],
+      "s": "248_f0",
+      "t": ["Rock", "Dark"],
+      "st": [100, 134, 110, 95, 100, 61]
+    },
     "Rhyperior": {
       "i": 464,
       "d": 464,
@@ -4261,6 +4171,15 @@
       "s": "464_f0",
       "t": ["Ground", "Rock"],
       "st": [115, 140, 130, 55, 55, 40]
+    },
+    "Hippowdon": {
+      "i": 450,
+      "d": 450,
+      "pidx": 587,
+      "abilities": ["Sand Stream", "Sand Force", "Solid Rock"],
+      "s": "450_f0",
+      "t": ["Ground"],
+      "st": [108, 112, 118, 68, 72, 47]
     },
     "Nidorina": {
       "i": 30,
@@ -4379,6 +4298,15 @@
       "t": ["Water", "Bug"],
       "st": [48, 50, 62, 50, 82, 37]
     },
+    "Cramorant": {
+      "i": 865,
+      "d": 845,
+      "pidx": 1149,
+      "abilities": ["Gulp Missile", "Swift Swim", "Drizzle"],
+      "s": "865_f0",
+      "t": ["Flying", "Water"],
+      "st": [82, 60, 75, 112, 98, 98]
+    },
     "Cursola": {
       "i": 1023,
       "d": 864,
@@ -4396,6 +4324,15 @@
       "s": "224_f0",
       "t": ["Water", "Fire"],
       "st": [88, 105, 85, 120, 85, 57]
+    },
+    "Cloyster": {
+      "i": 91,
+      "d": 91,
+      "pidx": 147,
+      "abilities": ["Skill Link", "Overcoat", "Filter"],
+      "s": "91_f0",
+      "t": ["Water", "Ice"],
+      "st": [55, 100, 180, 85, 50, 70]
     },
     "Klawf": {
       "i": 817,
@@ -4415,6 +4352,15 @@
       "t": ["Psychic"],
       "st": [40, 45, 40, 65, 40, 85]
     },
+    "Cubone": {
+      "i": 104,
+      "d": 104,
+      "pidx": 166,
+      "abilities": ["Rock Head", "Lightningrod", "Battle Armor"],
+      "s": "104_f0",
+      "t": ["Ground"],
+      "st": [56, 60, 101, 46, 56, 41]
+    },
     "Helioptile": {
       "i": 803,
       "d": 694,
@@ -4423,6 +4369,15 @@
       "s": "803_f0",
       "t": ["Electric", "Normal"],
       "st": [54, 48, 43, 71, 53, 80]
+    },
+    "Bronzor": {
+      "i": 436,
+      "d": 436,
+      "pidx": 569,
+      "abilities": ["Levitate", "Heatproof", "Heavy Metal"],
+      "s": "436_f0",
+      "t": ["Steel", "Psychic"],
+      "st": [63, 34, 92, 30, 92, 29]
     },
     "Bunnelby": {
       "i": 769,
@@ -4540,6 +4495,15 @@
       "s": "203_f0",
       "t": ["Normal", "Psychic"],
       "st": [70, 80, 65, 90, 65, 85]
+    },
+    "Gimmighoul": {
+      "i": 904,
+      "d": 999,
+      "pidx": 1340,
+      "abilities": ["Rattled"],
+      "s": "904_f0",
+      "t": ["Ghost"],
+      "st": [51, 36, 76, 85, 76, 16]
     },
     "Poltchageist": {
       "i": 1050,
@@ -4685,6 +4649,15 @@
       "t": ["Normal"],
       "st": [55, 68, 49, 42, 49, 52]
     },
+    "Wooper": {
+      "i": 194,
+      "d": 194,
+      "pidx": 280,
+      "abilities": ["Unaware", "Water Absorb", "Thick Fat"],
+      "s": "194_f0",
+      "t": ["Water", "Ground"],
+      "st": [70, 60, 60, 40, 40, 30]
+    },
     "Greavard": {
       "i": 926,
       "d": 971,
@@ -4693,6 +4666,15 @@
       "s": "926_f0",
       "t": ["Ghost"],
       "st": [60, 71, 70, 40, 65, 44]
+    },
+    "Skrelp": {
+      "i": 737,
+      "d": 690,
+      "pidx": 932,
+      "abilities": ["Adaptability", "Merciless", "Poison Touch"],
+      "s": "737_f0",
+      "t": ["Poison", "Water"],
+      "st": [56, 70, 66, 66, 66, 36]
     },
     "Crabrawler": {
       "i": 907,
@@ -4792,6 +4774,15 @@
       "s": "723_f0",
       "t": ["Rock"],
       "st": [55, 75, 50, 40, 50, 70]
+    },
+    "Mareanie": {
+      "i": 821,
+      "d": 747,
+      "pidx": 1010,
+      "abilities": ["Regenerator", "Merciless", "Iron Barbs"],
+      "s": "821_f0",
+      "t": ["Poison", "Water"],
+      "st": [55, 63, 69, 55, 58, 45]
     },
     "Chesnaught": {
       "i": 811,
@@ -4928,14 +4919,23 @@
       "t": ["Electric", "Ground"],
       "st": [85, 81, 97, 121, 85, 101]
     },
-    "Palafin": {
-      "i": 938,
-      "d": 964,
-      "pidx": 1297,
-      "abilities": ["Zero to Hero"],
-      "s": "938_f0",
-      "t": ["Water"],
-      "st": [100, 70, 72, 53, 62, 100]
+    "Tentacruel": {
+      "i": 73,
+      "d": 73,
+      "pidx": 118,
+      "abilities": ["Clear Body", "Corrosion", "Liquid Ooze"],
+      "s": "73_f0",
+      "t": ["Water", "Poison"],
+      "st": [85, 70, 72, 92, 120, 101]
+    },
+    "Krabby": {
+      "i": 98,
+      "d": 98,
+      "pidx": 156,
+      "abilities": ["Sheer Force", "Shell Armor", "Hyper Cutter"],
+      "s": "98_f0",
+      "t": ["Water", "Steel"],
+      "st": [36, 115, 96, 31, 31, 56]
     },
     "Seel": {
       "i": 86,
@@ -4973,15 +4973,6 @@
       "t": ["Dark", "Psychic"],
       "st": [63, 64, 63, 47, 56, 55]
     },
-    "Wailmer": {
-      "i": 320,
-      "d": 320,
-      "pidx": 429,
-      "abilities": ["Thick Fat", "Multiscale", "Water Veil"],
-      "s": "320_f0",
-      "t": ["Water"],
-      "st": [130, 55, 55, 70, 55, 35]
-    },
     "Spheal": {
       "i": 363,
       "d": 363,
@@ -4990,6 +4981,42 @@
       "s": "363_f0",
       "t": ["Ice", "Water"],
       "st": [80, 50, 60, 65, 60, 35]
+    },
+    "Shellder": {
+      "i": 90,
+      "d": 90,
+      "pidx": 146,
+      "abilities": ["Skill Link", "Overcoat", "Filter"],
+      "s": "90_f0",
+      "t": ["Water"],
+      "st": [36, 75, 106, 51, 31, 46]
+    },
+    "Tentacool": {
+      "i": 72,
+      "d": 72,
+      "pidx": 117,
+      "abilities": ["Clear Body", "Rain Dish", "Liquid Ooze"],
+      "s": "72_f0",
+      "t": ["Water", "Poison"],
+      "st": [46, 46, 41, 60, 106, 76]
+    },
+    "Mantyke": {
+      "i": 458,
+      "d": 458,
+      "pidx": 595,
+      "abilities": ["Water Absorb", "Swift Swim", "Drizzle"],
+      "s": "458_f0",
+      "t": ["Water", "Flying"],
+      "st": [51, 26, 56, 70, 126, 56]
+    },
+    "Chinchou": {
+      "i": 170,
+      "d": 170,
+      "pidx": 255,
+      "abilities": ["Volt Absorb", "Water Absorb", "Natural Cure"],
+      "s": "170_f0",
+      "t": ["Water", "Electric"],
+      "st": [82, 44, 44, 66, 62, 72]
     },
     "Corsola": {
       "i": 222,
@@ -5387,15 +5414,6 @@
       "t": ["Psychic", "Flying"],
       "st": [72, 75, 75, 105, 78, 100]
     },
-    "Whiscash": {
-      "i": 340,
-      "d": 340,
-      "pidx": 451,
-      "abilities": ["Water Absorb", "Simple", "Hydration"],
-      "s": "340_f0",
-      "t": ["Water", "Ground"],
-      "st": [115, 108, 88, 50, 84, 60]
-    },
     "Anorith": {
       "i": 347,
       "d": 347,
@@ -5458,6 +5476,15 @@
       "s": "929_f0",
       "t": ["Fire", "Flying"],
       "st": [80, 70, 75, 108, 78, 99]
+    },
+    "Lanturn": {
+      "i": 171,
+      "d": 171,
+      "pidx": 256,
+      "abilities": ["Volt Absorb", "Water Absorb", "Natural Cure"],
+      "s": "171_f0",
+      "t": ["Water", "Electric"],
+      "st": [125, 58, 68, 92, 90, 72]
     },
     "Hariyama": {
       "i": 297,
@@ -5612,15 +5639,6 @@
       "t": ["Poison", "Ground"],
       "st": [65, 55, 55, 35, 30, 20]
     },
-    "Swoobat": {
-      "i": 528,
-      "d": 528,
-      "pidx": 698,
-      "abilities": ["Simple", "Unaware", "Tinted Lens"],
-      "s": "528_f0",
-      "t": ["Psychic", "Flying"],
-      "st": [75, 57, 65, 92, 65, 116]
-    },
     "Whismur": {
       "i": 293,
       "d": 293,
@@ -5756,6 +5774,15 @@
       "t": ["Psychic", "Rock"],
       "st": [90, 45, 75, 105, 115, 80]
     },
+    "Starmie": {
+      "i": 121,
+      "d": 121,
+      "pidx": 186,
+      "abilities": ["Natural Cure", "Analytic", "Competitive"],
+      "s": "121_f0",
+      "t": ["Water", "Psychic"],
+      "st": [65, 75, 85, 105, 85, 115]
+    },
     "Floette": {
       "i": 717,
       "d": 670,
@@ -5800,6 +5827,15 @@
       "s": "900_f0",
       "t": ["Grass", "Fighting"],
       "st": [77, 125, 98, 50, 98, 77]
+    },
+    "Barraskewda": {
+      "i": 746,
+      "d": 847,
+      "pidx": 1153,
+      "abilities": ["Swift Swim", "Propeller Tail", "Adaptability"],
+      "s": "746_f0",
+      "t": ["Water"],
+      "st": [65, 128, 62, 60, 55, 136]
     },
     "Hisuian Lilligant": {
       "i": 1381,
@@ -5890,15 +5926,6 @@
       "s": "419_f0",
       "t": ["Water"],
       "st": [85, 110, 60, 75, 60, 120]
-    },
-    "Barraskewda": {
-      "i": 746,
-      "d": 847,
-      "pidx": 1153,
-      "abilities": ["Swift Swim", "Propeller Tail", "Adaptability"],
-      "s": "746_f0",
-      "t": ["Water"],
-      "st": [65, 128, 62, 60, 55, 136]
     },
     "Marowak": {
       "i": 105,
@@ -6287,15 +6314,6 @@
       "t": ["Dragon"],
       "st": [51, 65, 71, 51, 51, 51]
     },
-    "Relicanth": {
-      "i": 369,
-      "d": 369,
-      "pidx": 488,
-      "abilities": ["Rock Head", "Swift Swim", "Sturdy"],
-      "s": "369_f0",
-      "t": ["Water", "Rock"],
-      "st": [105, 105, 130, 45, 70, 65]
-    },
     "Seadra": {
       "i": 117,
       "d": 117,
@@ -6485,6 +6503,15 @@
       "t": ["Rock", "Electric"],
       "st": [100, 134, 110, 70, 84, 72]
     },
+    "Salamence": {
+      "i": 373,
+      "d": 373,
+      "pidx": 492,
+      "abilities": ["Intimidate", "Moxie", "Rock Head"],
+      "s": "373_f0",
+      "t": ["Dragon", "Flying"],
+      "st": [95, 135, 80, 110, 80, 100]
+    },
     "Dusknoir": {
       "i": 477,
       "d": 477,
@@ -6593,15 +6620,6 @@
       "t": ["Steel", "Ground"],
       "st": [80, 135, 230, 55, 100, 30]
     },
-    "Talonflame": {
-      "i": 715,
-      "d": 663,
-      "pidx": 865,
-      "abilities": ["Gale Wings", "Flame Body", "Reckless"],
-      "s": "715_f0",
-      "t": ["Fire", "Flying"],
-      "st": [82, 90, 72, 74, 71, 126]
-    },
     "Pidgeot": {
       "i": 18,
       "d": 18,
@@ -6628,6 +6646,15 @@
       "s": "742_f1",
       "t": ["Bug", "Steel"],
       "st": [75, 150, 175, 70, 120, 40]
+    },
+    "Wyrdeer": {
+      "i": 1009,
+      "d": 899,
+      "pidx": 1224,
+      "abilities": ["Intimidate", "Sap Sipper", "Frisk"],
+      "s": "1009_f0",
+      "t": ["Normal", "Psychic"],
+      "st": [105, 122, 88, 75, 85, 70]
     },
     "Lopunny": {
       "i": 428,
@@ -6664,6 +6691,24 @@
       "s": "130_f1",
       "t": ["Water", "Dark"],
       "st": [95, 155, 109, 70, 130, 81]
+    },
+    "Goodra": {
+      "i": 876,
+      "d": 706,
+      "pidx": 951,
+      "abilities": ["Sap Sipper", "Regenerator", "Gooey"],
+      "s": "876_f0",
+      "t": ["Dragon", "Water"],
+      "st": [90, 90, 80, 115, 150, 75]
+    },
+    "Hydrapple": {
+      "i": 1036,
+      "d": 1019,
+      "pidx": 1363,
+      "abilities": ["Regenerator", "Supersweet Syrup", "Thick Fat"],
+      "s": "1036_f0",
+      "t": ["Grass", "Dragon"],
+      "st": [108, 80, 112, 122, 82, 46]
     },
     "Feraligatr": {
       "i": 160,
@@ -6836,15 +6881,6 @@
       "t": ["Poison", "Ground"],
       "st": [100, 72, 98, 102, 94, 62]
     },
-    "Sudowoodo": {
-      "i": 185,
-      "d": 185,
-      "pidx": 271,
-      "abilities": ["Sturdy", "Rock Head", "Rattled"],
-      "s": "185_f0",
-      "t": ["Rock", "Grass"],
-      "st": [85, 120, 125, 35, 80, 45]
-    },
     "Kabutops": {
       "i": 141,
       "d": 141,
@@ -6854,14 +6890,23 @@
       "t": ["Rock", "Water"],
       "st": [70, 120, 105, 55, 75, 95]
     },
-    "Manectric": {
-      "i": 310,
-      "d": 310,
-      "pidx": 417,
-      "abilities": ["Lightningrod", "Competitive", "Minus"],
-      "s": "310_f0",
-      "t": ["Electric"],
-      "st": [70, 65, 65, 115, 70, 115]
+    "Omastar": {
+      "i": 139,
+      "d": 139,
+      "pidx": 213,
+      "abilities": ["Swift Swim", "Weak Armor", "Shell Armor"],
+      "s": "139_f0",
+      "t": ["Rock", "Water"],
+      "st": [80, 55, 125, 120, 75, 60]
+    },
+    "Coalossal": {
+      "i": 786,
+      "d": 839,
+      "pidx": 1141,
+      "abilities": ["Steam Engine", "Flash Fire", "Well-Baked Body"],
+      "s": "786_f0",
+      "t": ["Steel", "Fire"],
+      "st": [112, 85, 122, 90, 92, 34]
     },
     "Raichu": {
       "i": 26,
@@ -6872,14 +6917,14 @@
       "t": ["Electric"],
       "st": [68, 95, 60, 105, 82, 115]
     },
-    "Jumpluff": {
-      "i": 189,
-      "d": 189,
-      "pidx": 275,
-      "abilities": ["Chlorophyll", "Infiltrator", "Wind Rider"],
-      "s": "189_f0",
-      "t": ["Grass", "Flying"],
-      "st": [80, 65, 75, 75, 95, 115]
+    "Vileplume": {
+      "i": 45,
+      "d": 45,
+      "pidx": 79,
+      "abilities": ["Chlorophyll", "Effect Spore", "Thick Fat"],
+      "s": "45_f0",
+      "t": ["Grass", "Poison"],
+      "st": [85, 80, 92, 118, 95, 50]
     },
     "Victreebel": {
       "i": 71,
@@ -6890,23 +6935,14 @@
       "t": ["Grass", "Poison"],
       "st": [82, 112, 70, 110, 72, 74]
     },
-    "Vileplume": {
-      "i": 45,
-      "d": 45,
-      "pidx": 79,
-      "abilities": ["Chlorophyll", "Effect Spore", "Thick Fat"],
-      "s": "45_f0",
-      "t": ["Grass", "Poison"],
-      "st": [85, 80, 92, 118, 95, 50]
-    },
-    "Hypno": {
-      "i": 97,
-      "d": 97,
-      "pidx": 155,
-      "abilities": ["Bad Dreams", "No Guard", "Magic Guard"],
-      "s": "97_f0",
-      "t": ["Psychic", "Dark"],
-      "st": [92, 75, 78, 100, 118, 67]
+    "Mr. Mime": {
+      "i": 122,
+      "d": 122,
+      "pidx": 188,
+      "abilities": ["Filter", "Technician", "Soundproof"],
+      "s": "122_f0",
+      "t": ["Psychic", "Fairy"],
+      "st": [55, 45, 72, 110, 123, 95]
     },
     "Magmortar": {
       "i": 467,
@@ -6916,6 +6952,15 @@
       "s": "467_f0",
       "t": ["Fire"],
       "st": [75, 80, 72, 130, 95, 93]
+    },
+    "Charizard": {
+      "i": 6,
+      "d": 6,
+      "pidx": 7,
+      "abilities": ["Solar Power", "Flash Fire", "Blaze"],
+      "s": "6_f0",
+      "t": ["Fire", "Dragon"],
+      "st": [80, 90, 78, 112, 85, 100]
     },
     "Exeggutor": {
       "i": 103,
@@ -6971,6 +7016,15 @@
       "t": ["Bug", "Poison"],
       "st": [80, 155, 55, 10, 90, 150]
     },
+    "Manectric": {
+      "i": 310,
+      "d": 310,
+      "pidx": 417,
+      "abilities": ["Lightningrod", "Competitive", "Minus"],
+      "s": "310_f0",
+      "t": ["Electric"],
+      "st": [70, 65, 65, 115, 70, 115]
+    },
     "Mega Manectric": {
       "i": 1330,
       "d": 310,
@@ -7025,15 +7079,6 @@
       "t": ["Ice", "Ghost"],
       "st": [75, 70, 70, 160, 105, 125]
     },
-    "Goodra": {
-      "i": 876,
-      "d": 706,
-      "pidx": 951,
-      "abilities": ["Sap Sipper", "Regenerator", "Gooey"],
-      "s": "876_f0",
-      "t": ["Dragon", "Water"],
-      "st": [90, 90, 80, 115, 150, 75]
-    },
     "Mega Ampharos": {
       "i": 1308,
       "d": 181,
@@ -7042,6 +7087,15 @@
       "s": "181_f1",
       "t": ["Electric", "Dragon"],
       "st": [98, 95, 110, 175, 118, 49]
+    },
+    "Flygon": {
+      "i": 330,
+      "d": 330,
+      "pidx": 440,
+      "abilities": ["Levitate", "Tinted Lens", "Sand Stream"],
+      "s": "330_f0",
+      "t": ["Ground", "Dragon"],
+      "st": [85, 110, 80, 100, 80, 100]
     },
     "Ceruledge": {
       "i": 833,
@@ -7114,15 +7168,6 @@
       "s": "531_f1",
       "t": ["Normal", "Fairy"],
       "st": [112, 60, 138, 110, 138, 62]
-    },
-    "Carracosta": {
-      "i": 565,
-      "d": 565,
-      "pidx": 747,
-      "abilities": ["Solid Rock", "Swift Swim", "Sturdy"],
-      "s": "565_f0",
-      "t": ["Water", "Rock"],
-      "st": [80, 115, 135, 85, 72, 38]
     },
     "Klinklang": {
       "i": 601,
@@ -7304,15 +7349,6 @@
       "t": ["Water"],
       "st": [41, 56, 40, 62, 44, 71]
     },
-    "Mr. Mime": {
-      "i": 122,
-      "d": 122,
-      "pidx": 188,
-      "abilities": ["Filter", "Technician", "Soundproof"],
-      "s": "122_f0",
-      "t": ["Psychic", "Fairy"],
-      "st": [55, 45, 72, 110, 123, 95]
-    },
     "Kricketune": {
       "i": 402,
       "d": 402,
@@ -7493,6 +7529,15 @@
       "t": ["Ghost", "Fire"],
       "st": [64, 44, 64, 99, 64, 59]
     },
+    "Corviknight": {
+      "i": 757,
+      "d": 823,
+      "pidx": 1122,
+      "abilities": ["Mirror Armor", "Stamina", "Pressure"],
+      "s": "757_f0",
+      "t": ["Flying", "Steel"],
+      "st": [100, 92, 108, 53, 90, 72]
+    },
     "Swampert": {
       "i": 260,
       "d": 260,
@@ -7510,15 +7555,6 @@
       "s": "3_f0",
       "t": ["Grass", "Poison"],
       "st": [85, 72, 88, 105, 105, 85]
-    },
-    "Charizard": {
-      "i": 6,
-      "d": 6,
-      "pidx": 7,
-      "abilities": ["Solar Power", "Flash Fire", "Blaze"],
-      "s": "6_f0",
-      "t": ["Fire", "Dragon"],
-      "st": [80, 90, 78, 112, 85, 100]
     },
     "Masquerain": {
       "i": 284,
@@ -7556,15 +7592,6 @@
       "t": ["Poison", "Fire"],
       "st": [72, 64, 65, 118, 68, 123]
     },
-    "Alomomola": {
-      "i": 594,
-      "d": 594,
-      "pidx": 779,
-      "abilities": ["Regenerator", "Thick Fat", "Hydration"],
-      "s": "594_f0",
-      "t": ["Water"],
-      "st": [165, 75, 88, 50, 62, 65]
-    },
     "Snorlax": {
       "i": 143,
       "d": 143,
@@ -7573,6 +7600,15 @@
       "s": "143_f0",
       "t": ["Normal"],
       "st": [160, 110, 65, 65, 110, 30]
+    },
+    "Sudowoodo": {
+      "i": 185,
+      "d": 185,
+      "pidx": 271,
+      "abilities": ["Sturdy", "Rock Head", "Rattled"],
+      "s": "185_f0",
+      "t": ["Rock", "Grass"],
+      "st": [85, 120, 125, 35, 80, 45]
     },
     "Trubbish": {
       "i": 568,
@@ -7609,6 +7645,15 @@
       "s": "161_f0",
       "t": ["Normal"],
       "st": [50, 61, 49, 45, 60, 40]
+    },
+    "Hypno": {
+      "i": 97,
+      "d": 97,
+      "pidx": 155,
+      "abilities": ["Bad Dreams", "No Guard", "Magic Guard"],
+      "s": "97_f0",
+      "t": ["Psychic", "Dark"],
+      "st": [92, 75, 78, 100, 118, 67]
     },
     "Malamar": {
       "i": 816,
@@ -7736,6 +7781,15 @@
       "t": ["Grass", "Ground"],
       "st": [125, 112, 75, 72, 88, 68]
     },
+    "Gible": {
+      "i": 443,
+      "d": 443,
+      "pidx": 576,
+      "abilities": ["Rough Skin", "Sand Force", "Sand Veil"],
+      "s": "443_f0",
+      "t": ["Dragon", "Ground"],
+      "st": [64, 80, 51, 46, 51, 48]
+    },
     "Carnivine": {
       "i": 455,
       "d": 455,
@@ -7775,131 +7829,120 @@
   },
   "moveMeta": {
     "Hex": { "id": "506", "t": "Ghost", "c": "SPC", "bp": 65 },
-    "Ominous Wind": { "id": "466", "t": "Ghost", "c": "SPC", "bp": 80 },
+    "Air Cutter": { "id": "314", "t": "Flying", "c": "SPC", "bp": 70 },
     "Will-O-Wisp": { "id": "261", "t": "Fire", "c": "STA", "bp": 0 },
-    "Gust": { "id": "16", "t": "Flying", "c": "SPC", "bp": 45 },
-    "Psybeam": { "id": "60", "t": "Psychic", "c": "SPC", "bp": 75 },
-    "Confuse Ray": { "id": "109", "t": "Ghost", "c": "STA", "bp": 0 },
+    "Tailwind": { "id": "366", "t": "Flying", "c": "STA", "bp": 0 },
+    "Shadow Ball": { "id": "247", "t": "Ghost", "c": "SPC", "bp": 80 },
     "Dazzling Gleam": { "id": "605", "t": "Fairy", "c": "SPC", "bp": 80 },
+    "Psybeam": { "id": "60", "t": "Psychic", "c": "SPC", "bp": 75 },
     "Shadow Sneak": { "id": "425", "t": "Ghost", "c": "PHY", "bp": 40, "priority": 1 },
     "Knock Off": { "id": "282", "t": "Dark", "c": "PHY", "bp": 65 },
     "Recover": { "id": "105", "t": "Normal", "c": "STA", "bp": 0 },
-    "Tailwind": { "id": "366", "t": "Flying", "c": "STA", "bp": 0 },
     "Night Shade": { "id": "101", "t": "Ghost", "c": "SPC", "bp": 1 },
-    "Protect": { "id": "182", "t": "Normal", "c": "STA", "bp": 0, "priority": 4 },
-    "Force Palm": { "id": "395", "t": "Fighting", "c": "PHY", "bp": 60 },
-    "Confusion": { "id": "93", "t": "Psychic", "c": "SPC", "bp": 55 },
-    "Fake Out": { "id": "252", "t": "Normal", "c": "PHY", "bp": 40, "priority": 3 },
-    "Detect": { "id": "197", "t": "Fighting", "c": "STA", "bp": 0, "priority": 4 },
+    "Energy Ball": { "id": "412", "t": "Grass", "c": "SPC", "bp": 95 },
+    "Shadow Claw": { "id": "421", "t": "Ghost", "c": "PHY", "bp": 85 },
+    "Rain Dance": { "id": "240", "t": "Water", "c": "STA", "bp": 0 },
     "Drain Punch": { "id": "409", "t": "Fighting", "c": "PHY", "bp": 80 },
-    "Crunch": { "id": "242", "t": "Dark", "c": "PHY", "bp": 80 },
-    "Work Up": { "id": "526", "t": "Normal", "c": "STA", "bp": 0 },
-    "Bullet Punch": { "id": "418", "t": "Steel", "c": "PHY", "bp": 40, "priority": 1 },
-    "Cross Chop": { "id": "238", "t": "Fighting", "c": "PHY", "bp": 105 },
-    "Rock Slide": { "id": "157", "t": "Rock", "c": "PHY", "bp": 75 },
-    "Bulk Up": { "id": "339", "t": "Fighting", "c": "STA", "bp": 0 },
+    "Poison Jab": { "id": "398", "t": "Poison", "c": "PHY", "bp": 90 },
+    "Sucker Punch": { "id": "389", "t": "Dark", "c": "PHY", "bp": 70, "priority": 1 },
+    "Liquidation": { "id": "710", "t": "Water", "c": "PHY", "bp": 90 },
     "Brick Break": { "id": "280", "t": "Fighting", "c": "PHY", "bp": 75 },
+    "Ice Punch": { "id": "8", "t": "Ice", "c": "PHY", "bp": 85 },
+    "Bulk Up": { "id": "339", "t": "Fighting", "c": "STA", "bp": 0 },
+    "Bullet Punch": { "id": "418", "t": "Steel", "c": "PHY", "bp": 40, "priority": 1 },
     "Bug Bite": { "id": "450", "t": "Bug", "c": "PHY", "bp": 65 },
     "Rock Blast": { "id": "350", "t": "Rock", "c": "PHY", "bp": 25 },
-    "Zen Headbutt": { "id": "428", "t": "Psychic", "c": "PHY", "bp": 90 },
-    "Revenge": { "id": "279", "t": "Fighting", "c": "PHY", "bp": 60, "priority": -4 },
-    "Venoshock": { "id": "474", "t": "Poison", "c": "SPC", "bp": 75 },
-    "Sucker Punch": { "id": "389", "t": "Dark", "c": "PHY", "bp": 70, "priority": 1 },
-    "Thunderbolt": { "id": "85", "t": "Electric", "c": "SPC", "bp": 90 },
-    "Flash Cannon": { "id": "430", "t": "Steel", "c": "SPC", "bp": 90 },
-    "Thunder Wave": { "id": "86", "t": "Electric", "c": "STA", "bp": 0 },
-    "Tri Attack": { "id": "161", "t": "Normal", "c": "SPC", "bp": 90 },
-    "Play Rough": { "id": "583", "t": "Fairy", "c": "PHY", "bp": 95 },
-    "Metal Claw": { "id": "232", "t": "Steel", "c": "PHY", "bp": 65 },
-    "Extrasensory": { "id": "326", "t": "Psychic", "c": "SPC", "bp": 80 },
-    "Gyro Ball": { "id": "360", "t": "Steel", "c": "PHY", "bp": 1 },
-    "Hypnosis": { "id": "95", "t": "Psychic", "c": "STA", "bp": 0 },
-    "Iron Tail": { "id": "231", "t": "Steel", "c": "PHY", "bp": 110 },
-    "Dig": { "id": "91", "t": "Ground", "c": "PHY", "bp": 90 },
-    "Screech": { "id": "103", "t": "Normal", "c": "STA", "bp": 0 },
-    "Iron Head": { "id": "442", "t": "Steel", "c": "PHY", "bp": 90 },
     "Aerial Ace": { "id": "332", "t": "Flying", "c": "PHY", "bp": 70 },
-    "Swords Dance": { "id": "14", "t": "Normal", "c": "STA", "bp": 0 },
-    "Reflect": { "id": "115", "t": "Psychic", "c": "STA", "bp": 0 },
-    "Light Screen": { "id": "113", "t": "Psychic", "c": "STA", "bp": 0 },
-    "Earthquake": { "id": "89", "t": "Ground", "c": "PHY", "bp": 100 },
-    "Curse": { "id": "174", "t": "Ghost", "c": "STA", "bp": 0 },
-    "Pluck": { "id": "365", "t": "Flying", "c": "PHY", "bp": 60 },
-    "Hone Claws": { "id": "468", "t": "Dark", "c": "STA", "bp": 0 },
-    "Taunt": { "id": "269", "t": "Dark", "c": "STA", "bp": 0 },
-    "Body Press": { "id": "776", "t": "Fighting", "c": "PHY", "bp": 80 },
-    "Bulldoze": { "id": "523", "t": "Ground", "c": "PHY", "bp": 70 },
-    "U-turn": { "id": "369", "t": "Bug", "c": "PHY", "bp": 70 },
-    "Roost": { "id": "355", "t": "Flying", "c": "STA", "bp": 0 },
-    "Acrobatics": { "id": "512", "t": "Flying", "c": "PHY", "bp": 55 },
-    "Flame Charge": { "id": "488", "t": "Fire", "c": "PHY", "bp": 60 },
-    "Brave Bird": { "id": "413", "t": "Flying", "c": "PHY", "bp": 120 },
+    "Fake Out": { "id": "252", "t": "Normal", "c": "PHY", "bp": 40, "priority": 3 },
     "Close Combat": { "id": "370", "t": "Fighting", "c": "PHY", "bp": 120 },
-    "Quick Attack": { "id": "98", "t": "Normal", "c": "PHY", "bp": 40, "priority": 1 },
-    "Air Slash": { "id": "403", "t": "Flying", "c": "SPC", "bp": 85 },
-    "Return": { "id": "216", "t": "Normal", "c": "PHY", "bp": 1 },
-    "Flare Blitz": { "id": "394", "t": "Fire", "c": "PHY", "bp": 120 },
-    "FeatherDance": { "id": "297", "t": "Flying", "c": "STA", "bp": 0 },
-    "Sticky Web": { "id": "564", "t": "Bug", "c": "STA", "bp": 0 },
-    "Liquidation": { "id": "710", "t": "Water", "c": "PHY", "bp": 90 },
-    "Mirror Coat": { "id": "243", "t": "Psychic", "c": "SPC", "bp": 1, "priority": -5 },
-    "Bug Buzz": { "id": "405", "t": "Bug", "c": "SPC", "bp": 90 },
-    "AncientPower": { "id": "246", "t": "Rock", "c": "SPC", "bp": 80 },
-    "Skitter Smack": { "id": "806", "t": "Bug", "c": "PHY", "bp": 75 },
-    "Rock Tomb": { "id": "317", "t": "Rock", "c": "PHY", "bp": 65 },
-    "FirstImpression": { "id": "660", "t": "Bug", "c": "PHY", "bp": 100, "priority": 2 },
-    "Razor Shell": { "id": "534", "t": "Water", "c": "PHY", "bp": 85 },
-    "X-Scissor": { "id": "404", "t": "Bug", "c": "PHY", "bp": 90 },
-    "Leech Life": { "id": "141", "t": "Bug", "c": "PHY", "bp": 80 },
-    "Giga Drain": { "id": "202", "t": "Grass", "c": "SPC", "bp": 75 },
-    "Leaf Blade": { "id": "348", "t": "Grass", "c": "PHY", "bp": 95 },
-    "Shadow Claw": { "id": "421", "t": "Ghost", "c": "PHY", "bp": 85 },
-    "Hyper Voice": { "id": "304", "t": "Normal", "c": "SPC", "bp": 90 },
-    "Psychic": { "id": "94", "t": "Psychic", "c": "SPC", "bp": 90 },
-    "Nasty Plot": { "id": "417", "t": "Dark", "c": "STA", "bp": 0 },
-    "Energy Ball": { "id": "412", "t": "Grass", "c": "SPC", "bp": 95 },
-    "Moonblast": { "id": "585", "t": "Fairy", "c": "SPC", "bp": 95 },
-    "Flamethrower": { "id": "53", "t": "Fire", "c": "SPC", "bp": 90 },
-    "Calm Mind": { "id": "347", "t": "Psychic", "c": "STA", "bp": 0 },
-    "Moonlight": { "id": "236", "t": "Fairy", "c": "STA", "bp": 0 },
-    "Body Slam": { "id": "34", "t": "Normal", "c": "PHY", "bp": 85 },
-    "Ice Punch": { "id": "8", "t": "Ice", "c": "PHY", "bp": 85 },
-    "Jump Kick": { "id": "26", "t": "Fighting", "c": "PHY", "bp": 100 },
-    "Milk Drink": { "id": "208", "t": "Normal", "c": "STA", "bp": 0 },
-    "Power Whip": { "id": "438", "t": "Grass", "c": "PHY", "bp": 120 },
-    "Double-Edge": { "id": "38", "t": "Normal", "c": "PHY", "bp": 120 },
+    "Triple Axel": { "id": "813", "t": "Ice", "c": "PHY", "bp": 20 },
+    "Bullet Seed": { "id": "331", "t": "Grass", "c": "PHY", "bp": 25 },
+    "Flash Cannon": { "id": "430", "t": "Steel", "c": "SPC", "bp": 90 },
+    "Volt Switch": { "id": "521", "t": "Electric", "c": "SPC", "bp": 70 },
+    "Discharge": { "id": "435", "t": "Electric", "c": "SPC", "bp": 80 },
+    "Tri Attack": { "id": "161", "t": "Normal", "c": "SPC", "bp": 90 },
+    "Steel Wing": { "id": "211", "t": "Steel", "c": "PHY", "bp": 90 },
+    "Drill Peck": { "id": "65", "t": "Flying", "c": "PHY", "bp": 80 },
     "Stealth Rock": { "id": "446", "t": "Rock", "c": "STA", "bp": 0 },
+    "Roost": { "id": "355", "t": "Flying", "c": "STA", "bp": 0 },
+    "Metal Claw": { "id": "232", "t": "Steel", "c": "PHY", "bp": 65 },
+    "Play Rough": { "id": "583", "t": "Fairy", "c": "PHY", "bp": 95 },
+    "Iron Head": { "id": "442", "t": "Steel", "c": "PHY", "bp": 90 },
+    "Earthquake": { "id": "89", "t": "Ground", "c": "PHY", "bp": 100 },
+    "Rock Slide": { "id": "157", "t": "Rock", "c": "PHY", "bp": 75 },
+    "Ice Fang": { "id": "423", "t": "Ice", "c": "PHY", "bp": 75 },
+    "Thunderbolt": { "id": "85", "t": "Electric", "c": "SPC", "bp": 90 },
+    "Brave Bird": { "id": "413", "t": "Flying", "c": "PHY", "bp": 120 },
+    "Gyro Ball": { "id": "360", "t": "Steel", "c": "PHY", "bp": 1 },
+    "Spikes": { "id": "191", "t": "Ground", "c": "STA", "bp": 0 },
+    "Rapid Spin": { "id": "229", "t": "Normal", "c": "PHY", "bp": 50 },
+    "Air Slash": { "id": "403", "t": "Flying", "c": "SPC", "bp": 85 },
+    "Hyper Voice": { "id": "304", "t": "Normal", "c": "SPC", "bp": 90 },
+    "Moonblast": { "id": "585", "t": "Fairy", "c": "SPC", "bp": 95 },
+    "Dual Wingbeat": { "id": "814", "t": "Flying", "c": "PHY", "bp": 40 },
+    "U-turn": { "id": "369", "t": "Bug", "c": "PHY", "bp": 70 },
+    "Psychic": { "id": "94", "t": "Psychic", "c": "SPC", "bp": 90 },
+    "Heat Wave": { "id": "257", "t": "Fire", "c": "SPC", "bp": 95 },
+    "Night Slash": { "id": "400", "t": "Dark", "c": "PHY", "bp": 85 },
+    "Hurricane": { "id": "542", "t": "Flying", "c": "SPC", "bp": 110 },
+    "Leech Life": { "id": "141", "t": "Bug", "c": "PHY", "bp": 80 },
+    "Sticky Web": { "id": "564", "t": "Bug", "c": "STA", "bp": 0 },
+    "Crunch": { "id": "242", "t": "Dark", "c": "PHY", "bp": 80 },
+    "Bug Buzz": { "id": "405", "t": "Bug", "c": "SPC", "bp": 90 },
+    "Giga Drain": { "id": "202", "t": "Grass", "c": "SPC", "bp": 75 },
+    "Protect": { "id": "182", "t": "Normal", "c": "STA", "bp": 0, "priority": 4 },
+    "Stone Axe": { "id": "830", "t": "Rock", "c": "PHY", "bp": 65 },
+    "X-Scissor": { "id": "404", "t": "Bug", "c": "PHY", "bp": 90 },
+    "FirstImpression": { "id": "660", "t": "Bug", "c": "PHY", "bp": 100, "priority": 2 },
+    "Swords Dance": { "id": "14", "t": "Normal", "c": "STA", "bp": 0 },
+    "Mirror Coat": { "id": "243", "t": "Psychic", "c": "SPC", "bp": 1, "priority": -5 },
+    "Throat Chop": { "id": "675", "t": "Dark", "c": "PHY", "bp": 80 },
+    "Nasty Plot": { "id": "417", "t": "Dark", "c": "STA", "bp": 0 },
+    "Psyshield Bash": { "id": "828", "t": "Psychic", "c": "PHY", "bp": 90 },
+    "Body Slam": { "id": "34", "t": "Normal", "c": "PHY", "bp": 85 },
+    "Megahorn": { "id": "224", "t": "Bug", "c": "PHY", "bp": 120 },
+    "Facade": { "id": "263", "t": "Normal", "c": "PHY", "bp": 70 },
+    "Return": { "id": "216", "t": "Normal", "c": "PHY", "bp": 1 },
+    "Hi Jump Kick": { "id": "136", "t": "Fighting", "c": "PHY", "bp": 130 },
+    "Milk Drink": { "id": "208", "t": "Normal", "c": "STA", "bp": 0 },
+    "Flamethrower": { "id": "53", "t": "Fire", "c": "SPC", "bp": 90 },
+    "Ice Beam": { "id": "58", "t": "Ice", "c": "SPC", "bp": 90 },
+    "Softboiled": { "id": "135", "t": "Normal", "c": "STA", "bp": 0 },
+    "Double-Edge": { "id": "38", "t": "Normal", "c": "PHY", "bp": 120 },
     "Blizzard": { "id": "59", "t": "Ice", "c": "SPC", "bp": 110 },
     "Ice Shard": { "id": "420", "t": "Ice", "c": "PHY", "bp": 40, "priority": 1 },
     "Aurora Veil": { "id": "694", "t": "Ice", "c": "STA", "bp": 0 },
-    "Ice Spinner": { "id": "861", "t": "Ice", "c": "PHY", "bp": 80 },
-    "Quiver Dance": { "id": "483", "t": "Bug", "c": "STA", "bp": 0 },
-    "Ice Beam": { "id": "58", "t": "Ice", "c": "SPC", "bp": 90 },
-    "Shadow Ball": { "id": "247", "t": "Ghost", "c": "SPC", "bp": 80 },
-    "Destiny Bond": { "id": "194", "t": "Ghost", "c": "STA", "bp": 0 },
+    "Surf": { "id": "57", "t": "Water", "c": "SPC", "bp": 90 },
+    "Freeze-Dry": { "id": "573", "t": "Ice", "c": "SPC", "bp": 70 },
+    "Encore": { "id": "227", "t": "Normal", "c": "STA", "bp": 0 },
     "Icicle Crash": { "id": "556", "t": "Ice", "c": "PHY", "bp": 85 },
-    "Night Slash": { "id": "400", "t": "Dark", "c": "PHY", "bp": 85 },
-    "Stone Edge": { "id": "444", "t": "Rock", "c": "PHY", "bp": 100 },
+    "Quiver Dance": { "id": "483", "t": "Bug", "c": "STA", "bp": 0 },
     "Low Kick": { "id": "67", "t": "Fighting", "c": "PHY", "bp": 1 },
-    "Waterfall": { "id": "127", "t": "Water", "c": "PHY", "bp": 90 },
-    "Ice Fang": { "id": "423", "t": "Ice", "c": "PHY", "bp": 75 },
-    "Dragon Dance": { "id": "349", "t": "Dragon", "c": "STA", "bp": 0 },
-    "Dragon Claw": { "id": "337", "t": "Dragon", "c": "PHY", "bp": 90 },
-    "Dragon Pulse": { "id": "406", "t": "Dragon", "c": "SPC", "bp": 95 },
-    "Hurricane": { "id": "542", "t": "Flying", "c": "SPC", "bp": 110 },
-    "Poison Jab": { "id": "398", "t": "Poison", "c": "PHY", "bp": 90 },
+    "Stone Edge": { "id": "444", "t": "Rock", "c": "PHY", "bp": 100 },
     "Hydro Pump": { "id": "56", "t": "Water", "c": "SPC", "bp": 110 },
-    "Focus Energy": { "id": "116", "t": "Normal", "c": "STA", "bp": 0 },
+    "Waterfall": { "id": "127", "t": "Water", "c": "PHY", "bp": 90 },
+    "Dragon Dance": { "id": "349", "t": "Dragon", "c": "STA", "bp": 0 },
     "Draco Meteor": { "id": "434", "t": "Dragon", "c": "SPC", "bp": 130 },
+    "Sludge Wave": { "id": "482", "t": "Poison", "c": "SPC", "bp": 95 },
+    "Focus Blast": { "id": "411", "t": "Fighting", "c": "SPC", "bp": 120 },
+    "Flip Turn": { "id": "812", "t": "Water", "c": "PHY", "bp": 60 },
+    "Dragon Pulse": { "id": "406", "t": "Dragon", "c": "SPC", "bp": 95 },
+    "Fickle Beam": { "id": "907", "t": "Dragon", "c": "SPC", "bp": 80 },
+    "Earth Power": { "id": "414", "t": "Ground", "c": "SPC", "bp": 90 },
+    "Dragon Claw": { "id": "337", "t": "Dragon", "c": "PHY", "bp": 90 },
+    "ExtremeSpeed": { "id": "245", "t": "Normal", "c": "PHY", "bp": 80, "priority": 2 },
+    "Focus Energy": { "id": "116", "t": "Normal", "c": "STA", "bp": 0 },
+    "Fire Punch": { "id": "7", "t": "Fire", "c": "PHY", "bp": 85 },
     "Bite": { "id": "44", "t": "Dark", "c": "PHY", "bp": 60 },
+    "Quick Attack": { "id": "98", "t": "Normal", "c": "PHY", "bp": 40, "priority": 1 },
+    "Taunt": { "id": "269", "t": "Dark", "c": "STA", "bp": 0 },
     "Wing Attack": { "id": "17", "t": "Flying", "c": "PHY", "bp": 60 },
     "Poison Fang": { "id": "305", "t": "Poison", "c": "PHY", "bp": 65 },
+    "Confuse Ray": { "id": "109", "t": "Ghost", "c": "STA", "bp": 0 },
     "Shock Wave": { "id": "351", "t": "Electric", "c": "SPC", "bp": 70 },
+    "Reflect": { "id": "115", "t": "Psychic", "c": "STA", "bp": 0 },
     "Agility": { "id": "97", "t": "Psychic", "c": "STA", "bp": 0 },
-    "Air Cutter": { "id": "314", "t": "Flying", "c": "SPC", "bp": 70 },
     "Cross Poison": { "id": "440", "t": "Poison", "c": "PHY", "bp": 85 },
-    "Focus Blast": { "id": "411", "t": "Fighting", "c": "SPC", "bp": 120 },
-    "Volt Switch": { "id": "521", "t": "Electric", "c": "SPC", "bp": 70 },
     "Gunk Shot": { "id": "441", "t": "Poison", "c": "PHY", "bp": 120 },
     "Glare": { "id": "137", "t": "Normal", "c": "STA", "bp": 0 },
     "Dark Pulse": { "id": "399", "t": "Dark", "c": "SPC", "bp": 90 },
@@ -7908,13 +7951,8 @@
     "Toxic Spikes": { "id": "390", "t": "Poison", "c": "STA", "bp": 0 },
     "Barb Barrage": { "id": "839", "t": "Poison", "c": "PHY", "bp": 60 },
     "Superpower": { "id": "276", "t": "Fighting", "c": "PHY", "bp": 120 },
-    "Heat Wave": { "id": "257", "t": "Fire", "c": "SPC", "bp": 95 },
     "Headlong Rush": { "id": "838", "t": "Ground", "c": "PHY", "bp": 120 },
-    "Facade": { "id": "263", "t": "Normal", "c": "PHY", "bp": 70 },
     "Kowtow Cleave": { "id": "869", "t": "Dark", "c": "PHY", "bp": 85 },
-    "Earth Power": { "id": "414", "t": "Ground", "c": "SPC", "bp": 90 },
-    "Sludge Wave": { "id": "482", "t": "Poison", "c": "SPC", "bp": 95 },
-    "Megahorn": { "id": "224", "t": "Bug", "c": "PHY", "bp": 120 },
     "Scratch": { "id": "10", "t": "Normal", "c": "PHY", "bp": 40 },
     "Covet": { "id": "343", "t": "Normal", "c": "PHY", "bp": 60 },
     "Sand-Attack": { "id": "28", "t": "Ground", "c": "STA", "bp": 0 },
@@ -7922,55 +7960,75 @@
     "Sand Tomb": { "id": "328", "t": "Ground", "c": "PHY", "bp": 50 },
     "Leer": { "id": "43", "t": "Normal", "c": "STA", "bp": 0 },
     "Rage": { "id": "99", "t": "Normal", "c": "PHY", "bp": 20 },
-    "Discharge": { "id": "435", "t": "Electric", "c": "SPC", "bp": 80 },
-    "Freeze-Dry": { "id": "573", "t": "Ice", "c": "SPC", "bp": 70 },
+    "Thunder Wave": { "id": "86", "t": "Electric", "c": "STA", "bp": 0 },
     "Mystical Fire": { "id": "595", "t": "Fire", "c": "SPC", "bp": 80 },
+    "Extrasensory": { "id": "326", "t": "Psychic", "c": "SPC", "bp": 80 },
     "Foul Play": { "id": "492", "t": "Dark", "c": "PHY", "bp": 95 },
+    "Moonlight": { "id": "236", "t": "Fairy", "c": "STA", "bp": 0 },
     "Toxic": { "id": "92", "t": "Poison", "c": "STA", "bp": 0 },
+    "Jump Kick": { "id": "26", "t": "Fighting", "c": "PHY", "bp": 100 },
+    "Calm Mind": { "id": "347", "t": "Psychic", "c": "STA", "bp": 0 },
     "Sleep Powder": { "id": "79", "t": "Grass", "c": "STA", "bp": 0 },
+    "Flare Blitz": { "id": "394", "t": "Fire", "c": "PHY", "bp": 120 },
     "Lovely Kiss": { "id": "142", "t": "Normal", "c": "STA", "bp": 0 },
     "Scald": { "id": "503", "t": "Water", "c": "SPC", "bp": 80 },
     "Signal Beam": { "id": "324", "t": "Bug", "c": "SPC", "bp": 85 },
+    "Zen Headbutt": { "id": "428", "t": "Psychic", "c": "PHY", "bp": 90 },
     "Wish": { "id": "273", "t": "Normal", "c": "STA", "bp": 0 },
     "Fire Blast": { "id": "126", "t": "Fire", "c": "SPC", "bp": 110 },
     "Explosion": { "id": "153", "t": "Normal", "c": "PHY", "bp": 250 },
     "Aqua Tail": { "id": "401", "t": "Water", "c": "PHY", "bp": 100 },
     "Coil": { "id": "489", "t": "Poison", "c": "STA", "bp": 0 },
-    "Fire Punch": { "id": "7", "t": "Fire", "c": "PHY", "bp": 85 },
-    "Spikes": { "id": "191", "t": "Ground", "c": "STA", "bp": 0 },
     "Psycho Cut": { "id": "427", "t": "Psychic", "c": "PHY", "bp": 85 },
     "Wild Charge": { "id": "528", "t": "Electric", "c": "PHY", "bp": 100 },
+    "Cross Chop": { "id": "238", "t": "Fighting", "c": "PHY", "bp": 105 },
     "Power Gem": { "id": "408", "t": "Rock", "c": "SPC", "bp": 90 },
     "Head Smash": { "id": "457", "t": "Rock", "c": "PHY", "bp": 150 },
     "Icy Wind": { "id": "196", "t": "Ice", "c": "SPC", "bp": 65 },
-    "Wood Hammer": { "id": "452", "t": "Grass", "c": "PHY", "bp": 120 },
     "Aqua Jet": { "id": "453", "t": "Water", "c": "PHY", "bp": 40, "priority": 1 },
-    "Encore": { "id": "227", "t": "Normal", "c": "STA", "bp": 0 },
-    "Surf": { "id": "57", "t": "Water", "c": "SPC", "bp": 90 },
-    "Overheat": { "id": "315", "t": "Fire", "c": "SPC", "bp": 130 },
-    "ExtremeSpeed": { "id": "245", "t": "Normal", "c": "PHY", "bp": 80, "priority": 2 },
-    "Seed Bomb": { "id": "402", "t": "Grass", "c": "PHY", "bp": 90 },
-    "Leech Seed": { "id": "73", "t": "Grass", "c": "STA", "bp": 0 },
+    "Shell Smash": { "id": "504", "t": "Normal", "c": "STA", "bp": 0 },
+    "High Horsepower": { "id": "667", "t": "Ground", "c": "PHY", "bp": 95 },
+    "Salt Cure": { "id": "864", "t": "Rock", "c": "PHY", "bp": 40 },
+    "Body Press": { "id": "776", "t": "Fighting", "c": "PHY", "bp": 80 },
+    "Meteor Beam": { "id": "800", "t": "Rock", "c": "SPC", "bp": 120 },
+    "Icicle Spear": { "id": "333", "t": "Ice", "c": "PHY", "bp": 25 },
+    "Plasma Fists": { "id": "721", "t": "Electric", "c": "PHY", "bp": 100 },
+    "Volt Tackle": { "id": "344", "t": "Electric", "c": "PHY", "bp": 120 },
     "Sunny Day": { "id": "241", "t": "Fire", "c": "STA", "bp": 0 },
-    "Stun Spore": { "id": "78", "t": "Grass", "c": "STA", "bp": 0 },
-    "Slack Off": { "id": "303", "t": "Normal", "c": "STA", "bp": 0 },
-    "Lava Plume": { "id": "436", "t": "Fire", "c": "SPC", "bp": 80 },
+    "Weather Ball": { "id": "311", "t": "Normal", "c": "SPC", "bp": 50 },
+    "Strength Sap": { "id": "668", "t": "Grass", "c": "STA", "bp": 0 },
+    "Power Whip": { "id": "438", "t": "Grass", "c": "PHY", "bp": 120 },
     "SolarBeam": { "id": "76", "t": "Grass", "c": "SPC", "bp": 120 },
-    "Yawn": { "id": "281", "t": "Normal", "c": "STA", "bp": 0 },
-    "Aura Sphere": { "id": "396", "t": "Fighting", "c": "SPC", "bp": 90 },
+    "Fiery Dance": { "id": "552", "t": "Fire", "c": "SPC", "bp": 80 },
+    "StompingTantrum": { "id": "707", "t": "Ground", "c": "PHY", "bp": 75 },
+    "Growth": { "id": "74", "t": "Normal", "c": "STA", "bp": 0 },
+    "Leaf Blade": { "id": "348", "t": "Grass", "c": "PHY", "bp": 95 },
+    "Strange Steam": { "id": "790", "t": "Fairy", "c": "SPC", "bp": 90 },
+    "Light Screen": { "id": "113", "t": "Psychic", "c": "STA", "bp": 0 },
+    "Slack Off": { "id": "303", "t": "Normal", "c": "STA", "bp": 0 },
+    "Trick Room": { "id": "433", "t": "Psychic", "c": "STA", "bp": 0, "priority": -7 },
+    "Scorching Sands": { "id": "815", "t": "Ground", "c": "SPC", "bp": 75 },
+    "Poltergeist": { "id": "809", "t": "Ghost", "c": "PHY", "bp": 110 },
+    "Bonemerang": { "id": "155", "t": "Ground", "c": "PHY", "bp": 55 },
+    "Trailblaze": { "id": "885", "t": "Grass", "c": "PHY", "bp": 60 },
     "Leaf Storm": { "id": "437", "t": "Grass", "c": "SPC", "bp": 130 },
     "Headbutt": { "id": "29", "t": "Normal", "c": "PHY", "bp": 70 },
     "Baby-Doll Eyes": { "id": "608", "t": "Fairy", "c": "STA", "bp": 0, "priority": 1 },
+    "Flame Charge": { "id": "488", "t": "Fire", "c": "PHY", "bp": 60 },
+    "Yawn": { "id": "281", "t": "Normal", "c": "STA", "bp": 0 },
     "Howl": { "id": "336", "t": "Normal", "c": "STA", "bp": 0 },
     "Ember": { "id": "52", "t": "Fire", "c": "SPC", "bp": 45 },
     "Mud Shot": { "id": "341", "t": "Ground", "c": "SPC", "bp": 65 },
     "Tackle": { "id": "33", "t": "Normal", "c": "PHY", "bp": 40 },
+    "Work Up": { "id": "526", "t": "Normal", "c": "STA", "bp": 0 },
     "Incinerate": { "id": "510", "t": "Fire", "c": "SPC", "bp": 60 },
+    "Acrobatics": { "id": "512", "t": "Flying", "c": "PHY", "bp": 55 },
     "Lick": { "id": "122", "t": "Ghost", "c": "PHY", "bp": 45 },
     "Razor Leaf": { "id": "75", "t": "Grass", "c": "PHY", "bp": 65 },
     "String Shot": { "id": "81", "t": "Bug", "c": "STA", "bp": 0 },
     "Mega Drain": { "id": "72", "t": "Grass", "c": "SPC", "bp": 60 },
-    "Growth": { "id": "74", "t": "Normal", "c": "STA", "bp": 0 },
+    "Stun Spore": { "id": "78", "t": "Grass", "c": "STA", "bp": 0 },
+    "Leech Seed": { "id": "73", "t": "Grass", "c": "STA", "bp": 0 },
     "Vine Whip": { "id": "22", "t": "Grass", "c": "PHY", "bp": 50 },
     "Bubble": { "id": "145", "t": "Water", "c": "SPC", "bp": 40 },
     "Supersonic": { "id": "48", "t": "Normal", "c": "STA", "bp": 0 },
@@ -7979,54 +8037,58 @@
     "Water Pulse": { "id": "352", "t": "Water", "c": "SPC", "bp": 70 },
     "Mach Punch": { "id": "183", "t": "Fighting", "c": "PHY", "bp": 40, "priority": 1 },
     "Power-Up Punch": { "id": "612", "t": "Fighting", "c": "PHY", "bp": 50 },
+    "Rock Tomb": { "id": "317", "t": "Rock", "c": "PHY", "bp": 65 },
+    "Bulldoze": { "id": "523", "t": "Ground", "c": "PHY", "bp": 70 },
     "Secret Power": { "id": "290", "t": "Normal", "c": "PHY", "bp": 70 },
-    "Disarming Voice": { "id": "574", "t": "Fairy", "c": "SPC", "bp": 55 },
+    "Draining Kiss": { "id": "577", "t": "Fairy", "c": "SPC", "bp": 65 },
     "Double Kick": { "id": "24", "t": "Fighting", "c": "PHY", "bp": 30 },
     "Faint Attack": { "id": "185", "t": "Dark", "c": "PHY", "bp": 60 },
     "Retaliate": { "id": "514", "t": "Normal", "c": "PHY", "bp": 70 },
+    "Hypnosis": { "id": "95", "t": "Psychic", "c": "STA", "bp": 0 },
     "Super Fang": { "id": "162", "t": "Normal", "c": "PHY", "bp": 1 },
+    "Pluck": { "id": "365", "t": "Flying", "c": "PHY", "bp": 60 },
     "Smack Down": { "id": "479", "t": "Rock", "c": "PHY", "bp": 50 },
     "Defog": { "id": "432", "t": "Flying", "c": "STA", "bp": 0 },
     "Struggle Bug": { "id": "522", "t": "Bug", "c": "SPC", "bp": 65 },
     "Pollen Puff": { "id": "676", "t": "Bug", "c": "SPC", "bp": 90 },
-    "Draining Kiss": { "id": "577", "t": "Fairy", "c": "SPC", "bp": 65 },
     "Electroweb": { "id": "527", "t": "Electric", "c": "SPC", "bp": 65 },
+    "Skitter Smack": { "id": "806", "t": "Bug", "c": "PHY", "bp": 75 },
+    "AncientPower": { "id": "246", "t": "Rock", "c": "SPC", "bp": 80 },
+    "Dig": { "id": "91", "t": "Ground", "c": "PHY", "bp": 90 },
     "Overdrive": { "id": "786", "t": "Electric", "c": "SPC", "bp": 80 },
     "Pursuit": { "id": "228", "t": "Dark", "c": "PHY", "bp": 50 },
     "Spark": { "id": "209", "t": "Electric", "c": "PHY", "bp": 75 },
     "Snarl": { "id": "555", "t": "Dark", "c": "SPC", "bp": 65 },
     "Needle Arm": { "id": "302", "t": "Grass", "c": "PHY", "bp": 90 },
-    "High Horsepower": { "id": "667", "t": "Ground", "c": "PHY", "bp": 95 },
     "Heavy Slam": { "id": "484", "t": "Steel", "c": "PHY", "bp": 1 },
-    "Trick Room": { "id": "433", "t": "Psychic", "c": "STA", "bp": 0, "priority": -7 },
     "Drill Run": { "id": "529", "t": "Ground", "c": "PHY", "bp": 90 },
+    "Lava Plume": { "id": "436", "t": "Fire", "c": "SPC", "bp": 80 },
     "Charge Beam": { "id": "451", "t": "Electric", "c": "SPC", "bp": 80 },
     "Haze": { "id": "114", "t": "Ice", "c": "STA", "bp": 0 },
     "Fire Fang": { "id": "424", "t": "Fire", "c": "PHY", "bp": 75 },
     "Iron Defense": { "id": "334", "t": "Steel", "c": "STA", "bp": 0 },
     "Sandstorm": { "id": "201", "t": "Rock", "c": "STA", "bp": 0 },
+    "Ice Spinner": { "id": "861", "t": "Ice", "c": "PHY", "bp": 80 },
+    "Destiny Bond": { "id": "194", "t": "Ghost", "c": "STA", "bp": 0 },
     "Dragon Tail": { "id": "525", "t": "Dragon", "c": "PHY", "bp": 60, "priority": -6 },
     "Outrage": { "id": "200", "t": "Dragon", "c": "PHY", "bp": 120 },
     "Parting Shot": { "id": "575", "t": "Dark", "c": "STA", "bp": 0 },
     "Bitter Blade": { "id": "891", "t": "Fire", "c": "PHY", "bp": 90 },
     "Trick": { "id": "271", "t": "Psychic", "c": "STA", "bp": 0 },
-    "Poltergeist": { "id": "809", "t": "Ghost", "c": "PHY", "bp": 110 },
     "Lunge": { "id": "679", "t": "Bug", "c": "PHY", "bp": 80 },
-    "Drill Peck": { "id": "65", "t": "Flying", "c": "PHY", "bp": 80 },
     "Storm Throw": { "id": "480", "t": "Fighting", "c": "PHY", "bp": 60 },
     "Rage Fist": { "id": "889", "t": "Ghost", "c": "PHY", "bp": 40 },
-    "Hi Jump Kick": { "id": "136", "t": "Fighting", "c": "PHY", "bp": 130 },
     "Psyshock": { "id": "473", "t": "Psychic", "c": "SPC", "bp": 80 },
     "Cosmic Power": { "id": "322", "t": "Psychic", "c": "STA", "bp": 0 },
     "Stored Power": { "id": "500", "t": "Psychic", "c": "SPC", "bp": 20 },
     "Hammer Arm": { "id": "359", "t": "Fighting", "c": "PHY", "bp": 105 },
-    "Shell Smash": { "id": "504", "t": "Normal", "c": "STA", "bp": 0 },
     "Shift Gear": { "id": "508", "t": "Steel", "c": "STA", "bp": 0 },
     "Gear Grind": { "id": "544", "t": "Steel", "c": "PHY", "bp": 60 },
     "Night Daze": { "id": "539", "t": "Dark", "c": "SPC", "bp": 90 },
     "Fusion Bolt": { "id": "559", "t": "Electric", "c": "PHY", "bp": 100 },
     "Fusion Flare": { "id": "558", "t": "Fire", "c": "SPC", "bp": 100 },
     "Synthesis": { "id": "235", "t": "Grass", "c": "STA", "bp": 0 },
+    "Head Charge": { "id": "543", "t": "Normal", "c": "PHY", "bp": 130 },
     "Tail Whip": { "id": "39", "t": "Normal", "c": "STA", "bp": 0 },
     "Growl": { "id": "45", "t": "Normal", "c": "STA", "bp": 0 },
     "Defense Curl": { "id": "111", "t": "Normal", "c": "STA", "bp": 0 },
@@ -8034,9 +8096,11 @@
     "Soak": { "id": "487", "t": "Water", "c": "STA", "bp": 0 },
     "Flash": { "id": "148", "t": "Normal", "c": "STA", "bp": 0 },
     "Assist": { "id": "274", "t": "Normal", "c": "STA", "bp": 0 },
+    "Gust": { "id": "16", "t": "Flying", "c": "SPC", "bp": 45 },
     "Rock Throw": { "id": "88", "t": "Rock", "c": "PHY", "bp": 55 },
     "Low Sweep": { "id": "490", "t": "Fighting", "c": "PHY", "bp": 70 },
     "Aqua Cutter": { "id": "895", "t": "Water", "c": "PHY", "bp": 70 },
+    "Revenge": { "id": "279", "t": "Fighting", "c": "PHY", "bp": 60, "priority": -4 },
     "Leaf Tornado": { "id": "536", "t": "Grass", "c": "SPC", "bp": 75 },
     "Rollout": { "id": "205", "t": "Rock", "c": "PHY", "bp": 35 },
     "Fury Cutter": { "id": "210", "t": "Bug", "c": "PHY", "bp": 45 },
@@ -8046,19 +8110,18 @@
     "Take Down": { "id": "36", "t": "Normal", "c": "PHY", "bp": 90 },
     "Thunder Fang": { "id": "422", "t": "Electric", "c": "PHY", "bp": 75 },
     "Heat Crash": { "id": "535", "t": "Fire", "c": "PHY", "bp": 1 },
+    "Razor Shell": { "id": "534", "t": "Water", "c": "PHY", "bp": 85 },
+    "Seed Bomb": { "id": "402", "t": "Grass", "c": "PHY", "bp": 90 },
     "Sacred Sword": { "id": "533", "t": "Fighting", "c": "PHY", "bp": 90 },
     "Sky Attack": { "id": "143", "t": "Flying", "c": "PHY", "bp": 140 },
     "Hidden Power": { "id": "237", "t": "Normal", "c": "SPC", "bp": 1 },
     "Grass Knot": { "id": "447", "t": "Grass", "c": "SPC", "bp": 1 },
     "Spore": { "id": "147", "t": "Grass", "c": "STA", "bp": 0 },
-    "Bullet Seed": { "id": "331", "t": "Grass", "c": "PHY", "bp": 25 },
     "Spirit Break": { "id": "789", "t": "Fairy", "c": "PHY", "bp": 75 },
     "Armor Cannon": { "id": "890", "t": "Fire", "c": "SPC", "bp": 120 },
     "Meteor Mash": { "id": "309", "t": "Steel", "c": "PHY", "bp": 100 },
-    "Head Charge": { "id": "543", "t": "Normal", "c": "PHY", "bp": 130 },
     "Glaive Rush": { "id": "862", "t": "Dragon", "c": "PHY", "bp": 120 },
-    "Fiery Dance": { "id": "552", "t": "Fire", "c": "SPC", "bp": 80 },
-    "Scorching Sands": { "id": "815", "t": "Ground", "c": "SPC", "bp": 75 },
+    "Aura Sphere": { "id": "396", "t": "Fighting", "c": "SPC", "bp": 90 },
     "Supercell Slam": { "id": "916", "t": "Electric", "c": "PHY", "bp": 100 },
     "Karate Chop": { "id": "2", "t": "Fighting", "c": "PHY", "bp": 50 },
     "Rock Smash": { "id": "249", "t": "Fighting", "c": "PHY", "bp": 60 },
@@ -8072,6 +8135,7 @@
     "Victory Dance": { "id": "837", "t": "Fighting", "c": "STA", "bp": 0 },
     "Sonic Slash": { "id": "628", "t": "Flying", "c": "PHY", "bp": 1 },
     "Wave Crash": { "id": "834", "t": "Water", "c": "PHY", "bp": 120 },
+    "Overheat": { "id": "315", "t": "Fire", "c": "SPC", "bp": 130 },
     "Inferno": { "id": "517", "t": "Fire", "c": "SPC", "bp": 100 },
     "Seed Flare": { "id": "465", "t": "Grass", "c": "SPC", "bp": 120 },
     "Grassy Terrain": { "id": "580", "t": "Grass", "c": "STA", "bp": 0 },
@@ -8080,6 +8144,7 @@
     "Psychic Fangs": { "id": "706", "t": "Psychic", "c": "PHY", "bp": 85 },
     "Psych Up": { "id": "244", "t": "Normal", "c": "STA", "bp": 0 },
     "Venom Drench": { "id": "599", "t": "Poison", "c": "STA", "bp": 0 },
+    "Venoshock": { "id": "474", "t": "Poison", "c": "SPC", "bp": 75 },
     "Blaze Kick": { "id": "299", "t": "Fire", "c": "PHY", "bp": 95 },
     "Brine": { "id": "362", "t": "Water", "c": "SPC", "bp": 75 },
     "Reversal": { "id": "179", "t": "Fighting", "c": "PHY", "bp": 1 },
@@ -8089,7 +8154,6 @@
     "Electro Ball": { "id": "486", "t": "Electric", "c": "SPC", "bp": 1 },
     "Echoed Voice": { "id": "497", "t": "Normal", "c": "SPC", "bp": 40 },
     "Flail": { "id": "175", "t": "Normal", "c": "PHY", "bp": 1 },
-    "Rain Dance": { "id": "240", "t": "Water", "c": "STA", "bp": 0 },
     "Psychic Noise": { "id": "917", "t": "Psychic", "c": "SPC", "bp": 75 },
     "Silk Trap": { "id": "852", "t": "Bug", "c": "STA", "bp": 0, "priority": 4 },
     "Sky Uppercut": { "id": "327", "t": "Fighting", "c": "PHY", "bp": 95 },
@@ -8098,7 +8162,7 @@
     "BubbleBeam": { "id": "61", "t": "Water", "c": "SPC", "bp": 75 },
     "Barrier": { "id": "112", "t": "Psychic", "c": "STA", "bp": 0 },
     "Sludge": { "id": "124", "t": "Poison", "c": "SPC", "bp": 75 },
-    "Throat Chop": { "id": "675", "t": "Dark", "c": "PHY", "bp": 80 },
+    "Ominous Wind": { "id": "466", "t": "Ghost", "c": "SPC", "bp": 80 },
     "Wake-Up Slap": { "id": "358", "t": "Fighting", "c": "PHY", "bp": 70 },
     "Future Sight": { "id": "248", "t": "Psychic", "c": "SPC", "bp": 120 },
     "Magnet Bomb": { "id": "443", "t": "Steel", "c": "PHY", "bp": 75 },
@@ -8118,7 +8182,6 @@
     "Me First": { "id": "382", "t": "Normal", "c": "STA", "bp": 1 },
     "Baton Pass": { "id": "226", "t": "Normal", "c": "STA", "bp": 0 },
     "Bounce": { "id": "340", "t": "Flying", "c": "PHY", "bp": 95 },
-    "Meteor Beam": { "id": "800", "t": "Rock", "c": "SPC", "bp": 120 },
     "Dragon Rush": { "id": "407", "t": "Dragon", "c": "PHY", "bp": 100 },
     "Scale Shot": { "id": "799", "t": "Dragon", "c": "PHY", "bp": 25 },
     "Metal Sound": { "id": "319", "t": "Steel", "c": "STA", "bp": 0 },
@@ -8131,11 +8194,11 @@
     "ThunderPunch": { "id": "9", "t": "Electric", "c": "PHY", "bp": 85 },
     "Mud Bomb": { "id": "426", "t": "Ground", "c": "SPC", "bp": 75 },
     "Clear Smog": { "id": "499", "t": "Poison", "c": "SPC", "bp": 50 },
+    "Screech": { "id": "103", "t": "Normal", "c": "STA", "bp": 0 },
     "Dive": { "id": "291", "t": "Water", "c": "PHY", "bp": 95 },
     "Assurance": { "id": "372", "t": "Dark", "c": "PHY", "bp": 60 },
+    "Hone Claws": { "id": "468", "t": "Dark", "c": "STA", "bp": 0 },
     "Chip Away": { "id": "498", "t": "Normal", "c": "PHY", "bp": 70 },
-    "StompingTantrum": { "id": "707", "t": "Ground", "c": "PHY", "bp": 75 },
-    "Weather Ball": { "id": "311", "t": "Normal", "c": "SPC", "bp": 50 },
     "Aurora Beam": { "id": "62", "t": "Ice", "c": "SPC", "bp": 75 },
     "Magical Leaf": { "id": "345", "t": "Grass", "c": "SPC", "bp": 70 },
     "Mist": { "id": "54", "t": "Ice", "c": "STA", "bp": 0 },
@@ -8177,29 +8240,31 @@
     "Whirlwind": { "id": "18", "t": "Normal", "c": "STA", "bp": 0, "priority": -6 },
     "Infestation": { "id": "611", "t": "Bug", "c": "SPC", "bp": 35 },
     "Seismic Toss": { "id": "69", "t": "Fighting", "c": "PHY", "bp": 1 },
+    "Disarming Voice": { "id": "574", "t": "Fairy", "c": "SPC", "bp": 55 },
     "DoubleSlap": { "id": "3", "t": "Normal", "c": "PHY", "bp": 25 },
     "Pound": { "id": "1", "t": "Normal", "c": "PHY", "bp": 40 },
     "Magnitude": { "id": "222", "t": "Ground", "c": "PHY", "bp": 1 },
     "Poison Sting": { "id": "40", "t": "Poison", "c": "PHY", "bp": 30 },
+    "Force Palm": { "id": "395", "t": "Fighting", "c": "PHY", "bp": 60 },
     "Vital Throw": { "id": "233", "t": "Fighting", "c": "PHY", "bp": 70, "priority": -1 },
     "Power Trick": { "id": "379", "t": "Psychic", "c": "STA", "bp": 0 },
     "Mean Look": { "id": "212", "t": "Normal", "c": "STA", "bp": 0 },
     "Mega Kick": { "id": "25", "t": "Normal", "c": "PHY", "bp": 120 },
-    "Dual Wingbeat": { "id": "814", "t": "Flying", "c": "PHY", "bp": 40 },
     "Amnesia": { "id": "133", "t": "Psychic", "c": "STA", "bp": 0 },
     "Life Dew": { "id": "791", "t": "Water", "c": "STA", "bp": 0 },
     "Slam": { "id": "21", "t": "Normal", "c": "PHY", "bp": 85 },
     "Mega Punch": { "id": "5", "t": "Normal", "c": "PHY", "bp": 85 },
+    "Iron Tail": { "id": "231", "t": "Steel", "c": "PHY", "bp": 110 },
     "Solar Blade": { "id": "669", "t": "Grass", "c": "PHY", "bp": 125 },
     "Nature Power": { "id": "267", "t": "Normal", "c": "STA", "bp": 0 },
     "Snap Trap": { "id": "779", "t": "Steel", "c": "PHY", "bp": 100 },
     "Cotton Spore": { "id": "178", "t": "Grass", "c": "STA", "bp": 0 },
     "Electro Shot": { "id": "905", "t": "Electric", "c": "SPC", "bp": 130 },
+    "Wood Hammer": { "id": "452", "t": "Grass", "c": "PHY", "bp": 120 },
     "Snatch": { "id": "289", "t": "Dark", "c": "STA", "bp": 0, "priority": 4 },
     "Ice Hammer": { "id": "665", "t": "Ice", "c": "PHY", "bp": 105 },
     "Endeavor": { "id": "283", "t": "Normal", "c": "PHY", "bp": 1 },
     "Harden": { "id": "106", "t": "Normal", "c": "STA", "bp": 0 },
-    "Triple Axel": { "id": "813", "t": "Ice", "c": "PHY", "bp": 20 },
     "Skull Bash": { "id": "130", "t": "Normal", "c": "PHY", "bp": 130 },
     "Pin Missile": { "id": "42", "t": "Bug", "c": "PHY", "bp": 25 },
     "Tail Glow": { "id": "294", "t": "Bug", "c": "STA", "bp": 0 },
@@ -8228,7 +8293,9 @@
     "Eerie Impulse": { "id": "598", "t": "Electric", "c": "STA", "bp": 0 },
     "Beat Up": { "id": "251", "t": "Dark", "c": "PHY", "bp": 1 },
     "Pounce": { "id": "884", "t": "Bug", "c": "PHY", "bp": 65 },
+    "Detect": { "id": "197", "t": "Fighting", "c": "STA", "bp": 0, "priority": 4 },
     "Nuzzle": { "id": "609", "t": "Electric", "c": "PHY", "bp": 20 },
+    "Confusion": { "id": "93", "t": "Psychic", "c": "SPC", "bp": 55 },
     "Disable": { "id": "50", "t": "Normal", "c": "STA", "bp": 0 },
     "Peck": { "id": "64", "t": "Flying", "c": "PHY", "bp": 45 },
     "Astonish": { "id": "310", "t": "Ghost", "c": "PHY", "bp": 45 },
@@ -8239,17 +8306,16 @@
     "Tail Slap": { "id": "541", "t": "Normal", "c": "PHY", "bp": 25 },
     "Zing Zap": { "id": "716", "t": "Electric", "c": "PHY", "bp": 80 },
     "Fire Spin": { "id": "83", "t": "Fire", "c": "SPC", "bp": 50 },
+    "FeatherDance": { "id": "297", "t": "Flying", "c": "STA", "bp": 0 },
     "Flame Wheel": { "id": "172", "t": "Fire", "c": "PHY", "bp": 75 },
     "Tidy Up": { "id": "882", "t": "Normal", "c": "STA", "bp": 0 },
     "Strength": { "id": "70", "t": "Rock", "c": "PHY", "bp": 85 },
-    "Flip Turn": { "id": "812", "t": "Water", "c": "PHY", "bp": 60 },
     "Submission": { "id": "66", "t": "Fighting", "c": "PHY", "bp": 95 },
     "Dual Chop": { "id": "530", "t": "Dragon", "c": "PHY", "bp": 45 },
     "Circle Throw": { "id": "509", "t": "Fighting", "c": "PHY", "bp": 60, "priority": -6 },
     "No Retreat": { "id": "748", "t": "Fighting", "c": "STA", "bp": 0 },
     "Magma Storm": { "id": "463", "t": "Fire", "c": "SPC", "bp": 100 },
     "Bone Rush": { "id": "198", "t": "Ground", "c": "PHY", "bp": 25 },
-    "Icicle Spear": { "id": "333", "t": "Ice", "c": "PHY", "bp": 25 },
     "Bouncy Bubble": { "id": "733", "t": "Water", "c": "SPC", "bp": 90 },
     "Vacuum Wave": { "id": "410", "t": "Fighting", "c": "SPC", "bp": 40, "priority": 1 },
     "Whirlpool": { "id": "250", "t": "Water", "c": "SPC", "bp": 50 }
@@ -8661,24 +8727,24 @@
       ],
       "methods": {
         "Surf": [
-          { "species": "Tympole", "rate": 60, "minLv": 12, "maxLv": 15 },
-          { "species": "Poliwag", "rate": 30, "minLv": 12, "maxLv": 15 },
-          { "species": "Wooper", "rate": 10, "minLv": 12, "maxLv": 15 }
+          { "species": "Basculin", "rate": 60, "minLv": 30, "maxLv": 35 },
+          { "species": "Ducklett", "rate": 31, "minLv": 30, "maxLv": 35 },
+          { "species": "Tympole", "rate": 9, "minLv": 30, "maxLv": 35 }
         ],
         "Rippling Surf": [
-          { "species": "Psyduck", "rate": 60, "minLv": 13, "maxLv": 15 },
-          { "species": "Marill", "rate": 30, "minLv": 13, "maxLv": 15 },
-          { "species": "Lotad", "rate": 10, "minLv": 13, "maxLv": 15 }
+          { "species": "Basculin", "rate": 60, "minLv": 32, "maxLv": 37 },
+          { "species": "Swanna", "rate": 31, "minLv": 32, "maxLv": 37 },
+          { "species": "Palpitoad", "rate": 9, "minLv": 32, "maxLv": 37 }
         ],
         "Super Rod": [
-          { "species": "Barboach", "rate": 40, "minLv": 12, "maxLv": 15 },
-          { "species": "Goldeen", "rate": 40, "minLv": 12, "maxLv": 15 },
-          { "species": "Magikarp", "rate": 20, "minLv": 12, "maxLv": 15 }
+          { "species": "Sharpedo", "rate": 41, "minLv": 54, "maxLv": 60 },
+          { "species": "Basculin", "rate": 40, "minLv": 54, "maxLv": 60 },
+          { "species": "Seismitoad", "rate": 19, "minLv": 54, "maxLv": 60 }
         ],
         "Rippling Rod": [
-          { "species": "Chewtle", "rate": 40, "minLv": 13, "maxLv": 15 },
-          { "species": "Corphish", "rate": 40, "minLv": 13, "maxLv": 15 },
-          { "species": "Feebas", "rate": 20, "minLv": 13, "maxLv": 15 }
+          { "species": "Sharpedo", "rate": 41, "minLv": 56, "maxLv": 62 },
+          { "species": "Basculegion", "rate": 40, "minLv": 56, "maxLv": 62 },
+          { "species": "Carracosta", "rate": 19, "minLv": 56, "maxLv": 62 }
         ]
       }
     },
@@ -9594,12 +9660,12 @@
         "Grass": [
           { "species": "Sandile", "rate": 20, "minLv": 20, "maxLv": 23 },
           { "species": "Yamask", "rate": 20, "minLv": 20, "maxLv": 23 },
-          { "species": "Golett", "rate": 11, "minLv": 21, "maxLv": 23 },
-          { "species": "Natu", "rate": 11, "minLv": 21, "maxLv": 23 },
           { "species": "Baltoy", "rate": 10, "minLv": 20, "maxLv": 23 },
-          { "species": "Trapinch", "rate": 10, "minLv": 20, "maxLv": 23 },
-          { "species": "Honedge", "rate": 9, "minLv": 21, "maxLv": 23 },
-          { "species": "Sandygast", "rate": 9, "minLv": 21, "maxLv": 23 }
+          { "species": "Elgyem", "rate": 10, "minLv": 20, "maxLv": 23 },
+          { "species": "Golett", "rate": 10, "minLv": 20, "maxLv": 23 },
+          { "species": "Honedge", "rate": 10, "minLv": 20, "maxLv": 23 },
+          { "species": "Sandshrew", "rate": 10, "minLv": 20, "maxLv": 23 },
+          { "species": "Trapinch", "rate": 10, "minLv": 20, "maxLv": 23 }
         ]
       }
     },
@@ -9615,14 +9681,14 @@
       "hidden": [],
       "methods": {
         "Grass": [
-          { "species": "Baltoy", "rate": 20, "minLv": 21, "maxLv": 24 },
-          { "species": "Yamask", "rate": 20, "minLv": 21, "maxLv": 24 },
-          { "species": "Bronzor", "rate": 11, "minLv": 22, "maxLv": 24 },
-          { "species": "Cubone", "rate": 11, "minLv": 22, "maxLv": 24 },
-          { "species": "Golett", "rate": 10, "minLv": 21, "maxLv": 24 },
-          { "species": "Honedge", "rate": 10, "minLv": 21, "maxLv": 24 },
-          { "species": "Elgyem", "rate": 9, "minLv": 22, "maxLv": 24 },
-          { "species": "Gimmighoul", "rate": 9, "minLv": 22, "maxLv": 24 }
+          { "species": "Galarian Yamask", "rate": 20, "minLv": 22, "maxLv": 25 },
+          { "species": "Yamask", "rate": 20, "minLv": 22, "maxLv": 25 },
+          { "species": "Baltoy", "rate": 10, "minLv": 22, "maxLv": 25 },
+          { "species": "Dwebble", "rate": 10, "minLv": 22, "maxLv": 25 },
+          { "species": "Golett", "rate": 10, "minLv": 22, "maxLv": 25 },
+          { "species": "Honedge", "rate": 10, "minLv": 22, "maxLv": 25 },
+          { "species": "Natu", "rate": 10, "minLv": 22, "maxLv": 25 },
+          { "species": "Rellor", "rate": 10, "minLv": 22, "maxLv": 25 }
         ]
       }
     },
@@ -9945,24 +10011,24 @@
       "hidden": [],
       "methods": {
         "Surf": [
-          { "species": "Pelipper", "rate": 60, "minLv": 24, "maxLv": 27 },
-          { "species": "Tentacool", "rate": 30, "minLv": 24, "maxLv": 27 },
-          { "species": "Frillish", "rate": 10, "minLv": 24, "maxLv": 27 }
+          { "species": "Frillish", "rate": 60, "minLv": 34, "maxLv": 39 },
+          { "species": "Alomomola", "rate": 31, "minLv": 34, "maxLv": 39 },
+          { "species": "Ducklett", "rate": 9, "minLv": 34, "maxLv": 39 }
         ],
         "Rippling Surf": [
-          { "species": "Staryu", "rate": 60, "minLv": 25, "maxLv": 28 },
-          { "species": "Finizen", "rate": 30, "minLv": 25, "maxLv": 28 },
-          { "species": "Mantyke", "rate": 10, "minLv": 25, "maxLv": 28 }
+          { "species": "Jellicent", "rate": 60, "minLv": 36, "maxLv": 41 },
+          { "species": "Alomomola", "rate": 31, "minLv": 36, "maxLv": 41 },
+          { "species": "Swanna", "rate": 9, "minLv": 36, "maxLv": 41 }
         ],
         "Super Rod": [
-          { "species": "Chinchou", "rate": 40, "minLv": 24, "maxLv": 27 },
-          { "species": "Krabby", "rate": 40, "minLv": 24, "maxLv": 27 },
-          { "species": "Shellder", "rate": 20, "minLv": 24, "maxLv": 27 }
+          { "species": "Clawitzer", "rate": 41, "minLv": 54, "maxLv": 60 },
+          { "species": "Jellicent", "rate": 40, "minLv": 54, "maxLv": 60 },
+          { "species": "Alomomola", "rate": 19, "minLv": 54, "maxLv": 60 }
         ],
         "Rippling Rod": [
-          { "species": "Clauncher", "rate": 40, "minLv": 25, "maxLv": 28 },
-          { "species": "Mareanie", "rate": 40, "minLv": 25, "maxLv": 28 },
-          { "species": "Skrelp", "rate": 20, "minLv": 25, "maxLv": 28 }
+          { "species": "Clawitzer", "rate": 41, "minLv": 56, "maxLv": 62 },
+          { "species": "Jellicent", "rate": 40, "minLv": 56, "maxLv": 62 },
+          { "species": "Dhelmise", "rate": 19, "minLv": 56, "maxLv": 62 }
         ]
       }
     },
@@ -10681,14 +10747,14 @@
       "hidden": [{ "name": "Super Potion", "qty": 1, "itemKey": "superpotion" }],
       "methods": {
         "Grass": [
-          { "species": "Cofagrigus", "rate": 20, "minLv": 32, "maxLv": 35 },
-          { "species": "Krokorok", "rate": 20, "minLv": 32, "maxLv": 35 },
-          { "species": "Doublade", "rate": 11, "minLv": 33, "maxLv": 36 },
-          { "species": "Golett", "rate": 11, "minLv": 33, "maxLv": 36 },
-          { "species": "Baltoy", "rate": 10, "minLv": 32, "maxLv": 35 },
-          { "species": "Vibrava", "rate": 10, "minLv": 32, "maxLv": 35 },
-          { "species": "Larvesta", "rate": 9, "minLv": 33, "maxLv": 36 },
-          { "species": "Sigilyph", "rate": 9, "minLv": 33, "maxLv": 36 }
+          { "species": "Krokorok", "rate": 20, "minLv": 32, "maxLv": 36 },
+          { "species": "Yamask", "rate": 20, "minLv": 32, "maxLv": 36 },
+          { "species": "Baltoy", "rate": 10, "minLv": 32, "maxLv": 36 },
+          { "species": "Doublade", "rate": 10, "minLv": 32, "maxLv": 36 },
+          { "species": "Golett", "rate": 10, "minLv": 32, "maxLv": 36 },
+          { "species": "Sandygast", "rate": 10, "minLv": 32, "maxLv": 36 },
+          { "species": "Trapinch", "rate": 10, "minLv": 32, "maxLv": 36 },
+          { "species": "Vibrava", "rate": 10, "minLv": 32, "maxLv": 36 }
         ]
       }
     },
@@ -10704,14 +10770,14 @@
       "hidden": [{ "name": "PP Max", "qty": 1, "itemKey": "ppmax" }],
       "methods": {
         "Grass": [
-          { "species": "Gible", "rate": 20, "minLv": 33, "maxLv": 36 },
           { "species": "Krokorok", "rate": 20, "minLv": 33, "maxLv": 36 },
-          { "species": "Doublade", "rate": 11, "minLv": 34, "maxLv": 36 },
-          { "species": "Golurk", "rate": 11, "minLv": 34, "maxLv": 36 },
-          { "species": "Baltoy", "rate": 10, "minLv": 33, "maxLv": 36 },
-          { "species": "Runerigus", "rate": 10, "minLv": 33, "maxLv": 36 },
-          { "species": "Cofagrigus", "rate": 9, "minLv": 34, "maxLv": 36 },
-          { "species": "Sandygast", "rate": 9, "minLv": 34, "maxLv": 36 }
+          { "species": "Yamask", "rate": 20, "minLv": 33, "maxLv": 36 },
+          { "species": "Doublade", "rate": 10, "minLv": 33, "maxLv": 36 },
+          { "species": "Elgyem", "rate": 10, "minLv": 33, "maxLv": 36 },
+          { "species": "Golett", "rate": 10, "minLv": 33, "maxLv": 36 },
+          { "species": "Sandslash", "rate": 10, "minLv": 33, "maxLv": 36 },
+          { "species": "Sigilyph", "rate": 10, "minLv": 33, "maxLv": 36 },
+          { "species": "Vibrava", "rate": 10, "minLv": 33, "maxLv": 36 }
         ]
       }
     },
@@ -10950,24 +11016,24 @@
           { "species": "Oshawott", "rate": 9, "minLv": 34, "maxLv": 36 }
         ],
         "Surf": [
-          { "species": "Gastrodon", "rate": 60, "minLv": 32, "maxLv": 35 },
-          { "species": "Seismitoad", "rate": 30, "minLv": 32, "maxLv": 35 },
-          { "species": "Palpitoad", "rate": 10, "minLv": 32, "maxLv": 35 }
+          { "species": "Palpitoad", "rate": 60, "minLv": 37, "maxLv": 42 },
+          { "species": "Stunfisk", "rate": 31, "minLv": 37, "maxLv": 42 },
+          { "species": "Jellicent", "rate": 9, "minLv": 37, "maxLv": 42 }
         ],
         "Rippling Surf": [
-          { "species": "Poliwhirl", "rate": 60, "minLv": 33, "maxLv": 36 },
-          { "species": "Seismitoad", "rate": 30, "minLv": 33, "maxLv": 36 },
-          { "species": "Araquanid", "rate": 10, "minLv": 33, "maxLv": 36 }
+          { "species": "Seismitoad", "rate": 60, "minLv": 39, "maxLv": 44 },
+          { "species": "Stunfisk", "rate": 31, "minLv": 39, "maxLv": 44 },
+          { "species": "Jellicent", "rate": 9, "minLv": 39, "maxLv": 44 }
         ],
         "Super Rod": [
-          { "species": "Dragalge", "rate": 40, "minLv": 32, "maxLv": 35 },
-          { "species": "Seismitoad", "rate": 40, "minLv": 32, "maxLv": 35 },
-          { "species": "Qwilfish", "rate": 20, "minLv": 32, "maxLv": 35 }
+          { "species": "Seismitoad", "rate": 41, "minLv": 55, "maxLv": 61 },
+          { "species": "Stunfisk", "rate": 40, "minLv": 55, "maxLv": 61 },
+          { "species": "Crawdaunt", "rate": 19, "minLv": 55, "maxLv": 61 }
         ],
         "Rippling Rod": [
-          { "species": "Dragalge", "rate": 40, "minLv": 33, "maxLv": 36 },
-          { "species": "Tatsugiri", "rate": 40, "minLv": 33, "maxLv": 36 },
-          { "species": "Seismitoad", "rate": 20, "minLv": 33, "maxLv": 36 }
+          { "species": "Crawdaunt", "rate": 41, "minLv": 58, "maxLv": 64 },
+          { "species": "Seismitoad", "rate": 40, "minLv": 58, "maxLv": 64 },
+          { "species": "Basculegion", "rate": 19, "minLv": 58, "maxLv": 64 }
         ]
       }
     },
@@ -11053,24 +11119,24 @@
           { "species": "Oshawott", "rate": 9, "minLv": 34, "maxLv": 36 }
         ],
         "Surf": [
-          { "species": "Gastrodon", "rate": 60, "minLv": 32, "maxLv": 35 },
-          { "species": "Seismitoad", "rate": 30, "minLv": 32, "maxLv": 35 },
-          { "species": "Palpitoad", "rate": 10, "minLv": 32, "maxLv": 35 }
+          { "species": "Palpitoad", "rate": 60, "minLv": 37, "maxLv": 42 },
+          { "species": "Stunfisk", "rate": 31, "minLv": 37, "maxLv": 42 },
+          { "species": "Quagsire", "rate": 9, "minLv": 37, "maxLv": 42 }
         ],
         "Rippling Surf": [
-          { "species": "Seismitoad", "rate": 60, "minLv": 33, "maxLv": 36 },
-          { "species": "Poliwhirl", "rate": 30, "minLv": 33, "maxLv": 36 },
-          { "species": "Araquanid", "rate": 10, "minLv": 33, "maxLv": 36 }
+          { "species": "Seismitoad", "rate": 60, "minLv": 39, "maxLv": 44 },
+          { "species": "Stunfisk", "rate": 31, "minLv": 39, "maxLv": 44 },
+          { "species": "Quagsire", "rate": 9, "minLv": 39, "maxLv": 44 }
         ],
         "Super Rod": [
-          { "species": "Crawdaunt", "rate": 40, "minLv": 32, "maxLv": 35 },
-          { "species": "Seismitoad", "rate": 40, "minLv": 32, "maxLv": 35 },
-          { "species": "Qwilfish", "rate": 20, "minLv": 32, "maxLv": 35 }
+          { "species": "Seismitoad", "rate": 41, "minLv": 55, "maxLv": 61 },
+          { "species": "Stunfisk", "rate": 40, "minLv": 55, "maxLv": 61 },
+          { "species": "Whiscash", "rate": 19, "minLv": 55, "maxLv": 61 }
         ],
         "Rippling Rod": [
-          { "species": "Gastrodon", "rate": 40, "minLv": 33, "maxLv": 36 },
-          { "species": "Tatsugiri", "rate": 40, "minLv": 33, "maxLv": 36 },
-          { "species": "Seismitoad", "rate": 20, "minLv": 33, "maxLv": 36 }
+          { "species": "Whiscash", "rate": 41, "minLv": 58, "maxLv": 64 },
+          { "species": "Seismitoad", "rate": 40, "minLv": 58, "maxLv": 64 },
+          { "species": "Drednaw", "rate": 19, "minLv": 58, "maxLv": 64 }
         ]
       }
     },
@@ -11674,21 +11740,22 @@
       "hidden": [{ "name": "Hyper Potion", "qty": 1, "itemKey": "hyperpotion" }],
       "methods": {
         "Grass": [
-          { "species": "Boldore", "rate": 20, "minLv": 44, "maxLv": 48 },
-          { "species": "Deino", "rate": 20, "minLv": 44, "maxLv": 48 },
-          { "species": "Excadrill", "rate": 11, "minLv": 45, "maxLv": 49 },
-          { "species": "Fraxure", "rate": 11, "minLv": 45, "maxLv": 49 },
-          { "species": "Heatmor", "rate": 10, "minLv": 44, "maxLv": 48 },
-          { "species": "Mienfoo", "rate": 10, "minLv": 44, "maxLv": 48 },
-          { "species": "Durant", "rate": 9, "minLv": 45, "maxLv": 49 },
-          { "species": "Rhydon", "rate": 9, "minLv": 45, "maxLv": 49 }
+          { "species": "Boldore", "rate": 20, "minLv": 47, "maxLv": 51 },
+          { "species": "Durant", "rate": 20, "minLv": 47, "maxLv": 51 },
+          { "species": "Excadrill", "rate": 10, "minLv": 47, "maxLv": 51 },
+          { "species": "Fraxure", "rate": 10, "minLv": 47, "maxLv": 51 },
+          { "species": "Gurdurr", "rate": 10, "minLv": 47, "maxLv": 51 },
+          { "species": "Heatmor", "rate": 10, "minLv": 47, "maxLv": 51 },
+          { "species": "Mienfoo", "rate": 10, "minLv": 47, "maxLv": 51 },
+          { "species": "Rhydon", "rate": 10, "minLv": 47, "maxLv": 51 }
         ],
         "Rustling / Dust": [
-          { "species": "Gabite", "rate": 29, "minLv": 48, "maxLv": 52 },
-          { "species": "Boldore", "rate": 21, "minLv": 48, "maxLv": 52 },
-          { "species": "Excadrill", "rate": 21, "minLv": 48, "maxLv": 52 },
-          { "species": "Gigalith", "rate": 15, "minLv": 48, "maxLv": 52 },
-          { "species": "Aggron", "rate": 14, "minLv": 48, "maxLv": 52 }
+          { "species": "Audino", "rate": 20, "minLv": 48, "maxLv": 52 },
+          { "species": "Excadrill", "rate": 20, "minLv": 48, "maxLv": 52 },
+          { "species": "Boldore", "rate": 15, "minLv": 48, "maxLv": 52 },
+          { "species": "Druddigon", "rate": 15, "minLv": 48, "maxLv": 52 },
+          { "species": "Golett", "rate": 15, "minLv": 48, "maxLv": 52 },
+          { "species": "Swoobat", "rate": 15, "minLv": 48, "maxLv": 52 }
         ],
         "Surf": [
           { "species": "Poliwag", "rate": 60, "minLv": 44, "maxLv": 48 },
@@ -11745,22 +11812,22 @@
       "hidden": [{ "name": "Ultra Ball", "qty": 1, "itemKey": "ultraball" }],
       "methods": {
         "Grass": [
-          { "species": "Durant", "rate": 20, "minLv": 46, "maxLv": 50 },
-          { "species": "Heatmor", "rate": 20, "minLv": 46, "maxLv": 50 },
-          { "species": "Fraxure", "rate": 11, "minLv": 47, "maxLv": 50 },
-          { "species": "Zweilous", "rate": 11, "minLv": 47, "maxLv": 50 },
-          { "species": "Druddigon", "rate": 10, "minLv": 46, "maxLv": 50 },
-          { "species": "Mienshao", "rate": 10, "minLv": 46, "maxLv": 50 },
-          { "species": "Bisharp", "rate": 9, "minLv": 47, "maxLv": 50 },
-          { "species": "Noivern", "rate": 9, "minLv": 47, "maxLv": 50 }
+          { "species": "Fraxure", "rate": 20, "minLv": 48, "maxLv": 52 },
+          { "species": "Mienshao", "rate": 20, "minLv": 48, "maxLv": 52 },
+          { "species": "Bisharp", "rate": 10, "minLv": 48, "maxLv": 52 },
+          { "species": "Bouffalant", "rate": 10, "minLv": 48, "maxLv": 52 },
+          { "species": "Heatmor", "rate": 10, "minLv": 48, "maxLv": 52 },
+          { "species": "Rufflet", "rate": 10, "minLv": 48, "maxLv": 52 },
+          { "species": "Scrafty", "rate": 10, "minLv": 48, "maxLv": 52 },
+          { "species": "Vullaby", "rate": 10, "minLv": 48, "maxLv": 52 }
         ],
         "Rustling / Dust": [
-          { "species": "Haxorus", "rate": 21, "minLv": 49, "maxLv": 52 },
-          { "species": "Noivern", "rate": 21, "minLv": 49, "maxLv": 52 },
-          { "species": "Bisharp", "rate": 15, "minLv": 49, "maxLv": 52 },
-          { "species": "Zweilous", "rate": 15, "minLv": 49, "maxLv": 52 },
-          { "species": "Corviknight", "rate": 14, "minLv": 49, "maxLv": 52 },
-          { "species": "Lucario", "rate": 14, "minLv": 49, "maxLv": 52 }
+          { "species": "Audino", "rate": 20, "minLv": 49, "maxLv": 53 },
+          { "species": "Excadrill", "rate": 20, "minLv": 49, "maxLv": 53 },
+          { "species": "Fraxure", "rate": 15, "minLv": 49, "maxLv": 53 },
+          { "species": "Gurdurr", "rate": 15, "minLv": 49, "maxLv": 53 },
+          { "species": "Rufflet", "rate": 15, "minLv": 49, "maxLv": 53 },
+          { "species": "Vullaby", "rate": 15, "minLv": 49, "maxLv": 53 }
         ],
         "Surf": [
           { "species": "Poliwag", "rate": 60, "minLv": 44, "maxLv": 48 },
@@ -11820,22 +11887,22 @@
       ],
       "methods": {
         "Grass": [
-          { "species": "Druddigon", "rate": 20, "minLv": 48, "maxLv": 52 },
-          { "species": "Haxorus", "rate": 20, "minLv": 48, "maxLv": 52 },
-          { "species": "Excadrill", "rate": 11, "minLv": 49, "maxLv": 53 },
-          { "species": "Lucario", "rate": 11, "minLv": 49, "maxLv": 53 },
-          { "species": "Mienshao", "rate": 10, "minLv": 48, "maxLv": 52 },
-          { "species": "Zweilous", "rate": 10, "minLv": 48, "maxLv": 52 },
-          { "species": "Metang", "rate": 9, "minLv": 49, "maxLv": 53 },
-          { "species": "Pupitar", "rate": 9, "minLv": 49, "maxLv": 53 }
+          { "species": "Haxorus", "rate": 20, "minLv": 51, "maxLv": 55 },
+          { "species": "Zweilous", "rate": 20, "minLv": 51, "maxLv": 55 },
+          { "species": "Bisharp", "rate": 10, "minLv": 51, "maxLv": 55 },
+          { "species": "Braviary", "rate": 10, "minLv": 51, "maxLv": 55 },
+          { "species": "Excadrill", "rate": 10, "minLv": 51, "maxLv": 55 },
+          { "species": "Golurk", "rate": 10, "minLv": 51, "maxLv": 55 },
+          { "species": "Mandibuzz", "rate": 10, "minLv": 51, "maxLv": 55 },
+          { "species": "Mienshao", "rate": 10, "minLv": 51, "maxLv": 55 }
         ],
         "Rustling / Dust": [
-          { "species": "Audino", "rate": 21, "minLv": 51, "maxLv": 54 },
-          { "species": "Hydreigon", "rate": 21, "minLv": 51, "maxLv": 54 },
-          { "species": "Archaludon", "rate": 15, "minLv": 51, "maxLv": 54 },
-          { "species": "Dragapult", "rate": 15, "minLv": 51, "maxLv": 54 },
-          { "species": "Metagross", "rate": 14, "minLv": 51, "maxLv": 54 },
-          { "species": "Tyranitar", "rate": 14, "minLv": 51, "maxLv": 54 }
+          { "species": "Audino", "rate": 20, "minLv": 52, "maxLv": 55 },
+          { "species": "Fraxure", "rate": 20, "minLv": 52, "maxLv": 55 },
+          { "species": "Bisharp", "rate": 15, "minLv": 52, "maxLv": 55 },
+          { "species": "Bouffalant", "rate": 15, "minLv": 52, "maxLv": 55 },
+          { "species": "Mienshao", "rate": 15, "minLv": 52, "maxLv": 55 },
+          { "species": "Zweilous", "rate": 15, "minLv": 52, "maxLv": 55 }
         ]
       }
     },
@@ -11890,22 +11957,23 @@
       ],
       "methods": {
         "Grass": [
-          { "species": "Braviary", "rate": 20, "minLv": 47, "maxLv": 51 },
-          { "species": "Druddigon", "rate": 20, "minLv": 47, "maxLv": 51 },
-          { "species": "Fraxure", "rate": 11, "minLv": 48, "maxLv": 52 },
-          { "species": "Zweilous", "rate": 11, "minLv": 48, "maxLv": 52 },
-          { "species": "Mandibuzz", "rate": 10, "minLv": 47, "maxLv": 51 },
-          { "species": "Mienshao", "rate": 10, "minLv": 47, "maxLv": 51 },
-          { "species": "Skarmory", "rate": 9, "minLv": 48, "maxLv": 52 },
-          { "species": "Staraptor", "rate": 9, "minLv": 48, "maxLv": 52 }
+          { "species": "Braviary", "rate": 20, "minLv": 50, "maxLv": 54 },
+          { "species": "Mandibuzz", "rate": 20, "minLv": 50, "maxLv": 54 },
+          { "species": "Archeops", "rate": 10, "minLv": 50, "maxLv": 54 },
+          { "species": "Druddigon", "rate": 10, "minLv": 50, "maxLv": 54 },
+          { "species": "Noivern", "rate": 10, "minLv": 50, "maxLv": 54 },
+          { "species": "Skarmory", "rate": 10, "minLv": 50, "maxLv": 54 },
+          { "species": "Staraptor", "rate": 10, "minLv": 50, "maxLv": 54 },
+          { "species": "Talonflame", "rate": 10, "minLv": 50, "maxLv": 54 }
         ],
         "Rustling / Dust": [
-          { "species": "Braviary", "rate": 21, "minLv": 50, "maxLv": 53 },
-          { "species": "Mandibuzz", "rate": 21, "minLv": 50, "maxLv": 53 },
-          { "species": "Garchomp", "rate": 15, "minLv": 50, "maxLv": 53 },
-          { "species": "Salamence", "rate": 15, "minLv": 50, "maxLv": 53 },
-          { "species": "Fennekin", "rate": 14, "minLv": 50, "maxLv": 53 },
-          { "species": "Haxorus", "rate": 14, "minLv": 50, "maxLv": 53 }
+          { "species": "Audino", "rate": 20, "minLv": 51, "maxLv": 55 },
+          { "species": "Braviary", "rate": 20, "minLv": 51, "maxLv": 55 },
+          { "species": "Skarmory", "rate": 16, "minLv": 51, "maxLv": 55 },
+          { "species": "Mandibuzz", "rate": 15, "minLv": 51, "maxLv": 55 },
+          { "species": "Druddigon", "rate": 14, "minLv": 51, "maxLv": 55 },
+          { "species": "Talonflame", "rate": 10, "minLv": 51, "maxLv": 55 },
+          { "species": "Fennekin", "rate": 5, "minLv": 51, "maxLv": 55 }
         ]
       }
     },
@@ -12277,14 +12345,14 @@
       "hidden": [],
       "methods": {
         "Grass": [
-          { "species": "Cofagrigus", "rate": 20, "minLv": 45, "maxLv": 48 },
-          { "species": "Krokorok", "rate": 20, "minLv": 45, "maxLv": 48 },
-          { "species": "Doublade", "rate": 11, "minLv": 46, "maxLv": 49 },
-          { "species": "Golurk", "rate": 11, "minLv": 46, "maxLv": 49 },
-          { "species": "Claydol", "rate": 10, "minLv": 45, "maxLv": 48 },
-          { "species": "Sandslash", "rate": 10, "minLv": 45, "maxLv": 48 },
-          { "species": "Larvesta", "rate": 9, "minLv": 46, "maxLv": 49 },
-          { "species": "Rhydon", "rate": 9, "minLv": 46, "maxLv": 49 }
+          { "species": "Cofagrigus", "rate": 20, "minLv": 58, "maxLv": 63 },
+          { "species": "Krookodile", "rate": 20, "minLv": 58, "maxLv": 63 },
+          { "species": "Beheeyem", "rate": 10, "minLv": 58, "maxLv": 63 },
+          { "species": "Claydol", "rate": 10, "minLv": 58, "maxLv": 63 },
+          { "species": "Golurk", "rate": 10, "minLv": 58, "maxLv": 63 },
+          { "species": "Palossand", "rate": 10, "minLv": 58, "maxLv": 63 },
+          { "species": "Rabsca", "rate": 10, "minLv": 58, "maxLv": 63 },
+          { "species": "Sigilyph", "rate": 10, "minLv": 58, "maxLv": 63 }
         ]
       }
     },
@@ -12300,14 +12368,14 @@
       "hidden": [],
       "methods": {
         "Grass": [
-          { "species": "Torkoal", "rate": 20, "minLv": 46, "maxLv": 49 },
-          { "species": "Turtonator", "rate": 20, "minLv": 46, "maxLv": 49 },
-          { "species": "Doublade", "rate": 11, "minLv": 47, "maxLv": 50 },
-          { "species": "Flygon", "rate": 11, "minLv": 47, "maxLv": 50 },
-          { "species": "Claydol", "rate": 10, "minLv": 46, "maxLv": 49 },
-          { "species": "Golurk", "rate": 10, "minLv": 46, "maxLv": 49 },
-          { "species": "Hippowdon", "rate": 9, "minLv": 47, "maxLv": 50 },
-          { "species": "Krookodile", "rate": 9, "minLv": 47, "maxLv": 50 }
+          { "species": "Camerupt", "rate": 20, "minLv": 60, "maxLv": 65 },
+          { "species": "Cofagrigus", "rate": 20, "minLv": 60, "maxLv": 65 },
+          { "species": "Claydol", "rate": 10, "minLv": 60, "maxLv": 65 },
+          { "species": "Golurk", "rate": 10, "minLv": 60, "maxLv": 65 },
+          { "species": "Krookodile", "rate": 10, "minLv": 60, "maxLv": 65 },
+          { "species": "Larvesta", "rate": 10, "minLv": 60, "maxLv": 65 },
+          { "species": "Ninetales", "rate": 10, "minLv": 60, "maxLv": 65 },
+          { "species": "Sigilyph", "rate": 10, "minLv": 60, "maxLv": 65 }
         ]
       }
     },
@@ -13131,24 +13199,24 @@
       "hidden": [],
       "methods": {
         "Surf": [
-          { "species": "Starmie", "rate": 60, "minLv": 56, "maxLv": 60 },
-          { "species": "Tentacruel", "rate": 30, "minLv": 56, "maxLv": 60 },
-          { "species": "Mantine", "rate": 10, "minLv": 56, "maxLv": 60 }
+          { "species": "Frillish", "rate": 60, "minLv": 62, "maxLv": 67 },
+          { "species": "Alomomola", "rate": 31, "minLv": 62, "maxLv": 67 },
+          { "species": "Wailmer", "rate": 9, "minLv": 62, "maxLv": 67 }
         ],
         "Rippling Surf": [
-          { "species": "Lapras", "rate": 60, "minLv": 57, "maxLv": 61 },
-          { "species": "Wailord", "rate": 30, "minLv": 57, "maxLv": 61 },
-          { "species": "Cramorant", "rate": 10, "minLv": 57, "maxLv": 61 }
+          { "species": "Jellicent", "rate": 60, "minLv": 64, "maxLv": 69 },
+          { "species": "Wailord", "rate": 31, "minLv": 64, "maxLv": 69 },
+          { "species": "Palafin", "rate": 9, "minLv": 64, "maxLv": 69 }
         ],
         "Super Rod": [
-          { "species": "Cloyster", "rate": 40, "minLv": 56, "maxLv": 60 },
-          { "species": "Lanturn", "rate": 40, "minLv": 56, "maxLv": 60 },
-          { "species": "Toxapex", "rate": 20, "minLv": 56, "maxLv": 60 }
+          { "species": "Huntail", "rate": 41, "minLv": 62, "maxLv": 67 },
+          { "species": "Wailord", "rate": 40, "minLv": 62, "maxLv": 67 },
+          { "species": "Relicanth", "rate": 19, "minLv": 62, "maxLv": 67 }
         ],
         "Rippling Rod": [
-          { "species": "Dondozo", "rate": 40, "minLv": 58, "maxLv": 62 },
-          { "species": "Dragalge", "rate": 40, "minLv": 58, "maxLv": 62 },
-          { "species": "Golisopod", "rate": 20, "minLv": 58, "maxLv": 62 }
+          { "species": "Gorebyss", "rate": 41, "minLv": 65, "maxLv": 70 },
+          { "species": "Wailord", "rate": 40, "minLv": 65, "maxLv": 70 },
+          { "species": "Dondozo", "rate": 19, "minLv": 65, "maxLv": 70 }
         ]
       }
     },
@@ -14060,28 +14128,28 @@
       [42, 54, 79, 98, 195, 341, 422, 767, 769]
     ],
     "147": [
-      [72, 98, 129, 170, 222, 278, 846, 963],
-      [72, 98, 129, 170, 222, 278, 846, 963],
-      [72, 98, 129, 170, 222, 278, 846, 963],
-      [72, 98, 129, 170, 222, 278, 846, 963]
+      [72, 98, 129, 170, 222, 458, 846, 963],
+      [72, 98, 129, 170, 222, 458, 846, 963],
+      [72, 98, 129, 170, 222, 458, 846, 963],
+      [72, 98, 129, 170, 222, 458, 846, 963]
     ],
     "168": [
-      [72, 98, 170, 222, 223, 278, 458, 746],
-      [72, 98, 170, 222, 223, 278, 458, 746],
-      [72, 98, 170, 222, 223, 278, 458, 746],
-      [72, 98, 170, 222, 223, 278, 458, 746]
+      [72, 98, 170, 222, 223, 458, 746, 963],
+      [72, 98, 170, 222, 223, 458, 746, 963],
+      [72, 98, 170, 222, 223, 458, 746, 963],
+      [72, 98, 170, 222, 223, 458, 746, 963]
     ],
     "169": [
-      [72, 90, 98, 222, 278, 370, 746],
-      [72, 90, 98, 222, 278, 370, 746],
-      [72, 90, 98, 222, 278, 370, 746],
-      [72, 90, 98, 222, 278, 370, 746]
+      [72, 79, 90, 98, 222, 370, 746],
+      [72, 79, 90, 98, 222, 370, 746],
+      [72, 79, 90, 98, 222, 370, 746],
+      [72, 79, 90, 98, 222, 370, 746]
     ],
     "170": [
-      [72, 170, 222, 223, 278, 458, 771],
-      [72, 170, 222, 223, 278, 458, 771],
-      [72, 170, 222, 223, 278, 458, 771],
-      [72, 170, 222, 223, 278, 458, 771]
+      [72, 170, 222, 223, 458, 771],
+      [72, 170, 222, 223, 458, 771],
+      [72, 170, 222, 223, 458, 771],
+      [72, 170, 222, 223, 458, 771]
     ],
     "186": [
       [60, 72, 129, 194, 223, 278, 339, 422],
@@ -14150,10 +14218,10 @@
       [61, 64, 70, 193, 198, 206, 421, 541]
     ],
     "149": [
-      [12, 15, 50, 54, 61, 119, 168, 195, 198, 746, 825, 920],
-      [12, 15, 50, 54, 61, 119, 168, 195, 198, 746, 825, 920],
-      [12, 15, 50, 54, 61, 119, 168, 195, 198, 746, 825, 920],
-      [12, 15, 50, 54, 61, 119, 168, 195, 198, 746, 825, 920]
+      [12, 15, 50, 54, 61, 119, 168, 195, 198, 271, 746, 825, 846, 920],
+      [12, 15, 50, 54, 61, 119, 168, 195, 198, 271, 746, 825, 846, 920],
+      [12, 15, 50, 54, 61, 119, 168, 195, 198, 271, 746, 825, 846, 920],
+      [12, 15, 50, 54, 61, 119, 168, 195, 198, 271, 746, 825, 846, 920]
     ],
     "148": [
       [162, 164, 241, 264, 660, 735, 918, 931],
@@ -14186,10 +14254,10 @@
       [129, 170, 188, 214, 223, 231, 278, 300, 422, 449, 749, 831, 846, 928, 946]
     ],
     "151": [
-      [54, 61, 119, 184, 195, 340],
-      [54, 61, 119, 184, 195, 340],
-      [54, 61, 119, 184, 195, 340],
-      [54, 61, 119, 184, 195, 340]
+      [54, 119, 183, 184, 195, 339, 340],
+      [54, 119, 183, 184, 195, 339, 340],
+      [54, 119, 183, 184, 195, 339, 340],
+      [54, 119, 183, 184, 195, 339, 340]
     ],
     "152": [
       [24, 70, 73, 99, 171, 180, 195, 206, 211, 224, 423, 741, 939],
@@ -14234,10 +14302,10 @@
       [42, 61, 75, 80, 171, 199, 202, 340, 342, 400, 528]
     ],
     "178": [
-      [14, 47, 55, 61, 83, 119, 184, 542, 550, 709, 754, 756, 1011],
-      [14, 47, 55, 61, 83, 119, 184, 542, 550, 709, 754, 756, 1011],
-      [14, 47, 55, 61, 83, 119, 184, 542, 550, 709, 754, 756, 1011],
-      [14, 47, 55, 61, 83, 119, 184, 542, 550, 709, 754, 756, 1011]
+      [14, 47, 55, 61, 83, 119, 184, 186, 542, 550, 709, 754, 756, 1011],
+      [14, 47, 55, 61, 83, 119, 184, 186, 542, 550, 709, 754, 756, 1011],
+      [14, 47, 55, 61, 83, 119, 184, 186, 542, 550, 709, 754, 756, 1011],
+      [14, 47, 55, 61, 83, 119, 184, 186, 542, 550, 709, 754, 756, 1011]
     ],
     "154": [
       [64, 73, 91, 96, 121, 224, 301, 326, 427, 676, 702, 746, 927, 931, 958],
@@ -14246,10 +14314,10 @@
       [64, 73, 91, 96, 121, 224, 301, 326, 427, 676, 702, 746, 927, 931, 958]
     ],
     "155": [
-      [55, 61, 62, 119, 128, 164, 184, 241, 311, 342, 670, 741, 752, 763, 876],
-      [55, 61, 62, 119, 128, 164, 184, 241, 311, 342, 670, 741, 752, 763, 876],
-      [55, 61, 62, 119, 128, 164, 184, 241, 311, 342, 670, 741, 752, 763, 876],
-      [55, 61, 62, 119, 128, 164, 184, 241, 311, 342, 670, 741, 752, 763, 876]
+      [55, 61, 62, 119, 128, 164, 184, 241, 311, 670, 741, 752, 763, 847, 876],
+      [55, 61, 62, 119, 128, 164, 184, 241, 311, 670, 741, 752, 763, 847, 876],
+      [55, 61, 62, 119, 128, 164, 184, 241, 311, 670, 741, 752, 763, 847, 876],
+      [55, 61, 62, 119, 128, 164, 184, 241, 311, 670, 741, 752, 763, 847, 876]
     ],
     "181": [
       [12, 123, 127, 192, 267, 313, 314, 417, 515, 549],
@@ -14258,10 +14326,10 @@
       [12, 123, 127, 192, 267, 313, 314, 417, 515, 549]
     ],
     "163": [
-      [22, 55, 57, 119, 181, 340, 398, 400, 419, 424, 628, 847, 860, 941],
-      [22, 55, 57, 119, 181, 340, 398, 400, 419, 424, 628, 847, 860, 941],
-      [22, 55, 57, 119, 181, 340, 398, 400, 419, 424, 628, 847, 860, 941],
-      [22, 55, 57, 119, 181, 340, 398, 400, 419, 424, 628, 847, 860, 941]
+      [22, 55, 57, 119, 131, 181, 398, 400, 419, 424, 628, 847, 860, 941, 977],
+      [22, 55, 57, 119, 131, 181, 398, 400, 419, 424, 628, 847, 860, 941, 977],
+      [22, 55, 57, 119, 131, 181, 398, 400, 419, 424, 628, 847, 860, 941, 977],
+      [22, 55, 57, 119, 131, 181, 398, 400, 419, 424, 628, 847, 860, 941, 977]
     ],
     "201": [
       [67, 75, 105, 112, 169, 236, 297, 903],
@@ -14270,22 +14338,22 @@
       [67, 75, 105, 112, 169, 236, 297, 903]
     ],
     "202": [
-      [67, 80, 106, 107, 112, 169, 184, 195, 237, 340, 342, 533, 847, 863],
-      [67, 80, 106, 107, 112, 169, 184, 195, 237, 340, 342, 533, 847, 863],
-      [67, 80, 106, 107, 112, 169, 184, 195, 237, 340, 342, 533, 847, 863],
-      [67, 80, 106, 107, 112, 169, 184, 195, 237, 340, 342, 533, 847, 863]
+      [67, 80, 106, 107, 112, 131, 169, 171, 237, 350, 423, 533, 847, 863],
+      [67, 80, 106, 107, 112, 131, 169, 171, 237, 350, 423, 533, 847, 863],
+      [67, 80, 106, 107, 112, 131, 169, 171, 237, 350, 423, 533, 847, 863],
+      [67, 80, 106, 107, 112, 131, 169, 171, 237, 350, 423, 533, 847, 863]
     ],
     "203": [
-      [62, 68, 80, 131, 184, 232, 236, 342, 346, 348, 409, 411, 476, 675, 900],
-      [62, 68, 80, 131, 184, 232, 236, 342, 346, 348, 409, 411, 476, 675, 900],
-      [62, 68, 80, 131, 184, 232, 236, 342, 346, 348, 409, 411, 476, 675, 900],
-      [62, 68, 80, 131, 184, 232, 236, 342, 346, 348, 409, 411, 476, 675, 900]
+      [62, 68, 80, 131, 171, 232, 236, 346, 348, 409, 411, 476, 675, 900],
+      [62, 68, 80, 131, 171, 232, 236, 346, 348, 409, 411, 476, 675, 900],
+      [62, 68, 80, 131, 171, 232, 236, 346, 348, 409, 411, 476, 675, 900],
+      [62, 68, 80, 131, 171, 232, 236, 346, 348, 409, 411, 476, 675, 900]
     ],
     "164": [
-      [49, 55, 119, 130, 269, 342, 419, 459, 695, 711, 836, 862, 901, 981, 982],
-      [49, 55, 119, 130, 269, 342, 419, 459, 695, 711, 836, 862, 901, 981, 982],
-      [49, 55, 119, 130, 269, 342, 419, 459, 695, 711, 836, 862, 901, 981, 982],
-      [49, 55, 119, 130, 269, 342, 419, 459, 695, 711, 836, 862, 901, 981, 982]
+      [49, 55, 119, 130, 269, 319, 419, 459, 695, 711, 836, 862, 901, 981, 982],
+      [49, 55, 119, 130, 269, 319, 419, 459, 695, 711, 836, 862, 901, 981, 982],
+      [49, 55, 119, 130, 269, 319, 419, 459, 695, 711, 836, 862, 901, 981, 982],
+      [49, 55, 119, 130, 269, 319, 419, 459, 695, 711, 836, 862, 901, 981, 982]
     ],
     "165": [
       [130, 272, 342, 419, 581, 847],
@@ -14294,10 +14362,10 @@
       [130, 272, 342, 419, 581, 847]
     ],
     "166": [
-      [62, 186, 225, 334, 340, 359, 419, 461, 463, 465, 469, 750, 930, 981],
-      [62, 186, 225, 334, 340, 359, 419, 461, 463, 465, 469, 750, 930, 981],
-      [62, 186, 225, 334, 340, 359, 419, 461, 463, 465, 469, 750, 930, 981],
-      [62, 186, 225, 334, 340, 359, 419, 461, 463, 465, 469, 750, 930, 981]
+      [62, 186, 224, 225, 334, 359, 419, 461, 463, 465, 469, 750, 930, 981],
+      [62, 186, 224, 225, 334, 359, 419, 461, 463, 465, 469, 750, 930, 981],
+      [62, 186, 224, 225, 334, 359, 419, 461, 463, 465, 469, 750, 930, 981],
+      [62, 186, 224, 225, 334, 359, 419, 461, 463, 465, 469, 750, 930, 981]
     ],
     "208": [
       [37, 225, 461, 554, 863, 864, 873, 975],
@@ -14650,7 +14718,7 @@
       "methods": {
         "Surf": [
           { "species": "Tentacool", "rate": 60, "minLv": 22, "maxLv": 25 },
-          { "species": "Wingull", "rate": 30, "minLv": 22, "maxLv": 25 },
+          { "species": "Mantyke", "rate": 30, "minLv": 22, "maxLv": 25 },
           { "species": "Chinchou", "rate": 5, "minLv": 22, "maxLv": 25 },
           { "species": "Finizen", "rate": 5, "minLv": 22, "maxLv": 25 }
         ],
@@ -14669,7 +14737,7 @@
       "methods": {
         "Surf": [
           { "species": "Tentacool", "rate": 60, "minLv": 22, "maxLv": 25 },
-          { "species": "Wingull", "rate": 30, "minLv": 22, "maxLv": 25 },
+          { "species": "Finizen", "rate": 30, "minLv": 22, "maxLv": 25 },
           { "species": "Mantyke", "rate": 5, "minLv": 22, "maxLv": 25 },
           { "species": "Wishiwashi", "rate": 5, "minLv": 22, "maxLv": 25 }
         ],
@@ -14688,7 +14756,7 @@
       "methods": {
         "Surf": [
           { "species": "Tentacool", "rate": 60, "minLv": 23, "maxLv": 26 },
-          { "species": "Wingull", "rate": 30, "minLv": 23, "maxLv": 26 },
+          { "species": "Slowpoke", "rate": 30, "minLv": 23, "maxLv": 26 },
           { "species": "Krabby", "rate": 5, "minLv": 23, "maxLv": 26 },
           { "species": "Wishiwashi", "rate": 5, "minLv": 23, "maxLv": 26 }
         ],
@@ -14708,8 +14776,7 @@
         "Surf": [
           { "species": "Tentacool", "rate": 60, "minLv": 23, "maxLv": 26 },
           { "species": "Mantyke", "rate": 30, "minLv": 23, "maxLv": 26 },
-          { "species": "Chinchou", "rate": 5, "minLv": 23, "maxLv": 26 },
-          { "species": "Wingull", "rate": 5, "minLv": 23, "maxLv": 26 }
+          { "species": "Chinchou", "rate": 10, "minLv": 23, "maxLv": 26 }
         ],
         "Super Rod": [
           { "species": "Chinchou", "rate": 40, "minLv": 23, "maxLv": 26 },
@@ -14931,13 +14998,13 @@
           { "species": "Ariados", "rate": 6, "minLv": 34, "maxLv": 36 }
         ],
         "Surf": [
-          { "species": "Poliwhirl", "rate": 60, "minLv": 33, "maxLv": 36 },
+          { "species": "Lombre", "rate": 60, "minLv": 33, "maxLv": 36 },
           { "species": "Quagsire", "rate": 30, "minLv": 33, "maxLv": 36 },
           { "species": "Psyduck", "rate": 5, "minLv": 33, "maxLv": 36 },
           { "species": "Wishiwashi", "rate": 5, "minLv": 34, "maxLv": 36 }
         ],
         "Super Rod": [
-          { "species": "Poliwhirl", "rate": 40, "minLv": 33, "maxLv": 36 },
+          { "species": "Arrokuda", "rate": 40, "minLv": 33, "maxLv": 36 },
           { "species": "Seaking", "rate": 40, "minLv": 33, "maxLv": 36 },
           { "species": "Psyduck", "rate": 15, "minLv": 33, "maxLv": 36 },
           { "species": "Wishiwashi", "rate": 5, "minLv": 34, "maxLv": 36 }
@@ -15057,13 +15124,13 @@
       "encId": 151,
       "methods": {
         "Surf": [
-          { "species": "Poliwhirl", "rate": 60, "minLv": 33, "maxLv": 36 },
+          { "species": "Marill", "rate": 60, "minLv": 33, "maxLv": 36 },
           { "species": "Quagsire", "rate": 30, "minLv": 33, "maxLv": 36 },
           { "species": "Azumarill", "rate": 5, "minLv": 34, "maxLv": 36 },
           { "species": "Psyduck", "rate": 5, "minLv": 33, "maxLv": 36 }
         ],
         "Super Rod": [
-          { "species": "Poliwhirl", "rate": 40, "minLv": 33, "maxLv": 36 },
+          { "species": "Barboach", "rate": 40, "minLv": 33, "maxLv": 36 },
           { "species": "Whiscash", "rate": 40, "minLv": 33, "maxLv": 36 },
           { "species": "Seaking", "rate": 15, "minLv": 33, "maxLv": 36 },
           { "species": "Azumarill", "rate": 5, "minLv": 34, "maxLv": 36 }
@@ -15276,7 +15343,7 @@
         ],
         "Surf": [
           { "species": "Golduck", "rate": 60, "minLv": 42, "maxLv": 45 },
-          { "species": "Poliwhirl", "rate": 30, "minLv": 42, "maxLv": 45 },
+          { "species": "Politoed", "rate": 30, "minLv": 42, "maxLv": 45 },
           { "species": "Azumarill", "rate": 5, "minLv": 43, "maxLv": 45 },
           { "species": "Basculin", "rate": 5, "minLv": 42, "maxLv": 45 }
         ],
@@ -15342,7 +15409,7 @@
         "Super Rod": [
           { "species": "Seaking", "rate": 45, "minLv": 44, "maxLv": 47 },
           { "species": "Poliwhirl", "rate": 40, "minLv": 44, "maxLv": 47 },
-          { "species": "Crawdaunt", "rate": 15, "minLv": 44, "maxLv": 47 }
+          { "species": "Barraskewda", "rate": 15, "minLv": 44, "maxLv": 47 }
         ]
       },
       "split": 6
@@ -15382,14 +15449,14 @@
           { "species": "Morgrem", "rate": 5, "minLv": 48, "maxLv": 50 }
         ],
         "Surf": [
-          { "species": "Golduck", "rate": 60, "minLv": 47, "maxLv": 50 },
+          { "species": "Lapras", "rate": 60, "minLv": 47, "maxLv": 50 },
           { "species": "Floatzel", "rate": 30, "minLv": 47, "maxLv": 50 },
           { "species": "Barraskewda", "rate": 5, "minLv": 48, "maxLv": 50 },
           { "species": "Bibarel", "rate": 5, "minLv": 47, "maxLv": 50 }
         ],
         "Super Rod": [
+          { "species": "Dondozo", "rate": 40, "minLv": 47, "maxLv": 50 },
           { "species": "Seaking", "rate": 40, "minLv": 47, "maxLv": 50 },
-          { "species": "Whiscash", "rate": 40, "minLv": 47, "maxLv": 50 },
           { "species": "Bibarel", "rate": 15, "minLv": 47, "maxLv": 50 },
           { "species": "Barraskewda", "rate": 5, "minLv": 48, "maxLv": 50 }
         ]
@@ -15428,13 +15495,13 @@
           { "species": "Perrserker", "rate": 6, "minLv": 50, "maxLv": 52 }
         ],
         "Surf": [
-          { "species": "Quagsire", "rate": 65, "minLv": 49, "maxLv": 52 },
-          { "species": "Azumarill", "rate": 30, "minLv": 49, "maxLv": 52 },
+          { "species": "Gastrodon", "rate": 65, "minLv": 49, "maxLv": 52 },
+          { "species": "Lapras", "rate": 30, "minLv": 49, "maxLv": 52 },
           { "species": "Slowbro", "rate": 5, "minLv": 50, "maxLv": 52 }
         ],
         "Super Rod": [
-          { "species": "Crawdaunt", "rate": 40, "minLv": 49, "maxLv": 52 },
-          { "species": "Whiscash", "rate": 40, "minLv": 49, "maxLv": 52 },
+          { "species": "Lanturn", "rate": 40, "minLv": 49, "maxLv": 52 },
+          { "species": "Milotic", "rate": 40, "minLv": 49, "maxLv": 52 },
           { "species": "Slowbro", "rate": 15, "minLv": 49, "maxLv": 52 },
           { "species": "Barraskewda", "rate": 5, "minLv": 50, "maxLv": 52 }
         ]
@@ -15458,13 +15525,12 @@
           { "species": "Tyrogue", "rate": 5, "minLv": 50, "maxLv": 52 }
         ],
         "Surf": [
-          { "species": "Azumarill", "rate": 60, "minLv": 49, "maxLv": 52 },
-          { "species": "Lapras", "rate": 35, "minLv": 49, "maxLv": 52 },
+          { "species": "Lapras", "rate": 95, "minLv": 49, "maxLv": 52 },
           { "species": "Slowbro", "rate": 5, "minLv": 49, "maxLv": 52 }
         ],
         "Super Rod": [
-          { "species": "Crawdaunt", "rate": 45, "minLv": 49, "maxLv": 52 },
-          { "species": "Azumarill", "rate": 40, "minLv": 49, "maxLv": 52 },
+          { "species": "Lanturn", "rate": 45, "minLv": 49, "maxLv": 52 },
+          { "species": "Lapras", "rate": 40, "minLv": 49, "maxLv": 52 },
           { "species": "Poliwrath", "rate": 15, "minLv": 49, "maxLv": 52 }
         ]
       },
@@ -15492,7 +15558,7 @@
           { "species": "Floatzel", "rate": 10, "minLv": 48, "maxLv": 51 }
         ],
         "Super Rod": [
-          { "species": "Crawdaunt", "rate": 45, "minLv": 48, "maxLv": 51 },
+          { "species": "Sharpedo", "rate": 45, "minLv": 48, "maxLv": 51 },
           { "species": "Gyarados", "rate": 40, "minLv": 48, "maxLv": 51 },
           { "species": "Seaking", "rate": 15, "minLv": 48, "maxLv": 51 }
         ]
@@ -15540,8 +15606,8 @@
           { "species": "Floatzel", "rate": 10, "minLv": 51, "maxLv": 54 }
         ],
         "Super Rod": [
+          { "species": "Octillery", "rate": 40, "minLv": 51, "maxLv": 54 },
           { "species": "Poliwrath", "rate": 40, "minLv": 51, "maxLv": 54 },
-          { "species": "Whiscash", "rate": 40, "minLv": 51, "maxLv": 54 },
           { "species": "Politoed", "rate": 20, "minLv": 51, "maxLv": 54 }
         ]
       },
@@ -15928,20 +15994,20 @@
       "evTier": "act3_story",
       "stage": "act3_story",
       "training": {
-        "307": {
-          "easy": [0, 4, 6, 4, 4, 4, 6, 0, 0, 0, 0, 0, 0],
-          "normal": [4, 16, 20, 16, 16, 16, 20, 0, 60, 0, 0, 0, 56],
-          "challenge": [3, 25, 26, 23, 23, 23, 26, 0, 116, 0, 0, 0, 100]
-        },
-        "719": {
+        "453": {
           "easy": [0, 6, 6, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0],
           "normal": [3, 20, 20, 16, 16, 16, 16, 56, 60, 0, 0, 0, 0],
-          "challenge": [2, 26, 26, 23, 25, 23, 0, 100, 116, 0, 0, 0, 0]
+          "challenge": [3, 26, 26, 25, 23, 23, 23, 100, 116, 0, 0, 0, 0]
+        },
+        "62": {
+          "easy": [0, 4, 6, 4, 4, 4, 6, 0, 0, 0, 0, 0, 0],
+          "normal": [13, 16, 20, 16, 16, 16, 20, 0, 60, 0, 0, 0, 56],
+          "challenge": [13, 25, 26, 23, 23, 23, 26, 0, 116, 0, 0, 0, 100]
         },
         "67": {
           "easy": [0, 6, 6, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0],
           "normal": [3, 20, 20, 16, 16, 16, 16, 56, 60, 0, 0, 0, 0],
-          "challenge": [3, 26, 26, 25, 23, 23, 23, 100, 116, 0, 0, 0, 0]
+          "challenge": [3, 25, 26, 23, 23, 23, 26, 0, 116, 0, 0, 0, 100]
         },
         "1314": {
           "easy": [0, 4, 7, 4, 4, 4, 7, 0, 0, 0, 0, 0, 0],
@@ -15962,20 +16028,20 @@
           "normal": [15, 17, 17, 17, 21, 17, 21, 0, 0, 0, 76, 0, 68],
           "challenge": [15, 27, 26, 26, 28, 26, 28, 0, 0, 0, 156, 0, 140]
         },
+        "227": {
+          "easy": [0, 6, 4, 6, 4, 4, 4, 0, 0, 0, 0, 0, 0],
+          "normal": [8, 21, 17, 21, 17, 17, 17, 68, 0, 76, 0, 0, 0],
+          "challenge": [8, 28, 27, 28, 26, 26, 26, 140, 0, 156, 0, 0, 0]
+        },
         "835": {
           "easy": [0, 4, 6, 4, 4, 4, 6, 0, 0, 0, 0, 0, 0],
           "normal": [3, 17, 21, 17, 17, 17, 21, 0, 76, 0, 0, 0, 68],
-          "challenge": [3, 27, 28, 26, 26, 26, 28, 0, 156, 0, 0, 0, 140]
-        },
-        "436": {
-          "easy": [0, 6, 4, 4, 6, 4, 4, 0, 0, 0, 0, 0, 0],
-          "normal": [17, 21, 17, 17, 21, 17, 17, 68, 0, 0, 76, 0, 0],
-          "challenge": [3, 28, 28, 27, 26, 26, 26, 140, 156, 0, 0, 0, 0]
+          "challenge": [2, 28, 28, 27, 26, 26, 0, 140, 156, 0, 0, 0, 0]
         },
         "1311": {
           "easy": [0, 7, 7, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0],
           "normal": [3, 23, 23, 17, 17, 17, 17, 84, 96, 0, 0, 0, 0],
-          "challenge": [17, 28, 27, 26, 28, 26, 0, 140, 0, 0, 156, 0, 0]
+          "challenge": [3, 27, 28, 26, 26, 26, 28, 0, 156, 0, 0, 0, 140]
         }
       }
     },
@@ -16010,30 +16076,30 @@
       "evTier": "act3_story",
       "stage": "act3_story",
       "training": {
-        "756": {
-          "easy": [0, 8, 6, 8, 6, 6, 6, 0, 0, 0, 0, 0, 0],
-          "normal": [8, 22, 18, 22, 18, 18, 18, 92, 0, 80, 0, 0, 0],
-          "challenge": [8, 31, 29, 31, 29, 30, 29, 212, 0, 184, 0, 0, 0]
+        "164": {
+          "easy": [0, 6, 6, 6, 8, 6, 8, 0, 0, 0, 0, 0, 0],
+          "normal": [15, 18, 18, 18, 22, 18, 22, 0, 0, 0, 92, 0, 80],
+          "challenge": [15, 30, 29, 29, 31, 29, 31, 0, 0, 0, 212, 0, 184]
         },
         "207": {
           "easy": [0, 6, 8, 6, 6, 6, 8, 0, 0, 0, 0, 0, 0],
           "normal": [13, 18, 22, 18, 18, 18, 22, 0, 92, 0, 0, 0, 80],
           "challenge": [13, 30, 31, 29, 29, 29, 31, 0, 212, 0, 0, 0, 184]
         },
-        "715": {
-          "easy": [0, 6, 8, 6, 6, 6, 8, 0, 0, 0, 0, 0, 0],
-          "normal": [13, 18, 22, 18, 18, 18, 22, 0, 92, 0, 0, 0, 80],
-          "challenge": [13, 30, 31, 29, 29, 29, 31, 0, 212, 0, 0, 0, 184]
+        "178": {
+          "easy": [0, 6, 6, 6, 8, 6, 8, 0, 0, 0, 0, 0, 0],
+          "normal": [10, 18, 18, 18, 22, 18, 22, 0, 0, 0, 92, 0, 80],
+          "challenge": [10, 30, 29, 29, 31, 29, 31, 0, 0, 0, 212, 0, 184]
         },
-        "398": {
+        "430": {
           "easy": [0, 6, 8, 6, 6, 6, 8, 0, 0, 0, 0, 0, 0],
-          "normal": [13, 18, 22, 18, 18, 18, 22, 0, 92, 0, 0, 0, 80],
-          "challenge": [13, 30, 31, 29, 29, 29, 31, 0, 212, 0, 0, 0, 184]
+          "normal": [4, 18, 22, 18, 18, 18, 22, 0, 92, 0, 0, 0, 80],
+          "challenge": [10, 30, 29, 29, 31, 29, 31, 0, 0, 0, 212, 0, 184]
         },
         "1231": {
           "easy": [0, 6, 6, 6, 9, 6, 9, 0, 0, 0, 0, 0, 0],
-          "normal": [14, 18, 18, 18, 24, 18, 24, 0, 0, 0, 112, 0, 96],
-          "challenge": [13, 30, 31, 29, 29, 29, 31, 0, 212, 0, 0, 0, 184]
+          "normal": [10, 18, 18, 18, 24, 18, 24, 0, 0, 0, 112, 0, 96],
+          "challenge": [4, 29, 31, 29, 30, 29, 31, 0, 212, 0, 0, 0, 184]
         }
       }
     },
@@ -16054,7 +16120,7 @@
           "normal": [10, 19, 19, 19, 23, 19, 23, 0, 0, 0, 108, 0, 92],
           "challenge": [10, 31, 31, 31, 31, 31, 31, 4, 0, 0, 252, 0, 252]
         },
-        "214": {
+        "973": {
           "easy": [0, 6, 8, 6, 6, 6, 8, 0, 0, 0, 0, 0, 0],
           "normal": [13, 19, 23, 19, 19, 19, 23, 0, 108, 0, 0, 0, 92],
           "challenge": [13, 31, 31, 31, 31, 31, 31, 4, 252, 0, 0, 0, 252]
@@ -16083,15 +16149,15 @@
           "normal": [15, 23, 19, 19, 23, 19, 19, 92, 0, 0, 108, 0, 0],
           "challenge": [15, 31, 31, 31, 31, 31, 31, 252, 0, 0, 252, 4, 0]
         },
-        "36": {
-          "easy": [0, 8, 6, 6, 8, 6, 6, 0, 0, 0, 0, 0, 0],
-          "normal": [15, 23, 19, 19, 23, 19, 19, 92, 0, 0, 108, 0, 0],
+        "1009": {
+          "easy": [0, 6, 8, 6, 6, 6, 8, 0, 0, 0, 0, 0, 0],
+          "normal": [3, 19, 23, 19, 19, 19, 23, 0, 108, 0, 0, 0, 92],
           "challenge": [15, 31, 31, 31, 31, 31, 31, 252, 0, 0, 252, 4, 0]
         },
-        "808": {
+        "217": {
           "easy": [0, 8, 8, 6, 6, 6, 6, 0, 0, 0, 0, 0, 0],
           "normal": [3, 23, 23, 19, 19, 19, 19, 92, 108, 0, 0, 0, 0],
-          "challenge": [3, 31, 31, 31, 31, 31, 31, 252, 252, 4, 0, 0, 0]
+          "challenge": [3, 31, 31, 31, 31, 31, 31, 4, 252, 0, 0, 0, 252]
         },
         "1347": {
           "easy": [0, 6, 8, 6, 6, 6, 8, 0, 0, 0, 0, 0, 0],
@@ -16117,6 +16183,11 @@
           "normal": [15, 24, 20, 20, 24, 20, 20, 104, 0, 0, 120, 0, 0],
           "challenge": [15, 31, 31, 31, 31, 31, 31, 252, 0, 0, 252, 4, 0]
         },
+        "87": {
+          "easy": [0, 6, 6, 6, 8, 6, 8, 0, 0, 0, 0, 0, 0],
+          "normal": [15, 20, 20, 20, 24, 20, 24, 0, 0, 0, 120, 0, 104],
+          "challenge": [15, 31, 31, 31, 31, 31, 31, 4, 0, 0, 252, 0, 252]
+        },
         "955": {
           "easy": [0, 6, 8, 6, 6, 6, 8, 0, 0, 0, 0, 0, 0],
           "normal": [13, 20, 24, 20, 20, 20, 24, 0, 120, 0, 0, 0, 104],
@@ -16126,11 +16197,6 @@
           "easy": [0, 6, 6, 6, 8, 6, 8, 0, 0, 0, 0, 0, 0],
           "normal": [15, 20, 20, 20, 24, 20, 24, 0, 0, 0, 120, 0, 104],
           "challenge": [15, 31, 31, 31, 31, 31, 31, 4, 0, 0, 252, 0, 252]
-        },
-        "478": {
-          "easy": [0, 6, 6, 6, 8, 6, 8, 0, 0, 0, 0, 0, 0],
-          "normal": [10, 20, 20, 20, 24, 20, 24, 0, 0, 0, 120, 0, 104],
-          "challenge": [10, 31, 31, 31, 31, 31, 31, 4, 0, 0, 252, 0, 252]
         },
         "461": {
           "easy": [0, 6, 8, 6, 6, 6, 8, 0, 0, 0, 0, 0, 0],
@@ -16156,25 +16222,25 @@
           "normal": [3, 20, 24, 20, 20, 20, 24, 0, 120, 0, 0, 0, 104],
           "challenge": [3, 31, 31, 31, 31, 31, 31, 4, 252, 0, 0, 0, 252]
         },
-        "330": {
-          "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
-          "normal": [13, 20, 24, 20, 20, 20, 24, 0, 120, 0, 0, 0, 104],
-          "challenge": [13, 31, 31, 31, 31, 31, 31, 4, 252, 0, 0, 0, 252]
+        "738": {
+          "easy": [0, 9, 7, 7, 9, 7, 7, 0, 0, 0, 0, 0, 0],
+          "normal": [15, 24, 20, 20, 24, 20, 20, 104, 0, 0, 120, 0, 0],
+          "challenge": [15, 31, 31, 31, 31, 31, 31, 252, 0, 0, 252, 4, 0]
         },
-        "1020": {
-          "easy": [0, 9, 7, 9, 7, 7, 7, 0, 0, 0, 0, 0, 0],
-          "normal": [5, 24, 20, 24, 20, 20, 20, 104, 0, 120, 0, 0, 0],
-          "challenge": [5, 31, 31, 31, 31, 31, 31, 252, 0, 252, 0, 4, 0]
-        },
-        "844": {
+        "876": {
           "easy": [0, 7, 7, 7, 9, 7, 9, 0, 0, 0, 0, 0, 0],
-          "normal": [10, 20, 20, 20, 24, 20, 24, 0, 0, 0, 120, 0, 104],
-          "challenge": [10, 31, 31, 31, 31, 31, 31, 4, 0, 0, 252, 0, 252]
+          "normal": [15, 20, 20, 20, 24, 20, 24, 0, 0, 0, 120, 0, 104],
+          "challenge": [15, 31, 31, 31, 31, 31, 31, 4, 0, 0, 252, 0, 252]
         },
-        "612": {
+        "1036": {
+          "easy": [0, 9, 7, 7, 9, 7, 7, 0, 0, 0, 0, 0, 0],
+          "normal": [15, 24, 20, 20, 24, 20, 20, 104, 0, 0, 120, 0, 0],
+          "challenge": [15, 31, 31, 31, 31, 31, 31, 252, 0, 0, 252, 4, 0]
+        },
+        "149": {
           "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
-          "normal": [13, 20, 24, 20, 20, 20, 24, 0, 120, 0, 0, 0, 104],
-          "challenge": [13, 31, 31, 31, 31, 31, 31, 4, 252, 0, 0, 0, 252]
+          "normal": [3, 20, 24, 20, 20, 20, 24, 0, 120, 0, 0, 0, 104],
+          "challenge": [3, 31, 31, 31, 31, 31, 31, 4, 252, 0, 0, 0, 252]
         },
         "230": {
           "easy": [0, 7, 7, 7, 10, 7, 10, 0, 0, 0, 0, 0, 0],
@@ -16705,7 +16771,7 @@
     {
       "location": "Relic Castle",
       "anchors": ["Baltoy", "Honedge", "Sandile", "Trapinch", "Yamask"],
-      "migratedOut": ["Golett", "Natu", "Sandygast"],
+      "migratedOut": ["Elgyem", "Golett", "Sandshrew"],
       "newcomers": ["Bronzor", "Cubone", "Helioptile", "Larvesta"],
       "note": "Yamask, Baltoy, Honedge & Sandile endure inside the buried ruins while Helioptile, Cubone & Bronzor move in.",
       "hasOverlay": true
@@ -16793,7 +16859,7 @@
       ],
       "migratedOut": ["Gurdurr", "Mudkip", "Sneasel", "Snover"],
       "newcomers": ["Arctozolt", "Avalugg", "Frosmoth", "Klawf", "Popplio"],
-      "note": "Boldore, Cubchoo, Cetoddle & Piloswine matured into Gigalith, Beartic, Cetitan & Mamoswine alongside Cryogonal & Arctozolt.",
+      "note": "Boldore, Gurdurr, and Cryogonal endure in Twist Mountain after two winters, while Gigalith and Klawf reclaim the reopened mine shafts alongside Cetitan.",
       "hasOverlay": false
     },
     {
@@ -16808,7 +16874,7 @@
       ],
       "migratedOut": ["Oshawott", "Skorupi", "Stunfisk"],
       "newcomers": ["Kecleon", "Muk", "Skuntank", "Swalot"],
-      "note": "Shelmet, Karrablast and Goomy evolved into Accelgor, Escavalier and Goodra.",
+      "note": "Palpitoad, Stunfisk, and Shelmet still rule the thawed bogs of the Moor of Icirrus, while Seismitoad, Goodra, and Accelgor settle into the flooded reeds.",
       "hasOverlay": false
     },
     {
@@ -16816,7 +16882,7 @@
       "anchors": ["Swablu -> Altaria", "Druddigon", "Vibrava -> Flygon", "Golett -> Golurk", "Axew -> Haxorus"],
       "migratedOut": ["Dratini", "Mienfoo", "Sawsbuck"],
       "newcomers": ["Drampa", "Froakie", "Mr. Mime", "Noivern"],
-      "note": "Axew, Golett, Swablu & Vibrava grew into Haxorus, Golurk, Altaria & Flygon alongside Druddigon, Drampa & Noivern.",
+      "note": "Mienfoo and Sawsbuck still patrol the silent courtyard of Dragonspiral Tower two years after N's awakening, joined by Druddigon, Golurk, and Noivern.",
       "hasOverlay": false
     },
     {
@@ -16832,7 +16898,7 @@
       "anchors": ["Ambipom", "Bewear", "Luxray", "Maushold", "Staraptor"],
       "migratedOut": ["Gardevoir", "Seviper", "Zangoose"],
       "newcomers": ["Gumshoos", "Kricketune", "Mightyena", "Purugly"],
-      "note": "Staraptor, Luxray, Bewear, Maushold & Ambipom anchor the riverside bridge while Gumshoos, Kricketune & Purugly arrived.",
+      "note": "Ambipom, Bewear, and Luxray share the grass beneath Village Bridge two years on, while Gumshoos, Kricketune, and Mightyena gather along the riverbanks.",
       "hasOverlay": false
     },
     {
@@ -16840,7 +16906,7 @@
       "anchors": ["Sneasel -> Weavile"],
       "migratedOut": ["Cetitan", "Clefairy", "Ditto", "Golbat", "Metang", "Piloswine", "Tangela"],
       "newcomers": ["Beheeyem", "Bronzong", "Carbink", "Cryogonal", "Froslass", "Glalie", "Minior", "Sandslash"],
-      "note": "Sneasel packs matured into Weavile around Kyurem's frozen crater while Cryogonal, Minior, Carbink & Beheeyem converged.",
+      "note": "Piloswine, Metang, and Clefairy endure inside Giant Chasm's chilled cavern as Kyurem's frost lingers, joined by Sneasel, Glalie, and Cryogonal.",
       "hasOverlay": false
     }
   ],
@@ -17122,7 +17188,7 @@
               "item": "Sitrus Berry",
               "itemKey": "sitrusberry",
               "ability": "Magic Bounce",
-              "moves": ["Secret Power", "Disarming Voice", "Thunder Wave", "Reflect"],
+              "moves": ["Secret Power", "Draining Kiss", "Thunder Wave", "Reflect"],
               "training": {
                 "easy": [0, 6, 4, 4, 6, 4, 4, 0, 0, 0, 0, 0, 0],
                 "normal": [19, 18, 14, 14, 18, 14, 14, 40, 0, 0, 44, 0, 0],
@@ -17164,12 +17230,12 @@
       "name": "Leader Burgh (BW1 Castelia Gym)",
       "split": 2,
       "cap": 25,
-      "bw1Lesson": "Field Effect (Silk Canopy): Attacks deal 20% more damage to targets with lowered Speed. Keep birds out of Rock Blast. Once Dwebble falls, use physical attacks that ignore Struggle Bug’s Special Attack drop.",
+      "bw1Lesson": "Field Effect (Silk Canopy): Attacks deal 20% more damage to targets with lowered Speed. Keep birds out of Rock Tomb and clear Sticky Web before Mega Beedrill arrives. Use physical attacks that ignore Struggle Bug’s Special Attack drop.",
       "plan": {
         "title": "Break the shell before switching",
         "tag": "3 PICKS",
         "prep": "Catch these partners in grass at the listed levels. Keep the moves shown as you train to Lv 25.",
-        "gameplan": "Keep birds out of Rock Blast. Once Dwebble falls, use physical attacks that ignore Struggle Bug’s Special Attack drop.",
+        "gameplan": "Keep birds out of Rock Tomb and clear Sticky Web before Mega Beedrill arrives. Use physical attacks that ignore Struggle Bug’s Special Attack drop.",
         "counters": [
           {
             "species": "Doduo",
@@ -17194,7 +17260,7 @@
           }
         ]
       },
-      "bw2Contrast": "Burgh opens with Masquerain’s Stun Spore and saves Swords Dance Leavanny for last.",
+      "bw2Contrast": "Burgh opens with Masquerain’s Sticky Web and Charjabug’s Electroweb, then saves Swords Dance Leavanny for last.",
       "megaAce": "Mega Beedrill",
       "megaStone": "Beedrillite",
       "rosters": [
@@ -17208,7 +17274,7 @@
               "item": "Berry Juice",
               "itemKey": "berryjuice",
               "ability": "Sturdy",
-              "moves": ["Stealth Rock", "Rock Blast", "Bug Bite", "Struggle Bug"],
+              "moves": ["Stealth Rock", "Rock Tomb", "Bug Bite", "Struggle Bug"],
               "training": {
                 "easy": [0, 6, 6, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0],
                 "normal": [3, 20, 20, 16, 16, 16, 16, 56, 60, 0, 0, 0, 0],
@@ -17221,7 +17287,7 @@
               "item": "Focus Sash",
               "itemKey": "focussash",
               "ability": "Shield Dust",
-              "moves": ["Pollen Puff", "Draining Kiss", "Struggle Bug", "Stun Spore"],
+              "moves": ["Sticky Web", "Pollen Puff", "Draining Kiss", "Struggle Bug"],
               "training": {
                 "easy": [0, 4, 4, 4, 6, 4, 6, 0, 0, 0, 0, 0, 0],
                 "normal": [10, 16, 16, 16, 20, 16, 20, 0, 0, 0, 60, 0, 56],
@@ -17276,12 +17342,12 @@
       "name": "Leader Elesa (BW1 Nimbasa Roller Coaster)",
       "split": 3,
       "cap": 30,
-      "bw1Lesson": "Field Effect (Catwalk Spotlight): U-turn, Volt Switch, and Flip Turn deal 30% more damage. Open with damage so Encore cannot trap a setup move. Emolga and Manectric can paralyze you, which doubles Toxtricity’s Hex. Keep a special attacker in reserve.",
+      "bw1Lesson": "Field Effect (Catwalk Spotlight): U-turn, Volt Switch, and Flip Turn deal 30% more damage. Open with damage so Encore cannot trap a setup move. Emolga pivots with Volt Switch while Toxtricity punishes status with Hex. Keep a special attacker in reserve.",
       "plan": {
         "title": "Escape the Encore trap",
         "tag": "3 PICKS",
         "prep": "Catch these partners in grass at the listed levels. Keep the moves shown as you train to Lv 30.",
-        "gameplan": "Open with damage so Encore cannot trap a setup move. Emolga and Manectric can paralyze you, which doubles Toxtricity’s Hex. Keep a special attacker in reserve.",
+        "gameplan": "Open with damage so Encore cannot trap a setup move. Emolga pivots with Volt Switch while Toxtricity punishes status with Hex. Keep a special attacker in reserve.",
         "counters": [
           {
             "species": "Baltoy",
@@ -17320,11 +17386,11 @@
               "item": "Charti Berry",
               "itemKey": "chartiberry",
               "ability": "Static",
-              "moves": ["Thunder Wave", "Acrobatics", "Encore", "Light Screen"],
+              "moves": ["Volt Switch", "Acrobatics", "Encore", "Thunder Wave"],
               "training": {
-                "easy": [0, 6, 4, 6, 4, 4, 4, 0, 0, 0, 0, 0, 0],
-                "normal": [8, 21, 17, 21, 17, 17, 17, 76, 0, 68, 0, 0, 0],
-                "challenge": [8, 28, 26, 28, 26, 27, 26, 156, 0, 140, 0, 0, 0]
+                "easy": [0, 4, 6, 4, 4, 4, 6, 0, 0, 0, 0, 0, 0],
+                "normal": [13, 17, 21, 17, 17, 17, 21, 0, 76, 0, 0, 0, 68],
+                "challenge": [13, 27, 28, 26, 26, 26, 28, 0, 156, 0, 0, 0, 140]
               }
             },
             {
@@ -17359,7 +17425,7 @@
               "item": "Manectite",
               "itemKey": "manectite",
               "ability": "Intimidate",
-              "moves": ["Thunder Wave", "Thunderbolt", "Flamethrower", "Snarl"],
+              "moves": ["Volt Switch", "Thunderbolt", "Flamethrower", "Snarl"],
               "training": {
                 "easy": [0, 4, 4, 4, 7, 4, 7, 0, 0, 0, 0, 0, 0],
                 "normal": [10, 17, 17, 17, 23, 17, 23, 0, 0, 0, 96, 0, 84],
@@ -17668,7 +17734,7 @@
           }
         ]
       },
-      "bw2Contrast": "Marlon leads with Pelipper. Chip away at Jellicent to weaken Water Spout.",
+      "bw2Contrast": "Marlon leads with Pelipper to fuel Swift Swim Seismitoad and finishes with Recover Jellicent.",
       "megaAce": "Mega Froslass",
       "megaStone": "Froslassite",
       "rosters": [
@@ -17793,7 +17859,7 @@
           }
         ]
       },
-      "bw2Contrast": "Drayden starts with Noivern and saves Dragon Dance for Haxorus.",
+      "bw2Contrast": "Drayden opens with Turtonator’s Shell Trap and saves Dragon Dance for Haxorus.",
       "megaAce": "Mega Ampharos",
       "megaStone": "Ampharosite",
       "rosters": [
@@ -18017,7 +18083,7 @@
           {
             "species": "Mandibuzz",
             "ability": "",
-            "location": "BW1 Victory Road Upper Cliffs · Lv 47",
+            "location": "BW1 Victory Road Upper Cliffs · Lv 50",
             "moves": ["Dark Pulse", "Knock Off"],
             "role": "Avoid Earthquake and hit Ghost types from either side."
           },
@@ -18030,7 +18096,7 @@
           }
         ]
       },
-      "bw2Contrast": "Shauntal leads with Nasty Plot Froslass and saves Trick Room for Chandelure.",
+      "bw2Contrast": "Shauntal leads with Runerigus and Stealth Rock, then closes with Flash Fire Chandelure.",
       "megaAce": "Mega Golurk",
       "megaStone": "Golurkite",
       "rosters": [
@@ -18142,7 +18208,7 @@
           {
             "species": "Durant",
             "ability": "",
-            "location": "BW1 Victory Road Lower Caverns · Lv 45",
+            "location": "BW1 Victory Road Lower Caverns · Lv 47",
             "moves": ["X-Scissor", "Lunge"],
             "role": "Lower physical damage while hitting Dark types."
           },
@@ -18260,14 +18326,14 @@
           {
             "species": "Staraptor",
             "ability": "",
-            "location": "BW1 Victory Road Upper Cliffs · Lv 48",
+            "location": "BW1 Victory Road Upper Cliffs · Lv 50",
             "moves": ["Brave Bird", "Roost"],
             "role": "Finish Gallade before it can set up again."
           },
           {
             "species": "Braviary",
             "ability": "",
-            "location": "BW1 Victory Road Upper Cliffs · Lv 47",
+            "location": "BW1 Victory Road Upper Cliffs · Lv 50",
             "moves": ["Drill Peck", "Tailwind"],
             "role": "Give slower teammates a speed advantage when a switch is safe."
           },
@@ -18280,7 +18346,7 @@
           }
         ]
       },
-      "bw2Contrast": "Marshal opens with Hitmontop and finishes with Conkeldurr. Status can strengthen Facade.",
+      "bw2Contrast": "Marshal opens with Hitmontop and finishes with Conkeldurr. Burned Guts Drain Punch hits hard.",
       "megaAce": "Mega Gallade",
       "megaStone": "Galladite",
       "rosters": [
@@ -18385,7 +18451,7 @@
           {
             "species": "Durant",
             "ability": "",
-            "location": "BW1 Victory Road Lower Caverns · Lv 45",
+            "location": "BW1 Victory Road Lower Caverns · Lv 47",
             "moves": ["Iron Head", "X-Scissor"],
             "role": "Threaten Psychic types and save Iron Head for Audino."
           },
@@ -18399,7 +18465,7 @@
           {
             "species": "Mandibuzz",
             "ability": "",
-            "location": "BW1 Victory Road Upper Cliffs · Lv 47",
+            "location": "BW1 Victory Road Upper Cliffs · Lv 50",
             "moves": ["Knock Off", "Dark Pulse"],
             "role": "Remove held items and attack through burns."
           }
@@ -18517,7 +18583,7 @@
           {
             "species": "Druddigon",
             "ability": "",
-            "location": "BW1 Victory Road Summit · Lv 48",
+            "location": "BW1 Victory Road Summit · Lv 51",
             "moves": ["Dragon Tail", "Superpower"],
             "role": "Force out a boosted foe while N still has reserves."
           },
@@ -18530,7 +18596,7 @@
           }
         ]
       },
-      "bw2Contrast": "Champion Iris can use Dragon Dance on both her opening Flygon and her closing Haxorus.",
+      "bw2Contrast": "Champion Iris opens with Aggron, pairs Salamence with Dragon Dance, and closes with Focus Sash Haxorus.",
       "megaAce": null,
       "megaStone": null,
       "rosters": [
@@ -18749,14 +18815,14 @@
             "ability": "",
             "location": "Twist Mountain Upper · Lv 31",
             "moves": ["Drain Punch", "Hammer Arm"],
-            "role": "Recover on Kingambit and hit Tyranitar before it boosts."
+            "role": "Recover on Bouffalant and hit Tyranitar before it boosts."
           },
           {
             "species": "Toxicroak",
             "ability": "",
             "location": "Route 9 (BW1 Shopping Mall Highway) · Lv 37",
             "moves": ["Cross Chop", "Sucker Punch"],
-            "role": "Threaten both Dark types and finish a weakened attacker."
+            "role": "Threaten Hydreigon and Tyranitar, and finish weakened foes."
           },
           {
             "species": "Ivysaur",
@@ -18789,24 +18855,24 @@
               }
             },
             {
-              "species": "Ursaluna",
+              "species": "Bouffalant",
               "level": 57,
-              "item": "Flame Orb",
-              "itemKey": "flameorb",
-              "ability": "Guts",
-              "moves": ["Headlong Rush", "Facade", "Drain Punch", "Protect"],
+              "item": "Sitrus Berry",
+              "itemKey": "sitrusberry",
+              "ability": "Reckless",
+              "moves": ["Head Charge", "Earthquake", "Megahorn", "Stone Edge"],
               "training": {
-                "easy": [0, 9, 9, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0],
-                "normal": [3, 24, 24, 20, 20, 20, 20, 104, 120, 0, 0, 0, 0],
-                "challenge": [3, 31, 31, 31, 31, 31, 31, 252, 252, 4, 0, 0, 0]
+                "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
+                "normal": [3, 20, 24, 20, 20, 20, 24, 0, 120, 0, 0, 0, 104],
+                "challenge": [3, 31, 31, 31, 31, 31, 31, 4, 252, 0, 0, 0, 252]
               }
             },
             {
               "species": "Seismitoad",
               "level": 57,
-              "item": "Sitrus Berry",
-              "itemKey": "sitrusberry",
-              "ability": "Poison Touch",
+              "item": "Rindo Berry",
+              "itemKey": "rindoberry",
+              "ability": "Water Absorb",
               "moves": ["Stealth Rock", "Liquidation", "Earthquake", "Drain Punch"],
               "training": {
                 "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
@@ -18815,16 +18881,16 @@
               }
             },
             {
-              "species": "Kingambit",
+              "species": "Hydreigon",
               "level": 58,
-              "item": "Focus Sash",
-              "itemKey": "focussash",
-              "ability": "Defiant",
-              "moves": ["Swords Dance", "Kowtow Cleave", "Sucker Punch", "Iron Head"],
+              "item": "Life Orb",
+              "itemKey": "lifeorb",
+              "ability": "Levitate",
+              "moves": ["Dark Pulse", "Dragon Pulse", "Flamethrower", "Focus Blast"],
               "training": {
-                "easy": [0, 9, 9, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0],
-                "normal": [3, 24, 24, 20, 20, 20, 20, 104, 120, 0, 0, 0, 0],
-                "challenge": [3, 31, 31, 31, 31, 31, 31, 252, 252, 4, 0, 0, 0]
+                "easy": [0, 7, 7, 7, 9, 7, 9, 0, 0, 0, 0, 0, 0],
+                "normal": [10, 20, 20, 20, 24, 20, 24, 0, 0, 0, 120, 0, 104],
+                "challenge": [10, 31, 31, 31, 31, 31, 31, 4, 0, 0, 252, 0, 252]
               }
             },
             {
@@ -18855,16 +18921,16 @@
             }
           ],
           "challengeAddition": {
-            "species": "Hydreigon",
+            "species": "Kingambit",
             "level": 58,
-            "item": "Life Orb",
-            "itemKey": "lifeorb",
-            "ability": "Levitate",
-            "moves": ["Dark Pulse", "Dragon Pulse", "Flamethrower", "Flash Cannon"],
+            "item": "Focus Sash",
+            "itemKey": "focussash",
+            "ability": "Defiant",
+            "moves": ["Swords Dance", "Kowtow Cleave", "Sucker Punch", "Iron Head"],
             "training": {
-              "easy": [0, 7, 7, 7, 9, 7, 9, 0, 0, 0, 0, 0, 0],
-              "normal": [10, 20, 20, 20, 24, 20, 24, 0, 0, 0, 120, 0, 104],
-              "challenge": [10, 31, 31, 31, 31, 31, 31, 4, 0, 0, 252, 0, 252]
+              "easy": [0, 9, 9, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0],
+              "normal": [3, 24, 24, 20, 20, 20, 20, 104, 120, 0, 0, 0, 0],
+              "challenge": [3, 31, 31, 31, 31, 31, 31, 252, 252, 4, 0, 0, 0]
             }
           },
           "challengeReplaces": 2

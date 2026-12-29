@@ -114,39 +114,39 @@
           "level": 22,
           "ability": "Unburden",
           "ability_slot": 1,
-          "item": "Oran Berry",
           "moves": [
             "Hex",
-            "Ominous Wind",
+            "Air Cutter",
             "Will-O-Wisp",
-            "Gust"
-          ]
+            "Tailwind"
+          ],
+          "item": "Oran Berry"
         },
         {
           "species": "Misdreavus",
           "level": 23,
           "ability": "Levitate",
           "ability_slot": 1,
-          "item": "Spell Tag",
           "moves": [
-            "Hex",
+            "Shadow Ball",
+            "Dazzling Gleam",
             "Psybeam",
-            "Confuse Ray",
-            "Dazzling Gleam"
-          ]
+            "Will-O-Wisp"
+          ],
+          "item": "Spell Tag"
         },
         {
           "species": "Sableye",
           "level": 24,
           "ability": "Prankster",
           "ability_slot": 1,
-          "item": "Sablenite",
           "moves": [
             "Shadow Sneak",
             "Knock Off",
             "Will-O-Wisp",
             "Recover"
-          ]
+          ],
+          "item": "Sablenite"
         }
       ],
       "challenge_pokemon": [
@@ -155,52 +155,52 @@
           "level": 23,
           "ability": "Unburden",
           "ability_slot": 1,
-          "item": "Sitrus Berry",
           "moves": [
             "Hex",
-            "Ominous Wind",
+            "Air Cutter",
             "Will-O-Wisp",
             "Tailwind"
-          ]
+          ],
+          "item": "Sitrus Berry"
         },
         {
           "species": "Yamask",
           "level": 23,
           "ability": "Mummy",
           "ability_slot": 1,
-          "item": "Eviolite",
           "moves": [
-            "Will-O-Wisp",
             "Hex",
+            "Will-O-Wisp",
             "Night Shade",
-            "Protect"
-          ]
+            "Energy Ball"
+          ],
+          "item": "Eviolite"
         },
         {
           "species": "Misdreavus",
           "level": 24,
           "ability": "Levitate",
           "ability_slot": 1,
-          "item": "Spell Tag",
           "moves": [
-            "Hex",
+            "Shadow Ball",
+            "Dazzling Gleam",
             "Psybeam",
-            "Confuse Ray",
-            "Dazzling Gleam"
-          ]
+            "Will-O-Wisp"
+          ],
+          "item": "Spell Tag"
         },
         {
           "species": "Sableye",
           "level": 25,
           "ability": "Prankster",
           "ability_slot": 1,
-          "item": "Sablenite",
           "moves": [
-            "Shadow Sneak",
+            "Shadow Claw",
             "Knock Off",
             "Will-O-Wisp",
             "Recover"
-          ]
+          ],
+          "item": "Sablenite"
         }
       ]
     },
@@ -218,123 +218,123 @@
       "challenge_party_id": 933,
       "pokemon": [
         {
-          "species": "Meditite",
+          "species": "Croagunk",
           "level": 27,
-          "ability": "Pure Power",
+          "ability": "Dry Skin",
           "ability_slot": 1,
-          "item": "Oran Berry",
           "moves": [
-            "Force Palm",
-            "Confusion",
-            "Fake Out",
-            "Detect"
-          ]
+            "Rain Dance",
+            "Drain Punch",
+            "Poison Jab",
+            "Sucker Punch"
+          ],
+          "item": "Black Sludge"
         },
         {
-          "species": "Pancham",
-          "level": 27,
-          "ability": "Iron Fist",
-          "ability_slot": 1,
-          "item": "Black Belt",
+          "species": "Poliwrath",
+          "level": 28,
+          "ability": "Swift Swim",
+          "ability_slot": 2,
           "moves": [
-            "Drain Punch",
-            "Crunch",
-            "Work Up",
-            "Bullet Punch"
-          ]
+            "Liquidation",
+            "Brick Break",
+            "Ice Punch",
+            "Bulk Up"
+          ],
+          "item": "Mystic Water"
         },
         {
           "species": "Machoke",
           "level": 28,
-          "ability": "No Guard",
-          "ability_slot": 1,
-          "item": "Sitrus Berry",
+          "ability": "Guts",
+          "ability_slot": 2,
           "moves": [
-            "Cross Chop",
-            "Rock Slide",
+            "Drain Punch",
             "Knock Off",
+            "Bullet Punch",
             "Bulk Up"
-          ]
+          ],
+          "item": "Sitrus Berry"
         },
         {
           "species": "Heracross",
           "level": 29,
-          "ability": "Guts",
-          "ability_slot": 1,
-          "item": "Heracronite",
+          "ability": "Moxie",
+          "ability_slot": 2,
           "moves": [
             "Brick Break",
             "Bug Bite",
             "Rock Blast",
-            "Bulk Up"
-          ]
+            "Aerial Ace"
+          ],
+          "item": "Heracronite"
         }
       ],
       "challenge_pokemon": [
-        {
-          "species": "Meditite",
-          "level": 28,
-          "ability": "Pure Power",
-          "ability_slot": 1,
-          "item": "Eviolite",
-          "moves": [
-            "Force Palm",
-            "Zen Headbutt",
-            "Fake Out",
-            "Detect"
-          ]
-        },
         {
           "species": "Croagunk",
           "level": 28,
           "ability": "Dry Skin",
           "ability_slot": 1,
-          "item": "Black Sludge",
           "moves": [
-            "Fake Out",
-            "Revenge",
-            "Venoshock",
+            "Rain Dance",
+            "Drain Punch",
+            "Poison Jab",
             "Sucker Punch"
-          ]
+          ],
+          "item": "Black Sludge"
         },
         {
-          "species": "Pancham",
-          "level": 28,
-          "ability": "Iron Fist",
-          "ability_slot": 1,
-          "item": "Black Belt",
+          "species": "Poliwrath",
+          "level": 29,
+          "ability": "Swift Swim",
+          "ability_slot": 2,
           "moves": [
+            "Liquidation",
             "Drain Punch",
-            "Crunch",
-            "Work Up",
+            "Ice Punch",
+            "Bulk Up"
+          ],
+          "item": "Mystic Water"
+        },
+        {
+          "species": "Hitmontop",
+          "level": 29,
+          "ability": "Intimidate",
+          "ability_slot": 1,
+          "moves": [
+            "Fake Out",
+            "Close Combat",
+            "Triple Axel",
             "Bullet Punch"
-          ]
+          ],
+          "item": "Sitrus Berry"
         },
         {
           "species": "Machoke",
           "level": 29,
-          "ability": "No Guard",
-          "ability_slot": 1,
-          "item": "Sitrus Berry",
+          "ability": "Guts",
+          "ability_slot": 2,
           "moves": [
-            "Cross Chop",
-            "Rock Slide",
+            "Drain Punch",
             "Knock Off",
+            "Bullet Punch",
             "Bulk Up"
-          ]
+          ],
+          "item": "Eviolite"
         },
         {
           "species": "Heracross",
           "level": 30,
-          "ability": "Guts",
-          "ability_slot": 1,
-          "item": "Heracronite",
+          "ability": "Moxie",
+          "ability_slot": 2,
           "moves": [
-            "Brick Break",
+            "Close Combat",
             "Bug Bite",
             "Rock Blast",
-            "Bulk Up"
-          ]
+            "Bullet Seed"
+          ],
+          "item": "Heracronite"
         }
       ]
     },
@@ -356,52 +356,52 @@
           "level": 31,
           "ability": "Sturdy",
           "ability_slot": 3,
-          "item": "Magnet",
           "moves": [
-            "Thunderbolt",
             "Flash Cannon",
-            "Thunder Wave",
+            "Volt Switch",
+            "Discharge",
             "Tri Attack"
-          ]
+          ],
+          "item": "Magnet"
+        },
+        {
+          "species": "Skarmory",
+          "level": 32,
+          "ability": "Sturdy",
+          "ability_slot": 1,
+          "moves": [
+            "Steel Wing",
+            "Drill Peck",
+            "Stealth Rock",
+            "Roost"
+          ],
+          "item": "Rocky Helmet"
         },
         {
           "species": "Tinkatuff",
-          "level": 32,
-          "ability": "Mold Breaker",
-          "ability_slot": 1,
-          "item": "Sitrus Berry",
+          "level": 33,
+          "ability": "Steelworker",
+          "ability_slot": 2,
           "moves": [
-            "Play Rough",
             "Metal Claw",
-            "Fake Out",
-            "Knock Off"
-          ]
-        },
-        {
-          "species": "Bronzor",
-          "level": 32,
-          "ability": "Levitate",
-          "ability_slot": 1,
-          "item": "Eviolite",
-          "moves": [
-            "Extrasensory",
-            "Gyro Ball",
-            "Confuse Ray",
-            "Hypnosis"
-          ]
+            "Play Rough",
+            "Knock Off",
+            "Fake Out"
+          ],
+          "item": "Eviolite"
         },
         {
           "species": "Steelix",
           "level": 34,
-          "ability": "Sturdy",
-          "ability_slot": 1,
-          "item": "Steelixite",
+          "ability": "Heatproof",
+          "ability_slot": 2,
           "moves": [
-            "Iron Tail",
-            "Dig",
+            "Iron Head",
+            "Earthquake",
             "Rock Slide",
-            "Screech"
-          ]
+            "Ice Fang"
+          ],
+          "item": "Steelixite"
         }
       ],
       "challenge_pokemon": [
@@ -410,65 +410,65 @@
           "level": 32,
           "ability": "Sturdy",
           "ability_slot": 3,
-          "item": "Magnet",
           "moves": [
-            "Thunderbolt",
             "Flash Cannon",
-            "Thunder Wave",
+            "Volt Switch",
+            "Thunderbolt",
             "Tri Attack"
-          ]
+          ],
+          "item": "Magnet"
+        },
+        {
+          "species": "Skarmory",
+          "level": 33,
+          "ability": "Sturdy",
+          "ability_slot": 1,
+          "moves": [
+            "Iron Head",
+            "Brave Bird",
+            "Stealth Rock",
+            "Roost"
+          ],
+          "item": "Rocky Helmet"
+        },
+        {
+          "species": "Forretress",
+          "level": 33,
+          "ability": "Sturdy",
+          "ability_slot": 2,
+          "moves": [
+            "Gyro Ball",
+            "Bug Bite",
+            "Spikes",
+            "Rapid Spin"
+          ],
+          "item": "Sitrus Berry"
         },
         {
           "species": "Tinkatuff",
-          "level": 33,
-          "ability": "Mold Breaker",
-          "ability_slot": 1,
-          "item": "Sitrus Berry",
-          "moves": [
-            "Play Rough",
-            "Metal Claw",
-            "Fake Out",
-            "Knock Off"
-          ]
-        },
-        {
-          "species": "Honedge",
-          "level": 33,
-          "ability": "No Guard",
-          "ability_slot": 1,
-          "item": "Eviolite",
-          "moves": [
-            "Shadow Sneak",
-            "Iron Head",
-            "Aerial Ace",
-            "Swords Dance"
-          ]
-        },
-        {
-          "species": "Bronzor",
           "level": 34,
-          "ability": "Levitate",
-          "ability_slot": 1,
-          "item": "Light Clay",
+          "ability": "Steelworker",
+          "ability_slot": 2,
           "moves": [
-            "Extrasensory",
-            "Gyro Ball",
-            "Reflect",
-            "Light Screen"
-          ]
+            "Metal Claw",
+            "Play Rough",
+            "Knock Off",
+            "Fake Out"
+          ],
+          "item": "Eviolite"
         },
         {
           "species": "Steelix",
           "level": 35,
-          "ability": "Sturdy",
-          "ability_slot": 1,
-          "item": "Steelixite",
+          "ability": "Heatproof",
+          "ability_slot": 2,
           "moves": [
-            "Iron Tail",
+            "Iron Head",
             "Earthquake",
             "Rock Slide",
-            "Curse"
-          ]
+            "Ice Fang"
+          ],
+          "item": "Steelixite"
         }
       ]
     },
@@ -486,149 +486,149 @@
       "challenge_party_id": 936,
       "pokemon": [
         {
-          "species": "Corvisquire",
+          "species": "Noctowl",
           "level": 36,
-          "ability": "Mirror Armor",
+          "ability": "Tinted Lens",
           "ability_slot": 1,
-          "item": "Sharp Beak",
           "moves": [
-            "Pluck",
-            "Hone Claws",
-            "Taunt",
-            "Body Press"
-          ]
+            "Air Slash",
+            "Hyper Voice",
+            "Moonblast",
+            "Roost"
+          ],
+          "item": "Sitrus Berry"
         },
         {
           "species": "Gligar",
           "level": 37,
           "ability": "Tough Claws",
           "ability_slot": 2,
-          "item": "Eviolite",
           "moves": [
-            "Aerial Ace",
-            "Bulldoze",
+            "Dual Wingbeat",
+            "Earthquake",
             "U-turn",
-            "Roost"
-          ]
-        },
-        {
-          "species": "Talonflame",
-          "ability": "Gale Wings",
-          "item": "Charti Berry",
-          "moves": [
-            "Acrobatics",
-            "Flame Charge",
-            "U-turn",
-            "Roost"
+            "Knock Off"
           ],
-          "level": 37,
-          "ability_slot": 1
+          "item": "Eviolite"
         },
         {
-          "species": "Staraptor",
-          "level": 38,
-          "ability": "Intimidate",
+          "species": "Xatu",
+          "level": 37,
+          "ability": "Magic Bounce",
           "ability_slot": 1,
-          "item": "Silk Scarf",
+          "moves": [
+            "Air Slash",
+            "Psychic",
+            "Heat Wave",
+            "Tailwind"
+          ],
+          "item": "Focus Sash"
+        },
+        {
+          "species": "Honchkrow",
+          "level": 38,
+          "ability": "Moxie",
+          "ability_slot": 1,
           "moves": [
             "Brave Bird",
-            "Close Combat",
-            "Quick Attack",
-            "Roost"
-          ]
+            "Night Slash",
+            "Sucker Punch",
+            "Heat Wave"
+          ],
+          "item": "Expert Belt"
         },
         {
           "species": "Pidgeot",
           "level": 39,
-          "ability": "Gale Wings",
-          "ability_slot": 1,
-          "item": "Pidgeotite",
+          "ability": "Competitive",
+          "ability_slot": 2,
           "moves": [
+            "Hurricane",
+            "Heat Wave",
             "Air Slash",
-            "Return",
-            "Roost",
             "U-turn"
-          ]
+          ],
+          "item": "Pidgeotite"
         }
       ],
       "challenge_pokemon": [
         {
-          "species": "Corvisquire",
+          "species": "Noctowl",
           "level": 37,
-          "ability": "Mirror Armor",
+          "ability": "Tinted Lens",
           "ability_slot": 1,
-          "item": "Sharp Beak",
           "moves": [
-            "Pluck",
-            "Hone Claws",
-            "Taunt",
-            "Body Press"
-          ]
+            "Hurricane",
+            "Hyper Voice",
+            "Moonblast",
+            "Roost"
+          ],
+          "item": "Sitrus Berry"
         },
         {
           "species": "Gligar",
           "level": 38,
           "ability": "Tough Claws",
           "ability_slot": 2,
-          "item": "Eviolite",
           "moves": [
-            "Aerial Ace",
-            "Bulldoze",
-            "U-turn",
-            "Roost"
-          ]
-        },
-        {
-          "species": "Talonflame",
-          "ability": "Gale Wings",
-          "item": "Charcoal",
-          "moves": [
-            "Brave Bird",
-            "Flare Blitz",
+            "Dual Wingbeat",
+            "Earthquake",
             "U-turn",
             "Roost"
           ],
-          "level": 38,
-          "ability_slot": 1
+          "item": "Eviolite"
         },
         {
-          "species": "Murkrow",
+          "species": "Xatu",
           "level": 38,
-          "ability": "Super Luck",
-          "ability_slot": 2,
-          "item": "Scope Lens",
-          "moves": [
-            "Pluck",
-            "Sucker Punch",
-            "Tailwind",
-            "Feather Dance"
-          ]
-        },
-        {
-          "species": "Staraptor",
-          "level": 39,
-          "ability": "Intimidate",
+          "ability": "Magic Bounce",
           "ability_slot": 1,
-          "item": "Sitrus Berry",
+          "moves": [
+            "Air Slash",
+            "Psychic",
+            "Heat Wave",
+            "Tailwind"
+          ],
+          "item": "Focus Sash"
+        },
+        {
+          "species": "Kilowattrel",
+          "level": 38,
+          "ability": "Competitive",
+          "ability_slot": 1,
+          "moves": [
+            "Thunderbolt",
+            "Air Slash",
+            "Volt Switch",
+            "Tailwind"
+          ],
+          "item": "Charti Berry"
+        },
+        {
+          "species": "Honchkrow",
+          "level": 39,
+          "ability": "Moxie",
+          "ability_slot": 1,
           "moves": [
             "Brave Bird",
-            "Close Combat",
-            "Quick Attack",
-            "Roost"
-          ]
+            "Night Slash",
+            "Sucker Punch",
+            "Heat Wave"
+          ],
+          "item": "Life Orb"
         },
         {
           "species": "Pidgeot",
           "level": 40,
-          "ability": "Gale Wings",
-          "ability_slot": 1,
-          "item": "Pidgeotite",
+          "ability": "Competitive",
+          "ability_slot": 2,
           "moves": [
+            "Hurricane",
+            "Heat Wave",
             "Air Slash",
-            "Return",
-            "Roost",
             "U-turn"
-          ]
+          ],
+          "item": "Pidgeotite"
         }
       ]
     },
@@ -650,65 +650,65 @@
           "level": 42,
           "ability": "Water Bubble",
           "ability_slot": 1,
-          "item": "Mystic Water",
           "moves": [
-            "Sticky Web",
             "Liquidation",
-            "Bug Bite",
-            "Mirror Coat"
-          ]
+            "Leech Life",
+            "Sticky Web",
+            "Crunch"
+          ],
+          "item": "Mystic Water"
         },
         {
           "species": "Yanmega",
           "level": 42,
           "ability": "Speed Boost",
           "ability_slot": 1,
-          "item": "Wise Glasses",
           "moves": [
             "Bug Buzz",
             "Air Slash",
-            "Ancient Power",
+            "Giga Drain",
             "Protect"
-          ]
+          ],
+          "item": "Wise Glasses"
         },
         {
-          "species": "Heracross",
+          "species": "Kleavor",
           "level": 43,
-          "ability": "Guts",
+          "ability": "Sharpness",
           "ability_slot": 1,
-          "item": "Black Belt",
           "moves": [
-            "Skitter Smack",
-            "Brick Break",
-            "Aerial Ace",
-            "Rock Tomb"
-          ]
+            "Stone Axe",
+            "X-Scissor",
+            "Close Combat",
+            "U-turn"
+          ],
+          "item": "Sitrus Berry"
         },
         {
           "species": "Golisopod",
           "level": 43,
           "ability": "Emergency Exit",
           "ability_slot": 3,
-          "item": "Golisopite",
           "moves": [
-            "First Impression",
-            "Razor Shell",
-            "Bug Bite",
-            "Brick Break"
-          ]
+            "FirstImpression",
+            "Liquidation",
+            "Sucker Punch",
+            "Leech Life"
+          ],
+          "item": "Golisopite"
         },
         {
           "species": "Scizor",
           "level": 44,
           "ability": "Technician",
           "ability_slot": 1,
-          "item": "Metal Coat",
           "moves": [
             "Bullet Punch",
-            "X-Scissor",
-            "Aerial Ace",
+            "Bug Bite",
+            "Close Combat",
             "Swords Dance"
-          ]
+          ],
+          "item": "Metal Coat"
         }
       ],
       "challenge_pokemon": [
@@ -717,78 +717,78 @@
           "level": 43,
           "ability": "Water Bubble",
           "ability_slot": 1,
-          "item": "Mystic Water",
           "moves": [
-            "Sticky Web",
             "Liquidation",
             "Leech Life",
+            "Sticky Web",
             "Mirror Coat"
-          ]
+          ],
+          "item": "Mystic Water"
         },
         {
           "species": "Yanmega",
           "level": 43,
           "ability": "Speed Boost",
           "ability_slot": 1,
-          "item": "Wise Glasses",
           "moves": [
             "Bug Buzz",
             "Air Slash",
             "Giga Drain",
             "Protect"
-          ]
+          ],
+          "item": "Focus Sash"
         },
         {
-          "species": "Leavanny",
+          "species": "Lokix",
           "level": 43,
+          "ability": "Tinted Lens",
+          "ability_slot": 1,
+          "moves": [
+            "FirstImpression",
+            "Throat Chop",
+            "Sucker Punch",
+            "U-turn"
+          ],
+          "item": "Expert Belt"
+        },
+        {
+          "species": "Kleavor",
+          "level": 44,
           "ability": "Sharpness",
           "ability_slot": 1,
-          "item": "Miracle Seed",
           "moves": [
-            "Leaf Blade",
+            "Stone Axe",
             "X-Scissor",
-            "Shadow Claw",
-            "Swords Dance"
-          ]
-        },
-        {
-          "species": "Heracross",
-          "level": 44,
-          "ability": "Moxie",
-          "ability_slot": 2,
-          "item": "Black Belt",
-          "moves": [
-            "Skitter Smack",
-            "Brick Break",
-            "Aerial Ace",
-            "Rock Slide"
-          ]
+            "Close Combat",
+            "U-turn"
+          ],
+          "item": "Sitrus Berry"
         },
         {
           "species": "Golisopod",
           "level": 44,
           "ability": "Emergency Exit",
           "ability_slot": 3,
-          "item": "Golisopite",
           "moves": [
-            "First Impression",
+            "FirstImpression",
             "Liquidation",
-            "Leech Life",
-            "Brick Break"
-          ]
+            "Sucker Punch",
+            "Leech Life"
+          ],
+          "item": "Golisopite"
         },
         {
           "species": "Scizor",
           "level": 45,
           "ability": "Technician",
           "ability_slot": 1,
-          "item": "Life Orb",
           "moves": [
             "Bullet Punch",
-            "X-Scissor",
-            "Aerial Ace",
+            "Bug Bite",
+            "Close Combat",
             "Swords Dance"
-          ]
+          ],
+          "item": "Life Orb"
         }
       ]
     },
@@ -810,65 +810,65 @@
           "level": 47,
           "ability": "Armor Tail",
           "ability_slot": 1,
-          "item": "Sitrus Berry",
           "moves": [
-            "Hyper Voice",
             "Psychic",
-            "Nasty Plot",
-            "Energy Ball"
-          ]
+            "Hyper Voice",
+            "Dazzling Gleam",
+            "Nasty Plot"
+          ],
+          "item": "Sitrus Berry"
         },
         {
-          "species": "Clefable",
+          "species": "Wyrdeer",
           "level": 47,
-          "ability": "Magic Guard",
+          "ability": "Intimidate",
           "ability_slot": 1,
-          "item": "Leftovers",
           "moves": [
-            "Moonblast",
-            "Flamethrower",
-            "Calm Mind",
-            "Moonlight"
-          ]
+            "Psyshield Bash",
+            "Body Slam",
+            "Earthquake",
+            "Megahorn"
+          ],
+          "item": "Leftovers"
         },
         {
-          "species": "Bewear",
+          "species": "Ursaring",
           "level": 48,
-          "ability": "Fluffy",
+          "ability": "Guts",
           "ability_slot": 1,
-          "item": "Rocky Helmet",
           "moves": [
-            "Drain Punch",
-            "Body Slam",
-            "Ice Punch",
-            "Bulk Up"
-          ]
+            "Facade",
+            "Close Combat",
+            "Play Rough",
+            "Earthquake"
+          ],
+          "item": "Flame Orb"
         },
         {
           "species": "Lopunny",
           "level": 48,
           "ability": "Limber",
           "ability_slot": 3,
-          "item": "Lopunnite",
           "moves": [
-            "Return",
-            "Jump Kick",
             "Fake Out",
+            "Return",
+            "Hi Jump Kick",
             "Ice Punch"
-          ]
+          ],
+          "item": "Lopunnite"
         },
         {
           "species": "Miltank",
           "level": 49,
-          "ability": "Scrappy",
-          "ability_slot": 2,
-          "item": "Silk Scarf",
+          "ability": "Thick Fat",
+          "ability_slot": 1,
           "moves": [
             "Body Slam",
-            "Bulldoze",
-            "Milk Drink",
-            "Curse"
-          ]
+            "Play Rough",
+            "Earthquake",
+            "Milk Drink"
+          ],
+          "item": "Silk Scarf"
         }
       ],
       "challenge_pokemon": [
@@ -877,78 +877,78 @@
           "level": 48,
           "ability": "Armor Tail",
           "ability_slot": 1,
-          "item": "Expert Belt",
           "moves": [
-            "Hyper Voice",
             "Psychic",
-            "Nasty Plot",
-            "Energy Ball"
-          ]
+            "Hyper Voice",
+            "Dazzling Gleam",
+            "Nasty Plot"
+          ],
+          "item": "Expert Belt"
         },
         {
           "species": "Clefable",
           "level": 48,
           "ability": "Magic Guard",
           "ability_slot": 1,
-          "item": "Leftovers",
           "moves": [
             "Moonblast",
             "Flamethrower",
-            "Calm Mind",
-            "Moonlight"
-          ]
+            "Ice Beam",
+            "Softboiled"
+          ],
+          "item": "Leftovers"
         },
         {
-          "species": "Lickilicky",
+          "species": "Wyrdeer",
           "level": 48,
-          "ability": "Cloud Nine",
-          "ability_slot": 2,
-          "item": "Chople Berry",
+          "ability": "Intimidate",
+          "ability_slot": 1,
           "moves": [
-            "Body Slam",
-            "Knock Off",
-            "Power Whip",
-            "Protect"
-          ]
+            "Psyshield Bash",
+            "Double-Edge",
+            "Earthquake",
+            "Megahorn"
+          ],
+          "item": "Assault Vest"
         },
         {
-          "species": "Bewear",
+          "species": "Ursaring",
           "level": 49,
-          "ability": "Fluffy",
+          "ability": "Guts",
           "ability_slot": 1,
-          "item": "Rocky Helmet",
           "moves": [
-            "Drain Punch",
-            "Double-Edge",
-            "Ice Punch",
-            "Bulk Up"
-          ]
+            "Facade",
+            "Close Combat",
+            "Play Rough",
+            "Earthquake"
+          ],
+          "item": "Flame Orb"
         },
         {
           "species": "Lopunny",
           "level": 49,
           "ability": "Limber",
           "ability_slot": 3,
-          "item": "Lopunnite",
           "moves": [
-            "Return",
-            "Jump Kick",
             "Fake Out",
-            "Ice Punch"
-          ]
+            "Return",
+            "Hi Jump Kick",
+            "Triple Axel"
+          ],
+          "item": "Lopunnite"
         },
         {
           "species": "Miltank",
           "level": 50,
           "ability": "Scrappy",
           "ability_slot": 2,
-          "item": "Lum Berry",
           "moves": [
             "Body Slam",
+            "Play Rough",
             "Earthquake",
-            "Milk Drink",
-            "Stealth Rock"
-          ]
+            "Milk Drink"
+          ],
+          "item": "Lum Berry"
         }
       ]
     },
@@ -970,78 +970,78 @@
           "level": 51,
           "ability": "Snow Warning",
           "ability_slot": 1,
-          "item": "Abomasite",
           "moves": [
             "Blizzard",
             "Giga Drain",
             "Ice Shard",
             "Aurora Veil"
-          ]
+          ],
+          "item": "Abomasite"
+        },
+        {
+          "species": "Dewgong",
+          "level": 52,
+          "ability": "Thick Fat",
+          "ability_slot": 2,
+          "moves": [
+            "Blizzard",
+            "Surf",
+            "Freeze-Dry",
+            "Encore"
+          ],
+          "item": "Leftovers"
         },
         {
           "species": "Cetitan",
+          "level": 52,
           "ability": "Slush Rush",
-          "item": "Sitrus Berry",
+          "ability_slot": 2,
           "moves": [
-            "Ice Spinner",
+            "Icicle Crash",
             "Liquidation",
             "Earthquake",
             "Ice Shard"
           ],
-          "level": 52,
-          "ability_slot": 2
+          "item": "Sitrus Berry"
         },
         {
           "species": "Frosmoth",
+          "level": 52,
           "ability": "Ice Scales",
-          "item": "Leftovers",
+          "ability_slot": 1,
           "moves": [
-            "Quiver Dance",
-            "Ice Beam",
-            "Bug Buzz",
-            "Giga Drain"
-          ],
-          "level": 52,
-          "ability_slot": 1
-        },
-        {
-          "species": "Froslass",
-          "level": 52,
-          "ability": "Cursed Body",
-          "ability_slot": 2,
-          "item": "Spell Tag",
-          "moves": [
-            "Shadow Ball",
             "Blizzard",
-            "Will-O-Wisp",
-            "Destiny Bond"
-          ]
+            "Bug Buzz",
+            "Giga Drain",
+            "Quiver Dance"
+          ],
+          "item": "Heavy-Duty Boots"
         },
         {
           "species": "Weavile",
           "level": 53,
-          "ability": "Technician",
-          "ability_slot": 1,
-          "item": "Never-Melt Ice",
+          "ability": "Tough Claws",
+          "ability_slot": 2,
           "moves": [
-            "Icicle Crash",
+            "Triple Axel",
             "Night Slash",
             "Ice Shard",
-            "Brick Break"
-          ]
+            "Low Kick"
+          ],
+          "item": "Never-Melt Ice"
         },
         {
           "species": "Mamoswine",
           "level": 54,
           "ability": "Thick Fat",
           "ability_slot": 1,
-          "item": "Soft Sand",
           "moves": [
             "Icicle Crash",
             "Earthquake",
             "Ice Shard",
             "Stone Edge"
-          ]
+          ],
+          "item": "Soft Sand"
         }
       ],
       "challenge_pokemon": [
@@ -1050,78 +1050,78 @@
           "level": 52,
           "ability": "Snow Warning",
           "ability_slot": 1,
-          "item": "Abomasite",
           "moves": [
             "Blizzard",
             "Giga Drain",
             "Ice Shard",
             "Aurora Veil"
-          ]
+          ],
+          "item": "Abomasite"
+        },
+        {
+          "species": "Dewgong",
+          "level": 53,
+          "ability": "Thick Fat",
+          "ability_slot": 2,
+          "moves": [
+            "Blizzard",
+            "Hydro Pump",
+            "Freeze-Dry",
+            "Ice Shard"
+          ],
+          "item": "Assault Vest"
         },
         {
           "species": "Cetitan",
+          "level": 53,
           "ability": "Slush Rush",
-          "item": "Assault Vest",
+          "ability_slot": 2,
           "moves": [
             "Icicle Crash",
             "Liquidation",
             "Earthquake",
             "Ice Shard"
           ],
-          "level": 53,
-          "ability_slot": 2
+          "item": "Sitrus Berry"
         },
         {
           "species": "Frosmoth",
+          "level": 53,
           "ability": "Ice Scales",
-          "item": "Focus Sash",
+          "ability_slot": 1,
           "moves": [
-            "Quiver Dance",
             "Blizzard",
             "Bug Buzz",
-            "Giga Drain"
+            "Giga Drain",
+            "Quiver Dance"
           ],
-          "level": 53,
-          "ability_slot": 1
-        },
-        {
-          "species": "Froslass",
-          "level": 53,
-          "ability": "Cursed Body",
-          "ability_slot": 2,
-          "item": "Colbur Berry",
-          "moves": [
-            "Shadow Ball",
-            "Blizzard",
-            "Will-O-Wisp",
-            "Destiny Bond"
-          ]
+          "item": "Heavy-Duty Boots"
         },
         {
           "species": "Weavile",
           "level": 54,
-          "ability": "Technician",
-          "ability_slot": 1,
-          "item": "Life Orb",
+          "ability": "Tough Claws",
+          "ability_slot": 2,
           "moves": [
-            "Icicle Crash",
+            "Triple Axel",
             "Knock Off",
             "Ice Shard",
             "Low Kick"
-          ]
+          ],
+          "item": "Life Orb"
         },
         {
           "species": "Mamoswine",
           "level": 55,
           "ability": "Thick Fat",
           "ability_slot": 1,
-          "item": "Soft Sand",
           "moves": [
             "Icicle Crash",
             "Earthquake",
             "Ice Shard",
             "Stone Edge"
-          ]
+          ],
+          "item": "Soft Sand"
         }
       ]
     },
@@ -1143,78 +1143,78 @@
           "level": 56,
           "ability": "Intimidate",
           "ability_slot": 1,
-          "item": "Gyaradosite",
           "moves": [
             "Waterfall",
             "Crunch",
-            "Ice Fang",
-            "Dragon Dance"
-          ]
-        },
-        {
-          "species": "Flygon",
-          "level": 56,
-          "ability": "Levitate",
-          "ability_slot": 1,
-          "item": "Soft Sand",
-          "moves": [
             "Earthquake",
-            "Dragon Claw",
-            "U-turn",
-            "Rock Slide"
-          ]
-        },
-        {
-          "species": "Archaludon",
-          "ability": "Stamina",
-          "item": "Assault Vest",
-          "moves": [
-            "Flash Cannon",
-            "Dragon Pulse",
-            "Body Press",
-            "Thunderbolt"
+            "Dragon Dance"
           ],
-          "level": 57,
-          "ability_slot": 1
+          "item": "Gyaradosite"
         },
         {
-          "species": "Noivern",
-          "level": 57,
-          "ability": "Infiltrator",
+          "species": "Dragalge",
+          "level": 56,
+          "ability": "Adaptability",
           "ability_slot": 1,
-          "item": "Wise Glasses",
           "moves": [
-            "Hurricane",
+            "Draco Meteor",
+            "Sludge Wave",
+            "Focus Blast",
+            "Flip Turn"
+          ],
+          "item": "Black Sludge"
+        },
+        {
+          "species": "Goodra",
+          "level": 57,
+          "ability": "Gooey",
+          "ability_slot": 3,
+          "moves": [
             "Dragon Pulse",
             "Flamethrower",
-            "U-turn"
-          ]
+            "Ice Beam",
+            "Thunderbolt"
+          ],
+          "item": "Assault Vest"
         },
         {
-          "species": "Haxorus",
-          "level": 58,
-          "ability": "Mold Breaker",
+          "species": "Hydrapple",
+          "level": 57,
+          "ability": "Regenerator",
           "ability_slot": 1,
-          "item": "Lum Berry",
+          "moves": [
+            "Fickle Beam",
+            "Giga Drain",
+            "Earth Power",
+            "Recover"
+          ],
+          "item": "Sitrus Berry"
+        },
+        {
+          "species": "Dragonite",
+          "level": 58,
+          "ability": "Multiscale",
+          "ability_slot": 1,
           "moves": [
             "Dragon Claw",
+            "ExtremeSpeed",
             "Earthquake",
-            "Poison Jab",
-            "Dragon Dance"
-          ]
+            "Roost"
+          ],
+          "item": "Heavy-Duty Boots"
         },
         {
           "species": "Kingdra",
           "level": 59,
           "ability": "Sniper",
           "ability_slot": 2,
-          "item": "Scope Lens",
           "moves": [
+            "Draco Meteor",
             "Hydro Pump",
-            "Dragon Pulse",
             "Ice Beam",
             "Focus Energy"
-          ]
+          ],
+          "item": "Scope Lens"
         }
       ],
       "challenge_pokemon": [
@@ -1223,78 +1223,78 @@
           "level": 57,
           "ability": "Intimidate",
           "ability_slot": 1,
-          "item": "Gyaradosite",
           "moves": [
             "Waterfall",
             "Crunch",
-            "Ice Fang",
-            "Dragon Dance"
-          ]
-        },
-        {
-          "species": "Flygon",
-          "level": 57,
-          "ability": "Levitate",
-          "ability_slot": 1,
-          "item": "Choice Scarf",
-          "moves": [
             "Earthquake",
-            "Dragon Claw",
-            "U-turn",
-            "Stone Edge"
-          ]
-        },
-        {
-          "species": "Archaludon",
-          "ability": "Stamina",
-          "item": "Assault Vest",
-          "moves": [
-            "Flash Cannon",
-            "Draco Meteor",
-            "Body Press",
-            "Thunderbolt"
+            "Dragon Dance"
           ],
-          "level": 58,
-          "ability_slot": 1
+          "item": "Gyaradosite"
         },
         {
-          "species": "Noivern",
-          "level": 58,
-          "ability": "Infiltrator",
+          "species": "Dragalge",
+          "level": 57,
+          "ability": "Adaptability",
           "ability_slot": 1,
-          "item": "Life Orb",
           "moves": [
-            "Hurricane",
+            "Draco Meteor",
+            "Sludge Wave",
+            "Focus Blast",
+            "Flip Turn"
+          ],
+          "item": "Expert Belt"
+        },
+        {
+          "species": "Goodra",
+          "level": 58,
+          "ability": "Gooey",
+          "ability_slot": 3,
+          "moves": [
             "Dragon Pulse",
             "Flamethrower",
-            "U-turn"
-          ]
+            "Ice Beam",
+            "Thunderbolt"
+          ],
+          "item": "Assault Vest"
         },
         {
-          "species": "Haxorus",
-          "level": 59,
-          "ability": "Mold Breaker",
+          "species": "Hydrapple",
+          "level": 58,
+          "ability": "Regenerator",
           "ability_slot": 1,
-          "item": "Lum Berry",
+          "moves": [
+            "Fickle Beam",
+            "Giga Drain",
+            "Earth Power",
+            "Nasty Plot"
+          ],
+          "item": "Leftovers"
+        },
+        {
+          "species": "Dragonite",
+          "level": 59,
+          "ability": "Multiscale",
+          "ability_slot": 1,
           "moves": [
             "Dragon Claw",
-            "Earthquake",
-            "Poison Jab",
+            "ExtremeSpeed",
+            "Fire Punch",
             "Dragon Dance"
-          ]
+          ],
+          "item": "Heavy-Duty Boots"
         },
         {
           "species": "Kingdra",
           "level": 60,
           "ability": "Sniper",
           "ability_slot": 2,
-          "item": "Scope Lens",
           "moves": [
-            "Hydro Pump",
             "Draco Meteor",
+            "Hydro Pump",
             "Ice Beam",
             "Focus Energy"
-          ]
+          ],
+          "item": "Scope Lens"
         }
       ]
     }
@@ -3513,69 +3513,82 @@
       "postgame": true,
       "pokemon": [
         {
-          "species": "Golem",
+          "species": "Kabutops",
           "level": 64,
+          "ability": "Weak Armor",
+          "ability_slot": 3,
+          "moves": [
+            "Stone Edge",
+            "Liquidation",
+            "Aqua Jet",
+            "Swords Dance"
+          ],
+          "item": "Focus Sash"
+        },
+        {
+          "species": "Omastar",
+          "level": 64,
+          "ability": "Weak Armor",
+          "ability_slot": 2,
+          "moves": [
+            "Power Gem",
+            "Hydro Pump",
+            "Ice Beam",
+            "Shell Smash"
+          ],
+          "item": "White Herb"
+        },
+        {
+          "species": "Golem",
+          "level": 65,
           "ability": "Sturdy",
           "ability_slot": 3,
-          "item": "Leftovers",
           "moves": [
             "Stone Edge",
             "Earthquake",
             "Sucker Punch",
-            "Fire Punch"
-          ]
-        },
-        {
-          "species": "Sudowoodo",
-          "level": 64,
-          "ability": "Rock Head",
-          "ability_slot": 2,
-          "item": "Sitrus Berry",
-          "moves": [
-            "Head Smash",
-            "Wood Hammer",
-            "Earthquake",
-            "Sucker Punch"
-          ]
-        },
-        {
-          "species": "Kabutops",
-          "level": 65,
-          "ability": "Sharpness",
-          "ability_slot": 2,
-          "item": "Mystic Water",
-          "moves": [
-            "Aqua Jet",
-            "Stone Edge",
-            "Night Slash",
-            "Swords Dance"
-          ]
-        },
-        {
-          "species": "Tyranitar",
-          "level": 66,
-          "ability": "Sand Stream",
-          "ability_slot": 1,
-          "item": "Smooth Rock",
-          "moves": [
-            "Stone Edge",
-            "Crunch",
-            "Earthquake",
-            "Ice Punch"
-          ]
-        },
-        {
-          "species": "Steelix",
-          "level": 67,
-          "ability": "Sturdy",
-          "ability_slot": 1,
-          "item": "Soft Sand",
-          "moves": [
-            "Iron Tail",
-            "Earthquake",
-            "Rock Slide",
             "Stealth Rock"
-          ]
+          ],
+          "item": "Sitrus Berry"
+        },
+        {
+          "species": "Klawf",
+          "level": 65,
+          "ability": "Anger Shell",
+          "ability_slot": 1,
+          "moves": [
+            "Stone Edge",
+            "Knock Off",
+            "High Horsepower",
+            "Swords Dance"
+          ],
+          "item": "Expert Belt"
+        },
+        {
+          "species": "Garganacl",
+          "level": 66,
+          "ability": "Purifying Salt",
+          "ability_slot": 1,
+          "moves": [
+            "Salt Cure",
+            "Stone Edge",
+            "Body Press",
+            "Recover"
+          ],
+          "item": "Leftovers"
+        },
+        {
+          "species": "Coalossal",
+          "level": 67,
+          "ability": "Steam Engine",
+          "ability_slot": 1,
+          "moves": [
+            "Power Gem",
+            "Fire Blast",
+            "Earth Power",
+            "Meteor Beam"
+          ],
+          "item": "Coalossalite G"
         }
       ],
       "field_effect": "weather_sand"
@@ -3598,69 +3611,82 @@
       "postgame": true,
       "pokemon": [
         {
-          "species": "Politoed",
+          "species": "Golduck",
           "level": 64,
-          "ability": "Drizzle",
-          "ability_slot": 1,
-          "item": "Damp Rock",
+          "ability": "Cloud Nine",
+          "ability_slot": 2,
           "moves": [
-            "Scald",
+            "Hydro Pump",
             "Ice Beam",
             "Focus Blast",
-            "Encore"
-          ]
-        },
-        {
-          "species": "Quagsire",
-          "level": 64,
-          "ability": "Unaware",
-          "ability_slot": 1,
-          "item": "Leftovers",
-          "moves": [
-            "Waterfall",
-            "Earthquake",
-            "Recover",
-            "Toxic"
-          ]
-        },
-        {
-          "species": "Lapras",
-          "level": 65,
-          "ability": "Water Absorb",
-          "ability_slot": 1,
-          "item": "Never-Melt Ice",
-          "moves": [
-            "Surf",
-            "Freeze-Dry",
-            "Thunderbolt",
-            "Ice Shard"
-          ]
-        },
-        {
-          "species": "Gyarados",
-          "level": 66,
-          "ability": "Intimidate",
-          "ability_slot": 1,
-          "item": "Expert Belt",
-          "moves": [
-            "Waterfall",
-            "Crunch",
-            "Ice Fang",
-            "Dragon Dance"
-          ]
+            "Nasty Plot"
+          ],
+          "item": "Focus Sash"
         },
         {
           "species": "Starmie",
-          "level": 67,
+          "level": 64,
           "ability": "Analytic",
           "ability_slot": 2,
-          "item": "Life Orb",
           "moves": [
             "Hydro Pump",
             "Psychic",
+            "Ice Beam",
+            "Thunderbolt"
+          ],
+          "item": "Life Orb"
+        },
+        {
+          "species": "Cloyster",
+          "level": 65,
+          "ability": "Skill Link",
+          "ability_slot": 1,
+          "moves": [
+            "Icicle Spear",
+            "Rock Blast",
+            "Liquidation",
+            "Shell Smash"
+          ],
+          "item": "White Herb"
+        },
+        {
+          "species": "Tentacruel",
+          "level": 65,
+          "ability": "Liquid Ooze",
+          "ability_slot": 3,
+          "moves": [
+            "Scald",
+            "Sludge Wave",
+            "Ice Beam",
+            "Flip Turn"
+          ],
+          "item": "Assault Vest"
+        },
+        {
+          "species": "Vaporeon",
+          "level": 66,
+          "ability": "Water Absorb",
+          "ability_slot": 1,
+          "moves": [
+            "Scald",
+            "Ice Beam",
+            "Flip Turn",
+            "Wish"
+          ],
+          "item": "Leftovers"
+        },
+        {
+          "species": "Lapras",
+          "level": 67,
+          "ability": "Water Absorb",
+          "ability_slot": 1,
+          "moves": [
+            "Hydro Pump",
+            "Freeze-Dry",
             "Thunderbolt",
-            "Recover"
-          ]
+            "Ice Shard"
+          ],
+          "item": "Laprasite G"
         }
       ],
       "field_effect": "cerulean_pool"
@@ -3685,67 +3711,81 @@
         {
           "species": "Electrode",
           "level": 64,
-          "ability": "Galvanize",
-          "ability_slot": 2,
-          "item": "Focus Sash",
+          "ability": "Aftermath",
+          "ability_slot": 1,
           "moves": [
-            "Explosion",
             "Thunderbolt",
+            "Volt Switch",
             "Foul Play",
-            "Volt Switch"
-          ]
+            "Taunt"
+          ],
+          "item": "Focus Sash"
         },
         {
-          "species": "Manectric",
-          "level": 65,
-          "ability": "Lightningrod",
+          "species": "Jolteon",
+          "level": 64,
+          "ability": "Volt Absorb",
           "ability_slot": 1,
-          "item": "Magnet",
           "moves": [
             "Thunderbolt",
-            "Flamethrower",
-            "Overheat",
-            "Volt Switch"
-          ]
+            "Shadow Ball",
+            "Volt Switch",
+            "Signal Beam"
+          ],
+          "item": "Expert Belt"
         },
         {
           "species": "Magnezone",
           "level": 65,
-          "ability": "Magnet Pull",
-          "ability_slot": 1,
-          "item": "Leftovers",
+          "ability": "Sturdy",
+          "ability_slot": 3,
           "moves": [
             "Thunderbolt",
             "Flash Cannon",
             "Volt Switch",
-            "Thunder Wave"
-          ]
+            "Body Press"
+          ],
+          "item": "Air Balloon"
+        },
+        {
+          "species": "Golem",
+          "level": 65,
+          "ability": "Galvanize",
+          "ability_slot": 1,
+          "moves": [
+            "Double-Edge",
+            "Earthquake",
+            "Stone Edge",
+            "Volt Switch"
+          ],
+          "form": 1,
+          "item": "Sitrus Berry"
         },
         {
           "species": "Electivire",
           "level": 66,
           "ability": "Motor Drive",
           "ability_slot": 2,
-          "item": "Expert Belt",
           "moves": [
-            "Wild Charge",
-            "Cross Chop",
+            "Plasma Fists",
+            "Close Combat",
             "Ice Punch",
             "Earthquake"
-          ]
+          ],
+          "item": "Life Orb"
         },
         {
           "species": "Raichu",
           "level": 67,
-          "ability": "Galvanize",
-          "ability_slot": 3,
-          "item": "Life Orb",
+          "ability": "Lightningrod",
+          "ability_slot": 1,
           "moves": [
-            "Fake Out",
-            "Wild Charge",
+            "Volt Tackle",
+            "Play Rough",
             "Brick Break",
             "ExtremeSpeed"
-          ]
+          ],
+          "item": "Raichunite X"
         }
       ],
       "field_effect": "live_wire"
@@ -3768,69 +3808,82 @@
       "postgame": true,
       "pokemon": [
         {
-          "species": "Jumpluff",
-          "level": 64,
-          "ability": "Infiltrator",
-          "ability_slot": 2,
-          "item": "Flying Gem",
-          "moves": [
-            "Acrobatics",
-            "Seed Bomb",
-            "Sleep Powder",
-            "U-turn"
-          ]
-        },
-        {
-          "species": "Victreebel",
+          "species": "Vileplume",
           "level": 64,
           "ability": "Chlorophyll",
           "ability_slot": 1,
-          "item": "Black Sludge",
           "moves": [
+            "Sunny Day",
             "Sludge Bomb",
-            "Giga Drain",
-            "Sucker Punch",
-            "Sleep Powder"
-          ]
+            "Weather Ball",
+            "Strength Sap"
+          ],
+          "item": "Heat Rock"
         },
         {
           "species": "Tangrowth",
-          "level": 65,
+          "level": 64,
           "ability": "Regenerator",
           "ability_slot": 1,
-          "item": "Rocky Helmet",
           "moves": [
             "Power Whip",
             "Earthquake",
             "Knock Off",
-            "Leech Seed"
-          ]
+            "Giga Drain"
+          ],
+          "item": "Assault Vest"
         },
         {
           "species": "Bellossom",
+          "level": 65,
+          "ability": "Chlorophyll",
+          "ability_slot": 1,
+          "moves": [
+            "SolarBeam",
+            "Moonblast",
+            "Fiery Dance",
+            "Quiver Dance"
+          ],
+          "item": "Focus Sash"
+        },
+        {
+          "species": "Scovillain",
+          "level": 65,
+          "ability": "Chlorophyll",
+          "ability_slot": 2,
+          "moves": [
+            "SolarBeam",
+            "Flamethrower",
+            "StompingTantrum",
+            "Growth"
+          ],
+          "item": "Life Orb"
+        },
+        {
+          "species": "Leafeon",
           "level": 66,
           "ability": "Chlorophyll",
           "ability_slot": 1,
-          "item": "Leftovers",
           "moves": [
-            "Giga Drain",
-            "Moonblast",
-            "Sunny Day",
-            "Stun Spore"
-          ]
+            "Leaf Blade",
+            "X-Scissor",
+            "Double-Edge",
+            "Swords Dance"
+          ],
+          "item": "Sitrus Berry"
         },
         {
-          "species": "Vileplume",
+          "species": "Victreebel",
           "level": 67,
-          "ability": "Thick Fat",
-          "ability_slot": 3,
-          "item": "Big Root",
+          "ability": "Chlorophyll",
+          "ability_slot": 1,
           "moves": [
-            "Giga Drain",
-            "Sludge Bomb",
-            "Moonblast",
-            "Moonlight"
-          ]
+            "SolarBeam",
+            "Sludge Wave",
+            "Weather Ball",
+            "Sucker Punch"
+          ],
+          "item": "Victreebelite"
         }
       ],
       "field_effect": "weather_sun"
@@ -3855,67 +3908,82 @@
         {
           "species": "Ariados",
           "level": 64,
-          "ability": "Stakeout",
-          "ability_slot": 2,
-          "item": "Focus Sash",
-          "moves": [
-            "X-Scissor",
-            "Poison Jab",
-            "Sucker Punch",
-            "Toxic Spikes"
-          ]
-        },
-        {
-          "species": "Venomoth",
-          "level": 65,
-          "ability": "Tinted Lens",
+          "ability": "Sniper",
           "ability_slot": 1,
-          "item": "Silver Powder",
           "moves": [
-            "Bug Buzz",
-            "Psychic",
-            "Sleep Powder",
-            "Quiver Dance"
-          ]
+            "Leech Life",
+            "Sucker Punch",
+            "Shadow Sneak",
+            "Sticky Web"
+          ],
+          "item": "Focus Sash"
         },
         {
           "species": "Weezing",
-          "level": 65,
+          "level": 64,
           "ability": "Levitate",
-          "ability_slot": 1,
-          "item": "Black Sludge",
+          "ability_slot": 2,
           "moves": [
             "Sludge Bomb",
-            "Fire Blast",
-            "Will-O-Wisp",
+            "Strange Steam",
+            "Flamethrower",
             "Pain Split"
-          ]
+          ],
+          "form": 1,
+          "item": "Black Sludge"
         },
         {
-          "species": "Drapion",
-          "level": 66,
-          "ability": "Sniper",
+          "species": "Muk",
+          "level": 65,
+          "ability": "Poison Touch",
           "ability_slot": 1,
-          "item": "Scope Lens",
           "moves": [
-            "Night Slash",
+            "Shadow Sneak",
+            "Knock Off",
             "Poison Jab",
-            "Earthquake",
-            "Swords Dance"
-          ]
+            "Drain Punch"
+          ],
+          "form": 1,
+          "item": "Assault Vest"
+        },
+        {
+          "species": "Toxicroak",
+          "level": 65,
+          "ability": "Dry Skin",
+          "ability_slot": 1,
+          "moves": [
+            "Sucker Punch",
+            "Bullet Punch",
+            "Close Combat",
+            "Gunk Shot"
+          ],
+          "item": "Life Orb"
         },
         {
           "species": "Crobat",
-          "level": 67,
+          "level": 66,
           "ability": "Infiltrator",
           "ability_slot": 1,
-          "item": "Sharp Beak",
           "moves": [
             "Brave Bird",
             "Cross Poison",
-            "U-turn",
-            "Roost"
-          ]
+            "Shadow Ball",
+            "U-turn"
+          ],
+          "item": "Sharp Beak"
+        },
+        {
+          "species": "Glimmora",
+          "level": 67,
+          "ability": "Toxic Debris",
+          "ability_slot": 1,
+          "moves": [
+            "Power Gem",
+            "Sludge Wave",
+            "Earth Power",
+            "Dazzling Gleam"
+          ],
+          "item": "Glimmoranite"
         }
       ],
       "field_effect": "hidden_walls"
@@ -3938,69 +4006,83 @@
       "postgame": true,
       "pokemon": [
         {
-          "species": "Hypno",
+          "species": "Mr. Mime",
           "level": 64,
-          "ability": "Bad Dreams",
+          "ability": "Filter",
           "ability_slot": 1,
-          "item": "Leftovers",
           "moves": [
-            "Hypnosis",
             "Psychic",
-            "Foul Play",
-            "Nasty Plot"
-          ]
+            "Dazzling Gleam",
+            "Light Screen",
+            "Reflect"
+          ],
+          "item": "Light Clay"
         },
         {
-          "species": "Slowking",
-          "level": 65,
+          "species": "Slowbro",
+          "level": 64,
           "ability": "Regenerator",
           "ability_slot": 1,
-          "item": "Sitrus Berry",
           "moves": [
-            "Scald",
             "Psychic",
-            "Slack Off",
-            "Thunder Wave"
-          ]
+            "Scald",
+            "Flamethrower",
+            "Slack Off"
+          ],
+          "item": "Leftovers"
         },
         {
-          "species": "Gardevoir",
+          "species": "Rapidash",
           "level": 65,
-          "ability": "Trace",
-          "ability_slot": 1,
-          "item": "Expert Belt",
+          "ability": "Pastel Veil",
+          "ability_slot": 2,
           "moves": [
-            "Psychic",
-            "Moonblast",
-            "Thunderbolt",
-            "Calm Mind"
-          ]
+            "Psycho Cut",
+            "Play Rough",
+            "High Horsepower",
+            "Swords Dance"
+          ],
+          "form": 1,
+          "item": "Sitrus Berry"
         },
         {
           "species": "Espeon",
-          "level": 66,
+          "level": 65,
           "ability": "Magic Bounce",
           "ability_slot": 1,
-          "item": "Twisted Spoon",
           "moves": [
             "Psychic",
-            "Shadow Ball",
             "Dazzling Gleam",
+            "Shadow Ball",
             "Calm Mind"
-          ]
+          ],
+          "item": "Focus Sash"
         },
         {
-          "species": "Alakazam",
-          "level": 67,
-          "ability": "Magic Guard",
+          "species": "Jynx",
+          "level": 66,
+          "ability": "Dry Skin",
           "ability_slot": 1,
-          "item": "Life Orb",
           "moves": [
             "Psychic",
-            "Shadow Ball",
+            "Blizzard",
             "Focus Blast",
-            "Recover"
-          ]
+            "Nasty Plot"
+          ],
+          "item": "Life Orb"
+        },
+        {
+          "species": "Hatterene",
+          "level": 67,
+          "ability": "Magic Bounce",
+          "ability_slot": 1,
+          "moves": [
+            "Psychic",
+            "Dazzling Gleam",
+            "Mystical Fire",
+            "Trick Room"
+          ],
+          "item": "Hatterenite G"
         }
       ],
       "field_effect": "astral_chamber"
@@ -4023,69 +4105,83 @@
       "postgame": true,
       "pokemon": [
         {
-          "species": "Torkoal",
+          "species": "Ninetales",
           "level": 64,
           "ability": "Drought",
-          "ability_slot": 1,
-          "item": "Heat Rock",
+          "ability_slot": 2,
           "moves": [
-            "Lava Plume",
-            "Solar Beam",
-            "Stealth Rock",
-            "Yawn"
-          ]
-        },
-        {
-          "species": "Ninetales",
-          "level": 65,
-          "ability": "Flash Fire",
-          "ability_slot": 1,
-          "item": "Charcoal",
-          "moves": [
-            "Flamethrower",
-            "Moonblast",
-            "Will-O-Wisp",
-            "Nasty Plot"
-          ]
+            "Fire Blast",
+            "SolarBeam",
+            "Scorching Sands",
+            "Will-O-Wisp"
+          ],
+          "item": "Heat Rock"
         },
         {
           "species": "Rapidash",
-          "level": 65,
-          "ability": "Reckless",
-          "ability_slot": 3,
-          "item": "Sitrus Berry",
+          "level": 64,
+          "ability": "Flash Fire",
+          "ability_slot": 1,
           "moves": [
             "Flare Blitz",
-            "Wild Charge",
-            "Megahorn",
-            "Play Rough"
-          ]
+            "High Horsepower",
+            "Play Rough",
+            "Megahorn"
+          ],
+          "item": "Sitrus Berry"
+        },
+        {
+          "species": "Marowak",
+          "level": 65,
+          "ability": "Rock Head",
+          "ability_slot": 1,
+          "moves": [
+            "Flare Blitz",
+            "Poltergeist",
+            "Bonemerang",
+            "Swords Dance"
+          ],
+          "form": 1,
+          "item": "Thick Club"
+        },
+        {
+          "species": "Flareon",
+          "level": 65,
+          "ability": "Guts",
+          "ability_slot": 3,
+          "moves": [
+            "Flare Blitz",
+            "Superpower",
+            "Trailblaze",
+            "Facade"
+          ],
+          "item": "Flame Orb"
         },
         {
           "species": "Magmortar",
           "level": 66,
-          "ability": "Mega Launcher",
-          "ability_slot": 1,
-          "item": "Expert Belt",
+          "ability": "Flame Body",
+          "ability_slot": 2,
           "moves": [
             "Fire Blast",
-            "Aura Sphere",
             "Thunderbolt",
-            "Dark Pulse"
-          ]
+            "Focus Blast",
+            "Scorching Sands"
+          ],
+          "item": "Assault Vest"
         },
         {
-          "species": "Arcanine",
+          "species": "Charizard",
           "level": 67,
-          "ability": "Intimidate",
-          "ability_slot": 1,
-          "item": "Life Orb",
+          "ability": "Blaze",
+          "ability_slot": 3,
           "moves": [
             "Flare Blitz",
-            "Close Combat",
-            "ExtremeSpeed",
-            "Wild Charge"
-          ]
+            "Dragon Claw",
+            "Earthquake",
+            "Dragon Dance"
+          ],
+          "item": "Charizardite X"
         }
       ],
       "field_effect": "weather_sun"
@@ -4110,80 +4206,80 @@
         {
           "species": "Pidgeot",
           "level": 72,
-          "ability": "Gale Wings",
-          "ability_slot": 1,
-          "item": "Sharp Beak",
+          "ability": "Competitive",
+          "ability_slot": 2,
           "moves": [
-            "Brave Bird",
+            "Hurricane",
             "Heat Wave",
-            "U-turn",
-            "Roost"
-          ]
+            "Air Slash",
+            "U-turn"
+          ],
+          "item": "Focus Sash"
         },
         {
-          "species": "Machamp",
+          "species": "Arcanine",
           "level": 72,
-          "ability": "Guts",
-          "ability_slot": 2,
-          "item": "Black Belt",
+          "ability": "Intimidate",
+          "ability_slot": 1,
           "moves": [
+            "Flare Blitz",
+            "ExtremeSpeed",
             "Close Combat",
-            "Stone Edge",
-            "Ice Punch",
-            "Bullet Punch"
-          ]
+            "Wild Charge"
+          ],
+          "item": "Life Orb"
         },
         {
           "species": "Exeggutor",
           "level": 73,
           "ability": "Psychic Surge",
           "ability_slot": 3,
-          "item": "Sitrus Berry",
           "moves": [
             "Leaf Storm",
             "Psychic",
-            "Sleep Powder",
+            "Flamethrower",
             "Giga Drain"
-          ]
+          ],
+          "item": "Sitrus Berry"
         },
         {
-          "species": "Arcanine",
+          "species": "Gyarados",
           "level": 73,
-          "ability": "Intimidate",
-          "ability_slot": 1,
-          "item": "Charcoal",
+          "ability": "Moxie",
+          "ability_slot": 2,
           "moves": [
-            "Flare Blitz",
-            "Close Combat",
-            "ExtremeSpeed",
-            "Wild Charge"
-          ]
+            "Waterfall",
+            "Earthquake",
+            "Ice Fang",
+            "Dragon Dance"
+          ],
+          "item": "Lum Berry"
         },
         {
           "species": "Rhyperior",
           "level": 74,
           "ability": "Solid Rock",
           "ability_slot": 1,
-          "item": "Assault Vest",
           "moves": [
-            "Stone Edge",
             "Earthquake",
+            "Stone Edge",
             "Megahorn",
             "Ice Punch"
-          ]
+          ],
+          "item": "Assault Vest"
         },
         {
           "species": "Alakazam",
           "level": 75,
           "ability": "Magic Guard",
           "ability_slot": 1,
-          "item": "Alakazite",
           "moves": [
             "Psychic",
-            "Shadow Ball",
             "Focus Blast",
-            "Dazzling Gleam"
-          ]
+            "Shadow Ball",
+            "Nasty Plot"
+          ],
+          "item": "Alakazite"
         }
       ]
     }

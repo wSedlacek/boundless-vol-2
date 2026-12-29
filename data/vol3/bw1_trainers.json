@@ -369,13 +369,13 @@
           "item_name": "Sitrus Berry",
           "moves": [
             290,
-            574,
+            577,
             86,
             115
           ],
           "move_names": [
             "Secret Power",
-            "Disarming Voice",
+            "Draining Kiss",
             "Thunder Wave",
             "Reflect"
           ],
@@ -442,13 +442,13 @@
           "item_name": "Berry Juice",
           "moves": [
             446,
-            350,
+            317,
             450,
             522
           ],
           "move_names": [
             "Stealth Rock",
-            "Rock Blast",
+            "Rock Tomb",
             "Bug Bite",
             "Struggle Bug"
           ],
@@ -462,16 +462,16 @@
           "item": 275,
           "item_name": "Focus Sash",
           "moves": [
+            564,
             676,
             577,
-            522,
-            78
+            522
           ],
           "move_names": [
+            "Sticky Web",
             "Pollen Puff",
             "Draining Kiss",
-            "Struggle Bug",
-            "Stun Spore"
+            "Struggle Bug"
           ],
           "iv_byte": 175,
           "ability_slot": 1
@@ -556,16 +556,16 @@
           "item": 195,
           "item_name": "Charti Berry",
           "moves": [
-            86,
+            521,
             512,
             227,
-            113
+            86
           ],
           "move_names": [
-            "Thunder Wave",
+            "Volt Switch",
             "Acrobatics",
             "Encore",
-            "Light Screen"
+            "Thunder Wave"
           ],
           "iv_byte": 185,
           "ability_slot": 3
@@ -619,13 +619,13 @@
           "item": 665,
           "item_name": "Manectite",
           "moves": [
-            86,
+            521,
             85,
             53,
             555
           ],
           "move_names": [
-            "Thunder Wave",
+            "Volt Switch",
             "Thunderbolt",
             "Flamethrower",
             "Snarl"
@@ -2267,22 +2267,22 @@
           "ability_slot": 1
         },
         {
-          "species": 1011,
-          "species_name": "Ursaluna",
+          "species": 626,
+          "species_name": "Bouffalant",
           "level": 57,
-          "item": 273,
-          "item_name": "Flame Orb",
+          "item": 158,
+          "item_name": "Sitrus Berry",
           "moves": [
-            838,
-            263,
-            409,
-            182
+            543,
+            89,
+            224,
+            444
           ],
           "move_names": [
-            "Headlong Rush",
-            "Facade",
-            "Drain Punch",
-            "Protect"
+            "Head Charge",
+            "Earthquake",
+            "Megahorn",
+            "Stone Edge"
           ],
           "iv_byte": 255,
           "ability_slot": 1
@@ -2291,8 +2291,8 @@
           "species": 537,
           "species_name": "Seismitoad",
           "level": 57,
-          "item": 158,
-          "item_name": "Sitrus Berry",
+          "item": 187,
+          "item_name": "Rindo Berry",
           "moves": [
             446,
             710,
@@ -2306,25 +2306,25 @@
             "Drain Punch"
           ],
           "iv_byte": 255,
-          "ability_slot": 3
+          "ability_slot": 2
         },
         {
-          "species": 954,
-          "species_name": "Kingambit",
+          "species": 635,
+          "species_name": "Hydreigon",
           "level": 58,
-          "item": 275,
-          "item_name": "Focus Sash",
+          "item": 270,
+          "item_name": "Life Orb",
           "moves": [
-            14,
-            869,
-            389,
-            442
+            399,
+            406,
+            53,
+            411
           ],
           "move_names": [
-            "Swords Dance",
-            "Kowtow Cleave",
-            "Sucker Punch",
-            "Iron Head"
+            "Dark Pulse",
+            "Dragon Pulse",
+            "Flamethrower",
+            "Focus Blast"
           ],
           "iv_byte": 255,
           "ability_slot": 1
@@ -2373,22 +2373,22 @@
         }
       ],
       "challenge_addition": {
-        "species": 635,
-        "species_name": "Hydreigon",
+        "species": 954,
+        "species_name": "Kingambit",
         "level": 58,
-        "item": 270,
-        "item_name": "Life Orb",
+        "item": 275,
+        "item_name": "Focus Sash",
         "moves": [
-          399,
-          406,
-          53,
-          430
+          14,
+          869,
+          389,
+          442
         ],
         "move_names": [
-          "Dark Pulse",
-          "Dragon Pulse",
-          "Flamethrower",
-          "Flash Cannon"
+          "Swords Dance",
+          "Kowtow Cleave",
+          "Sucker Punch",
+          "Iron Head"
         ],
         "iv_byte": 255,
         "ability_slot": 1,

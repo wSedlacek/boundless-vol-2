@@ -330,24 +330,31 @@ class TestJohtoOptionASpec(unittest.TestCase):
         bw1_stones = {r["item_name"] for r in ms["bw1_boss_mega_rewards"]}
         bw2_stones = set(ms["bw2_boss_mega_stones_reserved"])
         johto_stones = set(ms["johto_boss_mega_stones_reserved"])
-        self.assertEqual(bw1_stones & bw2_stones, set())
-        self.assertEqual(bw1_stones & johto_stones, set())
-        self.assertEqual(bw2_stones & johto_stones, set())
+        kanto_stones = {r["item_name"] for r in ms["kanto_boss_mega_rewards"]}
+        sinnoh_stones = {r["item_name"] for r in ms["sinnoh_boss_mega_rewards"]}
+        pools = [bw1_stones, bw2_stones, johto_stones, kanto_stones, sinnoh_stones]
+        for i in range(len(pools)):
+            for j in range(i + 1, len(pools)):
+                self.assertEqual(pools[i] & pools[j], set())
 
+        kanto_gym_ids = {int(r["trainer_id"]) for r in ms["kanto_boss_mega_rewards"]}
+        all_known = bw1_stones | bw2_stones | johto_stones | kanto_stones | sinnoh_stones
         used_stones: dict[int, set[str]] = {}
         for sec in ("gym_leaders", "rivals", "story_bosses"):
             for entry in self.spec.get(sec, []):
                 tid = int(entry["id"])
+                allowed = kanto_stones if tid in kanto_gym_ids else johto_stones
                 for pkey in ("pokemon", "challenge_pokemon"):
                     for mon in entry.get(pkey, []):
                         it = str(mon.get("item", ""))
-                        if it in (bw1_stones | bw2_stones | johto_stones) or (
+                        if it in all_known or (
                             it.endswith(("ite", "ite X", "ite Y", "ite Z", "ite G"))
                             and it not in ("Eviolite", "Black Augurite")
                         ):
                             self.assertNotIn(it, bw1_stones)
                             self.assertNotIn(it, bw2_stones)
-                            self.assertIn(it, johto_stones)
+                            self.assertNotIn(it, sinnoh_stones)
+                            self.assertIn(it, allowed)
                             used_stones.setdefault(tid, set()).add(it)
 
         self.assertEqual(used_stones[1070], {"Sablenite"})
@@ -363,16 +370,22 @@ class TestJohtoOptionASpec(unittest.TestCase):
         self.assertEqual(used_stones[1225], {"Feraligite"})
         self.assertEqual(used_stones[1244], {"Feraligite"})
 
-        # Verify johto_boss_mega_rewards matches all 8 Gyms 1-to-1 with unique Mega Stones
-        rewards = ms["johto_boss_mega_rewards"]
-        self.assertEqual(len(rewards), 8)
-        self.assertEqual(len({r["item_name"] for r in rewards}), 8)
-        gyms_by_id = {g["id"]: g for g in self.spec["gym_leaders"]}
-        for r in rewards:
-            g = gyms_by_id[r["trainer_id"]]
-            self.assertEqual(g["gym_order"], r["gym_order"])
-            self.assertEqual(g["badge_flag"], r["badge_flag"])
-            self.assertEqual(used_stones[r["trainer_id"]], {r["item_name"]})
+        # Verify johto_boss_mega_rewards and kanto_boss_mega_rewards match all 16 Gyms 1-to-1
+        bosses_by_id = {
+            b["id"]: b
+            for sec in ("gym_leaders", "rivals", "story_bosses")
+            for b in self.spec.get(sec, [])
+        }
+        for key in ("johto_boss_mega_rewards", "kanto_boss_mega_rewards"):
+            rewards = ms[key]
+            self.assertEqual(len(rewards), 8)
+            self.assertEqual(len({r["item_name"] for r in rewards}), 8)
+            for r in rewards:
+                g = bosses_by_id[r["trainer_id"]]
+                if key == "johto_boss_mega_rewards":
+                    self.assertEqual(g["gym_order"], r["gym_order"])
+                    self.assertEqual(g["badge_flag"], r["badge_flag"])
+                self.assertEqual(used_stones[r["trainer_id"]], {r["item_name"]})
 
 
 class TestJohtoScalingMath(unittest.TestCase):

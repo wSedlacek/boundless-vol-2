@@ -1,8 +1,17 @@
 """Reforged field trainer parties and the corresponding Vol. III trainer banks."""
 
+import json
+from pathlib import Path
 import struct
 
-from tools.vol2.vol2_lib import patch_gen5_dialogue_table
+from tools.vol2.vol2_lib import (
+    BB2Lookup,
+    classify_trainer_tier,
+    compute_trainer_slot_spread,
+    encode_trainer,
+    norm_key,
+    patch_gen5_dialogue_table,
+)
 from tools.vol3 import build_vol3_pak as pak
 from tools.vol3.import_sinnoh_maps import (
     FIELD_PORTRAITS,
@@ -501,11 +510,83 @@ def install_portraits(rom, archive, trdata, system):
     system[485] = patch_gen5_dialogue_table(system[485], articles)
 
 
+def load_vol3_sinnoh_overrides():
+    path = Path(__file__).resolve().parents[2] / "data/vol3/sinnoh_trainers.json"
+    if not path.is_file():
+        return {}
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    out = {}
+    for key in ("gym_leaders", "team_galactic", "league", "rematches"):
+        for row in doc.get(key, ()):
+            out[int(row["old_id"])] = row
+    return out
+
+
+def encode_vol3_sinnoh_override(base_meta, spec, tid, lookup, personal, moves_narc):
+    """Compile a handcrafted data/vol3/sinnoh_trainers.json boss with full Gen 1-9 & TR3D support."""
+    hdr, party = encode_trainer(
+        base_meta,
+        {
+            "id": tid,
+            "pokemon": spec["pokemon"],
+            "format_flag": 3,
+            "money": base_meta[17],
+            "ai_flags": 7,
+        },
+        lookup,
+        personal,
+    )
+    meta = bytearray(base_meta)
+    meta[0], meta[3] = hdr[0], hdr[3]
+    meta[12:16] = hdr[12:16]
+    mons = spec["pokemon"]
+    lv_ref = max(int(m["level"]) for m in mons)
+    team_moves_nk = {norm_key(mv) for m in mons for mv in m.get("moves", ())}
+    tier = classify_trainer_tier(tid, {"role": spec.get("role", "gym_leader")}, lv_ref)
+    profile = bytearray()
+    for diff in (0, 1, 2):
+        for k in range(6):
+            if k < len(mons):
+                m = mons[k]
+                sid = lookup.rom_species(m["species"])
+                fm = int(m.get("form", 0))
+                mv_ids = [lookup.move_id(mv) for mv in m.get("moves", ())]
+                it_nk = norm_key(m.get("item") or "")
+                ab_nk = norm_key(m.get("ability") or "")
+                profile.extend(
+                    compute_trainer_slot_spread(
+                        rom_species=sid,
+                        form=fm,
+                        move_ids=mv_ids,
+                        item_nk=it_nk,
+                        team_moves_nk=team_moves_nk,
+                        lut=lookup,
+                        n016=personal,
+                        n021=moves_narc,
+                        tier=tier,
+                        diff=diff,
+                        lv_ref=lv_ref,
+                        is_ace=(k == len(mons) - 1),
+                        is_shiny=False,
+                        slot_lv=int(m["level"]),
+                        zone_off=0,
+                        ability_nk=ab_nk,
+                    )
+                )
+            else:
+                profile.extend(bytes(16))
+    return bytes(meta), party, bytes(profile)
+
+
 def add_trainers(rom, archive, data):
     from ndspy.narc import NARC
     from tools.vol3 import sinnoh_backs
 
     sinnoh_backs.install(rom, archive, pak, CLASSES)
+    vol3_overrides = load_vol3_sinnoh_overrides()
+    lookup = BB2Lookup(rom) if vol3_overrides else None
+    personal = NARC(rom.getFileByName("a/0/1/6")) if vol3_overrides else None
+    moves_narc = NARC(rom.getFileByName("a/0/2/1")) if vol3_overrides else None
 
     headers, parties = [
         NARC(archive.read(f"trainers/{name}.narc")).files
@@ -592,7 +673,11 @@ def add_trainers(rom, archive, data):
         if header[16] == 2:
             trainers[old + 4999] = tid
         meta, party, profile = convert_party(header, parties[source])
-        if old in RIVAL_TEAMS:
+        if old in vol3_overrides:
+            meta, party, profile = encode_vol3_sinnoh_override(
+                meta, vol3_overrides[old], tid, lookup, personal, moves_narc
+            )
+        elif old in RIVAL_TEAMS:
             party = rival_party(old, party, learnsets)
         elif old in WAREHOUSE_TEAMS:
             if len(party) != 54 or struct.unpack_from("<HH", party, -16) != (

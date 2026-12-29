@@ -1,6 +1,6 @@
 {
   "schema": 3,
-  "description": "Boundless Vol. 3 Act II (BW2) 2-Year Ecological Succession Overlay (13 shared mid-game routes across grass & dark grass, strictly obeying Law 9a BST ceilings and preserving Graveler).",
+  "description": "Boundless Vol. 3 Act II (BW2) Complete 2-Year Ecological Succession Overlay (all 18 post-Castelia shared Unova routes + 10 Act III Eastern Unova Prologue routes, strictly obeying 23-Law Doctrine and preserving Graveler on Twist Mountain).",
   "routes": [
     {
       "bw2_encounter_id": 104,

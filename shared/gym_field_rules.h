@@ -193,6 +193,30 @@ static const GymFieldEntry kVol3GymFields[] = {
     { 1908u, GFR_IRON_DOJO,         0u }, /* BW1 Marshal Rematch (raw 564) */
     { 1909u, GFR_ALL_IN,            0u }, /* BW1 Grimsley Rematch (raw 565) */
     { 1910u, GFR_ASTRAL_CHAMBER,    0u }, /* BW1 Caitlin Rematch (raw 566) */
+    { 2317u, GFR_WEATHER_SAND,      0u }, /* Sinnoh Roark (Oreburgh Gym, raw 246) */
+    { 2321u, GFR_LIGHTHOUSE_FORGE,  0u }, /* Sinnoh Byron (Canalave Gym, raw 250) */
+    { 2332u, GFR_SWARM_SEASON,      0u }, /* Sinnoh E4 Aaron (raw 261) */
+    { 2333u, GFR_WEATHER_SAND,      0u }, /* Sinnoh E4 Bertha (raw 262) */
+    { 2334u, GFR_WEATHER_SUN,       0u }, /* Sinnoh E4 Flint (raw 263) */
+    { 2335u, GFR_ASTRAL_CHAMBER,    0u }, /* Sinnoh E4 Lucian (raw 264) */
+    { 2386u, GFR_WEATHER_SUN,       0u }, /* Sinnoh Gardenia (Eterna Gym, raw 315) */
+    { 2387u, GFR_WEATHER_RAIN,      0u }, /* Sinnoh Crasher Wake (Pastoria Gym, raw 316) */
+    { 2388u, GFR_IRON_DOJO,         0u }, /* Sinnoh Maylene (Veilstone Gym, raw 317) */
+    { 2389u, GFR_HAUNTED_FLOOR,     0u }, /* Sinnoh Fantina (Hearthome Gym, raw 318) */
+    { 2390u, GFR_WEATHER_SNOW,      0u }, /* Sinnoh Candice (Snowpoint Gym, raw 319) */
+    { 2391u, GFR_LIVE_WIRE,         0u }, /* Sinnoh Volkner (Sunyshore Gym, raw 320) */
+    { 2924u, GFR_WEATHER_SNOW,      0u }, /* Sinnoh Candice Battleground (raw 853) */
+    { 2925u, GFR_IRON_DOJO,         0u }, /* Sinnoh Maylene Battleground (raw 854) */
+    { 2926u, GFR_LIVE_WIRE,         0u }, /* Sinnoh Volkner Battleground (raw 855) */
+    { 2927u, GFR_LIGHTHOUSE_FORGE,  0u }, /* Sinnoh Byron Battleground (raw 856) */
+    { 2928u, GFR_WEATHER_SUN,       0u }, /* Sinnoh Gardenia Battleground (raw 857) */
+    { 2929u, GFR_WEATHER_SAND,      0u }, /* Sinnoh Roark Battleground (raw 858) */
+    { 2930u, GFR_WEATHER_RAIN,      0u }, /* Sinnoh Crasher Wake Battleground (raw 859) */
+    { 2931u, GFR_HAUNTED_FLOOR,     0u }, /* Sinnoh Fantina Battleground (raw 860) */
+    { 2937u, GFR_SWARM_SEASON,      0u }, /* Sinnoh E4 Aaron Rematch (raw 866) */
+    { 2938u, GFR_WEATHER_SAND,      0u }, /* Sinnoh E4 Bertha Rematch (raw 867) */
+    { 2939u, GFR_WEATHER_SUN,       0u }, /* Sinnoh E4 Flint Rematch (raw 868) */
+    { 2940u, GFR_ASTRAL_CHAMBER,    0u }, /* Sinnoh E4 Lucian Rematch (raw 869) */
 };
 #endif
 

@@ -39,7 +39,7 @@ export const SINNOH_GYM_LEADERS: ReadonlyArray<SinnohBossSummary> = [
     location: 'Hearthome City',
     badge: 'Relic Badge',
     cap: 26,
-    ace: 'Mismagius Lv 26',
+    ace: 'Mega Gengar G Lv 26',
     progressWork: 53,
   },
   {
@@ -49,7 +49,7 @@ export const SINNOH_GYM_LEADERS: ReadonlyArray<SinnohBossSummary> = [
     location: 'Veilstone City',
     badge: 'Cobble Badge',
     cap: 32,
-    ace: 'Lucario Lv 32',
+    ace: 'Mega Lucario Z Lv 32',
     progressWork: 68,
   },
   {
@@ -59,7 +59,7 @@ export const SINNOH_GYM_LEADERS: ReadonlyArray<SinnohBossSummary> = [
     location: 'Pastoria City',
     badge: 'Fen Badge',
     cap: 37,
-    ace: 'Floatzel Lv 37',
+    ace: 'Mega Swampert Lv 37',
     progressWork: 72,
   },
   {
@@ -69,7 +69,7 @@ export const SINNOH_GYM_LEADERS: ReadonlyArray<SinnohBossSummary> = [
     location: 'Canalave City',
     badge: 'Mine Badge',
     cap: 41,
-    ace: 'Bastiodon Lv 41',
+    ace: 'Mega Mawile Lv 41',
     progressWork: 78,
   },
   {
@@ -79,7 +79,7 @@ export const SINNOH_GYM_LEADERS: ReadonlyArray<SinnohBossSummary> = [
     location: 'Snowpoint City',
     badge: 'Icicle Badge',
     cap: 44,
-    ace: 'Froslass Lv 44',
+    ace: 'Mega Glalie Lv 44',
     progressWork: 86,
   },
   {
@@ -89,7 +89,7 @@ export const SINNOH_GYM_LEADERS: ReadonlyArray<SinnohBossSummary> = [
     location: 'Sunyshore City',
     badge: 'Beacon Badge',
     cap: 50,
-    ace: 'Electivire Lv 50',
+    ace: 'Mega Raichu Y Lv 50',
     progressWork: 97,
   },
 ];
@@ -101,8 +101,8 @@ export const SINNOH_LEAGUE_BOSSES: ReadonlyArray<SinnohBossSummary> = [
     title: 'Sinnoh Elite Four · Bug',
     location: 'Sinnoh Pokémon League',
     badge: 'Elite Four 1',
-    cap: 62,
-    ace: 'Drapion Lv 53',
+    cap: 58,
+    ace: 'Mega Orbeetle G Lv 58',
     progressWork: 105,
   },
   {
@@ -111,8 +111,8 @@ export const SINNOH_LEAGUE_BOSSES: ReadonlyArray<SinnohBossSummary> = [
     title: 'Sinnoh Elite Four · Ground',
     location: 'Sinnoh Pokémon League',
     badge: 'Elite Four 2',
-    cap: 62,
-    ace: 'Rhyperior Lv 55',
+    cap: 59,
+    ace: 'Mega Sandaconda G Lv 59',
     progressWork: 105,
   },
   {
@@ -121,8 +121,8 @@ export const SINNOH_LEAGUE_BOSSES: ReadonlyArray<SinnohBossSummary> = [
     title: 'Sinnoh Elite Four · Fire',
     location: 'Sinnoh Pokémon League',
     badge: 'Elite Four 3',
-    cap: 62,
-    ace: 'Magmortar Lv 57',
+    cap: 60,
+    ace: 'Mega Blaziken Lv 60',
     progressWork: 105,
   },
   {
@@ -131,8 +131,8 @@ export const SINNOH_LEAGUE_BOSSES: ReadonlyArray<SinnohBossSummary> = [
     title: 'Sinnoh Elite Four · Psychic',
     location: 'Sinnoh Pokémon League',
     badge: 'Elite Four 4',
-    cap: 62,
-    ace: 'Gallade Lv 59',
+    cap: 61,
+    ace: 'Mega Chimecho Lv 61',
     progressWork: 105,
   },
   {
@@ -142,7 +142,7 @@ export const SINNOH_LEAGUE_BOSSES: ReadonlyArray<SinnohBossSummary> = [
     location: 'Sinnoh Pokémon League',
     badge: 'Champion',
     cap: 62,
-    ace: 'Garchomp Lv 62',
+    ace: 'Mega Garchomp Z Lv 62',
     progressWork: 105,
   },
 ];
@@ -175,7 +175,7 @@ export const VOL3_SINNOH_CHAPTER: Vol3Act3ChapterSpec = {
   leadProse:
     'After completing the true ending, speak to the pilot at Mistralton Airfield to fly to Twinleaf Town. Your Unova and Johto PC stays sealed until you defeat Champion Cynthia, giving Sinnoh its own fresh 8-badge progression (Caps 14, 22, 26, 32, 37, 41, 44, 50, and 62), Platinum day/night music, independent Sinnoh Badge Case page (press L or R on the Badge Case), and dedicated Sinnoh Nuzlocke area flags.',
   objectives: [
-    'Fly from Mistralton Airfield to Twinleaf Town and pick Turtwig, Chimchar, or Piplup at Lake Verity.',
+    'Fly from Mistralton Airfield to Twinleaf Town and pick Rowlet, Scorbunny, or Piplup at Lake Verity.',
     'Earn Coal (Roark, Cap 14), Forest (Gardenia, Cap 22), Relic (Fantina, Cap 26), and Cobble (Maylene, Cap 32) Badges across southern and central Sinnoh.',
     'Clear Pastoria, Canalave, and Snowpoint Gyms (Wake Cap 37, Byron Cap 41, Candice Cap 44), then pursue Team Galactic to Spear Pillar and the Distortion World.',
     'Defeat Volkner in Sunyshore City (Cap 50), climb Victory Road, and defeat Aaron, Bertha, Flint, Lucian, and Champion Cynthia (Cap 62) to lift the Sinnoh PC lock.',
@@ -195,7 +195,7 @@ export const VOL3_SINNOH_CHAPTER: Vol3Act3ChapterSpec = {
       location: 'Mistralton Airfield · Twinleaf Town · Oreburgh City',
       tag: 'Cap Lv 14 · Coal Badge',
       title: 'Departure, Lake Verity & Roark',
-      body: 'Board the charter plane at Mistralton Airfield to arrive in Twinleaf Town. Visit Lake Verity with Barry to choose Turtwig, Chimchar, or Piplup from Professor Rowan’s briefcase, pass through Sandgem Town and Jubilife City (Trainer’s School, Pokétch Watch, Galactic Grunt double battle), and clear Oreburgh Mine to challenge Roark (Geodude, Onix, Cranidos Lv 14).',
+      body: 'Board the charter plane at Mistralton Airfield to arrive in Twinleaf Town. Visit Lake Verity with Barry to choose Rowlet, Scorbunny, or Piplup from Professor Rowan’s briefcase, pass through Sandgem Town and Jubilife City (Trainer’s School, Pokétch Watch, Galactic Grunt double battle), and clear Oreburgh Mine to challenge Roark (Geodude, Nacli, Cranidos Lv 14 under Sandstorm).',
       reward: 'Coal Badge · HM06 Rock Smash · Raises Level Cap to 22',
     }),
     stage({
@@ -203,7 +203,7 @@ export const VOL3_SINNOH_CHAPTER: Vol3Act3ChapterSpec = {
       location: 'Floaroma Town · Eterna Forest · Eterna City',
       tag: 'Cap Lv 22 · Forest Badge',
       title: 'Valley Windworks, Team Galactic & Gardenia',
-      body: 'Stop Commander Mars at Valley Windworks (check Friday Drifloon outside), escort Cheryl through Eterna Forest, visit the Old Chateau (Rotom upstairs at night), and defeat Gardenia (Turtwig, Cherrim, Roserade Lv 22). Raid the Eterna Galactic Building against Commander Jupiter to rescue the Bike Shop owner and claim the Bicycle plus Cynthia’s Togepi Egg.',
+      body: 'Stop Commander Mars at Valley Windworks (check Friday Drifloon outside), escort Cheryl through Eterna Forest, visit the Old Chateau (Rotom upstairs at night), and defeat Gardenia (Cherubi, Grotle, Bellossom, Roserade Lv 22 under Sun). Raid the Eterna Galactic Building against Commander Jupiter to rescue the Bike Shop owner and claim the Bicycle plus Cynthia’s Togepi Egg.',
       reward: 'Forest Badge · Bicycle · HM01 Cut · Raises Level Cap to 26',
     }),
     stage({
@@ -211,7 +211,7 @@ export const VOL3_SINNOH_CHAPTER: Vol3Act3ChapterSpec = {
       location: 'Cycling Road · Mt. Coronet · Hearthome City',
       tag: 'Cap Lv 26 · Relic Badge',
       title: 'Hearthome City & Fantina',
-      body: 'Ride Cycling Road south through Route 206 (Wayward Cave hidden entrance holds Gible) and Route 207 into Hearthome City. Visit Bebe for Eevee, pick up the Poffin Case at the Fan Club, meet Keira and Mom at the Contest Hall lobby (auditorium stages are closed for renovations following the Mt. Coronet tremors), and defeat Fantina (Duskull, Haunter, Mismagius Lv 26).',
+      body: 'Ride Cycling Road south through Route 206 (Wayward Cave hidden entrance holds Gible) and Route 207 into Hearthome City. Visit Bebe for Eevee, pick up the Poffin Case at the Fan Club, meet Keira and Mom at the Contest Hall lobby (auditorium stages are closed for renovations following the Mt. Coronet tremors), and defeat Fantina (Drifloon, Misdreavus, Mismagius, Mega Gengar G Lv 26 on Haunted Floor).',
       reward: 'Relic Badge · Amity Square · Raises Level Cap to 32',
     }),
     stage({
@@ -219,7 +219,7 @@ export const VOL3_SINNOH_CHAPTER: Vol3Act3ChapterSpec = {
       location: 'Solaceon Town · Veilstone City',
       tag: 'Cap Lv 32 · Cobble Badge',
       title: 'Solaceon Ruins, Game Corner & Maylene',
-      body: 'Head east past Lost Tower and Solaceon Ruins (Unown alphabet & Seal Case) onto Route 215 to Veilstone City. Try the Veilstone Game Corner slot machines and prize counter, visit the Department Store, and challenge Maylene (Meditite, Machoke, Lucario Lv 32). Afterward, team up with Dawn/Lucas outside the Galactic Warehouse to recover Rowan’s Pokédex.',
+      body: 'Head east past Lost Tower and Solaceon Ruins (Unown alphabet & Seal Case) onto Route 215 to Veilstone City. Try the Veilstone Game Corner slot machines and prize counter, visit the Department Store, and challenge Maylene (Meditite, Machoke, Hawlucha, Mega Lucario Z Lv 32 in Iron Dojo). Afterward, team up with Dawn/Lucas outside the Galactic Warehouse to recover Rowan’s Pokédex.',
       reward: 'Cobble Badge · HM02 Fly · Game Corner Slots · Raises Level Cap to 37',
     }),
     stage({
@@ -227,7 +227,7 @@ export const VOL3_SINNOH_CHAPTER: Vol3Act3ChapterSpec = {
       location: 'Route 214 · Valor Lakefront · Pastoria City',
       tag: 'Cap Lv 37 · Fen Badge',
       title: 'Great Marsh Safari & Crasher Wake',
-      body: 'Travel south past Hotel Grand Lake (Seven Stars Restaurant double battles) to Pastoria City. Explore the Great Marsh Safari Game (30 Safari Balls, daily binocular spawns, mud slopes), clear the Pastoria Gym water-level puzzle, and defeat Crasher Wake (Gyarados, Quagsire, Floatzel Lv 37). Chase the Galactic Grunt to Valor Lakefront and cure the Route 210 Psyduck with Cynthia’s SecretPotion.',
+      body: 'Travel south past Hotel Grand Lake (Seven Stars Restaurant double battles) to Pastoria City. Explore the Great Marsh Safari Game (30 Safari Balls, daily binocular spawns, mud slopes), clear the Pastoria Gym water-level puzzle, and defeat Crasher Wake (Pelipper, Floatzel, Gastrodon, Basculegion, Mega Swampert Lv 37 in Rain). Chase the Galactic Grunt to Valor Lakefront and cure the Route 210 Psyduck with Cynthia’s SecretPotion.',
       reward: 'Fen Badge · HM05 Defog · Great Marsh · Raises Level Cap to 41',
     }),
     stage({
@@ -235,7 +235,7 @@ export const VOL3_SINNOH_CHAPTER: Vol3Act3ChapterSpec = {
       location: 'Celestic Town · Canalave City · Iron Island',
       tag: 'Cap Lv 41 · Mine Badge',
       title: 'Celestic Ruins, Riley & Byron',
-      body: 'Defeat Cyrus at Celestic Ruins for HM03 Surf, then Surf west from Jubilife across Route 218 to Canalave City. Sail to Iron Island to escort Riley through the caverns (receiving the Riolu Egg; return to B3F after beating Cynthia for Diancie!), read the myths in Canalave Library, and defeat Byron (Magneton, Steelix, Bastiodon Lv 41).',
+      body: 'Defeat Cyrus at Celestic Ruins for HM03 Surf, then Surf west from Jubilife across Route 218 to Canalave City. Sail to Iron Island to escort Riley through the caverns (receiving the Riolu Egg; return to B3F after beating Cynthia for Diancie!), read the myths in Canalave Library, and defeat Byron (Bronzong, Bastiodon, Magnezone, Steelix, Mega Mawile Lv 41 in Lighthouse Forge).',
       reward: 'Mine Badge · HM04 Strength · Riolu Egg · Raises Level Cap to 44',
     }),
     stage({
@@ -243,7 +243,7 @@ export const VOL3_SINNOH_CHAPTER: Vol3Act3ChapterSpec = {
       location: 'Lake Valor · Lake Verity · Route 216/217 · Snowpoint City',
       tag: 'Cap Lv 44 · Icicle Badge',
       title: 'Lake Crisis, Snowpoint Gym & Galactic HQ',
-      body: 'Defeat Commanders Saturn (Lake Valor) and Mars (Lake Verity), trek north through Mt. Coronet and blizzard-swept Route 217 (grab HM08 Rock Climb!), and defeat Candice (Sneasel, Piloswine, Abomasnow, Froslass Lv 44). Infiltrate Veilstone Galactic HQ to defeat Cyrus and Saturn and free Uxie, Mesprit, and Azelf.',
+      body: 'Defeat Commanders Saturn (Lake Valor) and Mars (Lake Verity), trek north through Mt. Coronet and blizzard-swept Route 217 (grab HM08 Rock Climb!), and defeat Candice (Abomasnow, Froslass, Weavile, Mamoswine, Mega Glalie Lv 44 in Snow). Infiltrate Veilstone Galactic HQ to defeat Cyrus and Saturn and free Uxie, Mesprit, and Azelf.',
       reward: 'Icicle Badge · Master Ball · Galactic Key · Raises Level Cap to 50',
     }),
     stage({
@@ -259,7 +259,7 @@ export const VOL3_SINNOH_CHAPTER: Vol3Act3ChapterSpec = {
       location: 'Sunyshore City · Victory Road · Sinnoh Pokémon League',
       tag: 'Cap Lv 50 to 62 · Champion',
       title: 'Volkner, Sinnoh Elite Four & Champion Cynthia',
-      body: 'Visit Vista Lighthouse to bring Volkner back to Sunyshore Gym (Jolteon, Raichu, Luxray, Electivire Lv 50), receive HM07 Waterfall from Jasmine on the beach, and cross Victory Road (plus Marley’s Route 224 escort after National Dex). Defeat Aaron (Bug), Bertha (Ground), Flint (Fire), Lucian (Psychic), and Champion Cynthia (Spiritomb, Roserade, Togekiss, Lucario, Milotic, Garchomp Lv 62) to unlock the Sinnoh PC and Battle Zone!',
+      body: 'Visit Vista Lighthouse to bring Volkner back to Sunyshore Gym (Jolteon, Luxray, Hisuian Electrode, Electivire, Mega Raichu Y Lv 50 on Live Wire), receive HM07 Waterfall from Jasmine on the beach, and cross Victory Road (plus Marley’s Route 224 escort after National Dex). Defeat Aaron (Mega Orbeetle G), Bertha (Mega Sandaconda G), Flint (Mega Blaziken), Lucian (Mega Chimecho), and Champion Cynthia (Spiritomb, Roserade, Togekiss, Milotic, Lucario, Mega Garchomp Z Lv 62) to unlock the Sinnoh PC and Battle Zone!',
       reward: 'Beacon Badge · Sinnoh Champion · PC Unlocked · Raises Level Cap to 100',
     }),
     stage({

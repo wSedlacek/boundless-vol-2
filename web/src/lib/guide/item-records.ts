@@ -1,6 +1,7 @@
 import { actOne } from '../act-one';
 import type { GuideEdition } from '../state.svelte';
 import type { ItemRow } from '../types';
+import { applyVol3CameoItemOverrides } from '../vol3-cameo-guide';
 
 export interface Pickup {
   anchor: string;
@@ -51,6 +52,7 @@ export function campaignItems(base: Record<string, ItemRow>, edition: GuideEditi
       items[key][5] = id;
     }
   }
+  applyVol3CameoItemOverrides(items);
   return { items, locations };
 }
 

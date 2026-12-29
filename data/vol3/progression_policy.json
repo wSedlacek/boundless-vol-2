@@ -177,5 +177,79 @@
       "min_coverage_pct": 95,
       "min_after_loss_pct": 90
     }
+  ],
+  "sinnoh": [
+    {
+      "boss": "Roark",
+      "trainers": [246],
+      "split": 0,
+      "cap": 14,
+      "min_areas": 6,
+      "min_coverage_pct": 80,
+      "min_after_loss_pct": 55
+    },
+    {
+      "boss": "Gardenia",
+      "trainers": [315],
+      "split": 1,
+      "cap": 22,
+      "min_areas": 12,
+      "min_coverage_pct": 95,
+      "min_after_loss_pct": 90
+    },
+    {
+      "boss": "Fantina",
+      "trainers": [318],
+      "split": 2,
+      "cap": 26,
+      "min_areas": 16,
+      "min_coverage_pct": 95,
+      "min_after_loss_pct": 90
+    },
+    {
+      "boss": "Maylene",
+      "trainers": [317],
+      "split": 3,
+      "cap": 32,
+      "min_areas": 20,
+      "min_coverage_pct": 95,
+      "min_after_loss_pct": 90
+    },
+    {
+      "boss": "Crasher Wake",
+      "trainers": [316],
+      "split": 4,
+      "cap": 37,
+      "min_areas": 28,
+      "min_coverage_pct": 90,
+      "min_after_loss_pct": 85
+    },
+    {
+      "boss": "Byron",
+      "trainers": [250],
+      "split": 5,
+      "cap": 41,
+      "min_areas": 34,
+      "min_coverage_pct": 95,
+      "min_after_loss_pct": 90
+    },
+    {
+      "boss": "Candice",
+      "trainers": [319],
+      "split": 6,
+      "cap": 44,
+      "min_areas": 40,
+      "min_coverage_pct": 95,
+      "min_after_loss_pct": 90
+    },
+    {
+      "boss": "Volkner",
+      "trainers": [320],
+      "split": 7,
+      "cap": 50,
+      "min_areas": 42,
+      "min_coverage_pct": 95,
+      "min_after_loss_pct": 90
+    }
   ]
 }

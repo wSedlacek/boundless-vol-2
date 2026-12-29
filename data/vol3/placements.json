@@ -37,15 +37,67 @@
       "Enamorus"
     ]
   },
+  "kanto_postgame": [
+    {
+      "location": "Cerulean Cave B1F",
+      "map": 451,
+      "x": 56,
+      "z": 24,
+      "level": 75,
+      "captures": {
+        "Mewtwo": "0x3E8A"
+      }
+    },
+    {
+      "location": "Seafoam Islands B4F",
+      "map": 456,
+      "x": 27,
+      "z": 22,
+      "level": 70,
+      "captures": {
+        "Articuno": "0x3E86"
+      }
+    },
+    {
+      "location": "Route 10 (Power Plant)",
+      "map": 18,
+      "x": 1419,
+      "z": 184,
+      "level": 70,
+      "captures": {
+        "Zapdos": "0x3E84"
+      }
+    },
+    {
+      "location": "Cinnabar Island",
+      "map": 57,
+      "x": 1035,
+      "z": 497,
+      "level": 70,
+      "captures": {
+        "Moltres": "0x3E91"
+      }
+    },
+    {
+      "location": "Mt. Moon Square",
+      "map": 449,
+      "x": 20,
+      "z": 12,
+      "level": 76,
+      "captures": {
+        "Deoxys": "0x3EA6"
+      }
+    }
+  ],
   "postgame": [
     {
       "location": "Pinwheel Forest",
       "zone": 154,
       "uid": 13,
       "original_flag": "0x319A",
-      "level": 66,
+      "level": 70,
       "captures": {
-        "Zeraora": "0x3E80"
+        "Xerneas": "0x3EBE"
       }
     },
     {
@@ -85,7 +137,7 @@
       "original_flag": "0x30E3",
       "level": 66,
       "captures": {
-        "Zapdos": "0x3E84"
+        "Zeraora": "0x3E80"
       }
     },
     {
@@ -103,9 +155,9 @@
       "zone": 232,
       "uid": 10,
       "original_flag": "0x3109",
-      "level": 66,
+      "level": 75,
       "captures": {
-        "Articuno": "0x3E86"
+        "Eternatus": "0x3EAF"
       }
     },
     {
@@ -143,9 +195,9 @@
       "zone": 325,
       "uid": 8,
       "original_flag": "0x3174",
-      "level": 75,
+      "level": 70,
       "captures": {
-        "Mewtwo": "0x3E8A"
+        "Marshadow": "0x3EB0"
       }
     },
     {
@@ -213,9 +265,9 @@
       "zone": 461,
       "uid": 7,
       "original_flag": "0x314D",
-      "level": 66,
+      "level": 70,
       "captures": {
-        "Moltres": "0x3E91"
+        "Volcanion": "0x3EA0"
       }
     },
     {
@@ -365,7 +417,7 @@
       "original_flag": "0x3FEA",
       "level": 74,
       "captures": {
-        "Volcanion": "0x3EA0"
+        "Blacephalon": "0x3EBD"
       }
     },
     {
@@ -425,7 +477,7 @@
       "original_flag": "0x3FF9",
       "level": 76,
       "captures": {
-        "Deoxys": "0x3EA6"
+        "Necrozma": "0x3EAE"
       }
     },
     {
@@ -514,8 +566,7 @@
         "Cosmog": "0x3EB8",
         "Cosmoem": "0x3EB9",
         "Solgaleo": "0x3EBA",
-        "Lunala": "0x3EBB",
-        "Necrozma": "0x3EAE"
+        "Lunala": "0x3EBB"
       }
     },
     {
@@ -525,9 +576,7 @@
       "original_flag": "0x31A0",
       "level": 75,
       "captures": {
-        "Stakataka": "0x3EBC",
-        "Blacephalon": "0x3EBD",
-        "Eternatus": "0x3EAF"
+        "Stakataka": "0x3EBC"
       }
     },
     {
@@ -537,9 +586,7 @@
       "original_flag": "0x3150",
       "level": 70,
       "captures": {
-        "Xerneas": "0x3EBE",
-        "ScreamTail": "0x3EBF",
-        "Marshadow": "0x3EB0"
+        "ScreamTail": "0x3EBF"
       }
     }
   ],

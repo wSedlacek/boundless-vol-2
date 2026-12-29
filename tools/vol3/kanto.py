@@ -7,6 +7,8 @@ free between Johto's last zone and Act I's first one.
 """
 from __future__ import annotations
 
+import json
+from pathlib import Path
 import struct
 from typing import Callable, Iterable, NamedTuple
 
@@ -1278,11 +1280,20 @@ def _emit_rest_and_warp(sb: KantoScript, note: str, zone: int, x: int, z: int, d
     sb.warp(zone, x, z, direction)
 
 
+KANTO_MEGA_REWARDS = {
+    int(r["trainer_id"]): int(r["item_id"])
+    for r in json.loads(
+        (Path(__file__).resolve().parents[2] / "data/vol3/mega_stones.json").read_text(encoding="utf-8")
+    ).get("kanto_boss_mega_rewards", ())
+}
+
+
 def leader_match(zone: ZonePatch, uid: int, gym: Gym, before: Body | None = None) -> int:
     """A Leader's battle after the true ending. Until then, talking to them runs `before`."""
     index = KANTO_GYMS.index(gym)
     name = gym.leader
     key = f"SHELTER_{name}_MATCH"
+    mega_stone = KANTO_MEGA_REWARDS.get(gym.trainer, 0)
 
     def talk(sb: KantoScript, story: int | None = None) -> None:
         if story is not None:
@@ -1304,6 +1315,10 @@ def leader_match(zone: ZonePatch, uid: int, gym: Gym, before: Body | None = None
         sb.battle_or("lost", gym.trainer)
         sb.if_flag(FLAG_LEADER_MATCHES[index], "won")
         sb.line(f"{key}_WON_TEXT", uid)
+        if mega_stone:
+            sb.work_set_const(0x8000, mega_stone)
+            sb.work_set_const(0x8001, 1)
+            sb.op(OP_CALL_GLOBAL, 0x0AF5)
         sb.flag_set(FLAG_LEADER_MATCHES[index])
         sb.label("won")
         sb.party_heal()

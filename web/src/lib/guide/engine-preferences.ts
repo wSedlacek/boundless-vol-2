@@ -1030,11 +1030,14 @@ export function createPreferencesController(ctx: GuideEngineContext): Preference
         syncMachineDirectory(directory, appState.edition);
         filterTable(directory.querySelector<HTMLInputElement>('.filter-bar input'), 'tm-tbl', true);
       }
-      const legendsChunkUrl = META.refSections.find((sec) => sec.id === 'app-legends')?.chunkUrl;
+      const editionRefIds = ['app-legends', 'app-megastones', 'app-econ', 'app-tms', 'app-secrets'] as const;
       queueMicrotask(() => {
-        const legends = document.getElementById('app-legends');
-        if (resetEditionRefSection(legends, legendsChunkUrl) && legends && !legends.hidden && appState.view === 'ref') {
-          void ctx.scroll.hydrateSection(legends, { skipAnchor: true, force: true }).catch(() => {});
+        for (const refId of editionRefIds) {
+          const refChunkUrl = META.refSections.find((sec) => sec.id === refId)?.chunkUrl;
+          const refSec = document.getElementById(refId);
+          if (resetEditionRefSection(refSec, refChunkUrl) && refSec && !refSec.hidden && appState.view === 'ref') {
+            void ctx.scroll.hydrateSection(refSec, { skipAnchor: true, force: true }).catch(() => {});
+          }
         }
       });
       _bossScoutingCache.clear();

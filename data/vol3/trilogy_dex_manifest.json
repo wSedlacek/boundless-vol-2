@@ -6,16 +6,16 @@
     "wild_and_evo_obtainable": 601,
     "legendary_and_mythical_statics": 34,
     "total_obtainable": 635,
-    "bw1_direct_wild_count": 341,
-    "bw2_johto_direct_wild_count": 506,
-    "trilogy_union_wild_count": 564
+    "bw1_direct_wild_count": 347,
+    "bw2_johto_direct_wild_count": 547,
+    "trilogy_union_wild_count": 578
   },
   "gen6_to_9_summary": {
     "total_species": 376,
     "wild_and_evo_obtainable": 314,
     "legendary_paradox_statics": 58,
     "total_obtainable": 372,
-    "bw1_direct_wild_count": 124
+    "bw1_direct_wild_count": 127
   },
   "trilogy_total_summary": {
     "total_species": 1025,
@@ -2340,11 +2340,11 @@
       "bw2_encounter_id": 12,
       "bw1_species": [
         "Baltoy",
+        "Elgyem",
         "Golett",
         "Honedge",
-        "Natu",
         "Sandile",
-        "Sandygast",
+        "Sandshrew",
         "Trapinch",
         "Yamask"
       ],
@@ -2367,9 +2367,9 @@
         "Yamask"
       ],
       "migrated_out": [
+        "Elgyem",
         "Golett",
-        "Natu",
-        "Sandygast"
+        "Sandshrew"
       ],
       "newcomers": [
         "Bronzor",
@@ -2852,7 +2852,7 @@
         "Klawf",
         "Popplio"
       ],
-      "succession_note": "Boldore, Cubchoo, Cetoddle & Piloswine matured into Gigalith, Beartic, Cetitan & Mamoswine alongside Cryogonal & Arctozolt.",
+      "succession_note": "Boldore, Gurdurr, and Cryogonal endure in Twist Mountain after two winters, while Gigalith and Klawf reclaim the reopened mine shafts alongside Cetitan.",
       "has_vol3_overlay": false
     },
     {
@@ -2900,7 +2900,7 @@
         "Skuntank",
         "Swalot"
       ],
-      "succession_note": "Shelmet, Karrablast and Goomy evolved into Accelgor, Escavalier and Goodra.",
+      "succession_note": "Palpitoad, Stunfisk, and Shelmet still rule the thawed bogs of the Moor of Icirrus, while Seismitoad, Goodra, and Accelgor settle into the flooded reeds.",
       "has_vol3_overlay": false
     },
     {
@@ -2946,7 +2946,7 @@
         "Mr. Mime",
         "Noivern"
       ],
-      "succession_note": "Axew, Golett, Swablu & Vibrava grew into Haxorus, Golurk, Altaria & Flygon alongside Druddigon, Drampa & Noivern.",
+      "succession_note": "Mienfoo and Sawsbuck still patrol the silent courtyard of Dragonspiral Tower two years after N's awakening, joined by Druddigon, Golurk, and Noivern.",
       "has_vol3_overlay": false
     },
     {
@@ -3043,7 +3043,7 @@
         "Mightyena",
         "Purugly"
       ],
-      "succession_note": "Staraptor, Luxray, Bewear, Maushold & Ambipom anchor the riverside bridge while Gumshoos, Kricketune & Purugly arrived.",
+      "succession_note": "Ambipom, Bewear, and Luxray share the grass beneath Village Bridge two years on, while Gumshoos, Kricketune, and Mightyena gather along the riverbanks.",
       "has_vol3_overlay": false
     },
     {
@@ -3093,7 +3093,7 @@
         "Minior",
         "Sandslash"
       ],
-      "succession_note": "Sneasel packs matured into Weavile around Kyurem's frozen crater while Cryogonal, Minior, Carbink & Beheeyem converged.",
+      "succession_note": "Piloswine, Metang, and Clefairy endure inside Giant Chasm's chilled cavern as Kyurem's frost lingers, joined by Sneasel, Glalie, and Cryogonal.",
       "has_vol3_overlay": false
     }
   ]
