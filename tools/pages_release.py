@@ -41,7 +41,7 @@ def clean_source() -> str:
 
 
 def verify_bundle(patcher: Path, manifest: dict) -> set[str]:
-    required = {(v, p) for v in (1, 2) for p in ("nds-rom", "3ds-cia")}
+    required = {(1, p) for p in ("nds-rom", "3ds-cia")}
     if manifest["schemaVersion"] != 1 or manifest["baseUrl"] != "":
         raise ValueError("Pages requires the bundled patch manifest")
     names = set()

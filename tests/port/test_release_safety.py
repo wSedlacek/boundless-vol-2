@@ -160,7 +160,7 @@ class ReleaseSafetyTests(unittest.TestCase):
             standard = patcher / "standard"
             standard.mkdir(parents=True)
             manifest = {"schemaVersion": 1, "baseUrl": "", "updatedAt": "now", "releases": []}
-            for volume in (1, 2):
+            for volume in (1,):
                 for platform in ("nds-rom", "3ds-cia"):
                     data = f"{volume}-{platform}".encode()
                     digest = hashlib.sha256(data).hexdigest()
