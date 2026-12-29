@@ -6,6 +6,7 @@ import ts from 'typescript';
 import { DICT, SUPPORTED_LANGS } from '../src/lib/i18n';
 import { PHRASE_DICT, translatePattern } from '../src/lib/i18n-dict';
 import { lookupSingleTerm, registerPhraseDict, registerStaticLangPack, shouldSkipText } from '../src/lib/i18n-content';
+import { DEFAULT_BB2_COMPANION_SPEC } from '../src/lib/patcher-form';
 
 registerPhraseDict({ PHRASE_DICT, translatePattern });
 
@@ -71,6 +72,15 @@ function firstTextPart(attr: SvelteAstNode): { readonly data: string; readonly s
 
 function scan(relPath: string) {
   const raw = readFileSync(join(rootDir, relPath), 'utf8');
+
+  // The patcher uses this label even when no release manifest is installed.
+  const companionLabel = DEFAULT_BB2_COMPANION_SPEC.stage1OutputLabel;
+  if (relPath === 'src/lib/patcher-form.ts' && companionLabel) {
+    const origins: string[] = (sources[companionLabel] ??= []);
+    if (!origins.includes('patcher')) {
+      origins.push('patcher');
+    }
+  }
 
   function add(value: string, pos: number, direct = false) {
     const text = value.trim().replaceAll(/\s+/g, ' ');
