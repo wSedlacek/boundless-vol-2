@@ -26,7 +26,7 @@ from tools.unwritten import placements, team_laws, wild_laws  # noqa: E402
 from tools.unwritten.cameos import GUESTS  # noqa: E402
 from tools.unwritten.unwritten_layout import UNWRITTEN_BW1_TRAINER_BASE  # noqa: E402
 from tools.unwritten.base_lib import norm_key  # noqa: E402
-from tools.unwritten.teams import JOHTO_LOCATIONS, act_one_teams, johto_extra_trainers, kanto_trainers  # noqa: E402
+from tools.unwritten.teams import JOHTO_LOCATIONS, act_one_teams, gym_partners, johto_extra_trainers, kanto_trainers  # noqa: E402
 from tools.unwritten.trainer_profiles import (  # noqa: E402
     Member, PackedTeams, act_one_tier, act_three_tier, build_tr3d_trainer_block, decode_profiles,
 )
@@ -1090,6 +1090,7 @@ def export_guide_data(*, trainers_out_path: Path = TRAINERS_OUT_PATH) -> dict:
     sinnoh_enc = json.loads((UNWRITTEN_DATA / "sinnoh_encounters.json").read_text(encoding="utf-8"))
     kanto_tr_raw = json.loads((UNWRITTEN_DATA / "kanto_trainers.json").read_text(encoding="utf-8"))
     kanto_tr_by_map: dict[int, list[dict]] = {}
+    kanto_tr_raw.extend(t for t in gym_partners() if "map" in t)
     for kt in kanto_tr_raw:
         mid = int(kt["map"])
         mons = []
@@ -1427,9 +1428,10 @@ def _sync_act3_parties_from_rom(*, check=False) -> int:
                          ndspy.narc.NARC(rom.getFileByName("a/0/2/1")))
     regional = {}
     places = OUTDOORS | LANDMARKS | {i: gym.place for i, gym in GYMS.items()}
-    for trainer in (*kanto_trainers(), *johto_extra_trainers()):
+    johto_places = {**JOHTO_LOCATIONS, 1076: "Olivine Gym"}
+    for trainer in (*kanto_trainers(), *johto_extra_trainers(), *gym_partners()):
         tid = trainer["id"]
-        place = JOHTO_LOCATIONS[trainer["zone"]] if "zone" in trainer else places[trainer["map"]]
+        place = johto_places[trainer["zone"]] if "zone" in trainer else places[trainer["map"]]
         header, party = encode_regional_trainer(trainer, lk, n016)
         profiles = build_tr3d_trainer_block(packed.party(header, party), "route_tough")
         regional[tid] = (header, party, profiles)

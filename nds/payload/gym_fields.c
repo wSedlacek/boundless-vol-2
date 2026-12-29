@@ -17,7 +17,57 @@ extern uint32_t B2_PML_MoveGetParam_FN(uint32_t, uint32_t);
 extern uint32_t B2_PML_MoveGetFlag_FN(uint32_t, uint32_t);
 
 /* Symmetric Gym & Elite Four Field Effects (NDS ARM5TE counterpart to bb2_battle.c).
- * Active in Vol. II single/double leader battles only; Vol. I is untouched. */
+ * Vol. I retains the original event handlers. */
+extern uint32_t B2_GetMonID_FN(void*);
+extern uint32_t B2_GetBattleMonStatus_FN(void*);
+extern void *GymPush(void*, unsigned, unsigned);
+extern void GymPop(void*, void*);
+extern unsigned gym_floating(void*, unsigned);
+extern unsigned gym_rewrite(unsigned, int);
+#define gym_var B2_BattleEventVar_GetValue_FN
+#define gym_mon B2_GetBattleMon_FN
+#define gym_stat B2_GetBattleMonStat_FN
+#define gym_contact(move) B2_PML_MoveGetFlag_FN(move, 0)
+#define gym_status B2_GetBattleMonStatus_FN
+#define gym_scale B2_BattleEventVar_MulValue_FN
+
+/* OV167 BattleHandler work layouts, including the four-byte header. */
+static void gym_heal(void *flow, unsigned id, unsigned shift) {
+    void *mon = gym_mon(flow, id);
+    unsigned hp = gym_stat(mon, 13), max = gym_stat(mon, 14);
+    if (!hp || hp == max) return;
+    uint8_t *p = GymPush(flow, 5, id);
+    if (!p) return;
+    *(uint16_t *)(p + 4) = (max >> shift) ? (max >> shift) : 1;
+    p[6] = id;
+    GymPop(flow, p);
+}
+
+static void gym_raise(void *flow, unsigned id, unsigned stat) {
+    uint8_t *p = GymPush(flow, 14, id);
+    if (!p) return;
+    *(uint32_t *)(p + 4) = stat;
+    p[12] = p[15] = 1;
+    p[16] = id;
+    GymPop(flow, p);
+}
+
+static void gym_cure(void *flow, unsigned id, unsigned status) {
+    uint8_t *p = GymPush(flow, 11, id);
+    if (!p) return;
+    *(uint32_t *)(p + 4) = status;
+    p[8] = id;
+    p[20] = 1;
+    GymPop(flow, p);
+}
+#include "gym_field_events.h"
+static uint8_t gymRule;
+
+__attribute__((used))
+void Hook_GymField_Event(void *flow, unsigned event) {
+    B2_BattleEvent_CallHandlers_FN(flow, event);
+    if (gymRule) gym_event(flow, gymRule, event);
+}
 
 uint8_t nds_gym_field_rule_for_mainmod(void* mainMod) {
     if (mainMod == (void*)0 || !bb2_is_unwritten_base_layer()) {
@@ -35,7 +85,7 @@ uint8_t nds_gym_field_rule_for_mainmod(void* mainMod) {
     const uint32_t* tr3 = *(const uint32_t* const*)(setup + 0x54u);
     uint16_t t1 = (tr1 != (const uint32_t*)0) ? (uint16_t)(*tr1) : 0u;
     uint16_t t3 = (tr3 != (const uint32_t*)0) ? (uint16_t)(*tr3) : 0u;
-    return gfr_rule_for_trainers(t1, t3);
+    return gfr_for_battle(*(const uint16_t *)(setup + 0x12), t1, t3);
 }
 
 static uint32_t nds_gym_field_eval_rule(uint8_t rule, void* atk, void* def,
@@ -69,6 +119,8 @@ static uint32_t nds_gym_field_eval_rule(uint8_t rule, void* atk, void* def,
             }
         }
     }
+    if (atk && def && rule == GFR_ROLLING_MOMENTUM)
+        return gym_ratio(rule, B2_GetMonID_FN(atk), B2_GetMonID_FN(def), moveId, moveType, 0);
     return gfr_damage_ratio(rule, &ctx);
 }
 
@@ -82,8 +134,10 @@ uint32_t nds_gym_field_eval_ratio(void* mainMod, void* atk, void* def,
 __attribute__((used))
 void* Hook_GymField_GetFieldEffect(void* mainMod) {
     uint8_t* fs = (uint8_t*)B2_GetFieldEffectData_FN(mainMod);
-    if (fs != (uint8_t*)0 && fs[8u] == 0u) {
-        uint8_t rule = nds_gym_field_rule_for_mainmod(mainMod);
+    gym_reset();
+    gymRule = nds_gym_field_rule_for_mainmod(mainMod);
+    if (fs != (uint8_t*)0) {
+        uint8_t rule = gymRule;
         uint8_t w = gfr_opening_weather(rule);
         if (w != 0u) {
             fs[8u] = w;
@@ -98,6 +152,7 @@ uint32_t Hook_GymField_AfterSwitchIn(void* flow) {
     uint32_t res = B2_ServerControl_AfterSwitchIn_FN(flow);
     void* mainMod = *(void* const*)((const uint8_t*)flow + 4u);
     uint8_t rule = nds_gym_field_rule_for_mainmod(mainMod);
+    gym.opening = 0;
     uint16_t msgId = gfr_start_msg_id(rule);
     if (msgId != 0u) {
         void* queue = *(void* const*)((const uint8_t*)flow + 12u);
@@ -126,4 +181,12 @@ void Hook_GymField_CalcDamage(void* flow, uint32_t event) {
     if (ratio != GFR_RATIO_ONE) {
         B2_BattleEventVar_MulValue_FN(0x35u /* RATIO */, (int32_t)ratio);
     }
+}
+
+/* Definitive Moves owns the inner StatChangeApplied event dispatch. */
+extern void GymStatApplied(void*, unsigned, void*, unsigned, int);
+__attribute__((used))
+void Hook_GymField_Stat(void *flow, unsigned source, void *mon, unsigned stat, int change) {
+    GymStatApplied(flow, source, mon, stat, change);
+    if (gymRule == GFR_FIRST_LESSON) gym_boost(flow, gymRule, B2_GetMonID_FN(mon), change);
 }

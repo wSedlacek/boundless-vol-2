@@ -12,7 +12,7 @@
 
 ## 2. Law 13 Gym Guide & League Tactical Briefings (`a/0/0/3`)
 
-- **Aspertia City Gym (Cheren):** *"Cheren uses Work Up to hit harder. Don't give him a quiet turn! / Bring a Fighting move or drop his Attack before he sets up. / Try Floccesy Ranch if you need a new partner."*
+- **Aspertia City Gym (Cheren):** *"Cheren uses Work Up to hit harder. His first boost also restores HP! / Each partner gets that heal once. Try boosting after taking a hit. / Try Floccesy Ranch if you need a new partner."*
 - **Virbank City Gym (Roxie):** *"Roxie leaves Toxic Spikes at your feet. Poison makes Venoshock sting twice as much! / Field - Live Amplifiers: sound moves deal 20% more damage for both sides! / Send in a grounded Poison type to soak up the spikes. A Pecha Berry cures poison once."*
 - **Castelia City Gym (Burgh):** *"Climb through the cocoons to reach Burgh. Sticky Web slows newcomers. / Field - Silk Canopy: targets with lowered Speed take 20% more damage! / Clear the web or send in a flier. Save a Fire attack for Mega Scizor!"*
 - **Nimbasa City Gym (Elesa):** *"Follow the catwalk to Elesa. / Field - Catwalk Spotlight: pivoting attacks hit 30% harder for both sides! / Volt Switch lets her hit you and slip away. A Ground type can break the chain. Watch for coverage!"*
@@ -20,13 +20,13 @@
 - **Mistralton City Gym (Skyla):** *"Hide behind the walls when the wind picks up. Skyla uses Tailwind to race ahead. / Field - Wind Tunnel: Flying-type moves deal 20% more damage for both sides! / Slow her team down or stall out the wind. Rock attacks help too!"*
 - **Opelucid City Gym (Drayden):** *"Ride the dragon's head up to Drayden. His Haxorus can build speed and power. / Field - Counterweight: taking a hit first boosts your attack by 20%! / Keep the pressure on. Save an Ice attack or a Fairy type for the climb."*
 - **Humilau City Gym (Marlon):** *"Hop across the lily pads to Marlon. This arena opens in steady Rain! / Rain speeds up his swimmers and powers up Water attacks for both sides. / Change the weather or bring a sturdy Grass type. Keep an eye out for Ice attacks!"*
-- **Violet City Gym (Falkner):** *"Falkner rides a Tailwind. Wait out the gusts behind a sturdy defender. / Electric attacks trouble his fliers. Have a second plan for Ground types."*
-- **Azalea Town Gym (Bugsy):** *"Bugsy likes to switch attackers to keep you guessing. / Field - Swarm Season: Bug-type moves deal 20% more damage for both sides! / Pack Flying for Mega Heracross and Fire for Scizor! Rocks punish swaps."*
-- **Goldenrod City Gym (Whitney):** *"Whitney can wear you down while you try to get past Miltank. / Bring Fighting attacks and keep a Steel type ready for her Fairies."*
-- **Ecruteak City Gym (Morty):** *"Morty likes to disrupt your plans before Gengar takes the stage. / Field - Haunted Floor: Ghost-type moves deal 20% more damage for both sides! / Dark attacks help. A quick strike can finish a fast Ghost."*
-- **Cianwood City Gym (Chuck):** *"Chuck's waterfall opens the fight in steady Rain for both sides! / He hits hard with Fighting moves from both sides. Bring a flier and a Fairy."*
-- **Olivine City Gym (Jasmine):** *"Jasmine's Magnezone floats on an Air Balloon. / Field - Lighthouse Forge: Steel moves deal 20% more damage for both sides! / Pop the balloon with a hit first. Save a special Water attack for Steelix."*
-- **Blackthorn City Gym (Clair):** *"Clair's Garchomp carries a berry that softens Ice hits. Watch Kingdra! / Field - Dragon's Den: Dragon-type moves deal 20% more damage for both sides! / Try a Fairy attack, but keep an answer for Poison types in reserve."*
+- **Violet City Gym (Falkner):** *"Flying above the ground gives you 20% more Speed in this Gym! / Falkner can add Tailwind on top. Try priority moves to beat him."*
+- **Azalea Town Gym (Bugsy):** *"After a knockout, the next partner brings two turns of double Speed! / Bugsy can send in Scizor next. Try waiting out that burst."*
+- **Goldenrod City Gym (Whitney):** *"Keep landing the same attack to add 10% each turn, up to 40%! / Watch Whitney and Miltank. Block a hit to break the streak."*
+- **Ecruteak City Gym (Morty):** *"Here, a burn or other status wears off after two turns on the field. / Morty can strike while it lasts. Watch out for Gengar!"*
+- **Cianwood City Gym (Chuck):** *"The first time you land a contact hit each turn, you recover some HP. / Chuck loves close-range Fighting moves. Try a Rocky Helmet!"*
+- **Olivine City Gym (Jasmine):** *"Jasmine's Magnezone floats on an Air Balloon. / Survive a super-effective hit and Defense rises once per partner! / Pop the balloon with a hit first. Save a special Water attack for Steelix."*
+- **Blackthorn City Gym (Clair):** *"Below half HP, your opponent can't lower your stats in this Gym. / Weaken Clair's Kingdra early. You can still slow it with status."*
 - **Mahogany Town Gym (Pryce):** *"Pryce's rink opens in Snow, backed by Abomasnow. His team races ahead in it. / Change the weather early. Keep a Fire or Steel attack ready."*
 - **Unova Pokémon League Lobby (Elite Four & Iris):** *"The Elite Four test four pillars: Shauntal's Ghosts, Grimsley's Dark pivots, Marshal's Fighting bruisers, and Caitlin's Psychic setup--before Champion Iris's Dragons! / Read the central plaza statue for per-room briefings, stock unlimited Evo Stones and Ether at the Lobby Mart, and note post-Champ Unova rematches scale to Lv 65-66 before Johto!"*
 - **Unova Pokémon League Plaza Statue (Individual E4 & Iris Briefings):** *"Engraved on the League Statue: / SW - Shauntal (Cliffhanger: <=1/3 HP +30%): Will-O-Wisp, Hex, Mega Chandelure. Bring Dark breakers! / NW - Grimsley (All In: <100% acc +20%): Knock Off, Dark pivots, Mega Absol. Bring Fairy or Fighting! / SE - Marshal (Iron Dojo: contact +20%): Guts Conkeldurr, Mega Lucario. Flying! / NE - Caitlin (Astral Chamber: her type +20%): Calm Mind sweepers, Metagross, Mega Gardevoir. Bring Dark! / Summit - Champion Iris: clean rules! Hydreigon, Mega Salamence, Haxorus! Prep Fairy, Ice, and priority moves!"*
@@ -959,7 +959,7 @@ Optional battle · Heal up at Blackthorn City · Victory prize · Yache Berry
 
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
-| 10 | **Teddiursa** | Pickup | — | Scratch, Lick, Fury Swipes, Fake Tears |
+| 10 | **Teddiursa** | Pickup | — | Scratch, Lick, Work Up, Fake Tears |
 | 10 | **Tandemaus** | Technician | — | Pound, Echoed Voice, Bite, Baby-Doll Eyes |
 | 11 | **Litleo** | Competitive | Oran Berry | Work Up, Ember, Headbutt, Leer |
 
@@ -973,6 +973,8 @@ Optional battle · Heal up at Blackthorn City · Victory prize · Yache Berry
 
 ### Cheren [Normal] (`tr_156`, `gym_leader`, Split 0)
 
+> **Field Effect — First Lesson:** Each Pokémon heals 1/8 max HP on its first stat boost.
+
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
 | 11 | **Patrat** | Analytic | — | Work Up, Tackle, Bite, Revenge |
@@ -980,6 +982,8 @@ Optional battle · Heal up at Blackthorn City · Victory prize · Yache Berry
 | 14 | **Lillipup** | Scrappy | Oran Berry | Work Up, Headbutt, Bite, Covet |
 
 ### Cheren [Challenge] (`tr_764`, `gym_leader`, Split 0)
+
+> **Field Effect — First Lesson:** Each Pokémon heals 1/8 max HP on its first stat boost.
 
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
@@ -1017,7 +1021,7 @@ Optional battle · Heal up at Blackthorn City · Victory prize · Yache Berry
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
 | 16 | **Grimer** | Poison Touch | — | Poison Fang, Knock Off, Rock Tomb, Shadow Sneak |
-| 17 | **Mareanie** | Regenerator | — | Venoshock, Acid Spray, Bite, Toxic Spikes |
+| 17 | **Mareanie** | Regenerator | — | Venoshock, Acid Spray, Round, Toxic Spikes |
 | 17 | **Stunky** | Neutralizing Gas | Oran Berry | Bite, Fury Swipes, Feint, Poison Gas |
 
 ### Guitarist Billy Jo [Normal] (`tr_179`, `gym_trainer`, Split 1)
@@ -1025,8 +1029,8 @@ Optional battle · Heal up at Blackthorn City · Victory prize · Yache Berry
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
 | 16 | **Venipede** | Speed Boost | — | Venoshock, Poison Fang, Rollout, Defense Curl |
-| 17 | **Koffing** | Levitate | — | Venoshock, Incinerate, Clear Smog, Toxic Spikes |
-| 17 | **Shroodle** | Prankster | Oran Berry | Venoshock, Poison Fang, Fury Swipes, Taunt |
+| 17 | **Koffing** | Levitate | — | Venoshock, Round, Clear Smog, Toxic Spikes |
+| 17 | **Shroodle** | Prankster | Oran Berry | Venoshock, Poison Fang, Round, Taunt |
 
 ### Roxie [Normal] (`tr_157`, `gym_leader`, Split 1)
 
@@ -1034,9 +1038,9 @@ Optional battle · Heal up at Blackthorn City · Victory prize · Yache Berry
 
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
-| 16 | **Glimmet** | Toxic Debris | Oran Berry | Acid Spray, Rock Tomb, Venoshock, Rock Polish |
+| 16 | **Glimmet** | Toxic Debris | Oran Berry | Acid Spray, Rock Tomb, Venoshock, Round |
 | 16 | **Qwilfish** | Intimidate | Black Sludge | Flip Turn, Barb Barrage, Toxic Spikes, Haze |
-| 17 | **Salandit** | Corrosion | — | Venoshock, Ember, Toxic, Knock Off |
+| 17 | **Salandit** | Corrosion | — | Venoshock, Ember, Toxic, Round |
 | 19 | **Whirlipede** | Speed Boost | Sitrus Berry | Poison Fang, Bug Bite, Rollout, Protect |
 
 ### Roxie [Challenge] (`tr_765`, `gym_leader`, Split 1)
@@ -1045,10 +1049,10 @@ Optional battle · Heal up at Blackthorn City · Victory prize · Yache Berry
 
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
-| 16 | **Glimmet** | Toxic Debris | Focus Sash | Acid Spray, Rock Tomb, Venoshock, Rock Polish |
+| 16 | **Glimmet** | Toxic Debris | Focus Sash | Acid Spray, Rock Tomb, Venoshock, Round |
 | 16 | **Koffing** | Levitate | Black Sludge | Venoshock, Clear Smog, Toxic Spikes, Pain Split |
 | 17 | **Sneasel (F1)** | Poison Touch | Expert Belt | Aerial Ace, Brick Break, Quick Attack, Taunt |
-| 17 | **Salandit** | Corrosion | Sitrus Berry | Venoshock, Ember, Toxic, Taunt |
+| 17 | **Salandit** | Corrosion | Sitrus Berry | Venoshock, Ember, Toxic, Round |
 | 18 | **Whirlipede** | Speed Boost | Eviolite | Poison Fang, Bug Bite, Rollout, Protect |
 
 ### Hugh [Normal] (`tr_588`, `rival`, Split 2)
@@ -1095,7 +1099,7 @@ Optional battle · Heal up at Blackthorn City · Victory prize · Yache Berry
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
 | 21 | **Shelmet** | Infiltrator | — | Spikes, Encore, Struggle Bug, Mega Drain |
-| 21 | **Scyther** | Sharpness | — | Quick Attack, Aerial Ace, Fury Cutter, Struggle Bug |
+| 21 | **Scyther** | Sharpness | — | Quick Attack, Aerial Ace, Fury Cutter, Pounce |
 | 22 | **Dottler** | Psychic Surge | Light Clay | Struggle Bug, Psybeam, Reflect, Light Screen |
 
 ### Burgh [Normal] (`tr_154`, `gym_leader`, Split 2)
@@ -2069,6 +2073,8 @@ Optional battle · Heal up at Blackthorn City · Victory prize · Yache Berry
 
 ### Falkner [Normal] (`tr_1086`, `gym_leader`, Split 9)
 
+> **Field Effect — High Altitude:** Airborne Pokémon gain 20% Speed.
+
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
 | 70 | **Corviknight** | Mirror Armor | Rocky Helmet | Tailwind, Brave Bird, U-turn, Roost |
@@ -2079,6 +2085,8 @@ Optional battle · Heal up at Blackthorn City · Victory prize · Yache Berry
 | 73 | **Pidgeot** | Gale Wings | Pidgeotite | Hurricane, Heat Wave, Focus Blast, Roost |
 
 ### Falkner [Challenge] (`tr_936`, `gym_leader`, Split 9)
+
+> **Field Effect — High Altitude:** Airborne Pokémon gain 20% Speed.
 
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
@@ -2091,7 +2099,7 @@ Optional battle · Heal up at Blackthorn City · Victory prize · Yache Berry
 
 ### Bugsy [Normal] (`tr_1108`, `gym_leader`, Split 9)
 
-> **Field Effect — Swarm Season:** Bug-type moves deal 20% more damage for both sides.
+> **Field Effect — Swarm Relay:** A replacement after a knockout grants its side two turns of double Speed.
 
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
@@ -2104,7 +2112,7 @@ Optional battle · Heal up at Blackthorn City · Victory prize · Yache Berry
 
 ### Bugsy [Challenge] (`tr_937`, `gym_leader`, Split 9)
 
-> **Field Effect — Swarm Season:** Bug-type moves deal 20% more damage for both sides.
+> **Field Effect — Swarm Relay:** A replacement after a knockout grants its side two turns of double Speed.
 
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
@@ -2117,6 +2125,8 @@ Optional battle · Heal up at Blackthorn City · Victory prize · Yache Berry
 
 ### Whitney [Normal] (`tr_1141`, `gym_leader`, Split 9)
 
+> **Field Effect — Rolling Momentum:** Repeat successful hits for 10% more damage per turn, up to 40%.
+
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
 | 76 | **Farigiraf** | Armor Tail | Sitrus Berry | Hyper Voice, Psychic, Nasty Plot, Energy Ball |
@@ -2127,6 +2137,8 @@ Optional battle · Heal up at Blackthorn City · Victory prize · Yache Berry
 | 79 | **Miltank** | Scrappy | Leftovers | Body Slam, Earthquake, Milk Drink, Curse |
 
 ### Whitney [Challenge] (`tr_939`, `gym_leader`, Split 9)
+
+> **Field Effect — Rolling Momentum:** Repeat successful hits for 10% more damage per turn, up to 40%.
 
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
@@ -2150,7 +2162,7 @@ Optional battle · Heal up at Blackthorn City · Victory prize · Yache Berry
 
 ### Morty [Normal] (`tr_1070`, `gym_leader`, Split 9)
 
-> **Field Effect — Haunted Floor:** Ghost-type moves deal 20% more damage for both sides.
+> **Field Effect — Haunted Floor:** Major status wears off after two active turns.
 
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
@@ -2163,7 +2175,7 @@ Optional battle · Heal up at Blackthorn City · Victory prize · Yache Berry
 
 ### Morty [Challenge] (`tr_935`, `gym_leader`, Split 9)
 
-> **Field Effect — Haunted Floor:** Ghost-type moves deal 20% more damage for both sides.
+> **Field Effect — Haunted Floor:** Major status wears off after two active turns.
 
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
@@ -2187,7 +2199,7 @@ Optional battle · Heal up at Blackthorn City · Victory prize · Yache Berry
 
 ### Chuck [Normal] (`tr_1059`, `gym_leader`, Split 9)
 
-> **Field Effect — High Tide:** Battle opens in Rain until either side changes weather.
+> **Field Effect — Second Wind:** The first contact hit each turn restores 1/16 max HP to the attacker.
 
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
@@ -2200,7 +2212,7 @@ Optional battle · Heal up at Blackthorn City · Victory prize · Yache Berry
 
 ### Chuck [Challenge] (`tr_933`, `gym_leader`, Split 9)
 
-> **Field Effect — High Tide:** Battle opens in Rain until either side changes weather.
+> **Field Effect — Second Wind:** The first contact hit each turn restores 1/16 max HP to the attacker.
 
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
@@ -2213,7 +2225,7 @@ Optional battle · Heal up at Blackthorn City · Victory prize · Yache Berry
 
 ### Jasmine [Normal] (`tr_1061`, `gym_leader`, Split 9)
 
-> **Field Effect — Lighthouse Forge:** Steel-type moves deal 20% more damage for both sides.
+> **Field Effect — Lighthouse Forge:** Once per Pokémon, surviving a super-effective hit raises Defense.
 
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
@@ -2226,7 +2238,7 @@ Optional battle · Heal up at Blackthorn City · Victory prize · Yache Berry
 
 ### Jasmine [Challenge] (`tr_934`, `gym_leader`, Split 9)
 
-> **Field Effect — Lighthouse Forge:** Steel-type moves deal 20% more damage for both sides.
+> **Field Effect — Lighthouse Forge:** Once per Pokémon, surviving a super-effective hit raises Defense.
 
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
@@ -2265,7 +2277,7 @@ Optional battle · Heal up at Blackthorn City · Victory prize · Yache Berry
 
 ### Clair [Normal] (`tr_1213`, `gym_leader`, Split 9)
 
-> **Field Effect — Dragon's Den:** Dragon-type moves deal 20% more damage for both sides.
+> **Field Effect — Dragon's Den:** Below half HP, opposing stat drops fail.
 
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
@@ -2278,7 +2290,7 @@ Optional battle · Heal up at Blackthorn City · Victory prize · Yache Berry
 
 ### Clair [Challenge] (`tr_940`, `gym_leader`, Split 9)
 
-> **Field Effect — Dragon's Den:** Dragon-type moves deal 20% more damage for both sides.
+> **Field Effect — Dragon's Den:** Below half HP, opposing stat drops fail.
 
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|

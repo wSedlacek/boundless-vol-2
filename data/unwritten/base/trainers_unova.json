@@ -84,7 +84,7 @@
           "moves": [
             "Scratch",
             "Lick",
-            "Fury Swipes",
+            "Work Up",
             "Fake Tears"
           ]
         },
@@ -163,6 +163,7 @@
     },
     {
       "id": 156,
+      "field_effect": "first_lesson",
       "name": "Cheren",
       "role": "gym_leader",
       "mode": "Normal",
@@ -211,6 +212,7 @@
     },
     {
       "id": 764,
+      "field_effect": "first_lesson",
       "name": "Cheren",
       "role": "gym_leader",
       "mode": "Challenge",
@@ -441,7 +443,7 @@
           "moves": [
             "Venoshock",
             "Acid Spray",
-            "Bite",
+            "Round",
             "Toxic Spikes"
           ]
         },
@@ -486,7 +488,7 @@
           "level": 17,
           "moves": [
             "Venoshock",
-            "Incinerate",
+            "Round",
             "Clear Smog",
             "Toxic Spikes"
           ],
@@ -498,7 +500,7 @@
           "moves": [
             "Venoshock",
             "Poison Fang",
-            "Fury Swipes",
+            "Round",
             "Taunt"
           ],
           "item": "Oran Berry",
@@ -526,7 +528,7 @@
             "Acid Spray",
             "Rock Tomb",
             "Venoshock",
-            "Rock Polish"
+            "Round"
           ]
         },
         {
@@ -549,7 +551,7 @@
             "Venoshock",
             "Ember",
             "Toxic",
-            "Knock Off"
+            "Round"
           ]
         },
         {
@@ -585,7 +587,7 @@
             "Acid Spray",
             "Rock Tomb",
             "Venoshock",
-            "Rock Polish"
+            "Round"
           ],
           "item": "Focus Sash",
           "ability": "Toxic Debris"
@@ -622,7 +624,7 @@
             "Venoshock",
             "Ember",
             "Toxic",
-            "Taunt"
+            "Round"
           ],
           "item": "Sitrus Berry",
           "ability": "Corrosion"
@@ -899,7 +901,7 @@
             "Quick Attack",
             "Aerial Ace",
             "Fury Cutter",
-            "Struggle Bug"
+            "Pounce"
           ]
         },
         {

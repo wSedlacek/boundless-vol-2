@@ -1,7 +1,7 @@
 """Single source of truth for symmetric Gym & Elite Four field effects (Vol. II & Unwritten).
 
 Mirrors `shared/gym_field_rules.h` for:
-  - ROM battle-start messages appended to `a/0/0/2[19]` (IDs 265..285)
+  - ROM battle-start messages appended to `a/0/0/2[19]` (sequential IDs starting at 265)
   - C-vs-JSON sync validation in `validate_base.py` and `validate_unwritten_trilogy.py`
   - Player-facing docs (`docs/unwritten/reference/MILESTONES_AND_BOSSES.md`) and Strategy Guide cards
 """
@@ -24,7 +24,7 @@ class GymFieldSpec:
     rule_id: int
     name: str
     summary: str
-    battle_msg: str | None = None  # Appended to a/0/0/2[19] at GFR_MSG_BASE + rule_id - 1
+    battle_msg: str | None = None  # Appended to a/0/0/2[19] in rule order, skipping weather
     weather: str | None = None     # 'sun' | 'rain' | 'snow' | 'sand'
 
 
@@ -81,18 +81,18 @@ GYM_FIELDS: tuple[GymFieldSpec, ...] = (
     ),
     GymFieldSpec(
         'haunted_floor', 'GFR_HAUNTED_FLOOR', 11, 'Haunted Floor',
-        'Ghost-type moves deal 20% more damage for both sides.',
-        'Haunted Floor! Ghost-type moves\nstrike 20% harder in the mist!',
+        'Major status wears off after two active turns.',
+        'Haunted Floor!\nStatus fades after two active turns!',
     ),
     GymFieldSpec(
         'lighthouse_forge', 'GFR_LIGHTHOUSE_FORGE', 12, 'Lighthouse Forge',
-        'Steel-type moves deal 20% more damage for both sides.',
-        'Lighthouse Forge! Steel-type moves\nring 20% harder in the beacon!',
+        'Once per Pokémon, surviving a super-effective hit raises Defense.',
+        'Lighthouse Forge!\nSurvive a weakness hit for +1 Def!',
     ),
     GymFieldSpec(
         'dragons_den', 'GFR_DRAGONS_DEN', 13, "Dragon's Den",
-        'Dragon-type moves deal 20% more damage for both sides.',
-        "Dragon's Den! Dragon-type moves\nroar 20% stronger in the shrine!",
+        'Below half HP, opposing stat drops fail.',
+        "Dragon's Den!\nBelow half HP, resist stat drops!",
     ),
     GymFieldSpec(
         'hall_of_mirrors', 'GFR_HALL_OF_MIRRORS', 14, 'Hall of Mirrors',
@@ -116,13 +116,13 @@ GYM_FIELDS: tuple[GymFieldSpec, ...] = (
     ),
     GymFieldSpec(
         'cerulean_pool', 'GFR_CERULEAN_POOL', 18, 'Cerulean Pool',
-        'Water-type moves deal 20% more damage for both sides.',
-        'Cerulean Pool! Water-type moves\nsurge 20% stronger here!',
+        'Water hits clear hazards from your side.',
+        'Cerulean Pool!\nWater hits clear your hazards!',
     ),
     GymFieldSpec(
-        'live_wire', 'GFR_LIVE_WIRE', 19, 'Live Wire',
-        'Electric-type moves deal 20% more damage for both sides.',
-        'Live Wire! Electric-type moves\narc 20% harder across the floor!',
+        'electric_terrain', 'GFR_ELECTRIC_TERRAIN', 19, 'Electric Terrain',
+        'Battle opens on Electric Terrain.',
+        'Electric Terrain!\nElectric Terrain covers the floor!',
     ),
     GymFieldSpec(
         'hidden_walls', 'GFR_HIDDEN_WALLS', 20, 'Hidden Walls',
@@ -130,9 +130,9 @@ GYM_FIELDS: tuple[GymFieldSpec, ...] = (
         'Hidden Walls! Priority moves\nstrike 30% harder from the shadows!',
     ),
     GymFieldSpec(
-        'museum_hush', 'GFR_MUSEUM_HUSH', 21, 'Museum Hush',
-        'Damaging sound moves deal half damage in the quiet library.',
-        'Museum Hush! Sound moves echo\nsoftly and deal half damage!',
+        'museum_guard', 'GFR_MUSEUM_GUARD', 21, 'Museum Guard',
+        'After an ally faints, its replacement takes half damage from the first hit.',
+        'Museum Guard!\nReplacements halve the first hit!',
     ),
     GymFieldSpec(
         'weather_sand', 'GFR_WEATHER_SAND', 22, 'Mine Dust',
@@ -154,6 +154,101 @@ GYM_FIELDS: tuple[GymFieldSpec, ...] = (
         'Battle opens in Harsh Sunlight until either side changes weather.',
         weather='sun',
     ),
+    GymFieldSpec(
+        'table_service', 'GFR_TABLE_SERVICE', 26, 'Table Service',
+        'The first super-effective hit per side heals the attacker by 1/8 max HP.',
+        'Table Service!\nFirst weakness hit heals its user!',
+    ),
+    GymFieldSpec(
+        'first_lesson', 'GFR_FIRST_LESSON', 27, 'First Lesson',
+        'Each Pokémon heals 1/8 max HP on its first stat boost.',
+        'First Lesson!\nYour first stat boost restores HP!',
+    ),
+    GymFieldSpec(
+        'high_altitude', 'GFR_HIGH_ALTITUDE', 28, 'High Altitude',
+        'Airborne Pokémon gain 20% Speed.',
+        'High Altitude!\nAirborne Pokémon gain 20% Speed!',
+    ),
+    GymFieldSpec(
+        'rolling_momentum', 'GFR_ROLLING_MOMENTUM', 29, 'Rolling Momentum',
+        'Repeat successful hits for 10% more damage per turn, up to 40%.',
+        'Rolling Momentum!\nRepeat hits gain 10%, up to 40%!',
+    ),
+    GymFieldSpec(
+        'grassy_terrain', 'GFR_GRASSY_TERRAIN', 30, 'Grassy Terrain',
+        'Battle opens on Grassy Terrain.',
+        'Grassy Terrain!\nGrassy Terrain covers the floor!',
+    ),
+    GymFieldSpec(
+        'psychic_terrain', 'GFR_PSYCHIC_TERRAIN', 31, 'Psychic Terrain',
+        'Battle opens on Psychic Terrain.',
+        'Psychic Terrain!\nPsychic Terrain covers the floor!',
+    ),
+    GymFieldSpec(
+        'champions_arena', 'GFR_CHAMPIONS_ARENA', 32, "Champion's Arena",
+        'Each Pokémon raises its highest stat on first entry.',
+        "Champion's Arena!\nFirst entry raises your best stat!",
+    ),
+    GymFieldSpec(
+        'fault_line', 'GFR_FAULT_LINE', 33, 'Fault Line',
+        'The first Rock hit per side sets Stealth Rock.',
+        'Fault Line!\nFirst Rock hit sets Stealth Rock!',
+    ),
+    GymFieldSpec(
+        'phantom_stage', 'GFR_PHANTOM_STAGE', 34, 'Phantom Stage',
+        'A knockout move is disabled for the next turn.',
+        'Phantom Stage!\nKO moves must rest for one turn!',
+    ),
+    GymFieldSpec(
+        'fighting_spirit', 'GFR_FIGHTING_SPIRIT', 35, 'Fighting Spirit',
+        'Surviving contact raises Attack once per turn.',
+        'Fighting Spirit!\nTake contact for +1 Atk each turn!',
+    ),
+    GymFieldSpec(
+        'steelworks', 'GFR_STEELWORKS', 36, 'Steelworks',
+        'Each Pokémon halves its first physical hit.',
+        'Steelworks!\nFirst physical hit deals half damage!',
+    ),
+    GymFieldSpec(
+        'thin_ice', 'GFR_THIN_ICE', 37, 'Thin Ice',
+        'Switch-ins lose a third of their Speed for one turn.',
+        'Thin Ice!\nSwitch-ins slow for one turn!',
+    ),
+    GymFieldSpec(
+        'power_grid', 'GFR_POWER_GRID', 38, 'Power Grid',
+        'An Electric hit powers up the next non-Electric hit by 30%.',
+        'Power Grid!\nElectric hits charge other moves!',
+    ),
+    GymFieldSpec(
+        'swarm_relay', 'GFR_SWARM_RELAY', 39, 'Swarm Relay',
+        'A replacement after a knockout grants its side two turns of double Speed.',
+        'Swarm Relay!\nAfter a KO, allies speed up!',
+    ),
+    GymFieldSpec(
+        'second_wind', 'GFR_SECOND_WIND', 40, 'Second Wind',
+        'The first contact hit each turn restores 1/16 max HP to the attacker.',
+        'Second Wind!\nContact heals once per turn!',
+    ),
+    GymFieldSpec(
+        'ice_breaker', 'GFR_ICE_BREAKER', 41, 'Ice Breaker',
+        'At half HP or less, Speed rises by 50%.',
+        'Ice Breaker!\nHalf HP or less grants 50% Speed!',
+    ),
+    GymFieldSpec(
+        'bedrock', 'GFR_BEDROCK', 42, 'Bedrock',
+        'At full HP, super-effective hits deal 25% less damage.',
+        'Bedrock!\nFull HP softens weakness hits!',
+    ),
+    GymFieldSpec(
+        'overgrowth', 'GFR_OVERGROWTH', 43, 'Overgrowth',
+        'The first major status on each Pokémon is cured at the end of the turn.',
+        'Overgrowth!\nFirst status clears at turn end!',
+    ),
+    GymFieldSpec(
+        'riptide', 'GFR_RIPTIDE', 44, 'Riptide',
+        'Each Pokémon heals 1/8 max HP the first time it switches in hurt.',
+        'Riptide!\nSwitch in hurt to heal once!',
+    ),
 )
 
 FIELD_BY_SLUG: dict[str, GymFieldSpec] = {f.slug: f for f in GYM_FIELDS}
@@ -165,7 +260,7 @@ def battle_start_message_overrides() -> dict[int, str]:
     out: dict[int, str] = {}
     for spec in GYM_FIELDS:
         if spec.battle_msg is not None:
-            out[GFR_MSG_BASE + spec.rule_id - 1] = spec.battle_msg
+            out[GFR_MSG_BASE + len(out)] = spec.battle_msg
     return out
 
 

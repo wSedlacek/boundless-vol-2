@@ -3591,7 +3591,7 @@
           "item": "Coalossalite G"
         }
       ],
-      "field_effect": "weather_sand"
+      "field_effect": "bedrock"
     },
     {
       "id": 1110,
@@ -3788,7 +3788,7 @@
           "item": "Raichunite X"
         }
       ],
-      "field_effect": "live_wire"
+      "field_effect": "electric_terrain"
     },
     {
       "id": 1112,
@@ -3886,7 +3886,7 @@
           "item": "Victreebelite"
         }
       ],
-      "field_effect": "weather_sun"
+      "field_effect": "grassy_terrain"
     },
     {
       "id": 1146,
@@ -4085,7 +4085,7 @@
           "item": "Hatterenite G"
         }
       ],
-      "field_effect": "astral_chamber"
+      "field_effect": "psychic_terrain"
     },
     {
       "id": 1181,
@@ -4188,6 +4188,7 @@
     },
     {
       "id": 1182,
+      "field_effect": "champions_arena",
       "gym_order": 0,
       "cap": 75,
       "is_boss": true,

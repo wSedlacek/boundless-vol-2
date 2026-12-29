@@ -212,14 +212,14 @@ int main(int argc, char **argv) {
         for (unsigned i = 0; i < UNWRITTEN_BW1_TRAINER_COUNT; ++i) {
             assert(unwritten_bw1_global_entry(start, start + UNWRITTEN_BW1_TRAINER_BASE + i) == i);
         }
-        for (unsigned id = 1340; id <= 1343; ++id) {
+        for (unsigned id = 1332; id <= 1343; ++id) {
             assert(unwritten_uses_extended_trainer_data(id));
             assert(!UNWRITTEN_IS_BW1_TRAINER(id));
             assert(unwritten_bw1_global_entry(start, start + id) == 0);
         }
         assert(unwritten_bw1_global_entry(start, start + 616) == 616);
     }
-    assert(!unwritten_uses_extended_trainer_data(1339));
+    assert(!unwritten_uses_extended_trainer_data(1331));
     assert(unwritten_uses_extended_trainer_data(1344));
     assert(unwritten_uses_extended_trainer_data(1959));
     for (unsigned id = 1960; id < 2069; ++id) {

@@ -2860,8 +2860,8 @@
               "moves": [
                 "Psyshock",
                 "Hyper Voice",
-                "Air Slash",
-                "Psybeam"
+                "Roost",
+                "Air Slash"
               ]
             }
           ]
@@ -6255,9 +6255,9 @@
               "ability": "Sharpness",
               "moves": [
                 "X-Scissor",
+                "Sticky Web",
                 "Leaf Blade",
-                "Fell Stinger",
-                "Skitter Smack"
+                "Fell Stinger"
               ]
             },
             {
@@ -15568,8 +15568,8 @@
               "moves": [
                 "Fiery Dance",
                 "Aura Sphere",
-                "Calm Mind",
-                "Psyshock"
+                "Psyshock",
+                "Calm Mind"
               ]
             },
             {
@@ -20134,9 +20134,9 @@
               "ability": "Sniper",
               "moves": [
                 "Pin Missile",
+                "Toxic Spikes",
                 "Sucker Punch",
-                "Night Slash",
-                "Skitter Smack"
+                "Night Slash"
               ]
             }
           ]
@@ -24500,9 +24500,9 @@
               "item": "None",
               "ability": "Analytic",
               "moves": [
+                "Bite",
                 "Detect",
                 "Bide",
-                "Bite",
                 "Leer"
               ]
             },
@@ -24512,9 +24512,9 @@
               "item": "None",
               "ability": "Prankster",
               "moves": [
-                "Fury Swipes",
                 "Bite",
                 "Snarl",
+                "Fury Swipes",
                 "Sand-Attack"
               ]
             }
@@ -24537,10 +24537,10 @@
               "item": "None",
               "ability": "Intimidate",
               "moves": [
-                "Headbutt",
-                "Baby-Doll Eyes",
                 "Bite",
-                "Yawn"
+                "Rock Smash",
+                "Headbutt",
+                "Baby-Doll Eyes"
               ]
             }
           ]
@@ -24830,10 +24830,10 @@
               "item": "None",
               "ability": "Intimidate",
               "moves": [
-                "Tackle",
+                "Work Up",
                 "Bite",
-                "Leer",
-                "Work Up"
+                "Tackle",
+                "Leer"
               ]
             },
             {
@@ -24842,9 +24842,9 @@
               "item": "None",
               "ability": "Sand Rush",
               "moves": [
+                "Bite",
                 "Howl",
                 "Rock Throw",
-                "Bite",
                 "Sand-Attack"
               ]
             },
@@ -24854,10 +24854,10 @@
               "item": "None",
               "ability": "Intimidate",
               "moves": [
+                "Bite",
                 "Flame Wheel",
                 "Leer",
-                "Ember",
-                "Howl"
+                "Ember"
               ]
             }
           ]
@@ -24867,22 +24867,34 @@
           "className": "School Kid",
           "classId": 4,
           "name": "Carter",
-          "mons": 1,
-          "minLv": 19,
+          "mons": 2,
+          "minLv": 18,
           "maxLv": 19,
           "isDouble": false,
           "isHealer": false,
           "party": [
+            {
+              "species": "Purrloin",
+              "level": 18,
+              "item": "None",
+              "ability": "Prankster",
+              "moves": [
+                "Bite",
+                "Assurance",
+                "Pursuit",
+                "Fury Swipes"
+              ]
+            },
             {
               "species": "Patrat",
               "level": 19,
               "item": "None",
               "ability": "Analytic",
               "moves": [
+                "Detect",
+                "Bite",
                 "Hypnosis",
-                "Crunch",
-                "Headbutt",
-                "Sand-Attack"
+                "Headbutt"
               ]
             }
           ]
@@ -24892,22 +24904,34 @@
           "className": "Scientist",
           "classId": 46,
           "name": "Satomi",
-          "mons": 1,
-          "minLv": 19,
+          "mons": 2,
+          "minLv": 18,
           "maxLv": 19,
           "isDouble": false,
           "isHealer": false,
           "party": [
+            {
+              "species": "Patrat",
+              "level": 18,
+              "item": "None",
+              "ability": "Analytic",
+              "moves": [
+                "Work Up",
+                "Bite",
+                "Hypnosis",
+                "Headbutt"
+              ]
+            },
             {
               "species": "Herdier",
               "level": 19,
               "item": "None",
               "ability": "Intimidate",
               "moves": [
-                "Tackle",
+                "Work Up",
                 "Bite",
-                "Leer",
-                "Baby-Doll Eyes"
+                "Tackle",
+                "Leer"
               ]
             }
           ]
@@ -25167,10 +25191,10 @@
               "item": "None",
               "ability": "Sharpness",
               "moves": [
+                "String Shot",
+                "Pounce",
                 "Struggle Bug",
-                "Skitter Smack",
-                "Magical Leaf",
-                "Razor Leaf"
+                "Skitter Smack"
               ]
             },
             {
@@ -25179,10 +25203,10 @@
               "item": "None",
               "ability": "Speed Boost",
               "moves": [
+                "Pounce",
                 "Bug Bite",
                 "Toxic Spikes",
-                "Poison Tail",
-                "Protect"
+                "Poison Tail"
               ]
             }
           ]
@@ -25204,9 +25228,9 @@
               "item": "None",
               "ability": "Sharpness",
               "moves": [
+                "String Shot",
                 "Razor Leaf",
                 "Bug Bite",
-                "String Shot",
                 "Tackle"
               ]
             },
@@ -25216,10 +25240,10 @@
               "item": "None",
               "ability": "Sturdy",
               "moves": [
+                "Rock Tomb",
                 "Fury Cutter",
                 "Rock Blast",
-                "Faint Attack",
-                "Pounce"
+                "Faint Attack"
               ]
             }
           ]
@@ -25241,10 +25265,10 @@
               "item": "None",
               "ability": "Speed Boost",
               "moves": [
+                "Pounce",
                 "Bug Bite",
                 "Toxic Spikes",
-                "Poison Tail",
-                "Protect"
+                "Poison Tail"
               ]
             },
             {
@@ -25253,10 +25277,10 @@
               "item": "None",
               "ability": "Sharpness",
               "moves": [
+                "Pounce",
+                "String Shot",
                 "Struggle Bug",
-                "Skitter Smack",
-                "Magical Leaf",
-                "Razor Leaf"
+                "Skitter Smack"
               ]
             }
           ]
@@ -25278,10 +25302,10 @@
               "item": "None",
               "ability": "Sharpness",
               "moves": [
+                "Pounce",
+                "String Shot",
                 "Struggle Bug",
-                "Skitter Smack",
-                "Magical Leaf",
-                "Razor Leaf"
+                "Skitter Smack"
               ]
             }
           ]
@@ -25882,10 +25906,10 @@
               "item": "None",
               "ability": "Volt Absorb",
               "moves": [
+                "Volt Switch",
+                "Light Screen",
                 "Electro Ball",
-                "Eerie Impulse",
-                "Shock Wave",
-                "Swift"
+                "Eerie Impulse"
               ]
             },
             {
@@ -25894,10 +25918,10 @@
               "item": "None",
               "ability": "Motor Drive",
               "moves": [
+                "Volt Switch",
+                "Light Screen",
                 "Electro Ball",
-                "Razor Wind",
-                "Shock Wave",
-                "Wing Attack"
+                "Razor Wind"
               ]
             }
           ]
@@ -25919,10 +25943,10 @@
               "item": "None",
               "ability": "Mold Breaker",
               "moves": [
+                "Volt Switch",
+                "Reflect",
                 "Electro Ball",
-                "Take Down",
-                "Shock Wave",
-                "Charge"
+                "Take Down"
               ]
             },
             {
@@ -25931,10 +25955,10 @@
               "item": "None",
               "ability": "Motor Drive",
               "moves": [
+                "Volt Switch",
                 "Spark",
                 "Pursuit",
-                "Electro Ball",
-                "Thunder Wave"
+                "Electro Ball"
               ]
             }
           ]
@@ -25944,22 +25968,34 @@
           "className": "Rich Boy",
           "classId": 41,
           "name": "Cody",
-          "mons": 1,
-          "minLv": 28,
+          "mons": 2,
+          "minLv": 27,
           "maxLv": 28,
           "isDouble": false,
           "isHealer": false,
           "party": [
+            {
+              "species": "Magnemite",
+              "level": 27,
+              "item": "None",
+              "ability": "Magnet Pull",
+              "moves": [
+                "Volt Switch",
+                "Thunder Wave",
+                "Metal Sound",
+                "Mirror Shot"
+              ]
+            },
             {
               "species": "Blitzle",
               "level": 28,
               "item": "Sitrus Berry",
               "ability": "Motor Drive",
               "moves": [
+                "Volt Switch",
+                "Thunder Wave",
                 "Spark",
-                "Pursuit",
-                "Electro Ball",
-                "Thunder Wave"
+                "Pursuit"
               ]
             }
           ]
@@ -25969,22 +26005,34 @@
           "className": "Lady",
           "classId": 42,
           "name": "Colette",
-          "mons": 1,
-          "minLv": 28,
+          "mons": 2,
+          "minLv": 27,
           "maxLv": 28,
           "isDouble": false,
           "isHealer": false,
           "party": [
+            {
+              "species": "Joltik",
+              "level": 27,
+              "item": "None",
+              "ability": "Compoundeyes",
+              "moves": [
+                "Volt Switch",
+                "Silver Wind",
+                "Slash",
+                "Gastro Acid"
+              ]
+            },
             {
               "species": "Emolga",
               "level": 28,
               "item": "Sitrus Berry",
               "ability": "Motor Drive",
               "moves": [
+                "U-turn",
+                "Volt Switch",
                 "Electro Ball",
-                "Razor Wind",
-                "Shock Wave",
-                "Wing Attack"
+                "Razor Wind"
               ]
             }
           ]
@@ -26470,10 +26518,10 @@
               "item": "None",
               "ability": "Intimidate",
               "moves": [
+                "Rock Tomb",
+                "Bulldoze",
                 "Dig",
-                "Crunch",
-                "Mud-Slap",
-                "Bulldoze"
+                "Crunch"
               ]
             },
             {
@@ -26482,10 +26530,10 @@
               "item": "None",
               "ability": "Sand Rush",
               "moves": [
+                "Rock Tomb",
+                "Bulldoze",
                 "Rock Slide",
-                "Slash",
-                "Crush Claw",
-                "Dig"
+                "Slash"
               ]
             },
             {
@@ -26494,9 +26542,9 @@
               "item": "Sitrus Berry",
               "ability": "Swift Swim",
               "moves": [
+                "Bulldoze",
                 "Muddy Water",
                 "Uproar",
-                "Bulldoze",
                 "Aqua Ring"
               ]
             }
@@ -26519,10 +26567,10 @@
               "item": "None",
               "ability": "Swift Swim",
               "moves": [
+                "Bulldoze",
                 "Earth Power",
                 "Muddy Water",
-                "Uproar",
-                "Bulldoze"
+                "Uproar"
               ]
             },
             {
@@ -26531,10 +26579,10 @@
               "item": "Sitrus Berry",
               "ability": "Sand Rush",
               "moves": [
+                "Sandstorm",
+                "Bulldoze",
                 "Rock Slide",
-                "Slash",
-                "Crush Claw",
-                "Dig"
+                "Slash"
               ]
             }
           ]
@@ -26569,9 +26617,9 @@
               "ability": "Sand Rush",
               "moves": [
                 "Rock Slide",
+                "Dig",
                 "Slash",
-                "Crush Claw",
-                "Dig"
+                "Crush Claw"
               ]
             }
           ]
@@ -26593,10 +26641,10 @@
               "item": "Sitrus Berry",
               "ability": "Intimidate",
               "moves": [
+                "Sandstorm",
                 "Dig",
                 "Crunch",
-                "Bulldoze",
-                "Mud-Slap"
+                "Bulldoze"
               ]
             }
           ]
@@ -26618,8 +26666,8 @@
               "item": "Sitrus Berry",
               "ability": "Sand Rush",
               "moves": [
-                "Earthquake",
                 "Rock Slide",
+                "Earthquake",
                 "Slash",
                 "Crush Claw"
               ]
@@ -26894,9 +26942,9 @@
               "item": "None",
               "ability": "No Guard",
               "moves": [
+                "Air Cutter",
                 "Tailwind",
                 "Rain Dance",
-                "Air Slash",
                 "Scald"
               ]
             },
@@ -26906,10 +26954,10 @@
               "item": "Sitrus Berry",
               "ability": "Simple",
               "moves": [
+                "Air Cutter",
                 "Future Sight",
                 "Air Slash",
-                "Calm Mind",
-                "Amnesia"
+                "Calm Mind"
               ]
             }
           ]
@@ -26931,10 +26979,10 @@
               "item": "None",
               "ability": "Gale Wings",
               "moves": [
+                "Aerial Ace",
                 "Razor Wind",
                 "Dual Wingbeat",
-                "Air Slash",
-                "Taunt"
+                "Air Slash"
               ]
             },
             {
@@ -26943,9 +26991,9 @@
               "item": "Sitrus Berry",
               "ability": "Intimidate",
               "moves": [
+                "Aerial Ace",
                 "Take Down",
                 "Dual Wingbeat",
-                "Aerial Ace",
                 "Whirlwind"
               ]
             }
@@ -26969,8 +27017,8 @@
               "ability": "No Guard",
               "moves": [
                 "Tailwind",
+                "Air Cutter",
                 "Rain Dance",
-                "Air Slash",
                 "Scald"
               ]
             },
@@ -26980,9 +27028,9 @@
               "item": "Sitrus Berry",
               "ability": "Magic Guard",
               "moves": [
-                "Reflect",
-                "Light Screen",
+                "Tailwind",
                 "Air Cutter",
+                "Reflect",
                 "Psybeam"
               ]
             }
@@ -27005,8 +27053,8 @@
               "item": "Sitrus Berry",
               "ability": "Simple",
               "moves": [
-                "Future Sight",
                 "Air Slash",
+                "Future Sight",
                 "Calm Mind",
                 "Amnesia"
               ]
@@ -27030,10 +27078,10 @@
               "item": "Sitrus Berry",
               "ability": "Gale Wings",
               "moves": [
+                "Aerial Ace",
                 "Night Slash",
                 "Razor Wind",
-                "Dual Wingbeat",
-                "Air Slash"
+                "Dual Wingbeat"
               ]
             }
           ]
@@ -27186,9 +27234,9 @@
               "item": "None",
               "ability": "Slush Rush",
               "moves": [
+                "Flail",
                 "Rest",
                 "Close Combat",
-                "Flail",
                 "Cross Chop"
               ]
             },
@@ -27236,8 +27284,8 @@
               "ability": "Slush Rush",
               "moves": [
                 "Rest",
-                "Close Combat",
                 "Flail",
+                "Close Combat",
                 "Cross Chop"
               ]
             },
@@ -27247,10 +27295,10 @@
               "item": "Wise Glasses",
               "ability": "Snow Warning",
               "moves": [
+                "Rest",
                 "Frost Breath",
                 "Ice Beam",
-                "Acid Armor",
-                "Mirror Shot"
+                "Acid Armor"
               ]
             }
           ]
@@ -27284,9 +27332,9 @@
               "item": "Muscle Band",
               "ability": "Slush Rush",
               "moves": [
+                "Flail",
                 "Rest",
                 "Close Combat",
-                "Flail",
                 "Cross Chop"
               ]
             }
@@ -27334,9 +27382,9 @@
               "item": "Wise Glasses",
               "ability": "Levitate",
               "moves": [
+                "Reflect",
                 "Ice Spinner",
                 "Freeze-Dry",
-                "Reflect",
                 "Ice Beam"
               ]
             }
@@ -27673,9 +27721,9 @@
               "item": "Muscle Band",
               "ability": "Rough Skin",
               "moves": [
+                "Revenge",
                 "Dragon Tail",
                 "Night Slash",
-                "Revenge",
                 "Chip Away"
               ]
             }
@@ -27698,10 +27746,10 @@
               "item": "None",
               "ability": "Mold Breaker",
               "moves": [
+                "Rock Tomb",
                 "Iron Tail",
                 "Heavy Slam",
-                "Dragon Pulse",
-                "Taunt"
+                "Dragon Pulse"
               ]
             },
             {
@@ -27710,10 +27758,10 @@
               "item": "Muscle Band",
               "ability": "Rough Skin",
               "moves": [
+                "Rock Tomb",
                 "Scale Shot",
                 "StompingTantrum",
-                "Dig",
-                "Spikes"
+                "Dig"
               ]
             }
           ]
@@ -27759,9 +27807,9 @@
               "item": "Muscle Band",
               "ability": "Rough Skin",
               "moves": [
+                "Revenge",
                 "Dragon Tail",
                 "Night Slash",
-                "Revenge",
                 "Chip Away"
               ]
             }
@@ -27784,10 +27832,10 @@
               "item": "Muscle Band",
               "ability": "Mold Breaker",
               "moves": [
+                "Taunt",
                 "Iron Tail",
                 "Heavy Slam",
-                "Dragon Pulse",
-                "Taunt"
+                "Dragon Pulse"
               ]
             }
           ]
@@ -27821,10 +27869,10 @@
               "item": "Muscle Band",
               "ability": "Mold Breaker",
               "moves": [
+                "Scary Face",
                 "Iron Tail",
                 "Heavy Slam",
-                "Dragon Pulse",
-                "Taunt"
+                "Dragon Pulse"
               ]
             }
           ]
@@ -27846,8 +27894,8 @@
               "item": "Muscle Band",
               "ability": "Hustle",
               "moves": [
-                "Dragon Rush",
                 "Work Up",
+                "Dragon Rush",
                 "Scale Shot",
                 "Dragon Pulse"
               ]
@@ -27871,10 +27919,10 @@
               "item": "Muscle Band",
               "ability": "Mold Breaker",
               "moves": [
+                "Dragon Claw",
                 "Iron Tail",
                 "Heavy Slam",
-                "Dragon Pulse",
-                "Taunt"
+                "Dragon Pulse"
               ]
             }
           ]

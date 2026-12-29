@@ -28840,7 +28840,7 @@
           "ability": "Compoundeyes",
           "moves": [
             "Volt Switch",
-            "Thunder Wave",
+            "Electroweb",
             "Struggle Bug",
             "Giga Drain"
           ]
@@ -36776,7 +36776,7 @@
             "Horn Leech",
             "Poltergeist",
             "Earthquake",
-            "Drain Punch"
+            "Will-O-Wisp"
           ]
         }
       ],
@@ -36798,8 +36798,8 @@
           "level": 66,
           "ability": "Infiltrator",
           "moves": [
-            "Calm Mind",
-            "Shadow Ball",
+            "Will-O-Wisp",
+            "Hex",
             "Flamethrower",
             "Energy Ball"
           ]
@@ -36835,7 +36835,7 @@
           "ability": "Prankster",
           "moves": [
             "Will-O-Wisp",
-            "Taunt",
+            "Protect",
             "Foul Play",
             "Recover"
           ]
@@ -36882,8 +36882,8 @@
           "level": 67,
           "ability": "Wandering Spirit",
           "moves": [
-            "Stealth Rock",
-            "Poltergeist",
+            "Will-O-Wisp",
+            "Hex",
             "Earthquake",
             "Body Press"
           ]
@@ -38517,7 +38517,7 @@
             "Sticky Web",
             "Bug Buzz",
             "Psychic",
-            "Recover"
+            "Protect"
           ]
         },
         {
@@ -39982,7 +39982,7 @@
           "moves": [
             "Coil",
             "Double-Edge",
-            "Aqua Tail",
+            "Protect",
             "U-turn"
           ]
         },

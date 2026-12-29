@@ -3026,7 +3026,7 @@
               "ability": "Swift Swim",
               "item": "None",
               "itemKey": "",
-              "moves": ["Scald", "Signal Beam", "Psybeam", "Confuse Ray"],
+              "moves": ["Scald", "Signal Beam", "Flip Turn", "Confuse Ray"],
               "training": {
                 "easy": [20, 12, 12, 12, 12, 12, 12, 0, 0, 0, 0, 0, 0],
                 "normal": [20, 20, 20, 20, 20, 20, 20, 32, 0, 0, 0, 32, 0],
@@ -3103,7 +3103,7 @@
               "ability": "Drizzle",
               "item": "Sitrus Berry",
               "itemKey": "sitrusberry",
-              "moves": ["Scald", "Wing Attack", "Payback", "Roost"],
+              "moves": ["Scald", "Wing Attack", "U-turn", "Roost"],
               "training": {
                 "easy": [8, 12, 12, 12, 12, 12, 12, 0, 0, 0, 0, 0, 0],
                 "normal": [8, 20, 20, 20, 20, 20, 20, 28, 0, 28, 0, 0, 0],
@@ -3141,7 +3141,7 @@
               "ability": "Storm Drain",
               "item": "None",
               "itemKey": "",
-              "moves": ["Scald", "Gust", "Pound", "Water Pulse"],
+              "moves": ["Scald", "Gust", "Flip Turn", "Water Pulse"],
               "training": {
                 "easy": [16, 12, 12, 12, 12, 12, 12, 0, 0, 0, 0, 0, 0],
                 "normal": [16, 20, 20, 20, 20, 20, 20, 24, 0, 0, 24, 0, 0],
@@ -3179,7 +3179,7 @@
               "ability": "Drizzle",
               "item": "None",
               "itemKey": "",
-              "moves": ["Scald", "Wing Attack", "Payback", "Roost"],
+              "moves": ["Scald", "Wing Attack", "U-turn", "Roost"],
               "training": {
                 "easy": [8, 12, 12, 12, 12, 12, 12, 0, 0, 0, 0, 0, 0],
                 "normal": [8, 20, 20, 20, 20, 20, 20, 28, 0, 28, 0, 0, 0],
@@ -3230,7 +3230,7 @@
               "ability": "Swift Swim",
               "item": "None",
               "itemKey": "",
-              "moves": ["Waterfall", "Horn Attack", "Peck", "Supersonic"],
+              "moves": ["Waterfall", "Horn Attack", "Flip Turn", "Supersonic"],
               "training": {
                 "easy": [3, 12, 12, 12, 12, 12, 12, 0, 0, 0, 0, 0, 0],
                 "normal": [3, 20, 20, 20, 20, 20, 20, 28, 28, 0, 0, 0, 0],
@@ -3281,7 +3281,7 @@
               "ability": "Storm Drain",
               "item": "None",
               "itemKey": "",
-              "moves": ["Waterfall", "Gust", "Pound", "Water Pulse"],
+              "moves": ["Waterfall", "Gust", "U-turn", "Water Pulse"],
               "training": {
                 "easy": [14, 13, 13, 13, 13, 13, 13, 0, 0, 0, 0, 0, 0],
                 "normal": [14, 21, 21, 21, 21, 21, 21, 0, 32, 0, 0, 0, 32],
@@ -4408,7 +4408,7 @@
               "ability": "Slush Rush",
               "item": "Leftovers",
               "itemKey": "leftovers",
-              "moves": ["Ice Beam", "Shadow Ball", "Hyper Voice", "Signal Beam"],
+              "moves": ["Ice Beam", "Shadow Ball", "Hyper Voice", "Roar"],
               "training": {
                 "easy": [15, 22, 22, 22, 22, 22, 22, 0, 0, 0, 0, 0, 0],
                 "normal": [15, 30, 30, 30, 30, 30, 30, 88, 0, 0, 88, 0, 0],
@@ -4472,7 +4472,7 @@
               "ability": "Infiltrator",
               "item": "Sitrus Berry",
               "itemKey": "sitrusberry",
-              "moves": ["Ice Beam", "Shadow Ball", "Psychic", "Confuse Ray"],
+              "moves": ["Ice Beam", "Shadow Ball", "Psychic", "Icy Wind"],
               "training": {
                 "easy": [10, 22, 22, 22, 22, 22, 22, 0, 0, 0, 0, 0, 0],
                 "normal": [10, 30, 30, 30, 30, 30, 30, 0, 0, 0, 80, 0, 80],
@@ -4549,7 +4549,7 @@
               "ability": "Competitive",
               "item": "Focus Sash",
               "itemKey": "focussash",
-              "moves": ["Flamethrower", "Dark Pulse", "Sludge Bomb", "Will-O-Wisp"],
+              "moves": ["Flamethrower", "Dark Pulse", "Sludge Bomb", "Sucker Punch"],
               "training": {
                 "easy": [10, 22, 22, 22, 22, 22, 22, 0, 0, 0, 0, 0, 0],
                 "normal": [10, 30, 30, 30, 30, 30, 30, 0, 0, 0, 84, 0, 84],
@@ -4626,7 +4626,7 @@
               "ability": "Rock Head",
               "item": "Hard Stone",
               "itemKey": "hardstone",
-              "moves": ["Rock Slide", "Bulldoze", "Return", "Stealth Rock"],
+              "moves": ["Rock Slide", "Bulldoze", "Roar", "Stealth Rock"],
               "training": {
                 "easy": [8, 22, 22, 22, 22, 22, 22, 0, 0, 0, 0, 0, 0],
                 "normal": [8, 30, 30, 30, 30, 30, 30, 88, 0, 88, 0, 0, 0],
@@ -4664,7 +4664,7 @@
               "ability": "Technician",
               "item": "Sitrus Berry",
               "itemKey": "sitrusberry",
-              "moves": ["Foul Play", "Ice Punch", "Brick Break", "Agility"],
+              "moves": ["Foul Play", "Ice Punch", "Brick Break", "Ice Shard"],
               "training": {
                 "easy": [13, 21, 21, 21, 21, 21, 21, 0, 0, 0, 0, 0, 0],
                 "normal": [13, 29, 29, 29, 29, 29, 29, 0, 80, 0, 0, 0, 80],
@@ -4741,7 +4741,7 @@
               "ability": "Chlorophyll",
               "item": "Miracle Seed",
               "itemKey": "miracleseed",
-              "moves": ["Seed Bomb", "X-Scissor", "Return", "Work Up"],
+              "moves": ["Seed Bomb", "X-Scissor", "Quick Attack", "Work Up"],
               "training": {
                 "easy": [13, 22, 22, 22, 22, 22, 22, 0, 0, 0, 0, 0, 0],
                 "normal": [13, 30, 30, 30, 30, 30, 30, 0, 80, 0, 0, 0, 80],

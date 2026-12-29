@@ -8982,6 +8982,8 @@
     "No Retreat": { "id": "748", "t": "Fighting", "c": "STA", "bp": 0 },
     "Magma Storm": { "id": "463", "t": "Fire", "c": "SPC", "bp": 100 },
     "Bone Rush": { "id": "198", "t": "Ground", "c": "PHY", "bp": 25 },
+    "Silver Wind": { "id": "318", "t": "Bug", "c": "SPC", "bp": 80 },
+    "Gastro Acid": { "id": "380", "t": "Poison", "c": "STA", "bp": 0 },
     "Bouncy Bubble": { "id": "733", "t": "Water", "c": "SPC", "bp": 90 },
     "Vacuum Wave": { "id": "410", "t": "Fighting", "c": "SPC", "bp": 40, "priority": 1 },
     "Whirlpool": { "id": "250", "t": "Water", "c": "SPC", "bp": 50 },
@@ -17638,7 +17640,7 @@
       "name": "Striaton Trio (Cilan / Chili / Cress)",
       "split": 0,
       "cap": 15,
-      "bw1Lesson": "Switch out after Yawn. Keep the Dreamyard gift healthy for the last two slots. Use neutral damage before committing a hit the berry can halve.",
+      "bw1Lesson": "Field Effect (Table Service): The first super-effective hit per side heals the attacker by 1/8 max HP. Switch out after Yawn. Keep the Dreamyard gift healthy for the last two slots. Use neutral damage before committing a hit the berry can halve.",
       "plan": {
         "title": "Play around the resist berry",
         "tag": "3 PICKS",
@@ -17853,7 +17855,7 @@
       "name": "Leader Lenora (Nacrene Gym)",
       "split": 1,
       "cap": 21,
-      "bw1Lesson": "Field Effect (Museum Hush): Damaging sound moves deal half damage in the quiet library. Keep a resist healthy for the turn after a knockout. Switch if Hypnosis puts your attacker to sleep.",
+      "bw1Lesson": "Field Effect (Museum Guard): After an ally faints, its replacement takes half damage from the first hit. Keep a resist healthy for the turn after a knockout. Switch if Hypnosis puts your attacker to sleep.",
       "plan": {
         "title": "Block the revenge hit",
         "tag": "3 PICKS",
@@ -18426,7 +18428,7 @@
       "name": "Leader Brycen (Icirrus Ice Gym)",
       "split": 6,
       "cap": 44,
-      "bw1Lesson": "Field Effect (Glacier Rink): Battle opens in Snow until either side changes weather. Use physical attacks into Mirror Coat. Save a non-damaging move for the turn after Froslass uses Destiny Bond.",
+      "bw1Lesson": "Field Effect (Ice Breaker): At half HP or less, Speed rises by 50%. Use physical attacks into Mirror Coat. Save a non-damaging move for the turn after Froslass uses Destiny Bond.",
       "plan": {
         "title": "Wait out Destiny Bond",
         "tag": "3 PICKS",

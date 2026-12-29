@@ -838,7 +838,7 @@ void bb2_battle_info_draw_move_effectiveness(void *bitmap, uint32_t battle_rule,
                 effRight = x0 - 1;
             }
             if (eff > 0) {
-                uint32_t gfr = bb2_gym_field_eval_ratio(mm, atk, foe, move, (uint8_t)moveType);
+                uint32_t gfr = bb2_gym_field_eval_ratio(mm, atk, foe, move, (uint8_t)moveType, eff);
                 if (gfr != GFR_RATIO_ONE) {
                     static const uint8_t kFldUp[] = { EFF_G_UP };
                     static const uint8_t kFldDn[] = { EFF_G_DN };

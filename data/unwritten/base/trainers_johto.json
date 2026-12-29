@@ -88,6 +88,7 @@
     },
     {
       "id": 1086,
+      "field_effect": "high_altitude",
       "name": "Falkner",
       "role": "gym_leader",
       "mode": "Normal",
@@ -397,10 +398,11 @@
           }
         ]
       },
-      "field_effect": "swarm_season"
+      "field_effect": "swarm_relay"
     },
     {
       "id": 1141,
+      "field_effect": "rolling_momentum",
       "name": "Whitney",
       "role": "gym_leader",
       "mode": "Normal",
@@ -1038,7 +1040,7 @@
           }
         ]
       },
-      "field_effect": "weather_rain"
+      "field_effect": "second_wind"
     },
     {
       "id": 1061,

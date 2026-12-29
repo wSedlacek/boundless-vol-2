@@ -4,9 +4,9 @@ import { axis, games, labels, measures, studies } from '../src/lib/methodology-c
 test('team pressure uses comparable samples and holds Unwritten and Boundless Black 2 out of the reference medians', () => {
   expect(studies.filter((row) => !row.sets[1]).map((row) => row.name)).toEqual(['Emerald Kaizo · Normal']);
   const [normal, challenge] = games;
-  expect(normal!.route[0]).toBeCloseTo((2508 + 808 + 244 + 178) / 974, 8);
+  expect(normal!.route[0]).toBeCloseTo((2508 + 808 + 247 + 178) / 974, 8);
   expect(normal!.boss[0]).toBeCloseTo((362 + 340 + 71 + 52) / 76, 8);
-  expect(challenge!.route[0]).toBeCloseTo((2508 + 859 + 260 + 179) / 974, 8);
+  expect(challenge!.route[0]).toBeCloseTo((2508 + 859 + 263 + 179) / 974, 8);
   expect(challenge!.boss[0]).toBeCloseTo((384 + 369 + 79 + 54) / 76, 8);
   expect(axis('route', 0).median).toBeCloseTo((4.01348 + 4.11474) / 2, 5);
   expect(axis('boss', 0).median).toBeCloseTo((8.6386 + 9.3342) / 2, 5);

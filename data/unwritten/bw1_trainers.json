@@ -56,6 +56,7 @@
   "boss_overrides": [
     {
       "bw1_trainer_id": 11,
+      "field_effect": "table_service",
       "name": "Leader Chili",
       "ai_flags": 7,
       "tier": "boss_early",
@@ -149,6 +150,7 @@
     },
     {
       "bw1_trainer_id": 12,
+      "field_effect": "table_service",
       "name": "Leader Cilan",
       "ai_flags": 7,
       "tier": "boss_early",
@@ -242,6 +244,7 @@
     },
     {
       "bw1_trainer_id": 13,
+      "field_effect": "table_service",
       "name": "Leader Cress",
       "ai_flags": 7,
       "tier": "boss_early",
@@ -425,7 +428,7 @@
         "iv_byte": 210,
         "ability_slot": 2
       },
-      "field_effect": "museum_hush"
+      "field_effect": "museum_guard"
     },
     {
       "bw1_trainer_id": 22,
@@ -1063,7 +1066,7 @@
         "iv_byte": 210,
         "ability_slot": 3
       },
-      "field_effect": "weather_snow"
+      "field_effect": "ice_breaker"
     },
     {
       "bw1_trainer_id": 133,

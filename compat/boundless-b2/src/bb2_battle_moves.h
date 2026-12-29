@@ -25,6 +25,7 @@ void bb2_moves_on_damage_received(u8 defenderId);
 /* Terrain, Sticky Web & Aurora Veil queries/clearers */
 Bb2TerrainKind bb2_terrain_get(void);
 void bb2_terrain_set(BattleServerFlow *flow, Bb2TerrainKind kind, u8 setterMonId);
+void clear_side_hazards(BattleServerFlow *flow, u8 monId, u8 side);
 void bb2_terrain_clear(BattleServerFlow *flow);
 void bb2_sticky_web_clear(BattleServerFlow *flow, u8 side);
 BOOL bb2_sticky_web_is_active(u8 side);

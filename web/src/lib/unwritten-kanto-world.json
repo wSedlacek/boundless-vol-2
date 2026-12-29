@@ -4026,7 +4026,84 @@
       "layerLabels": { "kanto_50": "Viridian City", "kanto_496": "Viridian Gym" },
       "items": [],
       "hidden": [],
-      "trainers": [],
+      "trainers": [
+        {
+          "tid": 1337,
+          "classId": 49,
+          "className": "Ace Trainer",
+          "name": "Beau",
+          "minLv": 63,
+          "maxLv": 64,
+          "isDouble": false,
+          "isHealer": false,
+          "party": [
+            {
+              "species": "Arcanine",
+              "level": 63,
+              "ability": "Intimidate",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Roar", "Flare Blitz", "Crunch", "Will-O-Wisp"],
+              "training": {
+                "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
+                "normal": [13, 19, 24, 19, 19, 19, 24, 0, 120, 0, 0, 0, 104],
+                "challenge": [13, 29, 30, 26, 26, 26, 30, 0, 224, 0, 0, 0, 196]
+              }
+            },
+            {
+              "species": "Gyarados",
+              "level": 64,
+              "ability": "Intimidate",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Wave Crash", "Drill Peck", "Power Whip", "Mega Kick"],
+              "training": {
+                "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
+                "normal": [3, 19, 24, 19, 19, 19, 24, 0, 120, 0, 0, 0, 104],
+                "challenge": [3, 29, 30, 26, 26, 26, 30, 0, 224, 0, 0, 0, 196]
+              }
+            }
+          ]
+        },
+        {
+          "tid": 1338,
+          "classId": 2,
+          "className": "Youngster",
+          "name": "Vera",
+          "minLv": 63,
+          "maxLv": 64,
+          "isDouble": false,
+          "isHealer": false,
+          "party": [
+            {
+              "species": "Crobat",
+              "level": 63,
+              "ability": "Infiltrator",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Brave Bird", "Cross Poison", "U-turn", "Taunt"],
+              "training": {
+                "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
+                "normal": [13, 19, 24, 19, 19, 19, 24, 0, 120, 0, 0, 0, 104],
+                "challenge": [13, 29, 30, 26, 26, 26, 30, 0, 224, 0, 0, 0, 196]
+              }
+            },
+            {
+              "species": "Milotic",
+              "level": 64,
+              "ability": "Marvel Scale",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Haze", "Scald", "Recover", "Ice Beam"],
+              "training": {
+                "easy": [0, 7, 7, 7, 9, 7, 9, 0, 0, 0, 0, 0, 0],
+                "normal": [15, 19, 19, 19, 24, 19, 24, 0, 0, 0, 120, 0, 104],
+                "challenge": [15, 29, 26, 26, 30, 26, 30, 0, 0, 0, 224, 0, 196]
+              }
+            }
+          ]
+        }
+      ],
       "pins": [
         {
           "k": "interior",
@@ -4093,6 +4170,28 @@
           "th": "v3-kanto-area-route-22"
         },
         {
+          "k": "trainer",
+          "map": "kanto_496",
+          "c": "T1",
+          "x": 42.01,
+          "y": 78.62,
+          "ax": 42.01,
+          "ay": 78.62,
+          "l": "Ace Trainer Beau",
+          "tid": 1337
+        },
+        {
+          "k": "trainer",
+          "map": "kanto_496",
+          "c": "T2",
+          "x": 19.1,
+          "y": 47.99,
+          "ax": 19.1,
+          "ay": 47.99,
+          "l": "Youngster Vera",
+          "tid": 1338
+        },
+        {
           "k": "warp",
           "map": "kanto_496",
           "c": "↓",
@@ -4153,11 +4252,49 @@
               "ability": "Water Absorb",
               "item": "Mystic Water",
               "itemKey": "mysticwater",
-              "moves": ["Close Combat", "Wave Crash", "Double-Edge", "Earthquake"],
+              "moves": ["Close Combat", "Wave Crash", "Double-Edge", "Circle Throw"],
               "training": {
                 "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
                 "normal": [3, 19, 24, 19, 19, 19, 24, 0, 120, 0, 0, 0, 104],
                 "challenge": [3, 29, 30, 26, 26, 26, 30, 0, 224, 0, 0, 0, 196]
+              }
+            }
+          ]
+        },
+        {
+          "tid": 1333,
+          "classId": 29,
+          "className": "Fisherman",
+          "name": "Marina",
+          "minLv": 63,
+          "maxLv": 64,
+          "isDouble": false,
+          "isHealer": false,
+          "party": [
+            {
+              "species": "Cloyster",
+              "level": 63,
+              "ability": "Skill Link",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Spikes", "Icicle Spear", "Rock Blast", "Razor Shell"],
+              "training": {
+                "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
+                "normal": [3, 19, 24, 19, 19, 19, 24, 0, 120, 0, 0, 0, 104],
+                "challenge": [3, 29, 30, 26, 26, 26, 30, 0, 224, 0, 0, 0, 196]
+              }
+            },
+            {
+              "species": "Tentacruel",
+              "level": 64,
+              "ability": "Clear Body",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Toxic Spikes", "Sludge Wave", "Scald", "Rapid Spin"],
+              "training": {
+                "easy": [0, 7, 7, 7, 9, 7, 9, 0, 0, 0, 0, 0, 0],
+                "normal": [10, 19, 19, 19, 24, 19, 24, 0, 0, 0, 120, 0, 104],
+                "challenge": [10, 29, 26, 26, 30, 26, 30, 0, 0, 0, 224, 0, 196]
               }
             }
           ]
@@ -4262,6 +4399,17 @@
           "tid": 1996
         },
         {
+          "k": "trainer",
+          "map": "kanto_427",
+          "c": "T2",
+          "x": 90.18,
+          "y": 31.14,
+          "ax": 90.18,
+          "ay": 31.14,
+          "l": "Fisherman Marina",
+          "tid": 1333
+        },
+        {
           "k": "warp",
           "map": "kanto_427",
           "c": "↓",
@@ -4296,7 +4444,7 @@
               "ability": "Volt Absorb",
               "item": "None",
               "itemKey": "",
-              "moves": ["Thunderbolt", "Energy Ball", "Hydro Pump", "Flamethrower"],
+              "moves": ["Thunderbolt", "Energy Ball", "Hydro Pump", "Volt Switch"],
               "training": {
                 "easy": [0, 7, 7, 7, 9, 7, 9, 0, 0, 0, 0, 0, 0],
                 "normal": [10, 19, 19, 19, 24, 19, 24, 0, 0, 0, 120, 0, 104],
@@ -4323,6 +4471,44 @@
               "item": "Magnet",
               "itemKey": "magnet",
               "moves": ["Thunderbolt", "Focus Blast", "Hydro Pump", "Mega Drain"],
+              "training": {
+                "easy": [0, 7, 7, 7, 9, 7, 9, 0, 0, 0, 0, 0, 0],
+                "normal": [10, 19, 19, 19, 24, 19, 24, 0, 0, 0, 120, 0, 104],
+                "challenge": [10, 29, 26, 26, 30, 26, 30, 0, 0, 0, 224, 0, 196]
+              }
+            }
+          ]
+        },
+        {
+          "tid": 1334,
+          "classId": 52,
+          "className": "Scientist",
+          "name": "Ellis",
+          "minLv": 63,
+          "maxLv": 64,
+          "isDouble": false,
+          "isHealer": false,
+          "party": [
+            {
+              "species": "Magnezone",
+              "level": 63,
+              "ability": "Magnet Pull",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Flash Cannon", "Discharge", "Volt Switch", "Reflect"],
+              "training": {
+                "easy": [0, 9, 7, 7, 9, 7, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [15, 24, 19, 19, 24, 19, 19, 104, 0, 0, 120, 0, 0],
+                "challenge": [15, 30, 26, 26, 30, 29, 26, 196, 0, 0, 224, 0, 0]
+              }
+            },
+            {
+              "species": "Jolteon",
+              "level": 64,
+              "ability": "Volt Absorb",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Thunderbolt", "Energy Ball", "Hydro Pump", "Volt Switch"],
               "training": {
                 "easy": [0, 7, 7, 7, 9, 7, 9, 0, 0, 0, 0, 0, 0],
                 "normal": [10, 19, 19, 19, 24, 19, 24, 0, 0, 0, 120, 0, 104],
@@ -4436,6 +4622,17 @@
           "ay": 90.15,
           "l": "Sailor Wes",
           "tid": 1997
+        },
+        {
+          "k": "trainer",
+          "map": "kanto_365",
+          "c": "T2",
+          "x": 42.17,
+          "y": 55.99,
+          "ax": 42.17,
+          "ay": 55.99,
+          "l": "Scientist Ellis",
+          "tid": 1334
         },
         {
           "k": "static",
@@ -4628,11 +4825,49 @@
               "ability": "Regenerator",
               "item": "Miracle Seed",
               "itemKey": "miracleseed",
-              "moves": ["Giga Drain", "Thunderbolt", "AncientPower", "Double-Edge"],
+              "moves": ["Giga Drain", "Thunderbolt", "AncientPower", "Leech Seed"],
               "training": {
                 "easy": [0, 9, 7, 7, 9, 7, 7, 0, 0, 0, 0, 0, 0],
-                "normal": [19, 24, 19, 19, 24, 19, 19, 104, 0, 0, 120, 0, 0],
-                "challenge": [19, 30, 29, 26, 30, 26, 26, 196, 0, 0, 224, 0, 0]
+                "normal": [15, 24, 19, 19, 24, 19, 19, 104, 0, 0, 120, 0, 0],
+                "challenge": [15, 30, 26, 26, 30, 29, 26, 196, 0, 0, 224, 0, 0]
+              }
+            }
+          ]
+        },
+        {
+          "tid": 1335,
+          "classId": 49,
+          "className": "Ace Trainer",
+          "name": "Fern",
+          "minLv": 63,
+          "maxLv": 64,
+          "isDouble": false,
+          "isHealer": false,
+          "party": [
+            {
+              "species": "Vileplume",
+              "level": 63,
+              "ability": "Effect Spore",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Giga Drain", "Sludge Bomb", "Moonlight", "Stun Spore"],
+              "training": {
+                "easy": [0, 9, 7, 7, 9, 7, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [15, 24, 19, 19, 24, 19, 19, 104, 0, 0, 120, 0, 0],
+                "challenge": [15, 30, 26, 26, 30, 29, 26, 196, 0, 0, 224, 0, 0]
+              }
+            },
+            {
+              "species": "Victreebel",
+              "level": 64,
+              "ability": "Corrosion",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Power Whip", "Poison Jab", "Sucker Punch", "Swords Dance"],
+              "training": {
+                "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
+                "normal": [3, 19, 24, 19, 19, 19, 24, 0, 120, 0, 0, 0, 104],
+                "challenge": [3, 29, 30, 26, 26, 26, 30, 0, 224, 0, 0, 0, 196]
               }
             }
           ]
@@ -4734,6 +4969,17 @@
           "tid": 1998
         },
         {
+          "k": "trainer",
+          "map": "kanto_395",
+          "c": "T2",
+          "x": 63.32,
+          "y": 36.24,
+          "ax": 63.32,
+          "ay": 36.24,
+          "l": "Ace Trainer Fern",
+          "tid": 1335
+        },
+        {
           "k": "warp",
           "map": "kanto_395",
           "c": "↓",
@@ -4768,7 +5014,7 @@
               "ability": "Intimidate",
               "item": "None",
               "itemKey": "",
-              "moves": ["Crunch", "Poison Jab", "Double-Edge", "Earthquake"],
+              "moves": ["Crunch", "Poison Jab", "Double-Edge", "Sucker Punch"],
               "training": {
                 "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
                 "normal": [13, 19, 24, 19, 19, 19, 24, 0, 120, 0, 0, 0, 104],
@@ -4832,7 +5078,7 @@
               "ability": "Poison Touch",
               "item": "None",
               "itemKey": "",
-              "moves": ["Gunk Shot", "Double-Edge", "Earthquake", "Jump Kick"],
+              "moves": ["Gunk Shot", "Double-Edge", "Earthquake", "Shadow Sneak"],
               "training": {
                 "easy": [0, 9, 9, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0],
                 "normal": [3, 24, 24, 19, 19, 19, 19, 104, 120, 0, 0, 0, 0],
@@ -4870,7 +5116,7 @@
               "ability": "Sniper",
               "item": "None",
               "itemKey": "",
-              "moves": ["Night Slash", "Megahorn", "Gunk Shot", "Earthquake"],
+              "moves": ["Night Slash", "Megahorn", "Gunk Shot", "Sucker Punch"],
               "training": {
                 "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
                 "normal": [13, 19, 24, 19, 19, 19, 24, 0, 120, 0, 0, 0, 104],
@@ -4921,7 +5167,7 @@
               "ability": "Corrosion",
               "item": "None",
               "itemKey": "",
-              "moves": ["Gunk Shot", "Power Whip", "Earthquake", "Jump Kick"],
+              "moves": ["Gunk Shot", "Power Whip", "Earthquake", "Sucker Punch"],
               "training": {
                 "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
                 "normal": [3, 19, 24, 19, 19, 19, 24, 0, 120, 0, 0, 0, 104],
@@ -5186,7 +5432,7 @@
               "ability": "Rock Head",
               "item": "None",
               "itemKey": "",
-              "moves": ["Drill Peck", "Head Smash", "Double-Edge", "Earthquake"],
+              "moves": ["Drill Peck", "Head Smash", "Double-Edge", "Stealth Rock"],
               "training": {
                 "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
                 "normal": [13, 19, 24, 19, 19, 19, 24, 0, 120, 0, 0, 0, 104],
@@ -5204,6 +5450,44 @@
                 "easy": [0, 9, 9, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0],
                 "normal": [3, 24, 24, 19, 19, 19, 19, 104, 120, 0, 0, 0, 0],
                 "challenge": [3, 30, 30, 29, 26, 26, 26, 196, 224, 0, 0, 0, 0]
+              }
+            }
+          ]
+        },
+        {
+          "tid": 1332,
+          "classId": 2,
+          "className": "Youngster",
+          "name": "Cade",
+          "minLv": 63,
+          "maxLv": 64,
+          "isDouble": false,
+          "isHealer": false,
+          "party": [
+            {
+              "species": "Sudowoodo",
+              "level": 63,
+              "ability": "Sturdy",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Stealth Rock", "Rock Slide", "Wood Hammer", "Sucker Punch"],
+              "training": {
+                "easy": [0, 9, 9, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [3, 24, 24, 19, 19, 19, 19, 104, 120, 0, 0, 0, 0],
+                "challenge": [3, 30, 30, 29, 26, 26, 26, 196, 224, 0, 0, 0, 0]
+              }
+            },
+            {
+              "species": "Omastar",
+              "level": 64,
+              "ability": "Weak Armor",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Shell Smash", "Surf", "Power Gem", "Ice Beam"],
+              "training": {
+                "easy": [0, 9, 7, 7, 9, 7, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [15, 24, 19, 19, 24, 19, 19, 104, 0, 0, 120, 0, 0],
+                "challenge": [15, 30, 26, 26, 30, 29, 26, 196, 0, 0, 224, 0, 0]
               }
             }
           ]
@@ -5283,6 +5567,17 @@
           "ay": 72.15,
           "l": "Ace Trainer Petra",
           "tid": 1995
+        },
+        {
+          "k": "trainer",
+          "map": "kanto_473",
+          "c": "T2",
+          "x": 39.13,
+          "y": 51.03,
+          "ax": 39.13,
+          "ay": 51.03,
+          "l": "Youngster Cade",
+          "tid": 1332
         },
         {
           "k": "warp",
@@ -5401,7 +5696,7 @@
               "ability": "Magic Bounce",
               "item": "None",
               "itemKey": "",
-              "moves": ["Psychic", "Thunderbolt", "Power Gem", "Aura Sphere"],
+              "moves": ["Psychic", "Thunderbolt", "Power Gem", "Reflect"],
               "training": {
                 "easy": [0, 7, 7, 7, 9, 7, 9, 0, 0, 0, 0, 0, 0],
                 "normal": [10, 19, 19, 19, 24, 19, 24, 0, 0, 0, 120, 0, 104],
@@ -5415,6 +5710,44 @@
               "item": "TwistedSpoon",
               "itemKey": "twistedspoon",
               "moves": ["Psystrike", "Focus Blast", "Energy Ball", "Hydro Pump"],
+              "training": {
+                "easy": [0, 7, 7, 7, 9, 7, 9, 0, 0, 0, 0, 0, 0],
+                "normal": [10, 19, 19, 19, 24, 19, 24, 0, 0, 0, 120, 0, 104],
+                "challenge": [10, 29, 26, 26, 30, 26, 30, 0, 0, 0, 224, 0, 196]
+              }
+            }
+          ]
+        },
+        {
+          "tid": 1336,
+          "classId": 52,
+          "className": "Scientist",
+          "name": "Inez",
+          "minLv": 63,
+          "maxLv": 64,
+          "isDouble": false,
+          "isHealer": false,
+          "party": [
+            {
+              "species": "Hypno",
+              "level": 63,
+              "ability": "Bad Dreams",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Hypnosis", "Psychic", "Focus Blast", "Shadow Ball"],
+              "training": {
+                "easy": [0, 9, 7, 7, 9, 7, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [15, 24, 19, 19, 24, 19, 19, 104, 0, 0, 120, 0, 0],
+                "challenge": [15, 30, 26, 26, 30, 29, 26, 196, 0, 0, 224, 0, 0]
+              }
+            },
+            {
+              "species": "Espeon",
+              "level": 64,
+              "ability": "Magic Bounce",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Psychic", "Thunderbolt", "Power Gem", "Reflect"],
               "training": {
                 "easy": [0, 7, 7, 7, 9, 7, 9, 0, 0, 0, 0, 0, 0],
                 "normal": [10, 19, 19, 19, 24, 19, 24, 0, 0, 0, 120, 0, 104],
@@ -5616,6 +5949,17 @@
           "tid": 1999
         },
         {
+          "k": "trainer",
+          "map": "kanto_410",
+          "c": "T2",
+          "x": 17.35,
+          "y": 83.14,
+          "ax": 17.35,
+          "ay": 83.14,
+          "l": "Scientist Inez",
+          "tid": 1336
+        },
+        {
           "k": "warp",
           "map": "kanto_410",
           "c": "↓",
@@ -5629,7 +5973,7 @@
         {
           "k": "trainer",
           "map": "kanto_398",
-          "c": "T2",
+          "c": "T3",
           "x": 76.51,
           "y": 39.03,
           "ax": 76.51,

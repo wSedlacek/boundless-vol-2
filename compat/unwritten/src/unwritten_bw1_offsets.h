@@ -24,7 +24,7 @@
 #define UNWRITTEN_BW1_ENTITY_BASE        896u
 #define UNWRITTEN_BW1_SCRIPT_FILE_BASE   1856u
 #define UNWRITTEN_BW1_TEXT_BANK_BASE     960u
-#define UNWRITTEN_GUEST_TRAINER_BASE     1340u
+#define UNWRITTEN_GYM_PARTNER_BASE       1332u
 #define UNWRITTEN_BW1_FRONT_SPRITE_BASE 317u
 #define UNWRITTEN_BW1_TRAINER_BASE       1344u
 #define UNWRITTEN_BW1_TRAINER_COUNT      616u
@@ -108,11 +108,11 @@ static inline uint16_t unwritten_sinnoh_win_mask(uint16_t id)
 #define UNWRITTEN_KANTO_TRAINER_COUNT    40u
 #define UNWRITTEN_JOHTO_EXTRA_COUNT      69u
 
-/* Guests, relocated trainers and regional challengers overlap Institute IDs. Only
+/* Gym partners, guests, relocated trainers and regional challengers overlap Institute IDs. Only
  * relocated trainers subtract the BW1 base for scripts and flags. */
 static inline int unwritten_uses_extended_trainer_data(uint32_t id)
 {
-    return id >= UNWRITTEN_GUEST_TRAINER_BASE && id < UNWRITTEN_KANTO_TRAINER_BASE + UNWRITTEN_KANTO_TRAINER_COUNT + UNWRITTEN_JOHTO_EXTRA_COUNT;
+    return id >= UNWRITTEN_GYM_PARTNER_BASE && id < UNWRITTEN_KANTO_TRAINER_BASE + UNWRITTEN_KANTO_TRAINER_COUNT + UNWRITTEN_JOHTO_EXTRA_COUNT;
 }
 
 /* The actor keeps its relocated trainer ID for battle and flag lookups.
