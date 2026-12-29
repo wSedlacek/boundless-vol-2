@@ -39,7 +39,7 @@
       "kind": "dialogue",
       "key": "ICE_PATH_COLRESS2_TEXT",
       "speaker": "colress",
-      "text": "Colress: How tedious. [ROSA],\nshow him why mercenaries make[SCROLL]poor scientists."
+      "text": "Colress: You sold them the\ncoordinates? I spent all morning[SCROLL]trying to prove they were wrong![PAGE][ROSA], a little help?"
     },
     {
       "kind": "dialogue",
@@ -63,5 +63,10 @@
       "after": "ICE_PATH_COLRESS_OUTRO_TEXT",
       "how": "Colress leaves with his receiver."
     }
-  ]
+  ],
+  "dramatic_turn": "Two places register as one even after Colress replaces the receiver.",
+  "character_updates": {
+    "rosa": "Proton has Blackthorn. Colress will compare the signal at Ilex.",
+    "colress": "I replaced the receiver. Ilex still registers as Giant Chasm. I need to check the shrine myself."
+  }
 }

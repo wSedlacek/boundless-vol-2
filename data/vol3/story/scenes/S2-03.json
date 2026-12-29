@@ -17,7 +17,7 @@
       "speaker": "colress",
       "edit_op": "insert_after",
       "target_msg_id": 0,
-      "text": "Colress: Ah! Just as I suspected.\nKindness draws out true strength.[PAGE]Hmm... Curious. My analyzer caught\na second Trainer's signature[SCROLL]clinging to your Pokédex.[PAGE]I caught a faint pulse like it\nonce near Driftveil. Probably just[SCROLL]sensor drift.[PAGE]No matter! You are the Trainer I\nwanted to meet."
+      "text": "Colress: Ah! Just as I suspected.\nKindness draws out true strength.[PAGE]May I see your Pokédex? My\nanalyzer picked up a second[SCROLL]Trainer's signature.[PAGE]There! I saw that same pulse near\nDriftveil. Let me try again.[PAGE]...Gone. I must calibrate this\nthing. Thank you, [ROSA]!"
     }
   ],
   "modification_plan": {
@@ -27,5 +27,10 @@
     "preserved_elements": [
       "Colress battle and Route 4 Crustle clearing"
     ]
+  },
+  "dramatic_turn": "Colress dismisses a reading he cannot reproduce.",
+  "character_updates": {
+    "colress": "Rosa's Pokédex gave me a second signature like the pulse near Driftveil. Sensor drift, perhaps.",
+    "rosa": "Colress found a second Trainer on the readout and waved it away."
   }
 }

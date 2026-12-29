@@ -22,17 +22,17 @@
       "kind": "dialogue",
       "key": "ASPERTIA_MOM_WAKEUP_TEXT",
       "speaker": "mom",
-      "text": "Mom: Oh! You're finally awake!\nYou walked through the door white[SCROLL]as a sheet and went straight to[SCROLL]bed.[PAGE]Bianca stopped by looking for you\na minute ago. She looked rattled.[SCROLL]She's waiting up at the overlook.[SCROLL]Go check in with her, okay?"
+      "text": "Mom: Oh, you're up! I left the\nhall light on for you. I forgot to[SCROLL]turn it off, I guess.[PAGE]You went straight to bed when you\ngot in. Bianca's been here twice[SCROLL]already.[PAGE]She's up at the overlook. Go on,\nI'll get some sleep, too."
     },
     {
       "kind": "narration",
       "key": "ASPERTIA_POKEDEX_GLITCH_TEXT",
-      "text": "Your belt is completely empty.\nYour team is gone, and the PC[SCROLL]won't open your boxes.[PAGE]Your Pokédex flickers on. Every\nentry is still intact, stamped[SCROLL]under an older owner's name."
+      "text": "Your hand goes to your belt.\nAll the clips are empty.[PAGE]The PC won't open your boxes.[PAGE]You turn on your Pokédex. Every\nentry is still there.[SCROLL]The name at the top has changed."
     },
     {
       "kind": "narration",
       "key": "ASPERTIA_ROUTE19_GUARD_TEXT",
-      "text": "Your belt is empty! Head up to the\noverlook and check in with Bianca[SCROLL]before leaving town."
+      "text": "You need a Pokémon to leave town!\nBianca's up at the overlook."
     }
   ],
   "stays": [
@@ -40,5 +40,10 @@
       "line": "ASPERTIA_MOM_WAKEUP_TEXT",
       "why": "This is her house."
     }
-  ]
+  ],
+  "dramatic_turn": "Rosa wakes at home. Her mother has been waiting up.",
+  "character_updates": {
+    "mom": "Rosa went straight to bed. I sent her up to Bianca at the overlook.",
+    "rosa": "Bianca came looking for me while I slept."
+  }
 }

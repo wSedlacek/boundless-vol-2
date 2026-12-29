@@ -34,7 +34,7 @@
       "kind": "dialogue",
       "key": "PLANT_GUARD_PRE_TEXT",
       "speaker": "grunt",
-      "text": "Grunt: Lieutenant Surge? You\nsigned for all this, sir! You[SCROLL]can't just... Hey, who's the kid?"
+      "text": "Grunt: Lieutenant Surge, sir! I've\ngot your signature right...[PAGE]Sir, please step away from the\nswitch."
     },
     {
       "kind": "dialogue",
@@ -51,7 +51,7 @@
     {
       "kind": "narration",
       "key": "PLANT_DARK_TEXT",
-      "text": "The generators wind down, and the\nlights go out.[PAGE]Orange light shines through the\nseams of [ROSA]'s bag. The[SCROLL]Rainbow Wing is burning again.[PAGE]Somewhere behind the wall, six\nmore lights come on."
+      "text": "The generators slow to a stop.\nThe lights go out.[PAGE]A line of orange light runs along\nthe seam of [ROSA]'s Bag.[SCROLL]The Rainbow Wing is on fire again![PAGE]On the other side of the wall,\nsix lights come on."
     }
   ],
   "exits": [
@@ -65,5 +65,10 @@
       "line": "PLANT_SURGE2_TEXT",
       "why": "Surge stays by his generators until they run again."
     }
-  ]
+  ],
+  "dramatic_turn": "Surge has to cut power to the very equipment he signed for.",
+  "character_updates": {
+    "rosa": "When the generators stopped, the Wing lit up inside my Bag.",
+    "surge": "My signature was on those generators. I cut the power myself."
+  }
 }

@@ -17,7 +17,7 @@
       "speaker": "ghetsis",
       "edit_op": "insert_after",
       "target_msg_id": 0,
-      "text": "Ghetsis: Look at your belt. Six\ncold Poké Balls, and not a single[SCROLL]one answers to your name.[PAGE]Professor Juniper handed you\nanother Trainer's Pokédex, and[SCROLL]Kyurem's surge just sealed it."
+      "text": "Ghetsis: Go on. Try another Poké\nBall. I'll wait.[PAGE]That old Pokédex Bianca gave you\nstill remembers its first Trainer.[PAGE]Kyurem's surge sealed it under his\nname. How many of your Pokémon[SCROLL]will answer to yours now?"
     },
     {
       "kind": "dialogue",
@@ -25,7 +25,7 @@
       "speaker": "n",
       "edit_op": "insert_after",
       "target_msg_id": 0,
-      "text": "N: Ghetsis! What did you do to her\nPoké Balls?! I can't hear a single[SCROLL]one of her Pokémon inside![PAGE]My friend can't fight you either.\nKyurem took so much out of it that[SCROLL]it can hardly lift its head..."
+      "text": "N: Ghetsis! I could hear her\nPokémon a moment ago! What have[SCROLL]you done to those Poké Balls?![PAGE]...Please, my friend, stay down.\nYou can barely lift your head[SCROLL]after what Kyurem did to you."
     },
     {
       "kind": "dialogue",
@@ -41,7 +41,7 @@
       "speaker": "ghetsis",
       "edit_op": "insert_after",
       "target_msg_id": 0,
-      "text": "Ghetsis: Then we have already won.\nLeave them both with nothing and[SCROLL]signal the Plasma Frigate.[PAGE]Unova's last hope just lost every\nPokémon she ever raised.[SCROLL]Stand there in the cold and watch[SCROLL]Unova fall to Team Plasma."
+      "text": "Ghetsis: Excellent. Signal the\nPlasma Frigate.[PAGE]You may keep the Poké Balls, girl.\nSee how long it takes you to stop[SCROLL]reaching for them."
     },
     {
       "kind": "dialogue",
@@ -49,7 +49,7 @@
       "speaker": "n",
       "edit_op": "insert_after",
       "target_msg_id": 0,
-      "text": "N: ...That Pokédex. The name\nlocked into it belonged to the[SCROLL]Trainer I met two years ago.[PAGE]Head back to Aspertia, [ROSA].\nI'll find a way to break this[SCROLL]lock. I promise you that."
+      "text": "N: ...I know that name on your\nPokédex. We met in Accumula two[SCROLL]years ago.[PAGE]Go home to Aspertia, [ROSA]. I'll\nfind out how to get your Pokémon[SCROLL]back. I promise."
     }
   ],
   "modification_plan": {
@@ -76,5 +76,26 @@
       "line": "CHASM_DEFEAT_N_AFTER_TEXT",
       "why": "N stays by Rosa and his dragon while Act II closes over them."
     }
-  ]
+  ],
+  "dramatic_turn": "Ghetsis makes Rosa check her belt for herself.",
+  "character_updates": {
+    "rosa": "My Poké Balls went cold. I couldn't reach anyone in storage either.",
+    "n": "Rosa's Pokémon fell silent when the machine fired. I have to find out where they went.",
+    "ghetsis": "The Triad confirmed the lock. I ordered the Frigate signaled.",
+    "shadow_triad": "We confirmed the Frigate rejected her link."
+  },
+  "character_state": {
+    "n": {
+      "objective": "Get her Pokémon back.",
+      "relationships": {
+        "rosa": "I made her a promise. I still don't know how to keep it."
+      }
+    },
+    "rosa": {
+      "objective": "Find a way to reach my team.",
+      "relationships": {
+        "n": "He heard them go quiet too."
+      }
+    }
+  }
 }

@@ -23,8 +23,8 @@
     {
       "kind": "dialogue",
       "key": "S2_01A_hugh_mom",
-      "speaker": "hughs_mom",
-      "text": "To be honest, I dread seeing my\nson head out chasing Team Plasma.[PAGE]Five years since they stole his\nsister's Purrloin, and he still[SCROLL]carries that hurt every day.[PAGE]I love how fiercely he protects\nher... I just worry that anger[SCROLL]will swallow him whole.",
+      "speaker": "hugh_mom",
+      "text": "I packed my son a lunch. He was\nhalfway down the street before I[SCROLL]caught up with him.[PAGE]Five years since Team Plasma stole\nhis sister's Purrloin. I wish he'd[SCROLL]let somebody else do the looking[SCROLL]for a day.",
       "rom_patch": {
         "category": "act2_scene",
         "act": "act2",
@@ -41,8 +41,8 @@
     {
       "kind": "dialogue",
       "key": "S2_01A_hugh_sister",
-      "speaker": "hughs_sister",
-      "text": "I still leave a bowl by the door\nfor the Purrloin Grandpa gave me.[SCROLL]Five years is a long time... Big[SCROLL]brother swore he'd bring her home.[PAGE]I just wish he could travel for\nhis own Pokémon too, not just me.",
+      "speaker": "hugh_sister",
+      "text": "I still put out a bowl for the\nPurrloin Grandpa gave me.[PAGE]My brother promised he'd bring her\nhome. Every time he calls, he[SCROLL]starts by saying sorry.[PAGE]I want to hear about his Pokémon,\ntoo.",
       "rom_patch": {
         "category": "act2_scene",
         "act": "act2",
@@ -56,5 +56,11 @@
         "trailing_page": false
       }
     }
-  ]
+  ],
+  "dramatic_turn": "Hugh's sister wants her brother to enjoy the journey he took for her.",
+  "character_updates": {
+    "hugh_mom": "I worry about what chasing Plasma will cost my son.",
+    "hugh_sister": "I still put out Purrloin's bowl. I wish Hugh could go on a trip just for himself.",
+    "rosa": "Hugh's family has been waiting five years for Purrloin."
+  }
 }

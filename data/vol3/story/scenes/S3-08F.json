@@ -30,13 +30,13 @@
     {
       "kind": "narration",
       "key": "GATE_BALLS_FLICKER_TEXT",
-      "text": "[ROSA]'s Poké Balls flicker. They\nstay lit."
+      "text": "The lights on [ROSA]'s Poké Balls\nflicker, then hold steady."
     },
     {
       "kind": "dialogue",
       "key": "GATE_GRUNT_HUH_TEXT",
       "speaker": "grunt",
-      "text": "Grunt: ...Huh. It worked on\neverybody else."
+      "text": "Grunt: ...Would you step a little\ncloser to the truck?"
     },
     {
       "kind": "dialogue",
@@ -73,5 +73,10 @@
       "after": "GATE_BLUE2_TEXT",
       "how": "Blue leads Rosa through to Kanto."
     }
-  ]
+  ],
+  "dramatic_turn": "Rosa's Poké Balls hold. Blue finds a use for a shovel.",
+  "character_updates": {
+    "rosa": "The Wing held against the truck. Blue has turned Viridian Gym into a shelter.",
+    "blue": "I took a shovel to the truck. Hers were the only Poké Balls that stayed lit."
+  }
 }

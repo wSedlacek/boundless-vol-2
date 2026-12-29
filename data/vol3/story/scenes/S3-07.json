@@ -28,75 +28,75 @@
       "kind": "dialogue",
       "key": "DRAGONS_DEN_N_ARRIVE_TEXT",
       "speaker": "n",
-      "text": "N: [HILBERT]! It really is you.[PAGE]I've been practicing what to say\nfor two years, and now I can't[SCROLL]remember any of it.[PAGE]I left you alone with everything\nmy father and I had broken. I'm[SCROLL]sorry. I should have told you that[SCROLL]before I flew away."
+      "text": "N: [HILBERT]![PAGE]...I knew exactly what I was going\nto say to you. I had two years to[SCROLL]get it right![PAGE]I'm sorry. After what my father\nand I did, I should have stayed to[SCROLL]help you. I just flew away."
     },
     {
       "kind": "dialogue",
       "key": "DRAGONS_DEN_N_PLAN_TEXT",
       "speaker": "n",
-      "text": "N: [ROSA] lost her Pokémon at\nGiant Chasm. They're locked away,[SCROLL]and the lock has your name on it.[PAGE]Colress thought your old Pokédex\nmight open for you. Will you try[SCROLL]it?"
+      "text": "N: We lost [ROSA]'s Pokémon at\nGiant Chasm. We can't reach them.[SCROLL]Your name keeps coming up on her[SCROLL]Pokédex.[PAGE]Colress thinks it might open for\nyou. Will you try?"
     },
     {
       "kind": "narration",
       "key": "DRAGONS_DEN_BOXES_TEXT",
-      "text": "[HILBERT] checks his Storage\nSystem. Every Pokémon in it is one[SCROLL]he caught himself."
+      "text": "[HILBERT] checks his boxes, one\nat a time. Every Pokémon in them[SCROLL]is one he caught himself."
     },
     {
       "kind": "narration",
       "key": "DRAGONS_DEN_POKEDEX_TEXT",
-      "text": "He takes the scratched Pokédex\nnext. The name on the screen[SCROLL]flickers and turns into [ROSA]'s.[PAGE]Something cries out through the\nspeaker!"
+      "text": "His thumb finds the scratch on\nthe Pokédex.[PAGE]The name on the screen flickers.\n[ROSA]![PAGE]A Pokémon cries out through the\nspeaker!"
     },
     {
       "kind": "narration",
       "key": "DRAGONS_DEN_SNOW_TEXT",
-      "text": "Snow hangs in the air above the\nDragon Shrine. None of it is[SCROLL]falling.[PAGE]Then it is gone, and the screen\nshows [HILBERT]'s name again."
+      "text": "Snow hangs over the Dragon Shrine.\nOne flake stops just above the[SCROLL]screen.[PAGE]It vanishes. The name changes\nback to [HILBERT]."
     },
     {
       "kind": "dialogue",
       "key": "DRAGONS_DEN_N_HEARD_TEXT",
       "speaker": "n",
-      "text": "N: I heard one of them, [ROSA]!\nIt was calling for you, and there[SCROLL]was wind all around it. I think[SCROLL]it's still snowing where they are."
+      "text": "N: [ROSA]! One of your Pokémon\nwas calling for you![PAGE]I could hear the wind, too. ...Is\nit still snowing where they are?"
     },
     {
       "kind": "dialogue",
       "key": "DRAGONS_DEN_N_CELEBI_TEXT",
       "speaker": "n",
-      "text": "N: ...Wait. That's Celebi crying!\nI can hear it from here. There are[SCROLL]so many people around it in Ilex[SCROLL]Forest![PAGE]My friend can carry two of us.\n[ROSA], please come as soon as[SCROLL]your Pokémon have rested!"
+      "text": "N: ...That cry! It's Celebi! There\nare people all around it, back in[SCROLL]Ilex Forest![PAGE]My friend can carry two of us.\n[ROSA], let your Pokémon rest and[SCROLL]then come as quickly as you can!"
     },
     {
       "kind": "narration",
       "key": "DRAGONS_DEN_LEAVE_TEXT",
-      "text": "[HILBERT] hands the Pokédex back\nto [ROSA] and runs after N."
+      "text": "[HILBERT] presses the Pokédex\nback into [ROSA]'s hands."
     },
     {
       "kind": "narration",
       "key": "DRAGONS_DEN_HILBERT_WAIT_R1_TEXT",
-      "text": "Cool wind blows across Dragon's\nDen toward Ilex Forest."
+      "text": "A cold wind blows through Dragon's\nDen toward Ilex Forest."
     },
     {
       "kind": "narration",
       "key": "DRAGONS_DEN_HILBERT_WAIT_R2_TEXT",
-      "text": "Dark water ripples quietly around\nthe Dragon Shrine."
+      "text": "Ripples spread from the foot of\nthe bridge."
     },
     {
       "kind": "narration",
       "key": "DRAGONS_DEN_HILBERT_POST_TEXT",
-      "text": "The Dragon Shrine stands calm\nbeneath a clear mountain sky."
+      "text": "The red rails of the bridge show\nin the still water below."
     },
     {
       "kind": "narration",
       "key": "DRAGONS_DEN_ROSA_WAIT_R1_TEXT",
-      "text": "Cool wind blows across Dragon's\nDen toward Ilex Forest."
+      "text": "A cold wind blows through Dragon's\nDen toward Ilex Forest."
     },
     {
       "kind": "narration",
       "key": "DRAGONS_DEN_ROSA_WAIT_R2_TEXT",
-      "text": "Dark water ripples quietly around\nthe Dragon Shrine."
+      "text": "Ripples spread from the foot of\nthe bridge."
     },
     {
       "kind": "narration",
       "key": "DRAGONS_DEN_ROSA_POST_TEXT",
-      "text": "The Dragon Shrine stands calm\nbeneath a clear mountain sky."
+      "text": "The red rails of the bridge show\nin the still water below."
     }
   ],
   "exits": [
@@ -105,5 +105,25 @@
       "how": "N runs out of the Den, with Hilbert behind him.",
       "who": "DRAGONS_DEN_N_CELEBI_TEXT"
     }
-  ]
+  ],
+  "dramatic_turn": "N finally apologizes. The Pokédex opens just long enough to hear someone calling.",
+  "character_updates": {
+    "hilbert": "Rosa's missing Pokémon aren't in my boxes. My old Pokédex answered to her name for a moment. I flew ahead with N.",
+    "rosa": "One of mine cried through the speaker. N heard wind. He and Hilbert flew to Ilex ahead of me.",
+    "n": "I apologized to Hilbert. I heard wind behind the cry and then Celebi calling from Ilex."
+  },
+  "character_state": {
+    "hilbert": {
+      "objective": "Get to Ilex before the cry stops.",
+      "relationships": {
+        "rosa": "Her Pokémon answered through my Pokédex. My boxes were no help."
+      }
+    },
+    "n": {
+      "objective": "Reach the Pokémon calling from Ilex.",
+      "relationships": {
+        "hilbert": "I finally apologized. I have no idea whether he forgives me."
+      }
+    }
+  }
 }

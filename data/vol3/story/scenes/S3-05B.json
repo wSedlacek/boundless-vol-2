@@ -23,7 +23,7 @@
       "kind": "dialogue",
       "key": "OLIVINE_PLAZA_N_TEXT",
       "speaker": "n",
-      "text": "N: [ROSA]. The lighthouse shines\nagain, and you earned Jasmine's[SCROLL]Mineral Badge.[PAGE]Amphy's voice sounds bright up in\nthe tower now. Thank you for[SCROLL]helping them across the strait.[PAGE]While you were at sea, I watched a\nred-haired boy bark orders at men[SCROLL]in black uniforms near Ecruteak.[PAGE]They marched east past Ecruteak\ntoward Violet City's Sprout Tower.[PAGE]The eastern road from Ecruteak is\nclear now. I'm heading to Violet[SCROLL]ahead of you. Meet me there."
+      "text": "N: [ROSA]! I can hear Amphy from\nhere! It wants to know if you can[SCROLL]see its light from Cianwood![PAGE]Oh! You won the Mineral Badge!\nThen you can take the road east[SCROLL]from Ecruteak now.[PAGE]I saw a boy with red hair giving\norders to men in black. They went[SCROLL]that way, toward Sprout Tower.[PAGE]I'll meet you in Violet City."
     }
   ],
   "exits": [
@@ -31,5 +31,10 @@
       "after": "OLIVINE_PLAZA_N_TEXT",
       "how": "N heads out of town ahead of Rosa."
     }
-  ]
+  ],
+  "dramatic_turn": "Amphy can be heard again. A different voice draws N east.",
+  "character_updates": {
+    "rosa": "With the Mineral Badge I can head east from Ecruteak to Violet.",
+    "n": "Amphy wanted to know how far the light reached. I saw a redheaded boy directing men in black."
+  }
 }

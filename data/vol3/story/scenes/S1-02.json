@@ -58,7 +58,7 @@
       "actor_uid": 11,
       "edit_op": "insert_after",
       "target_msg_id": 29,
-      "text": "...Wait. Your Pokémon...\nEven after a battle, its voice[SCROLL]hasn't changed at all. ...Odd.[PAGE]Tell me... If you were going to\nchange this world, what would[SCROLL]you put your faith in?[PAGE]The truth of how it really is...\nOr ideals of what it ought to be?",
+      "text": "...Wait. Even after that battle,\nyour Pokémon wants to stay?[PAGE]If you could change the world,\nwhere would you begin?[PAGE]With the truth about the world we\nlive in? Or your ideals for the[SCROLL]world you want?",
       "key": "ACCUMULA_QUESTION_TEXT"
     },
     {
@@ -83,8 +83,11 @@
       "branch": "truth",
       "edit_op": "insert_after",
       "target_msg_id": 29,
-      "text": "...Truth? Good. Then don't look\naway from what Poké Balls do.[PAGE]Your Pokémon answered the same\nway a moment before you did...[SCROLL]Almost like it's heard that[SCROLL]choice from you before.[PAGE]Show me a truth strong enough to\nstand against my dream.",
-      "key": "ACCUMULA_REPLY_TRUTH"
+      "text": "Truth... Then why keep a Pokémon\nin a Poké Ball when you could see[SCROLL]for yourself where it would go?[PAGE]...How odd. Your Pokémon chose\ntruth a moment before you did.",
+      "key": "ACCUMULA_REPLY_TRUTH",
+      "witnesses": [
+        "hilbert"
+      ]
     },
     {
       "kind": "dialogue",
@@ -94,13 +97,25 @@
       "branch": "ideals",
       "edit_op": "insert_after",
       "target_msg_id": 29,
-      "text": "...Ideals? You think you can\nreshape this world too?[PAGE]Your Pokémon echoed that same\nanswer a moment before you did...[SCROLL]Almost like it's heard that[SCROLL]choice from you before.[PAGE]Let's see if your ideal survives\nthe truth waiting ahead.",
-      "key": "ACCUMULA_REPLY_IDEALS"
+      "text": "Ideals? Then you've imagined a\ndifferent world, too! Do Pokémon[SCROLL]still live in Poké Balls in yours?[PAGE]...Your Pokémon chose ideals, too.\nI heard it before you even had[SCROLL]time to decide.",
+      "key": "ACCUMULA_REPLY_IDEALS",
+      "witnesses": [
+        "hilbert"
+      ]
     }
   ],
   "character_updates": {
-    "n": "Intrigued by Hilbert's answer to his Truth-or-Ideals question after the battle. Heads down Unova's roads to test his conviction.",
-    "hilbert": "Leaves Accumula Plaza after answering N's question and heads north onto Route 2 toward Striaton City.",
-    "cheren": "Unsettled by N's abrupt Truth-or-Ideals question even after brushing it off in txt[30]; heads for Route 2 and Striaton City."
+    "n": "I wanted to test this Trainer. His Pokémon answered before he moved. How?",
+    "hilbert": "N heard my partner give the answer I had chosen. I never showed him which one.",
+    "cheren": "N stopped on his way out to question my friend."
+  },
+  "dramatic_turn": "A stranger asks for a conviction. The Pokémon has already answered.",
+  "character_state": {
+    "n": {
+      "objective": "Test my formula against another Trainer.",
+      "relationships": {
+        "hilbert": "His partner wants to stay with him. I cannot explain why."
+      }
+    }
   }
 }

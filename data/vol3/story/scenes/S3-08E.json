@@ -46,7 +46,7 @@
       "kind": "dialogue",
       "key": "TOHJO_SILVER2_TEXT",
       "speaker": "silver",
-      "text": "Silver: There's a gap behind the\nfalls. It comes out by the gate to[SCROLL]Kanto. Weavile and I can keep them[SCROLL]busy.[PAGE]...What? I'm not doing it for you!\nJust get going!"
+      "text": "Silver: Behind the falls. There's\na gap that leads to the Kanto[SCROLL]gate.[PAGE]Weavile, which side do you want?[PAGE]...Fine. I'll take the other one.\nGo on, get out of here!"
     }
   ],
   "exits": [
@@ -60,5 +60,10 @@
       "line": "TOHJO_SILVER2_TEXT",
       "why": "Silver holds the cave against the Rockets while Rosa slips behind the falls."
     }
-  ]
+  ],
+  "dramatic_turn": "Silver knows how to escape. He stays behind with Weavile.",
+  "character_updates": {
+    "rosa": "Silver and Weavile held them off while I slipped behind the falls.",
+    "silver": "I knew the gap behind the water. Weavile picked our spot."
+  }
 }

@@ -22,7 +22,7 @@
       "kind": "dialogue",
       "key": "BIANCA_ACT3_AUTH_TEXT",
       "speaker": "bianca",
-      "text": "Bianca: There you are! Are you\nokay? Wait, let me see your Dex![PAGE]All your entries are still right\nin here beside [HILBERT]'s...[SCROLL]Wait... the registered owner[SCROLL]flipped back to his name![PAGE]Your whole team is locked inside\nhis Storage System! No wonder you[SCROLL]couldn't reach them![PAGE]You can't head out looking for him\nwithout a partner! Juniper sent[SCROLL]three young partners. Pick one!"
+      "text": "Bianca: [ROSA]! Here, let me see.[PAGE]Your first catch... Oh, good. All\nyour entries are still here.[PAGE]Wait. Where's your name? It only\nshows [HILBERT] now! Maybe that's[SCROLL]why your team is locked away.[PAGE]We'll have to find him. And you're\ngoing to need a partner.[PAGE]Prof. Juniper sent three. Go on,\nhave a look!"
     },
     {
       "kind": "choice",
@@ -40,23 +40,38 @@
     {
       "kind": "narration",
       "key": "BIANCA_GOT_GROOKEY_TEXT",
-      "text": "You received Grookey from Bianca!\nIt taps its stick eagerly."
+      "text": "You received Grookey from Bianca!\nIt taps your shoe with its stick.",
+      "branch_group": "starter",
+      "branch": "grookey",
+      "witnesses": [
+        "rosa"
+      ]
     },
     {
       "kind": "narration",
       "key": "BIANCA_GOT_FENNEKIN_TEXT",
-      "text": "You received Fennekin from Bianca!\nWarm air puffs from its ears."
+      "text": "You received Fennekin from Bianca!\nIts ears warm your hands.",
+      "branch_group": "starter",
+      "branch": "fennekin",
+      "witnesses": [
+        "rosa"
+      ]
     },
     {
       "kind": "narration",
       "key": "BIANCA_GOT_POPPLIO_TEXT",
-      "text": "You received Popplio from Bianca!\nIt bounces a tiny water bubble."
+      "text": "You received Popplio from Bianca!\nA bubble pops on your nose.",
+      "branch_group": "starter",
+      "branch": "popplio",
+      "witnesses": [
+        "rosa"
+      ]
     },
     {
       "kind": "dialogue",
       "key": "BIANCA_ACT3_SENDOFF_TEXT",
       "speaker": "bianca",
-      "text": "Bianca: Great pick! Take good care\nof each other out there, okay?[PAGE]Skyarrow Bridge just opened east\nof Castelia City. Follow it east[SCROLL]to Nuvema Town.[PAGE]Go ask [HILBERT]'s mom where he\nwent! Nobody in Unova has heard[SCROLL]from him in ages, so if he stopped[SCROLL]by home at all, she'll know.[PAGE]Stay safe through Pinwheel Forest,\nand track him down so you can get[SCROLL]your team unlocked!"
+      "text": "Bianca: There! You two take care\nof each other, okay?[PAGE]Skyarrow Bridge is open again.\nCross it east of Castelia and go[SCROLL]through Pinwheel Forest to Nuvema[SCROLL]Town.[PAGE]Try [HILBERT]'s mom. He might go\nyears without calling us, but I[SCROLL]bet he still goes home for dinner."
     },
     {
       "kind": "dialogue",
@@ -70,5 +85,18 @@
       "line": "BIANCA_ACT3_REMINDER_TEXT",
       "why": "She runs the lookout and repeats where to go next."
     }
-  ]
+  ],
+  "dramatic_turn": "Bianca can lend Rosa a partner before she can give her an answer.",
+  "character_updates": {
+    "bianca": "The entries survived, but the Pokédex only recognizes my old friend. I sent Rosa to his mother.",
+    "rosa": "My entries are still there. I took a new partner to look for the first Trainer in Nuvema."
+  },
+  "character_state": {
+    "rosa": {
+      "objective": "Find the first Trainer listed in this Pokédex.",
+      "relationships": {
+        "hilbert": "Maybe he can open it. I only know his name."
+      }
+    }
+  }
 }

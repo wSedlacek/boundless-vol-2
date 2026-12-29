@@ -61,10 +61,11 @@
       },
       "arc_by_act": {
         "act1": "Leaves Nuvema Town with Cheren and Bianca, meets N in Accumula Plaza, chooses Truth or Ideals, claims the Ancient Key Stone in Relic Castle, defeats N and Ghetsis at N's Castle, and leaves his corner-scratched Pokédex with Prof. Juniper before departing quietly.",
-        "act2": "Off-screen traveling toward Johto to seek answers on the Original Dragon's split; his refurbished Pokédex, now wiped blank and carried by Rosa, becomes the physical anchor Kyurem's forced-fusion resonance latches onto in Giant Chasm.",
+        "act2": "Off-screen traveling toward Johto to seek answers on the Original Dragon's split; his refurbished Pokédex, carried by Rosa with his entries intact, becomes the physical anchor Kyurem's forced-fusion resonance latches onto in Giant Chasm.",
         "act3": "Crosses to Olivine, studies Ecruteak and Goldenrod's static, reaches Dragon's Den before Phase 3 lockdown, single-handedly shutting down Executive Proton's squad when Rocket tries to breach the shrine, meets Rosa and N there, then flies ahead to Ilex with N. The Shadow Triad take both of them to Kanto (S3-08A). He breaks out of the Power Plant cells with his own team (S3-08I), joins Rosa for good in the hall (S3-08J, Vault #1 opens), and makes the Return #2 leap to Accumula Plaza."
       },
-      "canonical_dialogue_sources": []
+      "canonical_dialogue_sources": [],
+      "starting_motive": "Protect my partners. Examine what I can touch before I act."
     },
     "rosa": {
       "id": "rosa",
@@ -76,7 +77,7 @@
         "Twin buns and visor",
         "Carries Hilbert's scratched Act I Pokédex after the Giant Chasm fracture"
       ],
-      "voice_cadence": "COMPLETELY VOICELESS. Never emits spoken dialogue lines. Communicates strictly through facing, footsteps, nods, head shakes, choice menus, holding out Hilbert's Pokédex, and standing firm beside Hilbert.",
+      "voice_cadence": "Turn toward the source of a sound. Step forward before others do.",
       "speech_patterns": [
         "Zero spoken lines: replies only with physical action, direction, gesture, or player choice selection.",
         "Shows determination by stepping forward rather than freezing."
@@ -110,7 +111,8 @@
         "act2": "Receives Hilbert's refurbished, unwiped Pokédex from Bianca at Aspertia Overlook (S2-01), inspires Unova's 8 Gym Leaders, stands with Hugh and Old Plasma, and defeats Ghetsis at Giant Chasm, where Kyurem's forced fusion snaps her Pokédex back to Hilbert's ID and seals her Act II team into Vault #2.",
         "act3": "Wakes in Aspertia with an empty belt and Hilbert's restored Act I logs; crosses to Stalled HGSS Johto with N, rebuilds from Lv 5 while healing 8 stalled Johto towns and fighting escalating Team Rocket patrols, discovers Celebi reacting to the Pokédex in Ilex Forest, finds Hilbert in Dragon's Den (S3-07), beats Groomed Silver & Giovanni at Ilex Shrine Gate but loses N and Hilbert to the Shadow Triad (S3-08A), catches Ho-Oh, follows them to Kanto, meets Hilbert in the Power Plant (S3-08J, Vault #1 opens), beats Giovanni at Silph Co., and makes the leap to Giant Chasm (Return #1, Vault #2 opens) before Hilbert takes the one-way Return #2 leap to Accumula Plaza."
       },
-      "canonical_dialogue_sources": []
+      "canonical_dialogue_sources": [],
+      "starting_motive": "Look after my partners. Test a lead by following it myself."
     },
     "n": {
       "id": "n",
@@ -122,7 +124,7 @@
         "Long green hair under black-and-white cap",
         "Void cube hanging at his hip"
       ],
-      "voice_cadence": "Fast, earnest, unusually direct. Speaks in crisp observations about what Pokémon are saying, mathematical/formula metaphors (especially in Act I), and sudden gentle pauses ('...Wait.', '...Odd.') when a Pokémon surprises him.",
+      "voice_cadence": "Quick, earnest and direct. Pause mid-thought when a Pokémon surprises you.",
       "speech_patterns": [
         "Often begins a realization with '...' or 'Wait...'",
         "References what someone's Pokémon is literally saying or echoing: never vague mysticism.",
@@ -145,7 +147,7 @@
       ],
       "physical_habits": [
         "Turns sharply with '!' when he spots Hilbert's scratched Pokédex or hears a double echo from a Pokémon",
-        "Pauses with '...' when listening closely to a Pokémon or reading Hilbert's chart",
+        "Stops mid-sentence when he hears a Pokémon.",
         "Walks off briskly toward the next lead once a plan is set"
       ],
       "relationships": {
@@ -215,7 +217,8 @@
             "friend"
           ]
         }
-      ]
+      ],
+      "starting_motive": "Hear what Pokémon want. Test my belief that they would choose freedom."
     },
     "bianca": {
       "id": "bianca",
@@ -226,7 +229,7 @@
       "appearance_markers": [
         "Green beret, glasses, orange shoulder bag"
       ],
-      "voice_cadence": "Warm, lively, slightly breathless when excited or startled, yet genuinely sharp and attentive as Prof. Juniper's assistant. Uses natural exclamations ('Wait...', 'Hold on!', 'No way!'), never stiff exposition.",
+      "voice_cadence": "Warm and breathless. Notice small changes before anyone else.",
       "speech_patterns": [
         "Checks hardware details earnestly (serial numbers, Pokédex entries) before jumping to conclusions.",
         "Genuinely worries about Rosa's safety first ('Are you all right?', 'You can't cross the sea without a partner!').",
@@ -280,7 +283,8 @@
             "Mom"
           ]
         }
-      ]
+      ],
+      "starting_motive": "Help a new Trainer get started. Remember the small things their friends would notice."
     },
     "colress": {
       "id": "colress",
@@ -291,7 +295,7 @@
       "appearance_markers": [
         "White lab coat, blue-and-yellow cowlick, handheld diagnostic tablet"
       ],
-      "voice_cadence": "Crisp, polite, amused, intensely analytical. Uses precise measurements ('down to the Hz', 'to the digit', 'carrier wave', 'timestamp'), delighted by anomalies and irritated when Ghetsis ruins clean science.",
+      "voice_cadence": "Precise, polite and delighted by anomalies.",
       "speech_patterns": [
         "Opens with polite theatrical curiosity ('Well now!', 'Ah! Just as I suspected.', 'Hmm... Curious.').",
         "Explains complex mechanics in tight, falsifiable, concrete sentences: never mystic hand-waving.",
@@ -347,7 +351,8 @@
             "machine"
           ]
         }
-      ]
+      ],
+      "starting_motive": "Find out what draws out a Pokémon's strength. I hate a result I cannot repeat."
     },
     "mom": {
       "id": "mom",
@@ -407,7 +412,7 @@
       "appearance_markers": [
         "Glasses, neat jacket, Gym Leader composure"
       ],
-      "voice_cadence": "Measured, earnest, slightly self-critical teacher tone. Values accuracy, which makes his Act II argument with Bianca over N's Castle dragon (`F05`) genuinely uncanny.",
+      "voice_cadence": "Measured and self-critical. Check the details twice.",
       "speech_patterns": [
         "Clear, direct advice; dislikes loose ends or sloppy memory.",
         "Brushes off an impossible memory mismatch with wry honesty ('Two years blurs a lot, huh.')."
@@ -507,7 +512,8 @@
             "fool"
           ]
         }
-      ]
+      ],
+      "starting_motive": "Make people need me. Use their attachments against them."
     },
     "eusine": {
       "id": "eusine",
@@ -642,7 +648,7 @@
       "appearance_markers": [
         "Long red hair, black coat"
       ],
-      "voice_cadence": "Blunt, clipped, allergic to hypocrisy. Slowly softening across his Johto clashes.",
+      "voice_cadence": "Blunt and clipped. Bristle at hypocrisy.",
       "speech_patterns": [
         "Short, sharp challenges; despises Team Rocket and weakness, then begrudgingly respects genuine bonds."
       ],
@@ -675,7 +681,8 @@
           "search": "weak",
           "label": "HGSS Silver rival dialogue"
         }
-      ]
+      ],
+      "starting_motive": "Prove I can win without needing anyone."
     },
     "hugh": {
       "id": "hugh",
@@ -722,7 +729,8 @@
             "rage"
           ]
         }
-      ]
+      ],
+      "starting_motive": "Bring my sister's Purrloin home."
     },
     "juniper": {
       "id": "juniper",
@@ -855,7 +863,7 @@
         "Champion dress or classic outfit",
         "Bright fearless grin"
       ],
-      "voice_cadence": "Warm, bold, decisive: still energetic, now carrying real Champion responsibility.",
+      "voice_cadence": "Bold and decisive.",
       "speech_patterns": [
         "Action-first optimism in excited, tumbling sentences ('Hey, c'mon!', 'Whaddaya think?'); has usually started before she finishes explaining."
       ],
@@ -926,7 +934,7 @@
       "appearance_markers": [
         "Tailored dark suit, fedora, cold composure"
       ],
-      "voice_cadence": "Quiet, clipped, ruthless authority, never theatrical like Ghetsis, which makes his dismissal of Silver ('Useless. Just like three years ago.') cut just as deeply.",
+      "voice_cadence": "Quiet and clipped. Expect immediate obedience.",
       "speech_patterns": [
         "Measured, icy commands.",
         "Speaks of power and results as the only measure of worth."
@@ -953,7 +961,8 @@
         "act2": "Rallying scattered Team Rocket cells in Ethan's absence.",
         "act3": "Quietly rebuilds Rocket patrols in Stalled Johto while investigating Azalea's shrine inscription; when Silver reports Hilbert's Pokédex actually woke Celebi, triggers Phase 3 full occupation across Mahogany, Blackthorn, and Ilex Forest until defeated at Ilex Shrine Gate (S3-08A)."
       },
-      "canonical_dialogue_sources": []
+      "canonical_dialogue_sources": [],
+      "starting_motive": "Keep control of the room. Make others account for their time."
     },
     "cilan": {
       "id": "cilan",
@@ -1314,7 +1323,7 @@
       "appearance_markers": [
         "Chuck's canonical regional outfit"
       ],
-      "voice_cadence": "Booming, boisterous martial energy, impatient to help Olivine and thrilled to spar a gutsy rookie.",
+      "voice_cadence": "Booming and impatient to help.",
       "speech_patterns": [
         "Booming martial warmth hiding frustration at being cut off."
       ],
@@ -1430,7 +1439,7 @@
       "appearance_markers": [
         "Whitney's canonical regional outfit"
       ],
-      "voice_cadence": "Loud, fiery, stubborn optimism, furious at Team Rocket ruining Goldenrod's vibe.",
+      "voice_cadence": "Loud and stubbornly optimistic.",
       "speech_patterns": [
         "Usually bubbly, temporarily shaken into a losing slump."
       ],
@@ -1604,7 +1613,7 @@
       "appearance_markers": [
         "Team Rocket Grunts's canonical regional outfit"
       ],
-      "voice_cadence": "Cocky street-level intimidation backing Giovanni's comeback.",
+      "voice_cadence": "Cocky street-level intimidation.",
       "speech_patterns": [
         "Cocky street-level intimidation backing Giovanni's comeback."
       ],
@@ -2127,6 +2136,23 @@
           "label": "HGSS Blaine lines"
         }
       ]
+    },
+    "hilbert_mom": {
+      "id": "hilbert_mom",
+      "display_name": "Hilbert's Mom",
+      "obj_id": 0,
+      "voiceless": false,
+      "role": "Mother in Nuvema Town",
+      "voice_cadence": "Warm, quick to offer food or a place to rest. Gives people room to answer."
+    },
+    "young_giovanni": {
+      "id": "young_giovanni",
+      "display_name": "Giovanni",
+      "obj_id": 0,
+      "voiceless": false,
+      "role": "Giovanni at Silph three years earlier",
+      "voice_cadence": "Clipped. Ask the question again if the answer is evasive.",
+      "starting_motive": "Keep Silph. Find out whether I can trust this stranger."
     }
   }
 }

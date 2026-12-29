@@ -17,7 +17,7 @@
       "speaker": "n",
       "edit_op": "insert_after",
       "target_msg_id": 0,
-      "text": "N: [ROSA]. You made it back from\nNuvema Town with a new partner.[PAGE]Bianca called earlier to say you\nwere heading to Nuvema. I came[SCROLL]down to the pier myself and asked[SCROLL]the dockhands about [HILBERT].[PAGE]Two years of chasing whispers\nacross Unova, and he stood right[SCROLL]on these boards last week.[PAGE]When my dragon broke free at Giant\nChasm, Kyurem's surge locked your[SCROLL]team behind his old Pokédex.[PAGE]If you're chartering a boat to\nOlivine City, let me come along.[PAGE]I still owe him an honest answer\nfrom my castle, and you deserve[SCROLL]your team back.[PAGE]Speak with the captain at the\ngangplank. We'll search Johto for[SCROLL][HILBERT] together."
+      "text": "N: [ROSA]! Your friend wants to\nknow if I'm coming, too.[PAGE]May I see your Pokédex again? Yes,\nthere's the scratch. I was there[SCROLL]when [HILBERT] dropped it.[PAGE]I've looked for him for two years.\nDo you know how close I came? He[SCROLL]stood right here last week![PAGE]The sailors say he went to Johto.\nMaybe he'll know how to get your[SCROLL]Pokémon back.[PAGE]I'd like to go with you. There's\nsomething I should have said to[SCROLL]him before I left the castle.[PAGE]Will you ask the captain to take\nus to Olivine City?"
     }
   ],
   "modification_plan": {
@@ -33,5 +33,10 @@
       "line": "CASTELIA_PIER_N_TEXT",
       "why": "N waits beside the ship until Rosa boards."
     }
-  ]
+  ],
+  "dramatic_turn": "N needs the same crossing for a different reason.",
+  "character_updates": {
+    "rosa": "N recognized the scratch. We can take the Olivine ferry together.",
+    "n": "I asked Rosa to let me come. I still owe Hilbert an apology."
+  }
 }

@@ -1804,15 +1804,15 @@
         },
         {
           "slot": 4,
-          "species": 27,
-          "name": "Sandshrew",
+          "species": 880,
+          "name": "Sandygast",
           "min_lv": 20,
           "max_lv": 23
         },
         {
           "slot": 5,
-          "species": 328,
-          "name": "Trapinch",
+          "species": 886,
+          "name": "Rellor",
           "min_lv": 20,
           "max_lv": 23
         },
@@ -1888,15 +1888,15 @@
         },
         {
           "slot": 3,
-          "species": 177,
-          "name": "Natu",
+          "species": 901,
+          "name": "Honedge",
           "min_lv": 21,
           "max_lv": 24
         },
         {
           "slot": 4,
-          "species": 881,
-          "name": "Bramblin",
+          "species": 605,
+          "name": "Elgyem",
           "min_lv": 21,
           "max_lv": 24
         },
@@ -1993,15 +1993,15 @@
         },
         {
           "slot": 5,
-          "species": 328,
-          "name": "Trapinch",
+          "species": 886,
+          "name": "Rellor",
           "min_lv": 32,
           "max_lv": 36
         },
         {
           "slot": 6,
-          "species": 329,
-          "name": "Vibrava",
+          "species": 436,
+          "name": "Bronzor",
           "min_lv": 32,
           "max_lv": 36
         },
@@ -2014,8 +2014,8 @@
         },
         {
           "slot": 8,
-          "species": 329,
-          "name": "Vibrava",
+          "species": 436,
+          "name": "Bronzor",
           "min_lv": 32,
           "max_lv": 36
         },
@@ -2028,8 +2028,8 @@
         },
         {
           "slot": 10,
-          "species": 329,
-          "name": "Vibrava",
+          "species": 436,
+          "name": "Bronzor",
           "min_lv": 32,
           "max_lv": 36
         },
@@ -2071,8 +2071,8 @@
         },
         {
           "slot": 3,
-          "species": 95,
-          "name": "Onix",
+          "species": 902,
+          "name": "Doublade",
           "min_lv": 33,
           "max_lv": 36
         },
@@ -2155,8 +2155,8 @@
         },
         {
           "slot": 2,
-          "species": 329,
-          "name": "Vibrava",
+          "species": 343,
+          "name": "Baltoy",
           "min_lv": 33,
           "max_lv": 36
         },
@@ -2176,15 +2176,15 @@
         },
         {
           "slot": 5,
-          "species": 881,
-          "name": "Bramblin",
+          "species": 886,
+          "name": "Rellor",
           "min_lv": 33,
           "max_lv": 36
         },
         {
           "slot": 6,
-          "species": 599,
-          "name": "Klink",
+          "species": 436,
+          "name": "Bronzor",
           "min_lv": 33,
           "max_lv": 36
         },
@@ -2197,8 +2197,8 @@
         },
         {
           "slot": 8,
-          "species": 599,
-          "name": "Klink",
+          "species": 436,
+          "name": "Bronzor",
           "min_lv": 33,
           "max_lv": 36
         },
@@ -2211,8 +2211,8 @@
         },
         {
           "slot": 10,
-          "species": 599,
-          "name": "Klink",
+          "species": 436,
+          "name": "Bronzor",
           "min_lv": 33,
           "max_lv": 36
         },
@@ -2365,8 +2365,8 @@
         },
         {
           "slot": 6,
-          "species": 606,
-          "name": "Beheeyem",
+          "species": 1067,
+          "name": "Runerigus",
           "min_lv": 58,
           "max_lv": 63
         },
@@ -2379,8 +2379,8 @@
         },
         {
           "slot": 8,
-          "species": 606,
-          "name": "Beheeyem",
+          "species": 1067,
+          "name": "Runerigus",
           "min_lv": 58,
           "max_lv": 63
         },
@@ -2393,8 +2393,8 @@
         },
         {
           "slot": 10,
-          "species": 606,
-          "name": "Beheeyem",
+          "species": 1067,
+          "name": "Runerigus",
           "min_lv": 58,
           "max_lv": 63
         },
@@ -2456,43 +2456,43 @@
         },
         {
           "slot": 6,
-          "species": 437,
-          "name": "Bronzong",
+          "species": 563,
+          "name": "Cofagrigus",
           "min_lv": 58,
           "max_lv": 63
         },
         {
           "slot": 7,
-          "species": 530,
-          "name": "Excadrill",
+          "species": 623,
+          "name": "Golurk",
           "min_lv": 58,
           "max_lv": 63
         },
         {
           "slot": 8,
-          "species": 437,
-          "name": "Bronzong",
+          "species": 563,
+          "name": "Cofagrigus",
           "min_lv": 58,
           "max_lv": 63
         },
         {
           "slot": 9,
-          "species": 530,
-          "name": "Excadrill",
+          "species": 623,
+          "name": "Golurk",
           "min_lv": 58,
           "max_lv": 63
         },
         {
           "slot": 10,
-          "species": 437,
-          "name": "Bronzong",
+          "species": 563,
+          "name": "Cofagrigus",
           "min_lv": 58,
           "max_lv": 63
         },
         {
           "slot": 11,
-          "species": 530,
-          "name": "Excadrill",
+          "species": 623,
+          "name": "Golurk",
           "min_lv": 58,
           "max_lv": 63
         }
@@ -2610,8 +2610,8 @@
         },
         {
           "slot": 2,
-          "species": 606,
-          "name": "Beheeyem",
+          "species": 563,
+          "name": "Cofagrigus",
           "min_lv": 59,
           "max_lv": 64
         },
@@ -2631,50 +2631,50 @@
         },
         {
           "slot": 5,
-          "species": 437,
-          "name": "Bronzong",
+          "species": 623,
+          "name": "Golurk",
           "min_lv": 59,
           "max_lv": 64
         },
         {
           "slot": 6,
-          "species": 530,
-          "name": "Excadrill",
+          "species": 561,
+          "name": "Sigilyph",
           "min_lv": 59,
           "max_lv": 64
         },
         {
           "slot": 7,
-          "species": 302,
-          "name": "Sableye",
+          "species": 976,
+          "name": "Palossand",
           "min_lv": 59,
           "max_lv": 64
         },
         {
           "slot": 8,
-          "species": 530,
-          "name": "Excadrill",
+          "species": 561,
+          "name": "Sigilyph",
           "min_lv": 59,
           "max_lv": 64
         },
         {
           "slot": 9,
-          "species": 302,
-          "name": "Sableye",
+          "species": 976,
+          "name": "Palossand",
           "min_lv": 59,
           "max_lv": 64
         },
         {
           "slot": 10,
-          "species": 530,
-          "name": "Excadrill",
+          "species": 561,
+          "name": "Sigilyph",
           "min_lv": 59,
           "max_lv": 64
         },
         {
           "slot": 11,
-          "species": 302,
-          "name": "Sableye",
+          "species": 976,
+          "name": "Palossand",
           "min_lv": 59,
           "max_lv": 64
         }
@@ -2708,8 +2708,8 @@
         },
         {
           "slot": 3,
-          "species": 450,
-          "name": "Hippowdon",
+          "species": 1067,
+          "name": "Runerigus",
           "min_lv": 59,
           "max_lv": 64
         },
@@ -2799,15 +2799,15 @@
         },
         {
           "slot": 3,
-          "species": 530,
-          "name": "Excadrill",
+          "species": 553,
+          "name": "Krookodile",
           "min_lv": 60,
           "max_lv": 64
         },
         {
           "slot": 4,
-          "species": 606,
-          "name": "Beheeyem",
+          "species": 563,
+          "name": "Cofagrigus",
           "min_lv": 60,
           "max_lv": 64
         },
@@ -2820,43 +2820,43 @@
         },
         {
           "slot": 6,
-          "species": 450,
-          "name": "Hippowdon",
+          "species": 623,
+          "name": "Golurk",
           "min_lv": 60,
           "max_lv": 64
         },
         {
           "slot": 7,
-          "species": 795,
-          "name": "Sandaconda",
+          "species": 344,
+          "name": "Claydol",
           "min_lv": 60,
           "max_lv": 64
         },
         {
           "slot": 8,
-          "species": 450,
-          "name": "Hippowdon",
+          "species": 623,
+          "name": "Golurk",
           "min_lv": 60,
           "max_lv": 64
         },
         {
           "slot": 9,
-          "species": 795,
-          "name": "Sandaconda",
+          "species": 344,
+          "name": "Claydol",
           "min_lv": 60,
           "max_lv": 64
         },
         {
           "slot": 10,
-          "species": 450,
-          "name": "Hippowdon",
+          "species": 623,
+          "name": "Golurk",
           "min_lv": 60,
           "max_lv": 64
         },
         {
           "slot": 11,
-          "species": 795,
-          "name": "Sandaconda",
+          "species": 344,
+          "name": "Claydol",
           "min_lv": 60,
           "max_lv": 64
         }
@@ -2911,8 +2911,8 @@
         },
         {
           "slot": 6,
-          "species": 437,
-          "name": "Bronzong",
+          "species": 1067,
+          "name": "Runerigus",
           "min_lv": 60,
           "max_lv": 64
         },
@@ -2925,8 +2925,8 @@
         },
         {
           "slot": 8,
-          "species": 437,
-          "name": "Bronzong",
+          "species": 1067,
+          "name": "Runerigus",
           "min_lv": 60,
           "max_lv": 64
         },
@@ -2939,8 +2939,8 @@
         },
         {
           "slot": 10,
-          "species": 437,
-          "name": "Bronzong",
+          "species": 1067,
+          "name": "Runerigus",
           "min_lv": 60,
           "max_lv": 64
         },
@@ -2974,8 +2974,8 @@
         },
         {
           "slot": 2,
-          "species": 530,
-          "name": "Excadrill",
+          "species": 563,
+          "name": "Cofagrigus",
           "min_lv": 60,
           "max_lv": 64
         },
@@ -3002,43 +3002,43 @@
         },
         {
           "slot": 6,
-          "species": 795,
-          "name": "Sandaconda",
+          "species": 623,
+          "name": "Golurk",
           "min_lv": 60,
           "max_lv": 64
         },
         {
           "slot": 7,
-          "species": 606,
-          "name": "Beheeyem",
+          "species": 553,
+          "name": "Krookodile",
           "min_lv": 60,
           "max_lv": 64
         },
         {
           "slot": 8,
-          "species": 795,
-          "name": "Sandaconda",
+          "species": 623,
+          "name": "Golurk",
           "min_lv": 60,
           "max_lv": 64
         },
         {
           "slot": 9,
-          "species": 606,
-          "name": "Beheeyem",
+          "species": 553,
+          "name": "Krookodile",
           "min_lv": 60,
           "max_lv": 64
         },
         {
           "slot": 10,
-          "species": 795,
-          "name": "Sandaconda",
+          "species": 623,
+          "name": "Golurk",
           "min_lv": 60,
           "max_lv": 64
         },
         {
           "slot": 11,
-          "species": 606,
-          "name": "Beheeyem",
+          "species": 553,
+          "name": "Krookodile",
           "min_lv": 60,
           "max_lv": 64
         }
@@ -3086,8 +3086,8 @@
         },
         {
           "slot": 5,
-          "species": 450,
-          "name": "Hippowdon",
+          "species": 1067,
+          "name": "Runerigus",
           "min_lv": 61,
           "max_lv": 65
         },
@@ -3142,8 +3142,8 @@
       "grass_slots": [
         {
           "slot": 0,
-          "species": 323,
-          "name": "Camerupt",
+          "species": 906,
+          "name": "Rabsca",
           "min_lv": 60,
           "max_lv": 65
         },
@@ -3177,8 +3177,8 @@
         },
         {
           "slot": 5,
-          "species": 38,
-          "name": "Ninetales",
+          "species": 1067,
+          "name": "Runerigus",
           "min_lv": 60,
           "max_lv": 65
         },
@@ -3359,8 +3359,8 @@
         },
         {
           "slot": 5,
-          "species": 832,
-          "name": "Armarouge",
+          "species": 906,
+          "name": "Rabsca",
           "min_lv": 61,
           "max_lv": 65
         },
@@ -3443,8 +3443,8 @@
         },
         {
           "slot": 4,
-          "species": 609,
-          "name": "Chandelure",
+          "species": 833,
+          "name": "Ceruledge",
           "min_lv": 61,
           "max_lv": 65
         },
@@ -3520,8 +3520,8 @@
         },
         {
           "slot": 2,
-          "species": 606,
-          "name": "Beheeyem",
+          "species": 324,
+          "name": "Torkoal",
           "min_lv": 61,
           "max_lv": 65
         },
@@ -3534,8 +3534,8 @@
         },
         {
           "slot": 4,
-          "species": 832,
-          "name": "Armarouge",
+          "species": 637,
+          "name": "Volcarona",
           "min_lv": 61,
           "max_lv": 65
         },
@@ -3618,8 +3618,8 @@
         },
         {
           "slot": 3,
-          "species": 609,
-          "name": "Chandelure",
+          "species": 330,
+          "name": "Flygon",
           "min_lv": 61,
           "max_lv": 65
         },
@@ -3632,8 +3632,8 @@
         },
         {
           "slot": 5,
-          "species": 323,
-          "name": "Camerupt",
+          "species": 563,
+          "name": "Cofagrigus",
           "min_lv": 61,
           "max_lv": 65
         },
@@ -3716,8 +3716,8 @@
         },
         {
           "slot": 4,
-          "species": 832,
-          "name": "Armarouge",
+          "species": 561,
+          "name": "Sigilyph",
           "min_lv": 62,
           "max_lv": 65
         },
@@ -3800,8 +3800,8 @@
         },
         {
           "slot": 3,
-          "species": 609,
-          "name": "Chandelure",
+          "species": 553,
+          "name": "Krookodile",
           "min_lv": 62,
           "max_lv": 65
         },
@@ -3905,15 +3905,15 @@
         },
         {
           "slot": 5,
-          "species": 609,
-          "name": "Chandelure",
+          "species": 976,
+          "name": "Palossand",
           "min_lv": 62,
           "max_lv": 65
         },
         {
           "slot": 6,
-          "species": 832,
-          "name": "Armarouge",
+          "species": 553,
+          "name": "Krookodile",
           "min_lv": 62,
           "max_lv": 65
         },
@@ -3926,8 +3926,8 @@
         },
         {
           "slot": 8,
-          "species": 832,
-          "name": "Armarouge",
+          "species": 553,
+          "name": "Krookodile",
           "min_lv": 62,
           "max_lv": 65
         },
@@ -3940,8 +3940,8 @@
         },
         {
           "slot": 10,
-          "species": 832,
-          "name": "Armarouge",
+          "species": 553,
+          "name": "Krookodile",
           "min_lv": 62,
           "max_lv": 65
         },
@@ -3982,8 +3982,8 @@
         },
         {
           "slot": 3,
-          "species": 329,
-          "name": "Vibrava",
+          "species": 563,
+          "name": "Cofagrigus",
           "min_lv": 33,
           "max_lv": 36
         },
@@ -4073,15 +4073,15 @@
         },
         {
           "slot": 3,
-          "species": 529,
-          "name": "Drilbur",
+          "species": 562,
+          "name": "Yamask",
           "min_lv": 33,
           "max_lv": 37
         },
         {
           "slot": 4,
-          "species": 95,
-          "name": "Onix",
+          "species": 28,
+          "name": "Sandslash",
           "min_lv": 33,
           "max_lv": 37
         },
@@ -4094,8 +4094,8 @@
         },
         {
           "slot": 6,
-          "species": 881,
-          "name": "Bramblin",
+          "species": 561,
+          "name": "Sigilyph",
           "min_lv": 33,
           "max_lv": 37
         },
@@ -4108,8 +4108,8 @@
         },
         {
           "slot": 8,
-          "species": 881,
-          "name": "Bramblin",
+          "species": 561,
+          "name": "Sigilyph",
           "min_lv": 33,
           "max_lv": 37
         },
@@ -4122,8 +4122,8 @@
         },
         {
           "slot": 10,
-          "species": 881,
-          "name": "Bramblin",
+          "species": 561,
+          "name": "Sigilyph",
           "min_lv": 33,
           "max_lv": 37
         },
@@ -4158,8 +4158,8 @@
         },
         {
           "slot": 2,
-          "species": 329,
-          "name": "Vibrava",
+          "species": 563,
+          "name": "Cofagrigus",
           "min_lv": 34,
           "max_lv": 37
         },
@@ -4186,8 +4186,8 @@
         },
         {
           "slot": 6,
-          "species": 599,
-          "name": "Klink",
+          "species": 343,
+          "name": "Baltoy",
           "min_lv": 34,
           "max_lv": 37
         },
@@ -4200,8 +4200,8 @@
         },
         {
           "slot": 8,
-          "species": 599,
-          "name": "Klink",
+          "species": 343,
+          "name": "Baltoy",
           "min_lv": 34,
           "max_lv": 37
         },
@@ -4214,8 +4214,8 @@
         },
         {
           "slot": 10,
-          "species": 599,
-          "name": "Klink",
+          "species": 343,
+          "name": "Baltoy",
           "min_lv": 34,
           "max_lv": 37
         },
@@ -4277,8 +4277,8 @@
         },
         {
           "slot": 6,
-          "species": 529,
-          "name": "Drilbur",
+          "species": 562,
+          "name": "Yamask",
           "min_lv": 34,
           "max_lv": 37
         },
@@ -4291,8 +4291,8 @@
         },
         {
           "slot": 8,
-          "species": 529,
-          "name": "Drilbur",
+          "species": 562,
+          "name": "Yamask",
           "min_lv": 34,
           "max_lv": 37
         },
@@ -4305,8 +4305,8 @@
         },
         {
           "slot": 10,
-          "species": 529,
-          "name": "Drilbur",
+          "species": 562,
+          "name": "Yamask",
           "min_lv": 34,
           "max_lv": 37
         },
@@ -4347,8 +4347,8 @@
         },
         {
           "slot": 3,
-          "species": 329,
-          "name": "Vibrava",
+          "species": 605,
+          "name": "Elgyem",
           "min_lv": 35,
           "max_lv": 38
         },
@@ -4368,43 +4368,43 @@
         },
         {
           "slot": 6,
-          "species": 881,
-          "name": "Bramblin",
+          "species": 880,
+          "name": "Sandygast",
           "min_lv": 35,
           "max_lv": 38
         },
         {
           "slot": 7,
-          "species": 599,
-          "name": "Klink",
+          "species": 622,
+          "name": "Golett",
           "min_lv": 35,
           "max_lv": 38
         },
         {
           "slot": 8,
-          "species": 881,
-          "name": "Bramblin",
+          "species": 880,
+          "name": "Sandygast",
           "min_lv": 35,
           "max_lv": 38
         },
         {
           "slot": 9,
-          "species": 599,
-          "name": "Klink",
+          "species": 622,
+          "name": "Golett",
           "min_lv": 35,
           "max_lv": 38
         },
         {
           "slot": 10,
-          "species": 881,
-          "name": "Bramblin",
+          "species": 880,
+          "name": "Sandygast",
           "min_lv": 35,
           "max_lv": 38
         },
         {
           "slot": 11,
-          "species": 599,
-          "name": "Klink",
+          "species": 622,
+          "name": "Golett",
           "min_lv": 35,
           "max_lv": 38
         }
@@ -4439,8 +4439,8 @@
         },
         {
           "slot": 3,
-          "species": 557,
-          "name": "Dwebble",
+          "species": 551,
+          "name": "Sandile",
           "min_lv": 22,
           "max_lv": 25
         },
@@ -4460,8 +4460,8 @@
         },
         {
           "slot": 6,
-          "species": 177,
-          "name": "Natu",
+          "species": 880,
+          "name": "Sandygast",
           "min_lv": 22,
           "max_lv": 25
         },
@@ -4474,8 +4474,8 @@
         },
         {
           "slot": 8,
-          "species": 177,
-          "name": "Natu",
+          "species": 880,
+          "name": "Sandygast",
           "min_lv": 22,
           "max_lv": 25
         },
@@ -4488,8 +4488,8 @@
         },
         {
           "slot": 10,
-          "species": 177,
-          "name": "Natu",
+          "species": 880,
+          "name": "Sandygast",
           "min_lv": 22,
           "max_lv": 25
         },
@@ -4530,8 +4530,8 @@
         },
         {
           "slot": 3,
-          "species": 557,
-          "name": "Dwebble",
+          "species": 343,
+          "name": "Baltoy",
           "min_lv": 22,
           "max_lv": 25
         },
@@ -4544,8 +4544,8 @@
         },
         {
           "slot": 5,
-          "species": 881,
-          "name": "Bramblin",
+          "species": 622,
+          "name": "Golett",
           "min_lv": 22,
           "max_lv": 25
         },
@@ -6993,8 +6993,8 @@
         },
         {
           "slot": 5,
-          "species": 619,
-          "name": "Mienfoo",
+          "species": 621,
+          "name": "Druddigon",
           "min_lv": 47,
           "max_lv": 51
         },
@@ -7056,8 +7056,8 @@
         },
         {
           "slot": 1,
-          "species": 633,
-          "name": "Deino",
+          "species": 631,
+          "name": "Heatmor",
           "min_lv": 47,
           "max_lv": 51
         },
@@ -7070,8 +7070,8 @@
         },
         {
           "slot": 3,
-          "species": 552,
-          "name": "Krokorok",
+          "species": 530,
+          "name": "Excadrill",
           "min_lv": 47,
           "max_lv": 51
         },
@@ -7084,8 +7084,8 @@
         },
         {
           "slot": 5,
-          "species": 622,
-          "name": "Golett",
+          "species": 611,
+          "name": "Fraxure",
           "min_lv": 47,
           "max_lv": 51
         },
@@ -7098,8 +7098,8 @@
         },
         {
           "slot": 7,
-          "species": 95,
-          "name": "Onix",
+          "species": 533,
+          "name": "Gurdurr",
           "min_lv": 47,
           "max_lv": 51
         },
@@ -7112,8 +7112,8 @@
         },
         {
           "slot": 9,
-          "species": 95,
-          "name": "Onix",
+          "species": 533,
+          "name": "Gurdurr",
           "min_lv": 47,
           "max_lv": 51
         },
@@ -7126,8 +7126,8 @@
         },
         {
           "slot": 11,
-          "species": 95,
-          "name": "Onix",
+          "species": 533,
+          "name": "Gurdurr",
           "min_lv": 47,
           "max_lv": 51
         }
@@ -7156,8 +7156,8 @@
         },
         {
           "slot": 3,
-          "species": 622,
-          "name": "Golett",
+          "species": 634,
+          "name": "Zweilous",
           "min_lv": 48,
           "max_lv": 52
         },
@@ -7184,8 +7184,8 @@
         },
         {
           "slot": 7,
-          "species": 622,
-          "name": "Golett",
+          "species": 634,
+          "name": "Zweilous",
           "min_lv": 48,
           "max_lv": 52
         },
@@ -7423,8 +7423,8 @@
         },
         {
           "slot": 7,
-          "species": 344,
-          "name": "Claydol",
+          "species": 525,
+          "name": "Boldore",
           "min_lv": 48,
           "max_lv": 52
         },
@@ -7437,8 +7437,8 @@
         },
         {
           "slot": 9,
-          "species": 344,
-          "name": "Claydol",
+          "species": 525,
+          "name": "Boldore",
           "min_lv": 48,
           "max_lv": 52
         },
@@ -7451,8 +7451,8 @@
         },
         {
           "slot": 11,
-          "species": 344,
-          "name": "Claydol",
+          "species": 525,
+          "name": "Boldore",
           "min_lv": 48,
           "max_lv": 52
         }
@@ -7474,8 +7474,8 @@
         },
         {
           "slot": 2,
-          "species": 444,
-          "name": "Gabite",
+          "species": 531,
+          "name": "Audino",
           "min_lv": 48,
           "max_lv": 52
         },
@@ -7516,8 +7516,8 @@
         },
         {
           "slot": 8,
-          "species": 444,
-          "name": "Gabite",
+          "species": 531,
+          "name": "Audino",
           "min_lv": 48,
           "max_lv": 52
         },
@@ -7572,15 +7572,15 @@
         },
         {
           "slot": 3,
-          "species": 623,
-          "name": "Golurk",
+          "species": 631,
+          "name": "Heatmor",
           "min_lv": 48,
           "max_lv": 52
         },
         {
           "slot": 4,
-          "species": 553,
-          "name": "Krookodile",
+          "species": 530,
+          "name": "Excadrill",
           "min_lv": 48,
           "max_lv": 52
         },
@@ -7651,8 +7651,8 @@
         },
         {
           "slot": 2,
-          "species": 444,
-          "name": "Gabite",
+          "species": 531,
+          "name": "Audino",
           "min_lv": 48,
           "max_lv": 52
         },
@@ -7693,8 +7693,8 @@
         },
         {
           "slot": 8,
-          "species": 444,
-          "name": "Gabite",
+          "species": 531,
+          "name": "Audino",
           "min_lv": 48,
           "max_lv": 52
         },
@@ -7742,15 +7742,15 @@
         },
         {
           "slot": 2,
-          "species": 627,
-          "name": "Rufflet",
+          "species": 634,
+          "name": "Zweilous",
           "min_lv": 48,
           "max_lv": 52
         },
         {
           "slot": 3,
-          "species": 629,
-          "name": "Vullaby",
+          "species": 621,
+          "name": "Druddigon",
           "min_lv": 48,
           "max_lv": 52
         },
@@ -7770,8 +7770,8 @@
         },
         {
           "slot": 6,
-          "species": 626,
-          "name": "Bouffalant",
+          "species": 632,
+          "name": "Durant",
           "min_lv": 48,
           "max_lv": 52
         },
@@ -7784,8 +7784,8 @@
         },
         {
           "slot": 8,
-          "species": 626,
-          "name": "Bouffalant",
+          "species": 632,
+          "name": "Durant",
           "min_lv": 48,
           "max_lv": 52
         },
@@ -7798,8 +7798,8 @@
         },
         {
           "slot": 10,
-          "species": 626,
-          "name": "Bouffalant",
+          "species": 632,
+          "name": "Durant",
           "min_lv": 48,
           "max_lv": 52
         },
@@ -7835,15 +7835,15 @@
         },
         {
           "slot": 3,
-          "species": 627,
-          "name": "Rufflet",
+          "species": 634,
+          "name": "Zweilous",
           "min_lv": 49,
           "max_lv": 53
         },
         {
           "slot": 4,
-          "species": 629,
-          "name": "Vullaby",
+          "species": 525,
+          "name": "Boldore",
           "min_lv": 49,
           "max_lv": 53
         },
@@ -7863,15 +7863,15 @@
         },
         {
           "slot": 7,
-          "species": 627,
-          "name": "Rufflet",
+          "species": 634,
+          "name": "Zweilous",
           "min_lv": 49,
           "max_lv": 53
         },
         {
           "slot": 8,
-          "species": 629,
-          "name": "Vullaby",
+          "species": 525,
+          "name": "Boldore",
           "min_lv": 49,
           "max_lv": 53
         },
@@ -7884,8 +7884,8 @@
         },
         {
           "slot": 10,
-          "species": 629,
-          "name": "Vullaby",
+          "species": 525,
+          "name": "Boldore",
           "min_lv": 49,
           "max_lv": 53
         },
@@ -7940,50 +7940,50 @@
         },
         {
           "slot": 5,
-          "species": 448,
-          "name": "Lucario",
+          "species": 611,
+          "name": "Fraxure",
           "min_lv": 48,
           "max_lv": 52
         },
         {
           "slot": 6,
-          "species": 330,
-          "name": "Flygon",
+          "species": 620,
+          "name": "Mienshao",
           "min_lv": 48,
           "max_lv": 52
         },
         {
           "slot": 7,
-          "species": 227,
-          "name": "Skarmory",
+          "species": 631,
+          "name": "Heatmor",
           "min_lv": 48,
           "max_lv": 52
         },
         {
           "slot": 8,
-          "species": 330,
-          "name": "Flygon",
+          "species": 620,
+          "name": "Mienshao",
           "min_lv": 48,
           "max_lv": 52
         },
         {
           "slot": 9,
-          "species": 227,
-          "name": "Skarmory",
+          "species": 631,
+          "name": "Heatmor",
           "min_lv": 48,
           "max_lv": 52
         },
         {
           "slot": 10,
-          "species": 330,
-          "name": "Flygon",
+          "species": 620,
+          "name": "Mienshao",
           "min_lv": 48,
           "max_lv": 52
         },
         {
           "slot": 11,
-          "species": 227,
-          "name": "Skarmory",
+          "species": 631,
+          "name": "Heatmor",
           "min_lv": 48,
           "max_lv": 52
         }
@@ -8019,15 +8019,15 @@
         },
         {
           "slot": 4,
-          "species": 552,
-          "name": "Krokorok",
+          "species": 530,
+          "name": "Excadrill",
           "min_lv": 49,
           "max_lv": 53
         },
         {
           "slot": 5,
-          "species": 619,
-          "name": "Mienfoo",
+          "species": 611,
+          "name": "Fraxure",
           "min_lv": 49,
           "max_lv": 53
         },
@@ -8047,29 +8047,29 @@
         },
         {
           "slot": 8,
-          "species": 552,
-          "name": "Krokorok",
+          "species": 530,
+          "name": "Excadrill",
           "min_lv": 49,
           "max_lv": 53
         },
         {
           "slot": 9,
-          "species": 619,
-          "name": "Mienfoo",
+          "species": 611,
+          "name": "Fraxure",
           "min_lv": 49,
           "max_lv": 53
         },
         {
           "slot": 10,
-          "species": 552,
-          "name": "Krokorok",
+          "species": 530,
+          "name": "Excadrill",
           "min_lv": 49,
           "max_lv": 53
         },
         {
           "slot": 11,
-          "species": 619,
-          "name": "Mienfoo",
+          "species": 611,
+          "name": "Fraxure",
           "min_lv": 49,
           "max_lv": 53
         }
@@ -8103,15 +8103,15 @@
         },
         {
           "slot": 3,
-          "species": 553,
-          "name": "Krookodile",
+          "species": 634,
+          "name": "Zweilous",
           "min_lv": 49,
           "max_lv": 53
         },
         {
           "slot": 4,
-          "species": 623,
-          "name": "Golurk",
+          "species": 621,
+          "name": "Druddigon",
           "min_lv": 49,
           "max_lv": 53
         },
@@ -8189,15 +8189,15 @@
         },
         {
           "slot": 3,
-          "species": 552,
-          "name": "Krokorok",
+          "species": 634,
+          "name": "Zweilous",
           "min_lv": 50,
           "max_lv": 54
         },
         {
           "slot": 4,
-          "species": 619,
-          "name": "Mienfoo",
+          "species": 525,
+          "name": "Boldore",
           "min_lv": 50,
           "max_lv": 54
         },
@@ -8217,15 +8217,15 @@
         },
         {
           "slot": 7,
-          "species": 552,
-          "name": "Krokorok",
+          "species": 634,
+          "name": "Zweilous",
           "min_lv": 50,
           "max_lv": 54
         },
         {
           "slot": 8,
-          "species": 619,
-          "name": "Mienfoo",
+          "species": 525,
+          "name": "Boldore",
           "min_lv": 50,
           "max_lv": 54
         },
@@ -8238,8 +8238,8 @@
         },
         {
           "slot": 10,
-          "species": 619,
-          "name": "Mienfoo",
+          "species": 525,
+          "name": "Boldore",
           "min_lv": 50,
           "max_lv": 54
         },
@@ -8442,8 +8442,8 @@
         },
         {
           "slot": 5,
-          "species": 627,
-          "name": "Rufflet",
+          "species": 611,
+          "name": "Fraxure",
           "min_lv": 49,
           "max_lv": 53
         },
@@ -8528,8 +8528,8 @@
         },
         {
           "slot": 5,
-          "species": 627,
-          "name": "Rufflet",
+          "species": 611,
+          "name": "Fraxure",
           "min_lv": 50,
           "max_lv": 54
         },
@@ -8556,8 +8556,8 @@
         },
         {
           "slot": 9,
-          "species": 627,
-          "name": "Rufflet",
+          "species": 611,
+          "name": "Fraxure",
           "min_lv": 50,
           "max_lv": 54
         },
@@ -8570,8 +8570,8 @@
         },
         {
           "slot": 11,
-          "species": 627,
-          "name": "Rufflet",
+          "species": 611,
+          "name": "Fraxure",
           "min_lv": 50,
           "max_lv": 54
         }
@@ -8612,8 +8612,8 @@
         },
         {
           "slot": 4,
-          "species": 567,
-          "name": "Archeops",
+          "species": 620,
+          "name": "Mienshao",
           "min_lv": 50,
           "max_lv": 54
         },
@@ -8633,8 +8633,8 @@
         },
         {
           "slot": 7,
-          "species": 227,
-          "name": "Skarmory",
+          "species": 625,
+          "name": "Bisharp",
           "min_lv": 50,
           "max_lv": 54
         },
@@ -8647,8 +8647,8 @@
         },
         {
           "slot": 9,
-          "species": 227,
-          "name": "Skarmory",
+          "species": 625,
+          "name": "Bisharp",
           "min_lv": 50,
           "max_lv": 54
         },
@@ -8661,8 +8661,8 @@
         },
         {
           "slot": 11,
-          "species": 227,
-          "name": "Skarmory",
+          "species": 625,
+          "name": "Bisharp",
           "min_lv": 50,
           "max_lv": 54
         }
@@ -8705,8 +8705,8 @@
         },
         {
           "slot": 5,
-          "species": 227,
-          "name": "Skarmory",
+          "species": 620,
+          "name": "Mienshao",
           "min_lv": 51,
           "max_lv": 55
         },
@@ -8733,22 +8733,22 @@
         },
         {
           "slot": 9,
-          "species": 227,
-          "name": "Skarmory",
+          "species": 620,
+          "name": "Mienshao",
           "min_lv": 51,
           "max_lv": 55
         },
         {
           "slot": 10,
-          "species": 227,
-          "name": "Skarmory",
+          "species": 620,
+          "name": "Mienshao",
           "min_lv": 51,
           "max_lv": 55
         },
         {
           "slot": 11,
-          "species": 227,
-          "name": "Skarmory",
+          "species": 620,
+          "name": "Mienshao",
           "min_lv": 51,
           "max_lv": 55
         }
@@ -8768,8 +8768,8 @@
         },
         {
           "slot": 1,
-          "species": 612,
-          "name": "Haxorus",
+          "species": 628,
+          "name": "Braviary",
           "min_lv": 50,
           "max_lv": 54
         },
@@ -8796,50 +8796,50 @@
         },
         {
           "slot": 5,
-          "species": 534,
-          "name": "Conkeldurr",
+          "species": 630,
+          "name": "Mandibuzz",
           "min_lv": 50,
           "max_lv": 54
         },
         {
           "slot": 6,
-          "species": 448,
-          "name": "Lucario",
+          "species": 398,
+          "name": "Staraptor",
           "min_lv": 50,
           "max_lv": 54
         },
         {
           "slot": 7,
-          "species": 475,
-          "name": "Gallade",
+          "species": 715,
+          "name": "Talonflame",
           "min_lv": 50,
           "max_lv": 54
         },
         {
           "slot": 8,
-          "species": 448,
-          "name": "Lucario",
+          "species": 398,
+          "name": "Staraptor",
           "min_lv": 50,
           "max_lv": 54
         },
         {
           "slot": 9,
-          "species": 475,
-          "name": "Gallade",
+          "species": 715,
+          "name": "Talonflame",
           "min_lv": 50,
           "max_lv": 54
         },
         {
           "slot": 10,
-          "species": 448,
-          "name": "Lucario",
+          "species": 398,
+          "name": "Staraptor",
           "min_lv": 50,
           "max_lv": 54
         },
         {
           "slot": 11,
-          "species": 475,
-          "name": "Gallade",
+          "species": 715,
+          "name": "Talonflame",
           "min_lv": 50,
           "max_lv": 54
         }
@@ -8945,36 +8945,36 @@
         },
         {
           "slot": 1,
-          "species": 553,
-          "name": "Krookodile",
+          "species": 620,
+          "name": "Mienshao",
           "min_lv": 50,
           "max_lv": 54
         },
         {
           "slot": 2,
-          "species": 623,
-          "name": "Golurk",
+          "species": 628,
+          "name": "Braviary",
           "min_lv": 50,
           "max_lv": 54
         },
         {
           "slot": 3,
-          "species": 609,
-          "name": "Chandelure",
+          "species": 625,
+          "name": "Bisharp",
           "min_lv": 50,
           "max_lv": 54
         },
         {
           "slot": 4,
-          "species": 637,
-          "name": "Volcarona",
+          "species": 530,
+          "name": "Excadrill",
           "min_lv": 50,
           "max_lv": 54
         },
         {
           "slot": 5,
-          "species": 635,
-          "name": "Hydreigon",
+          "species": 526,
+          "name": "Gigalith",
           "min_lv": 50,
           "max_lv": 54
         },
@@ -8987,8 +8987,8 @@
         },
         {
           "slot": 7,
-          "species": 604,
-          "name": "Eelektross",
+          "species": 630,
+          "name": "Mandibuzz",
           "min_lv": 50,
           "max_lv": 54
         },
@@ -9001,8 +9001,8 @@
         },
         {
           "slot": 9,
-          "species": 604,
-          "name": "Eelektross",
+          "species": 630,
+          "name": "Mandibuzz",
           "min_lv": 50,
           "max_lv": 54
         },
@@ -9015,8 +9015,8 @@
         },
         {
           "slot": 11,
-          "species": 604,
-          "name": "Eelektross",
+          "species": 630,
+          "name": "Mandibuzz",
           "min_lv": 50,
           "max_lv": 54
         }
@@ -9038,15 +9038,15 @@
         },
         {
           "slot": 2,
-          "species": 552,
-          "name": "Krokorok",
+          "species": 620,
+          "name": "Mienshao",
           "min_lv": 51,
           "max_lv": 55
         },
         {
           "slot": 3,
-          "species": 609,
-          "name": "Chandelure",
+          "species": 625,
+          "name": "Bisharp",
           "min_lv": 51,
           "max_lv": 55
         },
@@ -9066,8 +9066,8 @@
         },
         {
           "slot": 6,
-          "species": 552,
-          "name": "Krokorok",
+          "species": 620,
+          "name": "Mienshao",
           "min_lv": 51,
           "max_lv": 55
         },
@@ -9129,8 +9129,8 @@
         },
         {
           "slot": 2,
-          "species": 612,
-          "name": "Haxorus",
+          "species": 634,
+          "name": "Zweilous",
           "min_lv": 51,
           "max_lv": 55
         },

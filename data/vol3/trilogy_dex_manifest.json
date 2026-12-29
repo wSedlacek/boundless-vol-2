@@ -2343,9 +2343,9 @@
         "Elgyem",
         "Golett",
         "Honedge",
+        "Rellor",
         "Sandile",
-        "Sandshrew",
-        "Trapinch",
+        "Sandygast",
         "Yamask"
       ],
       "bw2_species": [
@@ -2363,19 +2363,20 @@
         "Baltoy",
         "Honedge",
         "Sandile",
-        "Trapinch",
         "Yamask"
       ],
       "migrated_out": [
         "Elgyem",
         "Golett",
-        "Sandshrew"
+        "Rellor",
+        "Sandygast"
       ],
       "newcomers": [
         "Bronzor",
         "Cubone",
         "Helioptile",
-        "Larvesta"
+        "Larvesta",
+        "Trapinch"
       ],
       "succession_note": "Yamask, Baltoy, Honedge & Sandile endure inside the buried ruins while Helioptile, Cubone & Bronzor move in.",
       "has_vol3_overlay": true

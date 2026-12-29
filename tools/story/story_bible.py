@@ -1,15 +1,10 @@
 #!/usr/bin/env python3
 """Character dossier builder, story timeline memory engine, scene ledger, and continuity validator.
 
-Powers the N+2 Storytelling Skill (`Director` + `Narrator` + `N` Character Actors):
+Powers the storytelling ensemble. The director sees the full scene brief.
+Actors receive a restricted dossier with --as-of. Untimed dossiers, including
+ROM samples and full relationships, are for editorial reference only.
 
-  - `list-scenes`:      Show all ordered scenes (by act or segment) with recorded/unrecorded status
-  - `scene-brief`:      Produce the Director/Narrator/Cast briefing packet for any scene
-  - `dossier`:          Build a time-gated Character Actor seed packet (`--as-of <scene_id>`) with:
-                          * identity, voice cadence, motives, relationships, arc state
-                          * REAL verbatim canonical dialogue examples pulled from BW1/BW2 ROMs & johto_catalog.sqlite
-                          * chronological on-screen AND off-screen history strictly UP TO `--as-of` (zero future spoilers!)
-                          * accumulated memories from every earlier recorded scene in `data/vol3/story/scenes/`
   - `record-scene`:     Validate and commit a performed scene JSON into `data/vol3/story/scenes/<id>.json`
                         (enforces voiceless Hilbert/Rosa, black-box narration-only, 34-char Gen 5 line budget,
                         `de-aify-prose` lint, and optional `stage_inspect` path/collision verification)
@@ -55,14 +50,14 @@ AI_TELL_WORDS = (
     "seamless", "seamlessly", "leverage", "leveraging", "foster",
     "fostering", "elevate", "embark", "navigate", "landscape", "palpable",
     "vibrant", "robust", "holistic", "poised", "resonate", "crucial",
-    "harness", "paving the way", "at the end of the day", "in today's world",
+    "harness", "the way", "paving the way", "at the end of the day", "in today's world",
 )
 
 SPEAKER_PREFIX_RE = re.compile(
     r"(?:^|\[PAGE\])\s*(?:Mom|Bianca|N|Colress|Cheren|Ghetsis|Hugh|Eusine|Morty|Clair|Silver|Juniper|Sailor|Sage|Hilbert|Rosa|Slowpoke|\[HILBERT\]'s\s+Mom|\[ROSA\]'s\s+Mom|\[HILBERT\]|\[ROSA\])\s*:"
 )
 VOICELESS_SPEECH_CLAIM_RE = re.compile(
-    r"\b(?:hilbert|rosa)\s+(?:said|spoke|told|explained|asked|answered|whispered|shouted|replied)\b"
+    r"(?:\b(?:hilbert|rosa)\b|\[(?:hilbert|rosa)\])\s+(?:said|spoke|told|explained|asked|answered|whispered|shouted|replied)\b"
     r"|\bbefore you spoke\b"
     r"|\bbarely said a word\b",
     re.IGNORECASE,
@@ -222,6 +217,19 @@ def extract_canonical_samples(
     return samples
 
 
+BRANCHES = {
+    "post_choice_reply": ("truth", "ideals"),
+    "cheren_dragon": ("normal", "paradox"),
+    "lead": ("rosa", "hilbert"),
+    "starter": ("grookey", "fennekin", "popplio"),
+}
+
+
+def _route(scenes, target):
+    ending = target.get("ending")
+    return [s for s in scenes if not s.get("ending") or s["ending"] == ending]
+
+
 def build_character_dossier(
     char_id: str,
     *,
@@ -231,6 +239,7 @@ def build_character_dossier(
     timeline_data: dict[str, Any] | None = None,
     scenes_dir: Path = SCENES_DIR,
     include_rom_samples: bool = True,
+    branches: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     """Assemble the complete, strictly time-gated character seed packet for a Character Actor subagent."""
     chars_doc = characters_data or load_characters()
@@ -253,11 +262,26 @@ def build_character_dossier(
         if cutoff_order is None:
             raise KeyError(f"Unknown scene_id {as_of_scene!r}; available: {', '.join(s['id'] for s in scenes)}")
 
-    # Strictly filter history to scenes BEFORE `as_of_scene` + `offscreen_before` OF `as_of_scene`
-    # so the character knows everything up to walking onto stage — and ZERO future spoilers!
+    choices = branches or {}
+    for group, value in choices.items():
+        if value not in BRANCHES.get(group, ()):
+            raise ValueError(f"Unknown story branch {group}={value}")
+
+    # At Accumula the returning Trainer remembers the journey. The boy
+    # standing opposite him has lived only up to their first meeting.
+    if target_scene_obj:
+        scenes = _route(scenes, target_scene_obj)
+        reset = target_scene_obj.get("memory_reset", {}).get(key)
+        if reset:
+            cutoff_order = next(int(s["order"]) for s in scenes if s["id"] == reset)
+    else:
+        scenes = _route(scenes, {})
+
     past_onscreen: list[dict[str, Any]] = []
     past_offscreen: list[dict[str, Any]] = []
     recorded_memories: list[dict[str, Any]] = []
+    relationships = {}
+    objective = spec.get("starting_motive")
 
     for sc in scenes:
         sc_order = int(sc["order"])
@@ -279,45 +303,57 @@ def build_character_dossier(
         if cutoff_order is not None and sc_order == cutoff_order:
             continue
 
-        if key in [c.lower() for c in (sc.get("cast") or [])]:
-            past_onscreen.append(
-                {
-                    "scene_id": sc["id"],
-                    "act": sc["act"],
-                    "title": sc["title"],
-                    "location": sc["location_name"],
-                    "outcomes": sc.get("required_outcomes") or [],
-                }
-            )
+        rec = load_recorded_scene(sc["id"], scenes_dir=scenes_dir) or {}
+        update = rec.get("character_updates", {}).get(key)
+        state = rec.get("character_state", {}).get(key, {})
+        relationships.update(state.get("relationships", {}))
+        objective = state.get("objective", objective)
+        spoken, heard = [], []
+        for beat in rec.get("beats", []):
+            if not beat.get("text") or beat.get("optional"):
+                continue
+            group = beat.get("branch_group")
+            if group and choices.get(group) != beat["branch"]:
+                continue
+            if beat.get("speaker") == key:
+                spoken.append(beat["text"])
+            elif key in beat.get("witnesses", []):
+                heard.append(beat["text"])
+        if spoken or heard or update:
+            recorded_memories.append({
+                "scene_id": sc["id"], "lines_spoken": spoken, "lines_heard": heard, "update": update,
+            })
+        # Cast lists also include absent characters and possible visitors.
+        if spoken or heard or update or (sc.get("scene_mode") == "baseline" and key in sc["cast"]):
+            past_onscreen.append({
+                "scene_id": sc["id"], "act": sc["act"], "location": sc["location_name"],
+            })
 
-        rec = load_recorded_scene(sc["id"], scenes_dir=scenes_dir)
-        if rec is not None:
-            # Pull what this character actually said/did + any explicit character_updates recorded in the ledger
-            spoken: list[str] = []
-            for beat in rec.get("beats") or []:
-                if (beat.get("speaker") or "").lower() == key and beat.get("text"):
-                    spoken.append(beat["text"])
-            upd = (rec.get("character_updates") or {}).get(key)
-            if spoken or upd:
-                recorded_memories.append(
-                    {
-                        "scene_id": sc["id"],
-                        "title": sc["title"],
-                        "lines_spoken": spoken,
-                        "update": upd,
-                    }
-                )
-
-    # Filter arc_by_act strictly to COMPLETED prior acts when `as_of_scene` is set so
-    # future events inside the current act are NEVER spoiled (current-act progress comes
-    # strictly from `past_onscreen_scenes`, `offscreen_actions_to_date`, and `recorded_scene_memories`).
-    act_order = {"act1": 1, "act2": 2, "act3": 3}
-    visible_acts = spec.get("arc_by_act") or {}
-    if target_scene_obj is not None:
-        cur_act_num = act_order.get(target_scene_obj["act"], 3)
-        visible_acts = {k: v for k, v in visible_acts.items() if act_order.get(k, 99) < cur_act_num}
-
-    samples = extract_canonical_samples(spec, max_samples=max_samples) if include_rom_samples else []
+    visible_acts = spec.get("arc_by_act", {})
+    samples = []
+    rules = chars_doc["global_rules"]
+    profile = spec
+    if target_scene_obj:
+        # Static profiles describe the whole trilogy. Never pass those fields
+        # or arbitrary ROM excerpts to a performer at a point in time.
+        profile = {
+            "role": spec["display_name"], "relationships": relationships,
+            "core_motives": [objective] if objective else [],
+        }
+        rules = {k: rules[k] for k in (
+            "voiceless_protagonists", "never_acknowledge_voicelessness",
+            "black_boxes_narration_only", "white_balloons_character_speech_only",
+            "gen5_max_line_chars",
+        ) if k in rules}
+        by_act = {s["id"]: s["act"] for s in scenes}
+        current = next(s["act"] for s in scenes if int(s["order"]) == cutoff_order)
+        visible_acts = {}
+        for memory in recorded_memories:
+            act = by_act[memory["scene_id"]]
+            if act != current and memory["update"]:
+                visible_acts.setdefault(act, []).append(memory["update"])
+    elif include_rom_samples:
+        samples = extract_canonical_samples(spec, max_samples=max_samples)
 
     return {
         "character_id": spec["id"],
@@ -325,21 +361,21 @@ def build_character_dossier(
         "obj_id": spec["obj_id"],
         "voiceless": bool(spec["voiceless"]),
         "as_of_scene": as_of_scene,
-        "role": spec["role"],
-        "appearance_markers": spec.get("appearance_markers") or [],
+        "role": profile["role"],
+        "appearance_markers": profile.get("appearance_markers") or [],
         "voice_cadence": spec["voice_cadence"],
-        "speech_patterns": spec.get("speech_patterns") or [],
-        "never_says": spec.get("never_says") or [],
-        "core_motives": spec.get("core_motives") or [],
-        "flaws_and_blindspots": spec.get("flaws_and_blindspots") or [],
-        "physical_habits": spec.get("physical_habits") or [],
-        "relationships": spec.get("relationships") or {},
+        "speech_patterns": profile.get("speech_patterns") or [],
+        "never_says": profile.get("never_says") or [],
+        "core_motives": profile.get("core_motives") or [],
+        "flaws_and_blindspots": profile.get("flaws_and_blindspots") or [],
+        "physical_habits": profile.get("physical_habits") or [],
+        "relationships": profile.get("relationships") or {},
         "arc_so_far": visible_acts,
         "past_onscreen_scenes": past_onscreen,
         "offscreen_actions_to_date": past_offscreen,
         "recorded_scene_memories": recorded_memories,
         "canonical_verbatim_samples": samples,
-        "global_rules": chars_doc["global_rules"],
+        "global_rules": rules,
     }
 
 
@@ -359,6 +395,8 @@ def build_scene_brief(
     if idx is None:
         raise KeyError(f"Unknown scene_id {scene_id!r}")
     scene = scenes[idx]
+    scenes = _route(scenes, scene)
+    idx = scenes.index(scene)
     prev_scene = scenes[idx - 1] if idx > 0 else None
     next_scene = scenes[idx + 1] if idx + 1 < len(scenes) else None
 
@@ -383,7 +421,12 @@ def build_scene_brief(
         "scene_mode": scene.get("scene_mode", "new"),
         "modification_charter": scene.get("modification_charter"),
         "cast_details": cast_info,
-        "agent_count": len(cast_info) + 2,  # Director + Narrator + N Characters
+        "agent_count": len(cast_info) + 3,
+        "dramatic_turn": (cur_recorded or {}).get("dramatic_turn"),
+        "threads": {
+            name: keys for name, keys in tl_doc.get("threads", {}).items()
+            if any(b.get("key") in keys for b in (cur_recorded or {}).get("beats", []))
+        },
         "previous_scene": {
             "id": prev_scene["id"],
             "title": prev_scene["title"],
@@ -393,6 +436,8 @@ def build_scene_brief(
         if prev_scene
         else None,
         "next_scene": {"id": next_scene["id"], "title": next_scene["title"]} if next_scene else None,
+        "ending_routes": {s["ending"]: s["id"] for s in reversed(tl_doc["scenes"]) if s.get("ending")}
+        if scene_id == "S3-11" else {},
         "already_recorded": cur_recorded is not None,
         "global_rules": chars_doc["global_rules"],
     }
@@ -457,6 +502,30 @@ def validate_scene_payload(
             if not mod_plan.get("preserved_elements"):
                 errors.append("modification_plan.preserved_elements must list what stays untouched in the existing scene")
 
+    updates = payload.get("character_updates")
+    if not isinstance(updates, dict) or not updates:
+        errors.append("Missing character_updates")
+    else:
+        for cid, update in updates.items():
+            if cid not in chars or not isinstance(update, str) or not update.strip():
+                errors.append(f"Invalid character memory for {cid}")
+    if not isinstance(payload.get("dramatic_turn"), str) or not payload["dramatic_turn"].strip():
+        errors.append("Missing dramatic_turn")
+
+    states = payload.get("character_state", {})
+    if not isinstance(states, dict):
+        errors.append("character_state must map character IDs to state")
+        states = {}
+    for cid, state in states.items():
+        if not isinstance(state, dict) or not isinstance(state.get("relationships", {}), dict):
+            errors.append(f"Invalid character state for {cid}")
+            continue
+        if not isinstance(updates, dict) or cid not in updates or not state.get("objective"):
+            errors.append(f"Missing memory or objective for {cid}")
+        for other, view in state.get("relationships", {}).items():
+            if other not in chars or not view:
+                errors.append(f"Invalid relationship {cid} -> {other}")
+
     director_plan = payload.get("director_plan")
     if not isinstance(director_plan, dict):
         errors.append("Missing required 'director_plan' object")
@@ -494,8 +563,11 @@ def validate_scene_payload(
                     f"(change_budget={charter.get('change_budget')!r}), got {dlg_slots}. Trim to stay surgical."
                 )
 
-    the_way_count = 0
-    em_dash_count = 0
+    for group, options in BRANCHES.items():
+        variants = [b.get("branch") for b in beats if b.get("branch_group") == group]
+        counts = {variants.count(v) for v in options}
+        if variants and (0 in counts or len(counts) != 1 or (scene_mode == "modify" and counts != {1})):
+            errors.append(f"Incomplete or repeated alternatives for {group}")
 
     for i, beat in enumerate(beats):
         kind = beat.get("kind", "")
@@ -511,6 +583,13 @@ def validate_scene_payload(
                 errors.append(f"Beat[{i}]: invalid edit_op {beat['edit_op']!r}; expected {VALID_EDIT_OPS}")
             if beat["edit_op"] in ("insert_before", "insert_after", "replace_entry") and "target_msg_id" not in beat:
                 warnings.append(f"Beat[{i}]: edit_op={beat['edit_op']!r} should specify 'target_msg_id'")
+
+        for witness in beat.get("witnesses", []):
+            if witness not in chars or witness == speaker:
+                errors.append(f"Beat[{i}]: invalid witness {witness}")
+        if "branch_group" in beat or "branch" in beat:
+            if beat.get("branch") not in BRANCHES.get(beat.get("branch_group"), ()):
+                errors.append(f"Beat[{i}]: invalid branch group or option")
 
         # 1. Voiceless protagonists invariant (Hilbert & Rosa NEVER emit dialogue)
         if kind == "dialogue":
@@ -540,21 +619,22 @@ def validate_scene_payload(
 
         # 4. Gen 5 34-char line budget check
         if text and kind in ("narration", "dialogue"):
-            for page in text.replace("[SCROLL]", "\n").split("[PAGE]"):
+            expanded = text.replace("[ROSA]", "1234567").replace("[HILBERT]", "1234567")
+            for page in expanded.replace("[SCROLL]", "\n").split("[PAGE]"):
                 for line in page.split("\n"):
                     if len(line) > GEN5_MAX_LINE_WIDTH:
                         errors.append(
                             f"Beat[{i}]: line exceeds {GEN5_MAX_LINE_WIDTH} chars ({len(line)}): {line!r}"
                         )
 
-        # 5. De-AI-ify prose lint (Tier-2 words, "the way", em-dash density)
+        # 5. Prose and punctuation
         if text:
             lower = text.lower()
             for word in AI_TELL_WORDS:
                 if re.search(rf"\b{re.escape(word)}\b", lower):
                     errors.append(f"Beat[{i}]: AI-writing tell {word!r} in {text!r}")
-            the_way_count += len(re.findall(r"\bthe way\b", lower))
-            em_dash_count += text.count("--") + text.count("\u2014")
+            if re.search(r"--|[—–]", text):
+                errors.append(f"Beat[{i}]: prohibited dash character")
 
         # 6. Move beat structure
         if kind == "move":
@@ -562,11 +642,6 @@ def validate_scene_payload(
                 errors.append(f"Beat[{i}]: move beat missing 'actor'")
             if not beat.get("moves"):
                 errors.append(f"Beat[{i}]: move beat missing 'moves' list")
-
-    if the_way_count > 1:
-        warnings.append(f"de-aify-prose: 'the way' appears {the_way_count} times across scene")
-    if em_dash_count > max(4, len(beats)):
-        warnings.append(f"de-aify-prose: high dash density ({em_dash_count} dashes across {len(beats)} beats)")
 
     return {"ok": len(errors) == 0, "errors": errors, "warnings": warnings}
 
@@ -585,6 +660,7 @@ def check_continuity(
     if act:
         scenes = [s for s in scenes if s["act"] == act]
 
+    anchors = {}
     report_scenes: list[dict[str, Any]] = []
     all_errors: list[str] = []
     all_warnings: list[str] = []
@@ -600,6 +676,12 @@ def check_continuity(
             characters_data=chars_doc,
             timeline_data=tl_doc,
         )
+        for index, beat in enumerate(rec.get("beats", [])):
+            key = beat.get("key")
+            if key:
+                if key in anchors:
+                    all_errors.append(f"Duplicate beat key {key}")
+                anchors[key] = ((int(sc["order"]), index), sc.get("ending"))
         report_scenes.append(
             {
                 "scene_id": sc["id"],
@@ -611,6 +693,22 @@ def check_continuity(
         all_errors.extend(f"{sc['id']}: {e}" for e in vres["errors"])
         all_warnings.extend(f"{sc['id']}: {w}" for w in vres["warnings"])
 
+    if not act:
+        order = {s["id"]: int(s["order"]) for s in scenes}
+        for scene in scenes:
+            for actor, target in scene.get("memory_reset", {}).items():
+                if actor not in scene["cast"] or target not in order or order[target] >= int(scene["order"]):
+                    all_errors.append(f"{scene['id']}: invalid memory reset for {actor} to {target}")
+        for entry in report_scenes:
+            if entry["status"] == "unrecorded":
+                all_errors.append(f"Unrecorded scene {entry['scene_id']}")
+        for name, keys in tl_doc.get("threads", {}).items():
+            if len(keys) < 2 or any(k not in anchors for k in keys):
+                all_errors.append(f"{name}: missing setup or payoff in {keys}")
+                continue
+            points = [anchors[k] for k in keys]
+            if any(a[0] >= b[0] or (a[1] and a[1] != b[1]) for a, b in zip(points, points[1:])):
+                all_errors.append(f"{name}: unreachable or out-of-order payoff")
     return {
         "ok": len(all_errors) == 0,
         "recorded_count": sum(1 for r in report_scenes if r["status"] != "unrecorded"),
@@ -725,7 +823,13 @@ def cmd_scene_brief(args: argparse.Namespace) -> int:
     mode = brief["scene_mode"].upper()
     print(f"=== SCENE BRIEF: {sc['id']} — {sc['title']} [{mode}] ===")
     print(f"Act: {sc['act']} | Era: {sc['era']} | Zone: {sc['zone_id']} (Vol. III {sc['vol3_zone_id']}) — {sc['location_name']}")
-    print(f"Subagents to spin up: {brief['agent_count']} (1 Director + 1 Narrator + {len(brief['cast_details'])} Characters)")
+    print(f"Subagents to spin up: {brief['agent_count']} (1 Director + 1 Narrator + 1 Editor + {len(brief['cast_details'])} Characters)")
+    if brief["dramatic_turn"]:
+        print(f"Turn: {brief['dramatic_turn']}")
+    for route, target in brief["ending_routes"].items():
+        print(f"Ending: {route} -> {target}")
+    for name, keys in brief["threads"].items():
+        print(f"Thread: {name} ({' -> '.join(keys)})")
     if brief["scene_mode"] == "baseline":
         print("\nBASELINE SCENE: Canonical BW1/BW2/HGSS anchor ONLY — zero script modifications allowed.")
     elif brief["scene_mode"] == "modify" and brief.get("modification_charter"):
@@ -766,6 +870,7 @@ def cmd_dossier(args: argparse.Namespace) -> int:
         as_of_scene=args.as_of or None,
         max_samples=args.samples,
         include_rom_samples=not args.no_rom,
+        branches={k: getattr(args, k) for k in BRANCHES if getattr(args, k)},
     )
     if args.json:
         print(json.dumps(d, indent=2))
@@ -789,7 +894,7 @@ def cmd_dossier(args: argparse.Namespace) -> int:
         print(f"  - {act_k}: {txt}")
     print("\nPast On-Screen Scenes Witnessed:")
     for sc in d["past_onscreen_scenes"]:
-        print(f"  - {sc['scene_id']} ({sc['location']}): {sc['title']}")
+        print(f"  - {sc['scene_id']} ({sc['location']})")
     if not d["past_onscreen_scenes"]:
         print("  (First on-screen appearance)")
     print("\nOff-Screen Actions Leading Up To Now:")
@@ -800,7 +905,11 @@ def cmd_dossier(args: argparse.Namespace) -> int:
     if d["recorded_scene_memories"]:
         print("\nRecorded Ledger Memories From Earlier Played Scenes:")
         for mem in d["recorded_scene_memories"]:
-            print(f"  - {mem['scene_id']} ({mem['title']}): update={mem['update']!r} ({len(mem['lines_spoken'])} lines)")
+            print(f"  - {mem['scene_id']}: {mem['update'] or ''}")
+            for line in mem["lines_spoken"]:
+                print(f"    Said: {line}")
+            for line in mem["lines_heard"]:
+                print(f"    Heard: {line}")
     if d["canonical_verbatim_samples"]:
         print(f"\nCanonical Verbatim Dialogue Samples ({len(d['canonical_verbatim_samples'])} pulled from ROM/Catalog):")
         for s in d["canonical_verbatim_samples"]:
@@ -969,6 +1078,48 @@ def cmd_lint_compiled(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_reading_copy(args: argparse.Namespace) -> int:
+    """Render the ledger without author notes or private intentions."""
+    print("# Boundless Black 2 Vol. III\n")
+    print("Scene dialogue in ledger order, including alternate replies and revisits. "
+          "The game scripts determine when each line plays.\n")
+    cast = load_characters()["characters"]
+    for scene in sorted(load_timeline()["scenes"], key=lambda s: s["order"]):
+        if args.act != "all" and scene["act"] != args.act:
+            continue
+        record = load_recorded_scene(scene["id"])
+        if record is None:
+            raise ValueError(f"Missing scene {scene['id']}")
+        print(f"## {scene['id']} · {scene['title']}\n")
+        if scene.get("ending"):
+            print(f"*Ending route · {scene['ending']}*\n")
+        if not any(b.get("text") for b in record.get("beats", [])):
+            print("*Original scene. Dialogue unchanged.*\n")
+        for beat in record.get("beats", []):
+            if beat["kind"] == "choice":
+                print("**Choice** · " + " / ".join(beat["options"]) + "\n")
+            if not beat.get("text"):
+                continue
+            line = beat["text"].replace("[ROSA]", "Rosa").replace("[HILBERT]", "Hilbert")
+            line = line.replace("\n", " ").replace("[SCROLL]", " ").replace("[PAGE]", " ").strip()
+            label = beat.get("branch") or ("optional" if beat.get("optional") else "")
+            if label:
+                print(f"*{label.capitalize()}* · ", end="")
+            if beat["kind"] == "narration":
+                print(f"*{line}*\n")
+            else:
+                speaker = beat["speaker"]
+                name = cast.get(speaker, {}).get("display_name", speaker.replace("_", " ").title())
+                prefix = re.match(r"^([A-Za-zÀ-ÿ' ]{1,24}): ", line)
+                if prefix:
+                    name = prefix[1]
+                    line = line[prefix.end():]
+                if speaker == "young_giovanni":
+                    name = "Younger Giovanni"
+                print(f"**{name}**  \n{line.strip()}\n")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description=__doc__)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -978,15 +1129,21 @@ def build_parser() -> argparse.ArgumentParser:
     pl.add_argument("--json", action="store_true")
     pl.set_defaults(func=cmd_list_scenes)
 
+    reading = sub.add_parser("reading-copy", help="Print player-facing scene text in Markdown")
+    reading.add_argument("--act", choices=("all", "act1", "act2", "act3"), default="all")
+    reading.set_defaults(func=cmd_reading_copy)
+
     pb = sub.add_parser("scene-brief", help="Produce Director/Narrator/Cast briefing packet for a scene")
     pb.add_argument("scene_id")
     pb.add_argument("--json", action="store_true")
     pb.set_defaults(func=cmd_scene_brief)
 
-    pd = sub.add_parser("dossier", help="Build time-gated Character Actor seed packet with real canonical quotes")
+    pd = sub.add_parser("dossier", help="Build a timed actor packet or untimed editorial profile")
     pd.add_argument("character")
     pd.add_argument("--as-of", default="", help="Scene ID cutoff (prevents future spoilers!)")
-    pd.add_argument("--samples", type=int, default=12, help="Max canonical verbatim dialogue samples to pull")
+    for group, options in BRANCHES.items():
+        pd.add_argument("--" + group.replace("_", "-"), choices=options)
+    pd.add_argument("--samples", type=int, default=12, help="Max ROM samples for untimed editorial profiles")
     pd.add_argument("--no-rom", action="store_true", help="Skip ROM/SQLite quote extraction")
     pd.add_argument("--json", action="store_true")
     pd.set_defaults(func=cmd_dossier)

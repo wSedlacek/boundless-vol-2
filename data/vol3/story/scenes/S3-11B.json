@@ -26,7 +26,7 @@
     {
       "kind": "narration",
       "key": "HOME_HILBERT_DEX",
-      "text": "The Pokédex lights up.\n[HILBERT].[PAGE]You wait for the other name."
+      "text": "You turn on the Pokédex.[PAGE][HILBERT][PAGE]You wait for the other name."
     },
     {
       "kind": "dialogue",
@@ -38,7 +38,7 @@
       "kind": "dialogue",
       "key": "HOME_ALONE",
       "speaker": "hilbert_mom",
-      "text": "Mom: Who's the other plate for?[PAGE]...All right. Leave it there.[PAGE]I'll keep it warm."
+      "text": "Mom: Who's the other plate for?[PAGE]...All right, honey. I'll leave it\nthere.[PAGE]Go wash up. I'll keep it warm."
     }
   ],
   "stays": [
@@ -46,5 +46,10 @@
       "line": "HOME_WELCOME",
       "why": "Hilbert's mother waits at the kitchen table."
     }
-  ]
+  ],
+  "dramatic_turn": "His mother leaves the extra place set.",
+  "character_updates": {
+    "hilbert": "My name was the only one there. Mom left the other plate out.",
+    "hilbert_mom": "He wanted the extra plate left out. I'll keep it warm."
+  }
 }

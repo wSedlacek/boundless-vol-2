@@ -25,7 +25,20 @@
       "speaker": "bianca",
       "edit_op": "replace_entry",
       "target_msg_id": 48,
-      "text": "Bianca: And here's your very own\nPokédex![PAGE]Prof. Juniper tuned up an old one\nfrom a close friend of mine two[SCROLL]years ago![PAGE]Mind the little scratch on the\ncorner! He dropped it in caves.[PAGE]Go add your own journey right\nalongside his!"
+      "text": "Bianca: And here's your very own\nPokédex![PAGE]Oh! See that little scratch on the\ncorner? A friend of mine dropped[SCROLL]it in a cave two years ago.[PAGE]Prof. Juniper fixed it up. I asked\nher to leave his entries in.[PAGE]Here, try it! See? Your name goes\nright beside his!"
     }
-  ]
+  ],
+  "dramatic_turn": "Bianca sees a friend's keepsake. Rosa gets the blank pages.",
+  "character_updates": {
+    "bianca": "I passed my friend's old Pokédex to Rosa. I could pick out that chipped corner anywhere.",
+    "rosa": "Bianca showed me the scratch on the Pokédex Juniper fixed. Someone else started this record."
+  },
+  "character_state": {
+    "rosa": {
+      "objective": "Add my own discoveries beside the old entries.",
+      "relationships": {
+        "bianca": "She wanted me to keep the old entries."
+      }
+    }
+  }
 }

@@ -22,13 +22,13 @@
       "kind": "dialogue",
       "key": "SILVER_SPROUT_PRE_TEXT",
       "speaker": "silver",
-      "text": "Silver: So you're the Trainer\nfrom Unova snooping around Johto.[SCROLL]These sages waste their breath on[SCROLL]trust and gentleness. Weak.[PAGE]My father taught me one rule:\nonly raw strength lasts.[SCROLL]Let's see how fast your soft[SCROLL]little team breaks."
+      "text": "Silver: Hear that? Be gentle. Be\npatient. These sages could put a[SCROLL]Primeape to sleep.[PAGE]My father says kindness makes\nPokémon weak.[PAGE]Go on, then. Show me what yours\ncan do."
     },
     {
       "kind": "dialogue",
       "key": "SILVER_SPROUT_POST_TEXT",
       "speaker": "silver",
-      "text": "Silver: ...Tch. Lucky break.\nDon't let one win go to your head.[PAGE]Father has bigger plans for Johto\nthan this wooden tower. Stay out[SCROLL]of my way next time."
+      "text": "Silver: ...Tch. One win.[PAGE]Father didn't send me here to\nbattle you. Stay out of our way."
     }
   ],
   "exits": [
@@ -36,5 +36,18 @@
       "after": "SILVER_SPROUT_POST_TEXT",
       "how": "Silver storms down the tower stairs."
     }
-  ]
+  ],
+  "dramatic_turn": "Silver treats a loss as something he will have to explain at home.",
+  "character_updates": {
+    "rosa": "Silver thinks kindness makes a team weak. He takes his orders from his father.",
+    "silver": "I lost to the Trainer from Unova. Father doesn't need to hear about this."
+  },
+  "character_state": {
+    "silver": {
+      "objective": "Find the shrine before word of this loss reaches Father.",
+      "relationships": {
+        "rosa": "She beat me. I can beat her next time."
+      }
+    }
+  }
 }

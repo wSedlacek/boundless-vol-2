@@ -34,7 +34,7 @@
       "kind": "dialogue",
       "key": "KURT_ACT3_REPEAT_TEXT",
       "speaker": "kurt",
-      "text": "Kurt: My back's on the mend.\nWatch out for Rocket scouts west[SCROLL]of town, and check Ilex's shrine."
+      "text": "Kurt: My back's fine! Just put\nthat Apricorn down where I can[SCROLL]reach it, will you?[PAGE]Watch the road west. Those Rockets\nare after the shrine."
     },
     {
       "kind": "dialogue",
@@ -45,7 +45,7 @@
     {
       "kind": "narration",
       "key": "ILEX_SPOTTED_CELEBI_NARRATE_TEXT",
-      "text": "The scratched Pokédex in your bag\nhums sharply by the timber shrine![PAGE]Green light bursts from the eaves\nas a tiny winged Pokémon darts[SCROLL]into the trees and vanishes![PAGE]For one second, snow hangs in the\nair where it had been."
+      "text": "The scratched Pokédex starts to\nhum inside your bag.[PAGE]Green light spills out from under\nthe eaves. A tiny winged Pokémon[SCROLL]darts into the trees![PAGE]A few flakes of snow hang in the\nair where it was."
     },
     {
       "kind": "dialogue",
@@ -57,7 +57,7 @@
       "kind": "dialogue",
       "key": "ILEX_SPOTTED_SILVER_POST_TEXT",
       "speaker": "silver",
-      "text": "Silver: No! I had you! One more\nturn and that Pokédex was mine![PAGE]Fine, hang on to it. I saw what\nthat shrine does, and Father needs[SCROLL]to hear it from me before some[SCROLL]Grunt tells him first."
+      "text": "Silver: One more turn and I'd have\nhad that Pokédex![PAGE]...Keep it. I saw the light.\nThat's all Father needs."
     }
   ],
   "exits": [
@@ -75,5 +75,12 @@
       "line": "AZALEA_PATROL_NPC_TEXT",
       "why": "Lives in Azalea Town."
     }
-  ]
+  ],
+  "dramatic_turn": "Silver fails to take the Pokédex but sees enough to report back.",
+  "character_updates": {
+    "kurt": "I warned the traveler to listen for the shrine west of Azalea.",
+    "rosa": "The Pokédex hummed. A green Pokémon fled and snow hung in the air. Silver saw the light.",
+    "silver": "I couldn't get the Pokédex. Father will want to hear what woke the shrine.",
+    "celebi": "The hum startled me out of the shrine."
+  }
 }

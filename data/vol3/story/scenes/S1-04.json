@@ -24,7 +24,7 @@
     {
       "kind": "narration",
       "key": "BW1_CHARGESTONE_POKEDEX_TEXT",
-      "text": "Your Pokédex clatters onto the\nrock. One corner is scratched."
+      "text": "Your Pokédex hits the rock.\nYour thumbnail catches on a new[SCROLL]scratch at the corner."
     },
     {
       "kind": "dialogue",
@@ -32,19 +32,20 @@
       "actor_uid": 13,
       "edit_op": "replace_entry",
       "target_msg_id": 27,
-      "text": "My vision is to change the world\nwithout force. Force only makes[SCROLL]people resist, and innocent[SCROLL]Pokémon pay the price.[PAGE]Still... standing across from you\nfeels strangely familiar. As if a[SCROLL]bond like yours already tested my[SCROLL]formula once before.[PAGE]You understand. Pokémon are not\njust tools for people to use![PAGE]",
+      "text": "My vision is to change the world\nwithout force. People would[SCROLL]resist, and their Pokémon would[SCROLL]get hurt.[PAGE]...It's strange. When I face you,\nI feel as if you and your Pokémon[SCROLL]have already proved my formula[SCROLL]wrong once.[PAGE]You understand. Pokémon are not\njust tools for people to use![PAGE]",
       "key": "BW1_MISTRALTON_N_FORESHADOW"
     },
     {
       "kind": "dialogue",
       "speaker": "colress",
       "key": "BW1_MISTRALTON_COLRESS_TEXT",
-      "text": "Colress: Excuse me! Did a young\nman with long green hair come out[SCROLL]of the cave after you?[PAGE]I met him in there. He told me he\ncan hear what Pokémon are saying![PAGE]I said, “You can hear them?\nReally? What does it sound like?[SCROLL]No, wait, let me get my notebook!\"[PAGE]It was at the bottom of my bag,\nand when I looked up, he'd gone."
+      "text": "Colress: Excuse me! Did a boy with\nlong green hair come out of the[SCROLL]cave after you?[PAGE]He said he could hear Pokémon. I\nasked him what a Joltik sounds[SCROLL]like.[PAGE]He bent down to listen. I went\nlooking for my notebook.[PAGE]...Did he come this way? I still\nwant to know."
     }
   ],
   "character_updates": {
-    "n": "Admits that separating caring Trainers from their Pokémon breaks his heart a little, and notes that standing across from Hilbert feels strangely familiar before leaving to awaken the legendary dragon.",
-    "hilbert": "Hears N out outside Mistralton Gym before continuing toward Twist Mountain."
+    "n": "Hilbert and his Pokémon make me doubt my formula. It feels as though we have done this before.",
+    "hilbert": "My Pokédex hit the rock in Chargestone Cave. I can feel the new scratch with my thumb.",
+    "colress": "I lost the green-haired boy while digging for my notebook. Next time I want to hear what he hears."
   },
   "summary": "Existing Mistralton City encounter outside Mistralton Gym; single surgical dialogue update at txt[27] where N remarks that standing across from Hilbert feels strangely familiar. Colress stands by the mouth of Chargestone Cave looking for the young man he met inside. Just before it, in Chargestone Cave, the Shadow Triad drop Hilbert in front of N and his Pokédex gets its corner scratch.",
   "stays": [
@@ -52,5 +53,6 @@
       "line": "BW1_MISTRALTON_COLRESS_TEXT",
       "why": "He is taking readings at the cave mouth until Act I ends."
     }
-  ]
+  ],
+  "dramatic_turn": "Two people want to understand the same voice. Only one stops to take notes."
 }

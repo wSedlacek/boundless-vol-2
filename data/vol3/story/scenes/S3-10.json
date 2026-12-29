@@ -31,13 +31,17 @@
       "kind": "dialogue",
       "key": "ILEX_SHRINE_RETURN2_PUZZLED_TEXT",
       "speaker": "n",
-      "text": "N: You did it, [ROSA]."
+      "text": "N: [ROSA]! I can hear every one\nof them!",
+      "branch_group": "lead",
+      "branch": "rosa"
     },
     {
       "kind": "dialogue",
       "key": "ILEX_SHRINE_RETURN2_PUZZLED_HILBERT_TEXT",
       "speaker": "n",
-      "text": "N: You did it, [ROSA]."
+      "text": "N: [ROSA]! I can hear every one\nof them!",
+      "branch_group": "lead",
+      "branch": "hilbert"
     },
     {
       "kind": "narration",
@@ -48,19 +52,23 @@
       "kind": "dialogue",
       "key": "ILEX_SHRINE_RETURN2_PROMPT_TEXT",
       "speaker": "colress",
-      "text": "Colress: The time is 3:17.\nThe epicenter is Giant Chasm."
+      "text": "Colress: The time is 3:17.\nThe epicenter is Giant Chasm.",
+      "branch_group": "lead",
+      "branch": "rosa"
     },
     {
       "kind": "dialogue",
       "key": "ILEX_SHRINE_RETURN2_PROMPT_HILBERT_TEXT",
       "speaker": "colress",
-      "text": "Colress: The time is 3:17.\nThe epicenter is Giant Chasm."
+      "text": "Colress: The time is 3:17.\nThe epicenter is Giant Chasm.",
+      "branch_group": "lead",
+      "branch": "hilbert"
     },
     {
       "kind": "dialogue",
       "key": "ILEX_SHRINE_RETURN2_PARADOX_TEXT",
       "speaker": "colress",
-      "text": "Colress: Look! Two recordings of\nthe castle. Two different dragons.[PAGE]They're playing over each other!"
+      "text": "Colress: Watch the castle. Same\nwindow, same broken pane.[PAGE]Reshiram flies past it. Now\nZekrom. At the same instant![PAGE]Two recordings playing over each\nother!"
     },
     {
       "kind": "narration",
@@ -71,13 +79,17 @@
       "kind": "dialogue",
       "key": "ILEX_SHRINE_RETURN2_N_FAREWELL_TEXT",
       "speaker": "n",
-      "text": "N: Colress, you just did that.[PAGE]You stepped forward, looked at\nyour watch and said exactly[SCROLL]the same thing."
+      "text": "N: ...Three seventeen.[PAGE]Colress, I knew what time you'd\nsay before you looked at your[SCROLL]watch. You just did that!",
+      "branch_group": "lead",
+      "branch": "rosa"
     },
     {
       "kind": "dialogue",
       "key": "ILEX_SHRINE_RETURN2_N_FAREWELL_HILBERT_TEXT",
       "speaker": "n",
-      "text": "N: Colress, you just did that.[PAGE]You stepped forward, looked at\nyour watch and said exactly[SCROLL]the same thing."
+      "text": "N: ...Three seventeen.[PAGE]Colress, I knew what time you'd\nsay before you looked at your[SCROLL]watch. You just did that!",
+      "branch_group": "lead",
+      "branch": "hilbert"
     },
     {
       "kind": "dialogue",
@@ -89,7 +101,7 @@
       "kind": "dialogue",
       "key": "ILEX_SHRINE_RETURN2_N_ANSWER_TEXT",
       "speaker": "n",
-      "text": "N: We stopped my father.\nWe got your Pokémon back.[PAGE]Why is it still happening?"
+      "text": "N: But [ROSA] stopped my father!\nHer Pokémon are right here![PAGE]What did we overlook?"
     },
     {
       "kind": "narration",
@@ -106,13 +118,17 @@
       "kind": "dialogue",
       "key": "ILEX_SHRINE_RETURN2_URGENT_TEXT",
       "text": "Colress: There! Accumula Town,\ntwo years ago. The day you met.[PAGE]That's the last moment both\nhistories agree on.[PAGE]Celebi can get you there,\n[HILBERT]. You were there.[PAGE]What happens after that...\nI don't know.",
-      "speaker": "colress"
+      "speaker": "colress",
+      "branch_group": "lead",
+      "branch": "rosa"
     },
     {
       "kind": "dialogue",
       "key": "ILEX_SHRINE_RETURN2_URGENT_HILBERT_TEXT",
       "text": "Colress: There! Accumula Town,\ntwo years ago. The day you met.[PAGE]That's the last moment both\nhistories agree on.[PAGE]Celebi can get you there,\n[HILBERT]. You were there.[PAGE]What happens after that...\nI don't know.",
-      "speaker": "colress"
+      "speaker": "colress",
+      "branch_group": "lead",
+      "branch": "hilbert"
     },
     {
       "kind": "dialogue",
@@ -124,30 +140,50 @@
       "kind": "dialogue",
       "speaker": "n",
       "key": "SHRINE_REMEMBER",
-      "text": "N: I don't think I was very kind\nto you that day."
+      "text": "N: I asked you a question that\nday. I was so sure I knew both[SCROLL]answers."
     },
     {
       "kind": "dialogue",
       "speaker": "n",
       "key": "SHRINE_THANKS",
-      "text": "N: ...Thank you for being\npatient with me."
+      "text": "N: ...You let me finish, even\nthough I talked much too fast."
     },
     {
       "kind": "narration",
       "key": "SHRINE_LET_GO",
-      "text": "[ROSA] turns [HILBERT]'s hand\npalm up.[PAGE]She puts the scratched Pokédex\nin it and closes his fingers[SCROLL]around it."
+      "text": "[ROSA] turns [HILBERT]'s hand\npalm up.[PAGE]She folds his fingers around the\nPokédex, his thumb on the scratch."
     },
     {
       "kind": "dialogue",
       "key": "ILEX_SHRINE_RETURN2_DEPART_TEXT",
       "text": "N: [HILBERT]![PAGE]I'm glad we met.",
-      "speaker": "n"
+      "speaker": "n",
+      "branch_group": "lead",
+      "branch": "rosa"
     },
     {
       "kind": "dialogue",
       "key": "ILEX_SHRINE_RETURN2_DEPART_HILBERT_TEXT",
       "text": "N: [HILBERT]![PAGE]I'm glad we met.",
-      "speaker": "n"
+      "speaker": "n",
+      "branch_group": "lead",
+      "branch": "hilbert"
     }
-  ]
+  ],
+  "dramatic_turn": "The rescue succeeds. The clock repeats. Hilbert has to go alone.",
+  "character_updates": {
+    "rosa": "I got my team back. I closed his hand around our Pokédex.",
+    "hilbert": "Rosa put my thumb on the scratch. I'm going back to the day I met N.",
+    "n": "I remembered how patiently he listened. I was so sure there were only two answers.",
+    "colress": "I received a warning in my own voice dated tomorrow. The last point of agreement was Accumula.",
+    "celebi": "I can take Hilbert to the day he met N."
+  },
+  "character_state": {
+    "hilbert": {
+      "objective": "Find the moment the two accounts diverge.",
+      "relationships": {
+        "n": "He thinks the question has only two answers."
+      }
+    }
+  }
 }

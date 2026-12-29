@@ -44,7 +44,7 @@
     {
       "kind": "narration",
       "key": "ROOF_FIRE_TEXT",
-      "text": "The Rainbow Wing burns in\n[ROSA]'s hand without hurting it.[PAGE]Her Poké Balls light up again, all\nof them."
+      "text": "The Rainbow Wing bursts into flame\nin [ROSA]'s hand. She opens her[SCROLL]fingers. There's no burn.[PAGE]Her Poké Balls light up again!"
     },
     {
       "kind": "dialogue",
@@ -72,41 +72,47 @@
     {
       "kind": "narration",
       "key": "ROOF_WAIT_TEXT",
-      "text": "Ho-Oh folds its wings. It doesn't\nseem to be in any hurry."
+      "text": "Ho-Oh tucks its head under one\nwing to wait.",
+      "optional": true
     },
     {
       "kind": "narration",
       "key": "ROOF_ASH_TEXT",
-      "text": "Ho-Oh burns down to a small heap\nof ash."
+      "text": "Ho-Oh burns down to a small heap\nof ash.",
+      "optional": true
     },
     {
       "kind": "dialogue",
       "key": "ROOF_ASH_MORTY_TEXT",
       "speaker": "morty",
-      "text": "Morty: ...Don't worry. It does\nthis. It's in all the old stories.[SCROLL]You just have to give it a minute."
+      "text": "Morty: ...Don't worry. It does\nthis. It's in all the old stories.[SCROLL]You just have to give it a minute.",
+      "optional": true
     },
     {
       "kind": "dialogue",
       "key": "ROOF_ASH_WAIT_TEXT",
       "speaker": "morty",
-      "text": "Morty: ...Any second now."
+      "text": "Morty: ...Any second now.",
+      "optional": true
     },
     {
       "kind": "narration",
       "key": "ROOF_ASH_END_TEXT",
-      "text": "[ROSA] and Morty waited until it\nwas too dark to find the ladder.[PAGE]Nobody ever came to the Power\nPlant, and Team Rocket had a very[SCROLL]good year."
+      "text": "[ROSA] and Morty waited until it\nwas too dark to find the ladder.[PAGE]Nobody ever came to the Power\nPlant, and Team Rocket had a very[SCROLL]good year.",
+      "optional": true
     },
     {
       "kind": "dialogue",
       "key": "ROOF_NO_ROOM_TEXT",
       "speaker": "morty",
-      "text": "Morty: Wait. Your party and your\nboxes are both full. Where would[SCROLL]it sleep? Make some room first."
+      "text": "Morty: Wait. Your party and your\nboxes are both full. Where would[SCROLL]it sleep? Make some room first.",
+      "optional": true
     },
     {
       "kind": "dialogue",
       "key": "ROOF_CAUGHT_TEXT",
       "speaker": "morty",
-      "text": "Morty: Look after it for me. And\nsome evening, when this is over,[SCROLL]come and tell me what it's like.[PAGE]You said the Power Plant? Rocket\nhas closed the road to Kanto past[SCROLL]New Bark Town. Professor Elm has[SCROLL]been hiding Trainers there. I'd go[SCROLL]to him first."
+      "text": "Morty: Look after it for me. Some\nevening, when this is over, come[SCROLL]and tell me what it's like.[PAGE]The Power Plant... You'll need to\nget past New Bark Town. Rocket[SCROLL]closed the road to Kanto.[PAGE]Professor Elm is hiding Trainers\nthere. Try his lab first."
     },
     {
       "kind": "dialogue",
@@ -131,5 +137,11 @@
       "line": "ROOF_MORTY_DOWN_TEXT",
       "why": "Morty says he will stay up here for a bit."
     }
-  ]
+  ],
+  "dramatic_turn": "Morty steps aside for the Trainer Ho-Oh chose.",
+  "character_updates": {
+    "rosa": "The Wing relit my Poké Balls. Ho-Oh came with me. Morty pointed me toward Elm in New Bark.",
+    "morty": "Ho-Oh looked straight past me. I asked Rosa to visit someday.",
+    "ho_oh": "I came to the warm wing and went with Rosa."
+  }
 }

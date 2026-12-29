@@ -85,7 +85,7 @@
       "kind": "dialogue",
       "key": "SHELTER_MISTY_MATCH_TEXT",
       "speaker": "misty",
-      "text": "Misty: I've towed half of your\nfriends up that river, and nobody[SCROLL]offered me a battle! That was[SCROLL]rude, you know."
+      "text": "Misty: Do you know how many trips\nI made up that river?[PAGE]Every time somebody got in the\nwater I thought, finally, a[SCROLL]battle![PAGE]Well? I'm off duty now!"
     },
     {
       "kind": "dialogue",
@@ -102,7 +102,7 @@
       "kind": "dialogue",
       "key": "SHELTER_SURGE_MATCH_TEXT",
       "speaker": "surge",
-      "text": "Surge: Power's been on for weeks,\nkid, and I read every paper before[SCROLL]I sign it now. Every page![PAGE]Come on, let's see what you've\ngot!"
+      "text": "Surge: Power's been on for weeks,\nkid! I read every paper they give[SCROLL]me now.[PAGE]Even the back. That's where they\nput the little print.[PAGE]Let's see what you've got!"
     },
     {
       "kind": "dialogue",
@@ -204,7 +204,8 @@
       "kind": "dialogue",
       "key": "SHELTER_BLUE_MATCH_WAIT_TEXT",
       "speaker": "blue",
-      "text": "Blue: Beat the other seven first!\nYou know where to find them.[SCROLL]Each one has a Gym to run.[PAGE]Save the best for last, right?"
+      "text": "Blue: Beat the other seven first!\nYou know where to find them.[SCROLL]Each one has a Gym to run.[PAGE]Save the best for last, right?",
+      "optional": true
     },
     {
       "kind": "narration",
@@ -246,5 +247,16 @@
       "line": "SHELTER_BLAINE_MATCH_TEXT",
       "why": "At home in the Gym."
     }
-  ]
+  ],
+  "dramatic_turn": "The people who offered shelter can finally ask for a battle.",
+  "character_updates": {
+    "blue": "All seven down. I finally got my battle in Viridian.",
+    "brock": "Onix fits back home in Pewter.",
+    "misty": "I finally got my battle after all those river trips.",
+    "surge": "I read every page before I sign now.",
+    "erika": "I've replanted the lilies after the stakeout.",
+    "janine": "I told Father about Route 10 after all.",
+    "sabrina": "I was wrong about the battle. I'm glad we played it out.",
+    "blaine": "I sent another challenger looking for Red."
+  }
 }

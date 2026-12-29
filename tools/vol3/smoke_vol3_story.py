@@ -5,8 +5,10 @@ Synthesizes isolated, cryptographically sealed 2 MiB Vol. III saves under
 `build/replays/story_smoke/saves/` and runs hidden, zero-keyboard Azahar replays
 against the staged `boundless-vol3-debug` build to visually and programmatically
 verify:
+  0. act1_colress, act2_mother, act2_sister: Mistralton and both floors of Hugh’s house
   1. beat1a_aspertia_mom:    Act III Aspertia House (z=428) Mom wake-up & Dex glitch
   2. beat1b_aspertia_bianca: Act III Aspertia City (z=427) Bianca auth & 3-starter menu
+     beat1c_olivine_n_split: N leaves the pier
   3. beat2a..beat2g:         The Act III chapters in order: Dragon's Den, the Ilex siege, the Kimono
                              Girls, Ho-Oh, New Bark Town, Hilbert's escape, and Silph Co. today and
                              three years ago. The join needs a person: Hilbert's own team has to beat
@@ -82,6 +84,10 @@ STORY_PARTY = {
         "stats": dict.fromkeys(("atk", "def", "spe", "spa", "spd"), 999),
     }
 }
+
+# Heals between siege fights recalculate Garchomp's stats. Give the fixture Huge Power,
+# Choice Band and Crunch so it can still finish with one button after a heal.
+PHYSICAL_PARTY = {"all": {**STORY_PARTY["all"], "exp": 1250000, "ability": 37, "item": 220, "moves": [242] * 4}}
 
 DEFAULT_BASE_SAVE = "boundless-route19-starter"
 
@@ -440,6 +446,8 @@ def _chapter_beat(
     steps: list[dict],
     *,
     stage: int = STAGE_ACT3_JOHTO,
+    world_y: int = 0,
+    physical: bool = False,
     flags: dict[int, int] | None = None,
     must_contain: tuple[str, ...] = (),
     timeout: int = 900,
@@ -451,9 +459,10 @@ def _chapter_beat(
             "tile_x": x + 0.5,
             "tile_z": z + 0.5,
             "campaign_stage": stage,
+            "world_y": world_y,
             "chapter": chapter,
             "rgnf_flags": flags,
-            "party_slots": STORY_PARTY,
+            "party_slots": PHYSICAL_PARTY if physical else STORY_PARTY,
             "base_save": "milestone-postgame-champion",
         },
         "steps": BOOT_STEPS + [{"shot": "00_start"}] + steps + [{"shot_done": True}],
@@ -462,9 +471,32 @@ def _chapter_beat(
     }
 
 
+def _conversation(zone: int, x: int, z: int, facing: str, script: int, *, gap: int = 38, **save) -> dict:
+    return {
+        "save_cfg": {"zone_id": zone, "tile_x": x + 0.5, "tile_z": z + 0.5, **save},
+        "steps": (
+            BOOT_STEPS + [{"shot": "start"}] + _walk((facing, 3))
+            + _mash("line", 7, 1, gap=gap) + [{"shot_done": True}]
+        ),
+        "must_contain": [f"field script started zone={zone} script={script}"],
+    }
+
+
 def build_beats() -> dict[str, dict]:
     """Return all live Vol. III story smoke-test beat definitions."""
     return {
+        "act1_colress": {
+            "description": "Mistralton City: Colress asks about N",
+            **_conversation(1387, 102, 307, "LEFT", 15, gap=40, campaign_stage=0, active_era=VOL3_ERA_BW1, bw1_badges=31),
+        },
+        "act2_mother": {
+            "description": "Hugh's mother downstairs in Aspertia",
+            **_conversation(429, 6, 5, "UP", 1, campaign_stage=1),
+        },
+        "act2_sister": {
+            "description": "Hugh's sister upstairs in Aspertia",
+            **_conversation(430, 4, 11, "DOWN", 2, campaign_stage=1, flags={0x0323: 0, 0x03C5: 0}),
+        },
         "beat1a_aspertia_mom": {
             "description": "Act III Aspertia House (z=428): Mom wake-up dialogue & Pokédex glitch",
             "save_cfg": {
@@ -474,21 +506,13 @@ def build_beats() -> dict[str, dict]:
                 "campaign_stage": STAGE_ACT3_JOHTO,
                 "active_era": VOL3_ERA_BW2,
                 "flags": {0x02E4: 0},
+                "instant_ui": False,
             },
             "steps": (
-                BOOT_STEPS
-                + [{"shot": "01_house_overworld"}]
-                + [{"tap": "UP", "frames": 3, "gap": 12}]
-                + _tap_and_shot("02_mom_p1", "A", wait=45)
-                + _tap_and_shot("03_mom_p2", "A", wait=45)
-                + _tap_and_shot("04_mom_p3", "A", wait=45)
-                + _tap_and_shot("05_mom_p4", "A", wait=45)
-                + _tap_and_shot("06_dex_glitch_p1", "A", wait=50)
-                + _tap_and_shot("07_dex_glitch_p2", "A", wait=50)
-                + _tap_and_shot("08_after_mom", "A", wait=45)
-                + [{"shot_done": True}]
+                BOOT_STEPS + [{"shot": "start"}] + _walk(("UP", 3))
+                + _mash("wake", 16, 1, gap=54) + [{"shot_done": True}]
             ),
-            "must_contain": [],
+            "must_contain": ["field script started zone=428 script=4"],
             "timeout": 180,
         },
         "beat1b_aspertia_bianca": {
@@ -506,20 +530,10 @@ def build_beats() -> dict[str, dict]:
                 BOOT_STEPS
                 + [{"shot": "01_aspertia_overworld"}]
                 + [{"tap": "UP", "frames": 3, "gap": 12}]
-                + _tap_and_shot("02_bianca_auth_p1", "A", wait=50)
-                + _tap_and_shot("03_bianca_auth_p2", "A", wait=50)
-                + _tap_and_shot("04_bianca_hilbert_dex", "A", wait=50)
-                + _tap_and_shot("05_bianca_castelia_1", "A", wait=50)
-                + _tap_and_shot("06_bianca_castelia_2", "A", wait=50)
-                + _tap_and_shot("07_bianca_juniper_1", "A", wait=50)
-                + _tap_and_shot("08_bianca_juniper_2", "A", wait=50)
-                + [{"tap": "A", "frames": 6, "gap": 45, "repeat": 2}]
-                + [{"shot": "09_starter_menu"}]
-                # Confirm Grookey (index 0) -> triggers GivePokemon(985, 5) + got Grookey + sendoff + Story Action 1
-                + _tap_and_shot("10_got_grookey", "A", wait=75)
-                + _tap_and_shot("11_sendoff_p1", "A", wait=60)
-                + [{"tap": "A", "frames": 6, "gap": 45, "repeat": 6}]
-                + [{"shot": "12_after_sendoff"}]
+                + _mash("bianca", 8, 1, gap=50)
+                + [{"wait": 440}, {"shot": "juniper_offer"}]
+                + _mash("choose", 16, 2, gap=52)
+                + _mash("sendoff", 5, 1, gap=54)
                 + [{"shot_done": True}]
             ),
             "must_contain": ["Story Action 1"],
@@ -539,46 +553,45 @@ def build_beats() -> dict[str, dict]:
                 BOOT_STEPS
                 + [{"shot": "01_olivine_harbor_n"}]
                 + [{"tap": "UP", "frames": 3, "gap": 12}]
-                + _tap_and_shot("02_n_olivine_p1", "A", wait=50)
-                + _tap_and_shot("03_n_olivine_p1_scroll", "A", wait=50)
-                + _tap_and_shot("04_n_olivine_p2", "A", wait=50)
-                + _tap_and_shot("05_n_olivine_p3", "A", wait=50)
-                + _tap_and_shot("06_n_olivine_p3_scroll", "A", wait=50)
-                + _tap_and_shot("07_n_olivine_p4", "A", wait=50)
-                # Dismiss balloon -> watch N walk completely off the widescreen pier left and despawn!
-                + [{"tap": "A", "frames": 6, "gap": 35}]
-                + [{"shot": "08_n_walking_off_pier"}]
-                + [{"wait": 115}]
-                + [{"shot": "09_n_departed"}]
+                + _mash("pier", 16, 1)
+                + [{"wait": 160}, {"shot": "departed"}]
                 + [{"shot_done": True}]
             ),
-            "must_contain": [],
+            "must_contain": ["field script started zone=1025 script=4"],
             "timeout": 180,
         },
         "beat2a_dragons_den": _chapter_beat(
             "Dragon's Den (z=1182): Rosa finds Hilbert, N arrives, and both leave for Ilex without her",
             1182, 30, 42, CHAPTER_START, _walk(("UP", 3)) + _mash("den", 50, 2), flags=DEN_FLAGS,
+            must_contain=("field script started zone=1182 script=7",),
         ),
         "beat2b_ilex_siege": _chapter_beat(
             "Ilex Forest (z=1120): the siege, four battles, and N and Hilbert taken to Kanto",
             1120, 48, 91, CHAPTER_SIEGE,
-            _walk(("UP", 18)) + _mash("talk", 12, 2) + _mash("battle", 170, 17, fast=True) + _mash("after", 60, 2),
+            _walk(("UP", 18)) + _mash("talk", 12, 2) + _mash("battle", 376, 8, fast=True),
+            physical=True,
+            must_contain=("trainer=1247,", "trainer=1248,", "trainer=1244,", "trainer=1249,"),
         ),
         "beat2c_theater": _chapter_beat(
             "Ecruteak Dance Theater (z=1100): the last Kimono Girl, the wing, and the climb up Bell Tower",
             1100, 16, 20, CHAPTER_KIDNAPPED,
-            _walk(("UP", 12)) + _mash("last", 70, 3, fast=True),
+            _walk(("UP", 12)) + _mash("last", 144, 4, fast=True),
             flags={f: 1 for f in (0x3E70, 0x3E71, 0x3E72, 0x3E73, 0x3E76)},
+            physical=True,
+            must_contain=("item gained id=483 delta=+1", "field script started zone=1216"),
         ),
         "beat2d_ho_oh": _chapter_beat(
-            "Bell Tower roof (z=1216): Ho-Oh stands up again after fainting, so it can still be caught",
-            1100, 16, 20, CHAPTER_KIDNAPPED,
-            _walk(("UP", 12)) + _mash("climb", 8, 4) + _walk(("UP", 120)) + _mash("hooh", 40, 2),
-            flags={**KIMONO_FLAGS, 0x3E6F: 1},
+            "Bell Tower roof (z=1216): knocking out Ho-Oh leads to the ash ending",
+            1216, 23, 26, CHAPTER_KIDNAPPED,
+            _walk(("UP", 3)) + _mash("challenge", 5, 1) + _mash("hooh", 34, 2, fast=True)
+            + [{"wait": 540, "zl": True}, {"shot": "ash_ending"}],
+            world_y=262144, flags={**KIMONO_FLAGS, 0x3E6F: 1},
+            must_contain=("gag ending: not saved", "ending: THE END"),
         ),
         "beat2e_new_bark": _chapter_beat(
             "Professor Elm's lab (z=1185): Elm, the Shadow Triad and Silver's boat to Tohjo Falls",
-            1185, 12, 19, CHAPTER_HO_OH, _mash("newbark", 90, 3, fast=True),
+            1185, 12, 19, CHAPTER_HO_OH, _mash("newbark", 124, 4, fast=True),
+            physical=True, must_contain=("field script started zone=1218",),
         ),
         "beat2f_escape": _chapter_beat(
             "Power Plant (z=1270): the blackout, then Hilbert's escape (z=1269) up to the Shadow Triad",
@@ -587,7 +600,7 @@ def build_beats() -> dict[str, dict]:
             + _mash("guard", 75, 15, fast=True) + _mash("n", 12, 3) + _walk(("DOWN", 20), ("RIGHT", 60))
             + _mash("triad", 6, 1),
             flags={0x3E68: 1},
-            must_contain=("escape begins",),
+            must_contain=("escape begins", "field script started zone=1269 script=5"),
         ),
         "beat2g_silph": _chapter_beat(
             "Silph Co. (z=1271): Giovanni goes through the opening and the player follows",
@@ -595,6 +608,7 @@ def build_beats() -> dict[str, dict]:
             _walk(("UP", 40)) + _mash("grunt", 60, 10, fast=True) + _walk(("UP", 60), ("RIGHT", 40), ("UP", 60))
             + _mash("giovanni", 20, 2) + _walk(("UP", 60)) + _mash("past", 170, 10, fast=True),
             stage=STAGE_ACT3_HILBERT_FOUND,
+            must_contain=("field script started zone=1272", "trainer=1178,"),
         ),
         "beat3a_ilex_return1": {
             "description": "Ilex Forest Shrine (z=1120, stage=4, chapter 8): Ho-Oh relights the shrine -> Giant Chasm warp",
@@ -616,7 +630,7 @@ def build_beats() -> dict[str, dict]:
                 + [{"shot": "09_giant_chasm_arrived"}]
                 + [{"shot_done": True}]
             ),
-            "must_contain": ["Story Action 3"],
+            "must_contain": ["Story Action 3", "field script started zone=604"],
             "timeout": 180,
         },
         "beat3b_ilex_return2": {
@@ -632,12 +646,10 @@ def build_beats() -> dict[str, dict]:
             "steps": (
                 BOOT_STEPS
                 + [{"shot": "01_ilex_shrine_r2"}]
-                + _mash("r2", 76, 4, gap=64, fast=True)
-                + [{"wait": 240, "zl": True}]
-                + [{"shot": "08_accumula_arrived"}]
+                + _mash("r2", 72, 4, gap=64, fast=True)
                 + [{"shot_done": True}]
             ),
-            "must_contain": ["Story Action 4"],
+            "must_contain": ["Story Action 4", "field script started zone=1677 script=12"],
             "timeout": 200,
         },
         "beat4_accumula_direct": {
@@ -654,13 +666,13 @@ def build_beats() -> dict[str, dict]:
             },
             "steps": (
                 BOOT_STEPS
-                + _mash("question", 2, 2, gap=64)
+                + _mash("question", 3, 1, gap=64)
                 + _tap_and_shot("reask", "B", wait=115)
                 + _tap_and_shot("confused", "B", wait=115)
                 + _tap_and_shot("refused", "B", wait=120)
-                # The credits (START skips them), THE END, and the title screen
-                + [{"wait": 600}, {"shot": "17_credits"}, {"tap": "START", "frames": 6, "gap": 300}]
-                + [{"shot": "18_the_end"}, {"tap": "A", "frames": 6, "gap": 400}, {"shot": "19_title"}]
+                # Stop on THE END. Dismissing it restarts the game and resets the replay clock.
+                + [{"wait": 720, "zl": True}, {"shot": "credits"}]
+                + _tap_and_shot("the_end", "START", wait=300)
                 + [{"shot_done": True}]
             ),
             "must_contain": ["Story Action 5", "ending: credits", "ending: THE END"],
@@ -686,7 +698,7 @@ def run_beat(name: str, spec: dict, *, base_save: str = DEFAULT_BASE_SAVE) -> di
         "timeout": spec.get("timeout", 180),
         "assert": {
             "no_fatal": True,
-            "min_shots": 1,
+            "min_shots": sum("shot" in step or bool(step.get("shot_done")) for step in spec["steps"]),
             "must_contain": spec.get("must_contain", []),
         },
     }

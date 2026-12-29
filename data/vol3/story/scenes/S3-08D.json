@@ -85,7 +85,7 @@
       "kind": "dialogue",
       "key": "NEW_BARK_SILVER_TEXT",
       "speaker": "silver",
-      "text": "Silver: I heard that. ...I brought\nit back, didn't I? Sort of.[PAGE]There's a boat. It's Father's, so\nnobody will stop it. Are you[SCROLL]coming or not?"
+      "text": "Silver: I can hear you, Professor.[PAGE]...I brought it back, didn't I?[PAGE]I've got a boat. Father's name is\non the side. Nobody's going to[SCROLL]stop us. Coming?"
     },
     {
       "kind": "narration",
@@ -96,7 +96,8 @@
       "kind": "dialogue",
       "key": "NEW_BARK_SILVER_WAIT_TEXT",
       "speaker": "silver",
-      "text": "Silver: Fine. Hurry up, though.\nWeavile gets seasick if we sit[SCROLL]here."
+      "text": "Silver: Fine. Hurry up, though.\nWeavile gets seasick if we sit[SCROLL]here.",
+      "optional": true
     },
     {
       "kind": "narration",
@@ -132,5 +133,12 @@
       "line": "NEW_BARK_ELM_LAB_TEXT",
       "why": "This is his lab."
     }
-  ]
+  ],
+  "dramatic_turn": "The boy who stole from Elm is now the one Elm trusts.",
+  "character_updates": {
+    "rosa": "Elm saw the boys go by. Silver offered his father's boat.",
+    "elm": "The boy in the red cap warned me away through the window. I sent Rosa with Silver.",
+    "silver": "Father's boat will get us past the blockade.",
+    "shadow_triad": "Her Poké Balls stayed lit. I must report this."
+  }
 }

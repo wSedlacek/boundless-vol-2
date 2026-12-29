@@ -23,7 +23,7 @@
       "kind": "dialogue",
       "key": "VIOLET_N_TEXT",
       "speaker": "n",
-      "text": "N: [ROSA], wait a moment. I just\nwatched that red-haired Trainer[SCROLL]storm straight into Sprout Tower.[PAGE]He told the elders that gentleness\nmakes Pokémon weak, and climbed[SCROLL]to the top floor alone.[PAGE]Something about how he spoke\nbothered me. He sounded desperate[SCROLL]to prove himself to someone.[PAGE]Go up and check on the elders.\nI heard rumors of black uniforms[SCROLL]south near Azalea Town.[PAGE]An old Poké Ball craftsman named\nKurt lives there. I'll warn him."
+      "text": "N: That boy went up to the top of\nSprout Tower. He told the elders[SCROLL]that being kind to Pokémon makes[SCROLL]them weak.[PAGE]I wanted to ask him something.\nDoes he say that in front of his[SCROLL]own Pokémon?[PAGE]Will you check on the elders,\n[ROSA]? Someone saw those men[SCROLL]near Azalea Town. I'd better warn[SCROLL]Kurt, the Poké Ball maker."
     }
   ],
   "exits": [
@@ -31,5 +31,10 @@
       "after": "VIOLET_N_TEXT",
       "how": "N walks on out of Violet City."
     }
-  ]
+  ],
+  "dramatic_turn": "N sends Rosa to the elders while he goes to warn Kurt.",
+  "character_updates": {
+    "rosa": "The redheaded boy is upstairs in Sprout Tower.",
+    "n": "I heard the boy dismiss kindness. I need to warn Kurt about the men near Azalea."
+  }
 }

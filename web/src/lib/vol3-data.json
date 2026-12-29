@@ -1373,14 +1373,23 @@
       "t": ["Steel", "Ghost"],
       "st": [51, 90, 106, 41, 43, 34]
     },
-    "Sandshrew": {
-      "i": 27,
-      "d": 27,
-      "pidx": 56,
-      "abilities": ["Sand Rush", "Tough Claws", "Sand Veil"],
-      "s": "27_f0",
-      "t": ["Ground"],
-      "st": [56, 85, 91, 26, 36, 46]
+    "Sandygast": {
+      "i": 880,
+      "d": 769,
+      "pidx": 1033,
+      "abilities": ["Water Compaction", "Sand Stream", "Sand Veil"],
+      "s": "880_f0",
+      "t": ["Ghost", "Ground"],
+      "st": [61, 61, 86, 80, 51, 21]
+    },
+    "Bronzor": {
+      "i": 436,
+      "d": 436,
+      "pidx": 569,
+      "abilities": ["Levitate", "Heatproof", "Heavy Metal"],
+      "s": "436_f0",
+      "t": ["Steel", "Psychic"],
+      "st": [63, 34, 92, 30, 92, 29]
     },
     "Doublade": {
       "i": 902,
@@ -1390,15 +1399,6 @@
       "s": "902_f0",
       "t": ["Steel", "Ghost"],
       "st": [59, 110, 150, 45, 49, 35]
-    },
-    "Sandygast": {
-      "i": 880,
-      "d": 769,
-      "pidx": 1033,
-      "abilities": ["Water Compaction", "Sand Stream", "Sand Veil"],
-      "s": "880_f0",
-      "t": ["Ghost", "Ground"],
-      "st": [61, 61, 86, 80, 51, 21]
     },
     "Cofagrigus": {
       "i": 563,
@@ -1417,15 +1417,6 @@
       "s": "553_f0",
       "t": ["Ground", "Dark"],
       "st": [95, 122, 80, 65, 72, 96]
-    },
-    "Beheeyem": {
-      "i": 606,
-      "d": 606,
-      "pidx": 792,
-      "abilities": ["Analytic", "Psychic Surge", "Telepathy"],
-      "s": "606_f0",
-      "t": ["Psychic"],
-      "st": [88, 65, 85, 135, 105, 57]
     },
     "Claydol": {
       "i": 344,
@@ -1463,14 +1454,14 @@
       "t": ["Bug", "Psychic"],
       "st": [80, 50, 90, 120, 105, 55]
     },
-    "Camerupt": {
-      "i": 323,
-      "d": 323,
-      "pidx": 432,
-      "abilities": ["Solid Rock", "Earth Eater", "Anger Point"],
-      "s": "323_f0",
-      "t": ["Fire", "Ground"],
-      "st": [85, 100, 80, 115, 85, 45]
+    "Runerigus": {
+      "i": 1067,
+      "d": 867,
+      "pidx": 1178,
+      "abilities": ["Iron Barbs", "Wandering Spirit"],
+      "s": "1067_f0",
+      "t": ["Ground", "Ghost"],
+      "st": [78, 100, 145, 50, 105, 37]
     },
     "Larvesta": {
       "i": 636,
@@ -1480,15 +1471,6 @@
       "s": "636_f0",
       "t": ["Bug", "Fire"],
       "st": [63, 85, 59, 54, 59, 64]
-    },
-    "Ninetales": {
-      "i": 38,
-      "d": 38,
-      "pidx": 71,
-      "abilities": ["Flash Fire", "Drought", "Serene Grace"],
-      "s": "38_f0",
-      "t": ["Fire", "Fairy"],
-      "st": [78, 61, 75, 101, 105, 105]
     },
     "Sandslash": {
       "i": 28,
@@ -1507,15 +1489,6 @@
       "s": "562_f1",
       "t": ["Ground", "Ghost"],
       "st": [43, 60, 96, 35, 71, 35]
-    },
-    "Natu": {
-      "i": 177,
-      "d": 177,
-      "pidx": 262,
-      "abilities": ["Magic Bounce", "Tinted Lens", "Synchronize"],
-      "s": "177_f0",
-      "t": ["Psychic", "Flying"],
-      "st": [46, 56, 51, 80, 51, 76]
     },
     "Herdier": {
       "i": 507,
@@ -2039,6 +2012,15 @@
       "t": ["Psychic", "Flying"],
       "st": [75, 57, 65, 92, 65, 116]
     },
+    "Zweilous": {
+      "i": 634,
+      "d": 634,
+      "pidx": 824,
+      "abilities": ["Hustle", "Levitate", "--"],
+      "s": "634_f0",
+      "t": ["Dark", "Dragon"],
+      "st": [72, 85, 70, 65, 70, 58]
+    },
     "Poliwag": {
       "i": 60,
       "d": 60,
@@ -2084,24 +2066,6 @@
       "t": ["Dark", "Steel"],
       "st": [65, 125, 100, 60, 70, 70]
     },
-    "Bouffalant": {
-      "i": 626,
-      "d": 626,
-      "pidx": 815,
-      "abilities": ["Reckless", "Sap Sipper", "Rock Head"],
-      "s": "626_f0",
-      "t": ["Normal", "Ground"],
-      "st": [105, 125, 102, 40, 98, 70]
-    },
-    "Rufflet": {
-      "i": 627,
-      "d": 627,
-      "pidx": 816,
-      "abilities": ["Sheer Force", "Defiant", "Keen Eye"],
-      "s": "627_f0",
-      "t": ["Normal", "Flying"],
-      "st": [74, 87, 54, 41, 54, 64]
-    },
     "Scrafty": {
       "i": 560,
       "d": 560,
@@ -2110,15 +2074,6 @@
       "s": "560_f0",
       "t": ["Dark", "Fighting"],
       "st": [72, 100, 115, 45, 115, 63]
-    },
-    "Vullaby": {
-      "i": 629,
-      "d": 629,
-      "pidx": 819,
-      "abilities": ["Overcoat", "Regenerator", "Weak Armor"],
-      "s": "629_f0",
-      "t": ["Dark", "Flying"],
-      "st": [74, 59, 79, 49, 69, 64]
     },
     "Braviary": {
       "i": 628,
@@ -2137,15 +2092,6 @@
       "s": "630_f0",
       "t": ["Dark", "Flying"],
       "st": [112, 65, 108, 55, 100, 85]
-    },
-    "Archeops": {
-      "i": 567,
-      "d": 567,
-      "pidx": 749,
-      "abilities": ["Rock Head", "Tough Claws", "Early Bird"],
-      "s": "567_f0",
-      "t": ["Rock", "Flying"],
-      "st": [75, 130, 65, 100, 65, 110]
     },
     "Staraptor": {
       "i": 398,
@@ -2174,14 +2120,14 @@
       "t": ["Fire"],
       "st": [40, 45, 40, 62, 60, 60]
     },
-    "Zweilous": {
-      "i": 634,
-      "d": 634,
-      "pidx": 824,
-      "abilities": ["Hustle", "Levitate", "--"],
-      "s": "634_f0",
-      "t": ["Dark", "Dragon"],
-      "st": [72, 85, 70, 65, 70, 58]
+    "Bouffalant": {
+      "i": 626,
+      "d": 626,
+      "pidx": 815,
+      "abilities": ["Reckless", "Sap Sipper", "Rock Head"],
+      "s": "626_f0",
+      "t": ["Normal", "Ground"],
+      "st": [105, 125, 102, 40, 98, 70]
     },
     "Cetitan": {
       "i": 955,
@@ -3029,6 +2975,15 @@
       "t": ["Fire"],
       "st": [50, 60, 50, 60, 50, 45]
     },
+    "Sandshrew": {
+      "i": 27,
+      "d": 27,
+      "pidx": 56,
+      "abilities": ["Sand Rush", "Tough Claws", "Sand Veil"],
+      "s": "27_f0",
+      "t": ["Ground"],
+      "st": [56, 85, 91, 26, 36, 46]
+    },
     "Scraggy": {
       "i": 559,
       "d": 559,
@@ -3245,6 +3200,15 @@
       "t": ["Ground", "Grass"],
       "st": [46, 46, 41, 60, 106, 76]
     },
+    "Camerupt": {
+      "i": 323,
+      "d": 323,
+      "pidx": 432,
+      "abilities": ["Solid Rock", "Earth Eater", "Anger Point"],
+      "s": "323_f0",
+      "t": ["Fire", "Ground"],
+      "st": [85, 100, 80, 115, 85, 45]
+    },
     "Pincurchin": {
       "i": 866,
       "d": 871,
@@ -3325,6 +3289,15 @@
       "s": "751_f0",
       "t": ["Grass", "Ground"],
       "st": [70, 69, 52, 66, 61, 56]
+    },
+    "Rufflet": {
+      "i": 627,
+      "d": 627,
+      "pidx": 816,
+      "abilities": ["Sheer Force", "Defiant", "Keen Eye"],
+      "s": "627_f0",
+      "t": ["Normal", "Flying"],
+      "st": [74, 87, 54, 41, 54, 64]
     },
     "Furfrou": {
       "i": 915,
@@ -3686,6 +3659,15 @@
       "t": ["Grass", "Dragon"],
       "st": [60, 60, 75, 60, 75, 83]
     },
+    "Vullaby": {
+      "i": 629,
+      "d": 629,
+      "pidx": 819,
+      "abilities": ["Overcoat", "Regenerator", "Weak Armor"],
+      "s": "629_f0",
+      "t": ["Dark", "Flying"],
+      "st": [74, 59, 79, 49, 69, 64]
+    },
     "Greedent": {
       "i": 726,
       "d": 820,
@@ -3866,6 +3848,15 @@
       "t": ["Dark", "Fairy"],
       "st": [70, 130, 65, 65, 65, 105]
     },
+    "Archeops": {
+      "i": 567,
+      "d": 567,
+      "pidx": 749,
+      "abilities": ["Rock Head", "Tough Claws", "Early Bird"],
+      "s": "567_f0",
+      "t": ["Rock", "Flying"],
+      "st": [75, 130, 65, 100, 65, 110]
+    },
     "Bombirdier": {
       "i": 857,
       "d": 962,
@@ -3965,6 +3956,15 @@
       "t": ["Normal", "Dragon"],
       "st": [88, 60, 90, 138, 98, 41]
     },
+    "Beheeyem": {
+      "i": 606,
+      "d": 606,
+      "pidx": 792,
+      "abilities": ["Analytic", "Psychic Surge", "Telepathy"],
+      "s": "606_f0",
+      "t": ["Psychic"],
+      "st": [88, 65, 85, 135, 105, 57]
+    },
     "Sprigatito": {
       "i": 991,
       "d": 906,
@@ -4027,6 +4027,15 @@
       "s": "842_f0",
       "t": ["Psychic", "Fairy"],
       "st": [62, 90, 98, 138, 108, 29]
+    },
+    "Ninetales": {
+      "i": 38,
+      "d": 38,
+      "pidx": 71,
+      "abilities": ["Flash Fire", "Drought", "Serene Grace"],
+      "s": "38_f0",
+      "t": ["Fire", "Fairy"],
+      "st": [78, 61, 75, 101, 105, 105]
     },
     "Noctowl": {
       "i": 164,
@@ -4369,15 +4378,6 @@
       "s": "803_f0",
       "t": ["Electric", "Normal"],
       "st": [54, 48, 43, 71, 53, 80]
-    },
-    "Bronzor": {
-      "i": 436,
-      "d": 436,
-      "pidx": 569,
-      "abilities": ["Levitate", "Heatproof", "Heavy Metal"],
-      "s": "436_f0",
-      "t": ["Steel", "Psychic"],
-      "st": [63, 34, 92, 30, 92, 29]
     },
     "Bunnelby": {
       "i": 769,
@@ -5386,6 +5386,15 @@
       "s": "213_f0",
       "t": ["Bug", "Rock"],
       "st": [20, 10, 230, 10, 230, 5]
+    },
+    "Natu": {
+      "i": 177,
+      "d": 177,
+      "pidx": 262,
+      "abilities": ["Magic Bounce", "Tinted Lens", "Synchronize"],
+      "s": "177_f0",
+      "t": ["Psychic", "Flying"],
+      "st": [46, 56, 51, 80, 51, 76]
     },
     "Smeargle": {
       "i": 235,
@@ -8082,6 +8091,7 @@
     "Cosmic Power": { "id": "322", "t": "Psychic", "c": "STA", "bp": 0 },
     "Stored Power": { "id": "500", "t": "Psychic", "c": "SPC", "bp": 20 },
     "Hammer Arm": { "id": "359", "t": "Fighting", "c": "PHY", "bp": 105 },
+    "Dragon Rush": { "id": "407", "t": "Dragon", "c": "PHY", "bp": 100 },
     "Shift Gear": { "id": "508", "t": "Steel", "c": "STA", "bp": 0 },
     "Gear Grind": { "id": "544", "t": "Steel", "c": "PHY", "bp": 60 },
     "Night Daze": { "id": "539", "t": "Dark", "c": "SPC", "bp": 90 },
@@ -8182,7 +8192,6 @@
     "Me First": { "id": "382", "t": "Normal", "c": "STA", "bp": 1 },
     "Baton Pass": { "id": "226", "t": "Normal", "c": "STA", "bp": 0 },
     "Bounce": { "id": "340", "t": "Flying", "c": "PHY", "bp": 95 },
-    "Dragon Rush": { "id": "407", "t": "Dragon", "c": "PHY", "bp": 100 },
     "Scale Shot": { "id": "799", "t": "Dragon", "c": "PHY", "bp": 25 },
     "Metal Sound": { "id": "319", "t": "Steel", "c": "STA", "bp": 0 },
     "Mirror Shot": { "id": "429", "t": "Steel", "c": "SPC", "bp": 75 },
@@ -9664,8 +9673,8 @@
           { "species": "Elgyem", "rate": 10, "minLv": 20, "maxLv": 23 },
           { "species": "Golett", "rate": 10, "minLv": 20, "maxLv": 23 },
           { "species": "Honedge", "rate": 10, "minLv": 20, "maxLv": 23 },
-          { "species": "Sandshrew", "rate": 10, "minLv": 20, "maxLv": 23 },
-          { "species": "Trapinch", "rate": 10, "minLv": 20, "maxLv": 23 }
+          { "species": "Rellor", "rate": 10, "minLv": 20, "maxLv": 23 },
+          { "species": "Sandygast", "rate": 10, "minLv": 20, "maxLv": 23 }
         ]
       }
     },
@@ -9684,11 +9693,11 @@
           { "species": "Galarian Yamask", "rate": 20, "minLv": 22, "maxLv": 25 },
           { "species": "Yamask", "rate": 20, "minLv": 22, "maxLv": 25 },
           { "species": "Baltoy", "rate": 10, "minLv": 22, "maxLv": 25 },
-          { "species": "Dwebble", "rate": 10, "minLv": 22, "maxLv": 25 },
           { "species": "Golett", "rate": 10, "minLv": 22, "maxLv": 25 },
           { "species": "Honedge", "rate": 10, "minLv": 22, "maxLv": 25 },
-          { "species": "Natu", "rate": 10, "minLv": 22, "maxLv": 25 },
-          { "species": "Rellor", "rate": 10, "minLv": 22, "maxLv": 25 }
+          { "species": "Rellor", "rate": 10, "minLv": 22, "maxLv": 25 },
+          { "species": "Sandile", "rate": 10, "minLv": 22, "maxLv": 25 },
+          { "species": "Sandygast", "rate": 10, "minLv": 22, "maxLv": 25 }
         ]
       }
     },
@@ -10750,11 +10759,11 @@
           { "species": "Krokorok", "rate": 20, "minLv": 32, "maxLv": 36 },
           { "species": "Yamask", "rate": 20, "minLv": 32, "maxLv": 36 },
           { "species": "Baltoy", "rate": 10, "minLv": 32, "maxLv": 36 },
+          { "species": "Bronzor", "rate": 10, "minLv": 32, "maxLv": 36 },
           { "species": "Doublade", "rate": 10, "minLv": 32, "maxLv": 36 },
           { "species": "Golett", "rate": 10, "minLv": 32, "maxLv": 36 },
-          { "species": "Sandygast", "rate": 10, "minLv": 32, "maxLv": 36 },
-          { "species": "Trapinch", "rate": 10, "minLv": 32, "maxLv": 36 },
-          { "species": "Vibrava", "rate": 10, "minLv": 32, "maxLv": 36 }
+          { "species": "Rellor", "rate": 10, "minLv": 32, "maxLv": 36 },
+          { "species": "Sandygast", "rate": 10, "minLv": 32, "maxLv": 36 }
         ]
       }
     },
@@ -10772,12 +10781,12 @@
         "Grass": [
           { "species": "Krokorok", "rate": 20, "minLv": 33, "maxLv": 36 },
           { "species": "Yamask", "rate": 20, "minLv": 33, "maxLv": 36 },
+          { "species": "Cofagrigus", "rate": 10, "minLv": 33, "maxLv": 36 },
           { "species": "Doublade", "rate": 10, "minLv": 33, "maxLv": 36 },
           { "species": "Elgyem", "rate": 10, "minLv": 33, "maxLv": 36 },
           { "species": "Golett", "rate": 10, "minLv": 33, "maxLv": 36 },
           { "species": "Sandslash", "rate": 10, "minLv": 33, "maxLv": 36 },
-          { "species": "Sigilyph", "rate": 10, "minLv": 33, "maxLv": 36 },
-          { "species": "Vibrava", "rate": 10, "minLv": 33, "maxLv": 36 }
+          { "species": "Sigilyph", "rate": 10, "minLv": 33, "maxLv": 36 }
         ]
       }
     },
@@ -11742,11 +11751,11 @@
         "Grass": [
           { "species": "Boldore", "rate": 20, "minLv": 47, "maxLv": 51 },
           { "species": "Durant", "rate": 20, "minLv": 47, "maxLv": 51 },
+          { "species": "Druddigon", "rate": 10, "minLv": 47, "maxLv": 51 },
           { "species": "Excadrill", "rate": 10, "minLv": 47, "maxLv": 51 },
           { "species": "Fraxure", "rate": 10, "minLv": 47, "maxLv": 51 },
           { "species": "Gurdurr", "rate": 10, "minLv": 47, "maxLv": 51 },
           { "species": "Heatmor", "rate": 10, "minLv": 47, "maxLv": 51 },
-          { "species": "Mienfoo", "rate": 10, "minLv": 47, "maxLv": 51 },
           { "species": "Rhydon", "rate": 10, "minLv": 47, "maxLv": 51 }
         ],
         "Rustling / Dust": [
@@ -11754,8 +11763,8 @@
           { "species": "Excadrill", "rate": 20, "minLv": 48, "maxLv": 52 },
           { "species": "Boldore", "rate": 15, "minLv": 48, "maxLv": 52 },
           { "species": "Druddigon", "rate": 15, "minLv": 48, "maxLv": 52 },
-          { "species": "Golett", "rate": 15, "minLv": 48, "maxLv": 52 },
-          { "species": "Swoobat", "rate": 15, "minLv": 48, "maxLv": 52 }
+          { "species": "Swoobat", "rate": 15, "minLv": 48, "maxLv": 52 },
+          { "species": "Zweilous", "rate": 15, "minLv": 48, "maxLv": 52 }
         ],
         "Surf": [
           { "species": "Poliwag", "rate": 60, "minLv": 44, "maxLv": 48 },
@@ -11815,19 +11824,19 @@
           { "species": "Fraxure", "rate": 20, "minLv": 48, "maxLv": 52 },
           { "species": "Mienshao", "rate": 20, "minLv": 48, "maxLv": 52 },
           { "species": "Bisharp", "rate": 10, "minLv": 48, "maxLv": 52 },
-          { "species": "Bouffalant", "rate": 10, "minLv": 48, "maxLv": 52 },
+          { "species": "Druddigon", "rate": 10, "minLv": 48, "maxLv": 52 },
+          { "species": "Durant", "rate": 10, "minLv": 48, "maxLv": 52 },
           { "species": "Heatmor", "rate": 10, "minLv": 48, "maxLv": 52 },
-          { "species": "Rufflet", "rate": 10, "minLv": 48, "maxLv": 52 },
           { "species": "Scrafty", "rate": 10, "minLv": 48, "maxLv": 52 },
-          { "species": "Vullaby", "rate": 10, "minLv": 48, "maxLv": 52 }
+          { "species": "Zweilous", "rate": 10, "minLv": 48, "maxLv": 52 }
         ],
         "Rustling / Dust": [
           { "species": "Audino", "rate": 20, "minLv": 49, "maxLv": 53 },
           { "species": "Excadrill", "rate": 20, "minLv": 49, "maxLv": 53 },
+          { "species": "Boldore", "rate": 15, "minLv": 49, "maxLv": 53 },
           { "species": "Fraxure", "rate": 15, "minLv": 49, "maxLv": 53 },
           { "species": "Gurdurr", "rate": 15, "minLv": 49, "maxLv": 53 },
-          { "species": "Rufflet", "rate": 15, "minLv": 49, "maxLv": 53 },
-          { "species": "Vullaby", "rate": 15, "minLv": 49, "maxLv": 53 }
+          { "species": "Zweilous", "rate": 15, "minLv": 49, "maxLv": 53 }
         ],
         "Surf": [
           { "species": "Poliwag", "rate": 60, "minLv": 44, "maxLv": 48 },
@@ -11959,17 +11968,17 @@
         "Grass": [
           { "species": "Braviary", "rate": 20, "minLv": 50, "maxLv": 54 },
           { "species": "Mandibuzz", "rate": 20, "minLv": 50, "maxLv": 54 },
-          { "species": "Archeops", "rate": 10, "minLv": 50, "maxLv": 54 },
+          { "species": "Bisharp", "rate": 10, "minLv": 50, "maxLv": 54 },
           { "species": "Druddigon", "rate": 10, "minLv": 50, "maxLv": 54 },
+          { "species": "Mienshao", "rate": 10, "minLv": 50, "maxLv": 54 },
           { "species": "Noivern", "rate": 10, "minLv": 50, "maxLv": 54 },
-          { "species": "Skarmory", "rate": 10, "minLv": 50, "maxLv": 54 },
           { "species": "Staraptor", "rate": 10, "minLv": 50, "maxLv": 54 },
           { "species": "Talonflame", "rate": 10, "minLv": 50, "maxLv": 54 }
         ],
         "Rustling / Dust": [
           { "species": "Audino", "rate": 20, "minLv": 51, "maxLv": 55 },
           { "species": "Braviary", "rate": 20, "minLv": 51, "maxLv": 55 },
-          { "species": "Skarmory", "rate": 16, "minLv": 51, "maxLv": 55 },
+          { "species": "Mienshao", "rate": 16, "minLv": 51, "maxLv": 55 },
           { "species": "Mandibuzz", "rate": 15, "minLv": 51, "maxLv": 55 },
           { "species": "Druddigon", "rate": 14, "minLv": 51, "maxLv": 55 },
           { "species": "Talonflame", "rate": 10, "minLv": 51, "maxLv": 55 },
@@ -12347,11 +12356,11 @@
         "Grass": [
           { "species": "Cofagrigus", "rate": 20, "minLv": 58, "maxLv": 63 },
           { "species": "Krookodile", "rate": 20, "minLv": 58, "maxLv": 63 },
-          { "species": "Beheeyem", "rate": 10, "minLv": 58, "maxLv": 63 },
           { "species": "Claydol", "rate": 10, "minLv": 58, "maxLv": 63 },
           { "species": "Golurk", "rate": 10, "minLv": 58, "maxLv": 63 },
           { "species": "Palossand", "rate": 10, "minLv": 58, "maxLv": 63 },
           { "species": "Rabsca", "rate": 10, "minLv": 58, "maxLv": 63 },
+          { "species": "Runerigus", "rate": 10, "minLv": 58, "maxLv": 63 },
           { "species": "Sigilyph", "rate": 10, "minLv": 58, "maxLv": 63 }
         ]
       }
@@ -12368,13 +12377,13 @@
       "hidden": [],
       "methods": {
         "Grass": [
-          { "species": "Camerupt", "rate": 20, "minLv": 60, "maxLv": 65 },
           { "species": "Cofagrigus", "rate": 20, "minLv": 60, "maxLv": 65 },
+          { "species": "Rabsca", "rate": 20, "minLv": 60, "maxLv": 65 },
           { "species": "Claydol", "rate": 10, "minLv": 60, "maxLv": 65 },
           { "species": "Golurk", "rate": 10, "minLv": 60, "maxLv": 65 },
           { "species": "Krookodile", "rate": 10, "minLv": 60, "maxLv": 65 },
           { "species": "Larvesta", "rate": 10, "minLv": 60, "maxLv": 65 },
-          { "species": "Ninetales", "rate": 10, "minLv": 60, "maxLv": 65 },
+          { "species": "Runerigus", "rate": 10, "minLv": 60, "maxLv": 65 },
           { "species": "Sigilyph", "rate": 10, "minLv": 60, "maxLv": 65 }
         ]
       }
@@ -16770,9 +16779,9 @@
     },
     {
       "location": "Relic Castle",
-      "anchors": ["Baltoy", "Honedge", "Sandile", "Trapinch", "Yamask"],
-      "migratedOut": ["Elgyem", "Golett", "Sandshrew"],
-      "newcomers": ["Bronzor", "Cubone", "Helioptile", "Larvesta"],
+      "anchors": ["Baltoy", "Honedge", "Sandile", "Yamask"],
+      "migratedOut": ["Elgyem", "Golett", "Rellor", "Sandygast"],
+      "newcomers": ["Bronzor", "Cubone", "Helioptile", "Larvesta", "Trapinch"],
       "note": "Yamask, Baltoy, Honedge & Sandile endure inside the buried ruins while Helioptile, Cubone & Bronzor move in.",
       "hasOverlay": true
     },
@@ -18452,8 +18461,8 @@
             "species": "Durant",
             "ability": "",
             "location": "BW1 Victory Road Lower Caverns · Lv 47",
-            "moves": ["Iron Head", "X-Scissor"],
-            "role": "Threaten Psychic types and save Iron Head for Audino."
+            "moves": ["Lunge", "X-Scissor"],
+            "role": "Use X-Scissor against Psychic types or Lunge to lower Attack."
           },
           {
             "species": "Houndoom",
@@ -18584,8 +18593,8 @@
             "species": "Druddigon",
             "ability": "",
             "location": "BW1 Victory Road Summit · Lv 51",
-            "moves": ["Dragon Tail", "Superpower"],
-            "role": "Force out a boosted foe while N still has reserves."
+            "moves": ["Dragon Rush", "Superpower"],
+            "role": "Use Dragon Rush against the dragon and save Superpower for a finishing blow."
           },
           {
             "species": "Zebstrika",

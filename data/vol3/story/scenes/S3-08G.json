@@ -58,19 +58,21 @@
       "kind": "dialogue",
       "key": "SHELTER_BLUE_PLANT_TEXT",
       "speaker": "blue",
-      "text": "Blue: Misty's the one who knows\nthe river. And hey, eat something[SCROLL]first. Brock made about nine[SCROLL]gallons of stew."
+      "text": "Blue: Ask Misty about the river.\nAnd get some stew before you go.[PAGE]Brock thinks he's feeding all of\nKanto. At this rate he might be."
     },
     {
       "kind": "dialogue",
       "key": "SHELTER_BLUE_SILPH_TEXT",
       "speaker": "blue",
-      "text": "Blue: My Pidgeot came out of its\nBall and sat on my head![SCROLL]Everybody's did. Not the sitting[SCROLL]part.[PAGE]Saffron's still shut, though. So\nthe rest of us are going to stand[SCROLL]at its front gate and make a[SCROLL]racket.[PAGE]While Rocket's busy yelling at us,\nSabrina takes you up the back way.[SCROLL]She's been standing there with her[SCROLL]eyes closed since before you[SCROLL]walked in."
+      "text": "Blue: My Pidgeot came out of its\nBall and sat on my head![SCROLL]Everybody's did. Not the sitting[SCROLL]part.[PAGE]Saffron's still shut, though. So\nthe rest of us are going to stand[SCROLL]at its front gate and make a[SCROLL]racket.[PAGE]While Rocket's busy yelling at us,\nSabrina takes you up the back way.[SCROLL]She's been standing there with her[SCROLL]eyes closed since before you[SCROLL]walked in.",
+      "optional": true
     },
     {
       "kind": "dialogue",
       "key": "SHELTER_BLUE_AFTER_TEXT",
       "speaker": "blue",
-      "text": "Blue: They walked Giovanni through\nhere in handcuffs, past his own[SCROLL]statues. I should've charged[SCROLL]admission.[PAGE]The Magnet Train's running. Go fix\nyour shrine."
+      "text": "Blue: They walked Giovanni through\nhere in handcuffs, past his own[SCROLL]statues. I should've charged[SCROLL]admission.[PAGE]The Magnet Train's running. Go fix\nyour shrine.",
+      "optional": true
     },
     {
       "kind": "dialogue",
@@ -82,7 +84,8 @@
       "kind": "dialogue",
       "key": "SHELTER_BROCK_AWAKE_TEXT",
       "speaker": "brock",
-      "text": "Brock: The Pidgey came out! It ate\nhis sandwich, and then it ate[SCROLL]mine. I've never been so happy to[SCROLL]go hungry."
+      "text": "Brock: The Pidgey came out! It ate\nhis sandwich, and then it ate[SCROLL]mine. I've never been so happy to[SCROLL]go hungry.",
+      "optional": true
     },
     {
       "kind": "dialogue",
@@ -111,13 +114,15 @@
       "kind": "dialogue",
       "key": "SHELTER_MISTY_WAIT_TEXT",
       "speaker": "misty",
-      "text": "Misty: Okay, but don't eat a big\nlunch first."
+      "text": "Misty: Okay, but don't eat a big\nlunch first.",
+      "optional": true
     },
     {
       "kind": "dialogue",
       "key": "SHELTER_SABRINA_TEXT",
       "speaker": "sabrina",
-      "text": "Sabrina: I foresaw Silph falling,\nthree years ago. I told myself[SCROLL]that someone else would come, and[SCROLL]a child did. I should not have[SCROLL]left it to a child.[PAGE]Giovanni is on the top floor\ntonight. I can take the three of[SCROLL]you past the doors, and this time[SCROLL]I will wait for you."
+      "text": "Sabrina: I foresaw Silph falling,\nthree years ago. I told myself[SCROLL]that someone else would come, and[SCROLL]a child did. I should not have[SCROLL]left it to a child.[PAGE]Giovanni is on the top floor\ntonight. I can take the three of[SCROLL]you past the doors, and this time[SCROLL]I will wait for you.",
+      "optional": true
     },
     {
       "kind": "narration",
@@ -128,18 +133,20 @@
       "kind": "dialogue",
       "key": "SHELTER_SABRINA_WAIT_TEXT",
       "speaker": "sabrina",
-      "text": "Sabrina: I know. I also knew you\nwould say no the first time."
+      "text": "Sabrina: I know. I also knew you\nwould say no the first time.",
+      "optional": true
     },
     {
       "kind": "narration",
       "key": "SHELTER_SABRINA_EYES_TEXT",
-      "text": "Sabrina's eyes are closed. She\ndoesn't seem to notice you."
+      "text": "Sabrina's eyes are closed. One\nfinger rests against her temple."
     },
     {
       "kind": "dialogue",
       "key": "SHELTER_N_TEXT",
       "speaker": "n",
-      "text": "N: Brock's Onix slept through all\nof it. It wants to know what day[SCROLL]it is."
+      "text": "N: Brock's Onix slept through all\nof it. It wants to know what day[SCROLL]it is.",
+      "optional": true
     },
     {
       "kind": "dialogue",
@@ -161,7 +168,8 @@
       "kind": "dialogue",
       "key": "SHELTER_NO_POKEMON_TEXT",
       "speaker": "misty",
-      "text": "Misty: Hold on, none of your\nPokémon are fit to battle! See the[SCROLL]nurse, or use the PC."
+      "text": "Misty: Hold on, none of your\nPokémon are fit to battle! See the[SCROLL]nurse, or use the PC.",
+      "optional": true
     },
     {
       "kind": "narration",
@@ -211,5 +219,15 @@
       "line": "SHELTER_JANINE_TEXT",
       "why": "Shelters here until the finale."
     }
-  ]
+  ],
+  "dramatic_turn": "A Gym becomes a shelter. Misty has a way around the guards.",
+  "character_updates": {
+    "rosa": "Blue made room for everyone. Misty knows the river entrance to the Power Plant.",
+    "blue": "I've got people sleeping all over my Gym. Misty knows the back way in.",
+    "brock": "I'm feeding the people sleeping in Viridian Gym.",
+    "misty": "I can take a Trainer past the Rockets by river.",
+    "sabrina": "I waited for another child to act once before. I won't do it again.",
+    "janine": "I lost a masked man on Route 10.",
+    "erika": "I watched the old hideout from across the street."
+  }
 }

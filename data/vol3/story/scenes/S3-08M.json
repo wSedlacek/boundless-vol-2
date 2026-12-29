@@ -40,7 +40,7 @@
       "kind": "dialogue",
       "key": "AFTER_COLRESS_TEXT",
       "speaker": "colress",
-      "text": "Colress: I left all my notes\nbehind on that ship. Anyone could[SCROLL]have picked them up, and look,[SCROLL]someone did![PAGE]I'd like to stay until every last\npiece is in the bin. I'll see you[SCROLL]at the shrine."
+      "text": "Colress: My notebook was still on\nthe Frigate when I left. I went[SCROLL]back for my instruments.[PAGE]I didn't go back for the book.[PAGE]I'll stay until every last piece\nis in the bin. See you at the[SCROLL]shrine."
     },
     {
       "kind": "dialogue",
@@ -56,13 +56,13 @@
     {
       "kind": "narration",
       "key": "TRAIN_RIDE2_TEXT",
-      "text": "N spends the first half hour with\nhis forehead against the window.[SCROLL]Celebi falls asleep in his lap,[SCROLL]and after that he sits very still.[PAGE][HILBERT] buys three lunches from\nthe cart and gives the pickles to[SCROLL]whoever wants them."
+      "text": "N spends half an hour with his\nforehead against the window.[PAGE]Celebi falls asleep in his lap.\nWhen the lunch cart comes by, N[SCROLL]can barely reach it.[PAGE][HILBERT] buys three lunches.\n[ROSA] opens N's for him."
     },
     {
       "kind": "dialogue",
       "key": "TRAIN_N_TEXT",
       "speaker": "n",
-      "text": "N: I'd never been on a train\nbefore! There was a Rattata two[SCROLL]seats down who rides it every day.[SCROLL]It isn't going anywhere. It just[SCROLL]likes the hum.[PAGE]Let's take Celebi home."
+      "text": "N: Did you see the Rattata two\nseats down? It rides this train to[SCROLL]the end and back every day, just[SCROLL]for the hum![PAGE]That was my first ride. ...I think\nI'd like to do it again, too.[PAGE]Let's take Celebi home."
     }
   ],
   "exits": [
@@ -79,5 +79,14 @@
       "how": "Sabrina walks the party to the train.",
       "who": "AFTER_SABRINA_TEXT"
     }
-  ]
+  ],
+  "dramatic_turn": "Giovanni gets a telephone. The others get an ordinary train ride.",
+  "character_updates": {
+    "sabrina": "I gave Giovanni the telephone. He wanted to know if his son had called.",
+    "colress": "I left my notes on the Frigate. I'll dismantle every piece myself.",
+    "rosa": "I opened N's lunch so he wouldn't wake Celebi.",
+    "hilbert": "I bought lunch for the three of us on the train.",
+    "n": "Celebi slept on my lap all the way home. I'd like to ride that train again.",
+    "celebi": "I slept in N's lap."
+  }
 }

@@ -23,5 +23,26 @@
       "kind": "action",
       "description": "Assign Reshiram/Zekrom dynamically from Act I work 0x41F0 and seal Vault #1 upon Act I completion."
     }
-  ]
+  ],
+  "dramatic_turn": "Winning settles the battle. It costs Hilbert the chance to ask N to stay.",
+  "character_updates": {
+    "hilbert": "N left on his dragon. I still have the Pokédex with the nick in the corner.",
+    "n": "Hilbert proved me wrong about his Pokémon. I left him to put things right alone.",
+    "ghetsis": "N failed me. The Trainer he trusted got in my way."
+  },
+  "character_state": {
+    "n": {
+      "objective": "Find out what life outside the castle is like.",
+      "relationships": {
+        "ghetsis": "He used me. I believed every word.",
+        "hilbert": "His Pokémon stayed because they wanted to. I left him to clean up what we did."
+      }
+    },
+    "hilbert": {
+      "objective": "Look for the other accounts of the dragon.",
+      "relationships": {
+        "n": "I wish he had stayed."
+      }
+    }
+  }
 }
