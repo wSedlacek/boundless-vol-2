@@ -159,18 +159,15 @@ export const motion = [
         'dialog[open][data-present] > :is(.atlas-modal-inner,.gm-shell,.qr-modal-card)',
         '[animation:modal-panel-in_210ms_cubic-bezier(.16,1,.3,1)_backwards]',
       ],
-      [`${guideOverlay}, dialog[open]::backdrop`, '[transition:opacity_150ms_cubic-bezier(.4,0,1,1)]'],
-      [
-        'dialog[open] > :is(.atlas-modal-inner,.gm-shell,.qr-modal-card)',
-        '[transition:opacity_150ms_cubic-bezier(.4,0,1,1),transform_150ms_cubic-bezier(.4,0,1,1)]',
-      ],
+      // WebKit can resume a pending transition after the entry keyframes finish.
+      // Only transition on dismissal so the panel and backdrop never fade in twice.
       [
         `${guideOverlay}:not([data-present]), dialog[open]:not([data-present])::backdrop`,
-        'animate-none opacity-0 pointer-events-none',
+        'animate-none opacity-0 pointer-events-none [transition:opacity_150ms_cubic-bezier(.4,0,1,1)]',
       ],
       [
         'dialog[open]:not([data-present]) > :is(.atlas-modal-inner,.gm-shell,.qr-modal-card)',
-        'animate-none opacity-0 [transform:translate3d(0,8px,0)_scale(.975)] pointer-events-none',
+        'animate-none opacity-0 [transform:translate3d(0,8px,0)_scale(.975)] pointer-events-none [transition:opacity_150ms_cubic-bezier(.4,0,1,1),transform_150ms_cubic-bezier(.4,0,1,1)]',
       ],
       // Bits UI Dialog overlays & panels (WorldMapModal, UniversalSearchModal, Dialog, AlertDialog)
       ['.dialog-glass[data-state=open]', '[animation:modal-backdrop-in_180ms_cubic-bezier(.16,1,.3,1)_both]'],

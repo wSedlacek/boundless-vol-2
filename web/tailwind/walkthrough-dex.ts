@@ -1688,11 +1688,9 @@ export default [
     'shrink-0 bg-slate-100 [border-bottom:1px_solid_var(--color-slate-300)] overflow-hidden select-none',
   ],
   // Classic scrollbars reserve a gutter even on the overflow-hidden header.
-  // Overlay thumbs use the end padding instead, including while a tab is short.
-  [
-    '.ls-head-bar, .gp-ls-wrap, .dex-ls-wrap:has(> .ls-tbl.active)',
-    'pr-3 [scrollbar-gutter:stable] [scrollbar-width:thin]',
-  ],
+  // In the Pokédex, reserve overlay thumb space inside PP so row fills reach the edge.
+  ['.ls-head-bar, .gp-ls-wrap, .dex-ls-wrap:has(> .ls-tbl.active)', '[scrollbar-gutter:stable] [scrollbar-width:thin]'],
+  ['.gp-ls-shell .ls-head-bar, .gp-ls-wrap', 'pr-3'],
   ['.ls-head-bar[hidden]', 'hidden!'],
   ['html[data-theme="dark"] .ls-head-bar', 'bg-[var(--surface-elevated)] [border-bottom-color:var(--border)]'],
   ['.ls-head-bar .ls-head-tbl', 'table w-full'],

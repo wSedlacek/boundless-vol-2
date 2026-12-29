@@ -787,6 +787,7 @@ export default [
   ],
   ['.ls-tbl:not(.ls-tbl-mvs) th:nth-child(2), .ls-tbl:not(.ls-tbl-mvs) td:nth-child(2)', 'min-w-0'],
   ['.ls-tbl:not(.ls-tbl-mvs) td:nth-child(2)', 'whitespace-normal [overflow-wrap:anywhere]'],
+  ['.ls-tbl[data-mv-pane="ls"] td:first-child', 'whitespace-normal'],
   ['.ls-tbl .mcb-stab', 'inline-block align-middle'],
   [
     '.ls-tbl[data-mv-pane="tutor"] .tutor-shard-pill',
@@ -800,7 +801,7 @@ export default [
         'w-[38px]! min-w-[38px]! max-w-[38px]! pl-1.5 pr-0.5 overflow-hidden text-ellipsis',
       ],
       [
-        '#guide-modal .ls-tbl[data-mv-pane="tutor"] th:nth-child(1), #guide-modal .ls-tbl[data-mv-pane="tutor"] td:nth-child(1):not([colspan]), #guide-modal .ls-tbl[data-mv-head="tutor"] th:nth-child(1)',
+        '#guide-modal .ls-tbl:is([data-mv-pane="tutor"], [data-mv-pane="ls"]) td:first-child:not([colspan]), #guide-modal .ls-tbl:is([data-mv-head="tutor"], [data-mv-head="ls"]) th:first-child',
         'w-[50px]! min-w-[50px]! max-w-[50px]! pl-1.5 pr-0.5 overflow-hidden text-ellipsis',
       ],
     ],
@@ -823,7 +824,7 @@ export default [
   ],
   [
     '.ls-tbl:not(.ls-tbl-mvs) th:nth-child(7), .ls-tbl:not(.ls-tbl-mvs) td:nth-child(7)',
-    'w-8.5 text-right tabular-nums',
+    'w-11.5 pr-4.5 text-right tabular-nums',
   ],
   ['.ls-tbl.ls-tbl-mvs th, .ls-tbl.ls-tbl-mvs td', 'whitespace-nowrap overflow-hidden text-ellipsis align-middle'],
   ['.ls-tbl.ls-tbl-mvs tbody tr:not(.ls-pad-row) td', 'align-top pt-2 pb-2'],
@@ -838,7 +839,7 @@ export default [
   ],
   ['.ls-tbl.ls-tbl-mvs th:nth-child(4), .ls-tbl.ls-tbl-mvs td:nth-child(4)', 'w-9.5 text-right tabular-nums'],
   ['.ls-tbl.ls-tbl-mvs th:nth-child(5), .ls-tbl.ls-tbl-mvs td:nth-child(5)', 'w-12 text-right tabular-nums'],
-  ['.ls-tbl.ls-tbl-mvs th:nth-child(6), .ls-tbl.ls-tbl-mvs td:nth-child(6)', 'w-8.5 text-right tabular-nums'],
+  ['.ls-tbl.ls-tbl-mvs th:nth-child(6), .ls-tbl.ls-tbl-mvs td:nth-child(6)', 'w-11.5 pr-4.5 text-right tabular-nums'],
   [
     '.ls-wrap',
     'max-h-[290px] overflow-y-auto overflow-x-hidden [border:1px_solid_var(--color-slate-200)] rounded-[6px]',
@@ -963,13 +964,13 @@ export default [
   ],
   [
     '#guide-modal .bp-eff-box, #guide-modal .bp-def-box, html[data-theme="dark"] #guide-modal .bp-eff-box, html[data-theme="dark"] #guide-modal .bp-def-box',
-    'rounded-none! border-0! [border-bottom:0]! bg-[var(--card)]! [flex:0_0_auto]! shrink-0! flex! flex-col! overflow-visible!',
+    'rounded-none! border-0! [border-bottom:0]! bg-[var(--card)]! [flex:1_0_auto]! shrink-0! flex! flex-col! overflow-visible!',
   ],
-  ['#guide-modal .bp-eff-grid', '[flex:0_0_auto]! overflow-visible!'],
+  ['#guide-modal .bp-eff-grid', '[flex:1_0_auto]! overflow-visible!'],
   ['#guide-modal .bp-eff-col', 'py-2! px-3! overflow-visible!'],
   [
     '#guide-modal .bp-eff-ab, html[data-theme="dark"] #guide-modal .bp-eff-ab',
-    'py-1.5! px-3! rounded-none! border-0! [border-top:1px_solid_var(--border)]! bg-[var(--surface-elevated)]! text-foreground!',
+    'h-full py-1.5! px-3! rounded-none! border-0! [border-top:1px_solid_var(--border)]! bg-[var(--surface-elevated)]! text-foreground!',
   ],
   [
     '#guide-modal .dex-r-frame, html[data-theme="dark"] #guide-modal .dex-r-frame',
