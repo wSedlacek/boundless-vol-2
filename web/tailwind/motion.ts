@@ -80,31 +80,10 @@ export const motionKeyframes = [
     },
   ],
   [
-    '@keyframes modal-backdrop-in',
-    {
-      from: { opacity: '0' },
-      to: { opacity: '1' },
-    },
-  ],
-  [
     '@keyframes modal-backdrop-out',
     {
       from: { opacity: '1' },
       to: { opacity: '0' },
-    },
-  ],
-  [
-    '@keyframes modal-panel-in',
-    {
-      from: { opacity: '0', transform: 'translate3d(0, 10px, 0) scale(0.965)' },
-      to: { opacity: '1', transform: 'translate3d(0, 0, 0) scale(1)' },
-    },
-  ],
-  [
-    '@keyframes dialog-panel-in',
-    {
-      from: { opacity: '0', scale: '0.965' },
-      to: { opacity: '1', scale: '1' },
     },
   ],
   [
@@ -149,18 +128,12 @@ export const motion = [
   [
     '@media (prefers-reduced-motion: no-preference)',
     [
-      // Native <dialog> modals (GuideModal, AtlasModal, QR Modal): GPU-composited keyframes
-      // on enter (reliable in Mobile Safari without @starting-style quirks) + transitions on exit.
+      // Paint the destination at full opacity on the first frame. When search
+      // hands off to a guide dialog, its backdrop must leave in the same frame.
       [
-        `${guideOverlay}[data-present], dialog[open][data-present]::backdrop`,
-        '[animation:modal-backdrop-in_180ms_cubic-bezier(.16,1,.3,1)_backwards]',
+        'body:has(#guide-modal[open][data-present]) :is(.us-backdrop,.us-modal)[data-state=closed]',
+        'animate-none invisible',
       ],
-      [
-        'dialog[open][data-present] > :is(.atlas-modal-inner,.gm-shell,.qr-modal-card)',
-        '[animation:modal-panel-in_210ms_cubic-bezier(.16,1,.3,1)_backwards]',
-      ],
-      // WebKit can resume a pending transition after the entry keyframes finish.
-      // Only transition on dismissal so the panel and backdrop never fade in twice.
       [
         `${guideOverlay}:not([data-present]), dialog[open]:not([data-present])::backdrop`,
         'animate-none opacity-0 pointer-events-none [transition:opacity_150ms_cubic-bezier(.4,0,1,1)]',
@@ -170,9 +143,7 @@ export const motion = [
         'animate-none opacity-0 [transform:translate3d(0,8px,0)_scale(.975)] pointer-events-none [transition:opacity_150ms_cubic-bezier(.4,0,1,1),transform_150ms_cubic-bezier(.4,0,1,1)]',
       ],
       // Bits UI Dialog overlays & panels (WorldMapModal, UniversalSearchModal, Dialog, AlertDialog)
-      ['.dialog-glass[data-state=open]', '[animation:modal-backdrop-in_180ms_cubic-bezier(.16,1,.3,1)_both]'],
       ['.dialog-glass[data-state=closed]', '[animation:modal-backdrop-out_150ms_ease-out_both]'],
-      ['.dialog-panel[data-state=open]', '[animation:dialog-panel-in_210ms_cubic-bezier(.16,1,.3,1)_both]'],
       ['.dialog-panel[data-state=closed]', '[animation:dialog-panel-out_150ms_cubic-bezier(.4,0,1,1)_both]'],
 
       // Bits UI Collapsible panels

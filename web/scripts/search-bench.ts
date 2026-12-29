@@ -16,7 +16,7 @@ await withPreviewBrowser(async (browser, baseURL) => {
       await page.locator('.tb-search-btn:visible').first().click();
       await page.locator('.us-input').fill(query);
       const result = page
-        .locator('.us-row')
+        .locator('.us-row [role="option"]')
         .filter({ hasText: new RegExp(query, 'iu') })
         .first();
       await result.waitFor();

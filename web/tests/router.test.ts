@@ -24,13 +24,16 @@ describe('router: pathname routes', () => {
     });
   });
 
+  test('the map is an anchor on the guide cover', () => {
+    expect(pathForRoute({ view: 'guide', anchor: 'toc' })).toBe('/#toc');
+  });
+
   test('chapter URLs preserve their edition and nested destinations', () => {
     const edition = 'unwritten' as const;
     const sharedChapters = Array.from({ length: 13 }, (_, i) => 'ch-' + (i + 1)).filter(
       (id) => id !== 'ch-11' && id !== 'ch-12',
     );
     const ids = [
-      'toc',
       'boss-red',
       'boss-shauntal',
       'unova-backtracking',
@@ -77,7 +80,6 @@ describe('router: pathname routes', () => {
       (id) => id !== 'ch-11' && id !== 'ch-12',
     );
     const pages = [
-      'toc',
       'unova-backtracking',
       'boss-shauntal',
       'boss-red',

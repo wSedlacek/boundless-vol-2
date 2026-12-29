@@ -48,6 +48,10 @@ function applyPreferences(root: HTMLElement): void {
 
 function applyRoute(root: HTMLElement): void {
   let path = location.pathname.replace(/\/+$/, '') || '/';
+  if (path === '/guide/unwritten/toc') {
+    path = '/';
+    history.replaceState(history.state, '', path + location.search + (location.hash || '#toc'));
+  }
   if (path === '/unwritten') {
     path = '/features';
     history.replaceState(history.state, '', path + location.search + '#features-unwritten');

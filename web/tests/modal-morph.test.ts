@@ -7,15 +7,15 @@ import { dismissDialog, presentDialog } from '../src/lib/native-dialog';
 import { readGuideEngineSource } from './fixtures';
 
 describe('shared dialog motion', () => {
-  test('dialog shells and backdrops animate smoothly with Safari-safe GPU keyframes and exit transitions', () => {
+  test('dialogs paint immediately and only animate on dismissal', () => {
     const css = utilityList(motionRules);
-    expect(css).toContain('.atlas-modal-inner,.gm-shell,.qr-modal-card');
-    expect(css).toContain('dialog[open][data-present]::backdrop');
-    expect(css).toContain('.dialog-glass[data-state=open]');
-    expect(css).toContain('.dialog-panel[data-state=open]');
-    expect(css).toContain('modal-panel-in');
-    expect(css).toContain('modal-backdrop-in');
-    expect(css).toContain('dialog-panel-in');
+    expect(css).not.toContain('modal-panel-in');
+    expect(css).not.toContain('modal-backdrop-in');
+    expect(css).not.toContain('dialog-panel-in');
+    expect(css).toContain('body:has(#guide-modal[open][data-present]) :is(.us-backdrop,.us-modal)[data-state=closed]');
+    expect(css).toContain('dialog[open]:not([data-present])::backdrop');
+    expect(css).toContain('dialog[open]:not([data-present]) > :is(.atlas-modal-inner,.gm-shell,.qr-modal-card)');
+    expect(css).toContain('modal-backdrop-out');
     expect(css).toContain('dialog-panel-out');
     expect(css).not.toContain('.atlas-modal-inner,.gm-shell,.qr-modal-card) transition-none');
     expect(css).not.toContain('view-transition-group(modal-shell)');
