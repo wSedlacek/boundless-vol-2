@@ -297,7 +297,7 @@ index f9bc56e6e9..c9379a4270 100644
      LoadInfoForNewActorModelID(system, objCode, actor);
      config = &actor->config;
 diff --git a/src/field/event/event_battle.c b/src/field/event/event_battle.c
-index 1698e96f4d..b61341feca 100644
+index 8e85056f8b..623232923b 100644
 --- a/src/field/event/event_battle.c
 +++ b/src/field/event/event_battle.c
 @@ -19,8 +19,13 @@
@@ -365,7 +365,7 @@ index 1698e96f4d..b61341feca 100644
          (*state)++;
          break;
      case WILD_BATTLE_CALL_STEP_END:
-@@ -505,11 +533,32 @@ static GameEventReturnCode EventBattleCall_Callback(GameEvent *event, u32 *state
+@@ -509,11 +537,32 @@ static GameEventReturnCode EventBattleCall_Callback(GameEvent *event, u32 *state
      case BATTLE_CALL_STEP_BATTLE:
          FieldStatus_SetBusyFlag(GameData_GetFieldStatus(gameData), FIELD_STATUS_BUSY_BATTLE);
          CommPlayerSupport_Init(GameData_GetCommPlayerSupport(gameData));
@@ -399,7 +399,7 @@ index 1698e96f4d..b61341feca 100644
          if (work->setup->studioMode == BTL_STUDIO_MODE_NONE) {
              work->battleReturnParam.setup = work->setup;
              work->battleReturnParam.gameData = gameData;
-@@ -776,9 +825,13 @@ static BOOL EventBattleCall_IsResultDefeat(EventBattleCallWork *data) {
+@@ -780,9 +829,13 @@ static BOOL EventBattleCall_IsResultDefeat(EventBattleCallWork *data) {
  
  static void EventBattleCall_SyncGameDataOnReturn(EventBattleCallWork *data, GameData *gameData) {
      GameData_SetLastBattleResult(gameData, data->setup->result);

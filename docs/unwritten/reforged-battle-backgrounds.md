@@ -2,7 +2,7 @@
 
 With Sinnoh installed, Unwritten reuses nine Reforged scenes across **157 zones**. The [regional selector](../../compat/unwritten/src/unwritten_battle_backgrounds.h) covers 30 Kanto zones, 46 Johto and Mt. Silver zones, 35 Act I Unova zones and 46 Black 2 Unova zones. Viridian Forest, Ilex Forest and inner Pinwheel Forest all use Eterna Forest (84) on grass.
 
-The [renderer](../../compat/unwritten/patches/0010-bw1-zone-backdrops-and-beacons.patch) uses the existing [Sinnoh resources](../../tools/unwritten/sinnoh_backgrounds.py). Outside Sinnoh the selection applies to random encounters, fishing and local trainers without a background or pedestal override. Static encounters, bridges, studio battles and builds without the Reforged table keep their existing selection.
+The [renderer](../../compat/unwritten/patches/0010-bw1-zone-backdrops-and-beacons.patch) uses the existing [Sinnoh resources](../../tools/unwritten/sinnoh_backgrounds.py). Outside Sinnoh the selection applies to random encounters, visible wild encounters, Juniper’s Route 1 catching demonstration, fishing and local trainers without a background or pedestal override. Visible wild encounters use the Pokémon’s tile for scenery, so a player standing on the path can still see the meadow. Static encounters, bridges, studio battles and builds without the Reforged table keep their existing selection.
 
 ## Scene key
 

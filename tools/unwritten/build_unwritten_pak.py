@@ -1265,12 +1265,11 @@ def build_unwritten_pak(
     bw1_rom_path: Path,
     out_dir: Path,
     *,
-    local_3d_bgs: bool,
     sinnoh_rom: Path | None = None,
 ) -> dict:
     from tools.unwritten.validate_unwritten_trilogy import validate_all
     if os.environ.get("PUBLIC_RELEASE") == "1":
-        if sinnoh_rom or local_3d_bgs:
+        if sinnoh_rom:
             raise ValueError("Public packages cannot include local assets")
     elif sinnoh_rom is None:
         raise ValueError(REFORGED_REQUIRED)
@@ -1294,14 +1293,10 @@ def build_unwritten_pak(
     vol2 = ndspy.rom.NintendoDSRom.fromFile(str(unwritten_base_rom_path))
     verify_base_parties(load_narc(vol2, "a/0/9/2"))
     bg_mode = battle_bg_mode(bytes(vol2.getFileByName("a/1/5/1")))
-    if bg_mode != ("local" if local_3d_bgs else "native"):
-        raise ValueError(
-            f"{unwritten_base_rom_path.name} carries {bg_mode} 3D battle backgrounds, but this build expects "
-            f"{'local' if local_3d_bgs else 'native'}; rebuild Vol. II with the same LOCAL_3D_BGS"
-        )
-    print(f"[unwritten-pak] Loading BW1 ROM:    {bw1_rom_path.name} ({bw1_sha1[:12]}...)")
-    bw1 = ndspy.rom.NintendoDSRom.fromFile(str(bw1_rom_path))
+    if bg_mode != "native":
+        raise ValueError("Rebuild the standard Unwritten base ROM with make unwritten-base")
 
+    bw1 = ndspy.rom.NintendoDSRom.fromFile(str(bw1_rom_path))
     # Build SDAT BGM remap table & append all 27 authentic BW1-only BGM tracks into swan_sound_data.sdat
     bw1_sdat = bw1.files[bw1.filenames.idOf("wb_sound_data.sdat")]
     sdat_fid = vol2.filenames.idOf("swan_sound_data.sdat")
@@ -2450,6 +2445,7 @@ def _make_white_2d_title_fallback(dark_bank: list[bytes]) -> list[bytes]:
 
 def chapter_title_models() -> list[bytes]:
     from tools.workspace import _find_vanilla_rom
+    from tools.unwritten.apply_heartfelt_maps import find_heartfelt_gold_rom
 
     models = []
     for env, filenames, archive, index, digest in (
@@ -2458,6 +2454,8 @@ def chapter_title_models() -> list[bytes]:
                           "platinum.nds"), "demo/title/titledemo.narc", 1, "4f4a983ce5a42f6a05445a2085a0f51e087168b2f5d3003007f1637687890df0"),
     ):
         path = _find_vanilla_rom(None, env, filenames)
+        if path is None and os.environ.get("PUBLIC_RELEASE") != "1":
+            path = find_heartfelt_gold_rom() if env == "HEARTGOLD_ROM" else find_sinnoh_rom()
         if path is None:
             raise FileNotFoundError(f"Set {env} to the local {filenames[0]} for its title model")
         files = ndspy.narc.NARC(read_nds_nitrofs_file(path, archive)).files
@@ -2530,22 +2528,21 @@ def pack_unwritten_dynamic_title_screens(vol2: ndspy.rom.NintendoDSRom, bw1: nds
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--local-3d-bgs", action="store_true", help="Build on the local HQ 3D background Vol. II ROM")
     parser.add_argument("--bw1-rom", type=Path, default=None)
     parser.add_argument("--out-dir", type=Path)
     parser.add_argument("--sinnoh-rom", type=Path, help="Import a local, pinned Platinum Reforged ROM")
     args = parser.parse_args()
 
     if os.environ.get("PUBLIC_RELEASE") == "1":
-        if args.sinnoh_rom or args.local_3d_bgs or not args.out_dir:
+        if args.sinnoh_rom or not args.out_dir:
             parser.error("Public builds require a clean, explicit release output directory")
     else:
         args.sinnoh_rom = find_sinnoh_rom(args.sinnoh_rom)
         if not args.sinnoh_rom:
             parser.error(REFORGED_REQUIRED)
     bw1_rom = args.bw1_rom or find_bw1_rom()
-    build_unwritten_pak(unwritten_base_rom(local_3d_bgs=args.local_3d_bgs), bw1_rom, args.out_dir or ROOT / "build/unwritten",
-                   local_3d_bgs=args.local_3d_bgs, sinnoh_rom=args.sinnoh_rom)
+    build_unwritten_pak(unwritten_base_rom(), bw1_rom, args.out_dir or ROOT / "build/unwritten",
+                   sinnoh_rom=args.sinnoh_rom)
     return 0
 
 

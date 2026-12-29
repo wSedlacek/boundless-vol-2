@@ -9,7 +9,7 @@ Builds a Boundless Black 2 v1.1.0 ROM enhanced with Layer 1 Vol. I feature suite
      egg-move expansions, and TM195-TM199; excludes 3D backdrops, stylist, EV/IV editor, and overworld catching)
   3. Complete Trainers & Legendary OST Patch (V26) + In-Game Jukebox (AL[9], 242 tracks)
   4. Battle Scan (hold L/R when opening Pokémon/Summary in battle to inspect enemy teams)
-  5. Native Battle Backgrounds (private local 3D backgrounds opt-in via LOCAL_3D_BGS=1)
+  5. Native Battle Backgrounds
   6. Boundless Enemy AI Policy hooks (native a/1/6/9 scripts + nds/payload/battle_ai*.c + shared/battle_ai_strategy.h)
   7. Overworld Encounters & Temperaments (ported & relocated cleanly from BB2 v1.0.9 Overworld Encounters BPS,
      chained cleanly with Boundless Collection r31's wild-battle/Nuzlocke hook @ 0x022343F4)

@@ -271,7 +271,7 @@ class TestRealRomVerification(unittest.TestCase):
 
         vol2_path: Path | None = None
         try:
-            vol2_path = unwritten_base_rom(local_3d_bgs=False)
+            vol2_path = unwritten_base_rom()
         except FileNotFoundError:
             vol2_path = find_boundless_black2()
         bw1_path = find_vanilla_black1()

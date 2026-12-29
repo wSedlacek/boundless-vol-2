@@ -258,7 +258,7 @@ class GuideLookup:
                 if nm and _norm(nm) not in self.dex_by_norm:
                     self.dex_by_norm[_norm(nm)] = e
 
-        rom_path = unwritten_base_rom(local_3d_bgs=False)
+        rom_path = unwritten_base_rom()
         self.rom = ndspy.rom.NintendoDSRom.fromFile(str(rom_path))
         self.lk = BB2Lookup(self.rom)
         self.n016 = ndspy.narc.NARC(self.rom.getFileByName("a/0/1/6"))

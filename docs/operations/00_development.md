@@ -72,7 +72,17 @@ make 3ds-debug      # Debug 3DS resident ELF (enables replay scripts, shots, OTe
 make install-3ds    # Build 3DS CIA + wireless install via NSA (default NSA_HOST=10.0.0.46:8080)
 ```
 
-`make 3ds`, `make 3ds-cia`, `make 3ds-status`, and `make install-3ds` target Boundless Black 2 Vol. I. Add `LOCAL_3D_BGS=1` for enhanced backgrounds. Each combination has a separate directory under `build/cia-variants/`. For Pokémon Unwritten, use the `make 3ds-unwritten*` targets below (separate HOME Menu title ID and 2 MiB save path).
+Choose the game and output format with `make build`.
+
+```sh
+make build GAME=vol1 FORMAT=nds
+make build GAME=vol1 FORMAT=cia
+make build GAME=unwritten FORMAT=cia
+```
+
+Unwritten requires New 3DS. Its intermediate NDS file supplies data for the CIA.
+
+`make 3ds`, `make 3ds-cia`, `make 3ds-status`, and `make install-3ds` target Boundless Black 2 Vol. I. For Pokémon Unwritten, use the `make 3ds-unwritten*` targets below (separate HOME Menu title ID and 2 MiB save path).
 
 Unwritten is a separate title with its own save, so it installs beside Vol. I or II:
 
@@ -86,7 +96,7 @@ make install-3ds-unwritten # build + wireless install
 
 ### Unwritten regional inputs
 
-Local Unwritten packages require Platinum Reforged v0.8.2-beta for Sinnoh and its [battle backgrounds](../unwritten/reforged-battle-backgrounds.md). Place the ROM in `roms/` or pass its path as shown below. This applies with either setting of `LOCAL_3D_BGS`. The build checks the ROM against `upstream.lock`, imports the region and verifies the staged data before packaging. For the story checks, run `python3 tools/port/bootstrap.py --source griseous-platinum --shallow` once. See [all regional inputs](../unwritten/README.md#building) for Heartfelt Gold and the Johto maps.
+Local Unwritten packages require Platinum Reforged v0.8.2-beta for Sinnoh and its [battle backgrounds](../unwritten/reforged-battle-backgrounds.md). Place the ROM in `roms/` or pass its path as shown below. The build checks the ROM against `upstream.lock`, imports the region and verifies the staged data before packaging. For the story checks, run `python3 tools/port/bootstrap.py --source griseous-platinum --shallow` once. See [all regional inputs](../unwritten/README.md#building) for Heartfelt Gold and the Johto maps.
 
 ```sh
 make 3ds-unwritten-cia SINNOH_ROM="/path/to/Platinum Reforged (v0.8.2-beta).nds"
@@ -94,26 +104,13 @@ make 3ds-unwritten-cia SINNOH_ROM="/path/to/Platinum Reforged (v0.8.2-beta).nds"
 
 The CIA goes to `build/cia-variants/unwritten/unwritten.cia`. All regions share one installation and one Unwritten save. Enter through the Sinjoh Ruins in Act III. Defeat or catch Giratina and use the portal at Spear Pillar to return. Public patch builds do not import Sinnoh.
 
-### Local-only enhanced 3D battle backgrounds (`LOCAL_3D_BGS=1`)
-
-Keep the private extension together in the gitignored `patches/local/` directory of the worktree or main checkout. The NDS build needs both `battle_bg_3d_nds.py` and `battle_bg_3d_nds.c` alongside the archive merger `battle_bg_3d_ext.py` and shared scene rules in `bb2_battle_bg_3d.c`. Pass `LOCAL_3D_BGS=1` for personal builds.
-
-```sh
-make nds LOCAL_3D_BGS=1
-make 3ds LOCAL_3D_BGS=1
-make install-3ds LOCAL_3D_BGS=1
-make install-3ds-unwritten LOCAL_3D_BGS=1
-```
-
-`LOCAL_3D_BGS=1` overlays `patches/local/bb2_battle_bg_3d.c` inside `build/workspaces/` without ever modifying tracked `compat/boundless-b2/src/bb2_battle_ext.c`, writes NDS outputs to `build/nds/*_3d.nds`, and never touches public `build/handoff.json`.
-
 ## Wireless 3DS install, logs, and saves (NSA)
 
 Open **NSA (Network SD Access)** on the 3DS (default `10.0.0.46:8080`, override with `NSA_HOST=<ip>:8080`):
 
 ```sh
 python3 .agents/skills/install-to-3ds/scripts/nsa_tool.py info --host 10.0.0.46:8080
-make install-3ds LOCAL_3D_BGS=1
+make install-3ds
 python3 .agents/skills/install-to-3ds/scripts/nsa_tool.py pull \
   /3ds/pokebw-3ds/boundless-b2/log.txt build/logs/3ds-log.txt --host 10.0.0.46:8080
 python3 tools/testbed.py saves pull-nsa --id <slug> --host 10.0.0.46:8080 --save-dir boundless-b2

@@ -1160,7 +1160,7 @@ def validate_all() -> list[str]:
         import ndspy.narc as _narc
         import ndspy.rom as _rom
         from tools import workspace as _ws
-        _v2_rom = _ws.unwritten_base_rom(local_3d_bgs=False)
+        _v2_rom = _ws.unwritten_base_rom()
         if _v2_rom and _v2_rom.is_file():
             _zraw = _narc.NARC(_rom.NintendoDSRom.fromFile(str(_v2_rom)).getFileByName("a/0/1/2")).files[0]
             for _eid, (_zid, _expected_place) in ROM_JOHTO_ENC_ZONES.items():

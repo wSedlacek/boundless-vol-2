@@ -30,9 +30,9 @@ make 3ds
 # Build & install wirelessly to your 3DS via NSA in one command
 make install-3ds
 
-# Local-only 3D battle backgrounds (overlays untracked patches/local/bb2_battle_bg_3d.c & battle_bg_3d_ext.py)
-make 3ds LOCAL_3D_BGS=1
-make install-3ds LOCAL_3D_BGS=1
+make build GAME=vol1 FORMAT=nds
+make build GAME=vol1 FORMAT=cia
+make build GAME=unwritten FORMAT=cia
 
 # Fast CIA sync / repackage when NDS ROM is already built
 make 3ds-cia                   # incremental ELF + smart CIA update (~4s repackage if RomFS unchanged)

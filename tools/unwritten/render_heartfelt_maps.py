@@ -71,7 +71,7 @@ def main(argv: list[str] | None = None) -> int:
             f"Missing renderer binary: {RENDERER}. Build it with `make build/nds/nds_map_render`."
         )
 
-    rom_path = args.rom or unwritten_base_rom(local_3d_bgs=False)
+    rom_path = args.rom or unwritten_base_rom()
     print(f"[unwritten-maps] Loading Vol. II ROM {rom_path}...", flush=True)
     rom = ndspy.rom.NintendoDSRom.fromFile(str(rom_path))
 

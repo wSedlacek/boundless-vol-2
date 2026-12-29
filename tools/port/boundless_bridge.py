@@ -1,20 +1,10 @@
 #!/usr/bin/env python3
 """Bridge connecting the Vol. I NDS ROM build and 3DS CIA packaging in pokemon-unwritten.
 
-Supports Vol. I with base battle backgrounds or local-only enhanced
-background builds (`--local-3d-bgs` / `LOCAL_3D_BGS=1`):
-  - Default: reads/refreshes `build/handoff.json`, builds incremental 3DS resident ELF
-    (`--compat boundless-b2`), and packages/repackages `build/cia-variants/boundless-b2/bb2_vol1.cia`
-    with animated 3D Kyurem banner, 60 FPS HD intro FMVs, and pre-xBRZ `texcache.bin`.
-  - `--local-3d-bgs`: builds `build/nds/bb2_vol1_3d.nds` via untracked
-    `patches/local/battle_bg_3d_ext.py`, overlays untracked `patches/local/bb2_battle_bg_3d.c`
-    into the 3DS ELF build workspace, and packages `build/cia-variants/boundless-b2-3d/bb2_vol1_3d.cia`
-    without ever touching tracked files or public `build/handoff.json`.
-
 Usage:
   python3 tools/port/boundless_bridge.py status
   python3 tools/port/boundless_bridge.py recipe [--variant vol1]
-  python3 tools/port/boundless_bridge.py sync [--build-nds] [--rebuild-elf] [--local-3d-bgs]
+  python3 tools/port/boundless_bridge.py sync [--build-nds] [--rebuild-elf]
 """
 from __future__ import annotations
 
@@ -34,11 +24,8 @@ if str(TOOLS_DIR) not in sys.path:
 
 from prepare_project import load_compat_manifest
 from tools.workspace import (  # noqa: E402
-    BB2_PATCH_VERSION,
     find_vanilla_black2,
     search_roots,
-    sha1_file,
-    sha256_file,
 )
 
 
@@ -67,11 +54,10 @@ def select_variant(handoff: dict, variant: str | None) -> dict:
 
 
 def cia_filename_for_variant(variant_key: str) -> str:
-    """Return canonical `<bb2_vol1[_3d]>.cia` output name matching the NDS ROM."""
+    """Return canonical `<bb2_vol1>.cia` output name matching the NDS ROM."""
     mapping = {
         "enhanced": "bb2_vol1.cia",
         "vol1": "bb2_vol1.cia",
-        "vol1-3d": "bb2_vol1_3d.cia",
     }
     return mapping.get(variant_key, f"bb2_{variant_key.replace('-', '_')}.cia")
 
@@ -138,10 +124,6 @@ def build_recipe_from_handoff(
     }
 
 
-def stage_directory(variant_id: str, key: str) -> str:
-    return variant_id + ("-3d" if key.endswith("-3d") else "")
-
-
 def _find_staged_cia_report(variant_id: str = "boundless-b2") -> tuple[Path | None, dict | None]:
     rel = Path("build") / "cia-variants" / variant_id / "report.json"
     for cand in (root / rel for root in search_roots()):
@@ -181,7 +163,7 @@ def cmd_status(args: argparse.Namespace) -> int:
     print(f"  Exec components:  {v['executable_count']} modified ARM9/overlays")
     print(f"  XDelta patches:   {'complete' if v['patches_complete'] else 'not built (direct-ROM ready)'}")
 
-    rep_path, rep = _find_staged_cia_report(stage_directory(handoff["compat_package"]["variant_id"], v["key"]))
+    rep_path, rep = _find_staged_cia_report(handoff["compat_package"]["variant_id"])
     if rep is None:
         print("Staged 3DS CIA:     MISSING (run `make 3ds-cia`)")
         return 0
@@ -202,68 +184,14 @@ def cmd_recipe(args: argparse.Namespace) -> int:
     return 0
 
 
-def _build_local_3d_handoff_and_variant(vanilla_rom: Path, volume: str) -> tuple[dict, dict]:
-    """Construct an in-memory local-only handoff/variant spec for the selected volume."""
-    from tools.nds.emit_handoff import CLEAN_B2_SHA1, CLEAN_B2_SHA256, diff_exec_hashes
-
-    rom_path = (ROOT / "build" / "nds" / f"bb2_{volume}_3d.nds").resolve()
-    if not rom_path.is_file():
-        raise FileNotFoundError(
-            f"Missing local 3D-BG {volume} ROM: {rom_path}. Run `make nds LOCAL_3D_BGS=1` first."
-        )
-    exec_hashes = diff_exec_hashes(vanilla_rom, rom_path, {})
-    handoff = {
-        "schema_version": 1,
-        "base_rom": {
-            "game": "black2",
-            "sha256": CLEAN_B2_SHA256,
-            "sha1": CLEAN_B2_SHA1,
-            "local_path": str(vanilla_rom),
-        },
-        "compat_package": {
-            "id": "boundless-b2",
-            "variant_id": "boundless-b2",
-            "unique_id": "0xB2D61",
-            "title_id": "000400000B2D6100",
-            "product_code": "CTR-H-BB2C",
-            "save_dir": "sdmc:/3ds/pokebw-3ds/boundless-b2",
-            "save_schema": "boundless-1m",
-            "save_size_bytes": 1048576,
-            "max_nitrofs_files": 512,
-        },
-    }
-    variant_spec = {
-        "key": f"{volume}-3d",
-        "content_version": f"{BB2_PATCH_VERSION}-{volume}",
-        "title_long": "Boundless Black Vol. I",
-        "rom_path": str(rom_path),
-        "rom_sha256": sha256_file(rom_path),
-        "rom_sha1": sha1_file(rom_path),
-        "executable_sha256": exec_hashes,
-        "executable_count": len(exec_hashes),
-        "patches": [],
-        "patches_complete": False,
-    }
-    return handoff, variant_spec
-
-
 def _resolve_variant(args: argparse.Namespace) -> tuple[dict, dict]:
-    if args.local_3d_bgs:
-        vanilla_rom = find_vanilla_black2(args.vanilla_rom)
-        if vanilla_rom is None:
-            raise FileNotFoundError("Missing clean Black 2 ROM. Pass --vanilla-rom or set BLACK2_ROM.")
-        return _build_local_3d_handoff_and_variant(vanilla_rom, args.variant or "vol1")
     handoff = load_handoff(refresh=args.refresh)
     return handoff, select_variant(handoff, args.variant)
 
 
 def cmd_sync(args: argparse.Namespace) -> int:
-    local_3d = bool(args.local_3d_bgs)
-
     if args.build_nds:
         make_cmd = ["make", "-C", str(ROOT), "nds"]
-        if local_3d:
-            make_cmd.append("LOCAL_3D_BGS=1")
         print(f"Running `{' '.join(make_cmd)}`...", flush=True)
         subprocess.run(make_cmd, check=True)
 
@@ -276,16 +204,13 @@ def cmd_sync(args: argparse.Namespace) -> int:
     elf_3d_mismatch = False
     if elf_report.is_file():
         try:
-            elf_3d_mismatch = bool(json.loads(elf_report.read_text(encoding="utf-8")).get("local_3d_bgs", False)) != local_3d
+            elf_3d_mismatch = bool(json.loads(elf_report.read_text(encoding="utf-8")).get("local_3d_bgs", False))
         except (OSError, ValueError):
             elf_3d_mismatch = True
 
     if args.rebuild_elf or not elf_path.is_file() or elf_3d_mismatch:
-        mode_label = "local 3D BGs" if local_3d else "base battle BGs"
-        print(f"Building incremental 3DS resident ELF (--compat boundless-b2, {mode_label})...", flush=True)
+        print("Building incremental 3DS resident ELF (--compat boundless-b2)...", flush=True)
         cmd = [sys.executable, str(TOOLS_DIR / "build_sdk.py"), "--compat", "boundless-b2"]
-        if local_3d:
-            cmd.append("--local-3d-bgs")
         if args.clean_elf:
             cmd.append("--clean")
         subprocess.run(cmd, cwd=ROOT, check=True)
@@ -293,13 +218,10 @@ def cmd_sync(args: argparse.Namespace) -> int:
     if args.also_debug:
         print("Building incremental 3DS debug ELF (--compat boundless-b2 --debug)...", flush=True)
         cmd_dbg = [sys.executable, str(TOOLS_DIR / "build_sdk.py"), "--compat", "boundless-b2", "--debug"]
-        if local_3d:
-            cmd_dbg.append("--local-3d-bgs")
         subprocess.run(cmd_dbg, cwd=ROOT, check=True)
 
     # Step 2: Check whether staged RomFS already matches the NDS ROM and output filename
-    base_variant_id = handoff["compat_package"]["variant_id"]
-    stage_variant_dir = stage_directory(base_variant_id, v["key"])
+    stage_variant_dir = handoff["compat_package"]["variant_id"]
     staged_path, staged_rep = _find_staged_cia_report(stage_variant_dir)
     output_dir = ROOT / "build" / "cia-variants" / stage_variant_dir
     if not args.force_romfs and staged_rom_matches(staged_rep, v):
@@ -322,7 +244,7 @@ def cmd_sync(args: argparse.Namespace) -> int:
             "Clean Pokémon Black 2 (USA, Europe).nds not found. Pass --vanilla-rom or set BLACK2_ROM."
         )
 
-    use_xdelta = bool(args.xdelta and v.get("patches_complete") and not local_3d)
+    use_xdelta = bool(args.xdelta and v.get("patches_complete"))
     recipe = build_recipe_from_handoff(handoff, v)
     recipe_path = ROOT / "build" / "boundless" / f"recipe-{v['key']}.json"
     recipe_path.parent.mkdir(parents=True, exist_ok=True)
@@ -356,14 +278,8 @@ def main() -> int:
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     def add_common(p: argparse.ArgumentParser) -> None:
-        p.add_argument("--variant", choices=("vol1", "vol2"), default=None, help="Variant key (vol2 or vol1; default: vol2)")
+        p.add_argument("--variant", choices=("vol1",), default="vol1")
         p.add_argument("--vanilla-rom", default=None, help="Path to clean Pokémon Black 2 .nds")
-        p.add_argument(
-            "--local-3d-bgs",
-            action="store_true",
-            default=(os.environ.get("LOCAL_3D_BGS") == "1" or os.environ.get("BOUNDLESS_LOCAL_3D_BGS") == "1"),
-            help="Local-only build using untracked patches/local/ 3D battle backgrounds",
-        )
 
     p_st = sub.add_parser("status", help="Show NDS <-> 3DS CIA sync status")
     add_common(p_st)
@@ -377,7 +293,7 @@ def main() -> int:
 
     p_sync = sub.add_parser("sync", help="Build/sync NDS ROM + 3DS resident ELF + 3DS CIA")
     add_common(p_sync)
-    p_sync.add_argument("--build-nds", action="store_true", help="Rebuild NDS Vol. I + Vol. II ROM first")
+    p_sync.add_argument("--build-nds", action="store_true", help="Rebuild NDS Vol. I ROM first")
     p_sync.add_argument("--rebuild-elf", action="store_true", help="Rebuild incremental 3DS resident ELF")
     p_sync.add_argument("--clean-elf", action="store_true", help="Force clean 3DS ELF build")
     p_sync.add_argument("--also-debug", action="store_true", help="Also rebuild boundless-b2 debug ELF")

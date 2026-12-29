@@ -7,16 +7,15 @@ Unwritten's pak and CIA builders live in [`tools/unwritten/`](../unwritten/) and
 
 - `boundless_bridge.py {status,recipe,sync}`: Formal `build/handoff.json` consumer connecting the NDS build pipeline to
   the native 3DS CIA packager with zero manual hash editing (invoked via `make 3ds`, `make 3ds-cia`, and
-  `make 3ds-status`; supports `--local-3d-bgs` / `LOCAL_3D_BGS=1` locally without modifying tracked files).
+  `make 3ds-status`).
 - `bootstrap.py`: Fetch the exact commits pinned in `upstream.lock` into ignored `build/upstream/`. `--shallow` fetches
   only the pinned commits. Refuses dirty
   checkouts or unexpected remotes.
 - `import_ezequiel.py --component all --check`: Verify byte-for-byte provenance, file
   modes, and excluded files across all imported upstream components (worktree-aware).
 - `prepare_project.py`: Export pinned `pokebw2` sources beneath ignored `build/`, reconstruct the `port/` tree from our
-  verified imports, and apply ordered base + optional `--compat` patches (and optional `--local-3d-bgs` overlay inside
-  `build/workspaces/`). Provides `sync_prepared_tree()` for byte-diff incremental workspace syncing.
-- `build_sdk.py [--game black2|white2|both] [--compat <name>] [--debug] [--clean] [--local-3d-bgs] [--stage resident|core|sdk]`:
+  verified imports, and apply ordered base + optional `--compat` patches. Provides `sync_prepared_tree()` for byte-diff incremental workspace syncing.
+- `build_sdk.py [--game black2|white2|both] [--compat <name>] [--debug] [--clean] [--stage resident|core|sdk]`:
   Incremental compiler for the canonical resident PICA200 application (or `core`, `sdk`) using persistent workspaces
   under `build/workspaces/` (pass `--clean` for a fresh build). Automatically uses CPU count for `--jobs` and infers
   `--game` from the compat manifest when `--compat` is given. Records full provenance (including `git_commit` and

@@ -81,7 +81,7 @@ index b52d7c224f..060310eca8 100644
      bb2_bag_autosort_field_bag(work->bag, work->heapId);
      BagItemList_Init(&work->itemList, bag->bag, work->freeSpaceFilter, work->heapId);
 diff --git a/src/field/event/event_battle.c b/src/field/event/event_battle.c
-index b61341feca..ade77e0272 100644
+index 623232923b..4787df06a2 100644
 --- a/src/field/event/event_battle.c
 +++ b/src/field/event/event_battle.c
 @@ -1,6 +1,7 @@
@@ -92,7 +92,7 @@ index b61341feca..ade77e0272 100644
  #include "types.h"
  #include "battle/battle_event_battle_return.h"
  #include "battle/battle_proc.h"
-@@ -785,6 +786,7 @@ static void EventBattleCall_BroadcastBattleResult(EventBattleCallWork *data) {
+@@ -789,6 +790,7 @@ static void EventBattleCall_BroadcastBattleResult(EventBattleCallWork *data) {
      case BTL_TYPE_TRAINER:
          if (setup->result == BATTLE_RESULT_VICTORY && !(data->flags & 4)) {
              EventBattleCall_BroadcastTrainerBattle(setup->trainers[1]->trainerId, BATTLE_BEACON_WIN);
