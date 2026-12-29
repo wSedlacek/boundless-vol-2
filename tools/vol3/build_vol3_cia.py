@@ -30,7 +30,8 @@ from tools.vol3.vol3_layout import (  # noqa: E402
     VOL3_COMPAT_VERSION,
     VOL3_PAK_BUILD_ID,
 )
-from tools.port import build_cia, build_texcache, build_title_hd, remaster_intro_video  # noqa: E402
+from tools.port import build_cia, build_texcache, remaster_intro_video  # noqa: E402
+from tools.vol3.title_art import stage_title_art  # noqa: E402
 from tools.workspace import find_vanilla_black1, find_vanilla_white2, sha1_file, sha256_file  # noqa: E402
 
 # Matches SAVE_BYTES in compat/boundless-vol3/patches/0001-vol3-core-hooks.patch.
@@ -91,7 +92,7 @@ def stage_vol3_romfs(
     else:
         print("[vol3-cia] White 2 ROM not found; opening_w2.m1v omitted (falls back to opening.m1v)")
 
-    build_title_hd.stage_title_hd_assets(pak_path, manifest, romfs_dir / "title")
+    stage_title_art(pak_path, manifest, romfs_dir / "title")
     build_texcache.build_or_stage_texcache(pak_path, manifest, romfs_dir / "texcache.bin")
 
     # 4. Copy Vol. 3's exact matching manifest.json, rom_sha1.txt, BW1 terrain heights & hidden items

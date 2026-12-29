@@ -195,6 +195,10 @@
       "dst": "port/game/src/vol3_fracture_ui.c"
     },
     {
+      "src": "src/vol3_title_celebi.h",
+      "dst": "include/vol3_title_celebi.h"
+    },
+    {
       "src": "src/vol3_dragon_branch.h",
       "dst": "include/vol3_dragon_branch.h"
     },

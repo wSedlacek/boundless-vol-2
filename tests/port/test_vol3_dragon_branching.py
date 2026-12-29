@@ -361,6 +361,26 @@ int main(void) {
     vol3_set_active_era(VOL3_ERA_BW2);
     assert(vol3_dragon_get_title_screen() == VOL3_TITLE_WHITE2);
 
+    /* Chapter scenes override presentation without changing the saved Unova route. */
+    assert(vol3_title_logo(VOL3_TITLE_BLACK2, 0, false) == VOL3_TITLE_BLACK1);
+    vol3_save_set_campaign_stage(VOL3_STAGE_ACT2_FRACTURED);
+    assert(vol3_title_logo(VOL3_TITLE_WHITE1, 1280, true) == VOL3_TITLE_WHITE1);
+    vol3_save_set_pending_scene(VOL3_SCENE_RETURN);
+    vol3_save_set_act2_fracture_vault_active(false);
+    assert(vol3_title_logo(VOL3_TITLE_WHITE2, 428, true) == VOL3_TITLE_WHITE2);
+    vol3_save_set_act2_fracture_vault_active(true);
+    assert(vol3_title_logo(VOL3_TITLE_WHITE2, 428, true) == VOL3_LOGO_GOLD);
+    vol3_save_set_act2_fracture_vault_active(false);
+    vol3_save_set_pending_scene(VOL3_SCENE_ACT3_WAKE);
+    assert(vol3_title_logo(VOL3_TITLE_WHITE2, 428, true) == VOL3_LOGO_GOLD);
+    vol3_save_set_pending_scene(VOL3_SCENE_NONE);
+    vol3_save_set_campaign_stage(VOL3_STAGE_ACT3_JOHTO);
+    assert(vol3_title_logo(VOL3_TITLE_WHITE2, 1024, true) == VOL3_LOGO_GOLD);
+    assert(vol3_dragon_get_title_screen() == VOL3_TITLE_WHITE2);
+    vol3_save_set_campaign_stage(VOL3_STAGE_TRUE_ENDING);
+    assert(vol3_title_logo(VOL3_TITLE_WHITE2, 428, true) == VOL3_LOGO_UNWRITTEN);
+    assert(vol3_title_logo(VOL3_TITLE_WHITE2, VOL3_SINNOH_ZONE_BASE, true) == VOL3_LOGO_PLATINUM);
+
     /* BW1 3D Field Effect Remap (Badges 1-8 M/F, Pokedex M/F, Xtransceiver M, shifted cut-ins) */
     assert(vol3_resolve_bw1_field_effect_id(2, true) == 178);   /* Trio Badge M */
     assert(vol3_resolve_bw1_field_effect_id(4, true) == 2);     /* Basic Badge M */

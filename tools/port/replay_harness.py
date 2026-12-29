@@ -645,6 +645,10 @@ def ensure_debug_cxi(target: dict) -> Path:
     texcache = cia_dir / 'romfs' / 'texcache.bin'
     if texcache.is_file():
         key_h.update(sha256_file(texcache).encode('ascii'))
+    # Title overlays are staged independently of NitroFS and the ELF.
+    for texture in sorted((cia_dir / 'romfs' / 'title').glob('logo_*.bin')):
+        key_h.update(texture.name.encode('ascii'))
+        key_h.update(sha256_file(texture).encode('ascii'))
     romfs_manifest = cia_dir / 'romfs' / 'manifest.json'
     if romfs_manifest.is_file():
         key_h.update(sha256_file(romfs_manifest).encode('ascii'))

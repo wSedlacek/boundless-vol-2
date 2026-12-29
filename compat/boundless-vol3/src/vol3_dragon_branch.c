@@ -247,6 +247,27 @@ uint8_t vol3_dragon_get_title_screen(void)
                : (uint8_t)VOL3_TITLE_BLACK2;
 }
 
+uint8_t vol3_title_logo(uint8_t scene, uint16_t saved_zone, bool has_save)
+{
+    if (!has_save) return VOL3_TITLE_BLACK1;
+    if (VOL3_IS_SINNOH_ZONE(saved_zone)) return VOL3_LOGO_PLATINUM;
+    if (vol3_ending() == VOL3_ENDING_BOTH) return VOL3_LOGO_UNWRITTEN;
+
+    const Vol3SaveState *st = vol3_save_get_state();
+    switch (st->bw2_intro_pending) {
+    case VOL3_SCENE_MEMORIES:
+    case VOL3_SCENE_TWO_YEARS_LATER:
+        return scene;
+    case VOL3_SCENE_ACT3_WAKE:
+        return VOL3_LOGO_GOLD;
+    case VOL3_SCENE_RETURN:
+        return st->act2_fracture_vault_active ? VOL3_LOGO_GOLD : scene;
+    default:
+        return st->campaign_stage >= VOL3_STAGE_ACT3_JOHTO &&
+               st->campaign_stage < VOL3_STAGE_TRUE_ENDING ? VOL3_LOGO_GOLD : scene;
+    }
+}
+
 bool vol3_dragon_is_white_title(void)
 {
     uint8_t title = vol3_dragon_get_title_screen();

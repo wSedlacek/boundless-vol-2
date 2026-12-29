@@ -73,6 +73,8 @@ The [upstream lock](../../upstream.lock) records both Platinum revisions and the
 
 The same CIA includes both eras of Unova, Johto, Kanto and Sinnoh. Complete the [normal setup](../operations/00_development.md), place a clean Pokémon Black (USA, Europe) in `roms/` and run `python3 tools/port/bootstrap.py --source griseous-platinum --shallow` for the story checks.
 
+The [title scenes](../../compat/boundless-vol3/README.md#local-title-assets) also require the original US HeartGold and Platinum cartridges, a decrypted Pokémon Y Legacy image and Mono. Set `BW2_ROM_DIR` to your NDS library and `Y_LEGACY_ROM` to the 3DS image.
+
 For the Johto overlay, place the Heartfelt Gold v1.0.15 `Maps` directory at `roms/heartfelt-gold/Maps` in the main checkout. The packer also recognizes `build/upstream/heartfelt-gold/Maps`. Check `narc_stats.heartfelt_johto_maps` in the pack manifest to confirm the overlay was applied.
 
 For connected Kanto, keep Heartfelt Gold v1.0.15 at `roms/heartfelt_gold_v1.0.15.nds` in the main checkout. Linked worktrees share this copy, and it survives `make clean`. The packer also accepts `build/kanto_reference/heartfelt.nds` and `build/johto_reference/heartfelt_gold_v1.0.15.nds`. The packer reads the expanded map headers, terrain, events and soundtrack directly from that ROM. Kanto uses each map’s assigned theme. Keep it local. Check for `kanto_region` in the pack manifest.
