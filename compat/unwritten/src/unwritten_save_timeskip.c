@@ -1422,6 +1422,24 @@ bool unwritten_bag_snapshot_save(const void *bag_buf, uint32_t bag_size)
     return true;
 }
 
+bool unwritten_commit_act1_archive(const void *dex, uint32_t dex_size, const void *bag, uint32_t bag_size)
+{
+    if (!sVaultWriteActive || !sVaultWriteCount || !sFlashRead || !dex || !bag) {
+        sVaultWriteActive = false;
+        return false;
+    }
+    uint8_t flags = sUnwrittenSave.dex_snapshot_flags;
+    if (!unwritten_dex_snapshot_save(UNWRITTEN_DEX_SLOT_ACT1, dex, dex_size) ||
+        !unwritten_bag_snapshot_save(bag, bag_size) ||
+        !unwritten_vault_write_commit(sFlashWrite)) {
+        sVaultWriteActive = false;
+        sUnwrittenSave.dex_snapshot_flags = flags;
+        unwritten_compute_sha256(&sUnwrittenSave, sUnwrittenSave.sha256);
+        return false;
+    }
+    return true;
+}
+
 bool unwritten_bag_snapshot_load(void *bag_buf, uint32_t bag_size)
 {
     if (bag_buf == NULL || bag_size == 0u || bag_size > UNWRITTEN_BAG_MAX_PAYLOAD_SIZE || sFlashRead == NULL) {

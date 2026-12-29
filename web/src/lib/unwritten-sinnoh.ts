@@ -1,3 +1,4 @@
+import { indexRegionalBlocks } from './regional-index';
 import rawSinnohBosses from './unwritten-sinnoh-bosses.json';
 import { REGIONAL_SINNOH_ROUTES } from './guide/regional-routes';
 import type {
@@ -1310,22 +1311,7 @@ export const SINNOH_CHAPTER_BY_ID: ReadonlyMap<string, UnwrittenAct3ChapterSpec>
   UNWRITTEN_SINNOH_CHAPTERS.map((ch) => [ch.id, ch]),
 );
 
-const SINNOH_ANCHOR_TO_CHAPTER = new Map<string, string>();
-for (const ch of UNWRITTEN_SINNOH_CHAPTERS) {
-  SINNOH_ANCHOR_TO_CHAPTER.set(ch.id, ch.id);
-  for (const item of ch.items) {
-    if (item.kind === 'boss') {
-      SINNOH_ANCHOR_TO_CHAPTER.set(item.meta.anchorId, ch.id);
-    } else if (item.kind === 'stage') {
-      SINNOH_ANCHOR_TO_CHAPTER.set(item.id, ch.id);
-    } else if (item.kind === 'event') {
-      SINNOH_ANCHOR_TO_CHAPTER.set(item.ev.id, ch.id);
-    } else if (item.kind === 'regionalArea') {
-      SINNOH_ANCHOR_TO_CHAPTER.set(item.anchorId, ch.id);
-    }
-  }
-}
-SINNOH_ANCHOR_TO_CHAPTER.set('v3-sinnoh', 'v3-sinnoh-1');
+indexRegionalBlocks(UNWRITTEN_SINNOH_CHAPTERS);
 
 export const SINNOH_CHAPTER_STOPS: ReadonlyArray<ActThreeStop> = UNWRITTEN_SINNOH_CHAPTERS.flatMap((ch) =>
   ch.items.flatMap((item): ActThreeStop[] => {
@@ -1338,7 +1324,3 @@ export const SINNOH_CHAPTER_STOPS: ReadonlyArray<ActThreeStop> = UNWRITTEN_SINNO
     return [];
   }),
 );
-
-export function sinnohChapterForAnchor(id: string): string | undefined {
-  return SINNOH_ANCHOR_TO_CHAPTER.get(id);
-}

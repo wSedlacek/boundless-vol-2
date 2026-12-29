@@ -1037,20 +1037,12 @@ export default [
     'block! w-full! max-w-full! h-auto! max-h-[620px]! mx-auto! [image-rendering:pixelated]',
   ],
   [
-    '.v2-route-folio .rs-body-wide :is(.atlas-viewport, [data-atlas-layout]), .v2-route-folio .rs-body-land.v2-rf-stacked :is(.atlas-viewport, [data-atlas-layout])',
+    '.v2-route-folio :is(.rs-body-wide, .rs-body-pano) :is(.atlas-viewport, [data-atlas-layout]), .v2-route-folio .rs-body-land.v2-rf-stacked :is(.atlas-viewport, [data-atlas-layout])',
     'block! relative! w-[min(100%,_calc(520px_*_var(--mar,_2)))]! max-w-full! mx-auto!',
   ],
   [
-    '.v2-route-folio .rs-body-wide .atlas-img, .v2-route-folio .rs-body-land.v2-rf-stacked .atlas-img',
+    '.v2-route-folio :is(.rs-body-wide, .rs-body-pano) .atlas-img, .v2-route-folio .rs-body-land.v2-rf-stacked .atlas-img',
     'block! w-full! h-auto! max-h-none! [image-rendering:pixelated]',
-  ],
-  [
-    '.v2-route-folio .rs-body-pano :is(.atlas-viewport, [data-atlas-layout])',
-    'inline-block! relative! w-[max(100%,_calc(290px_*_var(--mar,_3.5)))]! min-w-full! max-w-none! m-0!',
-  ],
-  [
-    '.v2-route-folio .rs-body-pano .atlas-img',
-    'block! h-[290px]! w-full! max-w-none! max-h-none! min-w-full! [image-rendering:pixelated]',
   ],
   [
     '@container (min-width: 760px)',

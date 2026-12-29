@@ -339,28 +339,28 @@
   },
   "dict/error.saveSize": {
     "es": {
-      "reviewer": "Antigravity",
-      "sourceHash": "9c03dab0024152ac1d80b79968ae5b44be4c2008d27932bc5606dcedbe0fa4b3",
+      "reviewer": "Codex (AI)",
+      "sourceHash": "fafaa136dd3be7ea4277911f0a57bf90ce794c6de6de90d174771eb2a907a57a",
       "status": "approved",
-      "targetHash": "ba1573382c19914f419d696bc7a9122ac9be555c186af6b20c73b7f29883758d"
+      "targetHash": "077ced53573006db0737b67e25c9adb20b9478677840faa3cc1c37200f1d4bd2"
     },
     "fr": {
-      "reviewer": "Antigravity",
-      "sourceHash": "9c03dab0024152ac1d80b79968ae5b44be4c2008d27932bc5606dcedbe0fa4b3",
+      "reviewer": "Codex (AI)",
+      "sourceHash": "fafaa136dd3be7ea4277911f0a57bf90ce794c6de6de90d174771eb2a907a57a",
       "status": "approved",
-      "targetHash": "83c87af938cb2645e4cd446a02c44ca3f4fb1bd07923e7247ebfdcb674fc4b48"
+      "targetHash": "af0b4ae9ff9772503f7467ecc8e4d04fe298d933e1ada81bbdd44ae3460d2c54"
     },
     "it": {
-      "reviewer": "Antigravity",
-      "sourceHash": "9c03dab0024152ac1d80b79968ae5b44be4c2008d27932bc5606dcedbe0fa4b3",
+      "reviewer": "Codex (AI)",
+      "sourceHash": "fafaa136dd3be7ea4277911f0a57bf90ce794c6de6de90d174771eb2a907a57a",
       "status": "approved",
-      "targetHash": "056d05a4b4e39471136469ae7da95708ca30f69b0d7f297739f614e11390b0c7"
+      "targetHash": "bc4acdd642769f00fcab55b903b49e14bfdfcba114899ab7acba05024ea8a468"
     },
     "ja": {
-      "reviewer": "Antigravity",
-      "sourceHash": "9c03dab0024152ac1d80b79968ae5b44be4c2008d27932bc5606dcedbe0fa4b3",
+      "reviewer": "Codex (AI)",
+      "sourceHash": "fafaa136dd3be7ea4277911f0a57bf90ce794c6de6de90d174771eb2a907a57a",
       "status": "approved",
-      "targetHash": "961bae8d3c01a477d04cdfa1bdf15477ee5b464d04bf4e94e1208c01e3f7b971"
+      "targetHash": "e6d99722b1fea45870af576c1bd8dcc9cd522315080466233da33c85ee6edb15"
     }
   },
   "dict/features.kicker": {

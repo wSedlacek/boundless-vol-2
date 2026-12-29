@@ -70,6 +70,9 @@
     "sinnoh_573": { "width": 372, "height": 434, "classes": "rs-body", "asset": "sinnoh_573" },
     "sinnoh_575": { "width": 648, "height": 623, "classes": "rs-body", "asset": "sinnoh_575" },
     "sinnoh_579": { "width": 506, "height": 588, "classes": "rs-body", "asset": "sinnoh_579" },
+    "sinnoh_614": { "width": 699, "height": 720, "classes": "rs-body", "asset": "sinnoh_614" },
+    "sinnoh_615": { "width": 699, "height": 720, "classes": "rs-body", "asset": "sinnoh_615" },
+    "sinnoh_616": { "width": 699, "height": 720, "classes": "rs-body", "asset": "sinnoh_616" },
     "sinnoh_65": { "width": 720, "height": 720, "classes": "rs-body", "asset": "sinnoh_65" },
     "sinnoh_67": { "width": 720, "height": 720, "classes": "rs-body", "asset": "sinnoh_67" },
     "sinnoh_72": { "width": 519, "height": 363, "classes": "rs-body rs-body-land", "asset": "sinnoh_72" },
@@ -77,7 +80,10 @@
     "sinnoh_74": { "width": 519, "height": 281, "classes": "rs-body rs-body-wide", "asset": "sinnoh_74" },
     "sinnoh_75": { "width": 519, "height": 281, "classes": "rs-body rs-body-wide", "asset": "sinnoh_75" },
     "sinnoh_86": { "width": 720, "height": 720, "classes": "rs-body", "asset": "sinnoh_86" },
-    "sinnoh_90": { "width": 649, "height": 568, "classes": "rs-body", "asset": "sinnoh_90" }
+    "sinnoh_88": { "width": 287, "height": 250, "classes": "rs-body", "asset": "sinnoh_88" },
+    "sinnoh_89": { "width": 379, "height": 298, "classes": "rs-body rs-body-land", "asset": "sinnoh_89" },
+    "sinnoh_90": { "width": 649, "height": 568, "classes": "rs-body", "asset": "sinnoh_90" },
+    "sinnoh_91": { "width": 428, "height": 559, "classes": "rs-body rs-body-port", "asset": "sinnoh_91" }
   },
   "areas": {
     "Twinleaf Town": {
@@ -101,10 +107,10 @@
           "k": "warp",
           "map": "sinnoh_411",
           "c": "↑",
-          "x": 51.56,
-          "y": 6.25,
-          "ax": 51.56,
-          "ay": 6.25,
+          "x": 50.0,
+          "y": 3.0,
+          "ax": 50.0,
+          "ay": 3.0,
           "l": "↑ Route 201",
           "th": "v3-sinnoh-area-route-201"
         }
@@ -140,10 +146,10 @@
           "k": "warp",
           "map": "sinnoh_418",
           "c": "↑",
-          "x": 51.56,
-          "y": 6.25,
-          "ax": 51.56,
-          "ay": 6.25,
+          "x": 84.38,
+          "y": 3.0,
+          "ax": 84.38,
+          "ay": 3.0,
           "l": "↑ Route 202",
           "th": "v3-sinnoh-area-route-202"
         },
@@ -151,10 +157,10 @@
           "k": "warp",
           "map": "sinnoh_418",
           "c": "↓",
-          "x": 51.56,
-          "y": 96.88,
-          "ax": 51.56,
-          "ay": 96.88,
+          "x": 71.88,
+          "y": 97.0,
+          "ax": 71.88,
+          "ay": 97.0,
           "l": "↓ Route 219",
           "th": "v3-sinnoh-area-route-219"
         },
@@ -162,10 +168,10 @@
           "k": "warp",
           "map": "sinnoh_418",
           "c": "←",
-          "x": 6.25,
-          "y": 51.56,
-          "ax": 6.25,
-          "ay": 51.56,
+          "x": 2.5,
+          "y": 42.19,
+          "ax": 2.5,
+          "ay": 42.19,
           "l": "← Route 201",
           "th": "v3-sinnoh-area-route-201"
         }
@@ -269,9 +275,9 @@
           "map": "sinnoh_3",
           "c": "←",
           "x": 2.5,
-          "y": 35.16,
+          "y": 35.94,
           "ax": 2.5,
-          "ay": 35.16,
+          "ay": 35.94,
           "l": "← Route 218",
           "th": "v3-sinnoh-area-route-218"
         },
@@ -279,10 +285,10 @@
           "k": "warp",
           "map": "sinnoh_3",
           "c": "↑",
-          "x": 75.78,
-          "y": 3.12,
-          "ax": 75.78,
-          "ay": 3.12,
+          "x": 71.88,
+          "y": 3.0,
+          "ax": 71.88,
+          "ay": 3.0,
           "l": "↑ Route 204",
           "th": "v3-sinnoh-area-route-204"
         },
@@ -291,9 +297,9 @@
           "map": "sinnoh_3",
           "c": "→",
           "x": 97.5,
-          "y": 25.78,
+          "y": 35.94,
           "ax": 97.5,
-          "ay": 25.78,
+          "ay": 35.94,
           "l": "→ Route 203",
           "th": "v3-sinnoh-area-route-203"
         },
@@ -301,9 +307,9 @@
           "k": "warp",
           "map": "sinnoh_3",
           "c": "↓",
-          "x": 75.78,
+          "x": 71.88,
           "y": 97.0,
-          "ax": 75.78,
+          "ax": 71.88,
           "ay": 97.0,
           "l": "↓ Route 202",
           "th": "v3-sinnoh-area-route-202"
@@ -551,43 +557,21 @@
           "k": "warp",
           "map": "sinnoh_45",
           "c": "↓",
-          "x": 69.53,
+          "x": 72.66,
           "y": 92.97,
-          "ax": 69.53,
+          "ax": 72.66,
           "ay": 92.97,
           "l": "↓ Oreburgh Mine",
           "th": "v3-sinnoh-area-oreburgh-mine"
-        },
-        {
-          "k": "warp",
-          "map": "sinnoh_45",
-          "c": "↓",
-          "x": 75.78,
-          "y": 92.97,
-          "ax": 75.78,
-          "ay": 92.97,
-          "l": "↓ Oreburgh Mine",
-          "th": "v3-sinnoh-area-oreburgh-mine"
-        },
-        {
-          "k": "warp",
-          "map": "sinnoh_45",
-          "c": "←",
-          "x": 3.12,
-          "y": 25.78,
-          "ax": 3.12,
-          "ay": 25.78,
-          "l": "← Route 203",
-          "th": "v3-sinnoh-area-route-203"
         },
         {
           "k": "warp",
           "map": "sinnoh_45",
           "c": "↑",
-          "x": 75.78,
-          "y": 3.12,
-          "ax": 75.78,
-          "ay": 3.12,
+          "x": 68.75,
+          "y": 3.0,
+          "ax": 68.75,
+          "ay": 3.0,
           "l": "↑ Route 207",
           "th": "v3-sinnoh-area-route-207"
         },
@@ -676,9 +660,9 @@
           "k": "warp",
           "map": "sinnoh_426",
           "c": "↑",
-          "x": 64.06,
+          "x": 65.62,
           "y": 7.03,
-          "ax": 64.06,
+          "ax": 65.62,
           "ay": 7.03,
           "l": "↑ Floaroma Meadow",
           "targetMap": "sinnoh_256"
@@ -687,9 +671,9 @@
           "k": "warp",
           "map": "sinnoh_426",
           "c": "←",
-          "x": 7.81,
+          "x": 9.38,
           "y": 52.34,
-          "ax": 7.81,
+          "ax": 9.38,
           "ay": 52.34,
           "l": "← Floaroma Meadow",
           "targetMap": "sinnoh_256"
@@ -698,34 +682,34 @@
           "k": "warp",
           "map": "sinnoh_426",
           "c": "↑",
-          "x": 51.56,
-          "y": 3.12,
-          "ax": 51.56,
-          "ay": 3.12,
+          "x": 65.62,
+          "y": 3.0,
+          "ax": 65.62,
+          "ay": 3.0,
           "l": "↑ Fuego Ironworks",
           "th": "v3-sinnoh-area-fuego-ironworks"
         },
         {
           "k": "warp",
           "map": "sinnoh_426",
-          "c": "→",
-          "x": 96.88,
-          "y": 50.78,
-          "ax": 96.88,
-          "ay": 50.78,
-          "l": "→ Route 205 (South)",
-          "th": "v3-sinnoh-area-route-205-south"
+          "c": "↓",
+          "x": 35.94,
+          "y": 97.0,
+          "ax": 35.94,
+          "ay": 97.0,
+          "l": "↓ Route 204",
+          "th": "v3-sinnoh-area-route-204"
         },
         {
           "k": "warp",
           "map": "sinnoh_426",
-          "c": "↓",
-          "x": 51.56,
-          "y": 97.0,
-          "ax": 51.56,
-          "ay": 97.0,
-          "l": "↓ Route 204",
-          "th": "v3-sinnoh-area-route-204"
+          "c": "→",
+          "x": 97.5,
+          "y": 82.81,
+          "ax": 97.5,
+          "ay": 82.81,
+          "l": "→ Route 205 (South)",
+          "th": "v3-sinnoh-area-route-205-south"
         },
         {
           "k": "item",
@@ -917,9 +901,9 @@
           "k": "warp",
           "map": "sinnoh_256",
           "c": "↑",
-          "x": 78.91,
+          "x": 79.69,
           "y": 14.84,
-          "ax": 78.91,
+          "ax": 79.69,
           "ay": 14.84,
           "l": "↑ Town",
           "targetMap": "sinnoh_426"
@@ -928,9 +912,9 @@
           "k": "warp",
           "map": "sinnoh_256",
           "c": "↓",
-          "x": 19.53,
+          "x": 20.31,
           "y": 85.16,
-          "ax": 19.53,
+          "ax": 20.31,
           "ay": 85.16,
           "l": "↓ Town",
           "targetMap": "sinnoh_426"
@@ -1447,9 +1431,9 @@
           "k": "warp",
           "map": "sinnoh_65",
           "c": "↓",
-          "x": 25.78,
+          "x": 26.56,
           "y": 89.84,
-          "ax": 25.78,
+          "ax": 26.56,
           "ay": 89.84,
           "l": "↓ Route 206",
           "th": "v3-sinnoh-area-route-206"
@@ -1469,10 +1453,10 @@
           "k": "warp",
           "map": "sinnoh_65",
           "c": "←",
-          "x": 3.12,
-          "y": 25.78,
-          "ax": 3.12,
-          "ay": 25.78,
+          "x": 2.5,
+          "y": 31.25,
+          "ax": 2.5,
+          "ay": 31.25,
           "l": "← Route 205 (North)",
           "th": "v3-sinnoh-area-route-205-north"
         },
@@ -1481,9 +1465,9 @@
           "map": "sinnoh_65",
           "c": "→",
           "x": 97.5,
-          "y": 25.78,
+          "y": 33.59,
           "ax": 97.5,
-          "ay": 25.78,
+          "ay": 33.59,
           "l": "→ Route 211 (West)",
           "th": "v3-sinnoh-area-route-211-west"
         },
@@ -1809,8 +1793,15 @@
       "notes": ["In-Game Trade: Trade Buizel for Charap (Chatot) in Eterna Condo"]
     },
     "Hearthome City": {
-      "layers": ["sinnoh_86", "sinnoh_90", "sinnoh_253"],
-      "layerLabels": { "sinnoh_86": "City", "sinnoh_90": "Hearthome Gym", "sinnoh_253": "Amity Square" },
+      "layers": ["sinnoh_86", "sinnoh_88", "sinnoh_89", "sinnoh_90", "sinnoh_91", "sinnoh_253"],
+      "layerLabels": {
+        "sinnoh_86": "City",
+        "sinnoh_88": "Hearthome Gym",
+        "sinnoh_89": "Clue Room 1",
+        "sinnoh_90": "Clue Room 2",
+        "sinnoh_91": "Fantina",
+        "sinnoh_253": "Amity Square"
+      },
       "items": [
         { "name": "TM45", "label": "TM45", "qty": 1, "isTm": true, "itemKey": "tm45" },
         { "name": "TM43", "label": "TM43", "qty": 1, "isTm": true, "itemKey": "tm43" },
@@ -1819,6 +1810,82 @@
       ],
       "hidden": [{ "name": "Big Mushroom", "qty": 1, "itemKey": "bigmushroom" }],
       "trainers": [
+        {
+          "tid": 2428,
+          "classId": 2,
+          "className": "Youngster",
+          "name": "Donny",
+          "minLv": 20,
+          "maxLv": 22,
+          "isDouble": false,
+          "isHealer": false,
+          "party": [
+            {
+              "species": "Gastly",
+              "level": 20,
+              "ability": "Levitate",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Night Shade", "Lick", "Hypnosis", "Confuse Ray"],
+              "training": {
+                "easy": [14, 9, 9, 9, 9, 9, 9, 0, 0, 0, 0, 0, 0],
+                "normal": [14, 17, 17, 17, 17, 17, 17, 0, 20, 0, 0, 0, 20],
+                "challenge": [14, 23, 23, 23, 23, 23, 23, 32, 52, 32, 32, 32, 52]
+              }
+            },
+            {
+              "species": "Drifloon",
+              "level": 22,
+              "ability": "Unburden",
+              "item": "Sitrus Berry",
+              "itemKey": "sitrusberry",
+              "moves": ["Ominous Wind", "Gust", "Payback", "Astonish"],
+              "training": {
+                "easy": [1, 9, 9, 9, 9, 9, 9, 0, 0, 0, 0, 0, 0],
+                "normal": [1, 17, 17, 17, 17, 17, 17, 0, 20, 0, 0, 0, 20],
+                "challenge": [1, 23, 23, 23, 23, 23, 23, 32, 52, 32, 32, 32, 52]
+              }
+            }
+          ]
+        },
+        {
+          "tid": 2396,
+          "classId": 3,
+          "className": "Lass",
+          "name": "Molly",
+          "minLv": 23,
+          "maxLv": 23,
+          "isDouble": false,
+          "isHealer": false,
+          "party": [
+            {
+              "species": "Duskull",
+              "level": 23,
+              "ability": "Iron Fist",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Shadow Sneak", "Night Shade", "Astonish", "Confuse Ray"],
+              "training": {
+                "easy": [8, 9, 9, 9, 9, 9, 9, 0, 0, 0, 0, 0, 0],
+                "normal": [8, 17, 17, 17, 17, 17, 17, 20, 0, 20, 0, 0, 0],
+                "challenge": [8, 23, 23, 23, 23, 23, 23, 52, 32, 52, 32, 32, 32]
+              }
+            },
+            {
+              "species": "Misdreavus",
+              "level": 23,
+              "ability": "Levitate",
+              "item": "Sitrus Berry",
+              "itemKey": "sitrusberry",
+              "moves": ["Hex", "Astonish", "Confuse Ray", "Mean Look"],
+              "training": {
+                "easy": [14, 9, 9, 9, 9, 9, 9, 0, 0, 0, 0, 0, 0],
+                "normal": [14, 17, 17, 17, 17, 17, 17, 0, 20, 0, 0, 0, 20],
+                "challenge": [14, 23, 23, 23, 23, 23, 23, 32, 52, 32, 32, 32, 52]
+              }
+            }
+          ]
+        },
         {
           "tid": 2414,
           "classId": 61,
@@ -2014,9 +2081,9 @@
           "k": "warp",
           "map": "sinnoh_86",
           "c": "↑",
-          "x": 16.41,
+          "x": 17.19,
           "y": 17.97,
-          "ax": 16.41,
+          "ax": 17.19,
           "ay": 17.97,
           "l": "↑ Amity Square",
           "targetMap": "sinnoh_253"
@@ -2035,20 +2102,9 @@
           "k": "warp",
           "map": "sinnoh_86",
           "c": "↑",
-          "x": 82.03,
+          "x": 82.81,
           "y": 17.97,
-          "ax": 82.03,
-          "ay": 17.97,
-          "l": "↑ Amity Square",
-          "targetMap": "sinnoh_253"
-        },
-        {
-          "k": "warp",
-          "map": "sinnoh_86",
-          "c": "↑",
-          "x": 85.99,
-          "y": 17.97,
-          "ax": 83.59,
+          "ax": 82.81,
           "ay": 17.97,
           "l": "↑ Amity Square",
           "targetMap": "sinnoh_253"
@@ -2062,6 +2118,17 @@
           "ax": 27.34,
           "ay": 39.84,
           "l": "Pokémon Center"
+        },
+        {
+          "k": "interior",
+          "map": "sinnoh_86",
+          "c": "G",
+          "x": 80.47,
+          "y": 39.84,
+          "ax": 80.47,
+          "ay": 39.84,
+          "l": "Hearthome Gym",
+          "targetMap": "sinnoh_88"
         },
         {
           "k": "interior",
@@ -2098,9 +2165,9 @@
           "map": "sinnoh_86",
           "c": "↓",
           "x": 10.16,
-          "y": 85.16,
+          "y": 85.94,
           "ax": 10.16,
-          "ay": 85.16,
+          "ay": 85.94,
           "l": "↓ Route 208",
           "th": "v3-sinnoh-area-route-208"
         },
@@ -2108,9 +2175,9 @@
           "k": "warp",
           "map": "sinnoh_86",
           "c": "↓",
-          "x": 16.41,
+          "x": 17.19,
           "y": 89.84,
-          "ax": 16.41,
+          "ax": 17.19,
           "ay": 89.84,
           "l": "↓ Route 212 (North)",
           "th": "v3-sinnoh-area-route-212-north"
@@ -2120,16 +2187,82 @@
           "map": "sinnoh_86",
           "c": "↓",
           "x": 89.84,
-          "y": 86.72,
+          "y": 85.94,
           "ax": 89.84,
-          "ay": 86.72,
+          "ay": 85.94,
           "l": "↓ Route 209",
           "th": "v3-sinnoh-area-route-209"
         },
         {
+          "k": "warp",
+          "map": "sinnoh_88",
+          "c": "→",
+          "x": 34.93,
+          "y": 22.1,
+          "ax": 34.93,
+          "ay": 22.1,
+          "l": "→ Clue Room 1",
+          "targetMap": "sinnoh_89"
+        },
+        {
+          "k": "warp",
+          "map": "sinnoh_88",
+          "c": "→",
+          "x": 34.93,
+          "y": 76.1,
+          "ax": 34.93,
+          "ay": 76.1,
+          "l": "→ City",
+          "targetMap": "sinnoh_86"
+        },
+        {
+          "k": "warp",
+          "map": "sinnoh_88",
+          "c": "→",
+          "x": 89.81,
+          "y": 31.1,
+          "ax": 89.81,
+          "ay": 31.1,
+          "l": "→ Fantina (Relic Badge shortcut)",
+          "targetMap": "sinnoh_91"
+        },
+        {
+          "k": "trainer",
+          "map": "sinnoh_89",
+          "c": "T1",
+          "x": 73.94,
+          "y": 56.29,
+          "ax": 73.94,
+          "ay": 56.29,
+          "l": "Youngster Donny",
+          "tid": 2428
+        },
+        {
+          "k": "trainer",
+          "map": "sinnoh_89",
+          "c": "T2",
+          "x": 26.45,
+          "y": 56.29,
+          "ax": 26.45,
+          "ay": 56.29,
+          "l": "Lass Molly",
+          "tid": 2396
+        },
+        {
+          "k": "warp",
+          "map": "sinnoh_89",
+          "c": "→",
+          "x": 50.2,
+          "y": 78.94,
+          "ax": 50.2,
+          "ay": 78.94,
+          "l": "→ Hearthome Gym",
+          "targetMap": "sinnoh_88"
+        },
+        {
           "k": "trainer",
           "map": "sinnoh_90",
-          "c": "T1",
+          "c": "T3",
           "x": 15.45,
           "y": 61.22,
           "ax": 15.45,
@@ -2140,7 +2273,7 @@
         {
           "k": "trainer",
           "map": "sinnoh_90",
-          "c": "T2",
+          "c": "T4",
           "x": 63.98,
           "y": 29.53,
           "ax": 63.98,
@@ -2151,7 +2284,7 @@
         {
           "k": "trainer",
           "map": "sinnoh_90",
-          "c": "T3",
+          "c": "T5",
           "x": 74.38,
           "y": 69.15,
           "ax": 74.38,
@@ -2162,13 +2295,46 @@
         {
           "k": "trainer",
           "map": "sinnoh_90",
-          "c": "T4",
+          "c": "T6",
           "x": 39.71,
           "y": 37.46,
           "ax": 39.71,
           "ay": 37.46,
           "l": "Ace Trainer Catherine",
           "tid": 2355
+        },
+        {
+          "k": "warp",
+          "map": "sinnoh_90",
+          "c": "↓",
+          "x": 50.12,
+          "y": 88.95,
+          "ax": 50.12,
+          "ay": 88.95,
+          "l": "↓ Hearthome Gym",
+          "targetMap": "sinnoh_88"
+        },
+        {
+          "k": "warp",
+          "map": "sinnoh_91",
+          "c": "↓",
+          "x": 50.06,
+          "y": 85.91,
+          "ax": 50.06,
+          "ay": 85.91,
+          "l": "↓ Hearthome Gym (Relic Badge shortcut)",
+          "targetMap": "sinnoh_88"
+        },
+        {
+          "k": "warp",
+          "map": "sinnoh_91",
+          "c": "→",
+          "x": 86.86,
+          "y": 57.74,
+          "ax": 86.86,
+          "ay": 57.74,
+          "l": "→ Hearthome Gym (Relic Badge shortcut)",
+          "targetMap": "sinnoh_88"
         },
         {
           "k": "item",
@@ -2218,9 +2384,9 @@
           "k": "warp",
           "map": "sinnoh_253",
           "c": "↓",
-          "x": 16.41,
+          "x": 17.19,
           "y": 80.47,
-          "ax": 16.41,
+          "ax": 17.19,
           "ay": 80.47,
           "l": "↓ City",
           "targetMap": "sinnoh_86"
@@ -2229,9 +2395,9 @@
           "k": "warp",
           "map": "sinnoh_253",
           "c": "↓",
-          "x": 82.03,
+          "x": 82.81,
           "y": 80.47,
-          "ax": 82.03,
+          "ax": 82.81,
           "ay": 80.47,
           "l": "↓ City",
           "targetMap": "sinnoh_86"
@@ -2326,9 +2492,9 @@
           "map": "sinnoh_433",
           "c": "↑",
           "x": 25.78,
-          "y": 6.25,
+          "y": 3.0,
           "ax": 25.78,
-          "ay": 6.25,
+          "ay": 3.0,
           "l": "↑ Route 210 (South)",
           "th": "v3-sinnoh-area-route-210-south"
         },
@@ -2337,9 +2503,9 @@
           "map": "sinnoh_433",
           "c": "↓",
           "x": 25.78,
-          "y": 96.88,
+          "y": 97.0,
           "ax": 25.78,
-          "ay": 96.88,
+          "ay": 97.0,
           "l": "↓ Route 209",
           "th": "v3-sinnoh-area-route-209"
         }
@@ -2700,9 +2866,9 @@
           "map": "sinnoh_132",
           "c": "←",
           "x": 10.16,
-          "y": 35.16,
+          "y": 35.94,
           "ax": 10.16,
-          "ay": 35.16,
+          "ay": 35.94,
           "l": "← Route 215",
           "th": "v3-sinnoh-area-route-215"
         },
@@ -2741,9 +2907,9 @@
           "k": "warp",
           "map": "sinnoh_132",
           "c": "↓",
-          "x": 72.66,
+          "x": 73.44,
           "y": 97.0,
-          "ax": 72.66,
+          "ax": 73.44,
           "ay": 97.0,
           "l": "↓ Route 214",
           "th": "v3-sinnoh-area-route-214"
@@ -3208,22 +3374,11 @@
         {
           "k": "warp",
           "map": "sinnoh_120",
-          "c": "↑",
-          "x": 97.5,
-          "y": 19.53,
-          "ax": 97.5,
-          "ay": 19.53,
-          "l": "↑ Route 213",
-          "th": "v3-sinnoh-area-route-213"
-        },
-        {
-          "k": "warp",
-          "map": "sinnoh_120",
           "c": "→",
-          "x": 95.1,
-          "y": 21.09,
+          "x": 97.5,
+          "y": 20.31,
           "ax": 97.5,
-          "ay": 21.09,
+          "ay": 20.31,
           "l": "→ Route 213",
           "th": "v3-sinnoh-area-route-213"
         },
@@ -3231,10 +3386,10 @@
           "k": "warp",
           "map": "sinnoh_120",
           "c": "←",
-          "x": 3.12,
-          "y": 75.78,
-          "ax": 3.12,
-          "ay": 75.78,
+          "x": 2.5,
+          "y": 75.0,
+          "ax": 2.5,
+          "ay": 75.0,
           "l": "← Route 212 (South)",
           "th": "v3-sinnoh-area-route-212-south"
         },
@@ -3359,9 +3514,9 @@
           "k": "warp",
           "map": "sinnoh_442",
           "c": "←",
-          "x": 6.25,
+          "x": 2.5,
           "y": 51.56,
-          "ax": 6.25,
+          "ax": 2.5,
           "ay": 51.56,
           "l": "← Route 211 (East)",
           "th": "v3-sinnoh-area-route-211-east"
@@ -3370,136 +3525,27 @@
           "k": "warp",
           "map": "sinnoh_442",
           "c": "→",
-          "x": 96.88,
-          "y": 51.56,
-          "ax": 96.88,
-          "ay": 51.56,
+          "x": 97.5,
+          "y": 57.81,
+          "ax": 97.5,
+          "ay": 57.81,
           "l": "→ Route 210 (North / Fog)",
           "th": "v3-sinnoh-area-route-210-north-fog"
         }
       ]
     },
     "Canalave City": {
-      "layers": ["sinnoh_33", "sinnoh_35"],
-      "layerLabels": { "sinnoh_33": "City", "sinnoh_35": "Canalave Gym" },
+      "layers": ["sinnoh_33", "sinnoh_35", "sinnoh_614", "sinnoh_615", "sinnoh_616"],
+      "layerLabels": {
+        "sinnoh_33": "City",
+        "sinnoh_35": "Canalave Gym",
+        "sinnoh_614": "Gym 2F",
+        "sinnoh_615": "Gym 3F",
+        "sinnoh_616": "Gym 4F"
+      },
       "items": [{ "name": "TM89", "label": "TM89", "qty": 1, "isTm": true, "itemKey": "tm89" }],
       "hidden": [{ "name": "Big Pearl", "qty": 1, "itemKey": "bigpearl" }],
       "trainers": [
-        {
-          "tid": 2303,
-          "classId": 14,
-          "className": "Black Belt",
-          "name": "David",
-          "minLv": 37,
-          "maxLv": 37,
-          "isDouble": false,
-          "isHealer": false,
-          "party": [
-            {
-              "species": "Medicham",
-              "level": 37,
-              "ability": "Pure Power",
-              "item": "Black Belt",
-              "itemKey": "blackbelt",
-              "moves": ["Brick Break", "Zen Headbutt", "Ice Punch", "Bulk Up"],
-              "training": {
-                "easy": [3, 20, 20, 20, 20, 20, 20, 0, 0, 0, 0, 0, 0],
-                "normal": [3, 28, 28, 28, 28, 28, 28, 0, 72, 0, 0, 0, 72],
-                "challenge": [3, 31, 31, 31, 31, 31, 31, 32, 104, 32, 32, 32, 104]
-              }
-            },
-            {
-              "species": "Toxicroak",
-              "level": 37,
-              "ability": "Tough Claws",
-              "item": "Sitrus Berry",
-              "itemKey": "sitrusberry",
-              "moves": ["Brick Break", "Poison Jab", "Foul Play", "Swords Dance"],
-              "training": {
-                "easy": [13, 20, 20, 20, 20, 20, 20, 0, 0, 0, 0, 0, 0],
-                "normal": [13, 28, 28, 28, 28, 28, 28, 0, 72, 0, 0, 0, 72],
-                "challenge": [13, 31, 31, 31, 31, 31, 31, 32, 104, 32, 32, 32, 104]
-              }
-            },
-            {
-              "species": "Machamp",
-              "level": 37,
-              "ability": "No Guard",
-              "item": "Muscle Band",
-              "itemKey": "muscleband",
-              "moves": ["Brick Break", "Ice Punch", "Return", "Light Screen"],
-              "training": {
-                "easy": [3, 20, 20, 20, 20, 20, 20, 0, 0, 0, 0, 0, 0],
-                "normal": [3, 28, 28, 28, 28, 28, 28, 72, 72, 0, 0, 0, 0],
-                "challenge": [3, 31, 31, 31, 31, 31, 31, 104, 104, 32, 32, 32, 32]
-              }
-            },
-            {
-              "species": "Steelix",
-              "level": 37,
-              "ability": "Sturdy",
-              "item": "Metal Coat",
-              "itemKey": "metalcoat",
-              "moves": ["Iron Head", "Bulldoze", "Crunch", "Stealth Rock"],
-              "training": {
-                "easy": [8, 20, 20, 20, 20, 20, 20, 0, 0, 0, 0, 0, 0],
-                "normal": [8, 28, 28, 28, 28, 28, 28, 72, 0, 72, 0, 0, 0],
-                "challenge": [8, 31, 31, 31, 31, 31, 31, 104, 32, 104, 32, 32, 32]
-              }
-            }
-          ]
-        },
-        {
-          "tid": 2327,
-          "classId": 59,
-          "className": "Worker",
-          "name": "Jackson",
-          "minLv": 34,
-          "maxLv": 34,
-          "isDouble": false,
-          "isHealer": false,
-          "party": [
-            {
-              "species": "Golem",
-              "level": 34,
-              "ability": "Rock Head",
-              "item": "None",
-              "itemKey": "",
-              "moves": ["Rock Blast", "Bulldoze", "Brick Break", "Steamroller"],
-              "training": {
-                "easy": [8, 13, 13, 13, 13, 13, 13, 0, 0, 0, 0, 0, 0],
-                "normal": [8, 21, 21, 21, 21, 21, 21, 32, 0, 32, 0, 0, 0],
-                "challenge": [8, 27, 27, 27, 27, 27, 27, 64, 32, 64, 32, 32, 32]
-              }
-            },
-            {
-              "species": "Bronzong",
-              "level": 34,
-              "ability": "Levitate",
-              "item": "None",
-              "itemKey": "",
-              "moves": ["Psyshock", "Faint Attack", "Tackle", "Confuse Ray"],
-              "training": {
-                "easy": [8, 13, 13, 13, 13, 13, 13, 0, 0, 0, 0, 0, 0],
-                "normal": [8, 21, 21, 21, 21, 21, 21, 32, 0, 32, 0, 0, 0],
-                "challenge": [8, 27, 27, 27, 27, 27, 27, 64, 32, 64, 32, 32, 32]
-              }
-            },
-            {
-              "species": "Magnezone",
-              "level": 34,
-              "ability": "Magnet Pull",
-              "item": "Sitrus Berry",
-              "itemKey": "sitrusberry",
-              "moves": ["Flash Cannon", "Electro Ball", "Tri Attack", "Thunder Wave"],
-              "training": {
-                "easy": [15, 13, 13, 13, 13, 13, 13, 0, 0, 0, 0, 0, 0],
-                "normal": [15, 21, 21, 21, 21, 21, 21, 32, 0, 0, 32, 0, 0],
-                "challenge": [15, 27, 27, 27, 27, 27, 27, 64, 32, 32, 64, 32, 32]
-              }
-            }
-          ]
-        },
         {
           "tid": 2328,
           "classId": 59,
@@ -3680,35 +3726,35 @@
           ]
         },
         {
-          "tid": 2438,
+          "tid": 2327,
           "classId": 59,
           "className": "Worker",
-          "name": "Gerardo",
-          "minLv": 35,
-          "maxLv": 35,
+          "name": "Jackson",
+          "minLv": 34,
+          "maxLv": 34,
           "isDouble": false,
           "isHealer": false,
           "party": [
             {
-              "species": "Gabite",
-              "level": 35,
-              "ability": "Rough Skin",
+              "species": "Golem",
+              "level": 34,
+              "ability": "Rock Head",
               "item": "None",
               "itemKey": "",
-              "moves": ["Bulldoze", "Dragon Claw", "Iron Head", "Hone Claws"],
+              "moves": ["Rock Blast", "Bulldoze", "Brick Break", "Steamroller"],
               "training": {
-                "easy": [13, 13, 13, 13, 13, 13, 13, 0, 0, 0, 0, 0, 0],
-                "normal": [13, 21, 21, 21, 21, 21, 21, 0, 32, 0, 0, 0, 32],
-                "challenge": [13, 27, 27, 27, 27, 27, 27, 32, 64, 32, 32, 32, 64]
+                "easy": [8, 13, 13, 13, 13, 13, 13, 0, 0, 0, 0, 0, 0],
+                "normal": [8, 21, 21, 21, 21, 21, 21, 32, 0, 32, 0, 0, 0],
+                "challenge": [8, 27, 27, 27, 27, 27, 27, 64, 32, 64, 32, 32, 32]
               }
             },
             {
-              "species": "Rhyhorn",
-              "level": 35,
-              "ability": "Solid Rock",
+              "species": "Bronzong",
+              "level": 34,
+              "ability": "Levitate",
               "item": "None",
               "itemKey": "",
-              "moves": ["Drill Run", "Rock Blast", "Poison Jab", "Stealth Rock"],
+              "moves": ["Psyshock", "Faint Attack", "Tackle", "Confuse Ray"],
               "training": {
                 "easy": [8, 13, 13, 13, 13, 13, 13, 0, 0, 0, 0, 0, 0],
                 "normal": [8, 21, 21, 21, 21, 21, 21, 32, 0, 32, 0, 0, 0],
@@ -3717,11 +3763,11 @@
             },
             {
               "species": "Magnezone",
-              "level": 35,
+              "level": 34,
               "ability": "Magnet Pull",
               "item": "Sitrus Berry",
               "itemKey": "sitrusberry",
-              "moves": ["Flash Cannon", "Volt Switch", "Signal Beam", "Thunder Wave"],
+              "moves": ["Flash Cannon", "Electro Ball", "Tri Attack", "Thunder Wave"],
               "training": {
                 "easy": [15, 13, 13, 13, 13, 13, 13, 0, 0, 0, 0, 0, 0],
                 "normal": [15, 21, 21, 21, 21, 21, 21, 32, 0, 0, 32, 0, 0],
@@ -3790,6 +3836,121 @@
                 "easy": [8, 20, 20, 20, 20, 20, 20, 0, 0, 0, 0, 0, 0],
                 "normal": [8, 28, 28, 28, 28, 28, 28, 76, 0, 76, 0, 0, 0],
                 "challenge": [8, 31, 31, 31, 31, 31, 31, 108, 32, 108, 32, 32, 32]
+              }
+            }
+          ]
+        },
+        {
+          "tid": 2303,
+          "classId": 14,
+          "className": "Black Belt",
+          "name": "David",
+          "minLv": 37,
+          "maxLv": 37,
+          "isDouble": false,
+          "isHealer": false,
+          "party": [
+            {
+              "species": "Medicham",
+              "level": 37,
+              "ability": "Pure Power",
+              "item": "Black Belt",
+              "itemKey": "blackbelt",
+              "moves": ["Brick Break", "Zen Headbutt", "Ice Punch", "Bulk Up"],
+              "training": {
+                "easy": [3, 20, 20, 20, 20, 20, 20, 0, 0, 0, 0, 0, 0],
+                "normal": [3, 28, 28, 28, 28, 28, 28, 0, 72, 0, 0, 0, 72],
+                "challenge": [3, 31, 31, 31, 31, 31, 31, 32, 104, 32, 32, 32, 104]
+              }
+            },
+            {
+              "species": "Toxicroak",
+              "level": 37,
+              "ability": "Tough Claws",
+              "item": "Sitrus Berry",
+              "itemKey": "sitrusberry",
+              "moves": ["Brick Break", "Poison Jab", "Foul Play", "Swords Dance"],
+              "training": {
+                "easy": [13, 20, 20, 20, 20, 20, 20, 0, 0, 0, 0, 0, 0],
+                "normal": [13, 28, 28, 28, 28, 28, 28, 0, 72, 0, 0, 0, 72],
+                "challenge": [13, 31, 31, 31, 31, 31, 31, 32, 104, 32, 32, 32, 104]
+              }
+            },
+            {
+              "species": "Machamp",
+              "level": 37,
+              "ability": "No Guard",
+              "item": "Muscle Band",
+              "itemKey": "muscleband",
+              "moves": ["Brick Break", "Ice Punch", "Return", "Light Screen"],
+              "training": {
+                "easy": [3, 20, 20, 20, 20, 20, 20, 0, 0, 0, 0, 0, 0],
+                "normal": [3, 28, 28, 28, 28, 28, 28, 72, 72, 0, 0, 0, 0],
+                "challenge": [3, 31, 31, 31, 31, 31, 31, 104, 104, 32, 32, 32, 32]
+              }
+            },
+            {
+              "species": "Steelix",
+              "level": 37,
+              "ability": "Sturdy",
+              "item": "Metal Coat",
+              "itemKey": "metalcoat",
+              "moves": ["Iron Head", "Bulldoze", "Crunch", "Stealth Rock"],
+              "training": {
+                "easy": [8, 20, 20, 20, 20, 20, 20, 0, 0, 0, 0, 0, 0],
+                "normal": [8, 28, 28, 28, 28, 28, 28, 72, 0, 72, 0, 0, 0],
+                "challenge": [8, 31, 31, 31, 31, 31, 31, 104, 32, 104, 32, 32, 32]
+              }
+            }
+          ]
+        },
+        {
+          "tid": 2438,
+          "classId": 59,
+          "className": "Worker",
+          "name": "Gerardo",
+          "minLv": 35,
+          "maxLv": 35,
+          "isDouble": false,
+          "isHealer": false,
+          "party": [
+            {
+              "species": "Gabite",
+              "level": 35,
+              "ability": "Rough Skin",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Bulldoze", "Dragon Claw", "Iron Head", "Hone Claws"],
+              "training": {
+                "easy": [13, 13, 13, 13, 13, 13, 13, 0, 0, 0, 0, 0, 0],
+                "normal": [13, 21, 21, 21, 21, 21, 21, 0, 32, 0, 0, 0, 32],
+                "challenge": [13, 27, 27, 27, 27, 27, 27, 32, 64, 32, 32, 32, 64]
+              }
+            },
+            {
+              "species": "Rhyhorn",
+              "level": 35,
+              "ability": "Solid Rock",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Drill Run", "Rock Blast", "Poison Jab", "Stealth Rock"],
+              "training": {
+                "easy": [8, 13, 13, 13, 13, 13, 13, 0, 0, 0, 0, 0, 0],
+                "normal": [8, 21, 21, 21, 21, 21, 21, 32, 0, 32, 0, 0, 0],
+                "challenge": [8, 27, 27, 27, 27, 27, 27, 64, 32, 64, 32, 32, 32]
+              }
+            },
+            {
+              "species": "Magnezone",
+              "level": 35,
+              "ability": "Magnet Pull",
+              "item": "Sitrus Berry",
+              "itemKey": "sitrusberry",
+              "moves": ["Flash Cannon", "Volt Switch", "Signal Beam", "Thunder Wave"],
+              "training": {
+                "easy": [15, 13, 13, 13, 13, 13, 13, 0, 0, 0, 0, 0, 0],
+                "normal": [15, 21, 21, 21, 21, 21, 21, 32, 0, 0, 32, 0, 0],
+                "challenge": [15, 27, 27, 27, 27, 27, 27, 64, 32, 32, 64, 32, 32]
               }
             }
           ]
@@ -3864,9 +4025,9 @@
           "map": "sinnoh_33",
           "c": "→",
           "x": 97.5,
-          "y": 78.91,
+          "y": 79.69,
           "ax": 97.5,
-          "ay": 78.91,
+          "ay": 79.69,
           "l": "→ Route 218",
           "th": "v3-sinnoh-area-route-218"
         },
@@ -3874,28 +4035,6 @@
           "k": "trainer",
           "map": "sinnoh_35",
           "c": "T1",
-          "x": 77.43,
-          "y": 12.17,
-          "ax": 77.43,
-          "ay": 12.17,
-          "l": "Black Belt David",
-          "tid": 2303
-        },
-        {
-          "k": "trainer",
-          "map": "sinnoh_35",
-          "c": "T2",
-          "x": 45.24,
-          "y": 12.17,
-          "ax": 45.24,
-          "ay": 12.17,
-          "l": "Worker Jackson",
-          "tid": 2327
-        },
-        {
-          "k": "trainer",
-          "map": "sinnoh_35",
-          "c": "T3",
           "x": 70.99,
           "y": 57.38,
           "ax": 70.99,
@@ -3906,7 +4045,7 @@
         {
           "k": "trainer",
           "map": "sinnoh_35",
-          "c": "T4",
+          "c": "T2",
           "x": 29.15,
           "y": 60.86,
           "ax": 29.15,
@@ -3917,35 +4056,13 @@
         {
           "k": "trainer",
           "map": "sinnoh_35",
-          "c": "T5",
+          "c": "T3",
           "x": 87.09,
           "y": 88.68,
           "ax": 87.09,
           "ay": 88.68,
           "l": "Ace Trainer Cesar",
           "tid": 2350
-        },
-        {
-          "k": "trainer",
-          "map": "sinnoh_35",
-          "c": "T6",
-          "x": 25.93,
-          "y": 12.17,
-          "ax": 25.93,
-          "ay": 12.17,
-          "l": "Worker Gerardo",
-          "tid": 2438
-        },
-        {
-          "k": "trainer",
-          "map": "sinnoh_35",
-          "c": "T7",
-          "x": 87.09,
-          "y": 19.13,
-          "ax": 87.09,
-          "ay": 19.13,
-          "l": "Ace Trainer Breanna",
-          "tid": 2354
         },
         {
           "k": "warp",
@@ -3957,6 +4074,314 @@
           "ay": 95.63,
           "l": "↓ City",
           "targetMap": "sinnoh_33"
+        },
+        {
+          "k": "warp",
+          "map": "sinnoh_35",
+          "c": "↑",
+          "x": 51.68,
+          "y": 33.04,
+          "ax": 51.68,
+          "ay": 33.04,
+          "l": "↑ Gym 4F",
+          "targetMap": "sinnoh_616"
+        },
+        {
+          "k": "warp",
+          "map": "sinnoh_35",
+          "c": "↑",
+          "x": 35.59,
+          "y": 46.95,
+          "ax": 35.59,
+          "ay": 46.95,
+          "l": "↑ Gym 2F",
+          "targetMap": "sinnoh_614"
+        },
+        {
+          "k": "warp",
+          "map": "sinnoh_35",
+          "c": "↑",
+          "x": 48.46,
+          "y": 46.95,
+          "ax": 48.46,
+          "ay": 46.95,
+          "l": "↑ Gym 2F",
+          "targetMap": "sinnoh_614"
+        },
+        {
+          "k": "warp",
+          "map": "sinnoh_35",
+          "c": "↑",
+          "x": 61.34,
+          "y": 46.95,
+          "ax": 61.34,
+          "ay": 46.95,
+          "l": "↑ Gym 2F",
+          "targetMap": "sinnoh_614"
+        },
+        {
+          "k": "warp",
+          "map": "sinnoh_35",
+          "c": "↑",
+          "x": 77.43,
+          "y": 46.95,
+          "ax": 77.43,
+          "ay": 46.95,
+          "l": "↑ Gym 2F",
+          "targetMap": "sinnoh_614"
+        },
+        {
+          "k": "warp",
+          "map": "sinnoh_35",
+          "c": "↑",
+          "x": 67.78,
+          "y": 78.25,
+          "ax": 67.78,
+          "ay": 78.25,
+          "l": "↑ Gym 2F",
+          "targetMap": "sinnoh_614"
+        },
+        {
+          "k": "warp",
+          "map": "sinnoh_35",
+          "c": "↑",
+          "x": 80.65,
+          "y": 33.04,
+          "ax": 80.65,
+          "ay": 33.04,
+          "l": "↑ Gym 2F",
+          "targetMap": "sinnoh_614"
+        },
+        {
+          "k": "warp",
+          "map": "sinnoh_35",
+          "c": "↑",
+          "x": 80.65,
+          "y": 78.25,
+          "ax": 80.65,
+          "ay": 78.25,
+          "l": "↑ Gym 2F",
+          "targetMap": "sinnoh_614"
+        },
+        {
+          "k": "warp",
+          "map": "sinnoh_35",
+          "c": "↑",
+          "x": 93.53,
+          "y": 78.25,
+          "ax": 93.53,
+          "ay": 78.25,
+          "l": "↑ Gym 2F",
+          "targetMap": "sinnoh_614"
+        },
+        {
+          "k": "warp",
+          "map": "sinnoh_35",
+          "c": "↑",
+          "x": 22.71,
+          "y": 33.04,
+          "ax": 22.71,
+          "ay": 33.04,
+          "l": "↑ Gym 4F",
+          "targetMap": "sinnoh_616"
+        },
+        {
+          "k": "trainer",
+          "map": "sinnoh_614",
+          "c": "T4",
+          "x": 45.24,
+          "y": 10.94,
+          "ax": 45.24,
+          "ay": 10.94,
+          "l": "Worker Jackson",
+          "tid": 2327
+        },
+        {
+          "k": "trainer",
+          "map": "sinnoh_614",
+          "c": "T5",
+          "x": 87.09,
+          "y": 17.19,
+          "ax": 87.09,
+          "ay": 17.19,
+          "l": "Ace Trainer Breanna",
+          "tid": 2354
+        },
+        {
+          "k": "warp",
+          "map": "sinnoh_614",
+          "c": "↓",
+          "x": 35.59,
+          "y": 42.19,
+          "ax": 35.59,
+          "ay": 42.19,
+          "l": "↓ Canalave Gym",
+          "targetMap": "sinnoh_35"
+        },
+        {
+          "k": "warp",
+          "map": "sinnoh_614",
+          "c": "↓",
+          "x": 48.46,
+          "y": 42.19,
+          "ax": 48.46,
+          "ay": 42.19,
+          "l": "↓ Canalave Gym",
+          "targetMap": "sinnoh_35"
+        },
+        {
+          "k": "warp",
+          "map": "sinnoh_614",
+          "c": "↓",
+          "x": 61.34,
+          "y": 42.19,
+          "ax": 61.34,
+          "ay": 42.19,
+          "l": "↓ Canalave Gym",
+          "targetMap": "sinnoh_35"
+        },
+        {
+          "k": "warp",
+          "map": "sinnoh_614",
+          "c": "↓",
+          "x": 77.43,
+          "y": 42.19,
+          "ax": 77.43,
+          "ay": 42.19,
+          "l": "↓ Canalave Gym",
+          "targetMap": "sinnoh_35"
+        },
+        {
+          "k": "warp",
+          "map": "sinnoh_614",
+          "c": "↓",
+          "x": 67.78,
+          "y": 70.31,
+          "ax": 67.78,
+          "ay": 70.31,
+          "l": "↓ Canalave Gym",
+          "targetMap": "sinnoh_35"
+        },
+        {
+          "k": "warp",
+          "map": "sinnoh_614",
+          "c": "↓",
+          "x": 80.65,
+          "y": 29.69,
+          "ax": 80.65,
+          "ay": 29.69,
+          "l": "↓ Canalave Gym",
+          "targetMap": "sinnoh_35"
+        },
+        {
+          "k": "warp",
+          "map": "sinnoh_614",
+          "c": "↓",
+          "x": 80.65,
+          "y": 70.31,
+          "ax": 80.65,
+          "ay": 70.31,
+          "l": "↓ Canalave Gym",
+          "targetMap": "sinnoh_35"
+        },
+        {
+          "k": "warp",
+          "map": "sinnoh_614",
+          "c": "↓",
+          "x": 93.53,
+          "y": 70.31,
+          "ax": 93.53,
+          "ay": 70.31,
+          "l": "↓ Canalave Gym",
+          "targetMap": "sinnoh_35"
+        },
+        {
+          "k": "warp",
+          "map": "sinnoh_614",
+          "c": "↑",
+          "x": 16.27,
+          "y": 82.81,
+          "ax": 16.27,
+          "ay": 82.81,
+          "l": "↑ Gym 3F",
+          "targetMap": "sinnoh_615"
+        },
+        {
+          "k": "warp",
+          "map": "sinnoh_614",
+          "c": "↑",
+          "x": 93.53,
+          "y": 29.69,
+          "ax": 93.53,
+          "ay": 29.69,
+          "l": "↑ Gym 3F",
+          "targetMap": "sinnoh_615"
+        },
+        {
+          "k": "trainer",
+          "map": "sinnoh_615",
+          "c": "T6",
+          "x": 77.43,
+          "y": 10.94,
+          "ax": 77.43,
+          "ay": 10.94,
+          "l": "Black Belt David",
+          "tid": 2303
+        },
+        {
+          "k": "trainer",
+          "map": "sinnoh_615",
+          "c": "T7",
+          "x": 25.93,
+          "y": 10.94,
+          "ax": 25.93,
+          "ay": 10.94,
+          "l": "Worker Gerardo",
+          "tid": 2438
+        },
+        {
+          "k": "warp",
+          "map": "sinnoh_615",
+          "c": "↓",
+          "x": 16.27,
+          "y": 82.81,
+          "ax": 16.27,
+          "ay": 82.81,
+          "l": "↓ Gym 2F",
+          "targetMap": "sinnoh_614"
+        },
+        {
+          "k": "warp",
+          "map": "sinnoh_615",
+          "c": "↓",
+          "x": 93.53,
+          "y": 29.69,
+          "ax": 93.53,
+          "ay": 29.69,
+          "l": "↓ Gym 2F",
+          "targetMap": "sinnoh_614"
+        },
+        {
+          "k": "warp",
+          "map": "sinnoh_616",
+          "c": "↓",
+          "x": 51.68,
+          "y": 29.69,
+          "ax": 51.68,
+          "ay": 29.69,
+          "l": "↓ Canalave Gym",
+          "targetMap": "sinnoh_35"
+        },
+        {
+          "k": "warp",
+          "map": "sinnoh_616",
+          "c": "↓",
+          "x": 22.71,
+          "y": 29.69,
+          "ax": 22.71,
+          "ay": 29.69,
+          "l": "↓ Canalave Gym",
+          "targetMap": "sinnoh_35"
         }
       ],
       "notes": ["Canalave Library / Sailor Eldritch: Manaphy Egg & Fullmoon Island ferry"]
@@ -4389,9 +4814,9 @@
           "k": "warp",
           "map": "sinnoh_165",
           "c": "↑",
-          "x": 45.31,
+          "x": 46.88,
           "y": 8.59,
-          "ax": 45.31,
+          "ax": 46.88,
           "ay": 8.59,
           "l": "↑ Snowpoint Temple",
           "th": "v3-sinnoh-area-snowpoint-temple"
@@ -4431,10 +4856,10 @@
           "k": "warp",
           "map": "sinnoh_165",
           "c": "←",
-          "x": 6.25,
-          "y": 50.78,
-          "ax": 6.25,
-          "ay": 50.78,
+          "x": 2.5,
+          "y": 72.66,
+          "ax": 2.5,
+          "ay": 72.66,
           "l": "← Acuity Lakefront",
           "th": "v3-sinnoh-area-acuity-lakefront"
         },
@@ -4522,7 +4947,7 @@
       "layers": ["sinnoh_150", "sinnoh_154", "sinnoh_155", "sinnoh_156"],
       "layerLabels": {
         "sinnoh_150": "City",
-        "sinnoh_154": "Gym Rm 1",
+        "sinnoh_154": "Sunyshore Gym",
         "sinnoh_155": "Gym Rm 2",
         "sinnoh_156": "Gym Rm 3"
       },
@@ -5020,9 +5445,9 @@
           "k": "interior",
           "map": "sinnoh_150",
           "c": "B",
-          "x": 27.34,
+          "x": 28.12,
           "y": 41.41,
-          "ax": 27.34,
+          "ax": 28.12,
           "ay": 41.41,
           "l": "Sunyshore Market"
         },
@@ -5031,9 +5456,9 @@
           "map": "sinnoh_150",
           "c": "↓",
           "x": 2.5,
-          "y": 85.16,
+          "y": 85.94,
           "ax": 2.5,
-          "ay": 85.16,
+          "ay": 85.94,
           "l": "↓ Route 222",
           "th": "v3-sinnoh-area-route-222"
         },
@@ -5072,10 +5497,10 @@
           "k": "warp",
           "map": "sinnoh_150",
           "c": "↑",
-          "x": 25.78,
-          "y": 3.12,
-          "ax": 25.78,
-          "ay": 3.12,
+          "x": 10.94,
+          "y": 3.0,
+          "ax": 10.94,
+          "ay": 3.0,
           "l": "↑ Route 223",
           "th": "v3-sinnoh-area-route-223"
         },
@@ -5146,14 +5571,14 @@
           "tid": 2402
         },
         {
-          "k": "interior",
+          "k": "warp",
           "map": "sinnoh_155",
-          "c": "G",
+          "c": "↓",
           "x": 53.06,
           "y": 95.6,
           "ax": 53.06,
           "ay": 95.6,
-          "l": "Sunyshore Gym",
+          "l": "↓ Sunyshore Gym",
           "targetMap": "sinnoh_154"
         },
         {
@@ -5235,9 +5660,9 @@
           "k": "warp",
           "map": "sinnoh_188",
           "c": "↑",
-          "x": 35.16,
+          "x": 35.94,
           "y": 17.19,
-          "ax": 35.16,
+          "ax": 35.94,
           "ay": 17.19,
           "l": "↑ Route 225",
           "th": "v3-sinnoh-area-route-225"
@@ -5246,9 +5671,9 @@
           "k": "interior",
           "map": "sinnoh_188",
           "c": "B",
-          "x": 72.66,
+          "x": 73.44,
           "y": 23.44,
-          "ax": 72.66,
+          "ax": 73.44,
           "ay": 23.44,
           "l": "Battle Frontier"
         },
@@ -5277,9 +5702,9 @@
           "map": "sinnoh_188",
           "c": "→",
           "x": 97.5,
-          "y": 51.56,
+          "y": 59.38,
           "ax": 97.5,
-          "ay": 51.56,
+          "ay": 59.38,
           "l": "→ Route 230",
           "th": "v3-sinnoh-area-route-230"
         },
@@ -5372,10 +5797,10 @@
           "k": "warp",
           "map": "sinnoh_450",
           "c": "←",
-          "x": 6.25,
-          "y": 51.56,
-          "ax": 6.25,
-          "ay": 51.56,
+          "x": 2.5,
+          "y": 48.44,
+          "ax": 2.5,
+          "ay": 48.44,
           "l": "← Route 225",
           "th": "v3-sinnoh-area-route-225"
         },
@@ -5383,10 +5808,10 @@
           "k": "warp",
           "map": "sinnoh_450",
           "c": "→",
-          "x": 96.88,
-          "y": 51.56,
-          "ax": 96.88,
-          "ay": 51.56,
+          "x": 97.5,
+          "y": 57.81,
+          "ax": 97.5,
+          "ay": 57.81,
           "l": "→ Route 226",
           "th": "v3-sinnoh-area-route-226"
         }
@@ -5447,10 +5872,10 @@
           "k": "warp",
           "map": "sinnoh_457",
           "c": "↑",
-          "x": 51.56,
-          "y": 6.25,
-          "ax": 51.56,
-          "ay": 6.25,
+          "x": 10.94,
+          "y": 3.0,
+          "ax": 10.94,
+          "ay": 3.0,
           "l": "↑ Route 229",
           "th": "v3-sinnoh-area-route-229"
         }
@@ -6855,10 +7280,10 @@
           "k": "warp",
           "map": "sinnoh_342",
           "c": "↓",
-          "x": 25.78,
-          "y": 96.88,
-          "ax": 25.78,
-          "ay": 96.88,
+          "x": 25.0,
+          "y": 97.0,
+          "ax": 25.0,
+          "ay": 97.0,
           "l": "↓ Twinleaf Town",
           "th": "v3-sinnoh-area-twinleaf-town"
         },
@@ -6866,10 +7291,10 @@
           "k": "warp",
           "map": "sinnoh_342",
           "c": "←",
-          "x": 3.12,
-          "y": 51.56,
-          "ax": 3.12,
-          "ay": 51.56,
+          "x": 2.5,
+          "y": 68.75,
+          "ax": 2.5,
+          "ay": 68.75,
           "l": "← Lake Verity",
           "th": "v3-sinnoh-area-lake-verity"
         },
@@ -6878,9 +7303,9 @@
           "map": "sinnoh_342",
           "c": "→",
           "x": 97.5,
-          "y": 51.56,
+          "y": 42.19,
           "ax": 97.5,
-          "ay": 51.56,
+          "ay": 42.19,
           "l": "→ Sandgem Town",
           "th": "v3-sinnoh-area-sandgem-town"
         }
@@ -6918,9 +7343,9 @@
           "k": "warp",
           "map": "sinnoh_311",
           "c": "↓",
-          "x": 48.44,
+          "x": 48.96,
           "y": 85.21,
-          "ax": 48.44,
+          "ax": 48.96,
           "ay": 85.21,
           "l": "↓ Verity Lakefront",
           "targetMap": "sinnoh_334"
@@ -6940,20 +7365,9 @@
           "k": "warp",
           "map": "sinnoh_334",
           "c": "→",
-          "x": 77.34,
+          "x": 76.56,
           "y": 67.97,
-          "ax": 77.34,
-          "ay": 67.97,
-          "l": "→ Lake Verity",
-          "targetMap": "sinnoh_311"
-        },
-        {
-          "k": "warp",
-          "map": "sinnoh_334",
-          "c": "→",
-          "x": 73.38,
-          "y": 67.97,
-          "ax": 75.78,
+          "ax": 76.56,
           "ay": 67.97,
           "l": "→ Lake Verity",
           "targetMap": "sinnoh_311"
@@ -6962,9 +7376,9 @@
           "k": "interior",
           "map": "sinnoh_334",
           "c": "B",
-          "x": 75.78,
-          "y": 70.77,
-          "ax": 75.78,
+          "x": 78.96,
+          "y": 67.97,
+          "ax": 76.56,
           "ay": 67.97,
           "l": "Lake Verity"
         },
@@ -6973,9 +7387,9 @@
           "map": "sinnoh_334",
           "c": "→",
           "x": 97.5,
-          "y": 75.78,
+          "y": 84.38,
           "ax": 97.5,
-          "ay": 75.78,
+          "ay": 84.38,
           "l": "→ Route 201",
           "th": "v3-sinnoh-area-route-201"
         }
@@ -7151,10 +7565,10 @@
           "k": "warp",
           "map": "sinnoh_343",
           "c": "↑",
-          "x": 51.56,
-          "y": 6.25,
-          "ax": 51.56,
-          "ay": 6.25,
+          "x": 43.75,
+          "y": 3.0,
+          "ax": 43.75,
+          "ay": 3.0,
           "l": "↑ Jubilife City",
           "th": "v3-sinnoh-area-jubilife-city"
         },
@@ -7162,10 +7576,10 @@
           "k": "warp",
           "map": "sinnoh_343",
           "c": "↓",
-          "x": 51.56,
-          "y": 96.88,
-          "ax": 51.56,
-          "ay": 96.88,
+          "x": 84.38,
+          "y": 97.0,
+          "ax": 84.38,
+          "ay": 97.0,
           "l": "↓ Sandgem Town",
           "th": "v3-sinnoh-area-sandgem-town"
         }
@@ -7488,23 +7902,12 @@
           "k": "warp",
           "map": "sinnoh_344",
           "c": "←",
-          "x": 3.12,
-          "y": 51.56,
-          "ax": 3.12,
-          "ay": 51.56,
+          "x": 2.5,
+          "y": 71.88,
+          "ax": 2.5,
+          "ay": 71.88,
           "l": "← Jubilife City",
           "th": "v3-sinnoh-area-jubilife-city"
-        },
-        {
-          "k": "warp",
-          "map": "sinnoh_344",
-          "c": "→",
-          "x": 97.5,
-          "y": 51.56,
-          "ax": 97.5,
-          "ay": 51.56,
-          "l": "→ Oreburgh City",
-          "th": "v3-sinnoh-area-oreburgh-city"
         }
       ]
     },
@@ -7910,9 +8313,9 @@
           "k": "warp",
           "map": "sinnoh_198",
           "c": "↑",
-          "x": 44.46,
+          "x": 48.32,
           "y": 4.93,
-          "ax": 44.46,
+          "ax": 48.32,
           "ay": 4.93,
           "l": "↑ Oreburgh City",
           "th": "v3-sinnoh-area-oreburgh-city"
@@ -7979,17 +8382,6 @@
           "x": 48.44,
           "y": 4.71,
           "ax": 48.44,
-          "ay": 4.71,
-          "l": "↑ B1F",
-          "targetMap": "sinnoh_198"
-        },
-        {
-          "k": "warp",
-          "map": "sinnoh_199",
-          "c": "↑",
-          "x": 51.56,
-          "y": 4.71,
-          "ax": 51.56,
           "ay": 4.71,
           "l": "↑ B1F",
           "targetMap": "sinnoh_198"
@@ -8320,10 +8712,10 @@
           "k": "warp",
           "map": "sinnoh_345",
           "c": "↓",
-          "x": 51.56,
-          "y": 96.88,
-          "ax": 51.56,
-          "ay": 96.88,
+          "x": 43.75,
+          "y": 97.0,
+          "ax": 43.75,
+          "ay": 97.0,
           "l": "↓ Jubilife City",
           "th": "v3-sinnoh-area-jubilife-city"
         },
@@ -8428,10 +8820,10 @@
           "k": "warp",
           "map": "sinnoh_346",
           "c": "↑",
-          "x": 51.56,
-          "y": 6.25,
-          "ax": 51.56,
-          "ay": 6.25,
+          "x": 35.94,
+          "y": 3.0,
+          "ax": 35.94,
+          "ay": 3.0,
           "l": "↑ Floaroma Town",
           "th": "v3-sinnoh-area-floaroma-town"
         }
@@ -9002,9 +9394,9 @@
           "k": "warp",
           "map": "sinnoh_347",
           "c": "↑",
-          "x": 45.26,
+          "x": 46.82,
           "y": 5.73,
-          "ax": 45.26,
+          "ax": 46.82,
           "ay": 5.73,
           "l": "↑ Eterna Forest",
           "th": "v3-sinnoh-area-eterna-forest"
@@ -9013,10 +9405,10 @@
           "k": "warp",
           "map": "sinnoh_347",
           "c": "←",
-          "x": 6.24,
-          "y": 17.19,
-          "ax": 6.24,
-          "ay": 17.19,
+          "x": 2.5,
+          "y": 12.5,
+          "ax": 2.5,
+          "ay": 12.5,
           "l": "← Fuego Ironworks",
           "th": "v3-sinnoh-area-fuego-ironworks"
         },
@@ -9024,10 +9416,10 @@
           "k": "warp",
           "map": "sinnoh_347",
           "c": "←",
-          "x": 6.24,
-          "y": 67.19,
-          "ax": 6.24,
-          "ay": 67.19,
+          "x": 2.5,
+          "y": 88.54,
+          "ax": 2.5,
+          "ay": 88.54,
           "l": "← Floaroma Town",
           "th": "v3-sinnoh-area-floaroma-town"
         },
@@ -9035,10 +9427,10 @@
           "k": "warp",
           "map": "sinnoh_347",
           "c": "→",
-          "x": 96.76,
-          "y": 83.85,
-          "ax": 96.76,
-          "ay": 83.85,
+          "x": 97.5,
+          "y": 83.33,
+          "ax": 97.5,
+          "ay": 83.33,
           "l": "→ Valley Windworks",
           "th": "v3-sinnoh-area-valley-windworks"
         }
@@ -9216,10 +9608,10 @@
           "k": "warp",
           "map": "sinnoh_200",
           "c": "←",
-          "x": 6.25,
-          "y": 51.56,
-          "ax": 6.25,
-          "ay": 51.56,
+          "x": 2.5,
+          "y": 50.0,
+          "ax": 2.5,
+          "ay": 50.0,
           "l": "← Route 205 (South)",
           "th": "v3-sinnoh-area-route-205-south"
         },
@@ -9864,9 +10256,9 @@
           "k": "warp",
           "map": "sinnoh_203",
           "c": "↓",
-          "x": 29.69,
+          "x": 30.21,
           "y": 90.1,
-          "ax": 29.69,
+          "ax": 30.21,
           "ay": 90.1,
           "l": "↓ Route 205 (South)",
           "th": "v3-sinnoh-area-route-205-south"
@@ -9876,9 +10268,9 @@
           "map": "sinnoh_203",
           "c": "→",
           "x": 90.1,
-          "y": 38.02,
+          "y": 38.54,
           "ax": 90.1,
-          "ay": 38.02,
+          "ay": 38.54,
           "l": "→ Route 205 (North)",
           "th": "v3-sinnoh-area-route-205-north"
         },
@@ -9950,9 +10342,9 @@
           "map": "sinnoh_202",
           "c": "→",
           "x": 97.5,
-          "y": 25.78,
+          "y": 32.81,
           "ax": 97.5,
-          "ay": 25.78,
+          "ay": 32.81,
           "l": "→ Route 205 (North)",
           "th": "v3-sinnoh-area-route-205-north"
         },
@@ -9960,9 +10352,9 @@
           "k": "warp",
           "map": "sinnoh_202",
           "c": "↓",
-          "x": 25.78,
+          "x": 35.94,
           "y": 97.0,
-          "ax": 25.78,
+          "ax": 35.94,
           "ay": 97.0,
           "l": "↓ Route 205 (South)",
           "th": "v3-sinnoh-area-route-205-south"
@@ -10312,20 +10704,9 @@
           "map": "sinnoh_349",
           "c": "←",
           "x": 7.81,
-          "y": 42.19,
+          "y": 40.62,
           "ax": 7.81,
-          "ay": 42.19,
-          "l": "← Eterna Forest",
-          "th": "v3-sinnoh-area-eterna-forest"
-        },
-        {
-          "k": "warp",
-          "map": "sinnoh_349",
-          "c": "←",
-          "x": 7.81,
-          "y": 39.06,
-          "ax": 7.81,
-          "ay": 39.06,
+          "ay": 40.62,
           "l": "← Eterna Forest",
           "th": "v3-sinnoh-area-eterna-forest"
         },
@@ -10333,10 +10714,10 @@
           "k": "warp",
           "map": "sinnoh_349",
           "c": "→",
-          "x": 96.88,
-          "y": 51.56,
-          "ax": 96.88,
-          "ay": 51.56,
+          "x": 97.5,
+          "y": 62.5,
+          "ax": 97.5,
+          "ay": 62.5,
           "l": "→ Eterna City",
           "th": "v3-sinnoh-area-eterna-city"
         }
@@ -10550,10 +10931,10 @@
           "k": "warp",
           "map": "sinnoh_365",
           "c": "←",
-          "x": 6.25,
-          "y": 51.56,
-          "ax": 6.25,
-          "ay": 51.56,
+          "x": 2.5,
+          "y": 67.19,
+          "ax": 2.5,
+          "ay": 67.19,
           "l": "← Eterna City",
           "th": "v3-sinnoh-area-eterna-city"
         }
@@ -11108,9 +11489,9 @@
           "k": "warp",
           "map": "sinnoh_350",
           "c": "↑",
-          "x": 42.64,
+          "x": 43.93,
           "y": 3.0,
-          "ax": 42.64,
+          "ax": 43.93,
           "ay": 3.0,
           "l": "↑ Eterna City",
           "th": "v3-sinnoh-area-eterna-city"
@@ -11141,9 +11522,9 @@
           "k": "warp",
           "map": "sinnoh_350",
           "c": "↓",
-          "x": 42.64,
+          "x": 43.93,
           "y": 97.0,
-          "ax": 42.64,
+          "ax": 43.93,
           "ay": 97.0,
           "l": "↓ Route 207",
           "th": "v3-sinnoh-area-route-207"
@@ -12435,10 +12816,10 @@
           "k": "warp",
           "map": "sinnoh_353",
           "c": "↑",
-          "x": 25.78,
-          "y": 6.25,
-          "ax": 25.78,
-          "ay": 6.25,
+          "x": 26.56,
+          "y": 3.0,
+          "ax": 26.56,
+          "ay": 3.0,
           "l": "↑ Route 206",
           "th": "v3-sinnoh-area-route-206"
         },
@@ -12446,10 +12827,10 @@
           "k": "warp",
           "map": "sinnoh_353",
           "c": "↓",
-          "x": 25.78,
-          "y": 96.88,
-          "ax": 25.78,
-          "ay": 96.88,
+          "x": 18.75,
+          "y": 97.0,
+          "ax": 18.75,
+          "ay": 97.0,
           "l": "↓ Oreburgh City",
           "th": "v3-sinnoh-area-oreburgh-city"
         }
@@ -13064,9 +13445,9 @@
           "map": "sinnoh_354",
           "c": "→",
           "x": 97.5,
-          "y": 70.31,
+          "y": 71.88,
           "ax": 97.5,
-          "ay": 70.31,
+          "ay": 71.88,
           "l": "→ Hearthome City",
           "th": "v3-sinnoh-area-hearthome-city"
         },
@@ -13702,9 +14083,9 @@
           "map": "sinnoh_356",
           "c": "↓",
           "x": 2.5,
-          "y": 85.16,
+          "y": 85.94,
           "ax": 2.5,
-          "ay": 85.16,
+          "ay": 85.94,
           "l": "↓ Hearthome City",
           "th": "v3-sinnoh-area-hearthome-city"
         },
@@ -13724,9 +14105,9 @@
           "map": "sinnoh_356",
           "c": "↑",
           "x": 75.78,
-          "y": 3.12,
+          "y": 3.0,
           "ax": 75.78,
-          "ay": 3.12,
+          "ay": 3.0,
           "l": "↑ Solaceon Town",
           "th": "v3-sinnoh-area-solaceon-town"
         }

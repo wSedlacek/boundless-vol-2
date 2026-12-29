@@ -1,8 +1,6 @@
 import { journeySteps } from './guide/journey-steps';
 import type { GuideEdition } from './state.svelte';
-import { actOneChapterForAnchor } from './act-one-index';
-import { actThreeChapterForAnchor } from './act-three-index';
-import { regionalChapterForAnchor } from './regional-index';
+import { walkthroughTargetForAnchor } from './guide/sections';
 import { writable } from 'svelte/store';
 
 export const activeActChapter = writable('');
@@ -129,8 +127,7 @@ export function createGuidePages(root: HTMLElement, edition: GuideEdition, reque
   }
 
   function resolve(id: string, target?: Element | null) {
-    const owner =
-      !target && (actOneChapterForAnchor(id) || actThreeChapterForAnchor(id) || regionalChapterForAnchor(id));
+    const owner = !target && walkthroughTargetForAnchor(id)?.chapter;
     if (owner) {
       return stops.findIndex((stop) => stop.id === owner);
     }

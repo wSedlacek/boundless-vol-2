@@ -1,3 +1,5 @@
+import { spawnSync } from 'node:child_process';
+import { parseBb2Save } from '../src/lib/profile/save-parser';
 import { createHash } from 'node:crypto';
 import { required } from '../src/lib/required';
 import { describe, expect, test } from 'bun:test';
@@ -153,8 +155,7 @@ describe('Pokémon Unwritten 2 MiB Living Dex Organizer', () => {
     for (const index of [52, 84, 128, 0x1_ff_f0]) {
       const raw = makeSyntheticBb2Save();
       raw[slotBase + index] = required(raw[slotBase + index]) ^ 1;
-      const plan = planLivingDexSort(raw, (sp) => sp);
-      expect(() => exportLivingDexSave(raw, plan)).toThrow();
+      expect(() => planLivingDexSort(raw, (sp) => sp)).toThrow();
     }
   });
 
@@ -198,14 +199,42 @@ describe('Pokémon Unwritten 2 MiB Living Dex Organizer', () => {
     expected.set(marker(out), 8176);
     expect(out.slice(0x0f_c0_00)).toEqual(expected);
   });
-  test('rejects 1 MiB and DeSmuME .dsv saves', () => {
+  test('accepts raw 1 MiB and rejects DeSmuME .dsv saves', () => {
     const raw1m = makeSyntheticBb2Save().subarray(0, BB2_RAW_SAVE_SIZE);
-    expect(() => detectActiveBb2Copy(raw1m)).toThrow(/2 MiB/i);
+    const out = exportLivingDexSave(
+      raw1m,
+      planLivingDexSort(raw1m, (sp) => sp),
+    );
+    expect(detectActiveBb2Copy(out).counter).toBe(7);
     const trailer = new TextEncoder().encode('|-DESMUME SAVE FILE-|');
     const dsv = new Uint8Array(raw1m.length + trailer.length);
     dsv.set(raw1m, 0);
     dsv.set(trailer, raw1m.length);
-    expect(() => detectActiveBb2Copy(dsv)).toThrow(/2 MiB/i);
+    expect(() => detectActiveBb2Copy(dsv)).toThrow();
+  });
+
+  test('round-trips the native save factory fixture and preserves the fallback bank', () => {
+    const fixture = spawnSync(
+      'python3',
+      [
+        '-c',
+        `
+import sys
+from tests.port.test_save_factory import _make_synthetic_boundless_1m
+sys.stdout.buffer.write(_make_synthetic_boundless_1m())
+`,
+      ],
+      { cwd: import.meta.dirname + '/../..', maxBuffer: 2 * BB2_RAW_SAVE_SIZE },
+    );
+    expect(fixture.status, fixture.stderr.toString()).toBe(0);
+    const raw = new Uint8Array(fixture.stdout);
+    expect(parseBb2Save(raw).sequence).toBe(7);
+    const sorted = exportLivingDexSave(
+      raw,
+      planLivingDexSort(raw, (sp) => sp),
+    );
+    expect(parseBb2Save(sorted).sequence).toBe(7);
+    expect(sorted.subarray(0xc_50_00)).toEqual(raw.subarray(0xc_50_00));
   });
 
   if (fs.existsSync(casteliaSavePath)) {

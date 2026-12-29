@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import collections
 import glob
+import itertools
 import json
 import re
 import struct
@@ -45,6 +46,8 @@ import ndspy.narc  # noqa: E402
 import ndspy.rom  # noqa: E402
 
 from tools.unwritten import kanto_region as kr  # noqa: E402
+from tools.unwritten import sinnoh_canalave as canalave  # noqa: E402
+from tools.unwritten import sinnoh_hearthome as hearthome  # noqa: E402
 from tools.unwritten import sinnoh_grotto, sinnoh_honey, sinnoh_items, sinnoh_trainers  # noqa: E402
 from tools.unwritten.base_lib import BB2Lookup, decode_gen5_text, personal_index_for, read_personal  # noqa: E402
 from tools.unwritten.import_sinnoh_maps import message_words  # noqa: E402
@@ -84,35 +87,63 @@ def _dir_arrow(xp: float, yp: float, default: str = "→") -> str:
     return default
 
 
-def _matrix_border_midpoints(
-    mw: int,
-    mh: int,
-    grid_ids: dict[tuple[int, int], int],
-    own_id: int,
-) -> dict[int, tuple[float, float, str]]:
-    """Find midpoint tile (gx, gz) and cardinal arrow on shared borders with neighboring outdoor zones."""
-    edges: dict[int, list[tuple[float, float, str]]] = collections.defaultdict(list)
-    for (cx, cz), zid in grid_ids.items():
-        if zid != own_id:
+OutdoorGrid = dict[tuple[int, int], tuple[int, bytes]]
+
+
+def _open_border_tiles(tiles: bytes, adjacent: bytes, dx: int, dz: int):
+    for offset in range(32):
+        x = offset if not dx else (31 if dx > 0 else 0)
+        z = offset if not dz else (31 if dz > 0 else 0)
+        here = 32 * z + x
+        there = 32 * ((z + dz) % 32) + (x + dx) % 32
+        # Gen IV stores collision in bit 7 of each tile's second permission byte.
+        if not (tiles[2 * here + 1] | adjacent[2 * there + 1]) & 0x80:
+            yield x, z
+
+
+def _matrix_crossings(grid: OutdoorGrid, own_id: int) -> dict[int, tuple[float, float, str]]:
+    """Center each exit on the widest continuous opening shared by both maps."""
+    edges = collections.defaultdict(list)
+    for (cx, cz), (zone, tiles) in grid.items():
+        if zone != own_id:
             continue
-        for dx, dz, arrow, ox, oz in (
-            (0, -1, "↑", 16.0, 1.5),
-            (0, 1, "↓", 16.0, 30.5),
-            (-1, 0, "←", 1.5, 16.0),
-            (1, 0, "→", 30.5, 16.0),
-        ):
-            nx, nz = cx + dx, cz + dz
-            if 0 <= nx < mw and 0 <= nz < mh:
-                nzid = grid_ids.get((nx, nz))
-                if nzid is not None and nzid != own_id:
-                    edges[nzid].append((cx * 32.0 + ox, cz * 32.0 + oz, arrow))
-    out: dict[int, tuple[float, float, str]] = {}
-    for nzid, pts in edges.items():
-        ax = sum(p[0] for p in pts) / len(pts)
-        az = sum(p[1] for p in pts) / len(pts)
-        arrow = collections.Counter(p[2] for p in pts).most_common(1)[0][0]
-        out[nzid] = (ax, az, arrow)
-    return out
+        for dx, dz, arrow in ((0, -1, "↑"), (0, 1, "↓"), (-1, 0, "←"), (1, 0, "→")):
+            neighbor = grid.get((cx + dx, cz + dz))
+            if not neighbor or neighbor[0] == own_id:
+                continue
+            for x, z in _open_border_tiles(tiles, neighbor[1], dx, dz):
+                gx, gz = cx * 32 + x, cz * 32 + z
+                fixed, offset = (gx, gz) if dx else (gz, gx)
+                edges[neighbor[0], arrow, fixed].append(offset)
+
+    crossings = {}
+    widths = {}
+    for (dest, arrow, fixed), offsets in edges.items():
+        for _, run in itertools.groupby(enumerate(sorted(offsets)), lambda pair: pair[1] - pair[0]):
+            span = [offset for _, offset in run]
+            if len(span) > widths.get(dest, 0):
+                widths[dest] = len(span)
+                center = (span[0] + span[-1]) / 2
+                x, z = (fixed, center) if arrow in "←→" else (center, fixed)
+                crossings[dest] = (x, z, arrow)
+    return crossings
+
+
+def _door_centers(doors):
+    """Adjacent trigger tiles leading through the same door share a marker."""
+    remaining = {(x, z, dest) for x, z, dest, *_ in doors}
+    for x, z, dest, *_ in doors:
+        if (x, z, dest) not in remaining:
+            continue
+        dx, dz = (1, 0) if (x + 1, z, dest) in remaining or (x - 1, z, dest) in remaining else (0, 1)
+        while (x - dx, z - dz, dest) in remaining:
+            x, z = x - dx, z - dz
+        end_x, end_z = x, z
+        remaining.remove((x, z, dest))
+        while (end_x + dx, end_z + dz, dest) in remaining:
+            end_x, end_z = end_x + dx, end_z + dz
+            remaining.remove((end_x, end_z, dest))
+        yield (x + end_x) / 2, (z + end_z) / 2, dest
 
 
 def _frame_classes(w: int, h: int) -> str:
@@ -479,7 +510,7 @@ def build_kanto_world(lk: GuideLookup) -> dict:
         "Vermilion City (Harbor)": ([54, 365, 307], {54: "Vermilion City", 365: "Vermilion Gym", 307: "S.S. Aqua Pier"}),
         "Celadon City (Pond)": ([55, 395], {55: "Celadon City", 395: "Celadon Gym"}),
         "Fuchsia City (Pond)": ([56, 480], {56: "Fuchsia City", 480: "Fuchsia Gym"}),
-        "Seafoam Islands (Shore)": ([621, 457], {621: "Seafoam Shore", 457: "Seafoam Gym"}),
+        "Seafoam Islands (1F)": ([146, 457], {146: "Seafoam Islands 1F", 457: "Seafoam Gym"}),
     }
 
     # Build parent door lookup so every Hidden Grotto knows which outdoor route leads into it
@@ -498,18 +529,11 @@ def build_kanto_world(lk: GuideLookup) -> dict:
                 grotto_entrances[mid].append((x, z, kr.GROTTOS[dest]))
 
     # Parse Kanto Matrix 0 for seamless outdoor route-to-route border warps
-    raw_m0 = ref.matrices[0]
-    m0_w, m0_h, m0_has_hdr, m0_has_hgt, m0_nlen = raw_m0[:5]
-    m0_start = 5 + m0_nlen + m0_w * m0_h * (m0_has_hdr * 2 + m0_has_hgt)
-    m0_cids = struct.unpack_from(f"<{m0_w * m0_h}H", raw_m0, m0_start)
-    m0_hdrs = struct.unpack_from(f"<{m0_w * m0_h}H", raw_m0, 5 + m0_nlen) if m0_has_hdr else None
-    kanto_grid_ids: dict[tuple[int, int], int] = {}
-    if m0_hdrs is not None:
-        for idx, cid in enumerate(m0_cids):
-            if cid != 65535:
-                zi = int(m0_hdrs[idx])
-                if zi in kr.OUTDOORS:
-                    kanto_grid_ids[(idx % m0_w, idx // m0_w)] = zi
+    kanto_grid: OutdoorGrid = {}
+    for bank in sorted({ref.header(mid)[1] for mid in kr.OUTDOORS}):
+        for pos, chunk in ref.chunks(0, bank=bank).items():
+            if any(chunk.tiles):  # Empty matrix padding has no collision flags.
+                kanto_grid[pos] = (chunk.zone, chunk.tiles)
 
     # Assemble all Kanto folio specs up front so every warp can resolve its target folio anchor!
     kanto_specs: list[tuple[str, list[int], dict[int, str], list[str]]] = []
@@ -671,7 +695,7 @@ def build_kanto_world(lk: GuideLookup) -> dict:
             seen_interior_labels: set[str] = set()
             dest_pin_counts: collections.Counter[int] = collections.Counter()
             linked_folio_targets: set[str] = set()
-            for dx, dz, dest, _j, _y in all_doors.get(mid, ()):
+            for dx, dz, dest in _door_centers(all_doors.get(mid, ())):
                 if dest in kr.GROTTOS or dest == mid or dest >= len(ref.headers):
                     continue
                 hdr_area = int(ref.header(dest)[1])
@@ -795,15 +819,8 @@ def build_kanto_world(lk: GuideLookup) -> dict:
                     pins.append(pin)
 
             # 6. Seamless outdoor Matrix-0 border connections to adjacent Kanto areas
-            # Skip impassable sea/cliff matrix adjacencies (HGSS uses m58 Cinnabar as border filler for western sea/cliffs)
-            KANTO_BLOCKED_BORDERS = {
-                (58, 9), (9, 58), (58, 30), (30, 58), (58, 49), (49, 58), (58, 50), (50, 58),
-                (58, 92), (92, 58), (621, 91), (91, 621), (621, 27), (27, 621),
-            }
             if mid in kr.OUTDOORS:
-                for nzid, (bx, bz, arrow) in _matrix_border_midpoints(m0_w, m0_h, kanto_grid_ids, mid).items():
-                    if (mid, nzid) in KANTO_BLOCKED_BORDERS:
-                        continue
+                for nzid, (bx, bz, arrow) in _matrix_crossings(kanto_grid, mid).items():
                     target = map_to_folio.get(nzid)
                     if not target or target[0] == area_name or target[0] in linked_folio_targets:
                         continue
@@ -860,14 +877,19 @@ SINNOH_AREA_ZONES: dict[str, list[tuple[int, str]]] = {
     "Oreburgh City": [(45, "City"), (47, "Oreburgh Gym")],
     "Floaroma Town": [(426, "Town"), (256, "Floaroma Meadow")],
     "Eterna City": [(65, "City"), (67, "Eterna Gym"), (72, "T.G. Bldg 1F"), (73, "T.G. Bldg 2F"), (74, "T.G. Bldg 3F"), (75, "T.G. Bldg 4F")],
-    "Hearthome City": [(86, "City"), (90, "Hearthome Gym"), (253, "Amity Square")],
+    "Hearthome City": [
+        (86, "City"), (hearthome.ENTRANCE, "Hearthome Gym"), (89, "Clue Room 1"),
+        (90, "Clue Room 2"), (hearthome.GYM, "Fantina"), (253, "Amity Square"),
+    ],
     "Solaceon Town": [(433, "Town")],
     "Veilstone City": [(132, "City"), (133, "Veilstone Gym")],
     "Pastoria City": [(120, "City"), (122, "Pastoria Gym")],
     "Celestic Town": [(442, "Town")],
-    "Canalave City": [(33, "City"), (35, "Canalave Gym")],
+    "Canalave City": [(33, "City"), (canalave.GYM, "Canalave Gym")] + [
+        (zone, f"Gym {level}F") for level, zone in enumerate(canalave.FLOORS[1:], 2)
+    ],
     "Snowpoint City": [(165, "City"), (167, "Snowpoint Gym")],
-    "Sunyshore City": [(150, "City"), (154, "Gym Rm 1"), (155, "Gym Rm 2"), (156, "Gym Rm 3")],
+    "Sunyshore City": [(150, "City"), (154, "Sunyshore Gym"), (155, "Gym Rm 2"), (156, "Gym Rm 3")],
     "Fight Area": [(188, "Fight Area"), (322, "Battle Park")],
     "Survival Area": [(450, "Survival Area")],
     "Resort Area": [(457, "Resort Area")],
@@ -1030,6 +1052,29 @@ def _clean_article(text: str) -> str:
     return s
 
 
+def _gym_events(archive, zid, events):
+    if zid in canalave.FLOORS:
+        level = canalave.FLOORS.index(zid)
+        lifts = [
+            (x, z, canalave.FLOORS[target], 0, 0)
+            for _, _, x, z, target, _, _, _ in canalave.platforms(archive, level)
+            if target != level
+        ]
+        return {
+            **events,
+            "objects": [obj for obj in events["objects"] if obj[15] == level * 10],
+            "warps": ([] if level else events["warps"]) + lifts,
+        }
+    if zid in hearthome.CLUE_ROOMS:
+        # The matching door moves on each visit. Only the return door has a fixed destination.
+        return {**events, "warps": events["warps"][:1]}
+    if zid == hearthome.ENTRANCE:
+        return {**events, "warps": [events["warps"][i] for i in (1, 3, hearthome.SHORTCUT)]}
+    if zid == hearthome.GYM:
+        return {**events, "warps": events["warps"][3:]}
+    return events
+
+
 def build_sinnoh_world(lk: GuideLookup) -> dict:
     sbounds: dict[str, dict] = json.loads(SINNOH_BOUNDS_PATH.read_text(encoding="utf-8"))
     sinnoh_overrides = sinnoh_trainers.load_unwritten_sinnoh_overrides()
@@ -1181,18 +1226,18 @@ def build_sinnoh_world(lk: GuideLookup) -> dict:
         sm0_n = sm0_w * sm0_h
         sm0_cids = struct.unpack_from(f"<{sm0_n}I", raw_sm0, 8)
         sm0_zids = struct.unpack_from(f"<{sm0_n}I", raw_sm0, 8 + 4 * sm0_n) if sm0_has_z else None
-        sinnoh_grid_ids: dict[tuple[int, int], int] = {}
+        sinnoh_grid: OutdoorGrid = {}
         if sm0_zids is not None:
             for idx, cid in enumerate(sm0_cids):
                 if cid != 0xFFFFFFFF:
                     zi = int(sm0_zids[idx])
                     if zi in zone_to_folio:
-                        sinnoh_grid_ids[(idx % sm0_w, idx // sm0_w)] = zi
+                        sinnoh_grid[idx % sm0_w, idx // sm0_w] = (zi, zf.read(f"permissions/{cid}.per"))
 
         SINNOH_GYM_LABELS: dict[int, str] = {
             47: "Oreburgh Gym",
             67: "Eterna Gym",
-            90: "Hearthome Gym",
+            hearthome.ENTRANCE: "Hearthome Gym",
             133: "Veilstone Gym",
             122: "Pastoria Gym",
             35: "Canalave Gym",
@@ -1243,8 +1288,9 @@ def build_sinnoh_world(lk: GuideLookup) -> dict:
                 dest_pin_counts: collections.Counter[int] = collections.Counter()
 
                 for ezid in event_zids:
-                    ev = events[zones[ezid]["events"]]
-                    cur_label = names[zones[ezid]["label"]] if zones[ezid]["label"] < len(names) else ""
+                    source = canalave.GYM if ezid in canalave.FLOORS else ezid
+                    ev = _gym_events(zf, ezid, events[zones[source]["events"]])
+                    cur_label = names[zones[source]["label"]] if zones[source]["label"] < len(names) else ""
 
                     # 1. Field items (obj[1] == 87, 7000 <= scr <= 7332)
                     for obj in ev["objects"]:
@@ -1424,10 +1470,10 @@ def build_sinnoh_world(lk: GuideLookup) -> dict:
                         notes.append(lbl)
 
                     # 8. Complete warps, gates, Gyms, PokéCenters, PokéMarts, named buildings, and multi-floor stairs
-                    for wx, wz, dest_z, _anchor, _unk in ev["warps"]:
-                        if dest_z == ezid or dest_z >= len(zones):
+                    for wx, wz, dest_z in _door_centers(ev["warps"]):
+                        if dest_z == ezid or (dest_z >= len(zones) and dest_z not in canalave.FLOORS):
                             continue
-                        dest_zone = zones[dest_z]
+                        dest_zone = zones[canalave.GYM if dest_z in canalave.FLOORS else dest_z]
                         dest_area = int(dest_zone["area"])
                         resolved_z = dest_z
                         # Follow gatehouses through to the actual area on the other side
@@ -1440,14 +1486,15 @@ def build_sinnoh_world(lk: GuideLookup) -> dict:
                             if other is not None:
                                 resolved_z = other
                         cluster = (resolved_z, int(round(wx / 6.0)), int(round(wz / 6.0)))
-                        if cluster in seen_warp_clusters or dest_pin_counts[resolved_z] >= 3:
+                        lift = ezid in canalave.FLOORS and resolved_z in canalave.FLOORS
+                        if not lift and (cluster in seen_warp_clusters or dest_pin_counts[resolved_z] >= 3):
                             continue
                         pt = _project(proj, float(wx), float(wz), base_y)
                         if not pt:
                             continue
 
                         pin: dict | None = None
-                        if resolved_z in SINNOH_GYM_LABELS:
+                        if resolved_z in SINNOH_GYM_LABELS and ezid == zone_specs[0][0]:
                             lbl = SINNOH_GYM_LABELS[resolved_z]
                             if lbl not in seen_interior_labels:
                                 seen_interior_labels.add(lbl)
@@ -1493,7 +1540,11 @@ def build_sinnoh_world(lk: GuideLookup) -> dict:
                                 }
                         elif resolved_z in zone_id_set and f"sinnoh_{resolved_z}" in sbounds:
                             arrow = _dir_arrow(pt[0], pt[1])
-                            target_lbl = dict(zone_specs).get(resolved_z, names[zones[resolved_z]["label"]])
+                            target_lbl = dict(zone_specs)[resolved_z]
+                            if lift:
+                                arrow = "↑" if resolved_z > ezid else "↓"
+                            if {ezid, resolved_z} == {hearthome.ENTRANCE, hearthome.GYM}:
+                                target_lbl += " (Relic Badge shortcut)"
                             pin = {
                                 "k": "warp",
                                 "map": slug,
@@ -1541,14 +1592,14 @@ def build_sinnoh_world(lk: GuideLookup) -> dict:
                                     "ay": pt[1],
                                     "l": dest_name,
                                 }
-                        if pin is not None:
+                        if pin is not None and pin not in pins:
                             seen_warp_clusters.add(cluster)
                             dest_pin_counts[resolved_z] += 1
                             pins.append(pin)
 
                 # 9. Seamless outdoor Matrix-0 border connections to adjacent Sinnoh areas
-                if zones[zid]["matrix"] == 0:
-                    for nzid, (bx, bz, arrow) in _matrix_border_midpoints(sm0_w, sm0_h, sinnoh_grid_ids, zid).items():
+                if zid < len(zones) and zones[zid]["matrix"] == 0:
+                    for nzid, (bx, bz, arrow) in _matrix_crossings(sinnoh_grid, zid).items():
                         target = zone_to_folio.get(nzid)
                         if not target or target[0] == area_name or target[0] in linked_folio_targets:
                             continue

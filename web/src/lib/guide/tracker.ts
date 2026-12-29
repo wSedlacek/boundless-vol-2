@@ -58,7 +58,7 @@ export function isSafeTrackerKey(key: string): boolean {
 }
 
 type JsonPrimitive = string | number | boolean | null;
-type JsonValue = JsonPrimitive | ReadonlyArray<JsonValue> | { readonly [key: string]: JsonValue };
+export type JsonValue = JsonPrimitive | ReadonlyArray<JsonValue> | { readonly [key: string]: JsonValue };
 type JsonObject = { readonly [key: string]: JsonValue };
 
 function isPlainRecord(value: JsonValue | undefined): value is JsonObject {

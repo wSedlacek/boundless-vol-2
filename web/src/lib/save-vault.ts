@@ -22,24 +22,103 @@ export const VaultStorage = Context.Reference<() => IDBFactory>('guide/VaultStor
   defaultValue: () => () => globalThis.indexedDB,
 });
 
+const legacyName = 'bb2_vol2_save_backups_v1';
+const migrations = 'migrations';
+
+function readRequest<T>(request: IDBRequest<T>) {
+  return new Promise<T>((resolve, reject) => {
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+async function importLegacyVault(factory: IDBFactory, db: IDBDatabase) {
+  if (await readRequest(db.transaction(migrations).objectStore(migrations).get(legacyName))) {
+    return;
+  }
+  const request = factory.open(legacyName);
+  let missing = false;
+  request.onupgradeneeded = () => {
+    missing = true;
+    request.transaction?.abort();
+  };
+  let legacy: IDBDatabase | undefined;
+  try {
+    legacy = await readRequest(request);
+  } catch (error) {
+    if (!missing) {
+      throw error;
+    }
+  }
+  try {
+    // A pinned history can exceed available RAM. Copy one save at a time and
+    // commit its source ID with the bytes, so retries and concurrent tabs agree.
+    if (legacy) {
+      const keys = await readRequest(legacy.transaction(storeName).objectStore(storeName).getAllKeys());
+      for (const key of keys) {
+        const row: Snapshot | undefined = await readRequest(
+          legacy.transaction(storeName).objectStore(storeName).get(key),
+        );
+        if (row) {
+          await importSnapshot(db, row);
+        }
+      }
+    }
+    await readRequest(db.transaction(migrations, 'readwrite').objectStore(migrations).put(true, legacyName));
+  } finally {
+    legacy?.close();
+  }
+}
+
+function importSnapshot(db: IDBDatabase, { id, ...row }: Snapshot) {
+  return new Promise<void>((resolve, reject) => {
+    const tx = db.transaction([migrations, storeName], 'readwrite');
+    tx.oncomplete = () => resolve();
+    tx.onabort = () => reject(tx.error);
+    const marks = tx.objectStore(migrations);
+    const checked = marks.get(id);
+    checked.onsuccess = () => {
+      if (!checked.result) {
+        tx.objectStore(storeName).add(row);
+        marks.put(true, id);
+      }
+    };
+  });
+}
+
 const open = Effect.flatMap(VaultStorage, (storage) =>
   Effect.callback<IDBDatabase, VaultFailure>((resume, signal) => {
     try {
-      const request = storage().open('pokemon_unwritten_save_backups_v1', 2);
+      const factory = storage();
+      const request = factory.open('pokemon_unwritten_save_backups_v1', 3);
       request.onupgradeneeded = () => {
         if (!request.result.objectStoreNames.contains(storeName)) {
           request.result.createObjectStore(storeName, { keyPath: 'id', autoIncrement: true });
         }
-        request.transaction?.objectStore(storeName).createIndex('owner', 'owner');
+        const store = request.transaction?.objectStore(storeName);
+        if (store && !store.indexNames.contains('owner')) {
+          store.createIndex('owner', 'owner');
+        }
+        request.result.createObjectStore(migrations);
       };
       request.onerror = () => resume(Effect.fail(new VaultFailure({ cause: request.error })));
-      request.onsuccess = () => {
-        // An IDB open cannot be aborted once scheduled.
-        if (signal.aborted) {
-          request.result.close();
-        } else {
-          resume(Effect.succeed(request.result));
+      async function prepare(db: IDBDatabase) {
+        try {
+          if (!signal.aborted) {
+            await importLegacyVault(factory, db);
+          }
+          if (signal.aborted) {
+            db.close();
+          } else {
+            resume(Effect.succeed(db));
+          }
+        } catch (error) {
+          db.close();
+          resume(Effect.fail(new VaultFailure({ cause: error })));
         }
+      }
+      request.onsuccess = () => {
+        void prepare(request.result);
       };
     } catch (error) {
       resume(Effect.fail(new VaultFailure({ cause: error })));
@@ -82,12 +161,13 @@ export const saveSnapshot = Effect.fn('vault.save')(function* (snapshot: Omit<Sn
     const cursor = snapshot.owner
       ? store.index('owner').openCursor(snapshot.owner, 'prev')
       : store.openCursor(null, 'prev');
-    const old: Array<number> = [];
+    const old: Array<Pick<Snapshot, 'ts' | 'id'>> = [];
     let inserted = false;
     cursor.onsuccess = () => {
       const entry = cursor.result;
       if (!entry) {
-        for (const key of old.slice(limit - 1)) {
+        old.sort((a, b) => b.ts - a.ts);
+        for (const { id: key } of old.slice(limit - 1)) {
           store.delete(key);
         }
         store.add({ ...snapshot, ts });
@@ -100,7 +180,7 @@ export const saveSnapshot = Effect.fn('vault.save')(function* (snapshot: Omit<Sn
           return;
         }
         if (!row.pinned) {
-          old.push(row.id);
+          old.push({ id: row.id, ts: row.ts });
         }
       }
       entry.continue();
@@ -133,7 +213,7 @@ export const listSnapshots = transaction('readonly', (store) => {
     });
     entry.continue();
   };
-  return () => rows;
+  return () => rows.sort((a, b) => b.ts - a.ts);
 });
 
 export const readSnapshot = (id: number) =>

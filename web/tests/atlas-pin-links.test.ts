@@ -2,9 +2,20 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { resolveGrottoAnchor } from '../src/lib/specific-anchors';
+import kanto from '../src/lib/unwritten-kanto-world.json';
 import { readGuideEngineSource } from './fixtures';
 
 describe('atlas pin ↔ legend link parity', () => {
+  test('Route 2 exits line up with the two gates and the path to Viridian City', () => {
+    const exits = kanto.areas['Route 2 (North)'].pins.filter((pin) => pin.k === 'warp');
+    // The 32-tile map has gate triggers at columns 10–11 and 26–27, and a south opening at 0–5.
+    expect(exits.map(({ x, y }) => [Math.round((x * 32) / 100), y < 50 ? 'north' : 'south'])).toEqual([
+      [11, 'north'],
+      [27, 'north'],
+      [3, 'south'],
+    ]);
+  });
+
   test('guide engine routes map markers through jumpToAtlasPin (including grottos)', () => {
     const src = readGuideEngineSource();
     expect(src).toContain('function jumpToAtlasPin');

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { chapterMapViewer } from '$lib/where-map';
   import { releaseRosters } from '$lib/guide/editorial-bosses';
   import { untrack } from 'svelte';
   import { ensureCoreLoaded } from '$lib/data';
@@ -16,6 +17,8 @@
 
   let { boss, anchorId }: { boss: ChapterBoss; anchorId: string } = $props();
   const lazy = $derived('data' in boss ? boss.data : undefined);
+  const location = $derived('meta' in boss ? boss.meta.location : '');
+  const openGym = $derived(location ? chapterMapViewer(location) : undefined);
   const starter = $derived(nuvemaStarter(appState.giftChoices));
   const variants = $derived('rosters' in boss ? rivalBranches(boss) : null);
   let selected = $derived('rosters' in boss && boss.id === 'bw1_gym1_striaton' ? starterRosterIndex(boss, starter) : 0);
@@ -70,6 +73,17 @@
   class={lazy ? 'my-6 scroll-mt-28' : 'scroll-mt-24'}
   data-battle-key={lazy ? `boss:v3a3_${lazy.tid}` : undefined}
 >
+  {#if openGym}
+    <button
+      type="button"
+      class="atlas-var-btn mb-2 inline-flex items-center gap-2"
+      aria-haspopup="dialog"
+      onclick={openGym}
+    >
+      <span class="icon-[lucide--map] size-4" aria-hidden="true"></span>
+      {location}
+    </button>
+  {/if}
   {#if 'rosters' in boss && !variants && boss.rosters.length > 1}
     <SegmentedControl
       label={cleanUnwrittenDisplayName(boss.name)}

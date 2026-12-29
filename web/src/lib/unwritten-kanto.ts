@@ -1,3 +1,4 @@
+import { indexRegionalBlocks } from './regional-index';
 import rawAct3Bosses from './unwritten-act3-bosses.json';
 import { REGIONAL_KANTO_GROTTOS, REGIONAL_KANTO_ROUTES } from './guide/regional-routes';
 import type {
@@ -483,22 +484,7 @@ export const KANTO_CHAPTER_BY_ID: ReadonlyMap<string, UnwrittenAct3ChapterSpec> 
   UNWRITTEN_KANTO_CHAPTERS.map((ch) => [ch.id, ch]),
 );
 
-const KANTO_ANCHOR_TO_CHAPTER = new Map<string, string>();
-for (const ch of UNWRITTEN_KANTO_CHAPTERS) {
-  KANTO_ANCHOR_TO_CHAPTER.set(ch.id, ch.id);
-  for (const item of ch.items) {
-    if (item.kind === 'boss') {
-      KANTO_ANCHOR_TO_CHAPTER.set(item.meta.anchorId, ch.id);
-    } else if (item.kind === 'stage') {
-      KANTO_ANCHOR_TO_CHAPTER.set(item.id, ch.id);
-    } else if (item.kind === 'event') {
-      KANTO_ANCHOR_TO_CHAPTER.set(item.ev.id, ch.id);
-    } else if (item.kind === 'regionalArea') {
-      KANTO_ANCHOR_TO_CHAPTER.set(item.anchorId, ch.id);
-    }
-  }
-}
-KANTO_ANCHOR_TO_CHAPTER.set('v3-kanto', 'v3-kanto-1');
+indexRegionalBlocks(UNWRITTEN_KANTO_CHAPTERS);
 
 export const KANTO_CHAPTER_STOPS: ReadonlyArray<ActThreeStop> = UNWRITTEN_KANTO_CHAPTERS.flatMap((ch) =>
   ch.items.flatMap((item): ActThreeStop[] => {
@@ -511,7 +497,3 @@ export const KANTO_CHAPTER_STOPS: ReadonlyArray<ActThreeStop> = UNWRITTEN_KANTO_
     return [];
   }),
 );
-
-export function kantoChapterForAnchor(id: string): string | undefined {
-  return KANTO_ANCHOR_TO_CHAPTER.get(id);
-}

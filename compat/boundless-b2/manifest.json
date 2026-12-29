@@ -157,6 +157,10 @@
       "dst": "port/game/src/bb2_dexnav_ui.c"
     },
     {
+      "src": "shared/pokedex_forms.h",
+      "dst": "include/pokedex_forms.h"
+    },
+    {
       "src": "shared/species_ids.h",
       "dst": "include/species_ids.h"
     },

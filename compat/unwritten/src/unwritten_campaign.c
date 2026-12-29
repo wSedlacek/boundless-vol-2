@@ -563,6 +563,7 @@ void unwritten_ensure_playing_character_for_warp(GameSystem *gsys, bool want_hil
 
 static bool archive_team(SaveControl *save, BoxSaveAccessor *boxes)
 {
+    if (!save || !boxes) return false;
     PokemonParty *party = SaveControl_GetBlockPtr(save, SAVE_BLOCK_PARTY);
     u8 count = (party != NULL) ? (u8)PokemonParty_GetPkmCount(party) : 0u;
     if (count > UNWRITTEN_LEGACY_BOX_MAX_MONS) {
@@ -585,10 +586,9 @@ static bool archive_team(SaveControl *save, BoxSaveAccessor *boxes)
     u8 starter = unwritten_save_get_state()->bw1_starter;
 
     /* Keep the ending save intact until the incoming character saves. */
-    uint16_t vaulted_total = 0u;
     UnwrittenFlashWriteFn wr = unwritten_save_get_flash_write();
-    DayCareSave *dayCare = (save != NULL) ? getDaycareBlockAddress(save) : NULL;
-    if (!boxes || !party || !save || !unwritten_vault_write_begin(wr)) return false;
+    DayCareSave *dayCare = getDaycareBlockAddress(save);
+    if (!party || !unwritten_vault_write_begin(wr)) return false;
     for (u8 i = 0; i < count; ++i) {
         if (!unwritten_vault_write_mon(wr, raw_mons[i])) return false;
     }
@@ -606,20 +606,11 @@ static bool archive_team(SaveControl *save, BoxSaveAccessor *boxes)
             if (!pkm || !unwritten_vault_write_mon(wr, (const uint8_t *)pkm)) return false;
         }
     }
-    if (!unwritten_vault_write_commit(wr)) return false;
-    {
-        PokemonDexSave *dex = getPokedexSaveAddress(save);
-        if (dex != NULL) {
-            (void)unwritten_dex_snapshot_save(UNWRITTEN_DEX_SLOT_ACT1, dex, (uint32_t)sizeof(*dex));
-        }
-        BagSave *act1Bag = (BagSave *)SaveControl_GetBlockPtr(save, SAVE_BLOCK_BAG);
-        if (act1Bag != NULL) {
-            (void)unwritten_bag_snapshot_save(act1Bag, (uint32_t)sizeof(*act1Bag));
-        }
-    }
-    vaulted_total = unwritten_save_get_state()->vault_mon_count;
+    PokemonDexSave *dex = getPokedexSaveAddress(save);
+    BagSave *act1Bag = (BagSave *)SaveControl_GetBlockPtr(save, SAVE_BLOCK_BAG);
+    if (!unwritten_commit_act1_archive(dex, sizeof(*dex), act1Bag, sizeof(*act1Bag))) return false;
+    const uint16_t vaulted_total = unwritten_save_get_state()->vault_mon_count;
     unwritten_timeskip_archive_bw1_team(&raw_mons[0][0], count, 0, starter, bw1Name);
-    if (!vaulted_total) return false;
     unwritten_store_events(SaveControl_GetBlockPtr(save, SAVE_BLOCK_EVENT_WORK));
     unwritten_set_partner(playerInfo, bb2_col_get_color_theme_from_cfg(&getTrainerDataBlkAddress(save)->config));
     unwritten_reunion_archive_extras(save);

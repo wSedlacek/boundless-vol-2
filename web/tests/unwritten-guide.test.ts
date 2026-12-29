@@ -1,3 +1,5 @@
+import { walkthroughTargetForAnchor } from '../src/lib/guide/sections';
+import { KANTO_CHAPTER_META, SINNOH_CHAPTER_META } from '../src/lib/regional-index';
 import curriculum from '../../data/unwritten/curriculum.json';
 import zones from '../../data/unwritten/field_events.json';
 import { guideData } from '../src/lib/unwritten-guide-data';
@@ -2071,4 +2073,22 @@ describe('Unwritten edition-toggle, static suppression & Act III ROM parity regr
     expect(venValerie.innerHTML).not.toContain('Valerie');
     expect(venValerie.innerHTML).toContain('Garbodorite G');
   });
+});
+
+test('regional index jumps mount the exact timeline card before scrolling', () => {
+  expect(walkthroughTargetForAnchor('v3-a3-boss-kanto-brock')).toEqual({ chapter: 'v3-kanto-1', block: 8 });
+  const chapters = [...UNWRITTEN_KANTO_CHAPTERS, ...UNWRITTEN_SINNOH_CHAPTERS];
+  for (const meta of [...KANTO_CHAPTER_META, ...SINNOH_CHAPTER_META]) {
+    const chapter = chapters.find((entry) => entry.id === meta.id);
+    for (const stop of meta.stops) {
+      const target = walkthroughTargetForAnchor(stop.id);
+      expect(target?.chapter).toBe(meta.id);
+      const item = chapter?.items[target?.block ?? -1];
+      if (item?.kind === 'boss') {
+        expect(item.meta.anchorId).toBe(stop.id);
+      } else {
+        expect(item?.kind === 'stage' && item.id).toBe(stop.id);
+      }
+    }
+  }
 });

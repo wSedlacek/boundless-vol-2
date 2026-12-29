@@ -406,6 +406,7 @@ bool unwritten_dex_snapshot_load(uint8_t slot_id, void *dex_buf, uint32_t dex_si
 bool unwritten_dex_snapshot_exists(uint8_t slot_id);
 bool unwritten_dex_merge_into(void *dst_dex_buf, const void *src_dex_buf, uint32_t dex_size);
 bool unwritten_bag_snapshot_save(const void *bag_buf, uint32_t bag_size);
+bool unwritten_commit_act1_archive(const void *dex, uint32_t dex_size, const void *bag, uint32_t bag_size);
 bool unwritten_bag_snapshot_load(void *bag_buf, uint32_t bag_size);
 bool unwritten_bag_snapshot_has_unclaimed(void);
 void unwritten_bag_snapshot_mark_claimed(void);

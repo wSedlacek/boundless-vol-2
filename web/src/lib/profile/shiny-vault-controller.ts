@@ -510,6 +510,7 @@ export function createShinyVaultController(ctx: ProfileRuntimeCtx): ShinyVaultCo
           Number(b.owner === trainerKey(PF)) - Number(a.owner === trainerKey(PF)) ||
           (a.owner ?? '').localeCompare(b.owner ?? '') ||
           Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)) ||
+          b.ts - a.ts ||
           b.id - a.id,
       );
       el.innerHTML =

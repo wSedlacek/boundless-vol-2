@@ -35,7 +35,7 @@ Detailed mode rules, Edge EXP vs. soft/hard caps & prep checklist: **[LEVEL_CAPS
 | **Indigo Plateau** | `90` | `91` | `95` | Unlocks after defeating Silver #3 at the Victory Road exit; Johto E4 (`Ace 89–90 / 93–94`) & Champion Lance (`Ace 91 / 95`) |
 | **Mt. Silver & Post-Red** | `95 → 100` | `96` | `100` | Trainer Red (`Ace 96` Normal / `100` Challenge vs Cap `95`); beating Red lifts the cap to `100` |
 
-## What's Inside Vol. II
+## What's Inside Pokémon Unwritten (Base Balance & Data)
 - **Pokémon & Evolutions:** **1080** rebalanced species and forms (**208** audited base retypes, **15** outlier trims, smoothed catch rates including `Beldum` `3 → 45`, **49** evolution adjustments, and **1,308** curated Mega & Regional Pokédex entries in `a/0/0/2`).
 - **Moves, Learnsets & TMs:** **301** updated moves (including **Pokémon Champions 2026** changes, raised staple accuracy floors, and `5–10 PP` tactical setup/stall limits), **920** custom learnsets, **435** TM01–TM95 upgrades (648 grants), **200** TM96–TM199 upgrades (434 grants), and **171** retyped egg-move lines.
 - **Wild Encounters & Grottos:** All **219** locations curated across 4 seasons with **100% Pokédex obtainability** (including all 27 wild Starters, 55 regional forms, distinct Surfing/Fishing/Dark Grass/Phenomenon pools, zero 1%-only grinds, synced Unova Pokédex Habitat & Area Maps, and 20 upgraded Hidden Grottos).
@@ -44,7 +44,7 @@ Detailed mode rules, Edge EXP vs. soft/hard caps & prep checklist: **[LEVEL_CAPS
 
 ## Detailed Player Guides
 - **[Interactive Official Strategy Guide, National Pokédex & Client-Side Patcher (unwritten.pokebw.dev)](https://unwritten.pokebw.dev/)** — Unified Svelte 5 + Vite offline PWA with lossless WebP 3D maps/sprites, genuine in-game B2ST pixel-art animations, lazy chapter chunks, National Pokédex, Trainer Profile LiveSync suite & client-side 3DS CIA / NDS ROM VCDIFF patcher
-- **[Features page (`/features`)](https://unwritten.pokebw.dev/features)** — Player-facing catalog comparing Base Boundless Black 2 `v1.1.0`, Vol. I, Vol. II, and New 3DS presentation (widescreen, 60 FPS, stereo 3D, CIA)
+- **[Features page (`/features`)](https://unwritten.pokebw.dev/features)** — Player-facing catalog comparing Base Boundless Black 2 `v1.1.0`, Vol. I, Pokémon Unwritten, and New 3DS presentation (widescreen, 60 FPS, stereo 3D, CIA)
 - [POKEMON_CHANGES.md](POKEMON_CHANGES.md) — Retypes, outlier trims, smoothed evolutions, and all 1080 species/forms
 - [MOVE_AND_LEARNSET_CHANGES.md](MOVE_AND_LEARNSET_CHANGES.md) — All 301 move changes, 920 learnsets, TM01–TM199 & 171 retyped egg-move lines
 - [WILD_ENCOUNTERS.md](WILD_ENCOUNTERS.md) — All 219 locations with exact rates, seasonal ecology, and distinct phenomenon pools
@@ -55,7 +55,7 @@ Detailed mode rules, Edge EXP vs. soft/hard caps & prep checklist: **[LEVEL_CAPS
 - [BATTLE_AI_PLAYER_FAQ.md](BATTLE_AI_PLAYER_FAQ.md) — What the battle AI knows by difficulty mode, speed forecasts, and switching rules
 - [DIFFICULTY_ANATOMY.md](DIFFICULTY_ANATOMY.md) — Quantitative difficulty breakdown, Easy/Normal/Challenge knobs, and Mega/regional pacing
 - [TEAM_DESIGN_CASE_STUDIES.md](TEAM_DESIGN_CASE_STUDIES.md) — Boss synergy patterns, character arcs, Johto curve, and wild BST ceilings
-- [BALANCE_AUDIT.md](BALANCE_AUDIT.md) — 25 balance checks across the 23 Vol. II Laws, opening trials, and reproducible checks
+- [BALANCE_AUDIT.md](BALANCE_AUDIT.md) — 25 balance checks across the 23 Doctrine Laws, opening trials, and reproducible checks
 - [ITEM_OBTAINABILITY.md](ITEM_OBTAINABILITY.md) — Law 12a player item obtainability audit
 - [DESIGN_DECISION_LOG.md](DESIGN_DECISION_LOG.md) — Cross-hack adopted, rejected, and deferred design decisions
 

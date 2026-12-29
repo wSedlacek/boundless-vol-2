@@ -936,8 +936,10 @@ static bool mock_flash_read(uint32_t addr, void *dst, uint32_t len) {
     return true;
 }
 
+static int fail_write;
 static bool mock_flash_write(uint32_t addr, const void *src, uint32_t len) {
     if (addr + len > sizeof(sMockFlash)) return false;
+    if (fail_write && --fail_write == 0) return false;
     memcpy(sMockFlash + addr, src, len);
     return true;
 }
@@ -1017,6 +1019,23 @@ int main(void) {
     uint8_t out_dex[UNWRITTEN_STOCK_DEX_BYTES];
     memset(act1_dex, 0, sizeof(act1_dex));
     memset(act2_dex, 0, sizeof(act2_dex));
+
+    uint8_t bag[256] = {0};
+    const UnwrittenSaveState before = *unwritten_save_get_state();
+    uint8_t archived[UNWRITTEN_BOX_MON_RAW_BYTES] = {1};
+    /* Vault invalidation and record, both three-write snapshots, then vault header and commit. */
+    for (int step = 1; step <= 10; ++step) {
+        fail_write = step;
+        assert(!(unwritten_vault_write_begin(mock_flash_write) &&
+                 unwritten_vault_write_mon(mock_flash_write, archived) &&
+                 unwritten_commit_act1_archive(act1_dex, sizeof(act1_dex), bag, sizeof(bag))));
+        assert(fail_write == 0);
+        assert(memcmp(unwritten_save_get_state(), &before, sizeof(before)) == 0);
+    }
+    assert(unwritten_vault_write_begin(mock_flash_write));
+    assert(unwritten_vault_write_mon(mock_flash_write, archived));
+    assert(unwritten_commit_act1_archive(act1_dex, sizeof(act1_dex), bag, sizeof(bag)));
+    assert(unwritten_vault_read_begin(mock_flash_read) == 1u);
 
     uint32_t magic = 0xbeefcafeu;
     memcpy(act1_dex, &magic, 4u);

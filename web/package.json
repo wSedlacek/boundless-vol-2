@@ -87,6 +87,7 @@
     "@types/node": "^26.6.12",
     "bits-ui": "^2.24.1",
     "clsx": "^2.1.1",
+    "fake-indexeddb": "^6.2.9",
     "playwright-core": "^1.66.0",
     "storybook": "^11.0.7",
     "svelte": "^5.61.1",

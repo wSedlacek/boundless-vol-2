@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { registerChapterMap } from '$lib/where-map';
   import { tick } from 'svelte';
   import { BASE } from '$lib/assets';
   import { appState } from '$lib/state.svelte';
@@ -123,6 +124,21 @@
     void tick().then(() => {
       stage?.layoutNow();
       finish?.();
+    });
+  }
+
+  function registerGym(open: () => void) {
+    const entrance = allPins.find((pin) => pin.k === 'interior' && pin.c === 'G' && pin.targetMap);
+    const layer = entrance?.targetMap;
+    if (!entrance || !layer || !layers.includes(layer)) {
+      return;
+    }
+    return registerChapterMap(entrance.l, async () => {
+      await selectFloor(layer);
+      await tick();
+      if (stage && rawMapId === layer) {
+        open();
+      }
     });
   }
 
@@ -454,6 +470,7 @@
         {#if mapUrl}
           <AtlasStage
             bind:this={stage}
+            registerViewer={registerGym}
             map={{ key: rawMapId, url: mapUrl, frame, name: area.name, subtitle: `${region} Atlas`, folio: folioNum }}
             {pins}
             {layerTabs}

@@ -1,65 +1,28 @@
-import { campaignSlots, campaignMarker, matchesCampaign } from './profile/unwritten-binding';
+import { campaignMarker } from './profile/unwritten-binding';
 import { BB2_BLOCKS, TABLE_OFF, mainDigest, slotDigest } from './profile/bank-digest';
+import {
+  TABLE_CRC_OFF,
+  boxDataOffset,
+  boxNameOffset,
+  crc16Ccitt,
+  resolveGeneration,
+  validateBb2Copy,
+} from './profile/save-generation';
+export { boxDataOffset, boxNameOffset, crc16Ccitt, validateBb2Copy } from './profile/save-generation';
 export { BB2_BLOCKS } from './profile/bank-digest';
 import { RAW_SAVE_SIZE, UNWRITTEN_SAVE_SIZE } from './profile/save-format';
 import { t } from './i18n';
 import { required } from './required';
 /**
  * Boundless Black 2 Living Dex PC Box organizer & exporter.
- * Validates all 90 CRC16 blocks, conserves 136-byte PK5 multiset and DeSmuME footer, and leaves Party untouched.
+ * Validates all 90 CRC16 blocks, conserves 136-byte PK5 multiset, and leaves Party untouched.
  */
 
 export const BB2_RAW_SAVE_SIZE = RAW_SAVE_SIZE;
-const COPY_BASES = [0x0_00_00, 0xc_50_00] as const;
-const COUNTER_OFF = 0x3_62_b4;
-const TABLE_CRC_OFF = 0x3_62_c2;
 const PK5_BOX_SIZE = 136;
 const SLOTS_PER_BOX = 30;
 const TOTAL_BOXES = 40;
 const TOTAL_SLOTS = TOTAL_BOXES * SLOTS_PER_BOX; // 1200
-
-const CRC_TABLE = (() => {
-  const tbl = new Uint16Array(256);
-
-  for (let i = 0; i < 256; i++) {
-    let c = i << 8;
-
-    for (let b = 0; b < 8; b++) {
-      c = c & 0x80_00 ? ((c << 1) ^ 0x10_21) & 0xff_ff : (c << 1) & 0xff_ff;
-    }
-
-    tbl[i] = c;
-  }
-
-  return tbl;
-})();
-
-export function crc16Ccitt(bytes: Uint8Array, offset: number, length: number): number {
-  if (
-    !Number.isInteger(offset) ||
-    !Number.isInteger(length) ||
-    offset < 0 ||
-    length < 0 ||
-    offset + length > bytes.length
-  ) {
-    throw new RangeError('Invalid checksum range');
-  }
-  let c = 0xff_ff;
-  // Validate once above. Both reads stay in range, including the 8-bit table index.
-  for (let i = offset; i < offset + length; i++) {
-    c = ((c << 8) ^ (CRC_TABLE[(c >>> 8) ^ (bytes[i] ?? 0)] ?? 0)) & 0xff_ff;
-  }
-
-  return c;
-}
-
-export function boxDataOffset(base: number, boxIdx: number): number {
-  return base + (boxIdx < 24 ? 0x4_00 + boxIdx * 0x10_00 : 0x2_5f_00 + (boxIdx - 24) * 0x10_00);
-}
-
-export function boxNameOffset(base: number, boxIdx: number): number {
-  return base + (boxIdx < 24 ? 0x00_04 + boxIdx * 40 : 0x3_5f_00 + (boxIdx - 24) * 40);
-}
 
 interface LivingDexSlotInfo {
   origBox: number;
@@ -114,61 +77,15 @@ interface LivingDexTargetEntry {
   form: number;
 }
 
-export function validateBb2Copy(
-  bytes: Uint8Array,
-  base: number,
-): { valid: boolean; blocksOk: number; counter: number } {
-  if (bytes.length < base + 0x3_63_00) {
-    return { valid: false, blocksOk: 0, counter: 0 };
+export function detectActiveBb2Copy(bytes: Uint8Array) {
+  if (bytes.length !== RAW_SAVE_SIZE && bytes.length !== UNWRITTEN_SAVE_SIZE) {
+    throw new Error(t('error.saveSize'));
   }
-
-  const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  const storedTblCrc = dv.getUint16(base + TABLE_CRC_OFF, true);
-  const calcTblCrc = crc16Ccitt(bytes, base + TABLE_OFF, 0xb4);
-  const counter = dv.getUint32(base + COUNTER_OFF, true);
-
-  if (
-    storedTblCrc !== calcTblCrc ||
-    dv.getUint32(base + COUNTER_OFF + 4, true) !== 0x3_62_c4 ||
-    dv.getUint32(base + COUNTER_OFF + 8, true) !== 0x31_05_35_27
-  ) {
-    return { valid: false, blocksOk: 0, counter };
-  }
-
-  let ok = 0;
-
-  for (let i = 0; i < BB2_BLOCKS.length; i++) {
-    const [bo, bl] = required(BB2_BLOCKS[i]);
-    const calc = crc16Ccitt(bytes, base + bo, bl);
-    const tblVal = dv.getUint16(base + TABLE_OFF + i * 2, true);
-    const blkVal = dv.getUint16(base + bo + bl + 2, true);
-
-    if (calc === tblVal && calc === blkVal) {
-      ok++;
-    }
-  }
-
-  return { valid: ok === BB2_BLOCKS.length, blocksOk: ok, counter };
-}
-
-export function detectActiveBb2Copy(bytes: Uint8Array): { base: number; counter: number; hasDsvTrailer: boolean } {
-  if (bytes.length !== UNWRITTEN_SAVE_SIZE) {
-    throw new Error(`Unsupported save size (${bytes.length} bytes). Expected 2 MiB Pokémon Unwritten save.`);
-  }
-
-  const hasDsvTrailer = false;
-  const checks = COPY_BASES.flatMap((base) => {
-    const check = { base, ...validateBb2Copy(bytes, base) };
-    return check.valid ? [check] : [];
-  });
-
-  if (checks.length === 0) {
+  const active = resolveGeneration(bytes);
+  if (!active) {
     throw new Error(t('error.saveCrc'));
   }
-
-  checks.sort((a, b) => b.counter - a.counter);
-
-  return { base: required(checks[0]).base, counter: required(checks[0]).counter, hasDsvTrailer };
+  return { base: active.base, counter: active.counter, hasDsvTrailer: false };
 }
 
 // Block order permutation table for PK5 decryption (exact Gen 5 spec)
@@ -582,54 +499,18 @@ export function planLivingDexSort(
   };
 }
 
-function resealDexSlots(original: Uint8Array, out: Uint8Array, plan: LivingDexPlan) {
+function resealGeneration(original: Uint8Array, out: Uint8Array, plan: LivingDexPlan) {
   const base = plan.activeBase;
-  const oldHash = mainDigest(original, base);
-  if (!plan.sourceDigest.every((b, i) => oldHash[i] === b) || detectActiveBb2Copy(original).base !== base) {
+  const active = resolveGeneration(original);
+  if (!active || active.base !== base || !plan.sourceDigest.every((b, i) => original[active.offset + 52 + i] === b)) {
     throw new Error(t('error.saveCrc'));
   }
-  const newHash = mainDigest(out, base);
-  const counter = new DataView(original.buffer, original.byteOffset).getUint32(base + COUNTER_OFF, true);
-  const schema = [0x93, 0x31, 0xc9, 0xa0, 0xcd, 0xb7, 0x46, 0x25, 0x90, 0x48, 0xc4, 0x8a, 0x27, 0x6c, 0xe1, 0xaf];
-  const decoder = new TextDecoder();
-  let matched = false;
-  let campaignBound = original.length !== UNWRITTEN_SAVE_SIZE;
-  for (const offset of [0x8_00_00, 0xa_00_00]) {
-    const slot = out.subarray(offset, offset + 0x2_00_00);
-    const view = new DataView(slot.buffer, slot.byteOffset, slot.byteLength);
-    const size = view.getUint32(12, true);
-    if (
-      decoder.decode(slot.subarray(0, 8)) !== 'B2DEXEXT' ||
-      view.getUint16(8, true) !== 1 ||
-      view.getUint16(10, true) !== 0x80 ||
-      size < 0x44_e0 ||
-      size > 0x56_58 ||
-      view.getUint32(16, true) !== 4096 ||
-      view.getUint32(20, true) !== counter ||
-      view.getUint32(24, true) !== 0 ||
-      slot.subarray(28, 36).every((b) => b === 255) ||
-      !schema.every((b, i) => slot[36 + i] === b) ||
-      !oldHash.every((b, i) => slot[0x34 + i] === b) ||
-      !slot.subarray(0x74, 0x80).every((b) => b === 0) ||
-      decoder.decode(slot.subarray(0x1_ff_f0)) !== 'B2DEX-COMMIT-v1!' ||
-      !slot.subarray(0x80 + size, 0x1_ff_f0).every((b) => b === 255) ||
-      !slotDigest(slot, size).every((b, i) => slot[0x54 + i] === b)
-    ) {
-      continue;
-    }
-    slot.set(newHash, 0x34);
-    slot.set(slotDigest(slot, size), 0x54);
-    if (original.length === UNWRITTEN_SAVE_SIZE) {
-      const campaign = campaignSlots.find((off) => matchesCampaign(original, off, offset));
-      if (campaign !== undefined) {
-        out.set(required(campaignMarker(out, campaign, offset)), campaign + 0x1f_f0);
-        campaignBound = true;
-      }
-    }
-    matched = true;
-  }
-  if (!matched || !campaignBound) {
-    throw new Error(t('error.dexBlock'));
+  const { offset, length, campaign } = active;
+  const slot = out.subarray(offset, offset + 0x2_00_00);
+  slot.set(mainDigest(out, base), 52);
+  slot.set(slotDigest(slot, length), 84);
+  if (campaign !== undefined) {
+    out.set(required(campaignMarker(out, campaign, offset)), campaign + 0x1f_f0);
   }
 }
 
@@ -699,7 +580,7 @@ export function exportLivingDexSave(saveBytes: Uint8Array, plan: LivingDexPlan):
   const newTblCrc = crc16Ccitt(out, base + TABLE_OFF, 0xb4);
   dv.setUint16(base + TABLE_CRC_OFF, newTblCrc, true);
 
-  resealDexSlots(saveBytes, out, plan);
+  resealGeneration(saveBytes, out, plan);
 
   // Final post-write integrity verification (must pass 90/90 blocks!)
   const verify = validateBb2Copy(out, base);

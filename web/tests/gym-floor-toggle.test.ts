@@ -3,6 +3,10 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { replaceElementWithHtml } from '../src/lib/dom-guards';
 import type { ReplaceableElement } from '../src/lib/dom-guards';
+import kanto from '../src/lib/unwritten-kanto-world.json';
+import sinnoh from '../src/lib/unwritten-sinnoh-world-a.json';
+import { UNWRITTEN_KANTO_CHAPTERS } from '../src/lib/unwritten-kanto';
+import { UNWRITTEN_SINNOH_CHAPTERS } from '../src/lib/unwritten-sinnoh';
 import { readGuideEngineSource } from './fixtures';
 
 const webRoot = resolve(import.meta.dirname, '..');
@@ -21,6 +25,47 @@ function loadMapsMeta() {
 }
 
 describe('gym floor toggle', () => {
+  test('each regional leader has an accessible gym entrance in the same chapter', () => {
+    const areas = new Map(Object.entries({ ...kanto.areas, ...sinnoh.areas }));
+    const frames = new Set([...Object.keys(kanto.frames), ...Object.keys(sinnoh.frames)]);
+    const gyms = new Set<string>();
+    for (const chapter of [...UNWRITTEN_KANTO_CHAPTERS, ...UNWRITTEN_SINNOH_CHAPTERS]) {
+      const entrances = new Set<string>();
+      for (const item of chapter.items) {
+        if (item.kind !== 'regionalArea') {
+          continue;
+        }
+        const area = areas.get(item.area.name);
+        if (!area) {
+          continue;
+        }
+        for (const pin of area.pins) {
+          if (pin.k !== 'interior' || pin.c !== 'G') {
+            continue;
+          }
+          expect('targetMap' in pin && area.layers.includes(pin.targetMap), pin.l).toBe(true);
+          for (const layer of area.layers) {
+            expect(frames.has(layer), layer).toBe(true);
+          }
+          entrances.add(pin.l);
+        }
+      }
+      for (const item of chapter.items) {
+        if (item.kind === 'boss' && item.meta.location.endsWith(' Gym')) {
+          expect(entrances.has(item.meta.location), item.meta.location).toBe(true);
+          gyms.add(item.meta.location);
+        }
+      }
+    }
+    expect(gyms.size).toBe(16);
+    expect(sinnoh.areas['Hearthome City'].layers).toEqual(
+      expect.arrayContaining(['sinnoh_88', 'sinnoh_89', 'sinnoh_90', 'sinnoh_91']),
+    );
+    expect(sinnoh.areas['Canalave City'].layers).toEqual(
+      expect.arrayContaining(['sinnoh_35', 'sinnoh_614', 'sinnoh_615', 'sinnoh_616']),
+    );
+  });
+
   test('walkthrough gym layouts hide floors that already have their own inline maps', () => {
     const src = readGuideEngineSource();
     expect(src).toContain('function _mapAlreadyInlineInGuide');

@@ -1,3 +1,4 @@
+import type { UnwrittenAct3ChapterSpec, UnwrittenAct3TimelineItem } from './unwritten-act3';
 import type { ActThreeStop } from './act-three-index';
 
 export interface RegionalChapterMeta {
@@ -72,7 +73,16 @@ export const SINNOH_CHAPTER_META: ReadonlyArray<RegionalChapterMeta> = [
     capLabel: 'Cap Lv 14',
     accent: '#b45309',
     stops: [
-      { id: 'v3-sinnoh-stage-sn-01', label: 'Mistralton Airfield · Twinleaf · Jubilife · Oreburgh', isBoss: false },
+      {
+        id: 'v3-sinnoh-stage-sn-01a',
+        label: 'Sinjoh Ruins · Twinleaf Town · Lake Verity · Sandgem · Jubilife City',
+        isBoss: false,
+      },
+      {
+        id: 'v3-sinnoh-stage-sn-01b',
+        label: 'Route 203 · Oreburgh Gate · Oreburgh City · Mine · Route 204',
+        isBoss: false,
+      },
       { id: 'v3-sinnoh-boss-roark', label: 'Roark (Oreburgh Gym)', isBoss: true },
     ],
   },
@@ -83,8 +93,13 @@ export const SINNOH_CHAPTER_META: ReadonlyArray<RegionalChapterMeta> = [
     capLabel: 'Cap Lv 22',
     accent: '#16a34a',
     stops: [
-      { id: 'v3-sinnoh-stage-sn-02', label: 'Floaroma Town · Valley Windworks · Eterna Forest', isBoss: false },
+      { id: 'v3-sinnoh-stage-sn-02a', label: 'Floaroma Town · Meadow · Route 205 · Valley Windworks', isBoss: false },
       { id: 'v3-sinnoh-boss-mars-windworks', label: 'Commander Mars (Valley Windworks)', isBoss: true },
+      {
+        id: 'v3-sinnoh-stage-sn-02b',
+        label: 'Eterna Forest · Old Chateau · Eterna City · T.G. Building',
+        isBoss: false,
+      },
       { id: 'v3-sinnoh-boss-gardenia', label: 'Gardenia (Eterna Gym)', isBoss: true },
       { id: 'v3-sinnoh-boss-jupiter-eterna', label: 'Commander Jupiter (Eterna Bldg.)', isBoss: true },
     ],
@@ -129,8 +144,13 @@ export const SINNOH_CHAPTER_META: ReadonlyArray<RegionalChapterMeta> = [
     capLabel: 'Cap Lv 41',
     accent: '#475569',
     stops: [
-      { id: 'v3-sinnoh-stage-sn-06', label: 'Celestic Town · Canalave City · Iron Island', isBoss: false },
+      { id: 'v3-sinnoh-stage-sn-06a', label: 'Route 210 North · Celestic Town · Ruins', isBoss: false },
       { id: 'v3-sinnoh-boss-cyrus-celestic', label: 'Galactic Boss Cyrus (Celestic Ruins)', isBoss: true },
+      {
+        id: 'v3-sinnoh-stage-sn-06b',
+        label: 'Route 218 · Canalave City · Iron Island · Fuego Ironworks · Routes 219–221',
+        isBoss: false,
+      },
       { id: 'v3-sinnoh-boss-byron', label: 'Byron (Canalave Gym)', isBoss: true },
     ],
   },
@@ -141,9 +161,14 @@ export const SINNOH_CHAPTER_META: ReadonlyArray<RegionalChapterMeta> = [
     capLabel: 'Cap Lv 44',
     accent: '#06b6d4',
     stops: [
-      { id: 'v3-sinnoh-stage-sn-07', label: 'Lake Valor · Lake Verity · Routes 216–217 · Snowpoint', isBoss: false },
+      { id: 'v3-sinnoh-stage-sn-07a', label: 'Lake Valor · Lake Verity', isBoss: false },
       { id: 'v3-sinnoh-boss-saturn-valor', label: 'Commander Saturn (Lake Valor)', isBoss: true },
       { id: 'v3-sinnoh-boss-mars-verity', label: 'Commander Mars (Lake Verity)', isBoss: true },
+      {
+        id: 'v3-sinnoh-stage-sn-07b',
+        label: 'Routes 216–217 · Acuity Lakefront · Snowpoint City · Lake Acuity',
+        isBoss: false,
+      },
       { id: 'v3-sinnoh-boss-candice', label: 'Candice (Snowpoint Gym)', isBoss: true },
     ],
   },
@@ -187,27 +212,59 @@ export const SINNOH_CHAPTER_META: ReadonlyArray<RegionalChapterMeta> = [
     capLabel: 'Cap Lv 68–100',
     accent: '#dc2626',
     stops: [
-      { id: 'v3-sinnoh-stage-sn-10', label: 'Fight Area · Stark Mountain · Resort Area', isBoss: false },
+      {
+        id: 'v3-sinnoh-stage-sn-10a',
+        label: 'Fight Area · Battle Frontier · Routes 224–230 · Stark Mountain',
+        isBoss: false,
+      },
       { id: 'v3-sinnoh-boss-mars-stark', label: 'Commander Mars (Stark Mountain)', isBoss: true },
       { id: 'v3-sinnoh-boss-jupiter-stark', label: 'Commander Jupiter (Stark Mountain)', isBoss: true },
+      { id: 'v3-sinnoh-stage-sn-10b', label: 'Survival Area Battleground · Sinnoh Pokémon League', isBoss: false },
     ],
   },
 ];
 
-const REGIONAL_ANCHOR_TO_CHAPTER = new Map<string, string>([
-  ['v3-kanto', 'v3-kanto-1'],
-  ['v3-kanto-exploration', 'v3-kanto-4'],
-  ['v3-sinnoh', 'v3-sinnoh-1'],
-  ['v3-sinnoh-legends', 'v3-sinnoh-10'],
+const targets = new Map<string, { chapter: string; block?: number }>([
+  ['v3-kanto', { chapter: 'v3-kanto-1' }],
+  ['v3-kanto-exploration', { chapter: 'v3-kanto-4' }],
+  ['v3-sinnoh', { chapter: 'v3-sinnoh-1' }],
+  ['v3-sinnoh-legends', { chapter: 'v3-sinnoh-10' }],
 ]);
 
 for (const ch of [...KANTO_CHAPTER_META, ...SINNOH_CHAPTER_META]) {
-  REGIONAL_ANCHOR_TO_CHAPTER.set(ch.id, ch.id);
+  targets.set(ch.id, { chapter: ch.id });
   for (const stop of ch.stops) {
-    REGIONAL_ANCHOR_TO_CHAPTER.set(stop.id, ch.id);
+    targets.set(stop.id, { chapter: ch.id });
   }
 }
 
-export function regionalChapterForAnchor(id: string): string | undefined {
-  return REGIONAL_ANCHOR_TO_CHAPTER.get(id);
+function regionalAnchor(item: UnwrittenAct3TimelineItem) {
+  switch (item.kind) {
+    case 'boss':
+      return item.meta.anchorId;
+    case 'stage':
+      return item.id;
+    case 'event':
+      return item.ev.id;
+    case 'regionalArea':
+      return item.anchorId;
+    default:
+      return undefined;
+  }
+}
+
+// The chapter modules load on demand. Their full timelines include cards between index stops.
+export function indexRegionalBlocks(chapters: readonly UnwrittenAct3ChapterSpec[]) {
+  for (const chapter of chapters) {
+    for (const [block, item] of chapter.items.entries()) {
+      const id = regionalAnchor(item);
+      if (id) {
+        targets.set(id, { chapter: chapter.id, block });
+      }
+    }
+  }
+}
+
+export function regionalTargetForAnchor(id: string) {
+  return targets.get(id);
 }

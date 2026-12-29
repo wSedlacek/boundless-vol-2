@@ -32,7 +32,8 @@ from PIL import Image  # noqa: E402
 from tools.guide.export_web_data import DEFAULT_SNAPSHOT, _write_snapshot_zip  # noqa: E402
 from tools.guide.render_all_maps import parse_ab_props  # noqa: E402
 from tools.unwritten import hgss_to_bw2_map as hg  # noqa: E402
-from tools.unwritten import kanto_region as kr  # noqa: E402
+from tools.unwritten import kanto_region as kr
+from tools.unwritten import sinnoh_canalave as canalave  # noqa: E402
 
 RENDERER = ROOT / "build" / "nds" / "nds_map_render"
 OUT_DIR = ROOT / "web" / "public" / "maps"
@@ -240,10 +241,10 @@ SINNOH_ZONES: tuple[int, ...] = (
     # All 8 Sinnoh Gyms
     47,   # Oreburgh Gym (Roark)
     67,   # Eterna Gym (Gardenia)
-    90,   # Hearthome Gym (Fantina)
+    88, 89, 90, 91,  # Hearthome entrance, clue rooms and Fantina
     133,  # Veilstone Gym (Maylene)
     122,  # Pastoria Gym (Crasher Wake)
-    35,   # Canalave Gym (Byron)
+    *canalave.FLOORS,
     167,  # Snowpoint Gym (Candice)
     154,  # Sunyshore Gym Room 1
     155,  # Sunyshore Gym Room 2
@@ -556,6 +557,18 @@ def render_kanto(workers: int, only: set[str]) -> dict[str, dict]:
     return bounds_out
 
 
+def _canalave_chunks(archive: zipfile.ZipFile) -> dict[int, bytes]:
+    from tools.unwritten import sinnoh
+
+    data = json.loads(archive.read("manifest.json"))
+    data["tree_locations"] = sinnoh.sinnoh_honey.locations(archive, data)
+    lands, matrices, locations = sinnoh.convert_field(archive, data, 0)
+    sinnoh.bind_return_rooms(data)
+    sinnoh.pastoria.water_maps(archive, data, lands, matrices, locations, 0)
+    canalave.floor_maps(archive, data, lands, matrices, locations, 0)
+    return {zone: lands[locations[data["zones"][zone]["matrix"]][3][0]] for zone in canalave.FLOORS}
+
+
 def render_sinnoh(workers: int, only: set[str]) -> dict[str, dict]:
     if not SINNOH_ZIP.is_file():
         raise FileNotFoundError(
@@ -600,14 +613,16 @@ def render_sinnoh(workers: int, only: set[str]) -> dict[str, dict]:
         return land_cache[cid]
 
     jobs: list[dict] = []
+    floors = _canalave_chunks(zf) if not only or any(f"sinnoh_{z}" in only for z in canalave.FLOORS) else {}
     for zid in SINNOH_ZONES:
         slug = f"sinnoh_{zid}"
         if only and slug not in only:
             continue
-        if zid >= len(zones):
+        source = canalave.GYM if zid in floors else zid
+        if source >= len(zones):
             print(f"[sinnoh-maps] SKIP {slug}: zone out of range")
             continue
-        z = zones[zid]
+        z = zones[source]
         mid = int(z["matrix"])
         area_id = int(z["area"])
         mw, mh, cids, zids, heights = mat_parsed[mid]
@@ -666,6 +681,8 @@ def render_sinnoh(workers: int, only: set[str]) -> dict[str, dict]:
         own_elevs = sorted(c[4] for c in own_cells)
         base_y = float(own_elevs[len(own_elevs) // 2])
         tilt = 0.35
+        if zid in floors:
+            base_y = 160.0 * canalave.FLOORS.index(zid)
 
         w_min_x = min_cx * 512.0 - 256.0
         w_max_x = (max_cx + 1) * 512.0 - 256.0
@@ -731,7 +748,7 @@ def render_sinnoh(workers: int, only: set[str]) -> dict[str, dict]:
             prop_jobs: list[tuple[int, int, float, float, float, float]] = []
             n_chunks = 0
             for cx, cz, cid, cell_area, elev in job["cells"]:
-                ch = land_cache[cid]
+                ch = floors.get(job["zid"], land_cache[cid])
                 magic = ch[:2]
                 if magic not in PROP_OFFSETS or len(ch) < 16:
                     continue

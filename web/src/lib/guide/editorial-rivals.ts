@@ -1060,18 +1060,7 @@ function setRivalRosterExpanded(wrap: HTMLElement, isOpen: boolean): void {
   }
   const panel = wrap.querySelector<HTMLElement>('[data-v2-rival-roster-panel]');
   if (panel) {
-    panel.style.gridTemplateRows = isOpen ? '1fr' : '0fr';
-    panel.style.opacity = isOpen ? '1' : '0';
-    panel.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
-    panel.inert = !isOpen;
-    if (!isOpen) {
-      const closing = panel.getAnimations().map((animation) => animation.finished);
-      void Promise.allSettled(closing).then(() => {
-        if (panel.inert && panel.isConnected) {
-          releaseRosters(panel);
-        }
-      });
-    }
+    panel.hidden = !isOpen;
   }
 }
 
@@ -1108,11 +1097,8 @@ function buildExpandableRosterHtml(data: ExtractedRivalCard, mons: ReadonlyArray
     return '';
   }
 
-  const openRows = isOpen ? '1fr' : '0fr';
-  const openOpacity = isOpen ? '1' : '0';
   const btnOpenCls = isOpen ? ' border-b border-border text-foreground' : '';
   const chevOpenCls = isOpen ? ' rotate-90 text-foreground' : '';
-  const inertAttr = isOpen ? '' : ' inert';
 
   return (
     `<div class="v2-rival-roster-wrap border-t border-border bg-background overflow-hidden" data-v2-rival-roster="1" data-open="${isOpen}">` +
@@ -1120,11 +1106,7 @@ function buildExpandableRosterHtml(data: ExtractedRivalCard, mons: ReadonlyArray
     `<span class="v2-rival-roster-l"><span class="v2-rival-chev ui-ic icon-[lucide--chevron-right] size-3.5 shrink-0 inline-block transition-transform duration-200 ease-out${chevOpenCls}" aria-hidden="true"></span><span>${esc(summaryLabel)}</span></span>` +
     '<span class="v2-rival-roster-r">STATS &amp; MOVES</span>' +
     '</button>' +
-    `<div class="v2-rival-roster-panel grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none" data-v2-rival-roster-panel="1" style="grid-template-rows:${openRows};opacity:${openOpacity}" aria-hidden="${!isOpen}"${inertAttr}>` +
-    '<div class="overflow-hidden min-h-0">' +
-    `<div class="v2-rival-roster-body">${bodyHtml}</div>` +
-    '</div>' +
-    '</div>' +
+    `<div class="v2-rival-roster-body" data-v2-rival-roster-panel="1"${isOpen ? '' : ' hidden'}>${bodyHtml}</div>` +
     '</div>'
   );
 }
