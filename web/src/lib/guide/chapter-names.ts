@@ -57,14 +57,13 @@ export function isPostgame(id: string) {
     id === 'ch-10' ||
     id === 'v3-ch-9' ||
     id === 'ch-13' ||
-    id === 'boss-red' ||
-    id === 'v3-sinnoh'
+    id === 'boss-red'
   );
 }
 
 export function chapterAct(id: string) {
   if (id === 'v3-sinnoh') {
-    return 'SN';
+    return 'III';
   }
   if (id.startsWith('v3-ch-')) {
     return 'I';

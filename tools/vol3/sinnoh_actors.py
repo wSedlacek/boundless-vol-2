@@ -10,7 +10,8 @@ BERRY_TREE = 283
 ACTOR_COUNT = BERRY_TREE + 64 * 3
 LARGE_LEGENDS = (154, 155, 156, 160)
 SHADOW_DOWN, SHADOW_RIGHT = 274, 275
-LARGE_ACTORS = (*LARGE_LEGENDS, 184, 203, 230, SHADOW_DOWN, SHADOW_RIGHT)
+RETURN_RIFT = 267
+LARGE_ACTORS = (*LARGE_LEGENDS, RETURN_RIFT, 184, 203, 230, SHADOW_DOWN, SHADOW_RIGHT)
 # Keep temporary actors clear of sequential NPC, obstacle and pickup IDs.
 SCENE_ACTOR_BASE = 220
 BARRY = ACTOR_BASE + 148
@@ -63,6 +64,32 @@ def walk_frames(sheet):
     return packed, b"".join(struct.pack("<H", palette[i]) for i in kept).ljust(
         32, b"\0"
     )
+
+
+def distortion_rift():
+    """The permanent crossing between Sinjoh and Spear Pillar."""
+    from math import atan2, hypot, sin
+
+    palette = struct.pack("<9H", 0, 0x0801, 0x2408, 0x480E, 0x6415, 0x3C1F, 0x1DDF, 0x7EBF, 0x7FFF)
+    pixels = bytearray(64 * 64)
+    for y in range(64):
+        for x in range(64):
+            u, v = x - 31.5, (y - 50) * 2.6
+            angle = atan2(v, u)
+            radius = hypot(u, v) / 14.8
+            wave = sin(5 * angle + 9 * radius - 3)
+            edge = radius + 0.055 * wave + 0.035 * sin(11 * angle + 3)
+            if edge < 0.88:
+                color = 1 + int((wave + 1) * 2 * radius)
+            elif edge < 1:
+                color = 5 + int(1.5 * (1 + sin(angle * 3 - 3)))
+            elif edge < 1.18 and wave > 0.92:
+                color = 8
+            else:
+                continue
+            pixels[y * 64 + x] = color
+    frame = bytes(a | b << 4 for a, b in zip(pixels[::2], pixels[1::2]))
+    return frame * 12 + palette.ljust(32, b"\0")
 
 
 def giratina_shadows(model):
@@ -347,6 +374,7 @@ def stage_actors(game, write, shadow):
         available.append(gfx)
     for gfx, sheet in (
         *giratina_shadows(shadow),
+        (RETURN_RIFT, distortion_rift()),
         *field_icons(game),
         *fruit_trees(files),
     ):

@@ -139,6 +139,7 @@ void vol3_boxing_load(const uint8_t *rails);
 bool vol3_boxing_push(int x, int z, int dx, int dz);
 bool vol3_boxing_draw(unsigned i, s32 *x, s32 *z);
 bool vol3_sinnoh_pc_locked(GameData *gameData);
+u16 vol3_sinjoh_lunge(Field *field);
 void vol3_act3_sync_hms(GameData *gameData, bool announce);
 bool vol3_act3_hm_item_allowed(GameData *gameData, u16 item_id);
 bool vol3_act3_hm_event_allowed(GameData *gameData, u32 hm_event_kind);

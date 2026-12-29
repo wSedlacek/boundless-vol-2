@@ -24,7 +24,8 @@ OUTPUT = ROOT / "build/sinnoh/maps.zip"
 LOCAL_DIR = ROOT / "build/sinnoh/vol3"
 EMPTY = 0xFFFF
 ZONE_COUNT = 593
-SCHEMA = 99
+SCHEMA = 102
+SINJOH_EFFECTS = ((b"g_demo_gira_c", (32, 31, 33)), (b"g_demo_gira_e", (38, 37, 39)))
 FRONTIER_PORTRAITS = (85, 97, 99, 100, 101, 102)
 # Reforged classes without matching Unova battle art.
 FIELD_PORTRAITS = (
@@ -915,6 +916,13 @@ def stage(game, archive: ZipFile) -> dict:
     write("pastoria-water.nsbmd", maps.strip_bmd0_tex0(models[242]))
     land_files = read("land_data/land_data", 837)
     effects = NARC(game.getFileByName("data/mmodel/fldeff.narc")).files
+    cinematic = NARC(game.getFileByName("arc/demo_tengan_gra.narc")).files
+    for name, members in SINJOH_EFFECTS:
+        for index, kind in zip(members, (b"BMD0", b"BCA0", b"BTA0"), strict=True):
+            raw = cinematic[index]
+            if raw[:4] != kind or name not in raw[:100]:
+                raise ValueError("Unexpected Spear Pillar Giratina animation")
+            write(f"sinjoh/{index}.bin", raw)
     landing_models = {}
     area = areas[zones[573]["area"]]
     bank = area["prop_bank"]

@@ -105,7 +105,7 @@ from tools.vol3.sinnoh_twinleaf import (
     rival_home,
     rival_room,
 )
-from tools.vol3.story_scripts import build_entity_table, STAGE_TRUE_ENDING
+from tools.vol3.story_scripts import build_entity_table, STAGE_TRUE_ENDING, STAGE_ACT3_JOHTO
 from tools.vol3.vol3_layout import (
     VOL3_KANTO_ZONE_BASE,
     VOL3_KANTO_ZONE_COUNT,
@@ -124,6 +124,7 @@ from tools.vol3.import_sinnoh_maps import (
     UPSTREAM,
     EMPTY,
     SCHEMA,
+    SINJOH_EFFECTS,
 )
 
 DEBUG_DIR = ROOT / "build/sinnoh/region"
@@ -829,8 +830,8 @@ def convert_events(archive, data, lands, locations, first, trainers, pickups):
             script, text = special.deliveries(
                 data["events"][zone["events"]], script, text, table
             )
-        if i == TWINLEAF:
-            script, text = sinnoh_travel.twinleaf(script, text, table)
+        if i in (mountain.PILLAR, mountain.RIFT, special.DIALGA, special.PALKIA):
+            script, text = sinnoh_travel.summit(script, text, table)
         if zone["matrix"] == 116 or i == league.LOBBY:
             position = (8, 0) if i == league.LOBBY else (12, 3)
             script, text = sinnoh_travel.center_pc(script, text, table, position)
@@ -1236,6 +1237,11 @@ def add_sinnoh(rom, archive_path=OUTPUT):
             archive.read("wild/calendar.bin"),
         )
         install_actors(rom, archive, data["actors"])
+        effects = [
+            archive.read(f"sinjoh/{i}.bin") for _, members in SINJOH_EFFECTS for i in members
+        ]
+        if extend("a/0/7/4", effects) != 195:
+            raise ValueError("Unexpected first Sinjoh field effect")
         trainers = add_trainers(rom, archive, data)
         card = pak.load_narc(rom, "a/0/3/9")
         tr_art = pak.load_narc(rom, "a/0/7/1")
@@ -1404,7 +1410,7 @@ def add_sinnoh(rom, archive_path=OUTPUT):
         replacements[0] = bytes(records)
         pak.save_narc(rom, "a/0/1/0", replacements)
         pak.save_narc(rom, "a/0/0/8", existing + lands)
-        sinnoh_travel.airport(rom, headers, ZONE_BASE, pak)
+        sinnoh_travel.sinjoh(rom, headers, ZONE_BASE, pak)
         entity_base = extend("a/1/2/6", entities)
         # Longer wild records are interpreted as seasonal tables by EncounterData_Load.
         sinnoh_wild = [archive.read(f"wild/{i}.bin") for i in range(183)]
@@ -1696,11 +1702,12 @@ def main():
     from tools.vol3 import smoke_vol3_story as story
 
     story.build_vol3_story_save(
-        DEBUG_DIR / "mistralton.sav",
-        zone_id=sinnoh_travel.TERMINAL,
-        tile_x=15.5,
-        tile_z=21.5,
-        campaign_stage=STAGE_TRUE_ENDING,
+        DEBUG_DIR / "sinjoh.sav",
+        zone_id=sinnoh_travel.SINJOH,
+        tile_x=sinnoh_travel.RUINS_X + 0.5,
+        tile_z=sinnoh_travel.RUINS_Z + 1.5,
+        world_y=-16 * 4096,
+        campaign_stage=STAGE_ACT3_JOHTO,
         chapter=story.CHAPTER_SHRINE_LIT,
     )
     for name, room, x, z, height, progress in (
@@ -1708,7 +1715,7 @@ def main():
         ("honeytree", 200, 245, 658, 80, 38),
         ("manaphybook", special.OFFICE, 16, 5, 0, 38),
         ("backlot", special.OFFICE, 16, 9, 0, league.CHAMP),
-        ("return-flight", TWINLEAF, 110, 880, 16, league.CHAMP),
+        ("return-portal", mountain.RIFT, 31, 35, 48, distortion.ROWAN),
         ("pc-locked", 420, 12, 4, 0, 16),
         ("pc-open", 420, 12, 4, 0, league.CHAMP),
         ("national", LAB, 7, 15, 0, league.CHAMP),

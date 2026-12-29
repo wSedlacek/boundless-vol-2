@@ -183,6 +183,10 @@
       "dst": "port/game/src/vol3_fracture.c"
     },
     {
+      "src": "src/vol3_sinjoh.c",
+      "dst": "port/game/src/vol3_sinjoh.c"
+    },
+    {
       "src": "src/vol3_fracture_ui.h",
       "dst": "include/vol3_fracture_ui.h"
     },

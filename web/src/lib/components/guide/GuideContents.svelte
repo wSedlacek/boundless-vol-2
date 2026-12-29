@@ -66,13 +66,6 @@
             tone: '#da981d',
             links: stops.filter((s) => isPostgame(s.sec) && chapterAct(s.sec) === 'III'),
           },
-          {
-            id: 'pg-sinnoh',
-            eyebrow: 'Sinnoh · Platinum',
-            title: 'Twinleaf to Battle Zone',
-            tone: '#6366f1',
-            links: stops.filter((s) => isPostgame(s.sec) && chapterAct(s.sec) === 'SN'),
-          },
         ].filter((g) => g.links.length)
       : [],
   );

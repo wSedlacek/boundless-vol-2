@@ -86,7 +86,7 @@ Pass the path to your Platinum Reforged v0.8.1-beta ROM to include Sinnoh in a l
 make 3ds-vol3-cia SINNOH_ROM="/path/to/Platinum Reforged (v0.8.1-beta).nds"
 ```
 
-The CIA goes to `build/sinnoh/vol3/stage/bb2_vol3.cia`. It shares Vol. III’s title ID and save directory. Back up your Vol. III save before testing and return to Unova before switching to a build without Sinnoh. The flight leaves from Mistralton after the true ending. Public patch builds do not import Sinnoh.
+The CIA goes to `build/sinnoh/vol3/stage/bb2_vol3.cia`. It shares Vol. III’s title ID and save directory. Back up your Vol. III save before testing and return to Unova before switching to a build without Sinnoh. Enter through the Sinjoh Ruins in Act III. Defeat or catch Giratina and use the portal at Spear Pillar to return. Public patch builds do not import Sinnoh.
 
 ### Local-only enhanced 3D battle backgrounds (`LOCAL_3D_BGS=1`)
 

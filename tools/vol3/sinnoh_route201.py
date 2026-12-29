@@ -71,7 +71,7 @@ def route201(archive, zone, events, body, text, table, *, trainers, zone_base):
     messages[109] = (
         "Check for held Mail and make room\nin your PC Boxes. Then try again."
     )
-    messages[113] = "Your team will wait in storage until\nyou become Sinnoh Champion."
+    messages[113] = "Your team will wait in storage until\nyou cross back to the Sinjoh Ruins."
 
     barry, rowan, aide = range(len(table["npcs"]) + 1, len(table["npcs"]) + 4)
     actors = {2: barry, 5: rowan, 6: aide, 255: ACTOR_UID_PLAYER}

@@ -309,6 +309,11 @@ typedef struct {
 Vol3ArcadeRecord vol3_arcade_record(unsigned mode);
 void vol3_arcade_store(unsigned mode, Vol3ArcadeRecord record);
 
+// NPC1 permanent receipts 30..31 track the trip, 32..127 hold six one-based Box positions.
+#define VOL3_SINNOH_TRIP 30u
+#define VOL3_SINNOH_REUNITED 31u
+void vol3_sinnoh_store_team(const uint16_t positions[6]);
+uint16_t vol3_sinnoh_team_position(unsigned member);
 bool vol3_sinnoh_npc_get(unsigned bit);
 bool vol3_sinnoh_npc_set(unsigned bit);
 void vol3_sinnoh_npc_new_day(void);
