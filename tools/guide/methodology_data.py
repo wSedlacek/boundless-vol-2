@@ -49,11 +49,11 @@ def published(text, heading, size):
 def metrics(teams, bosses):
     mons = [m for party in teams for m in party]
     def pct(check):
-        return round(100 * sum(bool(check(m)) for m in mons) / len(mons), 1)
+        return 100 * sum(bool(check(m)) for m in mons) / len(mons)
     def moves(pool):
         return pct(lambda m: pool.intersection(m['moves']))
     # Apply the published study's exact spelling and move lists on both sides.
-    avg = round(len(mons) / len(teams), 1 if bosses else 2)
+    avg = len(mons) / len(teams)
     items = pct(lambda m: m.get('item'))
     if bosses:
         return [avg, items, pct(lambda m: m.get('item') in OFFENSIVE_ITEMS),
@@ -180,17 +180,6 @@ def build(refresh_base=False):
     if enhanced['sample'] != sample:
         raise ValueError('Trainer sample changed. Regenerate with --refresh-base using Layer 1.')
     gyms = []
-    for mode in ('Challenge', 'Normal'):
-        def party(t):
-            if mode == 'Challenge' and 'challenge' in t:
-                return [{**base, **edit} for base, edit in zip(t['pokemon'], t['challenge']['sets'], strict=True)]
-            return t['pokemon']
-        teams = [party(trainers[i]) for i in boss_ids[mode]]
-        gyms.append(dict(mode=mode, sizes=[len(team) for team in teams[:8]]))
-        label = 'Unwritten base · ' + mode
-        routes.insert(0, dict(name=label, values=metrics([party(t) for t in active], False)))
-        bosses.insert(0, dict(name=label, values=metrics(teams, True)))
-
     # Unwritten trilogy metrics: 974 matched Act II/III route teams + all 76 trilogy milestones (14 Act I + 62 Act II/III).
     v3_trainers = campaign_trainers()
     v3_bw1 = read_unwritten('bw1_trainers')
@@ -219,12 +208,13 @@ def build(refresh_base=False):
         v3_route_teams = [v3_party(v3_trainers[i], mode) for i in route_ids]
         v3_act1_teams = [bw1_party(v3_bw1_by_id[tid], mode) for tid in v3_act1_primary]
         v3_act23_teams = [v3_party(v3_trainers[i], mode) for i in boss_ids[mode]]
+        gyms.append(dict(mode=mode, sizes=[len(team) for team in v3_act23_teams[:8]]))
         v3_bosses_62[mode] = metrics(v3_act23_teams, True)
         label = 'Unwritten · ' + mode
-        routes.insert(2 + offset, dict(name=label, values=metrics(v3_route_teams, False)))
-        bosses.insert(2 + offset, dict(name=label, values=metrics(v3_act1_teams + v3_act23_teams, True)))
+        routes.insert(offset, dict(name=label, values=metrics(v3_route_teams, False)))
+        bosses.insert(offset, dict(name=label, values=metrics(v3_act1_teams + v3_act23_teams, True)))
 
-    for index, (mode, stats) in enumerate(enhanced['modes'].items(), 4):
+    for index, (mode, stats) in enumerate(enhanced['modes'].items(), 2):
         label = 'Boundless Black 2 · ' + mode
         routes.insert(index, dict(name=label, values=enhanced['routes']))
         bosses.insert(index, dict(name=label, values=stats['bosses']))
@@ -453,7 +443,7 @@ def build(refresh_base=False):
     )
 
     return dict(vol1=enhanced, vol2=species_sample(base['species'], 'Unwritten', vol2_species()), unwritten=unwritten_summary,
-                aiCounts=ai_counts, routes=routes, bosses=bosses, groups=groups, gyms=gyms[::-1], seasons=seasons,
+                aiCounts=ai_counts, routes=routes, bosses=bosses, groups=groups, gyms=gyms, seasons=seasons,
                 examples=examples, changes=changes, learn=counts, moves=len(moves), species=len(species['species']),
                 evolutions=len(species['evolutions']), locations=len(enc_locs),
                 shops=len(read('economy_marts')['marts']), trades=len(read('trades_gifts')['trades']),

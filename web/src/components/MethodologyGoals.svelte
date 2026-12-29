@@ -69,7 +69,7 @@
 
     <div class="hidden sm:block">
       <svg
-        viewBox="0 0 880 182"
+        viewBox="0 0 880 194"
         class="h-auto w-full"
         role="img"
         aria-label="Closed loop from 21-hack empirical research to 23 Unwritten laws and 14 AI laws, compiled ROM across 29 archives, 30,000-run simulations and 50+ multi-model audits, and the 1:1 Strategy Guide with honesty gates feeding back into the laws."
@@ -97,7 +97,7 @@
             {x}
             y="16"
             width="154"
-            height="92"
+            height="104"
             rx="6"
             fill="var(--surface-elevated)"
             stroke={i === 1 ? 'var(--primary)' : 'var(--border)'}
@@ -127,22 +127,17 @@
           <text x={x + 12} y="69" fill="var(--foreground)" font-size="13" font-weight="750">
             {stage.title}
           </text>
-          <text
-            x={x + 12}
-            y="90"
-            fill="var(--muted-foreground)"
-            font-size="11"
-            font-weight="500"
-            font-family="var(--font-mono)"
-          >
-            {stage.detail}
-          </text>
+          <foreignObject x={x + 12} y="76" width="130" height="30">
+            <div class="text-balance font-mono text-[11px] leading-[14px] font-medium text-muted-foreground">
+              {stage.detail}
+            </div>
+          </foreignObject>
           {#if i < pipelineStages.length - 1}
             <line
               x1={x + 154}
-              y1="62"
+              y1="68"
               x2={x + 172}
-              y2="62"
+              y2="68"
               stroke="var(--muted-foreground)"
               stroke-width="1.5"
               marker-end="url(#meth-arrow)"
@@ -150,26 +145,27 @@
           {/if}
         {/each}
 
-        <!-- Feedback loop from Audits & Guide back into Codified Laws -->
-        <path
-          d="M 609 108 L 609 144 Q 609 156 597 156 L 273 156 Q 261 156 261 144 L 261 114"
-          fill="none"
-          stroke="var(--primary)"
-          stroke-width="1.5"
-          stroke-dasharray="5 4"
-          marker-end="url(#meth-arrow-accent)"
-        />
-        <path
-          d="M 783 108 L 783 144 Q 783 156 771 156 L 597 156"
-          fill="none"
-          stroke="var(--primary)"
-          stroke-width="1.5"
-          stroke-dasharray="5 4"
-        />
-        <rect x="336" y="142" width="370" height="26" rx="4" fill="var(--card)" stroke="var(--border)" />
-        <text x="521" y="159" text-anchor="middle" fill="var(--foreground)" font-size="11.5" font-weight="650">
-          Every new finding becomes a permanent regression law
-        </text>
+        <g transform="translate(0 12)">
+          <path
+            d="M 609 108 L 609 144 Q 609 156 597 156 L 273 156 Q 261 156 261 144 L 261 114"
+            fill="none"
+            stroke="var(--primary)"
+            stroke-width="1.5"
+            stroke-dasharray="5 4"
+            marker-end="url(#meth-arrow-accent)"
+          />
+          <path
+            d="M 783 108 L 783 144 Q 783 156 771 156 L 597 156"
+            fill="none"
+            stroke="var(--primary)"
+            stroke-width="1.5"
+            stroke-dasharray="5 4"
+          />
+          <rect x="336" y="142" width="370" height="26" rx="4" fill="var(--card)" stroke="var(--border)" />
+          <text x="521" y="159" text-anchor="middle" fill="var(--foreground)" font-size="11.5" font-weight="650">
+            Every new finding becomes a permanent regression law
+          </text>
+        </g>
       </svg>
     </div>
 

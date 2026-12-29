@@ -28,7 +28,7 @@ test('study and audit charts match their published totals', () => {
   expect(findings.reduce((sum, finding) => sum + finding.count, 0)).toBe(1040);
 });
 
-test('regional chart matches active the Unwritten base and trilogy trainer parties', () => {
+test('regional chart matches the source and campaign trainer parties', () => {
   type Trainer = { id: number; region: string; role?: string; pokemon: { item?: string }[] };
   const { trainers }: { trainers: Trainer[] } = JSON.parse(
     readFileSync(new URL('../../data/unwritten/base/trainers_routes.json', import.meta.url), 'utf8'),
@@ -143,20 +143,24 @@ test('comparison matrices keep route and milestone samples separate', async () =
     readVol2Json('curriculum').milestones.map((m: { trainer_ids: { Normal: number } }) => m.trainer_ids.Normal),
   );
   type Mon = { item?: string };
-  type Trainer = { id: number; role: string; pokemon: Mon[]; challenge?: { sets: Mon[] } };
+  type Trainer = { id: number; role: string };
+  const teams: Record<string, { pokemon: Mon[]; challenge?: Mon[] }> = JSON.parse(
+    readRepoFile('data/unwritten/trainer_teams.json'),
+  );
   const trainers: Trainer[] = readVol2Json('trainers_routes').trainers.filter(
     (t: Trainer) => t.role !== 'unused_placeholder' && !ids.has(t.id),
   );
   for (const [i, mode] of ['Normal', 'Challenge'].entries()) {
-    const mons = trainers.flatMap((t) => (i && t.challenge ? t.challenge.sets : t.pokemon));
+    const mons = trainers.flatMap(({ id }) => {
+      const team = teams[id]!;
+      return i && team.challenge ? team.challenge : team.pokemon;
+    });
     const route = charts.routes[i]!;
-    expect(route.name).toBe('Unwritten base · ' + mode);
+    expect(route.name).toBe('Unwritten · ' + mode);
     expect(route.values[0]).toBe(trainers.length);
-    expect(route.values[2]).toBeCloseTo((100 * mons.filter((m) => m.item).length) / mons.length, 1);
+    expect(route.values[1]).toBeCloseTo(mons.length / trainers.length, 8);
+    expect(route.values[2]).toBeCloseTo((100 * mons.filter((m) => m.item).length) / mons.length, 8);
     expect(charts.gyms[i]!.sizes).toHaveLength(8);
-    const v3Route = charts.routes[2 + i]!;
-    expect(v3Route.name).toBe('Unwritten · ' + mode);
-    expect(v3Route.values[0]).toBe(trainers.length);
   }
   for (const rows of [charts.routes, charts.bosses]) {
     expect(new Set(rows.map((r) => r.name)).size).toBe(rows.length);

@@ -11,14 +11,14 @@
       order: [1, 2, 4, 5, 0, 3, 6],
       columns: ['Party size', 'Held item', 'Priority', 'Pivot', 'Teams', 'Four moves', 'Hazards'],
 
-      note: 'We count active route records and leave out the 18 that represent a milestone. Challenge substitutes the alternate moves and items where available. Parties keep the same size. Unwritten measures the same 974 Act II & III route teams after its trilogy rebuild. Other projects use their own definitions of a regular battle.',
+      note: 'We compare the same 974 route teams in Boundless Black 2 and Acts II and III of Unwritten. Challenge can change moves and items without changing party size.',
     },
     {
       name: 'Milestone battles',
       order: [0, 1, 4, 5, 2, 3, 6],
       columns: ['Party size', 'Held item', 'Priority', 'Pivot', 'Offense', 'Survival', 'Speed control'],
 
-      note: 'Each of the 62 milestones in the Unwritten base contributes one primary party, using its Challenge version when present. Unwritten spans all 76 trilogy milestones (14 in Act I plus 62 across Acts II & III). A partner, follow-up or alternate starter team gets no extra vote. The other studies count their own milestone records.',
+      note: 'Each milestone counts once. We use the primary team for the selected difficulty and exclude partners, follow-up battles and alternate starter teams.',
     },
   ] as const;
   let panel = $state(0);
@@ -65,14 +65,7 @@
   <h2>How Pokémon Unwritten compares with other Pokémon games</h2>
   <p class="max-w-3xl">
     We compared 21 ROM hacks across eight generations to see which games put their longest fights on routes and which
-    saved them for major opponents. On Challenge, the average route team falls from <span>{data.vol1.routes[1]}</span>
-    Pokémon in Boundless Black 2 to <span>{data.routes[1]!.values[1]}</span> in the Unwritten base. At major battles,
-    the share of opposing Pokémon holding an item rises from
-    <span>{data.vol1.modes.Challenge.bosses[1]}</span>% to <span>{data.bosses[1]!.values[1]}</span>% in the Unwritten
-    base and
-    <span>{data.bosses[3]!.values[1]}</span>% across Unwritten’s <span>{data.unwritten.milestones}</span> trilogy
-    milestones, while Unwritten also raises route held-item coverage to <span>{data.routes[3]!.values[2]}</span>%
-    without inflating route party size.
+    saved them for major opponents.
   </p>
   <div
     class="grid grid-cols-2 gap-px overflow-hidden rounded-[8px] border border-solid border-border bg-border tabular-nums sm:grid-cols-4"
@@ -158,7 +151,6 @@
           {@const values = row.sets[panel]}
           <tr
             class={[
-              (row.name.startsWith('Unwritten base ·') || row.name.startsWith('Unwritten ·')) && 'ours',
               row.name.startsWith('Unwritten ·') && 'unwritten',
               row.name.startsWith('Boundless Black 2 ·') && 'baseline',
             ]}
@@ -237,7 +229,7 @@
     </thead>
     <tbody>
       {#each [data.vol2, data.vol1.species, ...data.groups] as group (group.name)}
-        <tr class={[group.name === data.vol2.name && 'ours', group.name === data.vol1.species.name && 'baseline']}>
+        <tr class={[group.name === data.vol2.name && 'unwritten', group.name === data.vol1.species.name && 'baseline']}>
           <th scope="row">{group.name}</th>
           <td>
             <span class="species-k">Mean BST gain</span>+{group.mean.toFixed(1)}
@@ -324,11 +316,6 @@
     background: color-mix(in oklch, var(--teal-fg) 10%, var(--card));
     font-weight: 700;
   }
-  tr.ours,
-  tr.ours th {
-    background: color-mix(in oklch, var(--primary) 11%, var(--card));
-    font-weight: 700;
-  }
   tr.unwritten,
   tr.unwritten th {
     background: color-mix(in oklch, var(--violet-border) 11%, var(--card));
@@ -345,9 +332,6 @@
   .track div {
     background: var(--info-fg);
     height: 100%;
-  }
-  .ours .track div {
-    background: var(--primary);
   }
   .unwritten .track div {
     background: var(--violet-border);
