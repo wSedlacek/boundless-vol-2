@@ -8,6 +8,7 @@ from tools.vol3 import build_vol3_pak as pak
 from tools.vol3.import_sinnoh_maps import message_words
 from tools.vol3.sinnoh_scripts import dialogue
 from tools.vol3.sinnoh_travel import DESTINATIONS
+from tools.vol3.vol3_layout import VOL3_SINNOH_HABITAT_TABLE_FILE as TABLE
 
 GRAPHICS = "a/0/8/4"
 PLACES = "a/0/8/5"
@@ -160,14 +161,10 @@ def records(archive, base, bank):
     return rows, patch_gen5_dialogue_table(bank, texts)
 
 
-def install(rom, archive, base, *, kanto):
+def install(rom, archive, base):
     graphics = pak.load_narc(rom, GRAPHICS)
     places = pak.load_narc(rom, PLACES)
     text = pak.load_narc(rom, TEXT)
-    if not kanto:
-        # Keep Kanto's two graphic slots and place table reserved in both layouts.
-        graphics.extend([b"", b""])
-        places.append(b"")
     if (len(graphics), len(places), len(text)) != (54, 5, 504):
         raise ValueError("Unexpected Vol. III Town Map resource slots")
     towns = {
@@ -312,7 +309,7 @@ def install_habitats(rom, base, groups, encounters, points):
     from tools.vol2.vol2_lib import build_habitat_file
 
     files = pak.load_narc(rom, "a/2/9/6")
-    if len(files) != 173 or len(groups) != 64:
+    if len(files) != TABLE or len(groups) != 64:
         raise ValueError("Unexpected Sinnoh Habitat List slots")
     files.append(b"")
     rows = bytearray()
@@ -336,12 +333,12 @@ def install_habitats(rom, base, groups, encounters, points):
             mapping.extend(struct.pack("<HH", zone, rep))
     if len(mapping) > 256 * 4:
         raise ValueError("Too many Sinnoh Habitat List aliases")
-    files[173] = (
+    files[TABLE] = (
         struct.pack("<4sHH", b"V3HB", len(groups), len(mapping) // 4) + rows + mapping
     )
     # One entry per species so common encounters do not dominate assignments.
     candidates = sorted(
-        {sp for page in files[174:] for (sp,) in struct.iter_unpack("<H26x", page[10:])}
+        {sp for page in files[TABLE + 1:] for (sp,) in struct.iter_unpack("<H26x", page[10:])}
     )
     if not 0 < len(candidates) <= 256:
         raise ValueError("Invalid Solaceon assignment pool")

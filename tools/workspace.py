@@ -307,6 +307,13 @@ def resolve_shared_dir(
     return local
 
 
+def rom_directories(platform: str) -> list[Path]:
+    roots = [base / "roms" for base in search_roots()]
+    if library := os.environ.get("BW2_ROM_DIR"):
+        roots.append(Path(library).expanduser())
+    return [directory for root in roots for directory in (root, root / platform)]
+
+
 def _find_vanilla_rom(
     explicit: str | Path | None,
     env_key: str,
@@ -317,15 +324,7 @@ def _find_vanilla_rom(
         candidates.append(Path(explicit).expanduser())
     if os.environ.get(env_key):
         candidates.append(Path(os.environ[env_key]).expanduser())
-    for base in search_roots():
-        for fn in filenames:
-            candidates.append(base / "roms" / fn)
-    for rom_dir in (
-        Path.home() / "ROMS" / "Pokémon" / "NDS",
-        Path.home() / "ROMS" / "Poke\u0301mon" / "NDS",
-        Path.home() / "ROMS" / "NDS",
-        Path.home() / "ROMS",
-    ):
+    for rom_dir in rom_directories("NDS"):
         for fn in filenames:
             candidates.append(rom_dir / fn)
 
@@ -359,11 +358,14 @@ def find_vanilla_white1(explicit: str | Path | None = None) -> Path | None:
 
 
 def find_sinnoh_rom(explicit: str | Path | None = None) -> Path | None:
-    if explicit and str(explicit).strip().lower() == "none":
-        return None
-    if os.environ.get("SINNOH_ROM", "").strip().lower() == "none":
-        return None
-    return _find_vanilla_rom(explicit, "SINNOH_ROM", _SINNOH_FILENAMES)
+    source = explicit or os.environ.get("SINNOH_ROM")
+    if source:
+        path = Path(source).expanduser()
+        return path if path.is_file() else None
+    return _find_vanilla_rom(None, "SINNOH_ROM", _SINNOH_FILENAMES)
+
+
+REFORGED_REQUIRED = "Vol. III requires Platinum Reforged v0.8.1-beta. Place it in roms/ or set SINNOH_ROM to its path."
 
 
 def find_boundless_black2(explicit: str | Path | None = None) -> Path | None:
@@ -463,6 +465,8 @@ def main() -> int:
     rom = finders[sys.argv[1]]()
     if rom:
         print(rom)
+    elif sys.argv[1] == "sinnoh":
+        print(REFORGED_REQUIRED, file=sys.stderr)
     return 0 if rom else 1
 
 

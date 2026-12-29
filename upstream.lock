@@ -99,7 +99,10 @@
       "url": "https://github.com/logdog2325/AdamantDiamond-LustrousPearl.git",
       "commit": "0da3c655fce67e4c3e951f69c655bb3079fff9d7",
       "optional": true,
-      "role": "Vol. III Sinnoh conversion reference and Platinum story checkpoints (Griseous Platinum 1.1.1).",
+      "name": "Griseous Platinum",
+      "author": "logdog2325",
+      "version": "1.1.1",
+      "role": "Vol. III Sinnoh conversion reference and Platinum story checkpoints.",
       "license": "MIT, copyright (c) 2026 logdog2325. See upstream LICENSE."
     },
     "platinum-reforged-anvil": {
@@ -108,7 +111,9 @@
       "tag": "v0.8.1-beta",
       "optional": true,
       "rom_sha256": "dd22cc4875e000b901aedc56ebe07dd2f09af13b88ef91804e878d25194783eb",
-      "role": "Vol. III Sinnoh reference. Field assets come from the local Platinum Reforged ROM.",
+      "name": "Platinum Reforged",
+      "author": "smoldice",
+      "role": "Anvil documents the patch format. Local Vol. III builds import Sinnoh maps, battle backgrounds and music from the pinned Platinum Reforged ROM.",
       "license": "See upstream LICENSE.md and NOTICE.md for scope and exclusions"
     },
     "platinum": {

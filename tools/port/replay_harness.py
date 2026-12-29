@@ -108,11 +108,6 @@ TARGETS = {
         'expected_save_size': SAVE_SIZE_VANILLA,
     },
 }
-TARGETS['sinnoh-debug'] = {
-    **TARGETS['boundless-vol3-debug'],
-    'cxi': BUILD / 'sinnoh/region/sinnoh-debug.cxi',
-    'cia_dir': BUILD / 'sinnoh/region/stage',
-}
 
 
 _ZONE_ID_TO_NAME_CACHE: dict[int, str] | None = None
@@ -588,10 +583,6 @@ def ensure_debug_cxi(target: dict) -> Path:
             f'Debug ELF not built: {elf}\n'
             f'Build it with: python3 tools/port/build_sdk.py --compat boundless-b2 --debug'
         )
-    if cxi == TARGETS['sinnoh-debug']['cxi']:
-        stage = json.loads((cia_dir / 'vol3_stage.json').read_text(encoding='utf-8'))
-        if stage['elf_sha256'] != sha256_bytes(elf.read_bytes()):
-            raise RuntimeError('Vol. III ELF changed. Restage Sinnoh with the matching battle backgrounds.')
     if not cia_dir.is_dir():
         common = build_cia.main_repo_root()
         if common is not None:
@@ -602,6 +593,14 @@ def ensure_debug_cxi(target: dict) -> Path:
                     cia_dir = shared_dir
             except ValueError:
                 pass
+    if target.get('compat') == 'boundless-vol3':
+        stage = json.loads((cia_dir / 'vol3_stage.json').read_text(encoding='utf-8'))
+        debug = json.loads((elf.parent / 'report.json').read_text(encoding='utf-8'))
+        mode = 'local' if debug.get('local_3d_bgs') else 'native'
+        if not stage.get('sinnoh') or stage.get('battle_bg_mode') != mode:
+            raise RuntimeError('Restage Vol. III with make 3ds-vol3-cia and the same LOCAL_3D_BGS setting.')
+        if mode == 'local':
+            stem = 'bb2_vol3_3d'
     rsf = cia_dir / f'{stem}.rsf'
     if not rsf.is_file():
         rsf_matches = sorted(cia_dir.glob('*.rsf'))
@@ -655,7 +654,10 @@ def ensure_debug_cxi(target: dict) -> Path:
     if not report.get('recipe', {}).get('final_rom_sha256'):
         pak = cia_dir / 'romfs' / f'{game}-nitrofs-1.pak'
         if pak.is_file():
-            key_h.update(sha256_file(pak).encode('ascii'))
+            digest = sha256_file(pak)
+            if compat_id == 'boundless-vol3' and digest != stage['pak_sha256']:
+                raise RuntimeError('Staged Vol. III game data changed. Run make 3ds-vol3-cia again.')
+            key_h.update(digest.encode('ascii'))
     cached_cxi = store_dir / f'{cxi.stem}-{key_h.hexdigest()[:16]}.cxi'
     if cached_cxi.is_file():
         try:

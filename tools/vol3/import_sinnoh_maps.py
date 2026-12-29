@@ -20,8 +20,7 @@ UPSTREAM = json.loads((ROOT / "upstream.lock").read_text())["sources"][
     "platinum-reforged-anvil"
 ]
 SOURCE_SHA256 = UPSTREAM["rom_sha256"]
-OUTPUT = ROOT / "build/sinnoh/maps.zip"
-LOCAL_DIR = ROOT / "build/sinnoh/vol3"
+OUTPUT = ROOT / "build/vol3/maps.zip"
 EMPTY = 0xFFFF
 ZONE_COUNT = 593
 SCHEMA = 102

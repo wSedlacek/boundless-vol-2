@@ -12,12 +12,18 @@ SPECIAL = {31: 228, 135: 614, 136: 616, 145: 635, 146: 636}
 PAGE_ORDER = {
     62: [1280 + z for z in (6, 96, 113, 317, 319, 321, 326, 329, 331, 337, 345, 348, 355, 365, 368,
          370, 374, 378, 383, 423, 387, 152, 154, 155, 157, 160, 191, 195, 200, 205, 214, 226, 412,
-         324, 333, 339, 346, 352, 354, 230, 232, 238, 253, 255, 263, 376, 240, 385, 229, 335)],
+         324, 333, 339, 346, 352, 354, 230, 232, 238, 253, 255, 263, 376, 240, 385, 229, 335,
+         166, 184, 218, 220)],
     63: [617, 622, 624, 1024, 1027, 1032, 1033, 1034, 1036, 1037, 1039, 1041, 1042, 1043, 1044,
          1045, 1046, 1048, 1049, 1050, 1052, 1053, 1054, 1055, 1061, 1079, 1080, 1092, 1108,
          1113, 1115, 1120, 1123, 1129, 1168, 1178, 1179, 1182, 1184, 1204, 1207, 1214, 1218,
          1219, 1222, 1224, 1225, 1228, 1234, 1238, 1246, 1247, 1249, 1252],
 }
+# The original 50 Act I pages and 54 Johto pages keep their stamp slots.
+PAST_STAMPS = [*range(70, 121), 175, 176, 177]
+# Overflow pages share the original dungeon's visit and Nuzlocke flags.
+EXTRA_PAGES = {166: range(166, 184), 184: range(184, 191),
+               218: (218, 219, 221, 222, 225), 220: (220, 223, 224)}
 METHODS = ('grass', 'dark_grass', 'rustling', 'surf', 'rippling_surf', 'super_rod', 'rippling_rod')
 
 
@@ -138,10 +144,15 @@ def compile_habitats(files, future, past, encounters, zone_struct, compile_past)
             ids = {z: eid for z, eid in zones.items() if eid in JOHTO}
         if links.keys() != ids.keys() or set(links.values()) != set(reps):
             raise ValueError(f'Incomplete habitat zone mapping in bank {table}')
-        for pos, (rep, file, _, slot) in enumerate(rows):
+        for pos, (rep, file, visit, slot) in enumerate(rows):
+            if table == 62:
+                # Old saves use Relic Castle and Victory Road's original flags on every floor.
+                owner = {166: 160, 184: 160, 218: 214, 220: 214}.get(rep - 1280, rep - 1280)
+                if visit != reps.index(1280 + owner):
+                    raise ValueError(f'Act I habitat flag changed for zone {rep}')
             entry = files[file]
             sources = [ids[z] for z, target in links.items() if target == rep]
-            if slot != (70 if table == 62 else 121) + pos or entry != page(sources, struct.unpack_from('<H', entry, 6)[0]):
+            if slot != (PAST_STAMPS[pos] if table == 62 else 121 + pos) or entry != page(sources, struct.unpack_from('<H', entry, 6)[0]):
                 raise ValueError(f'Invalid habitat at zone {rep}')
     if any(not 1 <= count(f) <= 30 for f in files[64:]):
         raise ValueError('Habitat page outside native species limits')

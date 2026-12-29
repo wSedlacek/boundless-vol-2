@@ -146,7 +146,9 @@ static inline uint16_t vol3_bw1_global_entry(uint16_t start, uint16_t scriptId)
 #define VOL3_SINNOH_DIANCIE_WORK 0x512Eu
 #define VOL3_SINNOH_ENAMORUS_WORK 0x512Fu
 #define VOL3_SINNOH_BADGE_TEXT_BANK 505u
-#define VOL3_SINNOH_HIDDEN_TABLE_FILE 239u
+#define VOL3_SINNOH_HABITAT_TABLE_FILE 177u
+#define VOL3_SINNOH_NEWS_FILE 242u
+#define VOL3_SINNOH_HIDDEN_TABLE_FILE 243u
 #define VOL3_SINNOH_BATTLEGROUND_WORK 0x5183u
 #define VOL3_SINNOH_HABITAT_WORK 0x5184u /* four visit words, then 24 stamp words through 519F */
 #define VOL3_BW1_HABITAT_TABLE_FILE 62u

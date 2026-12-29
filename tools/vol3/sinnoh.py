@@ -1,15 +1,12 @@
-"""Stage the Sinnoh field and a conditioned save in an isolated Vol. III debug build."""
+"""Import Sinnoh into Vol. III and generate conditioned saves for field tests."""
 
 from __future__ import annotations
 
-import argparse
 from collections import Counter
 from functools import partial
 import json
 from pathlib import Path
 import struct
-import subprocess
-import sys
 from zipfile import ZipFile
 
 from tools.vol3 import sinnoh_oreburgh as oreburgh, sinnoh_floaroma as floaroma
@@ -107,12 +104,11 @@ from tools.vol3.sinnoh_twinleaf import (
 )
 from tools.vol3.story_scripts import build_entity_table, STAGE_TRUE_ENDING, STAGE_ACT3_JOHTO
 from tools.vol3.vol3_layout import (
-    VOL3_KANTO_ZONE_BASE,
-    VOL3_KANTO_ZONE_COUNT,
     VOL3_SINNOH_BADGE_STAGES,
     VOL3_SINNOH_WIN_WORK,
     VOL3_SINNOH_ZONE_BASE as ZONE_BASE,
     VOL3_SINNOH_ZONE_COUNT,
+    VOL3_SINNOH_HIDDEN_TABLE_FILE,
 )
 from tools.vol2.vol2_lib import patch_gen5_dialogue_table
 from tools.vol3 import build_vol3_pak as pak
@@ -1121,73 +1117,6 @@ def install_weather(rom, zones, daily, encounter_calendar):
     pak.save_narc(rom, path, [bytes(days), bytes(records), encounter_calendar])
 
 
-def _overlay_sinnoh_wild_table(base_blob: bytes, spec: dict) -> bytes:
-    """Apply Vol. III Sinnoh curated slots onto a Platinum Reforged wild encounter record.
-
-    Preserves base encounter rates and any Platinum Old/Good Rod extension beyond byte 232.
-    """
-    buf = bytearray(base_blob)
-    if len(buf) < 232:
-        return base_blob
-
-    def write_group(slots, offset, count):
-        if not slots or len(slots) != count:
-            return
-        for idx, s in enumerate(slots):
-            packed = int(s["species"]) | (int(s.get("form", 0)) << 11)
-            struct.pack_into("<HBB", buf, offset + 4 * idx, packed, int(s["min_lv"]), int(s["max_lv"]))
-
-    gr = spec.get("grass_slots")
-    if gr and buf[0]:
-        write_group(gr, 8, 12)
-        buf[56:104] = buf[8:56]
-        buf[104:152] = buf[8:56]
-    sf = spec.get("surf_slots")
-    if sf and buf[3]:
-        write_group(sf, 152, 5)
-    rd = spec.get("super_rod_slots")
-    if rd and buf[5]:
-        write_group(rd, 192, 5)
-    return bytes(buf)
-
-
-def _apply_vol3_sinnoh_encounters(data: dict, wild_tables: list[bytes]) -> int:
-    """Overlay data/vol3/sinnoh_encounters.json onto Platinum Reforged wild tables by place name."""
-    spec_path = Path(__file__).resolve().parents[2] / "data" / "vol3" / "sinnoh_encounters.json"
-    if not spec_path.is_file():
-        return 0
-    doc = json.loads(spec_path.read_text(encoding="utf-8"))
-    by_norm = {}
-    for route in doc.get("routes", []):
-        nm = str(route["name"])
-        base_nm = nm.split(" (")[0].strip().lower()
-        by_norm.setdefault(nm.lower(), route)
-        by_norm.setdefault(base_nm, route)
-    places = data.get("places", [])
-    patched_eids = set()
-    for zone in data.get("zones", []):
-        wid = zone.get("wild", EMPTY)
-        if wid == EMPTY or wid >= len(wild_tables) or wid in patched_eids:
-            continue
-        lbl = zone.get("label", 0)
-        place = str(places[lbl]).strip().lower() if lbl < len(places) else ""
-        spec = by_norm.get(place) or by_norm.get(place.replace("é", "e"))
-        if spec is not None:
-            wild_tables[wid] = _overlay_sinnoh_wild_table(wild_tables[wid], spec)
-            patched_eids.add(wid)
-    return len(patched_eids)
-
-
-def _load_vol3_sinnoh_special_pools(default_honey, default_garden):
-    spec_path = Path(__file__).resolve().parents[2] / "data" / "vol3" / "sinnoh_encounters.json"
-    if not spec_path.is_file():
-        return default_honey, default_garden
-    doc = json.loads(spec_path.read_text(encoding="utf-8"))
-    h = tuple(int(r["species"]) for r in doc.get("honey_trees", []))
-    g = tuple(int(r["species"]) for r in doc.get("trophy_garden", []))
-    return (h if len(h) == 18 else default_honey), (g if len(g) == 16 else default_garden)
-
-
 def add_sinnoh(rom, archive_path=OUTPUT):
     def extend(path, additions):
         files = pak.load_narc(rom, path)
@@ -1197,10 +1126,6 @@ def add_sinnoh(rom, archive_path=OUTPUT):
         return first
 
     headers = bytearray(pak.load_narc(rom, "a/0/1/2")[0])
-    # Keep Sinnoh save locations stable when the optional Kanto ROM is absent.
-    kanto = len(headers) != VOL3_KANTO_ZONE_BASE * pak.ZONE_STRUCT.size
-    if not kanto:
-        headers.extend(headers[: pak.ZONE_STRUCT.size] * VOL3_KANTO_ZONE_COUNT)
     if len(headers) != ZONE_BASE * pak.ZONE_STRUCT.size:
         raise ValueError("Unexpected zone count before Sinnoh")
     with ZipFile(archive_path) as archive:
@@ -1219,7 +1144,7 @@ def add_sinnoh(rom, archive_path=OUTPUT):
 
         from tools.vol3 import sinnoh_badge_case
 
-        sinnoh_town_map.install(rom, archive, ZONE_BASE, kanto=kanto)
+        sinnoh_town_map.install(rom, archive, ZONE_BASE)
         sdat_fid = rom.filenames.idOf("swan_sound_data.sdat")
         merged_sdat, pt_bgm_map, pt_tracks = pak.merge_bgm_into_sdat(
             archive.read("sound/pl_sound_data.sdat"),
@@ -1229,7 +1154,6 @@ def add_sinnoh(rom, archive_path=OUTPUT):
         rom.files[sdat_fid] = merged_sdat
         honey = struct.unpack("<18I", archive.read("wild/honey.bin"))
         garden = struct.unpack("<16I", archive.read("wild/garden.bin"))
-        honey, garden = _load_vol3_sinnoh_special_pools(honey, garden)
         install_weather(
             rom,
             data["zones"],
@@ -1414,7 +1338,6 @@ def add_sinnoh(rom, archive_path=OUTPUT):
         entity_base = extend("a/1/2/6", entities)
         # Longer wild records are interpreted as seasonal tables by EncounterData_Load.
         sinnoh_wild = [archive.read(f"wild/{i}.bin") for i in range(183)]
-        _apply_vol3_sinnoh_encounters(data, sinnoh_wild)
         wild = [archive.read("wild/source/safari.bin")]
         wild.extend(sinnoh_wild)
         wild_base = extend("a/1/2/7", wild) + 1
@@ -1636,8 +1559,8 @@ def add_sinnoh(rom, archive_path=OUTPUT):
     )
     hidden_blob = stats.pop("hidden_table")
     habitats = pak.load_narc(rom, "a/2/9/6")
-    if len(habitats) != 239:
-        raise ValueError(f"Expected 239 habitat files before Sinnoh hidden table, got {len(habitats)}")
+    if len(habitats) != VOL3_SINNOH_HIDDEN_TABLE_FILE:
+        raise ValueError(f"Expected {VOL3_SINNOH_HIDDEN_TABLE_FILE} habitat files before Sinnoh hidden table, got {len(habitats)}")
     habitats.append(hidden_blob)
     pak.save_narc(rom, "a/2/9/6", habitats)
     return dict(
@@ -1649,6 +1572,7 @@ def add_sinnoh(rom, archive_path=OUTPUT):
         room_cameras=len(cameras),
         bgm_tracks=len(pt_tracks),
         source=SOURCE_SHA256,
+        upstream_commit=UPSTREAM["commit"],
         **stats,
     )
 
@@ -1685,20 +1609,7 @@ def spawn(
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--local-3d-bgs",
-        action="store_true",
-        help="Use the matching local Vol. II ROM and Vol. III debug ELF",
-    )
-    args = parser.parse_args()
-    result = pak.build_vol3_pak(
-        pak.vol2_rom(local_3d_bgs=args.local_3d_bgs),
-        pak.find_bw1_rom(),
-        DEBUG_DIR / "pak",
-        local_3d_bgs=args.local_3d_bgs,
-        sinnoh_debug=True,
-    )
+    DEBUG_DIR.mkdir(parents=True, exist_ok=True)
     from tools.vol3 import smoke_vol3_story as story
 
     story.build_vol3_story_save(
@@ -2244,21 +2155,6 @@ def main():
     spawn(DEBUG_DIR / "pickup.sav", ROUTE_202, 162, 808, 16, opening=18)
     spawn(DEBUG_DIR / "rematch.sav", 343, 166, 815, 16, opening=47, defeated=0)
     spawn(DEBUG_DIR / "trainer.sav", 343, 165, 817, 16)
-    subprocess.run(
-        [
-            sys.executable,
-            "tools/vol3/build_vol3_cia.py",
-            "--debug",
-            "--stage-only",
-            *(["--local-3d-bgs"] if args.local_3d_bgs else []),
-            "--pak",
-            result["pak_path"],
-            "--output-dir",
-            DEBUG_DIR / "stage",
-        ],
-        cwd=ROOT,
-        check=True,
-    )
 
 
 if __name__ == "__main__":

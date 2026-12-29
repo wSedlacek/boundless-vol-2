@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Extract official English Pokédex flavor entries from ALL mainline Pokémon games:
-  - Gen 1 (GB):  Red, Blue, Yellow  (direct ROM extraction from ~/ROMS/Pokémon/GB/)
-  - Gen 2 (GBC): Gold, Silver, Crystal (direct ROM extraction from ~/ROMS/Pokémon/GBC/)
-  - Gen 3 (GBA): Ruby, Sapphire, Emerald, FireRed, LeafGreen (direct ROM extraction from ~/ROMS/Pokémon/GBA/)
-  - Gen 4 (NDS): Diamond, Pearl, Platinum, HeartGold, SoulSilver (direct ROM extraction from ~/ROMS/Pokémon/NDS/)
-  - Gen 5 (NDS): Black, White, Black 2, White 2 (direct ROM extraction from ~/ROMS/Pokémon/NDS/)
+  - Gen 1 (GB):  Red, Blue, Yellow
+  - Gen 2 (GBC): Gold, Silver, Crystal
+  - Gen 3 (GBA): Ruby, Sapphire, Emerald, FireRed, LeafGreen
+  - Gen 4 (NDS): Diamond, Pearl, Platinum, HeartGold, SoulSilver
+  - Gen 5 (NDS): Black, White, Black 2, White 2
   - Gen 6–9:     X, Y, Omega Ruby, Alpha Sapphire, Sun, Moon, Ultra Sun, Ultra Moon,
                  Let's Go Pikachu/Eevee, Sword, Shield, BDSP, Legends: Arceus, Scarlet, Violet
                  (from cached PokeAPI official CSV in research/sources/pokeapi/)
@@ -29,31 +29,21 @@ import ndspy.rom
 
 from research.scripts.ingest_nds_roms import decode_gen5_text
 from research.scripts.init_db import DEFAULT_DB_PATH, init_db
+from tools.workspace import find_boundless_black2, rom_directories
 
 ROOT = Path(__file__).resolve().parents[2]
 POKEAPI_DIR = ROOT / 'research' / 'sources' / 'pokeapi'
 OUT_JSON = ROOT / 'research' / 'snapshots' / 'pokedex_entries_db.json'
-BB2_ROM = ROOT / 'roms' / 'boundless_black2.nds'
-
-
-def find_roms_root() -> Path:
-    """Resolve ~/ROMS/Pokémon regardless of NFC vs NFD Unicode normalization on macOS."""
-    home = Path.home() / 'ROMS'
-    if home.is_dir():
-        for child in home.iterdir():
-            if unicodedata.normalize('NFC', child.name).lower() == 'pokémon':
-                return child
-    return Path.home() / 'ROMS' / 'Pokémon'
+BB2_ROM = find_boundless_black2() or ROOT / 'roms' / 'boundless_black2.nds'
 
 
 def find_rom_file(subdir: str, target_nfc: str) -> Path | None:
-    d = find_roms_root() / subdir
-    if not d.is_dir():
-        return None
     want = unicodedata.normalize('NFC', target_nfc)
-    for child in d.iterdir():
-        if unicodedata.normalize('NFC', child.name) == want:
-            return child
+    for directory in rom_directories(subdir):
+        if directory.is_dir():
+            for child in directory.iterdir():
+                if unicodedata.normalize('NFC', child.name) == want and child.is_file():
+                    return child
     return None
 
 

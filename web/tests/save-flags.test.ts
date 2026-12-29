@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import fs from 'node:fs';
+import { casteliaSavePath } from './save-fixture';
 import {
   readHallOfFameCount,
   evaluateUnovaRematch,
@@ -187,11 +188,9 @@ describe('Special Trainer, Extended Item Flags & Next Story Objective', () => {
     expect(johtoMid.current?.id).toBe('st-j5');
   });
 
-  const realSavePath = '/Users/wsedlacek/Code/pokebw-3ds/build/save-collection/boundless-castelia-gym.sav';
-
-  if (fs.existsSync(realSavePath)) {
+  if (fs.existsSync(casteliaSavePath)) {
     test('reads all 40 custom PC box names from a real 1 MiB Boundless Black 2 save', () => {
-      const bytes = new Uint8Array(fs.readFileSync(realSavePath));
+      const bytes = new Uint8Array(fs.readFileSync(casteliaSavePath));
       const names = readCustomBoxNames(bytes);
 
       expect(names).not.toBeNull();

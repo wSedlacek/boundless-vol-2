@@ -14,7 +14,7 @@ from ndspy.narc import NARC
 
 from tools.port.banner3d.rom import file_from_pak
 from tools.vol3.field_events import entry_offset, script_entries
-from tools.vol3.import_sinnoh_maps import OUTPUT, ROOT, SCHEMA, SOURCE_SHA256
+from tools.vol3.import_sinnoh_maps import ROOT, SCHEMA, SOURCE_SHA256, UPSTREAM
 from tools.vol3 import (
     sinnoh_backgrounds,
     sinnoh_grotto as grotto,
@@ -37,7 +37,8 @@ from tools.vol3 import (
     sinnoh_veilstone as veilstone,
     sinnoh_pastoria as pastoria,
 )
-from tools.vol3.sinnoh import DEBUG_DIR, WARP, ZONE_BASE
+from tools.vol3.sinnoh import WARP, ZONE_BASE
+from tools.vol3.vol3_layout import VOL3_SINNOH_HABITAT_TABLE_FILE as TABLE, VOL3_SINNOH_NEWS_FILE
 from tools.vol3 import build_vol3_pak as pak
 from tools.vol3.sinnoh_sandgem import SANDGEM, LAB
 from tools.vol3.sinnoh_verity import LAKE_VERITY
@@ -628,18 +629,18 @@ def verify_areas(archive, narc, headers):
             page.setdefault(species, bytearray(3))[0] = 1
             expected[species - 1][slots[target]] |= 1
     files = narc("a/2/9/6")
-    magic, count, alias_count = struct.unpack_from("<4sHH", files[173])
+    magic, count, alias_count = struct.unpack_from("<4sHH", files[TABLE])
     if (magic, count, alias_count) != (b"V3HB", 64, len(visited)):
         raise ValueError("Unexpected Sinnoh habitat directory")
     split = 8 + count * 8
-    aliases = dict(struct.iter_unpack("<HH", files[173][split:]))
+    aliases = dict(struct.iter_unpack("<HH", files[TABLE][split:]))
     if aliases.keys() != visited:
         raise ValueError("Missing Sinnoh Habitat List zones")
     reps = set()
     for i, (zone, file, _, stamp) in enumerate(
-        struct.iter_unpack("<HBBB3x", files[173][8:split])
+        struct.iter_unpack("<HBBB3x", files[TABLE][8:split])
     ):
-        if file != 174 + i or stamp != 178 + i or zone not in visited:
+        if file != TABLE + 1 + i or stamp != 178 + i or zone not in visited:
             raise ValueError("Invalid Sinnoh habitat file or stamp")
         reps.add(zone)
         page = files[file]
@@ -661,7 +662,7 @@ def verify_areas(archive, narc, headers):
         ):
             raise ValueError(f"Wrong Habitat List alias for {zone}")
     pool = sorted({species for page in pages.values() for species in page})
-    if not 0 < len(pool) <= 256 or files[238] != struct.pack(f"<{len(pool)}H", *pool):
+    if not 0 < len(pool) <= 256 or files[VOL3_SINNOH_NEWS_FILE] != struct.pack(f"<{len(pool)}H", *pool):
         raise ValueError("News Press assignment pool differs from wild habitats")
     print(f"Verified {len(pool)} unique Solaceon News Press assignment species.")
     print(f"Verified {count} Sinnoh Habitat List pages covering {len(visited)} maps.")
@@ -2014,9 +2015,11 @@ def verify_seabreak(headers, matrices, lands, replacements):
         previous = point["y_world"]
 
 
-def verify_league(archive, headers, entities, scripts, parties):
+def verify_league(archive, headers, entities, scripts, parties, vol2_rom):
     from tools.vol3.kanto import NO_BLACKOUT
-    from tools.vol3.sinnoh_trainers import BLOCK, convert_party
+    from ndspy.rom import NintendoDSRom
+    from tools.vol3.sinnoh_trainers import BLOCK, convert_party, load_vol3_sinnoh_overrides, encode_vol3_sinnoh_override
+    from tools.vol2.vol2_lib import BB2Lookup
     from tools.vol3.vol3_layout import VOL3_SINNOH_TRAINER_BASE
     from tools.vol3.story_johto_siege import OP_TRAINER_BATTLE
 
@@ -2051,6 +2054,11 @@ def verify_league(archive, headers, entities, scripts, parties):
             "Hall of Fame registration must clear its trigger before saving"
         )
 
+    rom = NintendoDSRom.fromFile(vol2_rom)
+    lookup = BB2Lookup(rom)
+    personal = NARC(rom.getFileByName("a/0/1/6"))
+    moves = NARC(rom.getFileByName("a/0/2/1"))
+    overrides = load_vol3_sinnoh_overrides()
     officials = (*league.MEMBERS, league.CHAMPION)
     metadata, roster = [
         NARC(archive.read(f"trainers/{name}.narc")).files
@@ -2075,7 +2083,11 @@ def verify_league(archive, headers, entities, scripts, parties):
             trainer = VOL3_SINNOH_TRAINER_BASE + team - 1
             battle = struct.pack("<4H", OP_TRAINER_BATTLE, trainer, 0, NO_BLACKOUT)
             source = BLOCK + team
-            _, expected, _ = convert_party(metadata[source], roster[source])
+            meta, expected, _ = convert_party(metadata[source], roster[source])
+            if team in overrides:
+                _, expected, _ = encode_vol3_sinnoh_override(
+                    meta, overrides[team], trainer, lookup, personal, moves
+                )
             if battle not in scripts[header[4]] or parties[trainer] != expected:
                 raise ValueError(f"Wrong Reforged League team {team} in room {room}")
 
@@ -4065,7 +4077,8 @@ def verify_actors(headers, entities, scripts, graphics):
     return spawns
 
 
-def verify_package(folder, romfs, archive_path, stats_key):
+def verify_package(folder, romfs):
+    archive_path = folder / "maps.zip"
     name = "griseous-platinum"
     repo = resolve_upstream_dir(name)
     pin = json.loads((ROOT / "upstream.lock").read_text())["sources"][name]["commit"]
@@ -4085,10 +4098,12 @@ def verify_package(folder, romfs, archive_path, stats_key):
     with ZipFile(archive_path) as archive:
         data = json.loads(archive.read("manifest.json"))
     manifest = json.loads((folder / "vol3_pak_manifest.json").read_text())
-    stats = manifest["narc_stats"][stats_key]
+    stats = manifest["narc_stats"]["sinnoh"]
     if (
         data["schema"] != SCHEMA
         or data["source_sha256"] != SOURCE_SHA256
+        or data.get("upstream_commit") != UPSTREAM["commit"]
+        or stats.get("upstream_commit") != UPSTREAM["commit"]
         or stats["source"] != SOURCE_SHA256
         or stats["zone_base"] != ZONE_BASE
     ):
@@ -4172,7 +4187,7 @@ def verify_package(folder, romfs, archive_path, stats_key):
     rooms = verify_leader_results(headers, scripts)
     print(f"Verified blackout branches in {rooms} Gym leader room states.")
     with ZipFile(archive_path) as archive:
-        verify_league(archive, headers, entities, scripts, narc("a/0/9/2"))
+        verify_league(archive, headers, entities, scripts, narc("a/0/9/2"), manifest["vol2_rom"])
     print("Verified all five League lifts and ten first and repeat challenge parties.")
     verify_fight_area(headers, entities, scripts)
     print("Verified the Fight Area invitation and all three partner teams.")
@@ -4317,13 +4332,14 @@ def verify_package(folder, romfs, archive_path, stats_key):
                     script=script,
                 )
             )
-    out = folder.parent / "story-checkpoints.json"
+    out = folder / "story-checkpoints.json"
     out.write_text(json.dumps(dict(upstream=pin, checkpoints=rows), indent=2) + "\n")
     counts = Counter(r["match"] for r in rows)
     print(out, len(rows), counts)
     if counts["missing warp"] or counts["missing scene"]:
         raise SystemExit("Missing static warp or mapped scene in the Sinnoh package")
+    return pin
 
 
 if __name__ == "__main__":
-    verify_package(DEBUG_DIR / "pak", DEBUG_DIR / "stage/romfs", OUTPUT, "sinnoh_debug")
+    verify_package(ROOT / "build/vol3", ROOT / "build/cia-variants/boundless-vol3/romfs")

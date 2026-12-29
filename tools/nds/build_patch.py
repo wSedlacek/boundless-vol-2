@@ -2977,7 +2977,7 @@ def main():
     apply_bps_patch(bb2_str, DEF_BPS_PATH, DEF_BASE_ROM_PATH, DEF_EXPECTED_ROM_SHA256)
     bw1_path = find_vanilla_black1()
     assert bw1_path is not None, (
-        'Missing clean Pokémon Black/White 1 ROM (set BLACK1_ROM or place in ~/ROMS/Pokémon/NDS/)'
+        'Missing clean Pokémon Black/White 1 ROM (set BLACK1_ROM or place in roms/)'
     )
     rom_bb    = ndspy.rom.NintendoDSRom.fromFile(COL_BASE_ROM_PATH)
     rom_clean = ndspy.rom.NintendoDSRom.fromFile(bb2_str)
