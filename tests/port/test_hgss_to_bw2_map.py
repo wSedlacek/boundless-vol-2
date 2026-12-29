@@ -1039,6 +1039,17 @@ class TestHgssToBw2Map(unittest.TestCase):
         self.assertEqual(conv.lookup_nitro_dict(renamed, mat_off + p_rel, "b21p_0"), 1)
         self.assertIsNone(conv.lookup_nitro_dict(renamed, mat_off + t_rel, "wk_labo_a"))
 
+    def test_mixed_palette_merge_preserves_gx_palette_bases(self) -> None:
+        target = conv.NitroTexSet(palettes=[["door", 0, 1]], palette_data=b"\xff" * 8)
+        roof = bytes(range(32))
+        source = conv.read_nitro_tex_set(
+            _build_full_btx0_with_pixels([("tiles", bytes(32))], [("roof", roof)])
+        )
+        conv.merge_nitro_tex_set(target, source)
+        merged = conv.read_nitro_tex_set(conv.write_nitro_tex_set(target))
+        self.assertEqual(merged.palettes, [["door", 0, 1], ["roof", 16, 0]])
+        self.assertEqual(merged.palette_data[16:48], roof)
+
     def test_nitro_tex_set_roundtrip_and_collision_merge(self) -> None:
         img_same = bytes(range(32))
         img_a = b"\x11" * 32
