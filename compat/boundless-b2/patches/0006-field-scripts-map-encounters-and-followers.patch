@@ -2024,7 +2024,7 @@ index dc2e914918..3707508d20 100644
  
  const u8 *InfinityDungeon_GetTrainerClassShares(u16 rank, u8 version) {
 diff --git a/src/field/map/map.c b/src/field/map/map.c
-index 276110ce43..ffcb57faf0 100644
+index 276110ce43..075e2c6c5d 100644
 --- a/src/field/map/map.c
 +++ b/src/field/map/map.c
 @@ -91,6 +91,12 @@
@@ -2067,7 +2067,29 @@ index 276110ce43..ffcb57faf0 100644
  
              field->lightSystem = FieldLight_Create(lightsId, daySeconds, GameSystem_GetSeason(gsys), field->fog,
                                                     field->g3dLights, field->heapId);
-@@ -413,6 +430,7 @@ u32 FieldRoutine_MapLoad(GameSystem *gsys, Field *field) {
+@@ -398,7 +415,20 @@ u32 FieldRoutine_MapLoad(GameSystem *gsys, Field *field) {
+         field->weatherSystem = FieldWeather_Create(field->cameraSystem, field->lightSystem, field->fog,
+                                                    field->fogControl, GameData_GetFieldSoundSystem(field->gameData),
+                                                    GameSystem_GetSeason(gsys), HEAPID_FIELD_WEATHER);
+-        SetWeatherInit(field->weatherSystem, GetNowWeather(field->gameData), HEAPID_FIELD_WEATHER);
++        {
++            u16 initWeather = (u16)GetNowWeather(field->gameData);
++            if (!GetIsZoneMatrix0(field->zoneId) && !GetZoneFlagsEnableFlyFrom(field->zoneId) &&
++                (initWeather == WEATHER_FLAKE || initWeather == WEATHER_BLIZZARD ||
++                 initWeather == WEATHER_FLUTTER || initWeather == WEATHER_DIAMOND_DUST)) {
++                u16 zoneStatic = GetZoneEnvFlagsWeather(field->zoneId);
++                if (zoneStatic != WEATHER_FLAKE && zoneStatic != WEATHER_BLIZZARD &&
++                    zoneStatic != WEATHER_FLUTTER && zoneStatic != WEATHER_DIAMOND_DUST) {
++                    initWeather = WEATHER_SUNNY;
++                    SetNowWeather(field->gameData, WEATHER_SUNNY);
++                }
++            }
++            SetWeatherInit(field->weatherSystem, initWeather, HEAPID_FIELD_WEATHER);
++        }
+         Field_CheckGiveDiamondDustMedal(field);
+         season = GameData_GetSeason(field->gameData);
+         field->lensFlare = FieldLensFlare_Create(gsys, field->gameData, field->expObjSystem, season,
+@@ -413,6 +443,7 @@ u32 FieldRoutine_MapLoad(GameSystem *gsys, Field *field) {
          break;
      case MAP_LOAD_SYSTEMS:
          field->encounterSystem = EncounterSystem_Create(field);
@@ -2075,7 +2097,7 @@ index 276110ce43..ffcb57faf0 100644
          GameCommSystem_FieldCreate(GSYS_GetGameCommSystem(gsys), field);
          field->asyncProcManager = FieldAsyncProcManager_Create(field, field->heapId, 0x20);
          field->particleSystem = FieldParticle_Create(HEAPID_FIELD_PARTICLE);
-@@ -523,6 +541,7 @@ u32 FieldRoutine_Run(GameSystem *gsys, Field *field) {
+@@ -523,6 +554,7 @@ u32 FieldRoutine_Run(GameSystem *gsys, Field *field) {
          MI_SetMainMemoryPriority(MI_PROCESSOR_ARM7);
      }
      Field_UpdateGimmick(field);
@@ -2083,7 +2105,7 @@ index 276110ce43..ffcb57faf0 100644
      FieldEffects_Update(field->fieldEffects);
      if (field->unionEffect != NULL) {
          UnionEffect_Update(field->unionEffect);
-@@ -583,6 +602,7 @@ u32 FieldRoutine_MapUnload(GameSystem *gsys, Field *field) {
+@@ -583,6 +615,7 @@ u32 FieldRoutine_MapUnload(GameSystem *gsys, Field *field) {
      GameData *gameData;
  
      FunfestGimmick_DeleteSparkles(field->funfestGimmick);
@@ -2091,7 +2113,7 @@ index 276110ce43..ffcb57faf0 100644
      EncounterEffect_Free(field->encounterEffect);
      Field3DCutin_Free(field->g3dCutin);
      FieldParticle_Free(field->particleSystem);
-@@ -601,6 +621,7 @@ u32 FieldRoutine_MapUnload(GameSystem *gsys, Field *field) {
+@@ -601,6 +634,7 @@ u32 FieldRoutine_MapUnload(GameSystem *gsys, Field *field) {
      Field_TerminateGimmick(field);
      FieldLensFlare_Free(field->lensFlare);
      FieldExpObj_Free(field->expObjSystem);
@@ -2099,7 +2121,7 @@ index 276110ce43..ffcb57faf0 100644
      EncounterSystem_Free(field->encounterSystem);
      gameData = GSYS_GetGameData(gsys);
      GameData_SetLastSubscreen(gameData, FieldSubscreen_Free(field->subscreen));
-@@ -628,6 +649,10 @@ u32 FieldRoutine_MapUnload(GameSystem *gsys, Field *field) {
+@@ -628,6 +662,10 @@ u32 FieldRoutine_MapUnload(GameSystem *gsys, Field *field) {
      if (field->moneyWindow != NULL) {
          MessageBGPrinter_DeleteMessageWindow(field->moneyWindow);
      }
@@ -2110,7 +2132,7 @@ index 276110ce43..ffcb57faf0 100644
      if (field->messageBGSystem != NULL) {
          MessageBGPrinter_Delete(field->messageBGSystem);
      }
-@@ -1060,7 +1085,7 @@ void Field_InitActorSystem(Field *field) {
+@@ -1060,7 +1098,7 @@ void Field_InitActorSystem(Field *field) {
      field->actorSystem = actorSystem;
      FieldActorSystem_AttachField(actorSystem, field->heapId, gameData, field, field->g3DMapper, field->noGridMapper,
                                   &field->colorPostFX);
@@ -2119,7 +2141,24 @@ index 276110ce43..ffcb57faf0 100644
      FieldActorSystem_LoadCachedBillboardActor(field->actorSystem);
      FieldActorSystem_LoadStaticBillboardActor(
          actorSystem,
-@@ -1366,6 +1391,19 @@ void *Field_GetGimmickWorkBlock(Field *field, u32 password) {
+@@ -1194,6 +1232,16 @@ void Field_SwapWeather(Field *field, u32 zoneId) {
+ 
+     ResetWeather(field->gameSystem, zoneId);
+     weatherId = GetNowWeather(field->gameData);
++    if (!GetIsZoneMatrix0((u16)zoneId) && !GetZoneFlagsEnableFlyFrom((u16)zoneId) &&
++        (weatherId == WEATHER_FLAKE || weatherId == WEATHER_BLIZZARD ||
++         weatherId == WEATHER_FLUTTER || weatherId == WEATHER_DIAMOND_DUST)) {
++        u16 zoneStatic = GetZoneEnvFlagsWeather((u16)zoneId);
++        if (zoneStatic != WEATHER_FLAKE && zoneStatic != WEATHER_BLIZZARD &&
++            zoneStatic != WEATHER_FLUTTER && zoneStatic != WEATHER_DIAMOND_DUST) {
++            weatherId = WEATHER_SUNNY;
++            SetNowWeather(field->gameData, WEATHER_SUNNY);
++        }
++    }
+     if (weatherId != WEATHER_COUNT) {
+         FieldWeather_RequestChange(weather, weatherId);
+     }
+@@ -1366,6 +1414,19 @@ void *Field_GetGimmickWorkBlock(Field *field, u32 password) {
  }
  
  void FieldRenderPhase1_FieldMap(Field *field) {
@@ -2139,7 +2178,7 @@ index 276110ce43..ffcb57faf0 100644
      FieldFog_Flush(field->fog);
      FieldLight_Flush(field->lightSystem, FALSE);
      GFL_G3DCameraFlush(field->g3dCamera);
-@@ -1422,8 +1460,26 @@ void FieldRenderPhase2_FieldMap(Field *field) {
+@@ -1422,8 +1483,26 @@ void FieldRenderPhase2_FieldMap(Field *field) {
      NNS_G3dGlbFlushP();
      NNS_G3dGeFlushBuffer();
      FieldEffects_Draw(field->fieldEffects);
@@ -2961,6 +3000,40 @@ index ff56bfe9da..2ace60fa9a 100644
      FieldScriptEnv_SetPlayerGridEventTCB(env, tcb);
      VM_SetNativeCallback(vm, ScriptNative_WaterfallTCBWait);
      return TRUE;
+diff --git a/src/field/script/script_command_game_state.c b/src/field/script/script_command_game_state.c
+index a29b451232..7873e3036f 100644
+--- a/src/field/script/script_command_game_state.c
++++ b/src/field/script/script_command_game_state.c
+@@ -12,6 +12,8 @@
+ #include "field/script/script.h"
+ #include "field/script/script_command_game_state.h"
+ #include "field/script/script_trainer_script.h"
++#include "pml/pml_trainer_tool.h"
++#include "trainer_rematch.h"
+ #include "gfl/gfl_random.h"
+ #include "gfl/heap/heap.h"
+ #include "gfl/input/input_key.h"
+@@ -580,7 +582,19 @@ BOOL ScriptCommand_GameState_TrainerFlagGet(VM *vm, FieldScriptEnv *env) {
+     EventWork *eventWork = GameData_GetEventWork(FieldScriptEnv_GetGameData(env));
+     u16 trainerId = ScriptReadAny(vm, env);
+     u16 *result = ScriptReadVar(vm, env);
+-    *result = TrainerFlagGet(eventWork, trainerId);
++    u16 flag = TrainerFlagGet(eventWork, trainerId);
++    if (flag != 0) {
++        ScriptWork *work = FieldScriptEnv_GetScriptWork(env);
++        u16 scriptId = work != NULL ? ScriptWork_GetSCRID(work) : 0;
++        if (scriptId >= 3000 && scriptId < 7000) {
++            u32 heals = TrainerData_GetParam(trainerId, TRAINER_PARAM_HEALS);
++            u32 reward = TrainerData_GetParam(trainerId, TRAINER_PARAM_REWARD_ITEM);
++            if (bb2_trainer_rematch_eligible(scriptId, trainerId, heals, reward)) {
++                flag = 0;
++            }
++        }
++    }
++    *result = flag;
+     return FALSE;
+ }
+ 
 diff --git a/src/field/script/script_command_hidden_hollow.c b/src/field/script/script_command_hidden_hollow.c
 index c798f32006..bd55151b7a 100644
 --- a/src/field/script/script_command_hidden_hollow.c

@@ -27,6 +27,8 @@ Imported into `boundless-vol-2` as a clean snapshot from `pokebw-3ds` (`wSedlace
 The hardware, program, pack, builder, and build-support imports come from Ezequiel Luppino's GPL-3.0 Black 2 port at the revision in [upstream.lock](upstream.lock), derived from GabeSud0's `pokeplatinum-3ds`. File-level provenance is recorded in `3ds_port/nitro/UPSTREAM.json` and `3ds_port/UPSTREAM_*.json`; embedded third-party notices remain authoritative for their files (including the dual-license notice in `third_party/stb_image.h` and the MIT license notice in `third_party/pl_mpeg.h` by Dominic Szablewski). Upstream projects and references:
 
 - [Griseous Platinum in Adamant Diamond & Lustrous Pearl](https://github.com/logdog2325/AdamantDiamond-LustrousPearl) by logdog2325 ([MIT](LICENSES/Griseous-Platinum.txt)) informed the Vol. III lighting, stair and trainer portrait conversions and provides the optional story checkpoints.
+- [Platinum Reforged](https://github.com/smoldice/platinum-reforged-anvil) by smoldice supplies the Sinnoh maps, music, and battle backgrounds reused across Vol. III when built with a local Platinum Reforged ROM.
+- [Boundless-Black-2-Native-PC](https://github.com/Millennium005/Boundless-Black-2-Native-PC) by Millennium005 (`v1.0.27–v1.0.30`): six handmade 3D battle stages (`patches/nds/pc_battle_bgs/`), updated layered Mega Evolution animation assets (`compat/boundless-b2/assets/mega_anim.bin`), and overworld lighting/atmosphere polish (night glowing lamps/windows, indoor snow suppression, grounded indoor shadows).
 - [pokebw2](https://github.com/fuddlesworth/pokebw2): the decompilation (fetched at build time, not vendored).
 - [Black-And-White-2-3DS](https://github.com/EzequielLuppino/Black-And-White-2-3DS) (Ezequiel Luppino): hardware layer, pipeline, data pack reader, and builder.
 - [Pokemon-Black2-White2-New3ds](https://github.com/unowncollectables/Pokemon-Black2-White2-New3ds): save-field alignment, map-load cache, fog, and logging techniques.
@@ -47,7 +49,9 @@ magickappy has not endorsed it. Vol. III is built from the Vol. II ROM, so the s
 - **mymicrowaveisdry-web** — Extra Patch Collection
 - **Background_Border_33 and rep0mancer** — Definitive Edition moves, learnsets and TMs
 - **Background_Border_33** — shared the Overworld Encounters patch
-- **teezgo** — Complete OST Patch and Battle Transitions V28 (35 legendary cut-ins)
+- **teezgo** — Complete OST Patch (`2026-12-28`, 36 trainer + 39 legendary/mythical themes) and Battle Transitions V32.3 (84 legendary, mythical, and Ultra Beast cut-ins)
+- **Millennium005** — Boundless Black 2 Native PC (`v1.0.27–v1.0.30`): six handmade 3D battle stages (`patches/nds/pc_battle_bgs/`), updated Mega Evolution animation assets (`compat/boundless-b2/assets/mega_anim.bin`), and 3DS overworld lighting/atmosphere polish
+- **mnghhub** — [bb2-hardcore](https://github.com/mnghhub/bb2-hardcore) inspired Talk-to-Rematch for beaten generic field trainers (original clean-room C implementation in `shared/trainer_rematch.h`, `nds/payload/trainer_rematch.c`, and `compat/boundless-b2/`)
 - **CharizardMT** — Co-wrote the story with William Sedlacek and contributed many of its ideas. His Boundless Black 2 Deluxe Edition patch supplied the jukebox catalog (242 tracks in 11 categories), 130 dialogue and tournament text edits, and corrections to dialogue and truncated Pokédex entries.
 - **B4Ya** — Community Guide and [BB2-LiveSync](LICENSES/BB2-LiveSync.txt)
 

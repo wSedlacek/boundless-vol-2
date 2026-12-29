@@ -850,7 +850,7 @@ index 250579b790..c8005e4258 100644
  
  static const u16 sGenesectDrives[] = { ITEM_DOUSE_DRIVE, ITEM_SHOCK_DRIVE, ITEM_BURN_DRIVE, ITEM_CHILL_DRIVE };
 diff --git a/src/battle/client/client.c b/src/battle/client/client.c
-index 666c9f4af1..c846a1309c 100644
+index 666c9f4af1..2cffecac8f 100644
 --- a/src/battle/client/client.c
 +++ b/src/battle/client/client.c
 @@ -1,5 +1,10 @@
@@ -1165,7 +1165,19 @@ index 666c9f4af1..c846a1309c 100644
              return TRUE;
          }
          break;
-@@ -7022,7 +7001,7 @@ static BOOL BattleClient_ScChangeForm(BattleClient *client, s32 *seq, const u32
+@@ -7017,18 +6996,31 @@ enum {
+ };
+ 
+ static BOOL BattleClient_ScChangeForm(BattleClient *client, s32 *seq, const u32 *args) {
++    int megaRes = bb2_mega_sc_change_form_step(client->mainModule, client->pokemonCon, client->viewCore,
++                                               seq, (u8)args[0], (u8)args[1],
++                                               BattleClient_IsChapterSkipping(client));
++    if (megaRes >= 0) {
++        return megaRes > 0 ? TRUE : FALSE;
++    }
++
+     switch (*seq) {
+     case CHANGE_FORM_SEQUENCE_START: {
          u8 pos = BattlePositionToViewPosition(client->mainModule,
                                                MonIDToBattlePosition(client->mainModule, client->pokemonCon, args[0]));
  
@@ -1173,6 +1185,18 @@ index 666c9f4af1..c846a1309c 100644
 +        bb2_change_form_wrapped(GetPokemonParam(client->pokemonCon, args[0]), args[1], FALSE);
          BattleViewCore_StartFormChange(client->viewCore, pos);
          (*seq)++;
+         break;
+     }
+     case CHANGE_FORM_SEQUENCE_WAIT:
+         if (BattleViewCore_WaitFormChange(client->viewCore)) {
++            if (!BattleClient_IsChapterSkipping(client)) {
++                u8 pos = BattlePositionToViewPosition(
++                    client->mainModule,
++                    MonIDToBattlePosition(client->mainModule, client->pokemonCon, args[0]));
++                BattleViewMultiCellSprite_PlayCry(BattleViewEffect_GetMultiCellSprite(), pos, 0, 127, 0, 0, 0);
++            }
+             (*seq)++;
+         }
          break;
 diff --git a/src/battle/facility/facility_tool.c b/src/battle/facility/facility_tool.c
 index 3d5de36f6c..47c5c8d7de 100644
@@ -3906,6 +3930,37 @@ index f3aa87f6e3..93103e1f52 100644
 +StringBuf *BB2_BattleViewCore_GetStringBuffer(BattleViewCore *core) {
 +    return core != NULL ? core->stringBuffer : NULL;
 +}
+diff --git a/src/battle/view/view_field.c b/src/battle/view/view_field.c
+index a7549e3287..3ca250fb6a 100644
+--- a/src/battle/view/view_field.c
++++ b/src/battle/view/view_field.c
+@@ -14,6 +14,9 @@
+ #include "move_effect/move_effect_battle_view_effect.h"
+ #include "nitro/fx.h"
+ #include "nnsys/g3d.h"
++#ifdef SDK_PORT_3DS
++#include <nitro_port_gx3d.h>
++#endif
+ 
+ #define BATTLE_VIEW_FIELD_RESOURCE_NONE 0xffff
+ 
+@@ -303,6 +306,16 @@ void BattleViewField_Main(BattleViewField *field) {
+ void BattleViewField_Draw(BattleViewField *field) {
+     if (!field->hidden) {
+         GFL_G3DSystemDrawObj(field->actor, &field->status);
++#ifdef SDK_PORT_3DS
++        if (NitroPort_MegaAnimActive()) {
++            /* Complete half-cylinder BW2 battle skyboxes into a seamless 360-degree
++             * backdrop during the Mega Evolution camera turn-around. */
++            SRTMatrix backStatus = field->status;
++            backStatus.translation.y -= FX32_CONST(0.06);
++            MTX_RotY33_(&backStatus.rotation, FX_SinIdx(0x8000), FX_CosIdx(0x8000));
++            GFL_G3DSystemDrawObj(field->actor, &backStatus);
++        }
++#endif
+     }
+ }
+ 
 diff --git a/src/battle/view/view_gauge.c b/src/battle/view/view_gauge.c
 index 4ed766c837..361c57ea3f 100644
 --- a/src/battle/view/view_gauge.c
@@ -4225,7 +4280,7 @@ index 3512e5bf1e..819e8e1b96 100644
  
  void BattleViewMultiCellSprite_AddPokemon(BattleViewMultiCellSprite *work, PartyPkm *pkm, int pos) {
 diff --git a/src/move_effect/move_effect_battle_view_effect.c b/src/move_effect/move_effect_battle_view_effect.c
-index 80f11c638a..c656904ff2 100644
+index 80f11c638a..22afaa7eb2 100644
 --- a/src/move_effect/move_effect_battle_view_effect.c
 +++ b/src/move_effect/move_effect_battle_view_effect.c
 @@ -4,8 +4,10 @@
@@ -4239,17 +4294,20 @@ index 80f11c638a..c656904ff2 100644
  #include "battle/battle_main.h"
  #include "battle/battle_pokemon_param.h"
  #include "battle/view/view_ball_gauge.h"
-@@ -43,6 +45,9 @@
+@@ -43,6 +45,12 @@
  #include "system/player/player_my_status.h"
  #include "system/sound/sound_system.h"
  #include "system/ui/ui_palette_anim.h"
 +#include "bb2_battle_info.h"
++#ifdef __3DS__
++#include <nitro_port_gx3d.h>
++#endif
 +#include "bb2_battle_ext.h"
 +#include "bb2_collection.h"
  #include "system/zone/zone_field_light_status.h"
  
  // Built by BattleViewEffect_Create (swan's name), 0x34 bytes, copied into the work by the init
-@@ -316,22 +321,32 @@ void BattleViewEffect_Init(BattleViewEffectSetup *setup, Font *font, HeapID heap
+@@ -316,22 +324,32 @@ void BattleViewEffect_Init(BattleViewEffectSetup *setup, Font *font, HeapID heap
          BattleViewMultiCellSprite_SetShadows(sBattleViewEffect->multiCellSprite, 1);
      }
  
@@ -4286,7 +4344,7 @@ index 80f11c638a..c656904ff2 100644
                                     heapId, setup->studioMode, setup->studioField, setup->alternateFieldVariant);
      }
      if (bgData[setup->fieldEnv.bgType].light) {
-@@ -388,6 +403,7 @@ void BattleViewEffect_Exit(void) {
+@@ -388,6 +406,7 @@ void BattleViewEffect_Exit(void) {
          BattleViewField_Delete(sBattleViewEffect->field);
          BattleViewCamera_Delete(sBattleViewEffect->camera);
          BattleViewCellActor_Delete(sBattleViewEffect->cellActor);
@@ -4294,7 +4352,7 @@ index 80f11c638a..c656904ff2 100644
          BattleViewGauge_Delete(sBattleViewEffect->gauge);
          BattleViewTimer_Delete(sBattleViewEffect->timer);
          BattleViewBg_Delete(sBattleViewEffect->bg);
-@@ -403,6 +419,10 @@ void BattleViewEffect_Exit(void) {
+@@ -403,6 +422,10 @@ void BattleViewEffect_Exit(void) {
  
  void BattleViewEffect_Main(void) {
      if (sBattleViewEffect != NULL) {
@@ -4305,7 +4363,7 @@ index 80f11c638a..c656904ff2 100644
          sBattleViewEffect->executing = BattleViewEffectVM_Main(sBattleViewEffect->effectVM);
          BattleViewEffect_UpdateIdleEffect();
          GFL_TCBManagerUpdate(sBattleViewEffect->tcbManager);
-@@ -411,6 +431,20 @@ void BattleViewEffect_Main(void) {
+@@ -411,16 +434,45 @@ void BattleViewEffect_Main(void) {
          BattleViewField_Main(sBattleViewEffect->field);
          BattleViewCamera_Main(sBattleViewEffect->camera);
          BattleViewGauge_Update(sBattleViewEffect->gauge);
@@ -4326,7 +4384,15 @@ index 80f11c638a..c656904ff2 100644
          BattleViewCellActor_Draw(sBattleViewEffect->cellActor);
          GFL_G3DSystemReset();
          GFL_G3DSystemMtxViewFlush();
-@@ -420,7 +454,16 @@ void BattleViewEffect_Main(void) {
+         BattleViewStage_Draw(sBattleViewEffect->stage);
+         BattleViewField_Draw(sBattleViewEffect->field);
++#ifdef __3DS__
++        NitroPort_Gx3dMegaActor(1);
++#endif
+         BattleViewMultiCellSprite_Draw(sBattleViewEffect->multiCellSprite);
++#ifdef __3DS__
++        NitroPort_Gx3dMegaActor(0);
++#endif
          // The game reads the polygon list RAM count before each of these and drops it, likely what is left of a debug
          // print of the counts
          reg_G3X_LISTRAM_COUNT;
@@ -4344,7 +4410,7 @@ index 80f11c638a..c656904ff2 100644
          reg_G3X_LISTRAM_COUNT;
          GFL_G3DSystemRequestSwapBuffers();
      }
-@@ -478,6 +521,8 @@ void BattleViewEffect_StartAtkDef(u32 atkPosition, u32 defPosition, u32 effectNu
+@@ -478,6 +530,8 @@ void BattleViewEffect_StartAtkDef(u32 atkPosition, u32 defPosition, u32 effectNu
  }
  
  void BattleViewEffect_StartMove(const BattleViewMoveEffectParam *param) {
@@ -4353,7 +4419,7 @@ index 80f11c638a..c656904ff2 100644
      if (!BattleViewEffect_IsBusy()) {
          BattleViewEffectVMParam vmParam;
  
-@@ -486,7 +531,7 @@ void BattleViewEffect_StartMove(const BattleViewMoveEffectParam *param) {
+@@ -486,7 +540,7 @@ void BattleViewEffect_StartMove(const BattleViewMoveEffectParam *param) {
          vmParam.variant = param->variant;
          vmParam.param2 = param->effectParam2;
          BattleViewEffectVM_Start(sBattleViewEffect->effectVM, param->attackerPosition, param->targetPosition,
@@ -4362,7 +4428,7 @@ index 80f11c638a..c656904ff2 100644
          sBattleViewEffect->executing = TRUE;
      } else {
          BattleViewEffectQueued *queued =
-@@ -496,7 +541,7 @@ void BattleViewEffect_StartMove(const BattleViewMoveEffectParam *param) {
+@@ -496,7 +550,7 @@ void BattleViewEffect_StartMove(const BattleViewMoveEffectParam *param) {
              GFL_HeapAllocate(sBattleViewEffect->heapId, sizeof(BattleViewEffectVMParam), TRUE, "btlv_effect.c", 0x2dd);
          queued->atkPosition = param->attackerPosition;
          queued->defPosition = param->targetPosition;
@@ -4371,7 +4437,7 @@ index 80f11c638a..c656904ff2 100644
          queued->param->target = param->target;
          queued->param->variant = param->variant;
          queued->param->param2 = param->effectParam2;
-@@ -1085,6 +1130,11 @@ BOOL BattleViewEffect_IsBagEnabled(void) {
+@@ -1085,6 +1139,11 @@ BOOL BattleViewEffect_IsBagEnabled(void) {
  
      if (sBattleViewEffect->setup.mainModule != NULL) {
          result = IsBagEnabled(sBattleViewEffect->setup.mainModule);

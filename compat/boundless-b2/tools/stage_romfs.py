@@ -175,6 +175,20 @@ def _extract_ost_wild_bgm_al4(al4_addr: int, al4: bytes) -> tuple[int, bytes] | 
             break
         entries += struct.pack("<HH", species, bgm & 0x0FFF)
         count += 1
+    # OST 2026-12-28+ appends a 4-entry overflow table at 0x02221BA0 dispatched by
+    # `add r3, pc, #16; movs r2, #N` (0xA304 0x22<N>) at 0x02221B8C.
+    ext_sig_off = 0x02221B8C - al4_addr
+    ext_tbl_off = 0x02221BA0 - al4_addr
+    if 0 <= ext_sig_off and ext_sig_off + 4 <= len(al4):
+        if al4[ext_sig_off : ext_sig_off + 2] == b"\x04\xa3" and al4[ext_sig_off + 3] == 0x22:
+            ext_count = al4[ext_sig_off + 2]
+            if ext_tbl_off + ext_count * 4 <= len(al4):
+                for off in range(ext_tbl_off, ext_tbl_off + ext_count * 4, 4):
+                    species, bgm = struct.unpack_from("<HH", al4, off)
+                    if species == 0:
+                        break
+                    entries += struct.pack("<HH", species, bgm & 0x0FFF)
+                    count += 1
     return (count, bytes(entries)) if count > 0 else None
 
 
@@ -237,6 +251,15 @@ def stage_extra_romfs(patched_rom_bytes: bytes, romfs_dir: Path) -> dict:
             "payload_size": len(w_bytes),
             "crc32": f"0x{crcw:08x}",
             "sha256": hashlib.sha256(hdrw + w_bytes).hexdigest(),
+        }
+
+    mega_src = Path(__file__).resolve().parents[1] / "assets" / "mega_anim.bin"
+    if mega_src.is_file():
+        mega_bytes = mega_src.read_bytes()
+        (romfs_dir / "mega_anim.bin").write_bytes(mega_bytes)
+        staged["mega_anim.bin"] = {
+            "payload_size": len(mega_bytes),
+            "sha256": hashlib.sha256(mega_bytes).hexdigest(),
         }
 
     return staged

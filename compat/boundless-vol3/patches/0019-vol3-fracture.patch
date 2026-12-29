@@ -159,7 +159,7 @@ index 6e7bb4e352..9de36ea20a 100644
          return STEP_OPEN;
      }
 diff --git a/src/battle/client/client.c b/src/battle/client/client.c
-index c846a1309c..79c7465fa2 100644
+index 2cffecac8f..f56c70d1d9 100644
 --- a/src/battle/client/client.c
 +++ b/src/battle/client/client.c
 @@ -5,6 +5,7 @@
@@ -475,10 +475,10 @@ index d0bbd54771..599a8ccd8d 100644
      *EventWork_GetWorkPtr(eventWork, EVENT_WORK_ROUTE_3_CALL_OUT_STATE) = 0;
  }
 diff --git a/src/field/map/map.c b/src/field/map/map.c
-index c7e2f3cff2..d8dfa705cd 100644
+index 3dbbae03ab..f85fb89103 100644
 --- a/src/field/map/map.c
 +++ b/src/field/map/map.c
-@@ -894,7 +894,7 @@ void Field_SetMoneyWindow(Field *field, MoneyWindow *moneyWindow) {
+@@ -907,7 +907,7 @@ void Field_SetMoneyWindow(Field *field, MoneyWindow *moneyWindow) {
  }
  
  DayCare *Field_GetDayCare(Field *field) {

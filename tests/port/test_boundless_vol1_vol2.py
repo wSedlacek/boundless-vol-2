@@ -1146,6 +1146,43 @@ int main(void) {
             )
             subprocess.run([str(exe)], check=True)
 
+    def test_trainer_rematch_shared_rules(self):
+        """Shared trainer_rematch.h enables talk-to-rematch for beaten generic field trainers
+        while keeping story/custom scripts, healers, and prize-item givers untouched."""
+        import subprocess
+        import tempfile
+
+        fixture = r'''
+#include <assert.h>
+#include <stdint.h>
+#include "trainer_rematch.h"
+
+int main(void) {
+    assert(bb2_trainer_rematch_eligible(3042u, 42u, 0u, 0u) == 1);
+    assert(bb2_trainer_rematch_eligible(5042u, 42u, 0u, 0u) == 1);
+    assert(bb2_trainer_rematch_eligible(3042u, 42u, 1u, 0u) == 0); /* Doctor/Nurse healer */
+    assert(bb2_trainer_rematch_eligible(3042u, 42u, 0u, 17u) == 0); /* Prize item giver */
+    assert(bb2_trainer_rematch_eligible(3042u, 99u, 0u, 0u) == 0); /* Mismatched trainerId */
+    assert(bb2_trainer_rematch_eligible(100u, 42u, 0u, 0u) == 0);  /* Story / custom script */
+    assert(bb2_trainer_rematch_eligible(3000u, 0u, 0u, 0u) == 0);  /* trainerId 0 */
+    return 0;
+}
+'''
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            src = root / "fixture_rematch.c"
+            exe = root / "fixture_rematch"
+            src.write_text(fixture)
+            subprocess.run(
+                [
+                    "cc", "-std=c99", "-O2", "-Wall", "-Wextra", "-Werror",
+                    "-I" + str(ROOT / "shared"),
+                    str(src), "-o", str(exe),
+                ],
+                check=True,
+            )
+            subprocess.run([str(exe)], check=True)
+
 
 if __name__ == "__main__":
     unittest.main()

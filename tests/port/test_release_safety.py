@@ -257,7 +257,7 @@ class ReleaseSafetyTests(unittest.TestCase):
             hdr = struct.pack('<4sHHIHH', b'NARC', 0xFFFE, 0x0100, 16 + len(btaf), 16, 1)
             return hdr + bytes(btaf)
 
-        native_bg = make_narc([4] * 593)
+        native_bg = make_narc([4] * release_cia.NATIVE_BATTLE_BG_FILE_COUNT)
         native_tbl = make_narc([release_cia.NATIVE_BATTLE_BG_TABLE_MEMBER0_BYTES, 16, 16])
         release_cia._assert_standard_battle_bg_narcs(native_bg, native_tbl, 'native.nds')
 

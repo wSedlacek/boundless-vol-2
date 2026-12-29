@@ -285,6 +285,14 @@
       "dst": "include/gym_field_rules.h"
     },
     {
+      "src": "shared/trainer_rematch.h",
+      "dst": "include/trainer_rematch.h"
+    },
+    {
+      "src": "shared/pc_battle_bgs.h",
+      "dst": "include/pc_battle_bgs.h"
+    },
+    {
       "src": "src/bb2_transitions.h",
       "dst": "include/bb2_transitions.h"
     },

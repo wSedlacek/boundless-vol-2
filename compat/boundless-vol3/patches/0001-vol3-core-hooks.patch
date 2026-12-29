@@ -26,10 +26,10 @@ index e8d7fc5a65..15c74ce961 100644
  
  struct MapReplace {
 diff --git a/port/game/resident/main_3ds.c b/port/game/resident/main_3ds.c
-index c14bb4eee3..6dcd038cce 100644
+index b1d0d5e7c9..a0337cd8c7 100644
 --- a/port/game/resident/main_3ds.c
 +++ b/port/game/resident/main_3ds.c
-@@ -753,7 +753,43 @@ static void InitRuntimePaths(void)
+@@ -777,7 +777,43 @@ static void InitRuntimePaths(void)
              }
          }
          {
@@ -74,7 +74,7 @@ index c14bb4eee3..6dcd038cce 100644
              char ver_buf[128];
              ver_buf[0] = '\0';
              FILE *vf = fopen("romfs:/compat_version.txt", "rb");
-@@ -764,10 +800,13 @@ static void InitRuntimePaths(void)
+@@ -788,10 +824,13 @@ static void InitRuntimePaths(void)
                  fclose(vf);
              }
              sCompatRomfsErr[0] = '\0';
@@ -1307,7 +1307,7 @@ index 94efb6f9bb..47a533f563 100644
  
  BOOL Field_CheckGimmickID(Field *field, u32 id) {
 diff --git a/src/field/map/map.c b/src/field/map/map.c
-index ffcb57faf0..70d3324f3a 100644
+index 075e2c6c5d..9ebe4408dc 100644
 --- a/src/field/map/map.c
 +++ b/src/field/map/map.c
 @@ -27,6 +27,7 @@
@@ -1318,7 +1318,7 @@ index ffcb57faf0..70d3324f3a 100644
  #include "field/map/map_build_model.h"
  #include "field/map/map_control_hybrid.h"
  #include "field/map/map_controller.h"
-@@ -455,6 +456,16 @@ u32 FieldRoutine_MapSpawnFinish(GameSystem *gsys, Field *field) {
+@@ -468,6 +469,16 @@ u32 FieldRoutine_MapSpawnFinish(GameSystem *gsys, Field *field) {
      switch (field->subroutinePhase) {
      case MAP_SPAWN_FIRST_FRAME:
          FieldG3DMapper_UpdateSync(field->g3DMapper);
@@ -1520,10 +1520,10 @@ index bbd2ccea0d..393361ceb9 100644
  
      GFL_StringBufLoadFixedString(stringBuffer, name, 8);
 diff --git a/src/field/script/script_command_game_state.c b/src/field/script/script_command_game_state.c
-index a29b451232..305cb1881e 100644
+index 7873e3036f..3c0bfe1bb7 100644
 --- a/src/field/script/script_command_game_state.c
 +++ b/src/field/script/script_command_game_state.c
-@@ -35,9 +35,15 @@
+@@ -37,9 +37,15 @@
  #include "system/save_data/save_data_pokedex.h"
  #include "system/save_data/save_data_save_control.h"
  #include "system/zone/zone_data.h"
@@ -1539,7 +1539,7 @@ index a29b451232..305cb1881e 100644
  #if defined(BLACK2)
      *value = VERSION_BLACK2;
  #else
-@@ -174,6 +180,10 @@ BOOL ScriptCommand_GameState_TrainerCardHasBadge(VM *vm, FieldScriptEnv *env) {
+@@ -176,6 +182,10 @@ BOOL ScriptCommand_GameState_TrainerCardHasBadge(VM *vm, FieldScriptEnv *env) {
  
      value = ScriptReadVar(vm, env);
      badgeId = ScriptReadAny(vm, env);
@@ -1550,7 +1550,7 @@ index a29b451232..305cb1881e 100644
      gameData = FieldScriptEnv_GetGameData(env);
      card = getTrainerCardDataBlkAddress(gameData);
      *value = isBadgeObtained(card, badgeId);
-@@ -188,6 +198,11 @@ BOOL ScriptCommand_GameState_TrainerCardAddBadge(VM *vm, FieldScriptEnv *env) {
+@@ -190,6 +200,11 @@ BOOL ScriptCommand_GameState_TrainerCardAddBadge(VM *vm, FieldScriptEnv *env) {
      void *timeSig;
  
      badgeId = ScriptReadAny(vm, env);
@@ -1562,7 +1562,7 @@ index a29b451232..305cb1881e 100644
      gameData = FieldScriptEnv_GetGameData(env);
      card = getTrainerCardDataBlkAddress(gameData);
      addBadge(card, badgeId);
-@@ -203,6 +218,10 @@ BOOL ScriptCommand_GameState_TrainerCardGetBadgeCount(VM *vm, FieldScriptEnv *en
+@@ -205,6 +220,10 @@ BOOL ScriptCommand_GameState_TrainerCardGetBadgeCount(VM *vm, FieldScriptEnv *en
      TrainerCardSave *card;
  
      value = ScriptReadVar(vm, env);
@@ -1573,7 +1573,7 @@ index a29b451232..305cb1881e 100644
      gameData = FieldScriptEnv_GetGameData(env);
      card = getTrainerCardDataBlkAddress(gameData);
      *value = getBadgeCount(card);
-@@ -230,7 +249,8 @@ BOOL ScriptCommand_GameState_SaveDataGetStatus(VM *vm, FieldScriptEnv *env) {
+@@ -232,7 +251,8 @@ BOOL ScriptCommand_GameState_SaveDataGetStatus(VM *vm, FieldScriptEnv *env) {
  
  BOOL ScriptCommand_GameState_RTGetZoneID(VM *vm, FieldScriptEnv *env) {
      u16 *value = ScriptReadVar(vm, env);
@@ -1583,7 +1583,7 @@ index a29b451232..305cb1881e 100644
      return FALSE;
  }
  
-@@ -258,7 +278,7 @@ BOOL ScriptCommand_GameState_FieldSetNextZoneHere(VM *vm, FieldScriptEnv *env) {
+@@ -260,7 +280,7 @@ BOOL ScriptCommand_GameState_FieldSetNextZoneHere(VM *vm, FieldScriptEnv *env) {
  
  BOOL ScriptCommand_GameState_FieldSetNextZone(VM *vm, FieldScriptEnv *env) {
      GameData *gameData = FieldScriptEnv_GetGameData(env);
@@ -1592,7 +1592,7 @@ index a29b451232..305cb1881e 100644
      u16 direction = ScriptReadAny(vm, env);
      u16 x = ScriptReadAny(vm, env);
      u16 y = ScriptReadAny(vm, env);
-@@ -564,21 +584,21 @@ BOOL ScriptCommand_GameState_ObjInitNPCGPosition(VM *vm, FieldScriptEnv *env) {
+@@ -566,21 +586,21 @@ BOOL ScriptCommand_GameState_ObjInitNPCGPosition(VM *vm, FieldScriptEnv *env) {
  
  BOOL ScriptCommand_GameState_TrainerFlagSet(VM *vm, FieldScriptEnv *env) {
      EventWork *eventWork = GameData_GetEventWork(FieldScriptEnv_GetGameData(env));
@@ -1615,8 +1615,8 @@ index a29b451232..305cb1881e 100644
 -    u16 trainerId = ScriptReadAny(vm, env);
 +    u16 trainerId = vol3_relocate_bw1_trainer_if_needed(ScriptReadAny(vm, env));
      u16 *result = ScriptReadVar(vm, env);
-     *result = TrainerFlagGet(eventWork, trainerId);
-     return FALSE;
+     u16 flag = TrainerFlagGet(eventWork, trainerId);
+     if (flag != 0) {
 diff --git a/src/field/script/script_command_hidden_hollow.c b/src/field/script/script_command_hidden_hollow.c
 index bd55151b7a..ce5cf3599f 100644
 --- a/src/field/script/script_command_hidden_hollow.c

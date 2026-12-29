@@ -260,6 +260,34 @@ static int is_aa_cutout(uint32_t param, const uint32_t *t, size_t n)
     return nTrans > 0u && nOpaque > 0u && nOpaque >= nMid;
 }
 
+/* Detect opaque vertical gradients (battle skyboxes, distant horizons) whose
+ * DS material left GPU_REPEAT enabled on T: wrapping top <-> bottom bleeds a
+ * 1px dark line along the horizon under GPU_LINEAR / 2x xBRZ. */
+static int opaque_seam_mismatch_t(const uint32_t *lin, unsigned width, unsigned height)
+{
+    unsigned x;
+    uint32_t edgeDiff = 0, inner0 = 0, inner1 = 0, innerMax;
+    const uint32_t *r0, *r1, *rn2, *rn1;
+    if (height < 4u || width < 2u) return 0;
+    r0  = lin;
+    r1  = lin + width;
+    rn2 = lin + (size_t)(height - 2u) * width;
+    rn1 = lin + (size_t)(height - 1u) * width;
+    for (x = 0; x < width; x++) {
+        uint32_t a = r0[x], b = rn1[x], c = r1[x], d = rn2[x];
+        if ((a & 0xFFu) < 255u || (b & 0xFFu) < 255u) return 0;
+        int ar = (int)(a >> 24), ag = (int)((a >> 16) & 0xFFu), ab = (int)((a >> 8) & 0xFFu);
+        int br = (int)(b >> 24), bg = (int)((b >> 16) & 0xFFu), bb = (int)((b >> 8) & 0xFFu);
+        int cr = (int)(c >> 24), cg = (int)((c >> 16) & 0xFFu), cb = (int)((c >> 8) & 0xFFu);
+        int dr = (int)(d >> 24), dg = (int)((d >> 16) & 0xFFu), db = (int)((d >> 8) & 0xFFu);
+        edgeDiff += (uint32_t)(abs(ar - br) + abs(ag - bg) + abs(ab - bb));
+        inner0   += (uint32_t)(abs(ar - cr) + abs(ag - cg) + abs(ab - cb));
+        inner1   += (uint32_t)(abs(br - dr) + abs(bg - dg) + abs(bb - db));
+    }
+    innerMax = inner0 > inner1 ? inner0 : inner1;
+    return edgeDiff >= 64u * width && edgeDiff >= innerMax * 3u + 32u * width;
+}
+
 static void compute_seam_clamp(uint32_t param, int filtered, int holes,
                                const uint32_t *lin, unsigned width, unsigned height,
                                int *outClampS, int *outClampT)
@@ -283,6 +311,10 @@ static void compute_seam_clamp(uint32_t param, int filtered, int holes,
             }
             if ((op0 == 0u && op1 * 4u >= width) || (op1 == 0u && op0 * 4u >= width)) ct = 1;
         }
+    }
+    if (!ct && filtered && (param & (1u << 17)) && !(param & (1u << 19)) &&
+        opaque_seam_mismatch_t(lin, width, height)) {
+        ct = 1;
     }
     *outClampS = cs;
     *outClampT = ct;
