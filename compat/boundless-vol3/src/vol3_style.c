@@ -413,6 +413,11 @@ static void stitches(int x, int y, int width, u32 color)
         box(x + i, y, 4, 1, color);
 }
 
+static int curtain_width(int y)
+{
+    return 17 + (y < 122 ? (122 - y) * (122 - y) / 360 : (y - 122) / 6);
+}
+
 static void stage(bool owned)
 {
     static const u32 velvet[] = {0x481838ff, 0x802048ff, 0xb83050ff, 0xd84860ff,
@@ -421,33 +426,33 @@ static void stage(bool owned)
     for (int y = 0; y < 240; y += 4)
         for (int x = 202 + (y % 8); x < 398; x += 8)
             box(x, y, 3, 2, 0x302440ff);
-    // The mirror and its reflection sit behind both curtains.
     for (int y = 0; y < 210; y++) {
-        int corner = y < 40 ? (40 - y) * (40 - y) / 32 : 0;
-        box(12 + corner, y, 176 - 2 * corner, 1, 0xb87038ff);
-        box(14 + corner, y, 172 - 2 * corner, 1, GOLD);
-        box(17 + corner, y, 166 - 2 * corner, 1, 0x804830ff);
+        int width = curtain_width(y);
+        for (int x = 0; x < width; x++) {
+            u32 color = (y >= 117 && y < 125) ? GOLD : velvet[((x * 21) / width) % 7];
+            room->pixels[y][x] = room->pixels[y][199 - x] = color;
+        }
+        int corner = y < 40 ? (40 - y) * (40 - y) / 64 : 0;
+        int rim = width + corner;
+        box(width, y, 200 - 2 * width, 1, 0xb87038ff);
+        box(rim + 1, y, 198 - 2 * rim, 1, GOLD);
+        box(rim + 2, y, 196 - 2 * rim, 1, 0x804830ff);
         if (y < 11)
             continue;
-        for (int x = 25 + corner; x < 175 - corner; x++) {
+        for (int x = rim + 13; x < 187 - rim; x++) {
             int band = (2 * x + y) % 142;
             room->pixels[y][x] = band < 9 || (band > 15 && band < 43) ? 0xe0f8ffff : 0xb8e0f0ff;
         }
     }
-    for (int y = 0; y < 210; y++) {
-        int fold = y < 122 ? (122 - y) * (122 - y) / 360 : (y - 122) / 6;
-        for (int x = 0; x < 17 + fold; x++) {
-            u32 color = (y >= 117 && y < 125) ? GOLD : velvet[((x * 21) / (17 + fold)) % 7];
-            room->pixels[y][x] = room->pixels[y][199 - x] = color;
-        }
-    }
-    for (int i = 0; i < 2; i++)
-        for (int y = 51; y < 185; y += 22) {
-            int x = i ? 179 : 20;
+    for (int y = 51; y < 185; y += 22) {
+        int inset = curtain_width(y) + 7;
+        for (int i = 0; i < 2; i++) {
+            int x = i ? 199 - inset : inset;
             box(x - 3, y - 2, 7, 5, GOLD);
             box(x - 2, y - 3, 5, 7, CREAM);
             box(x - 1, y - 2, 3, 3, WHITE);
         }
+    }
     for (int y = 0; y < 30; y++)
         for (int x = 0; x < 200; x++)
             room->pixels[210 + y][x] = (((x + 32) / (24 + y / 3) + y / 10) & 1) ? 0x483048ff : 0x704858ff;
