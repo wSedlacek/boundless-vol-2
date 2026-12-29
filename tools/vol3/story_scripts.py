@@ -1994,8 +1994,8 @@ def patch_ilex_forest_shrine(
 
     # 5. Install stage-aware trampoline on `scr=32` (`@0x13A4`, prefix `2e00 3400 1c00 0200`).
     from tools.story.cinematic_director import (
-        BGM_HO_OH,
         BGM_N_AND_HILBERT,
+        BGM_SINJOH_RUINS,
         BGM_SNOW,
         OP_FADE_OUT_WHITE_Q,
         OP_FADE_WAIT,
@@ -2057,7 +2057,7 @@ def patch_ilex_forest_shrine(
             sb.sleep(8)
             sb.work_cmp_const(VOL3_WORK_ACT3_CHAPTER, CHAPTER_SHRINE_LIT)
             sb.jump_if(CMP_GE, f"shrine_lit_{suffix}")
-            sb.bgm(BGM_HO_OH)
+            sb.bgm(BGM_SINJOH_RUINS)
             sb.pokemon_cry(SPECIES_HO_OH, wait=True)
             sb.flash_white(hold_frames=8)
             sb.system_msg(msg_relight)
@@ -3457,8 +3457,8 @@ def patch_dragons_den_hilbert_reunion(
             )
 
     from tools.story.cinematic_director import (
+        BGM_FROZEN_UNOVA,
         BGM_N_AND_HILBERT,
-        BGM_SNOW,
         SHOT_CLOSEUP,
         SHOT_STANDARD,
         SPECIES_CELEBI,
@@ -3563,7 +3563,7 @@ def patch_dragons_den_hilbert_reunion(
         sb.camera_shake(amp_y=3, period=2, steps=8, decay_y=1, decay_start=4, decay_interval=1)
         sb.flash_white(hold_frames=24)
         sb.se_stop()
-        sb.bgm(BGM_SNOW)
+        sb.bgm(BGM_FROZEN_UNOVA)
         sb.system_msg(msg_snow)
         sb.last_key_wait()
         sb.system_msg_close()

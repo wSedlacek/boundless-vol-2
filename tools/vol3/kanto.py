@@ -13,15 +13,23 @@ import struct
 from typing import Callable, Iterable, NamedTuple
 
 from tools.story.cinematic_director import (
-    BGM_EMOTION,
+    BGM_ANCIENT,
+    BGM_BELLCHIME,
+    BGM_BELL_TOWER,
+    BGM_COLD_STORAGE,
+    BGM_EPILOGUE,
     BGM_GIOVANNI,
-    BGM_HO_OH,
-    BGM_KANTO,
+    BGM_HG_GYM,
+    BGM_HG_RADIO_TAKEOVER,
+    BGM_HG_SILVER_ALLY,
+    BGM_JOHTO_GYM,
+    BGM_KIMONO_DANCE,
+    BGM_LEADERS_UNITE,
     BGM_N,
     BGM_ROCKET,
     BGM_SHADOW_TRIAD,
-    BGM_SILVER,
     BGM_SNOW,
+    BGM_TROUBLE,
     MOV_MUSIC_NOTE,
     OP_FADE_IN_WHITE_Q,
     OP_FADE_OUT_WHITE_Q,
@@ -230,12 +238,12 @@ KANTO_GYMS = (
 
 # new zone: (interior it reuses, music, place name)
 NEW_ZONES: dict[int, tuple[int, int, str]] = {
-    ZONE_CELLS: (575, BGM_GIOVANNI, "Power Plant"),
-    ZONE_PLANT: (556, BGM_GIOVANNI, "Power Plant"),
+    ZONE_CELLS: (575, BGM_COLD_STORAGE, "Power Plant"),
+    ZONE_PLANT: (556, BGM_COLD_STORAGE, "Power Plant"),
     ZONE_SILPH: (55, BGM_GIOVANNI, "Silph Co."),
-    ZONE_SILPH_PAST: (55, BGM_GIOVANNI, "Silph Co."),
+    ZONE_SILPH_PAST: (55, BGM_ANCIENT, "Silph Co."),
 }
-NEW_ZONES.update({gym.zone: (gym.source, BGM_KANTO, gym.place) for gym in KANTO_GYMS})
+NEW_ZONES.update({gym.zone: (gym.source, BGM_JOHTO_GYM, gym.place) for gym in KANTO_GYMS})
 NEW_ZONES = dict(sorted(NEW_ZONES.items()))
 
 
@@ -618,6 +626,7 @@ def patch_theater(scripts, texts, entities) -> dict:
         sb.need_battlers(1, "nobody")
         sb.ask("THEATER_MORTY_READY_TEXT", "wait")
         gather(sb)
+        sb.bgm(BGM_KIMONO_DANCE)
         for i, (uid, name, trainer, flag) in enumerate(
             zip(KIMONO_UIDS, KIMONO_NAMES, TRAINER_KIMONO, FLAG_THEATER_GIRLS)
         ):
@@ -654,6 +663,7 @@ def patch_theater(scripts, texts, entities) -> dict:
         climb(sb)
 
         sb.label("nobody_left")
+        sb.bgm_end()
         morty_back(sb)
         sb.follower_release()
         sb.label("nobody")
@@ -670,6 +680,7 @@ def patch_theater(scripts, texts, entities) -> dict:
             return_to_line(sb, uid)
             sb.jump("lost")
         sb.label("lost")
+        sb.bgm_end()
         sb.party_heal()
         morty_back(sb)
         sb.line("THEATER_LOSS_TEXT", MORTY_UID)
@@ -733,7 +744,7 @@ def patch_roof(scripts, texts, entities) -> dict:
         sb.se_play(SE_BALLS_ON)
         sb.flag_reset(FLAG_HIDE_STATIC_HO_OH)
         sb.actor_add(ROOF_HO_OH_UID)
-        sb.bgm(BGM_HO_OH)
+        sb.bgm(BGM_BELLCHIME)
         sb.white_in()
         sb.note("ROOF_FIRE_TEXT")
         sb.pokemon_cry(SPECIES_HO_OH)
@@ -1020,7 +1031,8 @@ def patch_new_bark(scripts, texts, entities, connected=False) -> dict:
         sb.walk_through()
         sb.label("wait")
         sb.line("NEW_BARK_SILVER_WAIT_TEXT", LAB_SILVER_UID)
-        sb.bgm_end()
+        if connected:
+            sb.bgm_end()
         sb.end()
 
     def scene(sb: KantoScript) -> None:
@@ -1049,7 +1061,8 @@ def patch_new_bark(scripts, texts, entities, connected=False) -> dict:
         sb.moves(LAB_ELM_UID, walk_cmd(DIR_LEFT, 1), hop_in_place_cmd(DIR_LEFT))
         sb.moves(ACTOR_UID_PLAYER, face_cmd(DIR_RIGHT))
         sb.line("NEW_BARK_ELM_AFTER_TEXT", LAB_ELM_UID)
-        sb.bgm(BGM_SILVER, 30)
+        if connected:
+            sb.bgm(BGM_HG_SILVER_ALLY, 30)
         sb.actor_new(12, 21, DIR_UP, LAB_SILVER_UID, OBJ_SILVER, 0)
         sb.moves(LAB_SILVER_UID, walk_cmd(DIR_UP, 4))
         sb.choreograph({
@@ -1101,7 +1114,6 @@ def patch_tohjo(scripts, texts, entities) -> dict:
             TOHJO_GRUNT_UID: ((MOV_EXMARK, 1), face_cmd(DIR_RIGHT)),
             ACTOR_UID_PLAYER: ((MOV_WAIT_16F, 1), face_cmd(DIR_LEFT)),
         })
-        sb.bgm(BGM_ROCKET, 20)
         sb.line("TOHJO_GRUNT_PRE_TEXT", TOHJO_GRUNT_UID)
         sb.run_trainer_battle(TRAINER_TOHJO_GRUNT, "lost")
         sb.line("TOHJO_GRUNT_POST_TEXT", TOHJO_GRUNT_UID)
@@ -1183,7 +1195,7 @@ def patch_gate(scripts, texts, entities, connected=False) -> dict:
         _scene_start(sb)
         sb.moves(ACTOR_UID_PLAYER, walk_cmd(DIR_UP, 1))
         sb.moves(GATE_GRUNT_UID, (MOV_EXMARK, 1), walk_cmd(DIR_DOWN, 1))
-        sb.bgm(BGM_ROCKET)
+        sb.bgm(BGM_TROUBLE)
         sb.line("GATE_GRUNT_PRE_TEXT", GATE_GRUNT_UID)
         sb.se_play(SE_BALLS_OFF)
         sb.sleep(16)
@@ -1749,7 +1761,6 @@ def build_plant(zone: ZonePatch, connected=False) -> None:
         sb.need_battlers(1, "nobody")
         sb.follower_recall()
         sb.moves(PLANT_PROTON_UID, (MOV_EXMARK, 1), hop_in_place_cmd(DIR_DOWN))
-        sb.bgm(BGM_ROCKET)
         sb.line("PLANT_PROTON_PRE_TEXT", PLANT_PROTON_UID)
         sb.battle_or("lost", TRAINER_PLANT_PROTON)
         sb.line("PLANT_PROTON_POST_TEXT", PLANT_PROTON_UID)
@@ -1771,7 +1782,7 @@ def build_plant(zone: ZonePatch, connected=False) -> None:
         sb.se_play(SE_POWER_DOWN)
         sb.camera_shake(amp_y=3, period=2, steps=6)
         sb.note("PLANT_KANTO_WAKES_TEXT")
-        sb.bgm(BGM_KANTO)
+        sb.bgm(BGM_LEADERS_UNITE)
         sb.pokemon_cry(SPECIES_PIDGEOT)
         sb.pokemon_cry(SPECIES_SNORLAX)
         sb.moves(PLANT_N_UID, hop_in_place_cmd(DIR_LEFT), (MOV_MUSIC_NOTE, 1))
@@ -1957,7 +1968,7 @@ def build_silph(zone: ZonePatch) -> None:
         sb.moves(ACTOR_UID_PLAYER, face_cmd(DIR_UP))
         sb.moves(SILPH_COLRESS_UID, face_cmd(DIR_DOWN), (MOV_ELLIPSIS, 1))
         sb.line("AFTER_COLRESS_TEXT", SILPH_COLRESS_UID)
-        sb.bgm(BGM_EMOTION, 30)
+        sb.bgm(BGM_EPILOGUE, 30)
         sb.actor_new(11, 5, DIR_RIGHT, 20, OBJ_CELEBI, 0)
         sb.pokemon_cry(SPECIES_CELEBI)
         sb.moves(SILPH_N_UID, face_cmd(DIR_LEFT))
@@ -2218,7 +2229,13 @@ def add_new_zones(scripts: list[bytes], texts: list[bytes], entities: list[bytes
         scripts[scr + 1] = parse_entity_table(entities[ent])["trailer"]
         header = list(ZONE_STRUCT.unpack_from(zone_data, source * ZONE_STRUCT.size))
         header[4:7] = scr, scr + 1, txt
-        header[7:11] = [bgm] * 4
+        zone_bgm = bgm
+        if connected:
+            if zone_id == ZONE_PLANT:
+                zone_bgm = BGM_HG_RADIO_TAKEOVER
+            elif bgm == BGM_JOHTO_GYM:
+                zone_bgm = BGM_HG_GYM
+        header[7:11] = [zone_bgm] * 4
         header[12], header[13] = ent, zone_id
         if connected:
             header[13] = {
@@ -2270,6 +2287,17 @@ def patch_chasm_return(scripts, texts, entities) -> dict:
     return {"zone": ZONE_GIANT_CHASM_CAVE, "script": encounter}
 
 
+def patch_zone_bgms(zone_data: bytes) -> bytes:
+    """Fix inherited BB2 story-zone BGM headers that conflict with Vol. III's story scoring."""
+    out = bytearray(zone_data)
+    # Base BB2 sets Bell Tower Roof's map BGM to SEQ_BGM_E_EMOTION (1095) for its own Hilbert reunion;
+    # Vol. III uses the roof for S3-08C (Ho-Oh), so restore Bell Tower's theme and stop leaking Emotion.
+    roof_hdr = list(ZONE_STRUCT.unpack_from(out, ZONE_ROOF * ZONE_STRUCT.size))
+    roof_hdr[7:11] = [BGM_BELL_TOWER] * 4
+    ZONE_STRUCT.pack_into(out, ZONE_ROOF * ZONE_STRUCT.size, *roof_hdr)
+    return bytes(out)
+
+
 def apply_kanto(scripts: list[bytes], texts: list[bytes], entities: list[bytes], zone_data: bytes,
                 place_ids: dict[str, int], *, connected: bool = False) -> tuple[bytes, dict]:
     zones = list(ZONE_STRUCT.iter_unpack(zone_data))
@@ -2291,6 +2319,6 @@ def apply_kanto(scripts: list[bytes], texts: list[bytes], entities: list[bytes],
                   83, 238, DIR_UP, PatrolExit(over_the_ledge, (walk_cmd(DIR_RIGHT, 1, speed="jog"), *over_the_ledge)))
     _patch_patrol(scripts, texts, entities, zones, ZONE_ROUTE_29, "RT29", TRAINER_RT29_GRUNT, FLAG_CHASE_RT29_DONE,
                   178, 241, DIR_LEFT, runs_along(DIR_RIGHT, 12, speed="walk"))  # his feet hurt
-    out = add_new_zones(scripts, texts, entities, zone_data, place_ids, connected=connected)
+    out = patch_zone_bgms(add_new_zones(scripts, texts, entities, zone_data, place_ids, connected=connected))
     stats["new_zones"] = {str(z): name for z, (_, _, name) in NEW_ZONES.items()}
     return out, stats

@@ -31,8 +31,8 @@ from tools.story.cinematic_director import (
     BGM_GHETSIS,
     BGM_N,
     BGM_PLASMA,
-    BGM_ROCKET,
     BGM_SILVER,
+    BGM_TROUBLE,
     SHOT_CLOSEUP,
     SHOT_STANDARD,
     SHOT_WIDE,
@@ -1096,7 +1096,7 @@ def patch_azalea_plasma_rocket_handoff(
         sb.work_cmp_const(0x8010, 1)
         sb.jump_if(CMP_EQ, "exit")
         sb.actors_pause()
-        sb.bgm(BGM_ROCKET)
+        sb.bgm(BGM_TROUBLE)
         sb.stage_player(75, 47, DIR_LEFT, speed=8, axis=1)
         sb.camera_take_control()
         sb.camera_pan(72.5, 47.0, y_fx=0, frames=20, distance=SHOT_WIDE)

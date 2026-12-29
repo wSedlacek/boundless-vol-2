@@ -44,9 +44,9 @@ if str(ROOT) not in sys.path:
 from tools.story.cinematic_director import (  # noqa: E402
     BGM_EMOTION,
     BGM_GIOVANNI,
-    BGM_ROCKET,
     BGM_SHADOW_TRIAD,
     BGM_SILVER,
+    BGM_TROUBLE,
     OP_FADE_IN_WHITE_Q,
     OP_FADE_OUT_WHITE_Q,
     OP_FADE_WAIT,
@@ -1201,7 +1201,6 @@ def _build_street_rocket_battle(
         sb.flag_get(flag_done, 0x8010)
         sb.work_cmp_const(0x8010, 1)
         sb.jump_if(CMP_EQ, "already_beaten")
-    sb.bgm(BGM_ROCKET)
     sb.actor_move(actor_uid, ((MOV_EXMARK, 1),))
     sb.actor_move_wait()
     sb.parent_actor_msg(msg_pre)
@@ -1225,7 +1224,6 @@ def _build_street_rocket_battle(
         sb.actor_move_wait()
         sb.actor_delete(actor_uid)
         sb.follower_release()
-    sb.bgm_end()
     if msg_done is not None:
         sb.jump("end")
         sb.label("already_beaten")
@@ -1423,7 +1421,7 @@ def patch_occupied_cities(
         sb.jump_if(CMP_EQ, "proton_done")
         sb.camera_take_control()
         sb.camera_pan(96, 58.5, y_fx=393216, frames=16, distance=SHOT_CLOSEUP)
-        sb.bgm(BGM_ROCKET)
+        sb.bgm(BGM_TROUBLE)
         sb.actor_move(BLACKTHORN_PROTON_UID, ((MOV_EXMARK, 1),))
         sb.actor_move_wait()
         sb.parent_actor_msg(bt_pro_pre)
@@ -1856,10 +1854,8 @@ def patch_s3_08a_ilex_siege_gate(
             ILEX_GIOVANNI_UID: ((MOV_WAIT_16F, 1), face_cmd(DIR_DOWN)),
         })
         sb.party_heal()
-        sb.bgm(BGM_SILVER, 20)
         sb.say(msg["ILEX_SIEGE_SILVER_PRE_TEXT"], ILEX_SILVER_SIEGE_UID)
         sb.run_trainer_battle(TRAINER_SILVER_2, "siege_lost")
-        sb.bgm_silence(30)
         sb.actor_move(ILEX_SILVER_SIEGE_UID, ((MOV_ELLIPSIS, 1), face_cmd(DIR_LEFT), (MOV_WAIT_8F, 1)))
         sb.actor_move_wait()
         sb.say(msg["ILEX_SIEGE_SILVER_BREAK_TEXT"], ILEX_SILVER_SIEGE_UID)
@@ -1872,7 +1868,6 @@ def patch_s3_08a_ilex_siege_gate(
             ),
             ILEX_GIOVANNI_UID: ((MOV_WAIT_16F, 1), face_cmd(DIR_LEFT, step_in_place=True)),
         })
-        sb.bgm(BGM_GIOVANNI)
         sb.say(msg["ILEX_SIEGE_GIOVANNI_DISCARD_TEXT"], ILEX_GIOVANNI_UID)
         sb.actor_move(ILEX_GIOVANNI_UID, (walk_cmd(DIR_DOWN, 1, speed="slow"), face_cmd(DIR_DOWN)))
         sb.actor_move_wait()
@@ -1974,6 +1969,7 @@ def patch_s3_08a_ilex_siege_gate(
         })
         sb.actor_delete(ILEX_SILVER_SIEGE_UID)
         sb.actor_delete(ILEX_WEAVILE_UID)
+        sb.bgm_end()
 
         # Colress runs up from Azalea and stays with the shrine.
         sb.actor_new(48, 98, DIR_UP, ILEX_SIEGE_COLRESS_UID, OBJ_COLRESS, 0)
@@ -2003,7 +1999,6 @@ def patch_s3_08a_ilex_siege_gate(
         sb.flag_reset(VOL3_FLAG_HIDE_ILEX_COLRESS)
         sb.actor_add(ILEX_COLRESS_UID)
         sb.party_heal()
-        sb.bgm_end()
         sb.camera_release(24)
         sb.follower_release()
         sb.flag_set(VOL3_FLAG_ILEX_SIEGE_CLEARED)
