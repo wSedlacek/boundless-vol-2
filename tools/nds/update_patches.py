@@ -154,7 +154,7 @@ def cmd_check(manifest: dict, check_remote: bool = True) -> int:
         if entry['tracking'] == 'submodule':
             sub = entry['submodule_path']
             if not os.path.isdir(sub) or not os.listdir(sub):
-                print(f'  [MISS] Submodule {sub} is not initialized! Run: git submodule update --init --recursive --jobs 3 --filter=blob:none')
+                print(f'  [MISS] Submodule {sub} is not initialized! Run: git submodule update --init --jobs 3 --depth 1 --filter=blob:none')
                 ok = False
                 continue
             cur_commit = git_rev_parse(sub)

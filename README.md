@@ -83,10 +83,10 @@ Clean Pokémon Black 2 (USA, Europe)
 ## Quick Start
 
 ```bash
-# 1. Fetch the three pinned submodules in parallel and defer historical file contents
-git clone --filter=blob:none --also-filter-submodules --recurse-submodules --jobs 3 \
-  git@github.com:wSedlacek/boundless-vol-2.git
+# 1. Clone the repo, then limit the fetch of each pinned patch to one commit
+git clone --filter=blob:none git@github.com:wSedlacek/boundless-vol-2.git
 cd boundless-vol-2
+git submodule update --init --jobs 3 --depth 1 --filter=blob:none
 
 # 2. Set up Python venv (.venv), bootstrap pinned 3DS upstreams, and check environment
 make setup
