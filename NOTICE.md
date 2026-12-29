@@ -62,9 +62,9 @@ magickappy has not endorsed it. Pokémon Unwritten builds on the Vol. I ROM and 
   Dominic Szablewski's [pl_mpeg](LICENSES/pl_mpeg.txt) is MIT licensed.
 - devkitPro's [libctru](LICENSES/libctru.txt) and [citro3d](LICENSES/citro3d.txt)
   retain their zlib notices. Versions are pinned in `upstream.lock`.
-- Both `tools/port/banner3d/` and `tools/upstream/banner3d/` include Floogle's
+- `tools/port/banner3d/` includes Floogle's
   MIT-licensed pycgfx and the Black Ops One font under OFL 1.1. See
-  `pycgfx/LICENSE` and `dev/fonts/OFL.txt` in each tree.
+  `pycgfx/LICENSE` and `dev/fonts/OFL.txt` in that directory.
 - [Lucide and Feather icons](LICENSES/Lucide.txt) retain their ISC and MIT terms.
   The Guide bundles Fraunces, Instrument Sans and JetBrains Mono under OFL 1.1.
   The production Guide includes dependency and font notices in `licenses.txt`.

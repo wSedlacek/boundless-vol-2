@@ -10,7 +10,6 @@ import type {
   UnwrittenAct3Stage,
   UnwrittenAct3TimelineItem,
 } from './unwritten-act3';
-import type { ActThreeStop } from './act-three-index';
 
 const act3BossList: ReadonlyArray<UnwrittenAct3BossData> = rawAct3Bosses as ReadonlyArray<UnwrittenAct3BossData>;
 const ACT3_BOSS_BY_TID = new Map<number, UnwrittenAct3BossData>(act3BossList.map((b) => [b.tid, b]));
@@ -483,15 +482,3 @@ export const KANTO_CHAPTER_BY_ID: ReadonlyMap<string, UnwrittenAct3ChapterSpec> 
 );
 
 indexRegionalBlocks(UNWRITTEN_KANTO_CHAPTERS);
-
-export const KANTO_CHAPTER_STOPS: ReadonlyArray<ActThreeStop> = UNWRITTEN_KANTO_CHAPTERS.flatMap((ch) =>
-  ch.items.flatMap((item): ActThreeStop[] => {
-    if (item.kind === 'boss') {
-      return [{ id: item.meta.anchorId, label: item.meta.displayName, isBoss: true }];
-    }
-    if (item.kind === 'stage') {
-      return [{ id: item.id, label: item.stage.location, isBoss: false }];
-    }
-    return [];
-  }),
-);

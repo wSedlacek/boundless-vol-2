@@ -1,9 +1,6 @@
 /** National Dex number, 1..1025. For display, LiveSync and online trades. `DexEntry.d`. */
 export type NationalDex = number;
 
-/** Species ID in the ROM and in saves: 1..649, then 710..1085 for Gen 6-9. Sprite keys (`710_f0`) start with it. */
-export type RomSpecies = number;
-
 /** Row of the ROM's personal table, one per species and form. `DexEntry.i`, `data-dex` and `mon:` tracker keys. */
 export type PersonalIndex = number;
 

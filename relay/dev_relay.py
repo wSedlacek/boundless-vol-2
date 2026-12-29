@@ -444,15 +444,6 @@ class ClientConn:
         self.bin: bool = False
         self.virtual: bool = writer is None
 
-    def send_json(self, obj: dict[str, Any]) -> None:
-        if self.writer is None:
-            return
-        try:
-            data = json.dumps(obj, separators=(',', ':')).encode('utf-8')
-            self.writer.write(ws_frame(data, 1))
-        except Exception:
-            pass
-
     def send_bytes(self, data: bytes) -> None:
         if self.writer is None:
             return

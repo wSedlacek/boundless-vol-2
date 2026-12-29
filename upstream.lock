@@ -28,13 +28,43 @@
         "pipeline": {
           "imports": [
             {
-              "source": "port/game",
-              "destination": "3ds_port/game"
+              "source": "port/game/Makefile",
+              "destination": "3ds_port/game/Makefile"
+            },
+            {
+              "source": "port/game/app/bw2.h",
+              "destination": "3ds_port/game/app/bw2.h"
+            },
+            {
+              "source": "port/game/app/port_osd.c",
+              "destination": "3ds_port/game/app/port_osd.c"
+            },
+            {
+              "source": "port/game/app/port_osd.h",
+              "destination": "3ds_port/game/app/port_osd.h"
+            },
+            {
+              "source": "port/game/app/port_rompick.c",
+              "destination": "3ds_port/game/app/port_rompick.c"
+            },
+            {
+              "source": "port/game/app/port_rompick.h",
+              "destination": "3ds_port/game/app/port_rompick.h"
+            },
+            {
+              "source": "port/game/app/start.c",
+              "destination": "3ds_port/game/app/start.c"
+            },
+            {
+              "source": "port/game/cia",
+              "destination": "3ds_port/game/cia"
+            },
+            {
+              "source": "port/game/src",
+              "destination": "3ds_port/game/src"
             }
           ],
           "excluded": {
-            "port/game/app/port_lowermenu.c": "Replacement bottom-screen menu excluded by the architecture.",
-            "port/game/app/port_lowermenu.h": "Interface to excluded replacement menu.",
             "port/game/src/port_cheats.c": "Gameplay cheat menu and Following Pokemon implementation excluded by engine-focused vision."
           },
           "manifest": "3ds_port/UPSTREAM_pipeline.json"
@@ -82,8 +112,36 @@
               "destination": "3ds_port/libs"
             },
             {
-              "source": "port/tools",
-              "destination": "tools/upstream"
+              "source": "port/tools/extract_rom_blobs.py",
+              "destination": "tools/upstream/extract_rom_blobs.py"
+            },
+            {
+              "source": "port/tools/game_overlays.py",
+              "destination": "tools/upstream/game_overlays.py"
+            },
+            {
+              "source": "port/tools/gen_headers.py",
+              "destination": "tools/upstream/gen_headers.py"
+            },
+            {
+              "source": "port/tools/gx3d_replay",
+              "destination": "tools/upstream/gx3d_replay"
+            },
+            {
+              "source": "port/tools/net_host_test",
+              "destination": "tools/upstream/net_host_test"
+            },
+            {
+              "source": "port/tools/render2d_replay",
+              "destination": "tools/upstream/render2d_replay"
+            },
+            {
+              "source": "port/tools/snd_bench",
+              "destination": "tools/upstream/snd_bench"
+            },
+            {
+              "source": "port/tools/wfc_local",
+              "destination": "tools/upstream/wfc_local"
             },
             {
               "source": "port/text_ids",

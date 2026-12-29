@@ -22,11 +22,6 @@ export function unwrittenSinnohBadgesFromWork(progress: number): number {
   return count;
 }
 
-export function unwrittenSinnohBadgeMaskFromWork(progress: number): number {
-  const count = unwrittenSinnohBadgesFromWork(progress);
-  return count > 0 ? (1 << count) - 1 : 0;
-}
-
 /** Option A Mainland-first Johto Gym badge bit index in RGNF 0x3F62..0x3F69 for Act III chapters v3-a3-2..v3-a3-9. */
 export const ACT3_MAINLAND_BADGE_BITS: readonly number[] = [3, 4, 5, 0, 1, 2, 6, 7];
 

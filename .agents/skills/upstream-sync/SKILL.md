@@ -126,7 +126,7 @@ make bootstrap   # runs tools/port/bootstrap.py
    PYTHONPATH=.:tools/port python3 tools/port/import_ezequiel.py --source build/upstream/ezequiel --component all --apply
    make import-check
    ```
-4. Compare `tools/upstream/banner3d/` vs `tools/port/banner3d/` (`diff -rq tools/upstream/banner3d/ tools/port/banner3d/`). Sync relevant code fixes surgically without overwriting local customizations or `tools/port/banner3d/README.md`.
+4. Compare the pinned checkout’s `port/tools/banner3d/` with `tools/port/banner3d/`. Bring over relevant fixes while preserving local customizations and the project README.
 
 ### 3.2 Pull `platinum` (Resident PICA200 Pipeline)
 

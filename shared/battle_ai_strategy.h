@@ -123,11 +123,6 @@ static inline int bai_recovery_score_amt(int hp, int max, int heal, int before, 
     return hp * 4 > max * 3 ? -3 : 0;
 }
 
-static inline int bai_recovery_score(int hp, int max, int before, int after,
-                                     int residual, int foe_tick) {
-    return bai_recovery_score_amt(hp, max, max >> 1, before, after, residual, foe_tick);
-}
-
 /* Partner benefit requires an active ability, a useful effect and a hit
  * that cannot hurt that ally. A dangerous ally hit wins over bonuses. */
 static inline int bai_partner_score(int damage, int hp, int benefit, int protected) {

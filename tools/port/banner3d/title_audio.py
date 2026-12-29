@@ -425,17 +425,6 @@ def extract_title_chime_stereo_from_sdat_bytes(
     )
 
 
-def extract_title_chime_from_rom_file(
-    rom_path: str | Path,
-    *,
-    sdat_path: str = TITLE_SDAT_PATH,
-) -> tuple[list[int], int]:
-    """Extract the title music chime directly from an `.nds` file via seek/read."""
-    with Path(rom_path).open("rb") as stream:
-        offset, size = rom.file_span(stream, sdat_path)
-        return extract_title_chime_from_sdat_stream(stream, offset, size)
-
-
 def extract_title_chime_stereo_from_rom_file(
     rom_path: str | Path,
     *,
@@ -471,19 +460,6 @@ def extract_title_chime_stereo_from_pak(
     _game, offset, size = rom.file_span_from_pak(pak_path, manifest_path, sdat_path)
     with Path(pak_path).open("rb") as stream:
         return extract_title_chime_stereo_from_sdat_stream(stream, offset, size, target_rate=target_rate)
-
-
-def extract_title_chime_from_data_pack(
-    data_pack_dir: str | Path,
-    *,
-    sdat_path: str = TITLE_SDAT_PATH,
-) -> tuple[list[int], int]:
-    """Extract the title music chime from an extracted NitroFS folder."""
-    target = Path(data_pack_dir) / Path(*sdat_path.split("/"))
-    if not target.is_file():
-        raise ValueError(f"missing {sdat_path} under {data_pack_dir}")
-    with target.open("rb") as stream:
-        return extract_title_chime_from_sdat_stream(stream, 0, target.stat().st_size)
 
 
 def extract_title_chime_stereo_from_data_pack(

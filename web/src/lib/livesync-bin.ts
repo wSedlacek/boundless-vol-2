@@ -5,7 +5,6 @@
 
 export const LIVESYNC_BIN_MAGIC_0 = 0xb2;
 export const LIVESYNC_BIN_MAGIC_1 = 0x4c; // 'L'
-export const LIVESYNC_BIN_VERSION = 4;
 export const LIVESYNC_BIN_HDR_SIZE = 12;
 
 export const LS_BIN_TYPE = {

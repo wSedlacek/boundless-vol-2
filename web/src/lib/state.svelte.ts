@@ -190,7 +190,3 @@ export function showGuideToast(msg: string, kind = ''): void {
   const notify = TOAST_HANDLERS[kind] ?? toast.success;
   notify(msg, { id: toastId, duration: 3600 });
 }
-
-export function hideGuideToast(): void {
-  toast.dismiss(toastId);
-}
