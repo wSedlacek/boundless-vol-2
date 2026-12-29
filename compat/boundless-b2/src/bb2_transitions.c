@@ -1,5 +1,5 @@
 #include "bb2_transitions.h"
-#include "transitions_v28.h"
+#include "transitions.h"
 
 #ifndef NULL
 #define NULL ((void *)0)
@@ -12,6 +12,7 @@ void bb2_transition_reset(void) {
     s_tr.active_slot = 0u;
     s_tr.orig_slot = 0u;
     s_tr.kanto_slot = 0u;
+    s_tr.se_profile = 0u;
     s_tr.frame_subcnt = 0u;
 }
 
@@ -45,27 +46,51 @@ void bb2_transition_on_decide_wild_end(unsigned int *encounter_effect, uint16_t 
     }
 }
 
-void bb2_transition_patch_scene_file(uint16_t *models0, uint16_t *anim1_0, uint16_t *anim1_1, uint16_t *key_list) {
-    if (models0 == NULL) {
+uint8_t bb2_transition_override_cutin_id(uint8_t cutin_id) {
+    if (s_tr.pending_slot != 0u) {
+        return (s_tr.pending_slot == BB2_TR_SLOT_HEATRAN)
+            ? (uint8_t)BB2_TR_CUTIN_HEATRAN
+            : (uint8_t)BB2_TR_CUTIN_DRAGON;
+    }
+    if (s_tr.kanto_slot != 0u) {
+        return (uint8_t)BB2_TR_CUTIN_FORCES;
+    }
+    return cutin_id;
+}
+
+void bb2_transition_patch_scene_file(uint16_t models[2], uint16_t anim1[4], uint16_t anim2[4], uint16_t *key_list) {
+    if (models == NULL) {
         return;
     }
-    if (*models0 == BB2_TR_MODEL_FORCES && s_tr.kanto_slot != 0u) {
-        *models0 = (uint16_t)(BB2_TR_A116_KANTO_BASE + (uint16_t)s_tr.kanto_slot);
+    if (s_tr.pending_slot == BB2_TR_SLOT_HEATRAN) {
+        models[1] = 0xFFFFu;
+        if (anim1 != NULL) {
+            anim1[2] = 0xFFFFu;
+            anim1[3] = 0xFFFFu;
+        }
+        if (anim2 != NULL) {
+            anim2[0] = 0xFFFFu;
+            anim2[1] = 0xFFFFu;
+            anim2[2] = 0xFFFFu;
+            anim2[3] = 0xFFFFu;
+        }
+    } else if (models[0] == BB2_TR_MODEL_FORCES && s_tr.kanto_slot != 0u) {
+        models[0] = (uint16_t)(BB2_TR_A116_KANTO_BASE + (uint16_t)s_tr.kanto_slot);
+        return;
+    } else if (models[0] != BB2_TR_MODEL_DRAGON) {
         return;
     }
-    if (*models0 == BB2_TR_MODEL_DRAGON && s_tr.pending_slot != 0u) {
+    if (s_tr.pending_slot != 0u) {
         uint8_t slot0 = (uint8_t)(s_tr.pending_slot - 1u);
         uint16_t base = (uint16_t)(BB2_TR_A116_BASE_SLOT + (uint16_t)slot0 * 4u);
         s_tr.pending_slot = 0u;
-        *models0 = base;
-        if (anim1_0 != NULL) {
-            *anim1_0 = (uint16_t)(base + 1u);
-        }
-        if (anim1_1 != NULL) {
-            *anim1_1 = (uint16_t)(base + 2u);
+        models[0] = base;
+        if (anim1 != NULL) {
+            anim1[0] = (uint16_t)(base + 1u);
+            anim1[1] = (uint16_t)(base + 2u);
         }
         if (key_list != NULL) {
-            *key_list = bb2_tr_resolve_dragon_keylist(slot0, &s_tr.active_slot);
+            *key_list = bb2_tr_resolve_dragon_keylist(slot0, &s_tr.active_slot, &s_tr.se_profile);
         }
     }
 }
@@ -99,12 +124,16 @@ bool bb2_transition_is_regi(void) {
     return s_tr.active_slot >= 9u;
 }
 
+bool bb2_transition_is_active(void) {
+    return s_tr.active_slot != 0u;
+}
+
 uint8_t bb2_transition_widescreen_mode(uint16_t effect_id) {
     return bb2_tr_widescreen_mode(s_tr.orig_slot, s_tr.kanto_slot, effect_id);
 }
 
 bool bb2_transition_should_skip_update_frame(void) {
-    if (s_tr.pending_slot == 0u && s_tr.active_slot == 0u && s_tr.kanto_slot == 0u) {
+    if (s_tr.active_slot != BB2_TR_SLOT_RAYQUAZA) {
         return false;
     }
     s_tr.frame_subcnt++;
@@ -115,11 +144,11 @@ bool bb2_transition_update_sound(uint16_t frame, uint16_t *out_se) {
     if (out_se != NULL) {
         *out_se = 0u;
     }
-    if (s_tr.active_slot == 0u) {
-        return false; /* Vanilla (and Kanto, which uses keyList 17) */
+    if (s_tr.active_slot < 4u) {
+        return false; /* Vanilla, Kanto, and Hoenn Weather Trio (1..3) use vanilla UpdateSound */
     }
-    if (bb2_tr_should_play_regi_se(s_tr.active_slot, frame) && out_se != NULL) {
-        *out_se = BB2_TR_SE_REGI_BEEP;
+    if (out_se != NULL) {
+        *out_se = bb2_tr_resolve_frame_se(s_tr.active_slot, s_tr.se_profile, frame);
     }
     return true;
 }

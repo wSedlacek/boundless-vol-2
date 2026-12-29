@@ -258,6 +258,10 @@ def cmd_check(manifest: dict, check_remote: bool = True) -> int:
             title = inspect_ost_version(path)
             if title:
                 print(f'  OST Patch Title: {title}')
+        if pid == 'bb2_transitions_patch' and os.path.exists(path):
+            title = inspect_ost_version(path)
+            if title:
+                print(f'  Transitions Patch Title: {title}')
 
     print('\n=== Checking Local Base ROMs (optional, untracked) ===')
     for entry in manifest['patches']:
@@ -315,6 +319,8 @@ def cmd_pull(manifest: dict) -> int:
                     print(f'    - {p}')
             if entry['id'] == 'bb2_ost_patch':
                 print(f"  OST Patch Title: {inspect_ost_version(entry['path'])}")
+            if entry['id'] == 'bb2_transitions_patch':
+                print(f"  Transitions Patch Title: {inspect_ost_version(entry['path'])}")
         else:
             print(f"[UNCHANGED] {entry['id']} @ {cur[:10]}")
 

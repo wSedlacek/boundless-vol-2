@@ -134,7 +134,7 @@ index efd90aa435..314678247b 100644
 +    return true;
 +}
 diff --git a/port/game/src/bb2_pml.c b/port/game/src/bb2_pml.c
-index a458451bdb..3ff1aff0ad 100644
+index 25f342a392..85674727e6 100644
 --- a/port/game/src/bb2_pml.c
 +++ b/port/game/src/bb2_pml.c
 @@ -1,4 +1,5 @@

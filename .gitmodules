@@ -10,3 +10,7 @@
 	path = patches/nds/upstream/bb2-definitive-edition
 	url = https://github.com/rep0mancer/boundless-black-2-graf-keks-definitive-edition.git
 	shallow = true
+[submodule "patches/nds/upstream/bb2-transitions-patch"]
+	path = patches/nds/upstream/bb2-transitions-patch
+	url = https://github.com/Teezgo/Boundless-Black-2-Transitions-Patch.git
+	shallow = true

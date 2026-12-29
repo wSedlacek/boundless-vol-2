@@ -277,8 +277,8 @@
       "dst": "include/difficulty_picker.h"
     },
     {
-      "src": "shared/transitions_v28.h",
-      "dst": "include/transitions_v28.h"
+      "src": "shared/transitions.h",
+      "dst": "include/transitions.h"
     },
     {
       "src": "shared/gym_field_rules.h",
