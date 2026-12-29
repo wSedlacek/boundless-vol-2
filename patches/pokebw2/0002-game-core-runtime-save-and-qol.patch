@@ -1273,6 +1273,28 @@ index af1d522f8f..e09c55a9ab 100644
      if (index == WALKING_POKEMON_INDEX_NONE) {
  #else
      if (index < 0) {
+diff --git a/src/system/game/game_boot_proc.c b/src/system/game/game_boot_proc.c
+index 9aff1cef15..2f039f72ba 100644
+--- a/src/system/game/game_boot_proc.c
++++ b/src/system/game/game_boot_proc.c
+@@ -33,6 +33,17 @@ static BOOL StartMenuEventInit(GameProc *proc, u32 *state, void *param, void *wo
+ // Never ends: the title screen's process is queued after it, and once that ends it starts over, showing only the
+ // copyright notice of the boot screens
+ static BOOL StartMenuEventTick(GameProc *proc, u32 *state, void *param, void *work) {
++#if defined(SDK_PORT_3DS)
++    static BOOL firstTick = TRUE;
++    if (firstTick) {
++        extern int NitroPort_ConsumeTitleReset(void);
++        firstTick = FALSE;
++        if (NitroPort_ConsumeTitleReset()) {
++            sBootScreensParam.skipLogos = TRUE;
++            *state = 3;
++        }
++    }
++#endif
+     switch (*state) {
+     case 0:
+         GCTX_ProcManagerQueueProc(OVERLAY_ID(162), &BOOT_SCREENS_PROC_FUNCTIONS, &sBootScreensParam);
 diff --git a/src/system/game/game_event.c b/src/system/game/game_event.c
 index f7cc911af6..1f2ea8672c 100644
 --- a/src/system/game/game_event.c
