@@ -64,12 +64,7 @@
               variant="ghost"
               size="auto"
               type="button"
-              class={[
-                'point p-0',
-                games[i]!.ours && 'ours',
-                games[i]!.unwritten && 'unwritten',
-                games[i]!.baseline && 'baseline',
-              ]}
+              class={['point p-0', games[i]!.unwritten && 'unwritten', games[i]!.baseline && 'baseline']}
               aria-pressed={selected === i}
               aria-label={summary(i)}
               title={summary(i)}
@@ -98,7 +93,7 @@
             aria-pressed={selected === i}
             onclick={() => (selected = i)}
           >
-            <b class={[game.ours && 'ours', game.unwritten && 'unwritten', game.baseline && 'baseline']}>
+            <b class={[game.unwritten && 'unwritten', game.baseline && 'baseline']}>
               {i + 1}
             </b><span>
               {game.name}
@@ -126,17 +121,12 @@
         </div>
       {/each}
     </div>
-    <p class="pt-3 text-sm">
-      <b>Reading the editions.</b> Base has larger teams on routes and in major battles. Pokémon Unwritten keeps route teams
-      short (2.55 Pokémon on average) while equipping route trainers with tactical items across its 76-milestone trilogy and
-      concentrating held items, pivots, and priority on major opponents, staying below the external route-pressure median.
-    </p>
     <footer class="mt-3 grid gap-2 border-t border-border pt-3">
       <p>
         <strong>How we calculate the score.</strong> Each Pokémon earns one point. It earns another point for each of three
         things it has, a held item, a move that takes priority or a move that switches the user out. We average the points
-        per battle using the rounded values below. Protect counts as a priority move, and a Berry counts as much as a Life
-        Orb.
+        per battle. For other ROM hacks, we use the published averages and percentages. Protect counts as a priority move,
+        and a Berry counts as much as a Life Orb.
       </p>
       <p>
         A higher score does not tell you how likely you are to lose. Levels, move strength, trainer decisions, healing
@@ -229,11 +219,6 @@
   .key b.baseline {
     background: var(--teal-fg);
     color: var(--card);
-  }
-  .plot :global(.ours),
-  .key b.ours {
-    background: var(--primary);
-    color: var(--primary-foreground);
   }
   .plot :global(.unwritten),
   .key b.unwritten {

@@ -377,7 +377,7 @@ export const nonGoals = [
   ],
   [
     'Time spent on the road',
-    'Regular route trainers average 2.55 Pokémon per team. Fewer than 15% of their Pokémon hold items, and none of those trainers carries a full team of six.',
+    'In Acts II and III, route trainers average 2.57 Pokémon per team. Held items are more common on Challenge than on Normal.',
   ],
   [
     'How we compare raw strength',
