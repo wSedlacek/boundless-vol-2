@@ -425,21 +425,21 @@
       ]
     },
     "1059": {
-      "tactic": "fake out",
-      "title": "Fake Out and five-hit Heracross",
-      "plan": "Meditite and Croagunk can open with Fake Out. Machoke's No Guard lands every Cross Chop, and Mega Heracross hits five times with Rock Blast.",
+      "tactic": "rain dance",
+      "title": "Rain Dance and Swift Swim",
+      "plan": "Croagunk sets Rain Dance for Dry Skin recovery and Swift Swim Poliwrath while Hitmontop opens with Fake Out before Mega Heracross.",
       "responses": [
-        "Use Flying moves. All five take extra damage.",
-        "Lead with a Ghost type to stop Fake Out. Watch for Knock Off."
+        "Use Flying or Grass moves against Poliwrath and Heracross.",
+        "Lead with a Ghost type to stop Hitmontop's Fake Out. Watch for Knock Off."
       ]
     },
     "1061": {
-      "tactic": "screens",
-      "title": "Long screens",
-      "plan": "Bronzor raises Reflect and Light Screen, and Light Clay makes them last. Honedge can use Swords Dance behind them.",
+      "tactic": "hazards",
+      "title": "Stealth Rock and Spikes",
+      "plan": "Skarmory layers Stealth Rock and Forretress adds Spikes while Magneton pivots with Volt Switch into Mega Steelix.",
       "responses": [
-        "Use Fire or Ground moves. Levitate protects Bronzor from Ground.",
-        "Break the screens with Brick Break or Defog."
+        "Use Fire or Ground moves. Skarmory avoids Ground, so bring Electric or Fire for it.",
+        "Block Magneton's Volt Switch with a Ground lead before hazards stack."
       ]
     },
     "1070": {
@@ -472,10 +472,10 @@
     "1086": {
       "tactic": "tailwind",
       "title": "Fast wings",
-      "plan": "Murkrow can set Tailwind for the team. At full HP, Talonflame's Gale Wings gives Brave Bird priority.",
+      "plan": "Xatu and Kilowattrel set Tailwind for the team while Honchkrow threatens Moxie sweeps behind Mega Pidgeot's Hurricane.",
       "responses": [
         "Use Electric or Rock moves. Gligar is immune to Electric, so use Water or Ice on it.",
-        "Chip Talonflame to turn off Gale Wings."
+        "Pressure Xatu and Kilowattrel before Tailwind turns the speed table."
       ]
     },
     "1091": {
@@ -515,12 +515,12 @@
       ]
     },
     "1109": {
-      "tactic": "moxie",
-      "title": "Moxie into Punk Rock",
-      "plan": "Scrafty opens with Fake Out and gains Attack with each knockout. Pyroar's Punk Rock strengthens Hyper Voice.",
+      "tactic": "shell smash",
+      "title": "Shell Smash fossils and Salt Cure",
+      "plan": "Omastar boosts with Shell Smash and Garganacl wears switches down with Salt Cure before Steam Engine Mega Coalossal arrives.",
       "responses": [
-        "Use Fairy moves on Scrafty and Mandibuzz.",
-        "Use Fighting or Ground moves on Pyroar."
+        "Use physical Fighting or Ground moves to break through Sandstorm's Special Defense boost.",
+        "Do not trigger Steam Engine on Coalossal with weak Water or Fire hits."
       ]
     },
     "1133": {
@@ -533,12 +533,12 @@
       ]
     },
     "1141": {
-      "tactic": "calm mind",
-      "title": "Calm Mind and Milk Drink",
-      "plan": "Farigiraf's Armor Tail blocks your priority moves. Clefable can use Calm Mind, and Miltank lays Stealth Rock and heals with Milk Drink.",
+      "tactic": "armor tail",
+      "title": "Armor Tail and Milk Drink",
+      "plan": "Farigiraf's Armor Tail blocks your priority moves while Guts Ursaring hits hard and Miltank heals with Milk Drink.",
       "responses": [
-        "Use Fighting moves on Lickilicky, Lopunny and Miltank.",
-        "Use Poison or Steel moves on Clefable before it boosts."
+        "Use Fighting moves on Ursaring, Lopunny and Miltank.",
+        "Use Poison or Steel moves on Clefable before it wears you down."
       ]
     },
     "1153": {
@@ -607,9 +607,9 @@
     "1213": {
       "tactic": "dragon dance",
       "title": "Dragon Dance relay",
-      "plan": "Gyarados and Haxorus can both use Dragon Dance. Kingdra can use Focus Energy, then land critical hits with Sniper.",
+      "plan": "Gyarados and Dragonite can both use Dragon Dance. Kingdra uses Focus Energy to land critical hits with Sniper.",
       "responses": [
-        "Use Fairy moves on most of the team. Archaludon and Haxorus need a Ground or Fighting move.",
+        "Use Fairy moves on most of the team. Keep Ice coverage ready for Hydrapple and Dragonite.",
         "Remove boosts with Haze or force a switch with Roar."
       ]
     },

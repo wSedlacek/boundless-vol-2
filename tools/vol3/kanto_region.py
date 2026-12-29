@@ -79,35 +79,15 @@ LIFTS = {
     444: (377, 379),
     445: (402, 403),
 }
-# Use repeatable local species here. The trilogy assigns legendary captures separately.
-GROTTOS = {
-    548: "Lapras",
-    551: "Dragonair",
-    552: "Milotic",
-    585: "Clefable",
-    586: "Arcanine",
-    587: "Snorlax",
-    588: "Dodrio",
-    591: "Steelix",
-    592: "Golem",
-    593: "Rhydon",
-    594: "Magcargo",
-    595: "Magmar",
-    596: "Flareon",
-    597: "Camerupt",
-    598: "Houndoom",
-    599: "Torkoal",
-    600: "Onix",
-    601: "Rapidash",
-    602: "Ninetales",
-    603: "Coalossal",
-    614: "Alakazam",
-    615: "Persian",
-    616: "Nidoking",
-    617: "Nidoqueen",
-    618: "Electabuzz",
-    619: "Slowbro",
-}
+def _load_kanto_encounters():
+    path = ROOT / "data" / "vol3" / "kanto_encounters.json"
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    by_map = {int(r["map_id"]): r for r in doc["routes"]}
+    grottos = {int(k): v for k, v in doc["grottos"].items()}
+    return by_map, grottos
+
+
+_KANTO_ENC_BY_MAP, GROTTOS = _load_kanto_encounters()
 LANDMARKS.update(
     {
         109: "Pal Park",
@@ -416,6 +396,15 @@ def props(models, ids):
     return hg.append_models_to_prop_bundle(b"AB\0\0", records), hg.write_nitro_tex_set(textures)
 
 
+def _load_kanto_legendaries():
+    from tools.vol3 import placements
+
+    by_map = collections.defaultdict(list)
+    for site in placements.load().get("kanto_postgame", ()):
+        by_map[int(site["map"])].append(site)
+    return dict(by_map)
+
+
 def follower_models(rom):
     """Match bb2_follower_get_sprite_index for base forms, including preceding alternate sprites."""
     from tools.nds.build_patch import blz_decompress, extract_autoloads
@@ -426,8 +415,9 @@ def follower_models(rom):
     data = next(blob for addr, blob, *_ in segments if addr == base)
     masks = struct.unpack_from("<34I", data, 0x0220FE74 - base)
     forms = struct.unpack_from("<238H", data, 0x0220FC98 - base)
+    legend_names = [n for sites in _load_kanto_legendaries().values() for s in sites for n in s["captures"]]
     models = {}
-    for name in (*GROTTOS.values(), "Clefairy"):
+    for name in (*GROTTOS.values(), "Clefairy", *legend_names):
         sid = species(name)
         word, bit = divmod(sid, 32)
         if not masks[word] & (1 << bit):
@@ -444,6 +434,7 @@ class Region:
         self.bgm = bgm
         self.places = places
         self.sprites = follower_models(rom)
+        self.kanto_legendaries = _load_kanto_legendaries()
         self.map_ids = {}
         self.files = {
             key: list(archive(rom, key))
@@ -831,6 +822,8 @@ class Region:
             self.moon_dance(zone)
         if i in GROTTOS:
             self.grotto(zone, i)
+        for idx, site in enumerate(self.kanto_legendaries.get(i, ())):
+            self.kanto_legendary(zone, i, 90 + idx, site)
         if i == 307:
             self.sailing(zone, False)
         if i == 404:
@@ -950,6 +943,51 @@ class Region:
 
         x, z = self.actors[i][0][-3:-1]
         zone.npc(1, self.sprites[name], x, z, scr=zone.add(battle), y=round(self.tile(i, x, z)[1] / 16))
+
+    def kanto_legendary(self, zone, i, uid, site):
+        from tools.vol3.placements import species
+
+        name, raw_flag = next(iter(site["captures"].items()))
+        sid = species(name)
+        flag = int(raw_flag, 16)
+        level = int(site["level"])
+        prompt = message(zone, f"Challenge {name}?")
+
+        def battle(sb):
+            sb.work_cmp_const(story.VOL3_WORK_CAMPAIGN_STAGE, story.STAGE_TRUE_ENDING)
+            sb.jump_if(story.CMP_LT, "done")
+            sb.if_flag(flag, "done")
+            sb.talk()
+            sb.need_battlers(1, "done")
+            sb.confirm(prompt, "done")
+            sb.pokemon_cry(sid)
+            sb.op(story.OP_WILD_BATTLE, sid, level, 1)
+            sb.op(story.OP_WILD_IS_VICTORY, 0x8010)
+            sb.work_cmp_const(0x8010, 1)
+            sb.jump_if(story.CMP_NE, "lost")
+            sb.op(story.OP_WILD_RESULT, 0x8010)
+            sb.work_cmp_const(0x8010, story.WILD_RESULT_CAUGHT)
+            sb.jump_if(story.CMP_NE, "retry")
+            sb.flag_set(flag)
+            sb.actor_delete(uid)
+            sb.label("retry")
+            sb.op(story.OP_WILD_BATTLE_END)
+            sb.label("done")
+            sb.finish()
+            sb.label("lost")
+            sb.op(story.OP_WILD_LOSE)
+            sb.halt()
+
+        x, z = int(site["x"]), int(site["z"])
+        zone.npc(
+            uid,
+            self.sprites[name],
+            x,
+            z,
+            scr=zone.add(battle),
+            flag=flag,
+            y=round(self.tile(i, x, z)[1] / 16),
+        )
 
     def resident(self, zone, i, uid, resident):
         x, z = resident["x"], resident["z"]
@@ -1127,33 +1165,62 @@ ROUTE_SPECIES = {
 }
 
 
+def _pack_kanto_group(slots, count, fallback):
+    out = bytearray()
+    if slots and len(slots) == count:
+        for s in slots:
+            packed = int(s["species"]) | (int(s.get("form", 0)) << 11)
+            out.extend(struct.pack("<HBB", packed, int(s["min_lv"]), int(s["max_lv"])))
+        return bytes(out)
+    for species, lo, hi in fallback:
+        out.extend(struct.pack("<HBB", species, lo, hi))
+    return bytes(out)
+
+
 def encounters(i, area):
-    # One year-round table. The field selects the method from the terrain.
-    grass = (17, 20, 22, 24, 28, 30, 33, 44, 70, 77, 83, 128)
-    if area in (70, 73, 82, 83, 104):
-        grass = (42, 75, 95, 105, 112, 51, 67, 47, 82, 111, 42, 95)
-    if i == 109:
-        grass = (115, 113, 128, 123, 127, 111, 102, 84, 30, 33, 47, 114)
-    if i == 106:
-        grass = (50, 51, 50, 51, 28, 95, 27, 111, 51, 105, 112, 208)
-    if i in (107, 448, 449, 513):
-        grass = (41, 42, 74, 75, 46, 47, 35, 35, 36, 27, 28, 95)
-    if i in (145, 450, 451):
-        grass = (42, 64, 67, 82, 85, 97, 101, 112, 132, 113, 65, 202)
-    if i == 147:
-        grass = (11, 14, 12, 15, 25, 17, 47, 49, 123, 127, 25, 12)
+    # Data-driven Vol. III Kanto wild encounter tables (data/vol3/kanto_encounters.json).
+    spec = _KANTO_ENC_BY_MAP.get(i)
+    if spec is not None:
+        gr = spec.get("grass_slots")
+        dk = spec.get("dark_grass_slots") or gr
+        rs = spec.get("rustling_slots") or gr
+        sf = spec.get("surf_slots")
+        rsf = spec.get("rippling_surf_slots") or sf
+        rd = spec.get("super_rod_slots")
+        rrd = spec.get("rippling_rod_slots") or rd
+        rates = (
+            16 if gr else 0,
+            12 if dk else 0,
+            8 if rs else 0,
+            8 if sf else 0,
+            5 if rsf else 0,
+            40 if rd else 0,
+            40 if rrd else 0,
+            0,
+        )
+        zero12 = [(0, 1, 1)] * 12
+        zero5 = [(0, 1, 1)] * 5
+        table = bytearray(rates)
+        table.extend(_pack_kanto_group(gr, 12, zero12))
+        table.extend(_pack_kanto_group(dk, 12, zero12))
+        table.extend(_pack_kanto_group(rs, 12, zero12))
+        table.extend(_pack_kanto_group(sf, 5, zero5))
+        table.extend(_pack_kanto_group(rsf, 5, zero5))
+        table.extend(_pack_kanto_group(rd, 5, zero5))
+        table.extend(_pack_kanto_group(rrd, 5, zero5))
+        return bytes(table)
+    # Fallback for any unlisted interior/connector map (keeps valid 232-byte Gen 5 table).
     sea = i in (91, 92, 93, 146, 54, 57, 620, 621, 453, 454, 455, 456)
-    if sea:
-        grass = (42, 55, 80, 86, 87, 124, 116, 117, 90, 91, 80, 87)
-    if i in ROUTE_SPECIES:
-        grass = ROUTE_SPECIES[i]
+    grass = (42, 75, 95, 105, 112, 51, 67, 47, 82, 111, 42, 95) if area in (70, 73, 82, 83, 104) else (
+        17, 20, 22, 24, 28, 30, 33, 44, 70, 77, 83, 128
+    )
     water = (72, 73, 120, 86, 131) if sea else (54, 60, 61, 79, 118)
     fish = (98, 99, 116, 117, 130) if sea else (129, 118, 119, 60, 130)
     table = bytearray((16, 12, 8, 8, 5, 40, 40, 0))
     for group in (grass, grass, grass, water, water, fish, fish):
         for slot in range(len(group)):
             species = group[(slot + i) % len(group)]
-            table.extend(struct.pack("<HBB", species, 50 + i % 5, 55 + i % 5))
+            table.extend(struct.pack("<HBB", species, 60 + i % 5, 64 + i % 5))
     return bytes(table)
 
 

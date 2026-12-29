@@ -550,17 +550,30 @@ def validate_all() -> list[str]:
                 f"vol3_fracture.c kJohtoMegaRewards {c_jmega} != mega_stones.json Mainland-First {exp_c_jmega}"
             )
 
-    # 2. Law 8a: Zero-Overlap Boss Mega Aces / Stones across BW1, BW2, Johto + Act III Reward Loop
+    # 2. Law 8a: Zero-Overlap Boss Mega Aces / Stones across all 5 regions (BW1, BW2, Johto, Kanto, Sinnoh)
     bw1_stones = {r["item_name"] for r in ms["bw1_boss_mega_rewards"]}
     bw2_stones = set(ms["bw2_boss_mega_stones_reserved"])
     johto_stones = set(ms["johto_boss_mega_stones_reserved"])
-    if bw1_stones & bw2_stones:
-        errors.append(f"BW1/BW2 boss Mega Stone overlap: {sorted(bw1_stones & bw2_stones)}")
-    if bw1_stones & johto_stones:
-        errors.append(f"BW1/Johto boss Mega Stone overlap: {sorted(bw1_stones & johto_stones)}")
-    if bw2_stones & johto_stones:
-        errors.append(f"BW2/Johto boss Mega Stone overlap: {sorted(bw2_stones & johto_stones)}")
-    all_known_stones = bw1_stones | bw2_stones | johto_stones
+    kanto_rewards = ms.get("kanto_boss_mega_rewards", [])
+    sinnoh_rewards = ms.get("sinnoh_boss_mega_rewards", [])
+    kanto_stones = {r["item_name"] for r in kanto_rewards}
+    sinnoh_stones = {r["item_name"] for r in sinnoh_rewards}
+    stone_sets = [
+        ("BW1", bw1_stones),
+        ("BW2", bw2_stones),
+        ("Johto", johto_stones),
+        ("Kanto", kanto_stones),
+        ("Sinnoh", sinnoh_stones),
+    ]
+    for i_a, (na, sa) in enumerate(stone_sets):
+        for nb, sb in stone_sets[i_a + 1:]:
+            if sa & sb:
+                errors.append(f"{na}/{nb} boss Mega Stone overlap: {sorted(sa & sb)}")
+    all_known_stones = bw1_stones | bw2_stones | johto_stones | kanto_stones | sinnoh_stones
+    if len(kanto_rewards) != 8 or len(kanto_stones) != 8:
+        errors.append(f"[Law 8a] kanto_boss_mega_rewards must define 8 unique Mega Stones, got {len(kanto_stones)}")
+    if len(sinnoh_rewards) != 11 or len(sinnoh_stones) != 11:
+        errors.append(f"[Law 8a] sinnoh_boss_mega_rewards must define 11 unique Mega Stones, got {len(sinnoh_stones)}")
 
     jh_rewards = ms.get("johto_boss_mega_rewards", [])
     actual_jh_rewards = [
@@ -611,8 +624,27 @@ def validate_all() -> list[str]:
                         f"[Law 8a] Act III Gym {gym['name']} ({gtid}) {pkey} missing "
                         f"{rew['species']} @ {rew['item_name']}"
                     )
+        kanto_reward_by_tid = {int(r["trainer_id"]): r for r in kanto_rewards}
         for sec in ("gym_leaders", "rivals", "story_bosses"):
             for entry in opt_a.get(sec, []):
+                etid = int(entry["id"])
+                krew = kanto_reward_by_tid.get(etid)
+                if krew is not None:
+                    for pkey in ("pokemon", "challenge_pokemon"):
+                        party = entry.get(pkey)
+                        if pkey == "challenge_pokemon" and not party:
+                            continue
+                        matching = [
+                            m for m in (party or [])
+                            if str(m.get("item", "")) == krew["item_name"]
+                            and norm_key(str(m.get("species", ""))) == norm_key(krew["species"])
+                        ]
+                        if not matching:
+                            errors.append(
+                                f"[Law 8a] Kanto Gym {entry['name']} ({etid}) {pkey} missing "
+                                f"{krew['species']} @ {krew['item_name']}"
+                            )
+                allowed_stones = kanto_stones if krew is not None else johto_stones
                 for pkey in ("pokemon", "challenge_pokemon"):
                     for mon in entry.get(pkey, []):
                         item = str(mon.get("item", ""))
@@ -626,10 +658,10 @@ def validate_all() -> list[str]:
                             errors.append(
                                 f"Act III {entry['name']} ({entry['id']}) {pkey} holds BW2 Mega Stone {item}"
                             )
-                        if item not in johto_stones:
+                        if item not in allowed_stones:
                             errors.append(
                                 f"Act III {entry['name']} ({entry['id']}) {pkey} Mega Stone {item} "
-                                f"missing from mega_stones.json johto_boss_mega_stones_reserved"
+                                f"missing from mega_stones.json allowed set"
                             )
 
     # 3. Complete 56 Handcrafted BW1 Boss/Rival Rosters + Act I & Act III Doctrine Laws 14, 15a, 15b, 3e, 16
@@ -1218,6 +1250,49 @@ def validate_all() -> list[str]:
     errors.extend(wild_laws.act_one(routes, expected_caps, act1["bw1_postgame_cap"], act1_partners))
     errors.extend(wild_laws.act_three(jh_routes, wild_laws.JOHTO_BANDS, expected_act3_caps,
                                       expected_postgame_caps["mt_silver_red"], act3_partners))
+    kanto_enc_path = VOL3_DATA / "kanto_encounters.json"
+    if kanto_enc_path.is_file():
+        kanto_enc_doc = json.loads(kanto_enc_path.read_text(encoding="utf-8"))
+        errors.extend(wild_laws.kanto(kanto_enc_doc.get("routes", [])))
+    sinnoh_enc_path = VOL3_DATA / "sinnoh_encounters.json"
+    sinnoh_tr_path = VOL3_DATA / "sinnoh_trainers.json"
+    if sinnoh_enc_path.is_file():
+        sinnoh_enc_doc = json.loads(sinnoh_enc_path.read_text(encoding="utf-8"))
+        sinnoh_partners = {(int(r["sinnoh_badge_idx"]), norm_key(str(r["species"]))) for r in sinnoh_rewards}
+        errors.extend(wild_laws.sinnoh(
+            sinnoh_enc_doc.get("routes", []), [14, 22, 26, 32, 37, 41, 44, 50, 62], 78, sinnoh_partners
+        ))
+    if sinnoh_tr_path.is_file():
+        sinnoh_tr_doc = json.loads(sinnoh_tr_path.read_text(encoding="utf-8"))
+        sinnoh_by_tid = {
+            int(b["id"]): b
+            for sec in ("gym_leaders", "team_galactic", "league", "rematches")
+            for b in sinnoh_tr_doc.get(sec, [])
+        }
+        for rew in sinnoh_rewards:
+            sboss = sinnoh_by_tid.get(int(rew["trainer_id"]))
+            if sboss is None:
+                errors.append(f"[Law 8a] Sinnoh boss {rew['milestone']} ({rew['trainer_id']}) missing from sinnoh_trainers.json")
+                continue
+            for pkey in ("pokemon", "challenge_pokemon"):
+                party = sboss.get(pkey)
+                if not party:
+                    continue
+                if not any(
+                    str(m.get("item", "")) == rew["item_name"]
+                    and norm_key(str(m.get("species", ""))) == norm_key(rew["species"])
+                    for m in party
+                ):
+                    errors.append(
+                        f"[Law 8a] Sinnoh boss {sboss['name']} ({rew['trainer_id']}) {pkey} missing "
+                        f"{rew['species']} @ {rew['item_name']}"
+                    )
+        for sboss in sinnoh_by_tid.values():
+            _audit_trainer_roster_doctrine(
+                f"Sinnoh {sboss['id']} ({sboss['name']})", sboss["pokemon"],
+                is_boss=True, battle_format="Single", move_cats=move_cats, sp_abs=sp_abs,
+                known_stones=all_known_stones, errors=errors,
+            )
     starter_lines = {wild_laws.family_root(wild_laws.facts({"name": nm})["i"]) for nm in STARTER_LINES}
     errors.extend(wild_laws.starter_pacing(routes, starter_lines))
     on_teams = {m["species"] for team in milestone_teams.values() for m in team["pokemon"]}
@@ -1243,6 +1318,27 @@ def validate_all() -> list[str]:
     policy = json.loads((VOL3_DATA / "progression_policy.json").read_text(encoding="utf-8"))
     errors.extend(team_laws.first_catches(
         team_laws.grass_by_act(routes, wild_laws.JOHTO_BANDS, jh_routes, ov_by_id), parties, policy))
+    if sinnoh_enc_path.is_file() and sinnoh_tr_path.is_file() and "sinnoh" in policy:
+        sn_routes = json.loads(sinnoh_enc_path.read_text(encoding="utf-8")).get("routes", [])
+        sn_grass = [(int(r["split"]), r["name"], r["grass_slots"]) for r in sn_routes if r.get("grass_slots") and int(r["split"]) <= 8]
+        sn_by_old = {int(g["old_id"]): g["pokemon"] for g in json.loads(sinnoh_tr_path.read_text(encoding="utf-8")).get("gym_leaders", [])}
+        for win in policy["sinnoh"]:
+            areas = {}
+            for sp, area, slots in sorted(sn_grass, key=lambda t: t[:2]):
+                if sp <= win["split"]:
+                    areas.setdefault(area, slots)
+            if len(areas) < win["min_areas"]:
+                errors.append(f"[Law 20a Areas] sinnoh {win['boss']}: {len(areas)}, needs {win['min_areas']}")
+            for old_tid in win["trainers"]:
+                ace = sn_by_old[old_tid][-1]
+                foe = {"name": ace["species"], "form": ace.get("form", 0)}
+                chances, cov, after_loss = team_laws.odds(areas, foe, win["cap"])
+                if len(chances) < 2:
+                    errors.append(f"[Law 20b Second Source] sinnoh {win['boss']} tr_{old_tid}: only {[*chances]}")
+                if cov < win["min_coverage_pct"]:
+                    errors.append(f"[Law 21 Odds] sinnoh {win['boss']} tr_{old_tid}: coverage {cov:.1f}%, floor {win['min_coverage_pct']}%")
+                if after_loss < win["min_after_loss_pct"]:
+                    errors.append(f"[Law 21 Odds] sinnoh {win['boss']} tr_{old_tid}: after_loss {after_loss:.1f}%, floor {win['min_after_loss_pct']}%")
 
     # 8. 24 Shared BW1 <-> BW2 Unova Ecological Succession Routes
     v2_enc = json.loads((ROOT / "data" / "vol2" / "encounters.json").read_text(encoding="utf-8"))
@@ -1414,8 +1510,9 @@ def validate_all() -> list[str]:
                 f"continuity-check: only {cc['recorded_count']}/{cc['total_scenes']} timeline scenes recorded in data/vol3/story/scenes/"
             )
 
-    from tools.vol2.gym_fields import FIELD_BY_SLUG, parse_c_gym_field_tables
+    from tools.vol2.gym_fields import FIELD_BY_SLUG, GYM_FIELDS, parse_c_gym_field_tables
     try:
+        enum_to_slug = {f.enum_name: f.slug for f in GYM_FIELDS}
         _, gf_v3_c = parse_c_gym_field_tables()
         gf_v3_json: dict[int, str] = {}
         j_opt = json.loads((ROOT / "data" / "vol3" / "johto_option_a_trainers.json").read_text(encoding="utf-8"))
@@ -1434,6 +1531,18 @@ def validate_all() -> list[str]:
                     errors.append(f"gym-fields: BW1 boss {b['bw1_trainer_id']} unknown field_effect {fe!r}")
                 else:
                     gf_v3_json[1344 + int(b["bw1_trainer_id"])] = fe
+        sinnoh_gf_path = ROOT / "data" / "vol3" / "sinnoh_trainers.json"
+        if sinnoh_gf_path.is_file():
+            sn_doc = json.loads(sinnoh_gf_path.read_text(encoding="utf-8"))
+            for sec in ("gym_leaders", "team_galactic", "league", "rematches"):
+                for b in sn_doc.get(sec, []):
+                    fr = b.get("field_rule")
+                    if fr is not None:
+                        slug = enum_to_slug.get(fr, fr)
+                        if slug not in FIELD_BY_SLUG:
+                            errors.append(f"gym-fields: Sinnoh boss {b['id']} unknown field_rule {fr!r}")
+                        else:
+                            gf_v3_json[int(b["id"])] = slug
         if gf_v3_c != gf_v3_json:
             errors.append(
                 f"gym-fields: shared/gym_field_rules.h kVol3GymFields ({len(gf_v3_c)}) != Vol. III JSON ({len(gf_v3_json)})"

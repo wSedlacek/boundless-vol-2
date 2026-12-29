@@ -1844,34 +1844,160 @@ def patch_johto_area_gates(
     }
 
 
+# Vol. III cameo curation: Base BB2 cameos permanently removed in Vol. III because
+# they either now own their canon Kanto/Sinnoh regions, duplicate an Act I cameo,
+# or come from outside Vol. III's Unova/Johto/Kanto/Sinnoh world.
+# Tuple: (label, ent_idx, uid, obj_id, scr_id, halt_entry)
+VOL3_SUPPRESSED_CAMEO_NPCS: tuple[tuple[str, int, int, int, int, int], ...] = (
+    ("Diantha (Mall Nine)",     519, 18, 8601,  700, 18),
+    ("Lt. Surge (Virbank)",     175,  1, 8777,  910,  7),
+    ("Misty (Undella)",         589, 10, 8600,  824, 17),
+    ("Dawn (Pokestar)",         192, 38, 8362, 1132, 39),
+    ("Crasher Wake (Route 18)", 556,  2,  281,  774,  1),
+    ("Prof. Oak (Aspertia)",    163, 14, 8377,  854, 35),
+    ("Valerie (Act II)",         68, 14, 8323,  128, 16),
+    ("Iono (Nimbasa)",           68, 16, 8781,  128, 18),
+    ("Wattson (Nimbasa)",        89,  8,  270,  170,  9),
+    ("Clemont (Act II)",        501, 10, 8331,  664, 15),
+    ("Korrina (Mistralton)",    120, 20, 8329,  214, 23),
+    ("May (Nimbasa)",            66, 20, 8360,  124, 33),
+    ("Nessa (Humilau)",         183, 17, 8602,  930, 21),
+    ("Leon (Opelucid)",         133, 20, 8603,  240, 36),
+    ("AZ (Ecruteak)",           657, 26, 8586, 1371, 39),
+    ("Trevor (Aspertia)",       164,  6, 8320,  872, 12),
+    ("Tierno (Aspertia)",       164,  7, 8321,  872, 12),
+    ("Shauna (Aspertia)",       164,  8, 8322,  872, 12),
+)
+
+# Cosplay Pikachu Costumes consolidated into Pokéstar Studios' Cosplay Pikachu gift
+# (scr=1136) after removing Dawn, May, Clemont (Act II), and Korrina.
+COSPLAY_PIKACHU_COSTUMES: tuple[int, ...] = (881, 882, 883, 884, 885)
+
+
+def _append_priced_mart_items(blob: bytes, additions: tuple[tuple[int, int], ...]) -> bytes:
+    """Append (item_id, price) entries to a 0xFFFF-delimited custom-price BW2 mart."""
+    sentinel = blob.find(b"\xff\xff")
+    if sentinel < 0 or sentinel % 2 != 0:
+        raise ValueError("Custom-price mart missing 0xFFFF sentinel")
+    n_items = sentinel // 2
+    items = list(struct.unpack_from(f"<{n_items}H", blob, 0))
+    prices_off = sentinel + 2
+    if len(blob) != prices_off + n_items * 4:
+        raise ValueError(f"Custom-price mart size mismatch: {len(blob)} != {prices_off + n_items * 4}")
+    prices = list(struct.unpack_from(f"<{n_items}I", blob, prices_off))
+    existing = set(items)
+    for iid, price in additions:
+        if iid not in existing:
+            items.append(iid)
+            prices.append(price)
+            existing.add(iid)
+    return struct.pack(f"<{len(items)}HH{len(prices)}I", *items, 0xFFFF, *prices)
+
+
+def patch_vol3_cameo_mart_rewards(vol2_marts: list[bytes]) -> dict:
+    """Relocate unique Vol. II cameo rewards into lore-matched Unova marts (a/2/8/2).
+
+      - mart 10 (Nimbasa City Mart — Screens & Tactical TMs): +TM96 Misty Terrain (1024) from Act II Valerie
+      - mart 96 (Driftveil Market — Kalos Megas): +Floettite (706, ₽50,000) from purged Ecruteak AZ
+      - mart 100 (Shopping Mall Nine 3F — G-Max Stones): +Charizardite G (854) & +Blastoisinite G (857)
+        at ₽50,000 each alongside Venusaurite G (from removed Leon & Nessa)
+    """
+    # 1. Nimbasa City Mart (flat u16[] stock): append TM96 (1024)
+    m10 = list(struct.unpack(f"<{len(vol2_marts[10]) // 2}H", vol2_marts[10]))
+    if 1024 not in m10:
+        m10.append(1024)
+        vol2_marts[10] = struct.pack(f"<{len(m10)}H", *m10)
+
+    # 2. Driftveil Kalos Megas (mart 96): append Floettite (706)
+    vol2_marts[96] = _append_priced_mart_items(vol2_marts[96], ((706, 50000),))
+
+    # 3. Mall Nine 3F G-Max Stones (mart 100): append Charizardite G (854) & Blastoisinite G (857)
+    vol2_marts[100] = _append_priced_mart_items(vol2_marts[100], ((854, 50000), (857, 50000)))
+
+    return {
+        "nimbasa_mart_10_added": [1024],
+        "driftveil_kalos_mart_96_added": [706],
+        "mall_nine_gmax_mart_100_added": [854, 857],
+    }
+
+
 def patch_vol3_cameo_and_static_curation(
     vol2_scripts: list[bytes],
     vol2_entities: list[bytes],
 ) -> dict:
-    """Vol. III-only cameo postgame gates (Diantha, Lyra) and Act III Johto static level scaling.
+    """Vol. III-only cameo curation, reward relocation, and Act III Johto static level scaling.
 
     Leaves data/vol2/ untouched:
-      - Village Bridge Diantha (z=350, ent=519, uid=18) receives hide flag 0x3E60 (Postgame-only).
+      - Suppresses 18 out-of-world / duplicate / Kanto-Sinnoh-conflicting cameo NPCs via permanent
+        Vol. III hide flag 0x3E60 and halts their talk/trigger scripts (while keeping canon Undella
+        & Sinjoh Cynthia, Act I cameos.json Valerie/Clemont, and native Unova/Johto/Kanto locals).
+      - Relocates orphaned/duplicated cameo rewards cleanly:
+          * Undella Bay (scr=480 @606): duplicate Swampertite (669, Sinnoh Wake) -> Gardevoirite (640, Diantha)
+          * Undella Cynthia (scr=832 @334): duplicate Garchompite Z (720, Sinnoh Cynthia) -> Garchompite (666)
+          * Pokéstar Studios Cosplay Pikachu (scr=1136 @251): grants all 5 Cosplay Pikachu Costumes (881..885)
       - Ilex Forest Lyra (scr=1523 entry 31) and Dance Theater Lyra (scr=1483 entry 17) gate on stage >= 6.
       - Grounded Act III Johto world statics scale to fit Act III's Lv 24..59 Johto curve:
         Sudowoodo Lv 34, Union Cave Lapras Lv 44, Rocket HQ Electrodes/Traps Lv 48, Red Gyarados Lv 52.
     """
-    # 1. Assign permanently suppressed hide flag 0x3E60 to Village Bridge Diantha (z=350, ent=519, uid=18)
-    diantha_ent_idx = 519
-    eb = bytearray(vol2_entities[diantha_ent_idx])
-    _sz, furn, npc_cnt, _warp, _trig = struct.unpack_from("<IBBBB", eb, 0)
-    npc_base = 8 + furn * 20
-    diantha_patched = False
-    for i in range(npc_cnt):
-        off = npc_base + i * 36
-        uid, obj_id = struct.unpack_from("<HH", eb, off)
-        if uid == 18 and obj_id == 8601:
-            struct.pack_into("<H", eb, off + 8, 0x3E60)
-            diantha_patched = True
-            break
-    if not diantha_patched:
-        raise ValueError("Village Bridge Diantha NPC (ent=519, uid=18, obj=8601) not found")
-    vol2_entities[diantha_ent_idx] = bytes(eb)
+    def _disable_event_wrap(sb: SiegeScriptBuilder, _old_off: int) -> None:
+        sb.halt()
+
+    # 1. Assign permanently suppressed hide flag 0x3E60 to all retired Vol. III cameo NPCs & halt entries
+    halted_entries: set[tuple[int, int]] = set()
+    suppressed_npcs = 0
+    for label, ent_idx, exp_uid, exp_obj, scr_id, halt_entry in VOL3_SUPPRESSED_CAMEO_NPCS:
+        eb = bytearray(vol2_entities[ent_idx])
+        _sz, furn, npc_cnt, _warp, _trig = struct.unpack_from("<IBBBB", eb, 0)
+        npc_base = 8 + furn * 20
+        matched = False
+        for i in range(npc_cnt):
+            off = npc_base + i * 36
+            uid, obj_id = struct.unpack_from("<HH", eb, off)
+            if uid == exp_uid and obj_id == exp_obj:
+                struct.pack_into("<H", eb, off + 8, 0x3E60)
+                matched = True
+                break
+        if not matched:
+            raise ValueError(f"Cameo NPC {label} (ent={ent_idx}, uid={exp_uid}, obj={exp_obj}) not found")
+        vol2_entities[ent_idx] = bytes(eb)
+        suppressed_npcs += 1
+        if (scr_id, halt_entry) not in halted_entries:
+            vol2_scripts[scr_id], _ = wrap_script_entry(vol2_scripts[scr_id], halt_entry, _disable_event_wrap)
+            halted_entries.add((scr_id, halt_entry))
+
+    # 1b. Relocate/deduplicate script-level cameo rewards (fail-closed byte assertions):
+    #   - Undella Bay (scr=480 @606): Swampertite (669, now Sinnoh Wake) -> Gardevoirite (640, Diantha)
+    s480 = bytearray(vol2_scripts[480])
+    if s480[600:614] != bytes.fromhex("2e0028000c809d0228000d800100"):
+        raise ValueError(f"Undella Bay Swampertite signature mismatch in scr=480 @600: {s480[600:614].hex()}")
+    struct.pack_into("<H", s480, 606, 640)
+    vol2_scripts[480] = bytes(s480)
+
+    #   - Undella Villa Cynthia (scr=832 @334): Garchompite Z (720, now Sinnoh Cynthia) -> Garchompite (666)
+    s832 = bytearray(vol2_scripts[832])
+    if s832[328:342] != bytes.fromhex("01802a000080d0022a0001800100"):
+        raise ValueError(f"Undella Cynthia Garchompite Z signature mismatch in scr=832 @328: {s832[328:342].hex()}")
+    struct.pack_into("<H", s832, 334, 666)
+    vol2_scripts[832] = bytes(s832)
+
+    #   - Pokéstar Studios Cosplay Pikachu (scr=1136 @251): redirect post-gift jump (0x001E +413 -> 670)
+    #     to grant all 5 Cosplay Pikachu Costumes (881..885) via CallGlobal 0x0AF5 before resuming at 670.
+    s1136 = bytearray(vol2_scripts[1136])
+    if s1136[251:257] != bytes.fromhex("1e009d010000"):
+        raise ValueError(f"Pokéstar Cosplay Pikachu jump mismatch in scr=1136 @251: {s1136[251:257].hex()}")
+    tail_off = len(s1136)
+    tail = bytearray()
+    tail += struct.pack("<HHHH", 0x0009, 0x8000, 0x0009, 0x8001)  # push 0x8000, 0x8001
+    for costume_id in COSPLAY_PIKACHU_COSTUMES:
+        tail += struct.pack("<HHH", 0x002A, 0x8000, costume_id)
+        tail += struct.pack("<HHH", 0x002A, 0x8001, 1)
+        tail += struct.pack("<HH", 0x001C, 0x0AF5)
+    tail += struct.pack("<HHHH", 0x000A, 0x8001, 0x000A, 0x8000)  # pop 0x8001, 0x8000
+    ret_rel = 670 - (tail_off + len(tail) + 6)
+    tail += struct.pack("<Hi", 0x001E, ret_rel)
+    struct.pack_into("<Hi", s1136, 251, 0x001E, tail_off - (251 + 6))
+    s1136 += tail
+    vol2_scripts[1136] = bytes(s1136)
 
     # 2. Gate native Johto local Lyra (Ilex Forest scr=1523:31, Dance Theater scr=1483:17) to Postgame (stage >= 6)
     def _postgame_only_wrap(sb: SiegeScriptBuilder, old_off: int) -> None:
@@ -1889,9 +2015,6 @@ def patch_vol3_cameo_and_static_curation(
     #   - Johto Team Flare / Lysandre (z=1194, scr=1671 entry 10; note entry 3 is Vol. III Colress!)
     #   - P2 Lab Solgaleo gift & Alola arc walk-in triggers (z=239 scr=478:12, z=6 scr=12:20, z=152 scr=304:11)
     #   - Castelia Pier Team Galactic / Distortion World walk-in trigger (z=37 scr=74:5)
-    def _disable_event_wrap(sb: SiegeScriptBuilder, _old_off: int) -> None:
-        sb.halt()
-
     vol2_scripts[1715], _ = wrap_script_entry(vol2_scripts[1715], 4, _disable_event_wrap)
     vol2_scripts[1671], _ = wrap_script_entry(vol2_scripts[1671], 10, _disable_event_wrap)
     vol2_scripts[478], _ = wrap_script_entry(vol2_scripts[478], 12, _disable_event_wrap)
@@ -1924,6 +2047,11 @@ def patch_vol3_cameo_and_static_curation(
 
     return {
         "diantha_suppressed_flag": "0x3E60",
+        "suppressed_cameo_npcs": suppressed_npcs,
+        "halted_cameo_entries": len(halted_entries),
+        "relocated_undella_bay_stone": "Gardevoirite (640)",
+        "relocated_undella_cynthia_stone": "Garchompite (666)",
+        "pokestar_cosplay_costumes": list(COSPLAY_PIKACHU_COSTUMES),
         "lyra_ilex_offset": f"0x{lyra_ilex_off:04X}",
         "lyra_route34_offset": f"0x{lyra_r34_off:04X}",
         "johto_statics_scaled": scaled_count,

@@ -15,7 +15,7 @@
         "item": "Oran Berry",
         "itemKey": "oranberry",
         "ability": "Unburden",
-        "moves": ["Hex", "Ominous Wind", "Will-O-Wisp", "Gust"],
+        "moves": ["Hex", "Air Cutter", "Will-O-Wisp", "Tailwind"],
         "training": {
           "easy": [0, 4, 4, 4, 6, 4, 6, 0, 0, 0, 0, 0, 0],
           "normal": [10, 16, 16, 16, 20, 16, 20, 0, 0, 0, 60, 0, 56],
@@ -28,7 +28,7 @@
         "item": "Spell Tag",
         "itemKey": "spelltag",
         "ability": "Levitate",
-        "moves": ["Hex", "Psybeam", "Confuse Ray", "Dazzling Gleam"],
+        "moves": ["Shadow Ball", "Dazzling Gleam", "Psybeam", "Will-O-Wisp"],
         "training": {
           "easy": [0, 4, 4, 4, 6, 4, 6, 0, 0, 0, 0, 0, 0],
           "normal": [10, 16, 16, 16, 20, 16, 20, 0, 0, 0, 60, 0, 56],
@@ -56,7 +56,7 @@
         "item": "Sitrus Berry",
         "itemKey": "sitrusberry",
         "ability": "Unburden",
-        "moves": ["Hex", "Ominous Wind", "Will-O-Wisp", "Tailwind"],
+        "moves": ["Hex", "Air Cutter", "Will-O-Wisp", "Tailwind"],
         "training": {
           "easy": [0, 4, 4, 4, 6, 4, 6, 0, 0, 0, 0, 0, 0],
           "normal": [10, 16, 16, 16, 20, 16, 20, 0, 0, 0, 60, 0, 56],
@@ -69,7 +69,7 @@
         "item": "Eviolite",
         "itemKey": "eviolite",
         "ability": "Mummy",
-        "moves": ["Will-O-Wisp", "Hex", "Night Shade", "Protect"],
+        "moves": ["Hex", "Will-O-Wisp", "Night Shade", "Energy Ball"],
         "training": {
           "easy": [0, 6, 4, 4, 6, 4, 4, 0, 0, 0, 0, 0, 0],
           "normal": [15, 20, 16, 16, 20, 16, 16, 56, 0, 0, 60, 0, 0],
@@ -82,7 +82,7 @@
         "item": "Spell Tag",
         "itemKey": "spelltag",
         "ability": "Levitate",
-        "moves": ["Hex", "Psybeam", "Confuse Ray", "Dazzling Gleam"],
+        "moves": ["Shadow Ball", "Dazzling Gleam", "Psybeam", "Will-O-Wisp"],
         "training": {
           "easy": [0, 4, 4, 4, 6, 4, 6, 0, 0, 0, 0, 0, 0],
           "normal": [10, 16, 16, 16, 20, 16, 20, 0, 0, 0, 60, 0, 56],
@@ -95,7 +95,7 @@
         "item": "Sablenite",
         "itemKey": "sablenite",
         "ability": "Magic Bounce",
-        "moves": ["Shadow Sneak", "Knock Off", "Will-O-Wisp", "Recover"],
+        "moves": ["Shadow Claw", "Knock Off", "Will-O-Wisp", "Recover"],
         "training": {
           "easy": [0, 7, 7, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0],
           "normal": [3, 22, 22, 16, 16, 16, 16, 72, 76, 0, 0, 0, 0],
@@ -115,25 +115,12 @@
     "badge": "Storm Badge",
     "mons": [
       {
-        "species": "Meditite",
+        "species": "Croagunk",
         "level": 27,
-        "item": "Oran Berry",
-        "itemKey": "oranberry",
-        "ability": "Pure Power",
-        "moves": ["Force Palm", "Confusion", "Fake Out", "Detect"],
-        "training": {
-          "easy": [0, 4, 6, 4, 4, 4, 6, 0, 0, 0, 0, 0, 0],
-          "normal": [4, 16, 20, 16, 16, 16, 20, 0, 60, 0, 0, 0, 56],
-          "challenge": [4, 23, 26, 23, 25, 23, 26, 0, 116, 0, 0, 0, 100]
-        }
-      },
-      {
-        "species": "Pancham",
-        "level": 27,
-        "item": "Black Belt",
-        "itemKey": "blackbelt",
-        "ability": "Iron Fist",
-        "moves": ["Drain Punch", "Crunch", "Work Up", "Bullet Punch"],
+        "item": "Black Sludge",
+        "itemKey": "blacksludge",
+        "ability": "Dry Skin",
+        "moves": ["Rain Dance", "Drain Punch", "Poison Jab", "Sucker Punch"],
         "training": {
           "easy": [0, 6, 6, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0],
           "normal": [3, 20, 20, 16, 16, 16, 16, 56, 60, 0, 0, 0, 0],
@@ -141,12 +128,25 @@
         }
       },
       {
+        "species": "Poliwrath",
+        "level": 28,
+        "item": "Mystic Water",
+        "itemKey": "mysticwater",
+        "ability": "Swift Swim",
+        "moves": ["Liquidation", "Brick Break", "Ice Punch", "Bulk Up"],
+        "training": {
+          "easy": [0, 4, 6, 4, 4, 4, 6, 0, 0, 0, 0, 0, 0],
+          "normal": [13, 16, 20, 16, 16, 16, 20, 0, 60, 0, 0, 0, 56],
+          "challenge": [13, 25, 26, 23, 23, 23, 26, 0, 116, 0, 0, 0, 100]
+        }
+      },
+      {
         "species": "Machoke",
         "level": 28,
         "item": "Sitrus Berry",
         "itemKey": "sitrusberry",
-        "ability": "No Guard",
-        "moves": ["Cross Chop", "Rock Slide", "Knock Off", "Bulk Up"],
+        "ability": "Guts",
+        "moves": ["Drain Punch", "Knock Off", "Bullet Punch", "Bulk Up"],
         "training": {
           "easy": [0, 6, 6, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0],
           "normal": [3, 20, 20, 16, 16, 16, 16, 56, 60, 0, 0, 0, 0],
@@ -159,7 +159,7 @@
         "item": "Heracronite",
         "itemKey": "heracronite",
         "ability": "Skill Link",
-        "moves": ["Brick Break", "Bug Bite", "Rock Blast", "Bulk Up"],
+        "moves": ["Brick Break", "Bug Bite", "Rock Blast", "Aerial Ace"],
         "training": {
           "easy": [0, 4, 7, 4, 4, 4, 7, 0, 0, 0, 0, 0, 0],
           "normal": [13, 16, 22, 16, 16, 16, 22, 0, 76, 0, 0, 0, 72],
@@ -169,38 +169,12 @@
     ],
     "challengeMons": [
       {
-        "species": "Meditite",
-        "level": 28,
-        "item": "Eviolite",
-        "itemKey": "eviolite",
-        "ability": "Pure Power",
-        "moves": ["Force Palm", "Zen Headbutt", "Fake Out", "Detect"],
-        "training": {
-          "easy": [0, 4, 6, 4, 4, 4, 6, 0, 0, 0, 0, 0, 0],
-          "normal": [3, 16, 20, 16, 16, 16, 20, 0, 60, 0, 0, 0, 56],
-          "challenge": [3, 25, 26, 23, 23, 23, 26, 0, 116, 0, 0, 0, 100]
-        }
-      },
-      {
         "species": "Croagunk",
         "level": 28,
         "item": "Black Sludge",
         "itemKey": "blacksludge",
         "ability": "Dry Skin",
-        "moves": ["Fake Out", "Revenge", "Venoshock", "Sucker Punch"],
-        "training": {
-          "easy": [0, 6, 6, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0],
-          "normal": [2, 20, 20, 16, 16, 16, 16, 56, 60, 0, 0, 0, 0],
-          "challenge": [2, 26, 26, 23, 25, 23, 0, 100, 116, 0, 0, 0, 0]
-        }
-      },
-      {
-        "species": "Pancham",
-        "level": 28,
-        "item": "Black Belt",
-        "itemKey": "blackbelt",
-        "ability": "Iron Fist",
-        "moves": ["Drain Punch", "Crunch", "Work Up", "Bullet Punch"],
+        "moves": ["Rain Dance", "Drain Punch", "Poison Jab", "Sucker Punch"],
         "training": {
           "easy": [0, 6, 6, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0],
           "normal": [3, 20, 20, 16, 16, 16, 16, 56, 60, 0, 0, 0, 0],
@@ -208,12 +182,38 @@
         }
       },
       {
-        "species": "Machoke",
+        "species": "Poliwrath",
+        "level": 29,
+        "item": "Mystic Water",
+        "itemKey": "mysticwater",
+        "ability": "Swift Swim",
+        "moves": ["Liquidation", "Drain Punch", "Ice Punch", "Bulk Up"],
+        "training": {
+          "easy": [0, 4, 6, 4, 4, 4, 6, 0, 0, 0, 0, 0, 0],
+          "normal": [13, 16, 20, 16, 16, 16, 20, 0, 60, 0, 0, 0, 56],
+          "challenge": [13, 25, 26, 23, 23, 23, 26, 0, 116, 0, 0, 0, 100]
+        }
+      },
+      {
+        "species": "Hitmontop",
         "level": 29,
         "item": "Sitrus Berry",
         "itemKey": "sitrusberry",
-        "ability": "No Guard",
-        "moves": ["Cross Chop", "Rock Slide", "Knock Off", "Bulk Up"],
+        "ability": "Intimidate",
+        "moves": ["Fake Out", "Close Combat", "Triple Axel", "Bullet Punch"],
+        "training": {
+          "easy": [0, 4, 6, 4, 4, 4, 6, 0, 0, 0, 0, 0, 0],
+          "normal": [3, 16, 20, 16, 16, 16, 20, 0, 60, 0, 0, 0, 56],
+          "challenge": [3, 25, 26, 23, 23, 23, 26, 0, 116, 0, 0, 0, 100]
+        }
+      },
+      {
+        "species": "Machoke",
+        "level": 29,
+        "item": "Eviolite",
+        "itemKey": "eviolite",
+        "ability": "Guts",
+        "moves": ["Drain Punch", "Knock Off", "Bullet Punch", "Bulk Up"],
         "training": {
           "easy": [0, 6, 6, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0],
           "normal": [3, 20, 20, 16, 16, 16, 16, 56, 60, 0, 0, 0, 0],
@@ -226,7 +226,7 @@
         "item": "Heracronite",
         "itemKey": "heracronite",
         "ability": "Skill Link",
-        "moves": ["Brick Break", "Bug Bite", "Rock Blast", "Bulk Up"],
+        "moves": ["Close Combat", "Bug Bite", "Rock Blast", "Bullet Seed"],
         "training": {
           "easy": [0, 4, 7, 4, 4, 4, 7, 0, 0, 0, 0, 0, 0],
           "normal": [13, 16, 22, 16, 16, 16, 22, 0, 76, 0, 0, 0, 72],
@@ -251,7 +251,7 @@
         "item": "Magnet",
         "itemKey": "magnet",
         "ability": "Sturdy",
-        "moves": ["Thunderbolt", "Flash Cannon", "Thunder Wave", "Tri Attack"],
+        "moves": ["Flash Cannon", "Volt Switch", "Discharge", "Tri Attack"],
         "training": {
           "easy": [0, 4, 4, 4, 6, 4, 6, 0, 0, 0, 0, 0, 0],
           "normal": [15, 17, 17, 17, 21, 17, 21, 0, 0, 0, 76, 0, 68],
@@ -259,29 +259,29 @@
         }
       },
       {
-        "species": "Tinkatuff",
+        "species": "Skarmory",
         "level": 32,
-        "item": "Sitrus Berry",
-        "itemKey": "sitrusberry",
-        "ability": "Mold Breaker",
-        "moves": ["Play Rough", "Metal Claw", "Fake Out", "Knock Off"],
+        "item": "Rocky Helmet",
+        "itemKey": "rockyhelmet",
+        "ability": "Sturdy",
+        "moves": ["Steel Wing", "Drill Peck", "Stealth Rock", "Roost"],
+        "training": {
+          "easy": [0, 6, 4, 6, 4, 4, 4, 0, 0, 0, 0, 0, 0],
+          "normal": [8, 21, 17, 21, 17, 17, 17, 68, 0, 76, 0, 0, 0],
+          "challenge": [8, 28, 27, 28, 26, 26, 26, 140, 0, 156, 0, 0, 0]
+        }
+      },
+      {
+        "species": "Tinkatuff",
+        "level": 33,
+        "item": "Eviolite",
+        "itemKey": "eviolite",
+        "ability": "Steelworker",
+        "moves": ["Metal Claw", "Play Rough", "Knock Off", "Fake Out"],
         "training": {
           "easy": [0, 4, 6, 4, 4, 4, 6, 0, 0, 0, 0, 0, 0],
           "normal": [3, 17, 21, 17, 17, 17, 21, 0, 76, 0, 0, 0, 68],
           "challenge": [3, 27, 28, 26, 26, 26, 28, 0, 156, 0, 0, 0, 140]
-        }
-      },
-      {
-        "species": "Bronzor",
-        "level": 32,
-        "item": "Eviolite",
-        "itemKey": "eviolite",
-        "ability": "Levitate",
-        "moves": ["Extrasensory", "Gyro Ball", "Confuse Ray", "Hypnosis"],
-        "training": {
-          "easy": [0, 6, 4, 4, 6, 4, 4, 0, 0, 0, 0, 0, 0],
-          "normal": [17, 21, 17, 17, 21, 17, 17, 68, 0, 0, 76, 0, 0],
-          "challenge": [17, 28, 27, 26, 28, 26, 0, 140, 0, 0, 156, 0, 0]
         }
       },
       {
@@ -290,7 +290,7 @@
         "item": "Steelixite",
         "itemKey": "steelixite",
         "ability": "Sheer Force",
-        "moves": ["Iron Tail", "Dig", "Rock Slide", "Screech"],
+        "moves": ["Iron Head", "Earthquake", "Rock Slide", "Ice Fang"],
         "training": {
           "easy": [0, 7, 7, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0],
           "normal": [3, 23, 23, 17, 17, 17, 17, 84, 96, 0, 0, 0, 0],
@@ -305,7 +305,7 @@
         "item": "Magnet",
         "itemKey": "magnet",
         "ability": "Sturdy",
-        "moves": ["Thunderbolt", "Flash Cannon", "Thunder Wave", "Tri Attack"],
+        "moves": ["Flash Cannon", "Volt Switch", "Thunderbolt", "Tri Attack"],
         "training": {
           "easy": [0, 4, 4, 4, 6, 4, 6, 0, 0, 0, 0, 0, 0],
           "normal": [15, 17, 17, 17, 21, 17, 21, 0, 0, 0, 76, 0, 68],
@@ -313,42 +313,42 @@
         }
       },
       {
-        "species": "Tinkatuff",
+        "species": "Skarmory",
+        "level": 33,
+        "item": "Rocky Helmet",
+        "itemKey": "rockyhelmet",
+        "ability": "Sturdy",
+        "moves": ["Iron Head", "Brave Bird", "Stealth Rock", "Roost"],
+        "training": {
+          "easy": [0, 6, 4, 6, 4, 4, 4, 0, 0, 0, 0, 0, 0],
+          "normal": [8, 21, 17, 21, 17, 17, 17, 68, 0, 76, 0, 0, 0],
+          "challenge": [8, 28, 27, 28, 26, 26, 26, 140, 0, 156, 0, 0, 0]
+        }
+      },
+      {
+        "species": "Forretress",
         "level": 33,
         "item": "Sitrus Berry",
         "itemKey": "sitrusberry",
-        "ability": "Mold Breaker",
-        "moves": ["Play Rough", "Metal Claw", "Fake Out", "Knock Off"],
+        "ability": "Sturdy",
+        "moves": ["Gyro Ball", "Bug Bite", "Spikes", "Rapid Spin"],
+        "training": {
+          "easy": [0, 6, 6, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0],
+          "normal": [2, 21, 21, 17, 17, 17, 17, 68, 76, 0, 0, 0, 0],
+          "challenge": [2, 28, 28, 27, 26, 26, 0, 140, 156, 0, 0, 0, 0]
+        }
+      },
+      {
+        "species": "Tinkatuff",
+        "level": 34,
+        "item": "Eviolite",
+        "itemKey": "eviolite",
+        "ability": "Steelworker",
+        "moves": ["Metal Claw", "Play Rough", "Knock Off", "Fake Out"],
         "training": {
           "easy": [0, 4, 6, 4, 4, 4, 6, 0, 0, 0, 0, 0, 0],
           "normal": [3, 17, 21, 17, 17, 17, 21, 0, 76, 0, 0, 0, 68],
           "challenge": [3, 27, 28, 26, 26, 26, 28, 0, 156, 0, 0, 0, 140]
-        }
-      },
-      {
-        "species": "Honedge",
-        "level": 33,
-        "item": "Eviolite",
-        "itemKey": "eviolite",
-        "ability": "No Guard",
-        "moves": ["Shadow Sneak", "Iron Head", "Aerial Ace", "Swords Dance"],
-        "training": {
-          "easy": [0, 6, 6, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0],
-          "normal": [3, 21, 21, 17, 17, 17, 17, 68, 76, 0, 0, 0, 0],
-          "challenge": [3, 28, 28, 27, 26, 26, 26, 140, 156, 0, 0, 0, 0]
-        }
-      },
-      {
-        "species": "Bronzor",
-        "level": 34,
-        "item": "Light Clay",
-        "itemKey": "lightclay",
-        "ability": "Levitate",
-        "moves": ["Extrasensory", "Gyro Ball", "Reflect", "Light Screen"],
-        "training": {
-          "easy": [0, 6, 4, 4, 6, 4, 4, 0, 0, 0, 0, 0, 0],
-          "normal": [17, 21, 17, 17, 21, 17, 17, 68, 0, 0, 76, 0, 0],
-          "challenge": [17, 28, 27, 26, 28, 26, 0, 140, 0, 0, 156, 0, 0]
         }
       },
       {
@@ -357,7 +357,7 @@
         "item": "Steelixite",
         "itemKey": "steelixite",
         "ability": "Sheer Force",
-        "moves": ["Iron Tail", "Earthquake", "Rock Slide", "Curse"],
+        "moves": ["Iron Head", "Earthquake", "Rock Slide", "Ice Fang"],
         "training": {
           "easy": [0, 7, 7, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0],
           "normal": [3, 23, 23, 17, 17, 17, 17, 84, 96, 0, 0, 0, 0],
@@ -377,16 +377,16 @@
     "badge": "Zephyr Badge",
     "mons": [
       {
-        "species": "Corvisquire",
+        "species": "Noctowl",
         "level": 36,
-        "item": "Sharp Beak",
-        "itemKey": "sharpbeak",
-        "ability": "Mirror Armor",
-        "moves": ["Pluck", "Hone Claws", "Taunt", "Body Press"],
+        "item": "Sitrus Berry",
+        "itemKey": "sitrusberry",
+        "ability": "Tinted Lens",
+        "moves": ["Air Slash", "Hyper Voice", "Moonblast", "Roost"],
         "training": {
-          "easy": [0, 8, 6, 8, 6, 6, 6, 0, 0, 0, 0, 0, 0],
-          "normal": [8, 22, 18, 22, 18, 18, 18, 92, 0, 80, 0, 0, 0],
-          "challenge": [8, 31, 29, 31, 29, 30, 29, 212, 0, 184, 0, 0, 0]
+          "easy": [0, 6, 6, 6, 8, 6, 8, 0, 0, 0, 0, 0, 0],
+          "normal": [15, 18, 18, 18, 22, 18, 22, 0, 0, 0, 92, 0, 80],
+          "challenge": [15, 30, 29, 29, 31, 29, 31, 0, 0, 0, 212, 0, 184]
         }
       },
       {
@@ -395,7 +395,7 @@
         "item": "Eviolite",
         "itemKey": "eviolite",
         "ability": "Tough Claws",
-        "moves": ["Aerial Ace", "Bulldoze", "U-turn", "Roost"],
+        "moves": ["Dual Wingbeat", "Earthquake", "U-turn", "Knock Off"],
         "training": {
           "easy": [0, 6, 8, 6, 6, 6, 8, 0, 0, 0, 0, 0, 0],
           "normal": [13, 18, 22, 18, 18, 18, 22, 0, 92, 0, 0, 0, 80],
@@ -403,29 +403,29 @@
         }
       },
       {
-        "species": "Talonflame",
+        "species": "Xatu",
         "level": 37,
-        "item": "Charti Berry",
-        "itemKey": "chartiberry",
-        "ability": "Gale Wings",
-        "moves": ["Acrobatics", "Flame Charge", "U-turn", "Roost"],
+        "item": "Focus Sash",
+        "itemKey": "focussash",
+        "ability": "Magic Bounce",
+        "moves": ["Air Slash", "Psychic", "Heat Wave", "Tailwind"],
         "training": {
-          "easy": [0, 6, 8, 6, 6, 6, 8, 0, 0, 0, 0, 0, 0],
-          "normal": [13, 18, 22, 18, 18, 18, 22, 0, 92, 0, 0, 0, 80],
-          "challenge": [13, 30, 31, 29, 29, 29, 31, 0, 212, 0, 0, 0, 184]
+          "easy": [0, 6, 6, 6, 8, 6, 8, 0, 0, 0, 0, 0, 0],
+          "normal": [10, 18, 18, 18, 22, 18, 22, 0, 0, 0, 92, 0, 80],
+          "challenge": [10, 30, 29, 29, 31, 29, 31, 0, 0, 0, 212, 0, 184]
         }
       },
       {
-        "species": "Staraptor",
+        "species": "Honchkrow",
         "level": 38,
-        "item": "Silk Scarf",
-        "itemKey": "silkscarf",
-        "ability": "Intimidate",
-        "moves": ["Brave Bird", "Close Combat", "Quick Attack", "Roost"],
+        "item": "Expert Belt",
+        "itemKey": "expertbelt",
+        "ability": "Moxie",
+        "moves": ["Brave Bird", "Night Slash", "Sucker Punch", "Heat Wave"],
         "training": {
           "easy": [0, 6, 8, 6, 6, 6, 8, 0, 0, 0, 0, 0, 0],
-          "normal": [13, 18, 22, 18, 18, 18, 22, 0, 92, 0, 0, 0, 80],
-          "challenge": [13, 30, 31, 29, 29, 29, 31, 0, 212, 0, 0, 0, 184]
+          "normal": [4, 18, 22, 18, 18, 18, 22, 0, 92, 0, 0, 0, 80],
+          "challenge": [4, 29, 31, 29, 30, 29, 31, 0, 212, 0, 0, 0, 184]
         }
       },
       {
@@ -434,26 +434,26 @@
         "item": "Pidgeotite",
         "itemKey": "pidgeotite",
         "ability": "No Guard",
-        "moves": ["Air Slash", "Return", "Roost", "U-turn"],
+        "moves": ["Hurricane", "Heat Wave", "Air Slash", "U-turn"],
         "training": {
           "easy": [0, 6, 6, 6, 9, 6, 9, 0, 0, 0, 0, 0, 0],
-          "normal": [14, 18, 18, 18, 24, 18, 24, 0, 0, 0, 112, 0, 96],
-          "challenge": [14, 29, 30, 29, 31, 29, 31, 0, 0, 0, 236, 0, 204]
+          "normal": [10, 18, 18, 18, 24, 18, 24, 0, 0, 0, 112, 0, 96],
+          "challenge": [10, 30, 29, 29, 31, 29, 31, 0, 0, 0, 236, 0, 204]
         }
       }
     ],
     "challengeMons": [
       {
-        "species": "Corvisquire",
+        "species": "Noctowl",
         "level": 37,
-        "item": "Sharp Beak",
-        "itemKey": "sharpbeak",
-        "ability": "Mirror Armor",
-        "moves": ["Pluck", "Hone Claws", "Taunt", "Body Press"],
+        "item": "Sitrus Berry",
+        "itemKey": "sitrusberry",
+        "ability": "Tinted Lens",
+        "moves": ["Hurricane", "Hyper Voice", "Moonblast", "Roost"],
         "training": {
-          "easy": [0, 8, 6, 8, 6, 6, 6, 0, 0, 0, 0, 0, 0],
-          "normal": [8, 22, 18, 22, 18, 18, 18, 92, 0, 80, 0, 0, 0],
-          "challenge": [8, 31, 29, 31, 29, 30, 29, 212, 0, 184, 0, 0, 0]
+          "easy": [0, 6, 6, 6, 8, 6, 8, 0, 0, 0, 0, 0, 0],
+          "normal": [15, 18, 18, 18, 22, 18, 22, 0, 0, 0, 92, 0, 80],
+          "challenge": [15, 30, 29, 29, 31, 29, 31, 0, 0, 0, 212, 0, 184]
         }
       },
       {
@@ -462,7 +462,7 @@
         "item": "Eviolite",
         "itemKey": "eviolite",
         "ability": "Tough Claws",
-        "moves": ["Aerial Ace", "Bulldoze", "U-turn", "Roost"],
+        "moves": ["Dual Wingbeat", "Earthquake", "U-turn", "Roost"],
         "training": {
           "easy": [0, 6, 8, 6, 6, 6, 8, 0, 0, 0, 0, 0, 0],
           "normal": [13, 18, 22, 18, 18, 18, 22, 0, 92, 0, 0, 0, 80],
@@ -470,42 +470,42 @@
         }
       },
       {
-        "species": "Talonflame",
+        "species": "Xatu",
         "level": 38,
-        "item": "Charcoal",
-        "itemKey": "charcoal",
-        "ability": "Gale Wings",
-        "moves": ["Brave Bird", "Flare Blitz", "U-turn", "Roost"],
+        "item": "Focus Sash",
+        "itemKey": "focussash",
+        "ability": "Magic Bounce",
+        "moves": ["Air Slash", "Psychic", "Heat Wave", "Tailwind"],
         "training": {
-          "easy": [0, 6, 8, 6, 6, 6, 8, 0, 0, 0, 0, 0, 0],
-          "normal": [13, 18, 22, 18, 18, 18, 22, 0, 92, 0, 0, 0, 80],
-          "challenge": [13, 30, 31, 29, 29, 29, 31, 0, 212, 0, 0, 0, 184]
+          "easy": [0, 6, 6, 6, 8, 6, 8, 0, 0, 0, 0, 0, 0],
+          "normal": [10, 18, 18, 18, 22, 18, 22, 0, 0, 0, 92, 0, 80],
+          "challenge": [10, 30, 29, 29, 31, 29, 31, 0, 0, 0, 212, 0, 184]
         }
       },
       {
-        "species": "Murkrow",
+        "species": "Kilowattrel",
         "level": 38,
-        "item": "Scope Lens",
-        "itemKey": "scopelens",
-        "ability": "Super Luck",
-        "moves": ["Pluck", "Sucker Punch", "Tailwind", "FeatherDance"],
+        "item": "Charti Berry",
+        "itemKey": "chartiberry",
+        "ability": "Competitive",
+        "moves": ["Thunderbolt", "Air Slash", "Volt Switch", "Tailwind"],
         "training": {
-          "easy": [0, 6, 8, 6, 6, 6, 8, 0, 0, 0, 0, 0, 0],
-          "normal": [13, 18, 22, 18, 18, 18, 22, 0, 92, 0, 0, 0, 80],
-          "challenge": [13, 30, 31, 29, 29, 29, 31, 0, 212, 0, 0, 0, 184]
+          "easy": [0, 6, 6, 6, 8, 6, 8, 0, 0, 0, 0, 0, 0],
+          "normal": [10, 18, 18, 18, 22, 18, 22, 0, 0, 0, 92, 0, 80],
+          "challenge": [10, 30, 29, 29, 31, 29, 31, 0, 0, 0, 212, 0, 184]
         }
       },
       {
-        "species": "Staraptor",
+        "species": "Honchkrow",
         "level": 39,
-        "item": "Sitrus Berry",
-        "itemKey": "sitrusberry",
-        "ability": "Intimidate",
-        "moves": ["Brave Bird", "Close Combat", "Quick Attack", "Roost"],
+        "item": "Life Orb",
+        "itemKey": "lifeorb",
+        "ability": "Moxie",
+        "moves": ["Brave Bird", "Night Slash", "Sucker Punch", "Heat Wave"],
         "training": {
           "easy": [0, 6, 8, 6, 6, 6, 8, 0, 0, 0, 0, 0, 0],
-          "normal": [13, 18, 22, 18, 18, 18, 22, 0, 92, 0, 0, 0, 80],
-          "challenge": [13, 30, 31, 29, 29, 29, 31, 0, 212, 0, 0, 0, 184]
+          "normal": [4, 18, 22, 18, 18, 18, 22, 0, 92, 0, 0, 0, 80],
+          "challenge": [4, 29, 31, 29, 30, 29, 31, 0, 212, 0, 0, 0, 184]
         }
       },
       {
@@ -514,11 +514,11 @@
         "item": "Pidgeotite",
         "itemKey": "pidgeotite",
         "ability": "No Guard",
-        "moves": ["Air Slash", "Return", "Roost", "U-turn"],
+        "moves": ["Hurricane", "Heat Wave", "Air Slash", "U-turn"],
         "training": {
           "easy": [0, 6, 6, 6, 9, 6, 9, 0, 0, 0, 0, 0, 0],
-          "normal": [14, 18, 18, 18, 24, 18, 24, 0, 0, 0, 112, 0, 96],
-          "challenge": [14, 29, 30, 29, 31, 29, 31, 0, 0, 0, 236, 0, 204]
+          "normal": [10, 18, 18, 18, 24, 18, 24, 0, 0, 0, 112, 0, 96],
+          "challenge": [10, 30, 29, 29, 31, 29, 31, 0, 0, 0, 236, 0, 204]
         }
       }
     ]
@@ -539,7 +539,7 @@
         "item": "Mystic Water",
         "itemKey": "mysticwater",
         "ability": "Water Bubble",
-        "moves": ["Sticky Web", "Liquidation", "Bug Bite", "Mirror Coat"],
+        "moves": ["Liquidation", "Leech Life", "Sticky Web", "Crunch"],
         "training": {
           "easy": [0, 8, 6, 6, 6, 8, 6, 0, 0, 0, 0, 0, 0],
           "normal": [23, 23, 19, 19, 19, 23, 19, 108, 0, 0, 0, 92, 0],
@@ -552,7 +552,7 @@
         "item": "Wise Glasses",
         "itemKey": "wiseglasses",
         "ability": "Speed Boost",
-        "moves": ["Bug Buzz", "Air Slash", "AncientPower", "Protect"],
+        "moves": ["Bug Buzz", "Air Slash", "Giga Drain", "Protect"],
         "training": {
           "easy": [0, 6, 6, 6, 8, 6, 8, 0, 0, 0, 0, 0, 0],
           "normal": [10, 19, 19, 19, 23, 19, 23, 0, 0, 0, 108, 0, 92],
@@ -560,12 +560,12 @@
         }
       },
       {
-        "species": "Heracross",
+        "species": "Kleavor",
         "level": 43,
-        "item": "Black Belt",
-        "itemKey": "blackbelt",
-        "ability": "Guts",
-        "moves": ["Skitter Smack", "Brick Break", "Aerial Ace", "Rock Tomb"],
+        "item": "Sitrus Berry",
+        "itemKey": "sitrusberry",
+        "ability": "Sharpness",
+        "moves": ["Stone Axe", "X-Scissor", "Close Combat", "U-turn"],
         "training": {
           "easy": [0, 6, 8, 6, 6, 6, 8, 0, 0, 0, 0, 0, 0],
           "normal": [13, 19, 23, 19, 19, 19, 23, 0, 108, 0, 0, 0, 92],
@@ -578,7 +578,7 @@
         "item": "Golisopite",
         "itemKey": "golisopite",
         "ability": "Tough Claws",
-        "moves": ["FirstImpression", "Razor Shell", "Bug Bite", "Brick Break"],
+        "moves": ["FirstImpression", "Liquidation", "Sucker Punch", "Leech Life"],
         "training": {
           "easy": [0, 8, 8, 6, 6, 6, 6, 0, 0, 0, 0, 0, 0],
           "normal": [3, 23, 23, 19, 19, 19, 19, 92, 108, 0, 0, 0, 0],
@@ -591,7 +591,7 @@
         "item": "Metal Coat",
         "itemKey": "metalcoat",
         "ability": "Technician",
-        "moves": ["Bullet Punch", "X-Scissor", "Aerial Ace", "Swords Dance"],
+        "moves": ["Bullet Punch", "Bug Bite", "Close Combat", "Swords Dance"],
         "training": {
           "easy": [0, 9, 9, 6, 6, 6, 6, 0, 0, 0, 0, 0, 0],
           "normal": [3, 25, 25, 19, 19, 19, 19, 112, 124, 0, 0, 0, 0],
@@ -606,7 +606,7 @@
         "item": "Mystic Water",
         "itemKey": "mysticwater",
         "ability": "Water Bubble",
-        "moves": ["Sticky Web", "Liquidation", "Leech Life", "Mirror Coat"],
+        "moves": ["Liquidation", "Leech Life", "Sticky Web", "Mirror Coat"],
         "training": {
           "easy": [0, 8, 6, 6, 6, 8, 6, 0, 0, 0, 0, 0, 0],
           "normal": [23, 23, 19, 19, 19, 23, 19, 108, 0, 0, 0, 92, 0],
@@ -616,8 +616,8 @@
       {
         "species": "Yanmega",
         "level": 43,
-        "item": "Wise Glasses",
-        "itemKey": "wiseglasses",
+        "item": "Focus Sash",
+        "itemKey": "focussash",
         "ability": "Speed Boost",
         "moves": ["Bug Buzz", "Air Slash", "Giga Drain", "Protect"],
         "training": {
@@ -627,12 +627,12 @@
         }
       },
       {
-        "species": "Leavanny",
+        "species": "Lokix",
         "level": 43,
-        "item": "Miracle Seed",
-        "itemKey": "miracleseed",
-        "ability": "Sharpness",
-        "moves": ["Leaf Blade", "X-Scissor", "Shadow Claw", "Swords Dance"],
+        "item": "Expert Belt",
+        "itemKey": "expertbelt",
+        "ability": "Tinted Lens",
+        "moves": ["FirstImpression", "Throat Chop", "Sucker Punch", "U-turn"],
         "training": {
           "easy": [0, 6, 8, 6, 6, 6, 8, 0, 0, 0, 0, 0, 0],
           "normal": [13, 19, 23, 19, 19, 19, 23, 0, 108, 0, 0, 0, 92],
@@ -640,12 +640,12 @@
         }
       },
       {
-        "species": "Heracross",
+        "species": "Kleavor",
         "level": 44,
-        "item": "Black Belt",
-        "itemKey": "blackbelt",
-        "ability": "Moxie",
-        "moves": ["Skitter Smack", "Brick Break", "Aerial Ace", "Rock Slide"],
+        "item": "Sitrus Berry",
+        "itemKey": "sitrusberry",
+        "ability": "Sharpness",
+        "moves": ["Stone Axe", "X-Scissor", "Close Combat", "U-turn"],
         "training": {
           "easy": [0, 6, 8, 6, 6, 6, 8, 0, 0, 0, 0, 0, 0],
           "normal": [13, 19, 23, 19, 19, 19, 23, 0, 108, 0, 0, 0, 92],
@@ -658,7 +658,7 @@
         "item": "Golisopite",
         "itemKey": "golisopite",
         "ability": "Tough Claws",
-        "moves": ["FirstImpression", "Liquidation", "Leech Life", "Brick Break"],
+        "moves": ["FirstImpression", "Liquidation", "Sucker Punch", "Leech Life"],
         "training": {
           "easy": [0, 8, 8, 6, 6, 6, 6, 0, 0, 0, 0, 0, 0],
           "normal": [3, 23, 23, 19, 19, 19, 19, 92, 108, 0, 0, 0, 0],
@@ -671,7 +671,7 @@
         "item": "Life Orb",
         "itemKey": "lifeorb",
         "ability": "Technician",
-        "moves": ["Bullet Punch", "X-Scissor", "Aerial Ace", "Swords Dance"],
+        "moves": ["Bullet Punch", "Bug Bite", "Close Combat", "Swords Dance"],
         "training": {
           "easy": [0, 9, 9, 6, 6, 6, 6, 0, 0, 0, 0, 0, 0],
           "normal": [3, 25, 25, 19, 19, 19, 19, 112, 124, 0, 0, 0, 0],
@@ -696,7 +696,7 @@
         "item": "Sitrus Berry",
         "itemKey": "sitrusberry",
         "ability": "Armor Tail",
-        "moves": ["Hyper Voice", "Psychic", "Nasty Plot", "Energy Ball"],
+        "moves": ["Psychic", "Hyper Voice", "Dazzling Gleam", "Nasty Plot"],
         "training": {
           "easy": [0, 8, 6, 6, 8, 6, 6, 0, 0, 0, 0, 0, 0],
           "normal": [15, 23, 19, 19, 23, 19, 19, 92, 0, 0, 108, 0, 0],
@@ -704,25 +704,25 @@
         }
       },
       {
-        "species": "Clefable",
+        "species": "Wyrdeer",
         "level": 47,
         "item": "Leftovers",
         "itemKey": "leftovers",
-        "ability": "Magic Guard",
-        "moves": ["Moonblast", "Flamethrower", "Calm Mind", "Moonlight"],
+        "ability": "Intimidate",
+        "moves": ["Psyshield Bash", "Body Slam", "Earthquake", "Megahorn"],
         "training": {
-          "easy": [0, 8, 6, 6, 8, 6, 6, 0, 0, 0, 0, 0, 0],
-          "normal": [15, 23, 19, 19, 23, 19, 19, 92, 0, 0, 108, 0, 0],
-          "challenge": [15, 31, 31, 31, 31, 31, 31, 252, 0, 0, 252, 4, 0]
+          "easy": [0, 6, 8, 6, 6, 6, 8, 0, 0, 0, 0, 0, 0],
+          "normal": [3, 19, 23, 19, 19, 19, 23, 0, 108, 0, 0, 0, 92],
+          "challenge": [3, 31, 31, 31, 31, 31, 31, 4, 252, 0, 0, 0, 252]
         }
       },
       {
-        "species": "Bewear",
+        "species": "Ursaring",
         "level": 48,
-        "item": "Rocky Helmet",
-        "itemKey": "rockyhelmet",
-        "ability": "Fluffy",
-        "moves": ["Drain Punch", "Body Slam", "Ice Punch", "Bulk Up"],
+        "item": "Flame Orb",
+        "itemKey": "flameorb",
+        "ability": "Guts",
+        "moves": ["Facade", "Close Combat", "Play Rough", "Earthquake"],
         "training": {
           "easy": [0, 8, 8, 6, 6, 6, 6, 0, 0, 0, 0, 0, 0],
           "normal": [3, 23, 23, 19, 19, 19, 19, 92, 108, 0, 0, 0, 0],
@@ -735,7 +735,7 @@
         "item": "Lopunnite",
         "itemKey": "lopunnite",
         "ability": "Scrappy",
-        "moves": ["Return", "Jump Kick", "Fake Out", "Ice Punch"],
+        "moves": ["Fake Out", "Return", "Hi Jump Kick", "Ice Punch"],
         "training": {
           "easy": [0, 6, 8, 6, 6, 6, 8, 0, 0, 0, 0, 0, 0],
           "normal": [13, 19, 23, 19, 19, 19, 23, 0, 108, 0, 0, 0, 92],
@@ -747,8 +747,8 @@
         "level": 49,
         "item": "Silk Scarf",
         "itemKey": "silkscarf",
-        "ability": "Scrappy",
-        "moves": ["Body Slam", "Bulldoze", "Milk Drink", "Curse"],
+        "ability": "Thick Fat",
+        "moves": ["Body Slam", "Play Rough", "Earthquake", "Milk Drink"],
         "training": {
           "easy": [0, 6, 9, 6, 6, 6, 9, 0, 0, 0, 0, 0, 0],
           "normal": [13, 19, 25, 19, 19, 19, 25, 0, 124, 0, 0, 0, 112],
@@ -763,7 +763,7 @@
         "item": "Expert Belt",
         "itemKey": "expertbelt",
         "ability": "Armor Tail",
-        "moves": ["Hyper Voice", "Psychic", "Nasty Plot", "Energy Ball"],
+        "moves": ["Psychic", "Hyper Voice", "Dazzling Gleam", "Nasty Plot"],
         "training": {
           "easy": [0, 8, 6, 6, 8, 6, 6, 0, 0, 0, 0, 0, 0],
           "normal": [15, 23, 19, 19, 23, 19, 19, 92, 0, 0, 108, 0, 0],
@@ -776,7 +776,7 @@
         "item": "Leftovers",
         "itemKey": "leftovers",
         "ability": "Magic Guard",
-        "moves": ["Moonblast", "Flamethrower", "Calm Mind", "Moonlight"],
+        "moves": ["Moonblast", "Flamethrower", "Ice Beam", "Softboiled"],
         "training": {
           "easy": [0, 8, 6, 6, 8, 6, 6, 0, 0, 0, 0, 0, 0],
           "normal": [15, 23, 19, 19, 23, 19, 19, 92, 0, 0, 108, 0, 0],
@@ -784,25 +784,25 @@
         }
       },
       {
-        "species": "Lickilicky",
+        "species": "Wyrdeer",
         "level": 48,
-        "item": "Chople Berry",
-        "itemKey": "chopleberry",
-        "ability": "Cloud Nine",
-        "moves": ["Body Slam", "Knock Off", "Power Whip", "Protect"],
+        "item": "Assault Vest",
+        "itemKey": "assaultvest",
+        "ability": "Intimidate",
+        "moves": ["Psyshield Bash", "Double-Edge", "Earthquake", "Megahorn"],
         "training": {
-          "easy": [0, 8, 8, 6, 6, 6, 6, 0, 0, 0, 0, 0, 0],
-          "normal": [3, 23, 23, 19, 19, 19, 19, 92, 108, 0, 0, 0, 0],
-          "challenge": [3, 31, 31, 31, 31, 31, 31, 252, 252, 4, 0, 0, 0]
+          "easy": [0, 6, 8, 6, 6, 6, 8, 0, 0, 0, 0, 0, 0],
+          "normal": [3, 19, 23, 19, 19, 19, 23, 0, 108, 0, 0, 0, 92],
+          "challenge": [3, 31, 31, 31, 31, 31, 31, 4, 252, 0, 0, 0, 252]
         }
       },
       {
-        "species": "Bewear",
+        "species": "Ursaring",
         "level": 49,
-        "item": "Rocky Helmet",
-        "itemKey": "rockyhelmet",
-        "ability": "Fluffy",
-        "moves": ["Drain Punch", "Double-Edge", "Ice Punch", "Bulk Up"],
+        "item": "Flame Orb",
+        "itemKey": "flameorb",
+        "ability": "Guts",
+        "moves": ["Facade", "Close Combat", "Play Rough", "Earthquake"],
         "training": {
           "easy": [0, 8, 8, 6, 6, 6, 6, 0, 0, 0, 0, 0, 0],
           "normal": [3, 23, 23, 19, 19, 19, 19, 92, 108, 0, 0, 0, 0],
@@ -815,7 +815,7 @@
         "item": "Lopunnite",
         "itemKey": "lopunnite",
         "ability": "Scrappy",
-        "moves": ["Return", "Jump Kick", "Fake Out", "Ice Punch"],
+        "moves": ["Fake Out", "Return", "Hi Jump Kick", "Triple Axel"],
         "training": {
           "easy": [0, 6, 8, 6, 6, 6, 8, 0, 0, 0, 0, 0, 0],
           "normal": [13, 19, 23, 19, 19, 19, 23, 0, 108, 0, 0, 0, 92],
@@ -828,7 +828,7 @@
         "item": "Lum Berry",
         "itemKey": "lumberry",
         "ability": "Scrappy",
-        "moves": ["Body Slam", "Earthquake", "Milk Drink", "Stealth Rock"],
+        "moves": ["Body Slam", "Play Rough", "Earthquake", "Milk Drink"],
         "training": {
           "easy": [0, 6, 9, 6, 6, 6, 9, 0, 0, 0, 0, 0, 0],
           "normal": [13, 19, 25, 19, 19, 19, 25, 0, 124, 0, 0, 0, 112],
@@ -861,12 +861,25 @@
         }
       },
       {
+        "species": "Dewgong",
+        "level": 52,
+        "item": "Leftovers",
+        "itemKey": "leftovers",
+        "ability": "Thick Fat",
+        "moves": ["Blizzard", "Surf", "Freeze-Dry", "Encore"],
+        "training": {
+          "easy": [0, 6, 6, 6, 8, 6, 8, 0, 0, 0, 0, 0, 0],
+          "normal": [15, 20, 20, 20, 24, 20, 24, 0, 0, 0, 120, 0, 104],
+          "challenge": [15, 31, 31, 31, 31, 31, 31, 4, 0, 0, 252, 0, 252]
+        }
+      },
+      {
         "species": "Cetitan",
         "level": 52,
         "item": "Sitrus Berry",
         "itemKey": "sitrusberry",
         "ability": "Slush Rush",
-        "moves": ["Ice Spinner", "Liquidation", "Earthquake", "Ice Shard"],
+        "moves": ["Icicle Crash", "Liquidation", "Earthquake", "Ice Shard"],
         "training": {
           "easy": [0, 6, 8, 6, 6, 6, 8, 0, 0, 0, 0, 0, 0],
           "normal": [13, 20, 24, 20, 20, 20, 24, 0, 120, 0, 0, 0, 104],
@@ -876,10 +889,10 @@
       {
         "species": "Frosmoth",
         "level": 52,
-        "item": "Leftovers",
-        "itemKey": "leftovers",
+        "item": "Heavy-Duty Boots",
+        "itemKey": "heavydutyboots",
         "ability": "Ice Scales",
-        "moves": ["Quiver Dance", "Ice Beam", "Bug Buzz", "Giga Drain"],
+        "moves": ["Blizzard", "Bug Buzz", "Giga Drain", "Quiver Dance"],
         "training": {
           "easy": [0, 6, 6, 6, 8, 6, 8, 0, 0, 0, 0, 0, 0],
           "normal": [15, 20, 20, 20, 24, 20, 24, 0, 0, 0, 120, 0, 104],
@@ -887,25 +900,12 @@
         }
       },
       {
-        "species": "Froslass",
-        "level": 52,
-        "item": "Spell Tag",
-        "itemKey": "spelltag",
-        "ability": "Cursed Body",
-        "moves": ["Shadow Ball", "Blizzard", "Will-O-Wisp", "Destiny Bond"],
-        "training": {
-          "easy": [0, 6, 6, 6, 8, 6, 8, 0, 0, 0, 0, 0, 0],
-          "normal": [10, 20, 20, 20, 24, 20, 24, 0, 0, 0, 120, 0, 104],
-          "challenge": [10, 31, 31, 31, 31, 31, 31, 4, 0, 0, 252, 0, 252]
-        }
-      },
-      {
         "species": "Weavile",
         "level": 53,
         "item": "Never-Melt Ice",
         "itemKey": "nevermeltice",
-        "ability": "Technician",
-        "moves": ["Icicle Crash", "Night Slash", "Ice Shard", "Brick Break"],
+        "ability": "Tough Claws",
+        "moves": ["Triple Axel", "Night Slash", "Ice Shard", "Low Kick"],
         "training": {
           "easy": [0, 6, 8, 6, 6, 6, 8, 0, 0, 0, 0, 0, 0],
           "normal": [13, 20, 24, 20, 20, 20, 24, 0, 120, 0, 0, 0, 104],
@@ -941,10 +941,23 @@
         }
       },
       {
-        "species": "Cetitan",
+        "species": "Dewgong",
         "level": 53,
         "item": "Assault Vest",
         "itemKey": "assaultvest",
+        "ability": "Thick Fat",
+        "moves": ["Blizzard", "Hydro Pump", "Freeze-Dry", "Ice Shard"],
+        "training": {
+          "easy": [0, 6, 6, 6, 8, 6, 8, 0, 0, 0, 0, 0, 0],
+          "normal": [15, 20, 20, 20, 24, 20, 24, 0, 0, 0, 120, 0, 104],
+          "challenge": [15, 31, 31, 31, 31, 31, 31, 4, 0, 0, 252, 0, 252]
+        }
+      },
+      {
+        "species": "Cetitan",
+        "level": 53,
+        "item": "Sitrus Berry",
+        "itemKey": "sitrusberry",
         "ability": "Slush Rush",
         "moves": ["Icicle Crash", "Liquidation", "Earthquake", "Ice Shard"],
         "training": {
@@ -956,10 +969,10 @@
       {
         "species": "Frosmoth",
         "level": 53,
-        "item": "Focus Sash",
-        "itemKey": "focussash",
+        "item": "Heavy-Duty Boots",
+        "itemKey": "heavydutyboots",
         "ability": "Ice Scales",
-        "moves": ["Quiver Dance", "Blizzard", "Bug Buzz", "Giga Drain"],
+        "moves": ["Blizzard", "Bug Buzz", "Giga Drain", "Quiver Dance"],
         "training": {
           "easy": [0, 6, 6, 6, 8, 6, 8, 0, 0, 0, 0, 0, 0],
           "normal": [15, 20, 20, 20, 24, 20, 24, 0, 0, 0, 120, 0, 104],
@@ -967,25 +980,12 @@
         }
       },
       {
-        "species": "Froslass",
-        "level": 53,
-        "item": "Colbur Berry",
-        "itemKey": "colburberry",
-        "ability": "Cursed Body",
-        "moves": ["Shadow Ball", "Blizzard", "Will-O-Wisp", "Destiny Bond"],
-        "training": {
-          "easy": [0, 6, 6, 6, 8, 6, 8, 0, 0, 0, 0, 0, 0],
-          "normal": [10, 20, 20, 20, 24, 20, 24, 0, 0, 0, 120, 0, 104],
-          "challenge": [10, 31, 31, 31, 31, 31, 31, 4, 0, 0, 252, 0, 252]
-        }
-      },
-      {
         "species": "Weavile",
         "level": 54,
         "item": "Life Orb",
         "itemKey": "lifeorb",
-        "ability": "Technician",
-        "moves": ["Icicle Crash", "Knock Off", "Ice Shard", "Low Kick"],
+        "ability": "Tough Claws",
+        "moves": ["Triple Axel", "Knock Off", "Ice Shard", "Low Kick"],
         "training": {
           "easy": [0, 6, 8, 6, 6, 6, 8, 0, 0, 0, 0, 0, 0],
           "normal": [13, 20, 24, 20, 20, 20, 24, 0, 120, 0, 0, 0, 104],
@@ -1023,7 +1023,7 @@
         "item": "Gyaradosite",
         "itemKey": "gyaradosite",
         "ability": "Mold Breaker",
-        "moves": ["Waterfall", "Crunch", "Ice Fang", "Dragon Dance"],
+        "moves": ["Waterfall", "Crunch", "Earthquake", "Dragon Dance"],
         "training": {
           "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
           "normal": [3, 20, 24, 20, 20, 20, 24, 0, 120, 0, 0, 0, 104],
@@ -1031,55 +1031,55 @@
         }
       },
       {
-        "species": "Flygon",
+        "species": "Dragalge",
         "level": 56,
-        "item": "Soft Sand",
-        "itemKey": "softsand",
-        "ability": "Levitate",
-        "moves": ["Earthquake", "Dragon Claw", "U-turn", "Rock Slide"],
+        "item": "Black Sludge",
+        "itemKey": "blacksludge",
+        "ability": "Adaptability",
+        "moves": ["Draco Meteor", "Sludge Wave", "Focus Blast", "Flip Turn"],
         "training": {
-          "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
-          "normal": [13, 20, 24, 20, 20, 20, 24, 0, 120, 0, 0, 0, 104],
-          "challenge": [13, 31, 31, 31, 31, 31, 31, 4, 252, 0, 0, 0, 252]
+          "easy": [0, 9, 7, 7, 9, 7, 7, 0, 0, 0, 0, 0, 0],
+          "normal": [15, 24, 20, 20, 24, 20, 20, 104, 0, 0, 120, 0, 0],
+          "challenge": [15, 31, 31, 31, 31, 31, 31, 252, 0, 0, 252, 4, 0]
         }
       },
       {
-        "species": "Archaludon",
+        "species": "Goodra",
         "level": 57,
         "item": "Assault Vest",
         "itemKey": "assaultvest",
-        "ability": "Stamina",
-        "moves": ["Flash Cannon", "Dragon Pulse", "Body Press", "Thunderbolt"],
-        "training": {
-          "easy": [0, 9, 7, 9, 7, 7, 7, 0, 0, 0, 0, 0, 0],
-          "normal": [5, 24, 20, 24, 20, 20, 20, 104, 0, 120, 0, 0, 0],
-          "challenge": [5, 31, 31, 31, 31, 31, 31, 252, 0, 252, 0, 4, 0]
-        }
-      },
-      {
-        "species": "Noivern",
-        "level": 57,
-        "item": "Wise Glasses",
-        "itemKey": "wiseglasses",
-        "ability": "Infiltrator",
-        "moves": ["Hurricane", "Dragon Pulse", "Flamethrower", "U-turn"],
+        "ability": "Gooey",
+        "moves": ["Dragon Pulse", "Flamethrower", "Ice Beam", "Thunderbolt"],
         "training": {
           "easy": [0, 7, 7, 7, 9, 7, 9, 0, 0, 0, 0, 0, 0],
-          "normal": [10, 20, 20, 20, 24, 20, 24, 0, 0, 0, 120, 0, 104],
-          "challenge": [10, 31, 31, 31, 31, 31, 31, 4, 0, 0, 252, 0, 252]
+          "normal": [15, 20, 20, 20, 24, 20, 24, 0, 0, 0, 120, 0, 104],
+          "challenge": [15, 31, 31, 31, 31, 31, 31, 4, 0, 0, 252, 0, 252]
         }
       },
       {
-        "species": "Haxorus",
+        "species": "Hydrapple",
+        "level": 57,
+        "item": "Sitrus Berry",
+        "itemKey": "sitrusberry",
+        "ability": "Regenerator",
+        "moves": ["Fickle Beam", "Giga Drain", "Earth Power", "Recover"],
+        "training": {
+          "easy": [0, 9, 7, 7, 9, 7, 7, 0, 0, 0, 0, 0, 0],
+          "normal": [15, 24, 20, 20, 24, 20, 20, 104, 0, 0, 120, 0, 0],
+          "challenge": [15, 31, 31, 31, 31, 31, 31, 252, 0, 0, 252, 4, 0]
+        }
+      },
+      {
+        "species": "Dragonite",
         "level": 58,
-        "item": "Lum Berry",
-        "itemKey": "lumberry",
-        "ability": "Mold Breaker",
-        "moves": ["Dragon Claw", "Earthquake", "Poison Jab", "Dragon Dance"],
+        "item": "Heavy-Duty Boots",
+        "itemKey": "heavydutyboots",
+        "ability": "Multiscale",
+        "moves": ["Dragon Claw", "ExtremeSpeed", "Earthquake", "Roost"],
         "training": {
           "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
-          "normal": [13, 20, 24, 20, 20, 20, 24, 0, 120, 0, 0, 0, 104],
-          "challenge": [13, 31, 31, 31, 31, 31, 31, 4, 252, 0, 0, 0, 252]
+          "normal": [3, 20, 24, 20, 20, 20, 24, 0, 120, 0, 0, 0, 104],
+          "challenge": [3, 31, 31, 31, 31, 31, 31, 4, 252, 0, 0, 0, 252]
         }
       },
       {
@@ -1088,7 +1088,7 @@
         "item": "Scope Lens",
         "itemKey": "scopelens",
         "ability": "Sniper",
-        "moves": ["Hydro Pump", "Dragon Pulse", "Ice Beam", "Focus Energy"],
+        "moves": ["Draco Meteor", "Hydro Pump", "Ice Beam", "Focus Energy"],
         "training": {
           "easy": [0, 7, 7, 7, 10, 7, 10, 0, 0, 0, 0, 0, 0],
           "normal": [10, 23, 20, 20, 26, 20, 26, 0, 0, 0, 140, 0, 120],
@@ -1103,7 +1103,7 @@
         "item": "Gyaradosite",
         "itemKey": "gyaradosite",
         "ability": "Mold Breaker",
-        "moves": ["Waterfall", "Crunch", "Ice Fang", "Dragon Dance"],
+        "moves": ["Waterfall", "Crunch", "Earthquake", "Dragon Dance"],
         "training": {
           "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
           "normal": [3, 20, 24, 20, 20, 20, 24, 0, 120, 0, 0, 0, 104],
@@ -1111,55 +1111,55 @@
         }
       },
       {
-        "species": "Flygon",
+        "species": "Dragalge",
         "level": 57,
-        "item": "Choice Scarf",
-        "itemKey": "choicescarf",
-        "ability": "Levitate",
-        "moves": ["Earthquake", "Dragon Claw", "U-turn", "Stone Edge"],
+        "item": "Expert Belt",
+        "itemKey": "expertbelt",
+        "ability": "Adaptability",
+        "moves": ["Draco Meteor", "Sludge Wave", "Focus Blast", "Flip Turn"],
         "training": {
-          "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
-          "normal": [13, 20, 24, 20, 20, 20, 24, 0, 120, 0, 0, 0, 104],
-          "challenge": [13, 31, 31, 31, 31, 31, 31, 4, 252, 0, 0, 0, 252]
+          "easy": [0, 9, 7, 7, 9, 7, 7, 0, 0, 0, 0, 0, 0],
+          "normal": [15, 24, 20, 20, 24, 20, 20, 104, 0, 0, 120, 0, 0],
+          "challenge": [15, 31, 31, 31, 31, 31, 31, 252, 0, 0, 252, 4, 0]
         }
       },
       {
-        "species": "Archaludon",
+        "species": "Goodra",
         "level": 58,
         "item": "Assault Vest",
         "itemKey": "assaultvest",
-        "ability": "Stamina",
-        "moves": ["Flash Cannon", "Draco Meteor", "Body Press", "Thunderbolt"],
-        "training": {
-          "easy": [0, 9, 7, 9, 7, 7, 7, 0, 0, 0, 0, 0, 0],
-          "normal": [5, 24, 20, 24, 20, 20, 20, 104, 0, 120, 0, 0, 0],
-          "challenge": [5, 31, 31, 31, 31, 31, 31, 252, 0, 252, 0, 4, 0]
-        }
-      },
-      {
-        "species": "Noivern",
-        "level": 58,
-        "item": "Life Orb",
-        "itemKey": "lifeorb",
-        "ability": "Infiltrator",
-        "moves": ["Hurricane", "Dragon Pulse", "Flamethrower", "U-turn"],
+        "ability": "Gooey",
+        "moves": ["Dragon Pulse", "Flamethrower", "Ice Beam", "Thunderbolt"],
         "training": {
           "easy": [0, 7, 7, 7, 9, 7, 9, 0, 0, 0, 0, 0, 0],
-          "normal": [10, 20, 20, 20, 24, 20, 24, 0, 0, 0, 120, 0, 104],
-          "challenge": [10, 31, 31, 31, 31, 31, 31, 4, 0, 0, 252, 0, 252]
+          "normal": [15, 20, 20, 20, 24, 20, 24, 0, 0, 0, 120, 0, 104],
+          "challenge": [15, 31, 31, 31, 31, 31, 31, 4, 0, 0, 252, 0, 252]
         }
       },
       {
-        "species": "Haxorus",
+        "species": "Hydrapple",
+        "level": 58,
+        "item": "Leftovers",
+        "itemKey": "leftovers",
+        "ability": "Regenerator",
+        "moves": ["Fickle Beam", "Giga Drain", "Earth Power", "Nasty Plot"],
+        "training": {
+          "easy": [0, 9, 7, 7, 9, 7, 7, 0, 0, 0, 0, 0, 0],
+          "normal": [15, 24, 20, 20, 24, 20, 20, 104, 0, 0, 120, 0, 0],
+          "challenge": [15, 31, 31, 31, 31, 31, 31, 252, 0, 0, 252, 4, 0]
+        }
+      },
+      {
+        "species": "Dragonite",
         "level": 59,
-        "item": "Lum Berry",
-        "itemKey": "lumberry",
-        "ability": "Mold Breaker",
-        "moves": ["Dragon Claw", "Earthquake", "Poison Jab", "Dragon Dance"],
+        "item": "Heavy-Duty Boots",
+        "itemKey": "heavydutyboots",
+        "ability": "Multiscale",
+        "moves": ["Dragon Claw", "ExtremeSpeed", "Fire Punch", "Dragon Dance"],
         "training": {
           "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
-          "normal": [13, 20, 24, 20, 20, 20, 24, 0, 120, 0, 0, 0, 104],
-          "challenge": [13, 31, 31, 31, 31, 31, 31, 4, 252, 0, 0, 0, 252]
+          "normal": [3, 20, 24, 20, 20, 20, 24, 0, 120, 0, 0, 0, 104],
+          "challenge": [3, 31, 31, 31, 31, 31, 31, 4, 252, 0, 0, 0, 252]
         }
       },
       {
@@ -1168,7 +1168,7 @@
         "item": "Scope Lens",
         "itemKey": "scopelens",
         "ability": "Sniper",
-        "moves": ["Hydro Pump", "Draco Meteor", "Ice Beam", "Focus Energy"],
+        "moves": ["Draco Meteor", "Hydro Pump", "Ice Beam", "Focus Energy"],
         "training": {
           "easy": [0, 7, 7, 7, 10, 7, 10, 0, 0, 0, 0, 0, 0],
           "normal": [10, 23, 20, 20, 26, 20, 26, 0, 0, 0, 140, 0, 120],
@@ -3191,38 +3191,12 @@
     "badge": "",
     "mons": [
       {
-        "species": "Golem",
-        "level": 64,
-        "item": "Leftovers",
-        "itemKey": "leftovers",
-        "ability": "Sturdy",
-        "moves": ["Stone Edge", "Earthquake", "Sucker Punch", "Fire Punch"],
-        "training": {
-          "easy": [0, 9, 9, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0],
-          "normal": [3, 25, 25, 21, 21, 21, 21, 112, 128, 0, 0, 0, 0],
-          "challenge": [3, 31, 31, 31, 31, 31, 31, 252, 252, 4, 0, 0, 0]
-        }
-      },
-      {
-        "species": "Sudowoodo",
-        "level": 64,
-        "item": "Sitrus Berry",
-        "itemKey": "sitrusberry",
-        "ability": "Rock Head",
-        "moves": ["Head Smash", "Wood Hammer", "Earthquake", "Sucker Punch"],
-        "training": {
-          "easy": [0, 9, 9, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0],
-          "normal": [3, 25, 25, 21, 21, 21, 21, 112, 128, 0, 0, 0, 0],
-          "challenge": [3, 31, 31, 31, 31, 31, 31, 252, 252, 4, 0, 0, 0]
-        }
-      },
-      {
         "species": "Kabutops",
-        "level": 65,
-        "item": "Mystic Water",
-        "itemKey": "mysticwater",
-        "ability": "Sharpness",
-        "moves": ["Aqua Jet", "Stone Edge", "Night Slash", "Swords Dance"],
+        "level": 64,
+        "item": "Focus Sash",
+        "itemKey": "focussash",
+        "ability": "Weak Armor",
+        "moves": ["Stone Edge", "Liquidation", "Aqua Jet", "Swords Dance"],
         "training": {
           "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
           "normal": [13, 21, 25, 21, 21, 21, 25, 0, 128, 0, 0, 0, 112],
@@ -3230,12 +3204,25 @@
         }
       },
       {
-        "species": "Tyranitar",
-        "level": 66,
-        "item": "Smooth Rock",
-        "itemKey": "smoothrock",
-        "ability": "Sand Stream",
-        "moves": ["Stone Edge", "Crunch", "Earthquake", "Ice Punch"],
+        "species": "Omastar",
+        "level": 64,
+        "item": "White Herb",
+        "itemKey": "whiteherb",
+        "ability": "Weak Armor",
+        "moves": ["Power Gem", "Hydro Pump", "Ice Beam", "Shell Smash"],
+        "training": {
+          "easy": [0, 9, 7, 7, 9, 7, 7, 0, 0, 0, 0, 0, 0],
+          "normal": [15, 25, 21, 21, 25, 21, 21, 112, 0, 0, 128, 0, 0],
+          "challenge": [15, 31, 31, 31, 31, 31, 31, 252, 0, 0, 252, 4, 0]
+        }
+      },
+      {
+        "species": "Golem",
+        "level": 65,
+        "item": "Sitrus Berry",
+        "itemKey": "sitrusberry",
+        "ability": "Sturdy",
+        "moves": ["Stone Edge", "Earthquake", "Sucker Punch", "Stealth Rock"],
         "training": {
           "easy": [0, 9, 9, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0],
           "normal": [3, 25, 25, 21, 21, 21, 21, 112, 128, 0, 0, 0, 0],
@@ -3243,16 +3230,42 @@
         }
       },
       {
-        "species": "Steelix",
-        "level": 67,
-        "item": "Soft Sand",
-        "itemKey": "softsand",
-        "ability": "Sturdy",
-        "moves": ["Iron Tail", "Earthquake", "Rock Slide", "Stealth Rock"],
+        "species": "Klawf",
+        "level": 65,
+        "item": "Expert Belt",
+        "itemKey": "expertbelt",
+        "ability": "Anger Shell",
+        "moves": ["Stone Edge", "Knock Off", "High Horsepower", "Swords Dance"],
         "training": {
-          "easy": [0, 10, 10, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0],
-          "normal": [3, 27, 27, 24, 21, 21, 21, 128, 148, 0, 0, 0, 0],
-          "challenge": [3, 31, 31, 31, 31, 31, 31, 252, 252, 4, 0, 0, 0]
+          "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [3, 21, 25, 21, 21, 21, 25, 0, 128, 0, 0, 0, 112],
+          "challenge": [3, 31, 31, 31, 31, 31, 31, 4, 252, 0, 0, 0, 252]
+        }
+      },
+      {
+        "species": "Garganacl",
+        "level": 66,
+        "item": "Leftovers",
+        "itemKey": "leftovers",
+        "ability": "Purifying Salt",
+        "moves": ["Salt Cure", "Stone Edge", "Body Press", "Recover"],
+        "training": {
+          "easy": [0, 9, 7, 9, 7, 7, 7, 0, 0, 0, 0, 0, 0],
+          "normal": [8, 25, 21, 25, 21, 21, 21, 112, 0, 128, 0, 0, 0],
+          "challenge": [8, 31, 31, 31, 31, 31, 31, 252, 4, 252, 0, 0, 0]
+        }
+      },
+      {
+        "species": "Coalossal",
+        "level": 67,
+        "item": "Coalossalite G",
+        "itemKey": "coalossaliteg",
+        "ability": "Steam Engine",
+        "moves": ["Power Gem", "Fire Blast", "Earth Power", "Meteor Beam"],
+        "training": {
+          "easy": [0, 10, 7, 7, 10, 7, 7, 0, 0, 0, 0, 0, 0],
+          "normal": [15, 27, 21, 21, 27, 24, 21, 128, 0, 0, 148, 0, 0],
+          "challenge": [15, 31, 31, 31, 31, 31, 31, 252, 0, 0, 252, 4, 0]
         }
       }
     ]
@@ -3267,51 +3280,38 @@
     "badge": "",
     "mons": [
       {
-        "species": "Politoed",
+        "species": "Golduck",
         "level": 64,
-        "item": "Damp Rock",
-        "itemKey": "damprock",
-        "ability": "Drizzle",
-        "moves": ["Scald", "Ice Beam", "Focus Blast", "Encore"],
+        "item": "Focus Sash",
+        "itemKey": "focussash",
+        "ability": "Cloud Nine",
+        "moves": ["Hydro Pump", "Ice Beam", "Focus Blast", "Nasty Plot"],
         "training": {
           "easy": [0, 7, 7, 7, 9, 7, 9, 0, 0, 0, 0, 0, 0],
-          "normal": [15, 21, 21, 21, 25, 21, 25, 0, 0, 0, 128, 0, 112],
-          "challenge": [15, 31, 31, 31, 31, 31, 31, 4, 0, 0, 252, 0, 252]
+          "normal": [10, 21, 21, 21, 25, 21, 25, 0, 0, 0, 128, 0, 112],
+          "challenge": [10, 31, 31, 31, 31, 31, 31, 4, 0, 0, 252, 0, 252]
         }
       },
       {
-        "species": "Quagsire",
+        "species": "Starmie",
         "level": 64,
-        "item": "Leftovers",
-        "itemKey": "leftovers",
-        "ability": "Unaware",
-        "moves": ["Waterfall", "Earthquake", "Recover", "Toxic"],
+        "item": "Life Orb",
+        "itemKey": "lifeorb",
+        "ability": "Analytic",
+        "moves": ["Hydro Pump", "Psychic", "Ice Beam", "Thunderbolt"],
         "training": {
-          "easy": [0, 9, 9, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0],
-          "normal": [3, 25, 25, 21, 21, 21, 21, 112, 128, 0, 0, 0, 0],
-          "challenge": [3, 31, 31, 31, 31, 31, 31, 252, 252, 4, 0, 0, 0]
+          "easy": [0, 7, 7, 7, 9, 7, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [10, 21, 21, 21, 25, 21, 25, 0, 0, 0, 128, 0, 112],
+          "challenge": [10, 31, 31, 31, 31, 31, 31, 4, 0, 0, 252, 0, 252]
         }
       },
       {
-        "species": "Lapras",
+        "species": "Cloyster",
         "level": 65,
-        "item": "Never-Melt Ice",
-        "itemKey": "nevermeltice",
-        "ability": "Water Absorb",
-        "moves": ["Surf", "Freeze-Dry", "Thunderbolt", "Ice Shard"],
-        "training": {
-          "easy": [0, 9, 7, 7, 9, 7, 7, 0, 0, 0, 0, 0, 0],
-          "normal": [15, 25, 21, 21, 25, 21, 21, 112, 0, 0, 128, 0, 0],
-          "challenge": [15, 31, 31, 31, 31, 31, 31, 252, 0, 0, 252, 4, 0]
-        }
-      },
-      {
-        "species": "Gyarados",
-        "level": 66,
-        "item": "Expert Belt",
-        "itemKey": "expertbelt",
-        "ability": "Intimidate",
-        "moves": ["Waterfall", "Crunch", "Ice Fang", "Dragon Dance"],
+        "item": "White Herb",
+        "itemKey": "whiteherb",
+        "ability": "Skill Link",
+        "moves": ["Icicle Spear", "Rock Blast", "Liquidation", "Shell Smash"],
         "training": {
           "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
           "normal": [3, 21, 25, 21, 21, 21, 25, 0, 128, 0, 0, 0, 112],
@@ -3319,16 +3319,42 @@
         }
       },
       {
-        "species": "Starmie",
-        "level": 67,
-        "item": "Life Orb",
-        "itemKey": "lifeorb",
-        "ability": "Analytic",
-        "moves": ["Hydro Pump", "Psychic", "Thunderbolt", "Recover"],
+        "species": "Tentacruel",
+        "level": 65,
+        "item": "Assault Vest",
+        "itemKey": "assaultvest",
+        "ability": "Liquid Ooze",
+        "moves": ["Scald", "Sludge Wave", "Ice Beam", "Flip Turn"],
         "training": {
-          "easy": [0, 7, 7, 7, 10, 7, 10, 0, 0, 0, 0, 0, 0],
-          "normal": [10, 24, 21, 21, 27, 21, 27, 0, 0, 0, 148, 0, 128],
+          "easy": [0, 7, 7, 7, 9, 7, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [10, 21, 21, 21, 25, 21, 25, 0, 0, 0, 128, 0, 112],
           "challenge": [10, 31, 31, 31, 31, 31, 31, 4, 0, 0, 252, 0, 252]
+        }
+      },
+      {
+        "species": "Vaporeon",
+        "level": 66,
+        "item": "Leftovers",
+        "itemKey": "leftovers",
+        "ability": "Water Absorb",
+        "moves": ["Scald", "Ice Beam", "Flip Turn", "Wish"],
+        "training": {
+          "easy": [0, 9, 7, 7, 9, 7, 7, 0, 0, 0, 0, 0, 0],
+          "normal": [15, 25, 21, 21, 25, 21, 21, 112, 0, 0, 128, 0, 0],
+          "challenge": [15, 31, 31, 31, 31, 31, 31, 252, 0, 0, 252, 4, 0]
+        }
+      },
+      {
+        "species": "Lapras",
+        "level": 67,
+        "item": "Laprasite G",
+        "itemKey": "laprasiteg",
+        "ability": "Water Absorb",
+        "moves": ["Hydro Pump", "Freeze-Dry", "Thunderbolt", "Ice Shard"],
+        "training": {
+          "easy": [0, 10, 7, 7, 10, 7, 7, 0, 0, 0, 0, 0, 0],
+          "normal": [15, 27, 21, 21, 27, 24, 21, 128, 0, 0, 148, 0, 0],
+          "challenge": [15, 31, 31, 31, 31, 31, 31, 252, 0, 0, 252, 4, 0]
         }
       }
     ]
@@ -3347,21 +3373,21 @@
         "level": 64,
         "item": "Focus Sash",
         "itemKey": "focussash",
-        "ability": "Galvanize",
-        "moves": ["Explosion", "Thunderbolt", "Foul Play", "Volt Switch"],
+        "ability": "Aftermath",
+        "moves": ["Thunderbolt", "Volt Switch", "Foul Play", "Taunt"],
         "training": {
           "easy": [0, 7, 7, 7, 9, 7, 9, 0, 0, 0, 0, 0, 0],
-          "normal": [11, 21, 21, 21, 25, 21, 25, 0, 0, 0, 128, 0, 112],
-          "challenge": [11, 31, 31, 31, 31, 31, 31, 0, 4, 0, 252, 0, 252]
+          "normal": [10, 21, 21, 21, 25, 21, 25, 0, 0, 0, 128, 0, 112],
+          "challenge": [10, 31, 31, 31, 31, 31, 31, 4, 0, 0, 252, 0, 252]
         }
       },
       {
-        "species": "Manectric",
-        "level": 65,
-        "item": "Magnet",
-        "itemKey": "magnet",
-        "ability": "Lightningrod",
-        "moves": ["Thunderbolt", "Flamethrower", "Overheat", "Volt Switch"],
+        "species": "Jolteon",
+        "level": 64,
+        "item": "Expert Belt",
+        "itemKey": "expertbelt",
+        "ability": "Volt Absorb",
+        "moves": ["Thunderbolt", "Shadow Ball", "Volt Switch", "Signal Beam"],
         "training": {
           "easy": [0, 7, 7, 7, 9, 7, 9, 0, 0, 0, 0, 0, 0],
           "normal": [10, 21, 21, 21, 25, 21, 25, 0, 0, 0, 128, 0, 112],
@@ -3371,23 +3397,36 @@
       {
         "species": "Magnezone",
         "level": 65,
-        "item": "Leftovers",
-        "itemKey": "leftovers",
-        "ability": "Magnet Pull",
-        "moves": ["Thunderbolt", "Flash Cannon", "Volt Switch", "Thunder Wave"],
+        "item": "Air Balloon",
+        "itemKey": "airballoon",
+        "ability": "Sturdy",
+        "moves": ["Thunderbolt", "Flash Cannon", "Volt Switch", "Body Press"],
         "training": {
-          "easy": [0, 9, 7, 7, 9, 7, 7, 0, 0, 0, 0, 0, 0],
-          "normal": [15, 25, 21, 21, 25, 21, 21, 112, 0, 0, 128, 0, 0],
-          "challenge": [15, 31, 31, 31, 31, 31, 31, 252, 0, 0, 252, 4, 0]
+          "easy": [0, 9, 7, 9, 7, 7, 7, 0, 0, 0, 0, 0, 0],
+          "normal": [5, 25, 21, 25, 21, 21, 21, 112, 0, 128, 0, 0, 0],
+          "challenge": [5, 31, 31, 31, 31, 31, 31, 252, 0, 252, 0, 4, 0]
+        }
+      },
+      {
+        "species": "Golem",
+        "level": 65,
+        "item": "Sitrus Berry",
+        "itemKey": "sitrusberry",
+        "ability": "Galvanize",
+        "moves": ["Double-Edge", "Earthquake", "Stone Edge", "Volt Switch"],
+        "training": {
+          "easy": [0, 9, 9, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0],
+          "normal": [3, 25, 25, 21, 21, 21, 21, 112, 128, 0, 0, 0, 0],
+          "challenge": [3, 31, 31, 31, 31, 31, 31, 252, 252, 4, 0, 0, 0]
         }
       },
       {
         "species": "Electivire",
         "level": 66,
-        "item": "Expert Belt",
-        "itemKey": "expertbelt",
+        "item": "Life Orb",
+        "itemKey": "lifeorb",
         "ability": "Motor Drive",
-        "moves": ["Wild Charge", "Cross Chop", "Ice Punch", "Earthquake"],
+        "moves": ["Plasma Fists", "Close Combat", "Ice Punch", "Earthquake"],
         "training": {
           "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
           "normal": [13, 21, 25, 21, 21, 21, 25, 0, 128, 0, 0, 0, 112],
@@ -3397,10 +3436,10 @@
       {
         "species": "Raichu",
         "level": 67,
-        "item": "Life Orb",
-        "itemKey": "lifeorb",
-        "ability": "Galvanize",
-        "moves": ["Fake Out", "Wild Charge", "Brick Break", "ExtremeSpeed"],
+        "item": "Raichunite X",
+        "itemKey": "raichunitex",
+        "ability": "Lightningrod",
+        "moves": ["Volt Tackle", "Play Rough", "Brick Break", "ExtremeSpeed"],
         "training": {
           "easy": [0, 7, 10, 7, 7, 7, 10, 0, 0, 0, 0, 0, 0],
           "normal": [13, 24, 27, 21, 21, 21, 27, 0, 148, 0, 0, 0, 128],
@@ -3419,12 +3458,64 @@
     "badge": "",
     "mons": [
       {
-        "species": "Jumpluff",
+        "species": "Vileplume",
         "level": 64,
-        "item": "Flying Gem",
-        "itemKey": "flyinggem",
-        "ability": "Infiltrator",
-        "moves": ["Acrobatics", "Seed Bomb", "Sleep Powder", "U-turn"],
+        "item": "Heat Rock",
+        "itemKey": "heatrock",
+        "ability": "Chlorophyll",
+        "moves": ["Sunny Day", "Sludge Bomb", "Weather Ball", "Strength Sap"],
+        "training": {
+          "easy": [0, 7, 7, 7, 9, 7, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [10, 21, 21, 21, 25, 21, 25, 0, 0, 0, 128, 0, 112],
+          "challenge": [10, 31, 31, 31, 31, 31, 31, 4, 0, 0, 252, 0, 252]
+        }
+      },
+      {
+        "species": "Tangrowth",
+        "level": 64,
+        "item": "Assault Vest",
+        "itemKey": "assaultvest",
+        "ability": "Regenerator",
+        "moves": ["Power Whip", "Earthquake", "Knock Off", "Giga Drain"],
+        "training": {
+          "easy": [0, 9, 9, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0],
+          "normal": [4, 25, 25, 21, 21, 21, 21, 112, 128, 0, 0, 0, 0],
+          "challenge": [4, 31, 31, 31, 31, 31, 31, 252, 252, 0, 4, 0, 0]
+        }
+      },
+      {
+        "species": "Bellossom",
+        "level": 65,
+        "item": "Focus Sash",
+        "itemKey": "focussash",
+        "ability": "Chlorophyll",
+        "moves": ["SolarBeam", "Moonblast", "Fiery Dance", "Quiver Dance"],
+        "training": {
+          "easy": [0, 7, 7, 7, 9, 7, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [10, 21, 21, 21, 25, 21, 25, 0, 0, 0, 128, 0, 112],
+          "challenge": [10, 31, 31, 31, 31, 31, 31, 4, 0, 0, 252, 0, 252]
+        }
+      },
+      {
+        "species": "Scovillain",
+        "level": 65,
+        "item": "Life Orb",
+        "itemKey": "lifeorb",
+        "ability": "Chlorophyll",
+        "moves": ["SolarBeam", "Flamethrower", "StompingTantrum", "Growth"],
+        "training": {
+          "easy": [0, 7, 7, 7, 9, 7, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [14, 21, 21, 21, 25, 21, 25, 0, 0, 0, 128, 0, 112],
+          "challenge": [14, 31, 31, 31, 31, 31, 31, 0, 4, 0, 252, 0, 252]
+        }
+      },
+      {
+        "species": "Leafeon",
+        "level": 66,
+        "item": "Sitrus Berry",
+        "itemKey": "sitrusberry",
+        "ability": "Chlorophyll",
+        "moves": ["Leaf Blade", "X-Scissor", "Double-Edge", "Swords Dance"],
         "training": {
           "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
           "normal": [13, 21, 25, 21, 21, 21, 25, 0, 128, 0, 0, 0, 112],
@@ -3433,54 +3524,15 @@
       },
       {
         "species": "Victreebel",
-        "level": 64,
-        "item": "Black Sludge",
-        "itemKey": "blacksludge",
-        "ability": "Chlorophyll",
-        "moves": ["Sludge Bomb", "Giga Drain", "Sucker Punch", "Sleep Powder"],
-        "training": {
-          "easy": [0, 7, 7, 7, 9, 7, 9, 0, 0, 0, 0, 0, 0],
-          "normal": [11, 21, 21, 21, 25, 21, 25, 0, 0, 0, 128, 0, 112],
-          "challenge": [11, 31, 31, 31, 31, 31, 31, 0, 4, 0, 252, 0, 252]
-        }
-      },
-      {
-        "species": "Tangrowth",
-        "level": 65,
-        "item": "Rocky Helmet",
-        "itemKey": "rockyhelmet",
-        "ability": "Regenerator",
-        "moves": ["Power Whip", "Earthquake", "Knock Off", "Leech Seed"],
-        "training": {
-          "easy": [0, 9, 9, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0],
-          "normal": [3, 25, 25, 21, 21, 21, 21, 112, 128, 0, 0, 0, 0],
-          "challenge": [3, 31, 31, 31, 31, 31, 31, 252, 252, 4, 0, 0, 0]
-        }
-      },
-      {
-        "species": "Bellossom",
-        "level": 66,
-        "item": "Leftovers",
-        "itemKey": "leftovers",
-        "ability": "Chlorophyll",
-        "moves": ["Giga Drain", "Moonblast", "Sunny Day", "Stun Spore"],
-        "training": {
-          "easy": [0, 7, 7, 7, 9, 7, 9, 0, 0, 0, 0, 0, 0],
-          "normal": [10, 21, 21, 21, 25, 21, 25, 0, 0, 0, 128, 0, 112],
-          "challenge": [10, 31, 31, 31, 31, 31, 31, 4, 0, 0, 252, 0, 252]
-        }
-      },
-      {
-        "species": "Vileplume",
         "level": 67,
-        "item": "Big Root",
-        "itemKey": "bigroot",
-        "ability": "Thick Fat",
-        "moves": ["Giga Drain", "Sludge Bomb", "Moonblast", "Moonlight"],
+        "item": "Victreebelite",
+        "itemKey": "victreebelite",
+        "ability": "Chlorophyll",
+        "moves": ["SolarBeam", "Sludge Wave", "Weather Ball", "Sucker Punch"],
         "training": {
-          "easy": [0, 10, 7, 7, 10, 7, 7, 0, 0, 0, 0, 0, 0],
-          "normal": [15, 27, 21, 21, 27, 24, 21, 128, 0, 0, 148, 0, 0],
-          "challenge": [15, 31, 31, 31, 31, 31, 31, 252, 0, 0, 252, 4, 0]
+          "easy": [0, 7, 7, 7, 10, 7, 10, 0, 0, 0, 0, 0, 0],
+          "normal": [10, 24, 21, 21, 27, 21, 27, 0, 0, 0, 148, 0, 128],
+          "challenge": [10, 31, 31, 31, 31, 31, 31, 4, 0, 0, 252, 0, 252]
         }
       }
     ]
@@ -3499,8 +3551,8 @@
         "level": 64,
         "item": "Focus Sash",
         "itemKey": "focussash",
-        "ability": "Stakeout",
-        "moves": ["X-Scissor", "Poison Jab", "Sucker Punch", "Toxic Spikes"],
+        "ability": "Sniper",
+        "moves": ["Leech Life", "Sucker Punch", "Shadow Sneak", "Sticky Web"],
         "training": {
           "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
           "normal": [13, 21, 25, 21, 21, 21, 25, 0, 128, 0, 0, 0, 112],
@@ -3508,25 +3560,12 @@
         }
       },
       {
-        "species": "Venomoth",
-        "level": 65,
-        "item": "Silver Powder",
-        "itemKey": "silverpowder",
-        "ability": "Tinted Lens",
-        "moves": ["Bug Buzz", "Psychic", "Sleep Powder", "Quiver Dance"],
-        "training": {
-          "easy": [0, 7, 7, 7, 9, 7, 9, 0, 0, 0, 0, 0, 0],
-          "normal": [10, 21, 21, 21, 25, 21, 25, 0, 0, 0, 128, 0, 112],
-          "challenge": [10, 31, 31, 31, 31, 31, 31, 4, 0, 0, 252, 0, 252]
-        }
-      },
-      {
         "species": "Weezing",
-        "level": 65,
+        "level": 64,
         "item": "Black Sludge",
         "itemKey": "blacksludge",
         "ability": "Levitate",
-        "moves": ["Sludge Bomb", "Fire Blast", "Will-O-Wisp", "Pain Split"],
+        "moves": ["Sludge Bomb", "Strange Steam", "Flamethrower", "Pain Split"],
         "training": {
           "easy": [0, 9, 7, 7, 9, 7, 7, 0, 0, 0, 0, 0, 0],
           "normal": [15, 25, 21, 21, 25, 21, 21, 112, 0, 0, 128, 0, 0],
@@ -3534,12 +3573,25 @@
         }
       },
       {
-        "species": "Drapion",
-        "level": 66,
-        "item": "Scope Lens",
-        "itemKey": "scopelens",
-        "ability": "Sniper",
-        "moves": ["Night Slash", "Poison Jab", "Earthquake", "Swords Dance"],
+        "species": "Muk",
+        "level": 65,
+        "item": "Assault Vest",
+        "itemKey": "assaultvest",
+        "ability": "Poison Touch",
+        "moves": ["Shadow Sneak", "Knock Off", "Poison Jab", "Drain Punch"],
+        "training": {
+          "easy": [0, 9, 9, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0],
+          "normal": [3, 25, 25, 21, 21, 21, 21, 112, 128, 0, 0, 0, 0],
+          "challenge": [3, 31, 31, 31, 31, 31, 31, 252, 252, 4, 0, 0, 0]
+        }
+      },
+      {
+        "species": "Toxicroak",
+        "level": 65,
+        "item": "Life Orb",
+        "itemKey": "lifeorb",
+        "ability": "Dry Skin",
+        "moves": ["Sucker Punch", "Bullet Punch", "Close Combat", "Gunk Shot"],
         "training": {
           "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
           "normal": [13, 21, 25, 21, 21, 21, 25, 0, 128, 0, 0, 0, 112],
@@ -3548,15 +3600,28 @@
       },
       {
         "species": "Crobat",
-        "level": 67,
+        "level": 66,
         "item": "Sharp Beak",
         "itemKey": "sharpbeak",
         "ability": "Infiltrator",
-        "moves": ["Brave Bird", "Cross Poison", "U-turn", "Roost"],
+        "moves": ["Brave Bird", "Cross Poison", "Shadow Ball", "U-turn"],
         "training": {
-          "easy": [0, 7, 10, 7, 7, 7, 10, 0, 0, 0, 0, 0, 0],
-          "normal": [13, 24, 27, 21, 21, 21, 27, 0, 148, 0, 0, 0, 128],
-          "challenge": [13, 31, 31, 31, 31, 31, 31, 4, 252, 0, 0, 0, 252]
+          "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [14, 21, 25, 21, 21, 21, 25, 0, 128, 0, 0, 0, 112],
+          "challenge": [14, 31, 31, 31, 31, 31, 31, 0, 252, 0, 4, 0, 252]
+        }
+      },
+      {
+        "species": "Glimmora",
+        "level": 67,
+        "item": "Glimmoranite",
+        "itemKey": "glimmoranite",
+        "ability": "Toxic Debris",
+        "moves": ["Power Gem", "Sludge Wave", "Earth Power", "Dazzling Gleam"],
+        "training": {
+          "easy": [0, 7, 7, 7, 10, 7, 10, 0, 0, 0, 0, 0, 0],
+          "normal": [10, 24, 21, 21, 27, 21, 27, 0, 0, 0, 148, 0, 128],
+          "challenge": [10, 31, 31, 31, 31, 31, 31, 4, 0, 0, 252, 0, 252]
         }
       }
     ]
@@ -3571,51 +3636,51 @@
     "badge": "",
     "mons": [
       {
-        "species": "Hypno",
+        "species": "Mr. Mime",
         "level": 64,
-        "item": "Leftovers",
-        "itemKey": "leftovers",
-        "ability": "Bad Dreams",
-        "moves": ["Hypnosis", "Psychic", "Foul Play", "Nasty Plot"],
-        "training": {
-          "easy": [0, 9, 7, 7, 7, 9, 7, 0, 0, 0, 0, 0, 0],
-          "normal": [20, 25, 21, 21, 21, 25, 21, 128, 0, 0, 0, 112, 0],
-          "challenge": [20, 31, 31, 31, 31, 31, 31, 252, 0, 4, 0, 252, 0]
-        }
-      },
-      {
-        "species": "Slowking",
-        "level": 65,
-        "item": "Sitrus Berry",
-        "itemKey": "sitrusberry",
-        "ability": "Regenerator",
-        "moves": ["Scald", "Psychic", "Slack Off", "Thunder Wave"],
-        "training": {
-          "easy": [0, 9, 7, 7, 9, 7, 7, 0, 0, 0, 0, 0, 0],
-          "normal": [15, 25, 21, 21, 25, 21, 21, 112, 0, 0, 128, 0, 0],
-          "challenge": [15, 31, 31, 31, 31, 31, 31, 252, 0, 0, 252, 4, 0]
-        }
-      },
-      {
-        "species": "Gardevoir",
-        "level": 65,
-        "item": "Expert Belt",
-        "itemKey": "expertbelt",
-        "ability": "Trace",
-        "moves": ["Psychic", "Moonblast", "Thunderbolt", "Calm Mind"],
+        "item": "Light Clay",
+        "itemKey": "lightclay",
+        "ability": "Filter",
+        "moves": ["Psychic", "Dazzling Gleam", "Light Screen", "Reflect"],
         "training": {
           "easy": [0, 7, 7, 7, 9, 7, 9, 0, 0, 0, 0, 0, 0],
           "normal": [10, 21, 21, 21, 25, 21, 25, 0, 0, 0, 128, 0, 112],
           "challenge": [10, 31, 31, 31, 31, 31, 31, 4, 0, 0, 252, 0, 252]
+        }
+      },
+      {
+        "species": "Slowbro",
+        "level": 64,
+        "item": "Leftovers",
+        "itemKey": "leftovers",
+        "ability": "Regenerator",
+        "moves": ["Psychic", "Scald", "Flamethrower", "Slack Off"],
+        "training": {
+          "easy": [0, 9, 7, 7, 9, 7, 7, 0, 0, 0, 0, 0, 0],
+          "normal": [17, 25, 21, 21, 25, 21, 0, 112, 0, 0, 128, 0, 0],
+          "challenge": [17, 31, 31, 31, 31, 31, 0, 252, 0, 0, 252, 4, 0]
+        }
+      },
+      {
+        "species": "Rapidash",
+        "level": 65,
+        "item": "Sitrus Berry",
+        "itemKey": "sitrusberry",
+        "ability": "Pastel Veil",
+        "moves": ["Psycho Cut", "Play Rough", "High Horsepower", "Swords Dance"],
+        "training": {
+          "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [13, 21, 25, 21, 21, 21, 25, 0, 128, 0, 0, 0, 112],
+          "challenge": [13, 31, 31, 31, 31, 31, 31, 4, 252, 0, 0, 0, 252]
         }
       },
       {
         "species": "Espeon",
-        "level": 66,
-        "item": "Twisted Spoon",
-        "itemKey": "twistedspoon",
+        "level": 65,
+        "item": "Focus Sash",
+        "itemKey": "focussash",
         "ability": "Magic Bounce",
-        "moves": ["Psychic", "Shadow Ball", "Dazzling Gleam", "Calm Mind"],
+        "moves": ["Psychic", "Dazzling Gleam", "Shadow Ball", "Calm Mind"],
         "training": {
           "easy": [0, 7, 7, 7, 9, 7, 9, 0, 0, 0, 0, 0, 0],
           "normal": [10, 21, 21, 21, 25, 21, 25, 0, 0, 0, 128, 0, 112],
@@ -3623,16 +3688,29 @@
         }
       },
       {
-        "species": "Alakazam",
-        "level": 67,
+        "species": "Jynx",
+        "level": 66,
         "item": "Life Orb",
         "itemKey": "lifeorb",
-        "ability": "Magic Guard",
-        "moves": ["Psychic", "Shadow Ball", "Focus Blast", "Recover"],
+        "ability": "Dry Skin",
+        "moves": ["Psychic", "Blizzard", "Focus Blast", "Nasty Plot"],
         "training": {
-          "easy": [0, 7, 7, 7, 10, 7, 10, 0, 0, 0, 0, 0, 0],
-          "normal": [10, 24, 21, 21, 27, 21, 27, 0, 0, 0, 148, 0, 128],
+          "easy": [0, 7, 7, 7, 9, 7, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [10, 21, 21, 21, 25, 21, 25, 0, 0, 0, 128, 0, 112],
           "challenge": [10, 31, 31, 31, 31, 31, 31, 4, 0, 0, 252, 0, 252]
+        }
+      },
+      {
+        "species": "Hatterene",
+        "level": 67,
+        "item": "Hatterenite G",
+        "itemKey": "hattereniteg",
+        "ability": "Magic Bounce",
+        "moves": ["Psychic", "Dazzling Gleam", "Mystical Fire", "Trick Room"],
+        "training": {
+          "easy": [0, 10, 7, 7, 10, 7, 7, 0, 0, 0, 0, 0, 0],
+          "normal": [17, 27, 21, 21, 27, 24, 0, 128, 0, 0, 148, 0, 0],
+          "challenge": [17, 31, 31, 31, 31, 31, 0, 252, 0, 0, 252, 4, 0]
         }
       }
     ]
@@ -3647,25 +3725,12 @@
     "badge": "",
     "mons": [
       {
-        "species": "Torkoal",
+        "species": "Ninetales",
         "level": 64,
         "item": "Heat Rock",
         "itemKey": "heatrock",
         "ability": "Drought",
-        "moves": ["Lava Plume", "SolarBeam", "Stealth Rock", "Yawn"],
-        "training": {
-          "easy": [0, 9, 7, 7, 9, 7, 7, 0, 0, 0, 0, 0, 0],
-          "normal": [15, 25, 21, 21, 25, 21, 21, 112, 0, 0, 128, 0, 0],
-          "challenge": [15, 31, 31, 31, 31, 31, 31, 252, 0, 0, 252, 4, 0]
-        }
-      },
-      {
-        "species": "Ninetales",
-        "level": 65,
-        "item": "Charcoal",
-        "itemKey": "charcoal",
-        "ability": "Flash Fire",
-        "moves": ["Flamethrower", "Moonblast", "Will-O-Wisp", "Nasty Plot"],
+        "moves": ["Fire Blast", "SolarBeam", "Scorching Sands", "Will-O-Wisp"],
         "training": {
           "easy": [0, 7, 7, 7, 9, 7, 9, 0, 0, 0, 0, 0, 0],
           "normal": [10, 21, 21, 21, 25, 21, 25, 0, 0, 0, 128, 0, 112],
@@ -3674,11 +3739,11 @@
       },
       {
         "species": "Rapidash",
-        "level": 65,
+        "level": 64,
         "item": "Sitrus Berry",
         "itemKey": "sitrusberry",
-        "ability": "Reckless",
-        "moves": ["Flare Blitz", "Wild Charge", "Megahorn", "Play Rough"],
+        "ability": "Flash Fire",
+        "moves": ["Flare Blitz", "High Horsepower", "Play Rough", "Megahorn"],
         "training": {
           "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
           "normal": [13, 21, 25, 21, 21, 21, 25, 0, 128, 0, 0, 0, 112],
@@ -3686,12 +3751,38 @@
         }
       },
       {
+        "species": "Marowak",
+        "level": 65,
+        "item": "Thick Club",
+        "itemKey": "thickclub",
+        "ability": "Rock Head",
+        "moves": ["Flare Blitz", "Poltergeist", "Bonemerang", "Swords Dance"],
+        "training": {
+          "easy": [0, 9, 9, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0],
+          "normal": [3, 25, 25, 21, 21, 21, 21, 112, 128, 0, 0, 0, 0],
+          "challenge": [3, 31, 31, 31, 31, 31, 31, 252, 252, 4, 0, 0, 0]
+        }
+      },
+      {
+        "species": "Flareon",
+        "level": 65,
+        "item": "Flame Orb",
+        "itemKey": "flameorb",
+        "ability": "Guts",
+        "moves": ["Flare Blitz", "Superpower", "Trailblaze", "Facade"],
+        "training": {
+          "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [3, 21, 25, 21, 21, 21, 25, 0, 128, 0, 0, 0, 112],
+          "challenge": [3, 31, 31, 31, 31, 31, 31, 4, 252, 0, 0, 0, 252]
+        }
+      },
+      {
         "species": "Magmortar",
         "level": 66,
-        "item": "Expert Belt",
-        "itemKey": "expertbelt",
-        "ability": "Mega Launcher",
-        "moves": ["Fire Blast", "Aura Sphere", "Thunderbolt", "Dark Pulse"],
+        "item": "Assault Vest",
+        "itemKey": "assaultvest",
+        "ability": "Flame Body",
+        "moves": ["Fire Blast", "Thunderbolt", "Focus Blast", "Scorching Sands"],
         "training": {
           "easy": [0, 7, 7, 7, 9, 7, 9, 0, 0, 0, 0, 0, 0],
           "normal": [10, 21, 21, 21, 25, 21, 25, 0, 0, 0, 128, 0, 112],
@@ -3699,12 +3790,12 @@
         }
       },
       {
-        "species": "Arcanine",
+        "species": "Charizard",
         "level": 67,
-        "item": "Life Orb",
-        "itemKey": "lifeorb",
-        "ability": "Intimidate",
-        "moves": ["Flare Blitz", "Close Combat", "ExtremeSpeed", "Wild Charge"],
+        "item": "Charizardite X",
+        "itemKey": "charizarditex",
+        "ability": "Blaze",
+        "moves": ["Flare Blitz", "Dragon Claw", "Earthquake", "Dragon Dance"],
         "training": {
           "easy": [0, 7, 10, 7, 7, 7, 10, 0, 0, 0, 0, 0, 0],
           "normal": [13, 24, 27, 21, 21, 21, 27, 0, 148, 0, 0, 0, 128],
@@ -3725,27 +3816,27 @@
       {
         "species": "Pidgeot",
         "level": 72,
-        "item": "Sharp Beak",
-        "itemKey": "sharpbeak",
-        "ability": "Gale Wings",
-        "moves": ["Brave Bird", "Heat Wave", "U-turn", "Roost"],
+        "item": "Focus Sash",
+        "itemKey": "focussash",
+        "ability": "Competitive",
+        "moves": ["Hurricane", "Heat Wave", "Air Slash", "U-turn"],
         "training": {
-          "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
-          "normal": [14, 21, 25, 21, 21, 21, 25, 0, 128, 0, 0, 0, 112],
-          "challenge": [14, 31, 31, 31, 31, 31, 31, 0, 252, 0, 4, 0, 252]
+          "easy": [0, 7, 7, 7, 9, 7, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [10, 21, 21, 21, 25, 21, 25, 0, 0, 0, 128, 0, 112],
+          "challenge": [10, 31, 31, 31, 31, 31, 31, 4, 0, 0, 252, 0, 252]
         }
       },
       {
-        "species": "Machamp",
+        "species": "Arcanine",
         "level": 72,
-        "item": "Black Belt",
-        "itemKey": "blackbelt",
-        "ability": "Guts",
-        "moves": ["Close Combat", "Stone Edge", "Ice Punch", "Bullet Punch"],
+        "item": "Life Orb",
+        "itemKey": "lifeorb",
+        "ability": "Intimidate",
+        "moves": ["Flare Blitz", "ExtremeSpeed", "Close Combat", "Wild Charge"],
         "training": {
-          "easy": [0, 9, 9, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0],
-          "normal": [3, 25, 25, 21, 21, 21, 21, 112, 128, 0, 0, 0, 0],
-          "challenge": [3, 31, 31, 31, 31, 31, 31, 252, 252, 4, 0, 0, 0]
+          "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [13, 21, 25, 21, 21, 21, 25, 0, 128, 0, 0, 0, 112],
+          "challenge": [13, 31, 31, 31, 31, 31, 31, 4, 252, 0, 0, 0, 252]
         }
       },
       {
@@ -3754,7 +3845,7 @@
         "item": "Sitrus Berry",
         "itemKey": "sitrusberry",
         "ability": "Psychic Surge",
-        "moves": ["Leaf Storm", "Psychic", "Sleep Powder", "Giga Drain"],
+        "moves": ["Leaf Storm", "Psychic", "Flamethrower", "Giga Drain"],
         "training": {
           "easy": [0, 9, 7, 7, 9, 7, 7, 0, 0, 0, 0, 0, 0],
           "normal": [15, 25, 21, 21, 25, 21, 21, 112, 0, 0, 128, 0, 0],
@@ -3762,16 +3853,16 @@
         }
       },
       {
-        "species": "Arcanine",
+        "species": "Gyarados",
         "level": 73,
-        "item": "Charcoal",
-        "itemKey": "charcoal",
-        "ability": "Intimidate",
-        "moves": ["Flare Blitz", "Close Combat", "ExtremeSpeed", "Wild Charge"],
+        "item": "Lum Berry",
+        "itemKey": "lumberry",
+        "ability": "Moxie",
+        "moves": ["Waterfall", "Earthquake", "Ice Fang", "Dragon Dance"],
         "training": {
           "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
-          "normal": [13, 21, 25, 21, 21, 21, 25, 0, 128, 0, 0, 0, 112],
-          "challenge": [13, 31, 31, 31, 31, 31, 31, 4, 252, 0, 0, 0, 252]
+          "normal": [3, 21, 25, 21, 21, 21, 25, 0, 128, 0, 0, 0, 112],
+          "challenge": [3, 31, 31, 31, 31, 31, 31, 4, 252, 0, 0, 0, 252]
         }
       },
       {
@@ -3780,7 +3871,7 @@
         "item": "Assault Vest",
         "itemKey": "assaultvest",
         "ability": "Solid Rock",
-        "moves": ["Stone Edge", "Earthquake", "Megahorn", "Ice Punch"],
+        "moves": ["Earthquake", "Stone Edge", "Megahorn", "Ice Punch"],
         "training": {
           "easy": [0, 9, 9, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0],
           "normal": [3, 25, 25, 21, 21, 21, 21, 112, 128, 0, 0, 0, 0],
@@ -3793,7 +3884,7 @@
         "item": "Alakazite",
         "itemKey": "alakazite",
         "ability": "Magic Guard",
-        "moves": ["Psychic", "Shadow Ball", "Focus Blast", "Dazzling Gleam"],
+        "moves": ["Psychic", "Focus Blast", "Shadow Ball", "Nasty Plot"],
         "training": {
           "easy": [0, 7, 7, 7, 10, 7, 10, 0, 0, 0, 0, 0, 0],
           "normal": [10, 24, 21, 21, 27, 21, 27, 0, 0, 0, 148, 0, 128],

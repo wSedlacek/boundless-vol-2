@@ -8,8 +8,8 @@
   "sites": [
     {
       "location": "Pinwheel Forest",
-      "level": 66,
-      "ids": [1032],
+      "level": 70,
+      "ids": [1000],
       "region": "unova"
     },
     {
@@ -33,7 +33,7 @@
     {
       "location": "Chargestone Cave B2F",
       "level": 66,
-      "ids": [145],
+      "ids": [1032],
       "region": "unova"
     },
     {
@@ -44,8 +44,8 @@
     },
     {
       "location": "Giant Chasm",
-      "level": 66,
-      "ids": [144],
+      "level": 75,
+      "ids": [965],
       "region": "unova"
     },
     {
@@ -68,8 +68,8 @@
     },
     {
       "location": "Wellspring Cave B1F",
-      "level": 75,
-      "ids": [150],
+      "level": 70,
+      "ids": [971],
       "region": "unova"
     },
     {
@@ -110,8 +110,8 @@
     },
     {
       "location": "Reversal Mountain",
-      "level": 66,
-      "ids": [146],
+      "level": 70,
+      "ids": [1021],
       "region": "unova"
     },
     {
@@ -201,7 +201,7 @@
     {
       "location": "Burned Tower",
       "level": 74,
-      "ids": [1021],
+      "ids": [1044],
       "region": "johto"
     },
     {
@@ -237,7 +237,7 @@
     {
       "location": "Route 47",
       "level": 76,
-      "ids": [386],
+      "ids": [1054],
       "region": "johto"
     },
     {
@@ -285,20 +285,50 @@
     {
       "location": "Dragonspiral Tower 3F",
       "level": 75,
-      "ids": [1052, 1053, 1001, 1002, 1054],
+      "ids": [1052, 1053, 1001, 1002],
       "region": "unova"
     },
     {
       "location": "Victory Road",
       "level": 75,
-      "ids": [1043, 1044, 965],
+      "ids": [1043],
       "region": "unova"
     },
     {
       "location": "Rumination Field",
       "level": 70,
-      "ids": [1000, 1056, 971],
+      "ids": [1056],
       "region": "unova"
+    },
+    {
+      "location": "Cerulean Cave B1F",
+      "level": 75,
+      "ids": [150],
+      "region": "kanto"
+    },
+    {
+      "location": "Seafoam Islands B4F",
+      "level": 70,
+      "ids": [144],
+      "region": "kanto"
+    },
+    {
+      "location": "Route 10 (Power Plant)",
+      "level": 70,
+      "ids": [145],
+      "region": "kanto"
+    },
+    {
+      "location": "Cinnabar Island",
+      "level": 70,
+      "ids": [146],
+      "region": "kanto"
+    },
+    {
+      "location": "Mt. Moon Square",
+      "level": 76,
+      "ids": [386],
+      "region": "kanto"
     }
   ],
   "sinnohSites": [

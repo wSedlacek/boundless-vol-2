@@ -33,6 +33,7 @@ import EncounterMethod from '../components/guide/EncounterMethod.svelte';
 import { originalText } from '../i18n-content';
 import { actOne } from '../act-one';
 import { _syncTrkRoot } from './engine-tracker';
+import { VOL3_SUPPRESSED_CAMEO_SELECTORS, patchVol3CosplayPikachuGift } from '../vol3-cameo-guide';
 
 const routeParty = '.rt-card[data-tid] > .rt-party:not([data-guide-party])';
 
@@ -156,13 +157,10 @@ export function attachGuideSections(section: HTMLElement, trilogy: boolean) {
   const starter = '#gift-choice-unova-starter[data-choice-group="unova-starter"]';
   // Vol. II cameos, Team Flare/AZ, Alola/Team Skull/Ultra Space, and Galactic/Distortion World beats suppressed in Vol. III.
   const vol3HiddenSelector = [
+    ...VOL3_SUPPRESSED_CAMEO_SELECTORS,
     '#sd-tr-1254',
     '#sd-tr-1235',
     '#mb-tr-1225',
-    '#sd-tr-1262',
-    '#gift-717-5',
-    '#mb-tr-857',
-    '#mb-tr-859',
     '#sd-tr-837',
     '#mb-tr-844',
     '#mb-tr-845',
@@ -188,7 +186,7 @@ export function attachGuideSections(section: HTMLElement, trilogy: boolean) {
   const selector =
     [heading, atlasSelector, eventSelector, objectives, stageSelector, gift, routeParty].join(',') +
     (trilogy
-      ? `,.v2-ch-plate,.ch-bento > .mart-box,.ch-bento > .item-box,.wt-sec-card > div,.area-card[id^="enc-card-"] > .area-hdr > .area-title,${vol3HiddenSelector}`
+      ? `,.v2-ch-plate,.ch-bento > .mart-box,.ch-bento > .item-box,.wt-sec-card > div,.area-card[id^="enc-card-"] > .area-hdr > .area-title,.gym-lead-note,[data-item-link="swampertite"],[data-item-link="bellecostume"],${vol3HiddenSelector}`
       : '') +
     ',.enc-method,.enc-defer-bar:not([data-return-link])';
   function attachBlock(host: HTMLElement) {
@@ -215,6 +213,65 @@ export function attachGuideSections(section: HTMLElement, trilogy: boolean) {
         host.hidden = prevHidden;
       });
       return;
+    }
+    if (trilogy && section.id === 'ch-2' && host.matches('.gym-lead-note')) {
+      const oldText = host.textContent ?? '';
+      if (oldText.includes('Lt. Surge')) {
+        host.textContent = oldText.replace(/\s*Save Lt\.\s*Surge’s Pecha Berries for poison\./u, '');
+        mounted.set(host, () => {
+          host.textContent = oldText;
+        });
+      }
+      return;
+    }
+    if (trilogy && section.id === 'ch-2' && host.matches('[data-item-link="bellecostume"]')) {
+      const prevHtml = host.innerHTML;
+      if (prevHtml.includes('Belle Costume')) {
+        host.innerHTML = prevHtml.replace(
+          /Belle Costume,\s*Rock Star Costume \(NPC\)/u,
+          'All 5 Cosplay Costumes (NPC)',
+        );
+        mounted.set(host, () => {
+          host.innerHTML = prevHtml;
+        });
+      }
+      if (!host.matches(pickupRow)) {
+        return;
+      }
+    }
+    if (trilogy && section.id === 'ch-7' && host.matches('[data-item-link="swampertite"]')) {
+      const prevItemLink = host.dataset['itemLink'];
+      const prevHtml = host.innerHTML;
+      host.dataset['itemLink'] = 'gardevoirite';
+      host.innerHTML = prevHtml
+        .replaceAll('data-item="swampertite"', 'data-item="gardevoirite"')
+        .replaceAll('Swampertite', 'Gardevoirite');
+      if (!host.matches(pickupRow)) {
+        mounted.set(host, () => {
+          if (prevItemLink !== undefined) {
+            host.dataset['itemLink'] = prevItemLink;
+          }
+          host.innerHTML = prevHtml;
+        });
+        return;
+      }
+      // Let pickupRow mount AtlasKeyRow with the updated Gardevoirite content, and restore Swampertite on dispose.
+      const restoreSwampertite = () => {
+        if (prevItemLink !== undefined) {
+          host.dataset['itemLink'] = prevItemLink;
+        }
+        host.innerHTML = prevHtml;
+      };
+      host.dataset['vol3Swapped'] = '1';
+      queueMicrotask(() => {
+        const disposeRow = mounted.get(host);
+        if (disposeRow) {
+          mounted.set(host, () => {
+            disposeRow();
+            restoreSwampertite();
+          });
+        }
+      });
     }
     if (trilogy && section.id === 'ch-13' && host.matches('.wt-sec-card > div')) {
       const oldText = host.textContent ?? '';
@@ -425,10 +482,15 @@ export function attachGuideSections(section: HTMLElement, trilogy: boolean) {
       return;
     }
     if (host.matches(gift)) {
+      let giftSource = host;
+      if (trilogy && section.id === 'ch-2' && host.querySelector('.gp-evo-meth')) {
+        giftSource = host.cloneNode(true) as HTMLElement;
+        patchVol3CosplayPikachuGift(giftSource);
+      }
       const props =
         trilogy && host.matches(starter)
           ? { id: 'v3-aspertia', starterSync: true }
-          : { id: host.dataset['choiceGroup'] ?? host.id, source: host };
+          : { id: host.dataset['choiceGroup'] ?? host.id, source: giftSource };
       replaceBlock(host, (target, anchor) => mount(GiftCard, { target, anchor, props }));
       return;
     }
@@ -456,7 +518,10 @@ export function attachGuideSections(section: HTMLElement, trilogy: boolean) {
       const detail = host.querySelector<HTMLElement>(':scope > p,:scope > .v2-stage-grid')?.cloneNode(true) as
         | HTMLElement
         | undefined;
-      if (trilogy && section.id === 'ch-10' && stage.code === 'STAGE 10.1') {
+      if (trilogy && section.id === 'ch-2' && stage.code === 'STAGE 2.4') {
+        stage.tag = 'POST-GYM STUDIO';
+        stage.title = 'Film Your Debut at Pokéstar Studios';
+      } else if (trilogy && section.id === 'ch-10' && stage.code === 'STAGE 10.1') {
         stage.tag = 'POST GAME · EASTERN UNOVA';
         stage.title = 'Explore Eastern Unova & Revisit N’s Castle';
         if (detail) {
@@ -470,6 +535,10 @@ export function attachGuideSections(section: HTMLElement, trilogy: boolean) {
         if (detail) {
           detail.textContent =
             'Hunt Unova’s Post Game legends: Regirock, Regice, and Registeel in the Underground Ruins, Regigigas in Twist Mountain, Heatran in Reversal Mountain, Cresselia on Marvelous Bridge, Tornadus, Thundurus, and Landorus, plus Kyurem in Giant Chasm.';
+        }
+      } else if (trilogy && section.id === 'ch-10' && stage.code === 'STAGE 10.3') {
+        if (detail) {
+          detail.innerHTML = detail.innerHTML.replace(/Crasher Wake \(Lv(?:&nbsp;|\s)+72\),\s*/u, '');
         }
       } else if (trilogy && section.id === 'ch-13' && stage.code === 'STAGE 13.4') {
         stage.title = 'Cross Route 27, Tohjo Falls & Johto Victory Road';
@@ -495,6 +564,15 @@ export function attachGuideSections(section: HTMLElement, trilogy: boolean) {
       };
       const copy = (selector: string) =>
         host.querySelector<HTMLElement>(selector)?.cloneNode(true) as HTMLElement | undefined;
+      let reward = text('.ev-beat-rew');
+      const clonedContent = content.cloneNode(true) as HTMLElement;
+      if (trilogy && host.id === 'ev-448-e3') {
+        clonedContent.innerHTML = clonedContent.innerHTML.replace(
+          /,?\s*and challenge <b>Dawn<\/b> outside the soundstage\./u,
+          ' with all 5 Cosplay Costumes included.',
+        );
+        reward = 'Unlocks: Pokéstar Studios, Gift Partner Pikachu & All 5 Cosplay Costumes';
+      }
       replaceBlock(host, (target, anchor) =>
         mount(EventCard, {
           target,
@@ -502,8 +580,8 @@ export function attachGuideSections(section: HTMLElement, trilogy: boolean) {
           props: {
             event,
             track,
-            content: content.cloneNode(true) as HTMLElement,
-            reward: text('.ev-beat-rew'),
+            content: clonedContent,
+            reward,
             mapLink: copy('.ev-map-jump'),
             trainers: copy('.ev-beat-trs'),
           },

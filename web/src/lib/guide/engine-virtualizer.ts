@@ -2,6 +2,7 @@ import { prepareRouteParties } from './compiled-sections';
 import { activeActChapter } from '../guide-pages';
 import { aspertiaText } from './aspertia';
 import { updateLegendaryReferences } from '../legendary-encounters';
+import { updateVol3CameoReferences } from '../vol3-cameo-guide';
 import { isElement, isHtmlElement } from '../dom-guards';
 import {
   MON_IMG,
@@ -198,6 +199,7 @@ export function createVirtualizerController(ctx: GuideEngineContext): Virtualize
     }
     if (appState.edition === 'vol3') {
       updateLegendaryReferences(frag);
+      updateVol3CameoReferences(frag);
       const lookout = chapter === 'ch-1' && frag.querySelector('#zone-427');
       if (lookout) {
         const walker = document.createTreeWalker(lookout, NodeFilter.SHOW_TEXT);

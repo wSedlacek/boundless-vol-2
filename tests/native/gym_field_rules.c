@@ -77,8 +77,16 @@ static void test_lookup_and_isolation(void) {
     assert(gfr_rule_for_trainer(1366u) == GFR_SILK_CANOPY);       /* BW1 Burgh */
     assert(gfr_rule_for_trainer(1475u) == GFR_WEATHER_SNOW);      /* BW1 Brycen */
     assert(gfr_rule_for_trainer(1572u) == GFR_CLIFFHANGER);       /* BW1 Shauntal */
+    /* Vol. III Sinnoh gyms & League */
+    assert(gfr_rule_for_trainer(2317u) == GFR_WEATHER_SAND);      /* Sinnoh Roark */
+    assert(gfr_rule_for_trainer(2321u) == GFR_LIGHTHOUSE_FORGE);  /* Sinnoh Byron */
+    assert(gfr_rule_for_trainer(2387u) == GFR_WEATHER_RAIN);      /* Sinnoh Crasher Wake */
+    assert(gfr_rule_for_trainer(2389u) == GFR_HAUNTED_FLOOR);     /* Sinnoh Fantina */
+    assert(gfr_rule_for_trainer(2390u) == GFR_WEATHER_SNOW);      /* Sinnoh Candice */
+    assert(gfr_rule_for_trainer(2391u) == GFR_LIVE_WIRE);         /* Sinnoh Volkner */
+    assert(gfr_rule_for_trainer(2338u) == GFR_NONE);              /* Sinnoh Cynthia: clean */
 #else
-    /* Vol. II MUST NOT apply Kanto rules to Team Flare grunts 1109..1181 */
+    /* Vol. II MUST NOT apply Kanto/BW1/Sinnoh rules */
     assert(gfr_rule_for_trainer(1109u) == GFR_NONE);
     assert(gfr_rule_for_trainer(1110u) == GFR_NONE);
     assert(gfr_rule_for_trainer(1111u) == GFR_NONE);
@@ -87,6 +95,7 @@ static void test_lookup_and_isolation(void) {
     assert(gfr_rule_for_trainer(1147u) == GFR_NONE);
     assert(gfr_rule_for_trainer(1181u) == GFR_NONE);
     assert(gfr_rule_for_trainer(1365u) == GFR_NONE);
+    assert(gfr_rule_for_trainer(2317u) == GFR_NONE);
 #endif
 }
 

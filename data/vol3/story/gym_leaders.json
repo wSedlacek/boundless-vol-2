@@ -913,7 +913,7 @@
         "msg_id": 9,
         "trainer_id": 1061,
         "trailing_page": false,
-        "text": "Jasmine opens with Magneton and\nThunder Wave.[PAGE]\nA Ground type ignores it. Save a\nspecial Water attack for Steelix."
+        "text": "Jasmine opens with Magneton and\nVolt Switch.[PAGE]\nA Ground type blocks it. Save a\nspecial Water attack for Steelix."
       },
       {
         "key": "GUIDE_violet_falkner",
@@ -958,7 +958,7 @@
         "msg_id": 0,
         "trainer_id": 1213,
         "trailing_page": false,
-        "text": "Clair saves Kingdra for last.\nFocus Energy brings critical hits.[PAGE]\nTry a Fairy attack, but keep a\nFighting move for Archaludon."
+        "text": "Clair saves Kingdra for last.\nFocus Energy brings critical hits.[PAGE]\nTry a Fairy attack, and bring an\nIce move ready for Hydrapple."
       },
       {
         "key": "CAMEO_mall_diantha",

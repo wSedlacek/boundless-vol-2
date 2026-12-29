@@ -7,9 +7,17 @@ import { BW1_SPRITE_IDS, ITEM_ICONS, TR_SPR_IMG } from '../src/lib/assets';
 import { parseChapter } from '../src/lib/chapter-path';
 import { staticsByNode } from '../src/lib/map-statics';
 import type { WorldMapNode } from '../src/lib/extras-data';
+import type { ItemRow } from '../src/lib/types';
 import { DEX } from '../src/lib/data';
 import { loadDex } from './fixtures';
 import { campaignItems } from '../src/lib/guide/item-records';
+import type { CameoDomElement, CameoDomRoot } from '../src/lib/vol3-cameo-guide';
+import {
+  VOL3_KEY_ITEM_OVERRIDES,
+  VOL3_MART_ADDITIONS,
+  VOL3_SUPPRESSED_CAMEO_SELECTORS,
+  updateVol3CameoReferences,
+} from '../src/lib/vol3-cameo-guide';
 import { badgeScore, campaignBadgeCounts, badgeBreakdown } from '../src/lib/profile/campaign-badges';
 import { trainerDirectory, filterTrainers } from '../src/lib/profile/trainer-directory';
 import { actOneTrainerRanks } from '../src/lib/vol3-timeline';
@@ -250,7 +258,7 @@ describe('Vol. 3 Trilogy guide lookup', () => {
       expect(isVol3SuppressedDexId(id)).toBe(true);
     }
     expect(sinnohReserved.has(484)).toBe(true);
-    expect(postgameSites.get(150)?.location).toBe('Wellspring Cave B1F');
+    expect(postgameSites.get(150)?.location).toBe('Cerulean Cave B1F');
     expect(VOL3_SUMMARY.trilogyObtainable).toBe(1025 - sinnohReserved.size);
     expect(VOL3_SUMMARY.trilogyTotal).toBe(1025);
   });
@@ -1387,7 +1395,7 @@ test('Zone Explorer counts each BW1 area once with National Dex IDs and edition-
   expect(completedZones(zones, caught)).toBeGreaterThan(0);
   for (const season of [-1, 0, 1, 2, 3]) {
     const report = zoneReport({ zones, caught, names }, season);
-    expect(report.species).toBe(462);
+    expect(report.species).toBe(452);
     expect(report.completed).toBe(completedZones(zones, caught));
     const cleared = report.rows.find((r) => r.anchor === first?.[2]);
     expect(cleared?.percent).toBe(100);
@@ -1616,7 +1624,8 @@ describe('Vol. III edition-toggle, static suppression & Act III ROM parity regre
       const vol3Names = [...vol3Map.values()].flat().map((s) => s.name);
       const vol2AgainNames = [...vol2Again.values()].flat().map((s) => s.name);
       expect(vol2Names).toContain('Mewtwo');
-      expect(vol3Names.filter((name) => name === 'Mewtwo')).toHaveLength(1);
+      expect(vol3Names.filter((name) => name === 'Xerneas')).toHaveLength(1);
+      expect(vol3Names).not.toContain('Mewtwo');
       expect(vol3Names).not.toContain('Palkia');
       expect(vol2AgainNames).toContain('Palkia');
       expect(vol2AgainNames).toContain('Mewtwo');
@@ -1875,5 +1884,176 @@ describe('Vol. III edition-toggle, static suppression & Act III ROM parity regre
         }
       }
     }
+  });
+
+  test('Vol. III cameo curation updates item catalog, Mega Stone/mart/TM/secrets appendices, and keeps Vol. II intact', () => {
+    const core = JSON.parse(readFileSync(resolve(PUBLIC_DIR, meta.data.core), 'utf8')) as {
+      ITEMS_DB: Record<string, ItemRow>;
+    };
+    const v2 = campaignItems(core.ITEMS_DB, 'vol2');
+    const v3 = campaignItems(core.ITEMS_DB, 'vol3');
+    // Vol. II stays untouched
+    expect(v2.items['gardevoirite']?.[4]?.join(' ')).toContain('Diantha');
+    expect(v2.items['swampertite']?.[4]?.join(' ')).toContain('Undella Bay');
+    // Vol. III reflects every relocated cameo reward
+    expect(v3.items['gardevoirite']?.[4]?.join(' ')).toContain('Undella Bay');
+    expect(v3.items['garchompitez']?.[4]?.join(' ')).toContain('Sinnoh');
+    expect(v3.items['garchompite']?.[4]?.join(' ')).toContain('Undella Town');
+    expect(v3.items['swampertite']?.[4]?.join(' ')).toContain('Crasher Wake');
+    expect(v3.items['mawilite']?.[4]?.join(' ')).toContain('Byron');
+    expect(v3.items['manectite']?.[4]?.join(' ')).toContain('Elesa');
+    expect(v3.items['gyaradosite']?.[4]?.join(' ')).toContain('Clair');
+    expect(v3.items['blastoisiniteg']?.[4]?.join(' ')).toContain('Mall Nine 3F');
+    expect(v3.items['charizarditeg']?.[4]?.join(' ')).toContain('Mall Nine 3F');
+    expect(v3.items['floettite']?.[4]?.join(' ')).toContain('Driftveil');
+    expect(v3.items['tm96']?.[4]?.join(' ')).toContain('Nimbasa City Mart');
+    for (const k of ['rockstarcostume', 'bellecostume', 'popstarcostume', 'phdcostume', 'librecostume']) {
+      expect(v3.items[k]?.[4]?.join(' ')).toContain('Pokéstar Studios');
+    }
+    expect(Object.keys(VOL3_KEY_ITEM_OVERRIDES)).toHaveLength(17);
+
+    // Every suppressed cameo ID selector exists in unpacked Vol. II chapter chunks
+    const allChunks = meta.guideSections
+      .flatMap((s) => {
+        if (!s.chunkUrl) {
+          return [];
+        }
+        const parsed = JSON.parse(readFileSync(resolve(PUBLIC_DIR, s.chunkUrl), 'utf8')) as {
+          shell?: string;
+          blocks?: string[];
+          packs?: Array<{ url: string }>;
+        };
+        const out: string[] = [];
+        if (parsed.shell) {
+          out.push(parsed.shell);
+        }
+        for (const b of parsed.blocks ?? []) {
+          out.push(b);
+        }
+        for (const pk of parsed.packs ?? []) {
+          const arr = JSON.parse(readFileSync(resolve(PUBLIC_DIR, pk.url), 'utf8')) as string[];
+          out.push(...arr);
+        }
+        return out;
+      })
+      .join('\n');
+    for (const sel of VOL3_SUPPRESSED_CAMEO_SELECTORS) {
+      if (sel.startsWith('#')) {
+        const id = sel.slice(1);
+        expect(allChunks.includes(`id="${id}"`), `Missing chunk element ${sel}`).toBe(true);
+      }
+    }
+
+    // Verify all referenced appendix IDs exist in real unpacked shells
+    const refHtml = (id: string) => {
+      const url = meta.refSections.find((s) => s.id === id)?.chunkUrl ?? '';
+      const parsed = JSON.parse(readFileSync(resolve(PUBLIC_DIR, url), 'utf8')) as { shell: string };
+      return parsed.shell;
+    };
+    const msHtml = refHtml('app-megastones');
+    const econHtml = refHtml('app-econ');
+    const tmHtml = refHtml('app-tms');
+    const secretsHtml = refHtml('app-secrets');
+    for (const key of Object.keys(VOL3_KEY_ITEM_OVERRIDES)) {
+      if (key !== 'tm96') {
+        expect(msHtml.includes(`id="ki-${key}"`), `Missing #ki-${key} in app-megastones`).toBe(true);
+      }
+    }
+    for (const martId of Object.keys(VOL3_MART_ADDITIONS)) {
+      expect(econHtml.includes(`id="${martId}"`), `Missing #${martId} in app-econ`).toBe(true);
+    }
+    expect(tmHtml.includes('data-q="tm96 ')).toBe(true);
+    expect(secretsHtml.includes('Hoenn Gym Leader Wattson')).toBe(true);
+    expect(secretsHtml.includes('<b>Valerie</b> outside the Gym')).toBe(true);
+
+    // Exercise updateVol3CameoReferences against a minimal DOM tree
+    interface FakeEl extends CameoDomElement<FakeEl> {
+      tag: string;
+      dataset: Record<string, string>;
+      children: FakeEl[];
+      removed?: boolean;
+    }
+    const makeEl = (tag: string, text = ''): FakeEl => {
+      const el: FakeEl = {
+        tag,
+        className: '',
+        textContent: text,
+        innerHTML: text,
+        dataset: {},
+        children: [],
+        remove() {
+          el.removed = true;
+        },
+        append(...nodes) {
+          el.children.push(...nodes);
+        },
+        querySelector(sel) {
+          if (
+            sel === '.ki-req' ||
+            sel === '.ki-where' ||
+            sel === '.ki-nm' ||
+            sel === '.mart-dir-items' ||
+            sel === '.mart-dir-cnt' ||
+            sel === '.tm-src'
+          ) {
+            return el.children.find((c) => c.className === sel.slice(1)) ?? null;
+          }
+          if (sel.startsWith('[data-item-link="')) {
+            const k = sel.slice(17, -2);
+            return el.children.flatMap((c) => [c, ...c.children]).find((c) => c.dataset['itemLink'] === k) ?? null;
+          }
+          return null;
+        },
+        get lastElementChild() {
+          return el.children.at(-1) ?? null;
+        },
+      };
+      return el;
+    };
+    const oak = makeEl('article');
+    const gard = makeEl('article');
+    const gardReq = makeEl('span', '6 badges');
+    gardReq.className = 'ki-req';
+    const gardWhere = makeEl('div', 'Diantha');
+    gardWhere.className = 'ki-where';
+    const gardNm = makeEl('span', 'Gardevoirite');
+    gardNm.className = 'ki-nm';
+    gard.append(gardNm, gardReq, gardWhere);
+
+    const mart100 = makeEl('article');
+    const mart100Cnt = makeEl('span', '19 items');
+    mart100Cnt.className = 'mart-dir-cnt';
+    const mart100Items = makeEl('div');
+    mart100Items.className = 'mart-dir-items';
+    mart100.append(mart100Cnt, mart100Items);
+
+    const tm96 = makeEl('tr');
+    const tm96Src = makeEl('td', 'Story / Overworld');
+    tm96Src.className = 'tm-src';
+    tm96.append(tm96Src);
+
+    const venWattson = makeEl('p', 'Daily court battles: plus Hoenn Gym Leader Wattson awards Manectite!');
+    const venValerie = makeEl('p', 'Ride the Ferris Wheel and meet Valerie outside the Gym for Mawilite.');
+
+    const bySel = new Map<string, FakeEl>([
+      ['#ki-oaksletter', oak],
+      ['#ki-gardevoirite', gard],
+      ['#mart-100', mart100],
+      ['tr[data-q^="tm96 "]', tm96],
+    ]);
+    const fakeRoot: CameoDomRoot<FakeEl> = {
+      ownerDocument: { createElement: (t: string) => makeEl(t) },
+      querySelector: (s: string) => bySel.get(s) ?? null,
+      querySelectorAll: (s: string) => (s === '.ven-desc' ? [venWattson, venValerie] : []),
+    };
+    updateVol3CameoReferences(fakeRoot);
+    expect(oak.removed).toBe(true);
+    expect(gardWhere.textContent).toContain('Undella Bay');
+    expect(mart100Items.children.map((c) => c.dataset['itemLink'])).toEqual(['charizarditeg', 'blastoisiniteg']);
+    expect(mart100Cnt.textContent).toBe('21 items');
+    expect(tm96Src.textContent).toBe('Nimbasa City Mart');
+    expect(venWattson.textContent).not.toContain('Wattson');
+    expect(venValerie.innerHTML).not.toContain('Valerie');
+    expect(venValerie.innerHTML).toContain('Garbodorite G');
   });
 });

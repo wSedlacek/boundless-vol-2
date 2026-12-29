@@ -40,11 +40,15 @@ def reachable(seeds):
     return result
 
 
+def all_postgame_sites(plan):
+    return [*plan['postgame'], *plan.get('kanto_postgame', ())]
+
+
 def available_dex(plan, statics, wild):
     seeds = set(wild)
     seeds.update(r['species_id'] for r in statics['linked_statics'] if r['stage'] != 'suppressed_vol3')
     seeds.update(species(n) for n in plan['inherited'])
-    seeds.update(species(n) for g in plan['postgame'] for n in g['captures'])
+    seeds.update(species(n) for g in all_postgame_sites(plan) for n in g['captures'])
     seeds.add(species(plan['ending_gift']['species']))
     obtained = reachable(seeds)
     return {row['d'] for row in wild_laws.guide_data()[0].values() if row['i'] in obtained}
@@ -55,8 +59,9 @@ def audit(plan, manifest, statics, wild):
     reserved = reservations(plan)
     rows = statics['linked_statics']
     linked = {r['species'] for r in rows if r['stage'] != 'suppressed_vol3'}
-    names = [n for g in plan['postgame'] for n in g['captures']]
-    flags = [int(f, 16) for g in plan['postgame'] for f in g['captures'].values()]
+    sites = all_postgame_sites(plan)
+    names = [n for g in sites for n in g['captures']]
+    flags = [int(f, 16) for g in sites for f in g['captures'].values()]
     gift = plan['ending_gift']
     flags.append(int(gift['flag'], 16))
     if (gift['species'] != 'Celebi' or gift['level'] != 5 or int(gift['flag'], 16) != 0x3EB1
@@ -64,6 +69,7 @@ def audit(plan, manifest, statics, wild):
         errors.append('Celebi must be the one-time true ending gift')
     actors = [(g['zone'], g.get('uid')) for g in plan['postgame']]
     actors.extend((zone, uid) for group in plan['reserved_actors'].values() for zone, uid, _ in group)
+    kanto_pos = [(g['map'], g['x'], g['z']) for g in plan.get('kanto_postgame', ())]
     patches = json.loads((ROOT / 'data/vol2/trades_gifts.json').read_text())
     inherited = {(r['species'], r['scr_id']) for key, opcode in [('static_patches', 372), ('gift_patches', 268)]
                  for r in patches[key] if r['opcode'] == opcode}
@@ -72,8 +78,8 @@ def audit(plan, manifest, statics, wild):
             errors.append(f'Invalid inherited encounter for {name}')
     if len(flags) != len(set(flags)) or any(not 0x3E80 <= f < RESERVED or f in KANTO_FLAGS for f in flags):
         errors.append('Duplicate or out-of-range postgame capture flag')
-    if len(actors) != len(set(actors)) or any(not g['captures'] or not g['location'] or
-                                            not 1 <= g['level'] <= 95 for g in plan['postgame']):
+    if (len(actors) != len(set(actors)) or len(kanto_pos) != len(set(kanto_pos))
+            or any(not g['captures'] or not g['location'] or not 1 <= g['level'] <= 95 for g in sites)):
         errors.append('Invalid or duplicate postgame encounter site')
     if len(set(names)) != len(names) or set(names) & (linked | set(plan['inherited'])):
         errors.append('Duplicate static encounter across acts')
@@ -199,8 +205,12 @@ def guide_index(plan):
         'endingGift': {'id': species(plan['ending_gift']['species']), 'level': plan['ending_gift']['level']},
         'excludedTables': sorted(wild_laws.W2_ONLY_ENC_IDS),
         'reserved': sorted(map(species, reservations(plan))),
-        'sites': [{'location': g['location'], 'level': g['level'], 'ids': list(map(species, g['captures'])),
-                   'region': 'johto' if g['zone'] >= 1024 else 'unova'} for g in plan['postgame']],
+        'sites': [
+            *[{'location': g['location'], 'level': g['level'], 'ids': list(map(species, g['captures'])),
+               'region': 'johto' if g['zone'] >= 1024 else 'unova'} for g in plan['postgame']],
+            *[{'location': g['location'], 'level': g['level'], 'ids': list(map(species, g['captures'])),
+               'region': 'kanto'} for g in plan.get('kanto_postgame', ())],
+        ],
         'sinnohSites': [{'location': loc, 'ids': list(map(species, names))}
                         for loc, names in plan['sinnoh'].items()],
     }

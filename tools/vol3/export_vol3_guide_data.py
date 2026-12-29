@@ -74,13 +74,22 @@ def _league_hub(bosses: list[dict]) -> dict:
 
 def _map_frames(worlds: list[dict]) -> dict:
     keys = {str(key) for world in worlds for key in (world.get('layers') or [world.get('mapZid')]) if key}
+    cached = {}
+    if TRAINERS_OUT_PATH.is_file():
+        cached = json.loads(TRAINERS_OUT_PATH.read_text(encoding='utf-8')).get('frames', {})
     frames = {}
     for key in sorted(keys | {'137'}):
         asset = f'bw1_map_{key}' if key.isdigit() else key
-        with Image.open(ROOT / 'web/public/maps' / f'{asset}.webp') as image:
-            width, height = image.size
-        classes, _ = atlas_frame(width, height)
-        frames[key] = dict(width=width, height=height, classes=classes, asset=asset)
+        img_path = ROOT / 'web/public/maps' / f'{asset}.webp'
+        if img_path.is_file():
+            with Image.open(img_path) as image:
+                width, height = image.size
+            classes, _ = atlas_frame(width, height)
+            frames[key] = dict(width=width, height=height, classes=classes, asset=asset)
+        elif key in cached:
+            frames[key] = cached[key]
+        else:
+            raise FileNotFoundError(img_path)
     return frames
 
 
@@ -100,10 +109,15 @@ def _clean_copy(text: str) -> str:
 
 
 def _load_dex_lookup() -> tuple[dict[str, tuple[int, dict]], list[str]]:
-    dex_path = sorted(glob.glob(str(ROOT / "web/public/data/dex.*.json")))[0]
-    dex = json.loads(Path(dex_path).read_text(encoding="utf-8"))
-    meta = json.loads((ROOT / "web/src/generated/meta.json").read_text(encoding="utf-8"))
-    types = list(meta["types"])
+    dex_paths = sorted(glob.glob(str(ROOT / "web/public/data/dex.*.json")))
+    dex = json.loads(Path(dex_paths[0]).read_text(encoding="utf-8")) if dex_paths else wild_laws.snapshot("dex")
+    meta_path = ROOT / "web/src/generated/meta.json"
+    if meta_path.is_file():
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        types = list(meta["types"])
+    else:
+        from tools.vol2.vol2_lib import TYPES
+        types = list(TYPES)
     by_name: dict[str, tuple[int, dict]] = {}
     for idx, entry in enumerate(dex):
         for nm in (entry.get("n", ""), entry.get("rx", "")):
@@ -115,8 +129,8 @@ def _load_dex_lookup() -> tuple[dict[str, tuple[int, dict]], list[str]]:
 
 
 def _load_core_lookups() -> tuple[dict[str, tuple[str, list]], dict[str, str]]:
-    core_path = sorted(glob.glob(str(ROOT / "web/public/data/core.*.json")))[0]
-    core = json.loads(Path(core_path).read_text(encoding="utf-8"))
+    core_paths = sorted(glob.glob(str(ROOT / "web/public/data/core.*.json")))
+    core = json.loads(Path(core_paths[0]).read_text(encoding="utf-8")) if core_paths else wild_laws.snapshot("core")
     moves_by_name: dict[str, tuple[str, list]] = {}
     for mid, row in core["MOVES"].items():
         if row and row[0]:
@@ -1151,7 +1165,8 @@ def _sync_act3_parties_from_rom(*, check=False) -> int:
 
     parties_path = ROOT / "web/src/lib/vol3-parties.json"
     records = json.loads(parties_path.read_text(encoding="utf-8"))
-    dex = wild_laws.snapshot('dex') if check else json.loads(next((ROOT / "web/public/data").glob("dex.*.json")).read_text(encoding="utf-8"))
+    dex_files = [] if check else list((ROOT / "web/public/data").glob("dex.*.json"))
+    dex = json.loads(dex_files[0].read_text(encoding="utf-8")) if dex_files else wild_laws.snapshot('dex')
     dex_by_i = {int(e["i"]): e for e in dex}
     dex_by_norm = {_norm(e["n"]): e for e in dex}
 
