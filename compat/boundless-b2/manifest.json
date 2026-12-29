@@ -277,8 +277,8 @@
       "dst": "include/difficulty_picker.h"
     },
     {
-      "src": "shared/transitions_v28.h",
-      "dst": "include/transitions_v28.h"
+      "src": "shared/transitions.h",
+      "dst": "include/transitions.h"
     },
     {
       "src": "shared/gym_field_rules.h",
@@ -299,6 +299,14 @@
     {
       "src": "src/bb2_jukebox.c",
       "dst": "port/game/src/bb2_jukebox.c"
+    },
+    {
+      "src": "src/bb2_vir8_audio.h",
+      "dst": "include/bb2_vir8_audio.h"
+    },
+    {
+      "src": "src/bb2_vir8_audio.c",
+      "dst": "port/game/src/bb2_vir8_audio.c"
     },
     {
       "src": "src/bb2_testbed.h",

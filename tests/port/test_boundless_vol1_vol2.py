@@ -966,38 +966,43 @@ int main(void) {
             )
             subprocess.run([str(exe)], check=True)
 
-    def test_transitions_v28_native_parity_logic(self):
+    def test_transitions_v32_native_parity_logic(self):
         fixture = r'''
 #include <assert.h>
 #include <stdint.h>
 #include <stdbool.h>
 #include <string.h>
 #include "bb2_transitions.h"
-#include "transitions_v28.h"
+#include "transitions.h"
 
 int main(void) {
     unsigned int eff = 0x20u;
     uint16_t bgm = 0x0500u;
-    uint16_t m0, a0, a1, kl;
+    uint16_t models[2], anim1[4], anim2[4], kl;
     uint16_t se = 0u;
     bool apply = false;
     int bright = 0;
 
-    /* 1. Hoenn Trio: Kyogre (382) -> slot 1, model 310, anim 311/312, keyList 0x24, renderMode=1, alpha ramp */
+    /* 1. Hoenn Trio: Kyogre (382) -> slot 1, model 310, anim 311/312, keyList 0x24, vanilla SE, NO 3/4 cadence */
     bb2_transition_on_decide_wild_begin(382, 0);
     bb2_transition_on_decide_wild_end(&eff, &bgm, true);
     assert(eff == 0x21u && bgm == 0x0500u);
+    assert(bb2_transition_override_cutin_id(10u) == BB2_TR_CUTIN_DRAGON);
     assert(!bb2_transition_use_live_field());
     assert(!bb2_transition_is_regi());
+    assert(bb2_transition_is_active());
     assert(bb2_transition_widescreen_mode(BB2_TR_CUTIN_DRAGON) == BB2_TR_WIDE_NATIVE_1TO1);
-    assert(bb2_transition_widescreen_mode(14u) == BB2_TR_WIDE_NONE); /* non-V28 trainer cut-in unaffected */
+    assert(bb2_transition_widescreen_mode(14u) == BB2_TR_WIDE_NONE);
     assert(bb2_tr_wide_ortho_half_w(0) == 0x40000);
     assert(bb2_tr_wide_ortho_half_w(32) == 0x50000);
     assert(bb2_tr_wide_cover_scale_x(0) == 0x1000);
     assert(bb2_tr_wide_cover_scale_x(32) == 0x1400);
-    m0 = 163u; a0 = 164u; a1 = 165u; kl = 19u;
-    bb2_transition_patch_scene_file(&m0, &a0, &a1, &kl);
-    assert(m0 == 310u && a0 == 311u && a1 == 312u && kl == 0x24u);
+    models[0] = 163u; models[1] = 0xFFFFu;
+    anim1[0] = 164u; anim1[1] = 165u; anim1[2] = 0xFFFFu; anim1[3] = 0xFFFFu;
+    anim2[0] = 0xFFFFu; anim2[1] = 0xFFFFu; anim2[2] = 0xFFFFu; anim2[3] = 0xFFFFu;
+    kl = 19u;
+    bb2_transition_patch_scene_file(models, anim1, anim2, &kl);
+    assert(models[0] == 310u && anim1[0] == 311u && anim1[1] == 312u && kl == 0x24u);
     {
         uint8_t fake_mdl[0x240];
         memset(fake_mdl, 0, sizeof(fake_mdl));
@@ -1010,25 +1015,41 @@ int main(void) {
         bb2_transition_pre_draw_actor(fake_mdl, 20u);
         assert(fake_mdl[0x232] == 31u && fake_mdl[0x230] == 0xC0u);
     }
-    /* 3/4-speed cadence skips every 4th update frame */
+    /* V32.3: Kyogre runs at 1x; ONLY Rayquaza (slot 3) runs at 3/4 cadence */
+    assert(!bb2_transition_should_skip_update_frame());
+    assert(!bb2_transition_update_sound(9u, &se)); /* active_slot < 4 -> vanilla UpdateSound */
+    assert(bb2_transition_update_fade(50u, 0x24u, false, &apply, &bright) && !apply);
+
+    bb2_transition_on_decide_wild_begin(384, 0); /* Rayquaza -> slot 3 */
     assert(!bb2_transition_should_skip_update_frame());
     assert(!bb2_transition_should_skip_update_frame());
     assert(!bb2_transition_should_skip_update_frame());
     assert(bb2_transition_should_skip_update_frame());
-    assert(bb2_transition_update_sound(9u, &se) && se == 0u);
-    assert(bb2_transition_update_fade(50u, 0x24u, false, &apply, &bright) && !apply);
     bb2_transition_reset();
+    assert(!bb2_transition_is_active());
     assert(!bb2_transition_should_skip_update_frame());
 
-    /* 2. Regieleki (BB2 internal 1070) -> slot 13, live field, Regi black open/close + 7 beeps (9..57 step 8) */
+    /* 2. Palkia (484) -> slot 5, reworked COVER_X, 112-frame white fade, SE profile 5 (frames 10 & 38) */
+    bb2_transition_on_decide_wild_begin(484, 0);
+    models[0] = 163u; kl = 19u;
+    bb2_transition_patch_scene_file(models, anim1, anim2, &kl);
+    assert(models[0] == 326u && kl == 0x25u);
+    assert(bb2_transition_widescreen_mode(BB2_TR_CUTIN_DRAGON) == BB2_TR_WIDE_COVER_X);
+    assert(bb2_transition_update_sound(10u, &se) && se == BB2_TR_SE_V32_A);
+    assert(bb2_transition_update_sound(38u, &se) && se == BB2_TR_SE_V32_B);
+    assert(bb2_transition_update_sound(20u, &se) && se == 0u);
+    assert(bb2_transition_update_fade(111u, 0x25u, false, &apply, &bright) && apply && bright == 0);
+    assert(bb2_transition_update_fade(114u, 0x25u, false, &apply, &bright) && apply && bright == 4);
+
+    /* 3. Regieleki (BB2 internal 1070) -> slot 13, live field, Regi black open/close + 7 beeps (9..57 step 8) */
     eff = 0x20u; bgm = 0x0510u;
     bb2_transition_on_decide_wild_begin(1070, 0);
     bb2_transition_on_decide_wild_end(&eff, &bgm, true);
     assert(eff == 0x21u && bb2_transition_use_live_field() && bb2_transition_is_regi());
     assert(bb2_transition_widescreen_mode(BB2_TR_CUTIN_DRAGON) == BB2_TR_WIDE_REGI_BLACK);
-    m0 = 163u; a0 = 0u; a1 = 0u; kl = 19u;
-    bb2_transition_patch_scene_file(&m0, &a0, &a1, &kl);
-    assert(m0 == 310u + 12u * 4u && a0 == 359u && a1 == 360u && kl == 0x26u);
+    models[0] = 163u; kl = 19u;
+    bb2_transition_patch_scene_file(models, anim1, anim2, &kl);
+    assert(models[0] == 310u + 12u * 4u && anim1[0] == 359u && anim1[1] == 360u && kl == 0x26u);
     assert(bb2_transition_update_sound(9u, &se) && se == 0x056Bu);
     assert(bb2_transition_update_sound(10u, &se) && se == 0u);
     assert(bb2_transition_update_sound(57u, &se) && se == 0x056Bu);
@@ -1038,33 +1059,67 @@ int main(void) {
     assert(bb2_transition_update_fade(86u, 0x26u, false, &apply, &bright) && apply && bright == -8);
     assert(bb2_transition_update_fade(95u, 0x26u, true, &apply, &bright) && apply && bright == -16);
 
-    /* 3. Extended group (slots 15..30): Darkrai (491) -> slot 25, remaps active_slot=7, keyList=0x26 (black), COVER_X */
-    bb2_transition_on_decide_wild_begin(491, 0);
-    m0 = 163u; a0 = 0u; a1 = 0u; kl = 19u;
-    bb2_transition_patch_scene_file(&m0, &a0, &a1, &kl);
-    assert(m0 == 310u + 24u * 4u && kl == 0x26u);
-    assert(bb2_transition_use_live_field() && !bb2_transition_is_regi());
-    /* Preserves orig_slot=25 -> COVER_X even though active_slot remapped to 7 (Ho-Oh is NATIVE_1TO1) */
-    assert(bb2_transition_widescreen_mode(BB2_TR_CUTIN_DRAGON) == BB2_TR_WIDE_COVER_X);
-    assert(bb2_transition_update_fade(84u, 0x26u, false, &apply, &bright) && apply && bright == -6);
+    /* 4. Heatran (485) -> slot 27, cut-in 34, clears models[1]/anim1[2..3]/anim2[0..3], black fade @ 112 */
+    bb2_transition_on_decide_wild_begin(485, 0);
+    assert(bb2_transition_override_cutin_id(38u) == BB2_TR_CUTIN_HEATRAN);
+    assert(bb2_transition_widescreen_mode(BB2_TR_CUTIN_HEATRAN) == BB2_TR_WIDE_COVER_X);
+    models[0] = 77u; models[1] = 88u;
+    anim1[2] = 11u; anim1[3] = 12u;
+    anim2[0] = 1u; anim2[1] = 2u; anim2[2] = 3u; anim2[3] = 4u;
+    kl = 19u;
+    bb2_transition_patch_scene_file(models, anim1, anim2, &kl);
+    assert(models[0] == 414u && models[1] == 0xFFFFu);
+    assert(anim1[0] == 415u && anim1[1] == 416u && anim1[2] == 0xFFFFu && anim1[3] == 0xFFFFu);
+    assert(anim2[0] == 0xFFFFu && anim2[1] == 0xFFFFu && anim2[2] == 0xFFFFu && anim2[3] == 0xFFFFu);
+    assert(kl == 0x26u);
+    assert(bb2_transition_update_fade(114u, 0x26u, false, &apply, &bright) && apply && bright == -6);
 
-    /* 3b. Ho-Oh (250) -> slot 7 -> NATIVE_1TO1; Giratina (487) -> slot 6 -> COVER_X */
+    /* 5. New V32.3 encounters: Xerneas (1000) -> slot 36, active=6 (fade @ 50), black; Zacian (1003) -> SE profile 1; Pecharunt (1085) -> slot 81 */
+    bb2_transition_on_decide_wild_begin(1000, 0);
+    models[0] = 163u; kl = 19u;
+    bb2_transition_patch_scene_file(models, anim1, anim2, &kl);
+    assert(models[0] == 450u && kl == 0x26u);
+    assert(bb2_transition_widescreen_mode(BB2_TR_CUTIN_DRAGON) == BB2_TR_WIDE_COVER_X);
+    assert(bb2_transition_update_fade(52u, 0x26u, false, &apply, &bright) && apply && bright == -6);
+
+    bb2_transition_on_decide_wild_begin(1003, 0); /* Zacian: slot 64, SE profile 1 (3, 39) */
+    models[0] = 163u; kl = 19u;
+    bb2_transition_patch_scene_file(models, anim1, anim2, &kl);
+    assert(models[0] == 562u && kl == 0x25u);
+    assert(bb2_transition_update_sound(3u, &se) && se == BB2_TR_SE_V32_A);
+    assert(bb2_transition_update_sound(39u, &se) && se == BB2_TR_SE_V32_B);
+
+    bb2_transition_on_decide_wild_begin(1006, 0); /* Koraidon: slot 74, SE profile 4 (0, 41) */
+    models[0] = 163u; kl = 19u;
+    bb2_transition_patch_scene_file(models, anim1, anim2, &kl);
+    assert(models[0] == 602u && kl == 0x25u);
+    assert(bb2_transition_update_sound(0u, &se) && se == 0u);
+    assert(bb2_transition_update_sound(41u, &se) && se == BB2_TR_SE_V32_B);
+
+    bb2_transition_on_decide_wild_begin(1085, 0); /* Pecharunt: slot 81, a/1/1/6[630..633] */
+    models[0] = 163u; kl = 19u;
+    bb2_transition_patch_scene_file(models, anim1, anim2, &kl);
+    assert(models[0] == 630u && anim1[0] == 631u && anim1[1] == 632u && kl == 0x25u);
+    assert(BB2_TR_A116_BW1_FLY == 634u);
+
+    /* 6. Ho-Oh (250) -> slot 7 -> NATIVE_1TO1; Giratina (487) -> slot 6 -> COVER_X */
     bb2_transition_on_decide_wild_begin(250, 0);
     assert(bb2_transition_widescreen_mode(BB2_TR_CUTIN_DRAGON) == BB2_TR_WIDE_NATIVE_1TO1);
     bb2_transition_on_decide_wild_begin(487, 0);
     assert(bb2_transition_widescreen_mode(BB2_TR_CUTIN_DRAGON) == BB2_TR_WIDE_COVER_X);
 
-    /* 4. Kanto (form==0 only): Mewtwo (150) -> effect 0x22, model 433, NATIVE_1TO1; Galarian Zapdos (form==1) ignored */
+    /* 7. Kanto (form==0 only): Mewtwo (150) -> effect 0x22, model 433, NATIVE_1TO1; Galarian Zapdos (form==1) ignored */
     eff = 0x20u; bgm = 0x0468u;
     bb2_transition_on_decide_wild_begin(150, 0);
     bb2_transition_on_decide_wild_end(&eff, &bgm, false);
     assert(eff == 0x22u && bgm == 0x0469u);
+    assert(bb2_transition_override_cutin_id(10u) == BB2_TR_CUTIN_FORCES);
     assert(bb2_transition_widescreen_mode(BB2_TR_CUTIN_FORCES) == BB2_TR_WIDE_NATIVE_1TO1);
     assert(bb2_transition_widescreen_mode(BB2_TR_CUTIN_DRAGON) == BB2_TR_WIDE_NONE);
-    m0 = 153u; a0 = 154u; a1 = 0xFFFFu; kl = 17u;
-    bb2_transition_patch_scene_file(&m0, &a0, &a1, &kl);
-    assert(m0 == 433u && a0 == 154u && kl == 17u);
-    assert(!bb2_transition_update_sound(2u, &se)); /* uses vanilla keyList 17 */
+    models[0] = 153u; anim1[0] = 154u; anim1[1] = 0xFFFFu; kl = 17u;
+    bb2_transition_patch_scene_file(models, anim1, anim2, &kl);
+    assert(models[0] == 433u && anim1[0] == 154u && kl == 17u);
+    assert(!bb2_transition_update_sound(2u, &se));
     assert(!bb2_transition_update_fade(2u, 17u, false, &apply, &bright));
 
     eff = 0x20u; bgm = 0x0520u;
@@ -1076,8 +1131,8 @@ int main(void) {
 '''
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            src = root / "fixture_tr28.c"
-            exe = root / "fixture_tr28"
+            src = root / "fixture_tr32.c"
+            exe = root / "fixture_tr32"
             src.write_text(fixture)
             subprocess.run(
                 [

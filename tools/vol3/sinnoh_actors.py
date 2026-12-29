@@ -169,7 +169,7 @@ def field_icons(game):
         if raw[:4] != b"RGCN" or len(raw) != 1072 or files[0][:4] != b"RLCN":
             raise ValueError(f"Unexpected Reforged icon for {species}")
         # Reforged ARM9's species-to-icon-palette table.
-        color = game.arm9[0xF57E0 + species]
+        color = game.arm9[0xF587C + species]
         if color != {399: 2, 460: 1}[species]:
             raise ValueError(f"Unexpected icon palette for {species}")
         palette = files[0][40 + color * 32 : 72 + color * 32]
@@ -207,7 +207,7 @@ def stage_actors(game, write, shadow):
     files = NARC(game.getFileByName("data/mmodel/mmodel.narc")).files
     overlay = game.loadArm9Overlays(idsToLoad={5})[5].data
     # Pinned Reforged overlay 5 maps object graphics IDs to mmodel members.
-    pairs = dict(struct.iter_unpack("<II", overlay[0x45688:0x46470]))
+    pairs = dict(struct.iter_unpack("<II", overlay[0x456D8:0x464C0]))
     if any(
         pairs.get(gfx) != index
         for gfx, index in ((0, 90), (97, 91), (99, 94), (140, 119), (148, 127))

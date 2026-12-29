@@ -8,7 +8,7 @@ from tools.vol3.vol3_layout import VOL3_SINNOH_ZONE_COUNT
 
 GRAPHICS = "a/0/1/1"
 TABLES = "a/1/5/1"
-# Reforged v0.8.1, overlay 122. The extra return rooms reuse their source gym.
+# Reforged v0.8.2, overlay 122. The extra return rooms reuse their source gym.
 ROOMS = {
     47: 152,
     67: 153,

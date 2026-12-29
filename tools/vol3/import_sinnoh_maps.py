@@ -159,12 +159,12 @@ def upper_platforms(terrain, permissions, mask):
 
 
 def read_zones(arm9: bytes) -> list[dict]:
-    # Only valid for the pinned Reforged 0.8.1-beta ARM9. Keep event references
+    # Only valid for the pinned Reforged 0.8.2-beta ARM9. Keep event references
     # separate from the zone index, including shared maps and dummy headers.
     zones = []
     for i in range(ZONE_COUNT):
         area, matrix, script, init, text, bgm_day, bgm_night, wild, events = (
-            struct.unpack_from("<Bx8H", arm9, 0xEAE28 + i * 24)
+            struct.unpack_from("<Bx8H", arm9, 0xEAEB0 + i * 24)
         )
         if (
             area >= 76
@@ -186,21 +186,21 @@ def read_zones(arm9: bytes) -> list[dict]:
                 bgm_night=bgm_night,
                 wild=wild,
                 events=events,
-                label=arm9[0xEAE28 + i * 24 + 18],
-                weather=arm9[0xEAE28 + i * 24 + 20],
+                label=arm9[0xEAEB0 + i * 24 + 18],
+                weather=arm9[0xEAEB0 + i * 24 + 20],
                 battle_type=(
-                    struct.unpack_from("<H", arm9, 0xEAE28 + i * 24 + 22)[0] >> 7
+                    struct.unpack_from("<H", arm9, 0xEAEB0 + i * 24 + 22)[0] >> 7
                 )
                 & 31,
-                kind=arm9[0xEAE28 + i * 24 + 22] & 0x7F,
-                escape=bool(arm9[0xEAE28 + i * 24 + 23] & 0x40),
-                fly=bool(arm9[0xEAE28 + i * 24 + 23] & 0x80),
+                kind=arm9[0xEAEB0 + i * 24 + 22] & 0x7F,
+                escape=bool(arm9[0xEAEB0 + i * 24 + 23] & 0x40),
+                fly=bool(arm9[0xEAEB0 + i * 24 + 23] & 0x80),
             )
         )
     # Reforged redirects six base headers before matrix lookup. The following
     # four entries use encoded variants of zone 335, not ordinary zone IDs.
     for i in range(6):
-        zone, matrix = struct.unpack_from("<HH", arm9, 0xEAD7C + 4 * i)
+        zone, matrix = struct.unpack_from("<HH", arm9, 0xEAE04 + 4 * i)
         if zone >= ZONE_COUNT or matrix != 289 + i:
             raise ValueError("Invalid Reforged matrix override")
         zones[zone]["matrix"] = matrix
@@ -355,11 +355,11 @@ def place_names(bank: bytes) -> list[str]:
 def encounter_calendar(overlay):
     # Overlay 6 indexes signed rate changes by month, day and event type.
     base = overlay.ramAddress
-    changes = struct.unpack_from("<5i", overlay.data, 0x22723D4 - base)
+    changes = struct.unpack_from("<5i", overlay.data, 0x22724D4 - base)
     calendar = bytearray(12 * 32)
     for month in range(12):
         count, address = struct.unpack_from(
-            "<II", overlay.data, 0x22723E8 - base + month * 8
+            "<II", overlay.data, 0x22724E8 - base + month * 8
         )
         if count > 31 or not 0 <= address - base <= len(overlay.data) - count * 2:
             raise ValueError("Invalid Reforged encounter calendar")
@@ -581,9 +581,9 @@ def frontier_stock(game):
     prices = game.loadArm9Overlays({7})[7].data
     rows = list(struct.iter_unpack("<HH", prices[0x5ED0:0x5FA0]))
     arm = game.arm9
-    moves = struct.unpack_from("<92H", arm, 0xF5C78)
+    moves = struct.unpack_from("<92H", arm, 0xF5D14)
     result = []
-    for off, count in ((0xEFA78, 37), (0xEFA10, 15)):
+    for off, count in ((0xEFB14, 37), (0xEFAAC, 15)):
         ids = struct.unpack_from(f"<{count + 1}H", arm, off)
         if ids[-1] != 0xFFFF or list(ids[:-1]) != [i for i, _ in rows[:count]]:
             raise ValueError(
@@ -612,7 +612,7 @@ def mart_stock(game):
         ]
 
     shops = []
-    for address in struct.unpack_from("<21I", arm, 0x106294):
+    for address in struct.unpack_from("<21I", arm, 0x106334):
         row = []
         for item in struct.unpack_from("<33H", arm, address - 0x2000000):
             if item == 0xFFFF:
@@ -622,13 +622,13 @@ def mart_stock(game):
             raise ValueError("Unterminated Reforged shop inventory")
         shops.append(row)
     for i in range(4):
-        index, count, address = struct.unpack_from("<HHI", arm, 0xF09F4 + 8 * i)
+        index, count, address = struct.unpack_from("<HHI", arm, 0xF0A90 + 8 * i)
         if index != len(shops) or not 1 <= count <= 32:
             raise ValueError("Invalid Reforged specialty counter")
         shops.append(thresholds(address, count))
     # The common inventory uses ranks 1..6 at 0, 1, 3, 5, 7 and 8 badges.
     ranks = (None, 0, 1, 3, 5, 7, 8)
-    address = struct.unpack_from("<I", arm, 0x485AC)[0]
+    address = struct.unpack_from("<I", arm, 0x48634)[0]
     shops.append([(item, ranks[rank]) for item, rank in thresholds(address, 19)])
     prices = NARC(game.getFileByName("a/0/2/4")).files
     original = NARC(game.getFileByName("itemtool/itemdata/pl_item_data.narc")).files
@@ -662,7 +662,7 @@ def stage(game, archive: ZipFile) -> dict:
     for path in ("a/0/1/1", "a/1/5/1"):
         write(f"battle/{path}.narc", game.getFileByName(path))
     battle = game.loadArm9Overlays({122})[122]
-    start = 0x220AD60 - battle.ramAddress
+    start = 0x220AE00 - battle.ramAddress
     write("battle/rooms.bin", battle.data[start : start + 56 * 6])
     write("town/art.narc", game.getFileByName("graphic/tmap_gra.narc"))
     write("trades.narc", game.getFileByName("fielddata/pokemon_trade/fld_trade.narc"))
@@ -710,9 +710,9 @@ def stage(game, archive: ZipFile) -> dict:
         raise ValueError("Unexpected Reforged HM compatibility layout")
     # TM01-92 precede HM01-08. Defog is machine bit 96.
     write("defog.bin", bytes(row[40] & 1 for row in personal[:494]))
-    write("wild/behavior.bin", game.arm9[0xF28B8:0xF29B8])
-    write("weather.bin", game.arm9[0xEE700 : 0xEE700 + 366 * 5])
-    write("hidden-items.bin", game.arm9[0xEF148 : 0xEF148 + 274 * 8])
+    write("wild/behavior.bin", game.arm9[0xF2954:0xF2A54])
+    write("weather.bin", game.arm9[0xEE79C : 0xEE79C + 366 * 5])
+    write("hidden-items.bin", game.arm9[0xEF1E4 : 0xEF1E4 + 274 * 8])
     events = [parse_events(raw) for raw in read("eventdata/zone_event", 534)]
     messages = NARC(game.getFileByName("msgdata/pl_msg.narc")).files
     if len(messages) != 1450:
@@ -750,7 +750,7 @@ def stage(game, archive: ZipFile) -> dict:
     write("wild/source/coronet.bin", extra[1])
     overlays = game.loadArm9Overlays(idsToLoad={5, 6, 8})
     field6 = overlays[6]
-    outbreaks = struct.unpack_from("<22I", field6.data, 0x2271E74 - field6.ramAddress)
+    outbreaks = struct.unpack_from("<22I", field6.data, 0x2271F74 - field6.ramAddress)
     swarms = {zones[z]["wild"]: n for n, z in enumerate(outbreaks, 1)}
     if len(swarms) != 22 or max(swarms) >= 183:
         raise ValueError("Invalid Reforged outbreak locations")
@@ -881,7 +881,7 @@ def stage(game, archive: ZipFile) -> dict:
         + b"\0",
     )
     # Eight ordinary room ranges followed by eight seventh-opponent ranges.
-    write("frontier/ranges.bin", game.arm9[0xF0D44:0xF0D84])
+    write("frontier/ranges.bin", game.arm9[0xF0DE0:0xF0E20])
     for name in ("trdata", "trpoke"):
         write(
             f"trainers/{name}.narc", game.getFileByName(f"poketool/trainer/{name}.narc")
@@ -1131,11 +1131,11 @@ def stage(game, archive: ZipFile) -> dict:
         write(f"ruins/{room}.nsbtx", floor_frames[index])
     write("wild/calendar.bin", encounter_calendar(overlays[6]))
     field = overlays[5]
-    trees = struct.unpack_from("<21I", field.data, 0x22223C0 - field.ramAddress)
+    trees = struct.unpack_from("<21I", field.data, 0x22224B0 - field.ramAddress)
     if len(set(trees)) != 21 or any(z >= len(zones) for z in trees):
         raise ValueError("Unexpected Honey Tree directory")
     # Overlay 5 stores the shared item pools followed by 21 grotto records.
-    write("grotto.bin", overlays[5].data[264846:265850])
+    write("grotto.bin", overlays[5].data[264926:265930])
     from tools.vol3 import sinnoh_boxing, sinnoh_villa
 
     villa = sinnoh_villa.layout(field.data)

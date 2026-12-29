@@ -274,15 +274,15 @@ def merge_bgm_into_sdat(source: bytes, target: bytes, *, heartfelt=False, platin
     pad_seqs = 0
     if heartfelt:
         # Main score and GB Sounds, excluding tests, item jingles and sound effects.
-        if old_seq_cnt != 3030:
+        if old_seq_cnt != 3047:
             raise ValueError("Heartfelt sequence base no longer matches VOL3_HG_OFFSET")
         missing = [(i, src_seq_names[i]) for i in (*range(1004, 1183), *range(1216, 1358))]
     elif platinum:
-        # Keep Platinum sequences at a fixed base (3351) whether Heartfelt Gold is present or not.
-        if old_seq_cnt == 3030:
+        # Keep Platinum sequences at a fixed base (3368) whether Heartfelt Gold is present or not.
+        if old_seq_cnt == 3047:
             pad_seqs = 321
-        elif old_seq_cnt != 3351:
-            raise ValueError(f"Platinum sequence base {old_seq_cnt} disagrees with VOL3_PT_BASE (3351)")
+        elif old_seq_cnt != 3368:
+            raise ValueError(f"Platinum sequence base {old_seq_cnt} disagrees with VOL3_PT_BASE (3368)")
         missing = [(i, src_seq_names[i]) for i in range(1004, 1223) if i in src_seq_names]
     else:
         missing = sorted((i, name) for i, name in src_seq_names.items()

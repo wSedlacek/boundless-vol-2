@@ -75,16 +75,16 @@
     {
       "id": "bb2_ost_patch",
       "name": "Boundless Black 2 Complete OST Patch (Trainers & Legendaries)",
-      "version": "2026-12-22 (v1.1.0, Gladion + Johto + PWT 33 + Multi)",
+      "version": "2026-12-28 (v1.1.0, VIR8 + Paldea/Galar + PWT 89 + Multi)",
       "author": "teezgo",
       "tracking": "submodule",
       "upstream_url": "https://github.com/teezgo/Boundless-Black-2-OST-Patch-Trainers-Legendary",
       "pages_url": "https://teezgo.github.io/Boundless-Black-2-OST-Patch-Trainers-Legendary/",
       "submodule_path": "patches/nds/upstream/bb2-ost-patch",
-      "pinned_commit": "0c1d6cccd584e2b42f5134f91ff7e579432754e0",
+      "pinned_commit": "ccf14fb829ec17b48f3ce222b5c4f2c095b6cc86",
       "path": "patches/nds/upstream/bb2-ost-patch/index.html",
       "format": "html-embedded-json",
-      "sha256": "ecc2cd5f54ceae29378846b91e392b0df4045360198c77b36eb06c9fb1a4abbd"
+      "sha256": "d4f4653717e12895cd682e631c71645b2c9f073e7213797e4400c28f1b6dd446"
     },
     {
       "id": "bb2_definitive_edition",
@@ -102,16 +102,18 @@
       "expected_output_sha256": "2c3eb84b9dac6bbf91be703f2055f5b234d55f6cdbef7b9535363255370c6a71"
     },
     {
-      "id": "bb2_transitions_v28",
-      "name": "Boundless Black 2 Battle Transitions V28 (35 Legendary Cut-Ins)",
-      "version": "V28",
+      "id": "bb2_transitions_patch",
+      "name": "Boundless Black 2 Battle Transitions Patch (84 Legendary, Mythical & Ultra Beast Cut-Ins)",
+      "version": "V32.3",
       "author": "teezgo",
-      "tracking": "file",
-      "distribution_note": "Community-shared standalone HTML patcher (BB2_Transitions_V28.html, sha256 714ed54e14176c61209923cea132056d20b3eb4e0d8ffb0ca6e3206e6344b8c7); extracted into a clean-room LZMA bundle (125 added a/1/1/6[310..434] assets + sparse OV 36 / OV 146 diffs, no video clips or Nintendo binaries).",
-      "path": "patches/nds/transitions_v28.bin",
-      "format": "bb2trv28",
-      "sha256": "3e4e0d74092d6b7c58ab48822a15d200043cd4d7c9406d476b1d373ede8981d7",
-      "source_html_sha256": "714ed54e14176c61209923cea132056d20b3eb4e0d8ffb0ca6e3206e6344b8c7"
+      "tracking": "submodule",
+      "upstream_url": "https://github.com/Teezgo/Boundless-Black-2-Transitions-Patch",
+      "pages_url": "https://teezgo.github.io/Boundless-Black-2-Transitions-Patch/",
+      "submodule_path": "patches/nds/upstream/bb2-transitions-patch",
+      "pinned_commit": "1a2c44d5ae2baacd1ebbcb70d2a7d9ac52c35d5f",
+      "path": "patches/nds/upstream/bb2-transitions-patch/index.html",
+      "format": "html-embedded-json",
+      "sha256": "fec354f36087a12d3f540c43098ea61147f531ec8e5ace28d3bb223227d4f1b1"
     }
   ]
 }

@@ -163,27 +163,27 @@ int main(void) {
     assert(bb2_jukebox_step_category(category, 1) == 0);
     assert(bb2_jukebox_step_category(0, -1) == category);
     assert(bb2_jukebox_track_id(count) == 0);
-    for (uint16_t id = 3003; id <= 3350; ++id) {
-        assert((bb2_jukebox_find_index(id) != 0) == (id != 3350));
+    for (uint16_t id = 3020; id <= 3367; ++id) {
+        assert((bb2_jukebox_find_index(id) != 0) == (id != 3367));
     }
-    for (uint16_t id = 2964; id <= 3002; ++id) {
-        assert((bb2_jukebox_find_index(id) != 0) == (id != 2976));
+    for (uint16_t id = 2964; id <= 3019; ++id) {
+        assert(bb2_jukebox_find_index(id) != 0);
     }
     for (uint16_t id = 2416; id <= 2489; ++id) assert(bb2_jukebox_find_index(id));
     assert(bb2_jukebox_find_index(1000));
-    for (uint16_t id = 1003; id <= 1292; ++id) {
+    for (uint16_t id = 1003; id <= 1296; ++id) {
         assert((bb2_jukebox_find_index(id) != 0) ==
-               (id != 1005 && id != 1006 && id != 1017 && id != 1272 && id != 1291));
+               (id != 1017 && id != 1272 && id != 1291));
     }
-    bb2_jukebox_set_track(3024);
-    assert(bb2_jukebox_decide_zone_bgm(3255) == 3024);
+    bb2_jukebox_set_track(3041);
+    assert(bb2_jukebox_decide_zone_bgm(3272) == 3041);
     int cmd = 5;
-    uint32_t bgm = 3076;
+    uint32_t bgm = 3093;
     uint16_t fade = 4;
     assert(!bb2_jukebox_filter_field_request(&cmd, &bgm, &fade));
-    assert(bgm == 3024 && bb2_jukebox_get_restore_bgm(0) == 3076);
-    bb2_jukebox_set_track(3350);
-    assert(slot == 0 && bb2_jukebox_decide_zone_bgm(3255) == 3255);
+    assert(bgm == 3041 && bb2_jukebox_get_restore_bgm(0) == 3093);
+    bb2_jukebox_set_track(3367);
+    assert(slot == 0 && bb2_jukebox_decide_zone_bgm(3272) == 3272);
     puts("jukebox-host-ok");
 }
 """, vol3=True)

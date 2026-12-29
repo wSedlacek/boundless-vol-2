@@ -278,17 +278,17 @@ class SinnohFieldTests(unittest.TestCase):
         self.assertEqual(heights[0], [ground, ground, water, water, gap])
 
     def test_reforged_matrix_overrides_leave_shared_headers_and_variants_alone(self):
-        arm9 = bytearray(0xEAE28 + source.ZONE_COUNT * 24)
+        arm9 = bytearray(0xEAEB0 + source.ZONE_COUNT * 24)
         for zone in (145, 146):
-            struct.pack_into("<H", arm9, 0xEAE28 + 24 * zone + 2, 125)
+            struct.pack_into("<H", arm9, 0xEAEB0 + 24 * zone + 2, 125)
         for index, zone in enumerate((146, 198, 251, 256, 335, 458, 34127)):
-            struct.pack_into("<HH", arm9, 0xEAD7C + index * 4, zone, 289 + index)
+            struct.pack_into("<HH", arm9, 0xEAE04 + index * 4, zone, 289 + index)
         zones = source.read_zones(arm9)
         self.assertEqual(zones[145]["matrix"], 125)
         self.assertEqual(zones[146]["matrix"], 289)
         self.assertEqual(zones[335]["matrix"], 293)
         self.assertEqual(zones[458]["matrix"], 294)
-        struct.pack_into("<H", arm9, 0xEAD7C, source.ZONE_COUNT)
+        struct.pack_into("<H", arm9, 0xEAE04, source.ZONE_COUNT)
         with self.assertRaises(ValueError):
             source.read_zones(arm9)
 

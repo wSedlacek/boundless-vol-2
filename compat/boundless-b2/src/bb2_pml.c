@@ -67,11 +67,11 @@ static uint32_t bb2_bw1_remap_file(uint32_t arc_id, uint32_t file_id)
         if (file_id <= 15u) { mapped = file_id + 1152u; }
         else if (file_id >= 1136u && file_id <= 1151u) { mapped = file_id + 16u; }
         break;
-    case 116u: /* a/1/1/6: Fly 3D BMD0s (BW1 appended at 435..438 after Transitions V28 [310..434]) */
-        if (file_id == 58u) { mapped = 435u; check_max = true; }
-        else if (file_id == 66u) { mapped = 436u; check_max = true; }
-        else if (file_id == 138u) { mapped = 437u; check_max = true; }
-        else if (file_id == 142u) { mapped = 438u; check_max = true; }
+    case 116u: /* a/1/1/6: Fly 3D BMD0s (BW1 appended at 634..637 after Transitions V32.3 [310..633]) */
+        if (file_id == 58u) { mapped = 634u; check_max = true; }
+        else if (file_id == 66u) { mapped = 635u; check_max = true; }
+        else if (file_id == 138u) { mapped = 636u; check_max = true; }
+        else if (file_id == 142u) { mapped = 637u; check_max = true; }
         break;
     case 132u: /* a/1/3/2: Xtransceiver portraits + eyes/mouth (BW1 appended at 201..214) */
         if (file_id == 1u) { mapped = 201u; check_max = true; }
@@ -577,10 +577,12 @@ bool bb2_voice_is_custom(uint16_t species, uint16_t form)
 
 int16_t bb2_bgm_seq_to_stream(uint32_t seq_no)
 {
-    /* OST V25 (BB2 v1.1.0) patches AL4 0x022191AE to `bl 0x02222100` (0xFFA7F008)
-     * adding a 39-byte LUT at 0x0222213C for seq 2964..3002 (0x0B94..0x0BBA),
-     * while preserving AL4_BGM_STRM_TABLE (0x02219260) for seq 2416..2489. */
+    /* OST V25 / 2026-12-22 (BB2 v1.1.0) patched AL4 0x022191AE to `bl 0x02222100`
+     * with a 39-byte STRM LUT at 0x0222213C for seq 2964..3002.
+     * OST 2026-12-28 replaced custom STRMs with VIR8 SWARs and placed `cmp r4, #0x49`
+     * (0x2C49) at 0x02222100 followed by the trainer BGM table at 0x02222114. */
     if (bb2_al4_u32(AL4_OST_V25_STRM_HOOK) == 0xFFA7F008u &&
+        bb2_al4_u16(0x02222100u) != 0x2C49u &&
         seq_no >= 2964u && seq_no <= 3002u) {
         uint8_t strm = bb2_al4_u8(AL4_OST_V25_STRM_LUT + (seq_no - 2964u));
         return (strm != 0xFFu) ? (int16_t)strm : -1;

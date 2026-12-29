@@ -86,10 +86,10 @@ make install-3ds-vol3 # build + wireless install
 
 ### Vol. III regional inputs
 
-Local Vol. III packages require Platinum Reforged v0.8.1-beta for Sinnoh and its [battle backgrounds](../vol3/reforged-battle-backgrounds.md). Place the ROM in `roms/` or pass its path as shown below. This applies with either setting of `LOCAL_3D_BGS`. The build checks the ROM against `upstream.lock`, imports the region and verifies the staged data before packaging. For the story checks, run `python3 tools/port/bootstrap.py --source griseous-platinum --shallow` once. See [all regional inputs](../vol3/README.md#building) for Heartfelt Gold and the Johto maps.
+Local Vol. III packages require Platinum Reforged v0.8.2-beta for Sinnoh and its [battle backgrounds](../vol3/reforged-battle-backgrounds.md). Place the ROM in `roms/` or pass its path as shown below. This applies with either setting of `LOCAL_3D_BGS`. The build checks the ROM against `upstream.lock`, imports the region and verifies the staged data before packaging. For the story checks, run `python3 tools/port/bootstrap.py --source griseous-platinum --shallow` once. See [all regional inputs](../vol3/README.md#building) for Heartfelt Gold and the Johto maps.
 
 ```sh
-make 3ds-vol3-cia SINNOH_ROM="/path/to/Platinum Reforged (v0.8.1-beta).nds"
+make 3ds-vol3-cia SINNOH_ROM="/path/to/Platinum Reforged (v0.8.2-beta).nds"
 ```
 
 The CIA goes to `build/cia-variants/boundless-vol3/bb2_vol3.cia`. All regions share one installation and one Vol. III save. Enter through the Sinjoh Ruins in Act III. Defeat or catch Giratina and use the portal at Spear Pillar to return. Public patch builds do not import Sinnoh.

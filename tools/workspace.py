@@ -347,8 +347,8 @@ def find_vanilla_black1(explicit: str | Path | None = None) -> Path | None:
 
 
 _SINNOH_FILENAMES = (
-    "Platinum Reforged (v0.8.1-beta).nds",
-    "platinum_reforged_v0.8.1-beta.nds",
+    "Platinum Reforged (v0.8.2-beta).nds",
+    "platinum_reforged_v0.8.2-beta.nds",
     "platinum_reforged.nds",
 )
 
@@ -365,7 +365,7 @@ def find_sinnoh_rom(explicit: str | Path | None = None) -> Path | None:
     return _find_vanilla_rom(None, "SINNOH_ROM", _SINNOH_FILENAMES)
 
 
-REFORGED_REQUIRED = "Vol. III requires Platinum Reforged v0.8.1-beta. Place it in roms/ or set SINNOH_ROM to its path."
+REFORGED_REQUIRED = "Vol. III requires Platinum Reforged v0.8.2-beta. Place it in roms/ or set SINNOH_ROM to its path."
 
 
 def find_boundless_black2(explicit: str | Path | None = None) -> Path | None:

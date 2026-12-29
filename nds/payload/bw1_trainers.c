@@ -273,11 +273,11 @@ static uint32_t bw1_remap_file(uint32_t arcId, uint32_t fileId) {
             if (fileId >= 1136u && fileId <= 1151u) return fileId + 16u;
             break;
 
-        case 116u: // a/1/1/6: Fly 3D BMD0s (BW1 a/1/1/5[58,66,107,111] appended at 435..438 after Transitions V28 [310..434])
-            if (fileId == 58u)  return 435u;
-            if (fileId == 66u)  return 436u;
-            if (fileId == 138u) return 437u;
-            if (fileId == 142u) return 438u;
+        case 116u: // a/1/1/6: Fly 3D BMD0s (BW1 a/1/1/5[58,66,107,111] appended at 634..637 after Transitions V32.3 [310..633])
+            if (fileId == 58u)  return 634u;
+            if (fileId == 66u)  return 635u;
+            if (fileId == 138u) return 636u;
+            if (fileId == 142u) return 637u;
             break;
 
         case 132u: // a/1/3/2: Xtransceiver portraits + eyes/mouth (BW1 appended at 201..214)
