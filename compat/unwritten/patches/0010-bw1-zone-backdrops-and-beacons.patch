@@ -60,13 +60,23 @@ index 8bae63182c..81a42e7f95 100644
      /* Definitive special-zone defaults (OV 168 @ 0x021DF03E..0x021DF066) */
      s32 z = (s32)zoneId - 0xFF;
 diff --git a/port/game/src/bb2_ow_encounters.c b/port/game/src/bb2_ow_encounters.c
-index 24e79943a0..0167d35f04 100644
+index 24e79943a0..e44e9a583f 100644
 --- a/port/game/src/bb2_ow_encounters.c
 +++ b/port/game/src/bb2_ow_encounters.c
-@@ -1273,6 +1273,7 @@ GameEvent *bb2_ow_enc_check_for_event(void *work_ctx, GameSystem *gsys, Field *f
+@@ -1273,6 +1273,17 @@ GameEvent *bb2_ow_enc_check_for_event(void *work_ctx, GameSystem *gsys, Field *f
              if (setup != NULL) {
                  MI_CpuFill8(&status, 0, sizeof(status));
                  SaveBattleFieldStatus(&status, GSYS_GetGameData(gsys), field);
++                /* A visible wild Pokémon can be reached from the path beside the grass. */
++                FieldG3DMapper *mapper = Field_GetG3DMapper(field);
++                if (mapper != NULL && !status.onBridge) {
++                    VecFx32 pos = { ow_interact_tile_center_fx32(interactSlot->gridX), interactSlot->worldY,
++                                    ow_interact_tile_center_fx32(interactSlot->gridZ) };
++                    u32 tile = GetTileTypeAtPosition(mapper, &pos);
++                    if (MapTile_IsValid(tile)) {
++                        status.standingTerrain = GetTileEncounterType(GetTileClass(tile));
++                    }
++                }
 +                status.regionalBackdrop = TRUE;
                  BattleSetup_SetWildNormal(setup, GSYS_GetGameData(gsys), foeParty, &status, FALSE, HEAPID_GAME_EVENT);
                  GFL_HeapFree(foeParty);
