@@ -16,11 +16,10 @@ const manifest = JSON.parse(
 ) as PatchManifest;
 
 describe('Public patcher releases', () => {
-  test('declares background availability and requires a clean Black 2 source', () => {
+  test('requires a clean Black 2 source and Stage-1 chain', () => {
     expect(manifest.schemaVersion).toBe(1);
 
     for (const release of manifest.releases) {
-      expect(typeof release.has3dBackgrounds).toBe('boolean');
       expect(release.volume).toBe(1);
       expect(release.expectedInputSha256).toBe(CLEAN_B2_SHA256);
       expect(release.expectedInputSize).toBe(CLEAN_B2_SIZE);
@@ -29,10 +28,9 @@ describe('Public patcher releases', () => {
     }
   });
 
-  test('selects builds with base backgrounds on both platforms', () => {
-    const releases = manifest.releases.map((r) => ({ ...r, has3dBackgrounds: false }));
+  test('selects builds on both platforms', () => {
     for (const platform of ['nds-rom', '3ds-cia'] as const) {
-      expect(resolvePatcherRelease(releases, platform, 1)).toMatchObject({ platform, volume: 1 });
+      expect(resolvePatcherRelease(manifest.releases, platform, 1)).toMatchObject({ platform, volume: 1 });
     }
   });
 

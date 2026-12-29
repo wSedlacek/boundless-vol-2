@@ -605,7 +605,7 @@ def build_unwritten_delta(bb2_rom: Path, clean_env: dict[str, str], args: argpar
     verify_embedded_file(cia, pak)
     verify_staged_backgrounds(stage)
     pack = json.loads((pak.parent / "unwritten_pak_manifest.json").read_bytes())
-    if Path(pack["base_rom"]).resolve() != (ROOT / "build/nds/unwritten_base.nds").resolve():
+    if Path(pack["unwritten_base_rom"]).resolve() != (ROOT / "build/nds/unwritten_base.nds").resolve():
         raise RuntimeError("Unwritten did not use the release Unwritten base ROM")
     # The dual-era patch needs both games. Keep it and its composite source out of the public bundle.
     with tempfile.TemporaryDirectory(dir=private) as tmp:
@@ -716,11 +716,10 @@ def main() -> int:
             "id": f"boundless-b2-vol{volume}-{ext}",
             "volume": volume,
             "title": "Boundless Black 2 Vol. " + "I" * volume,
-            "subtitle": "Classic 2D",
+            "subtitle": "Standard 3D",
             "version": args.version or f"{base_ver}-vol{volume}",
             "platform": "nds-rom" if ext == "nds" else "3ds-cia",
             "featured": volume == 1 and ext == "cia",
-            "has3dBackgrounds": False,
             "companionPatch": COMPANION_PATCH,
             "builtAt": now_iso,
             "outputFilename": filename,

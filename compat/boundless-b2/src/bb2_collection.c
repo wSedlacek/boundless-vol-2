@@ -37,20 +37,7 @@
 
 static uint16_t bb2_col_default_options(void)
 {
-    /* Local 3D battle backgrounds (a/1/5/1[0] >= 84*44 B) default 3D BACKDROPS ON (0x1721);
-     * base backgrounds (a/1/5/1 count = 3, [0] = 22*44 B) default OFF (0x1F21).
-     * Fast Battles (SPEED_MASTER | FAST_ANIMATIONS = 0x0021) defaults ON in both. */
-    static int8_t sLocal3dDefaultOn = 0; /* 0=unprobed, -1=off(base), 1=on(local HQ) */
-    if (sLocal3dDefaultOn == 0) {
-        uint32_t len0 = GFL_ArcSystemGetDataLength(ARCID_BATTLE_BG_DATA, 0);
-        if (len0 > 0u) {
-            sLocal3dDefaultOn = (len0 >= 84u * 44u) ? 1 : -1;
-        }
-    }
-    if (sLocal3dDefaultOn > 0) {
-        return (uint16_t)(BB2_COL_OPT_BATTLE_INFO | BB2_COL_OPT_HARDLOCKED_MASK |
-                          BB2_COL_OPT_SPEED_MASTER | BB2_COL_OPT_FAST_ANIMATIONS); /* 0x1721 (3D ON, Fast Battles ON) */
-    }
+    /* 3D Backdrops (bit 11 = 0) and Fast Battles (SPEED_MASTER | FAST_ANIMATIONS = 0x0021) default ON (0x1721). */
     return (uint16_t)BB2_COL_OPT_DEFAULT;
 }
 

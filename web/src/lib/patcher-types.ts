@@ -30,7 +30,6 @@ export interface PatchReleaseEntry {
   platform: '3ds-cia' | 'nds-rom';
   featured?: boolean;
   volume?: 1 | 2;
-  has3dBackgrounds?: boolean;
   inputHint?: string;
   companionPatch?: PatchCompanionSpec;
   builtAt?: string;

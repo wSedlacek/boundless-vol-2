@@ -848,11 +848,6 @@
                 <span class="pl2-node is-done">{outputExt}</span>
               {/if}
             </div>
-            {#if selectedRelease?.has3dBackgrounds}
-              <p class="m-0 text-[11.5px] leading-snug text-muted-foreground">
-                Standard 3D backgrounds are off by default. Turn on 3D Backdrops in Options.
-              </p>
-            {/if}
           </div>
         {/if}
 

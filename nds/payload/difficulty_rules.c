@@ -287,15 +287,13 @@ void c_hook_trainer_party_difficulty(uint32_t trainerId, void* pokeParty, uint32
 }
 
 // Default Collection option flags for uninitialized saves:
-// - 0x1F21 (BATTLE INFO + HARDLOCKED + FAST BATTLES ON, bit 11 = 1 -> 3D BACKDROPS OFF)
-// - Patched to 0x1721 (bit 11 = 0 -> 3D BACKDROPS ON by default) when BOUNDLESS_LOCAL_EXTENSION
-//   overrides the 3D backgrounds.
+// - 0x1721 (BATTLE INFO + HARDLOCKED + FAST BATTLES ON, bit 11 = 0 -> 3D BACKDROPS ON)
 __attribute__((used))
-const uint32_t BB2_DEFAULT_OPT_FLAGS = 0x1F21u;
+const uint32_t BB2_DEFAULT_OPT_FLAGS = 0x1721u;
 
 // Replaces Collection AL[6] @ 0x02232088 (Collection_GetOptionFlags):
-// - Uninitialized saves default to BB2_DEFAULT_OPT_FLAGS (BATTLE INFO + SHINY SPARKLE/DEXNAV/ODDS ON;
-//   bit 11 controls 3D BACKDROPS default: 1 = OFF for base builds, 0 = ON for local override).
+// - Uninitialized saves default to BB2_DEFAULT_OPT_FLAGS (BATTLE INFO + SHINY SPARKLE/DEXNAV/ODDS +
+//   FAST BATTLES + 3D BACKDROPS ON).
 // - Initialized saves mask off bits 6..9 (COLOR THEME storage) and always force bits 8, 9 & 10 ON.
 // - Bit 4 (Collection fast overworld) is always cleared. FAST BATTLES is bit 5 only.
 __attribute__((used))

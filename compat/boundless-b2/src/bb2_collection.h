@@ -28,11 +28,7 @@ extern "C" {
 #define BB2_COL_OPT_3D_BACKDROPS_OFF (1u << 11) /* 0x0800 (inverted: 0=3D ON, 1=2D OFF) */
 #define BB2_COL_OPT_LEVEL_CAP_OFF    BB2_COL_OPT_3D_BACKDROPS_OFF
 #define BB2_COL_OPT_BATTLE_INFO      (1u << 12) /* 0x1000 */
-#ifdef BB2_3D_BACKDROPS_DEFAULT_ON
 #define BB2_COL_OPT_DEFAULT          (BB2_COL_OPT_BATTLE_INFO | BB2_COL_OPT_HARDLOCKED_MASK | BB2_COL_OPT_SPEED_MASTER | BB2_COL_OPT_FAST_ANIMATIONS) /* 0x1721 (3D ON, Fast Battles ON) */
-#else
-#define BB2_COL_OPT_DEFAULT          (BB2_COL_OPT_BATTLE_INFO | BB2_COL_OPT_HARDLOCKED_MASK | BB2_COL_OPT_3D_BACKDROPS_OFF | BB2_COL_OPT_SPEED_MASTER | BB2_COL_OPT_FAST_ANIMATIONS) /* 0x1F21 (3D OFF, Fast Battles ON) */
-#endif
 
 /* Config word 0 custom option bits (100% bit-exact parity with nds/include/bw2_addrs.h):
  *   bit 11: UI THEME      (0 = Black 2 [default], 1 = White 2)
