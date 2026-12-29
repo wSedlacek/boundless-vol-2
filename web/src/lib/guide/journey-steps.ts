@@ -86,19 +86,7 @@ const UNWRITTEN_LEVEL_OVERRIDES: Readonly<Record<string, string>> = {
 
 export function journeySteps(edition: GuideEdition): ParsedMilestone[] {
   const cover = milestones[0];
-  const first = cover
-    ? [
-        { ...cover, title: 'Start', tip: 'Start' },
-        {
-          ...cover,
-          sec: 'toc',
-          className: 'j-step',
-          label: '≡',
-          title: 'Map & Contents',
-          tip: 'Map & Contents',
-        },
-      ]
-    : [];
+  const first = cover ? [{ ...cover, title: 'Start', tip: 'Start' }] : [];
   const trilogy = edition === 'unwritten';
   const actOneSteps: ParsedMilestone[] = trilogy
     ? ACT_ONE_CHAPTERS.map((chapter) => ({

@@ -39,11 +39,12 @@ await withPreviewServer(async (url) => {
         const active = async (id: string) => {
           await page.waitForSelector('#view-guide[data-milestone="' + id + '"]');
           await page.waitForSelector('#' + id);
-          assert.equal(await chapters.count(), id === 'view-guide' || id === 'toc' ? 0 : 1);
+          assert.equal(await page.locator('#toc').isVisible(), id === 'view-guide');
+          assert.equal(await chapters.count(), id === 'view-guide' ? 0 : 1);
         };
         await active('view-guide');
         const firstId = 'view-guide';
-        const secondId = 'toc';
+        const secondId = 'v3-ch-1';
         const ids = [
           ...Array.from({ length: 9 }, (_, i) => 'ch-' + (i + 1)),
           'boss-shauntal',
@@ -140,14 +141,9 @@ await withPreviewServer(async (url) => {
           }, paths);
         };
         await page.goto(new URL('/guide/unwritten/toc', url).href);
-        await active('toc');
+        await active('view-guide');
         await page.reload();
-        await footer('/', '/guide/unwritten/bw1-1');
-        await page.locator('#toc a[href="/guide/unwritten/ch-1"]').first().waitFor();
-        await page.locator('#tb-edition-switch button').first().click();
-        await footer('/', '/guide/vol2/ch-1');
-        await page.locator('#tb-edition-switch button').last().click();
-        await footer('/', '/guide/unwritten/bw1-1');
+        await footer('/guide/unwritten/bw1-1');
         await page.locator('#toc a[href="/guide/unwritten/ch-1"]').first().waitFor();
         await page.goto(new URL('/guide/unwritten/bw1-5', url).href);
         await active('v3-ch-5');

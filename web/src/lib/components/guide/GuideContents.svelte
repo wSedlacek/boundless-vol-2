@@ -10,7 +10,7 @@
 
   let { references = '', basics = '' }: { references?: string; basics?: string } = $props();
   const trilogy = $derived(appState.edition === 'unwritten');
-  const stops = $derived(journeySteps(appState.edition).slice(2));
+  const stops = $derived(journeySteps(appState.edition).slice(1));
   const sections = $derived(
     [
       {
@@ -95,7 +95,7 @@
   );
 </script>
 
-<section id="toc" data-page-owner="toc" class="toc-section" aria-labelledby="contents-title">
+<section id="toc" data-page-owner="view-guide" class="toc-section" aria-labelledby="contents-title">
   <div class="sec-eyebrow">Pokémon Unwritten</div>
   <h2 id="contents-title">Table of Contents</h2>
   <div class="chapters" style:--columns={sections.length}>
