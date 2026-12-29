@@ -103,6 +103,10 @@ def artwork(pak, out):
     forest.resize((128, 128), Image.Resampling.LANCZOS).save(out / "forest.png")
     pokeball_icon().save(out / "icon.png")
 
+    title_logo(pak).save(out / "logo.png")
+
+
+def title_logo(pak: Path) -> Image.Image:
     _, narc = hd.rom.file_from_pak(pak, pak.parent / "manifest.json", hd.TITLE_ARCHIVE_PATH)
     word = hd.decode_logo_canvas(narc, 2 * hd.BANK_STRIDE).crop((29, 33, 225, 105))
     logo = Image.new("RGBA", (256, 128))
@@ -116,7 +120,7 @@ def artwork(pak, out):
     ]:
         logo.paste(color, (6, y, 250, y + 45), mask.filter(ImageFilter.MaxFilter(radius)))
     logo.alpha_composite(signature, (6, 77))
-    logo.save(out / "logo.png")
+    return logo
 
 
 def farewell(bw1_rom: Path):

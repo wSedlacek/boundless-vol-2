@@ -578,10 +578,11 @@ def ensure_debug_cxi(target: dict) -> Path:
     elf: Path = target['elf']
     cia_dir: Path = target['cia_dir']
     stem: str = target['cia_stem']
+    compat_id = target.get('compat')
     if not elf.is_file():
         raise FileNotFoundError(
             f'Debug ELF not built: {elf}\n'
-            f'Build it with: python3 tools/port/build_sdk.py --compat boundless-b2 --debug'
+            f'Build it with: python3 tools/port/build_sdk.py --compat {compat_id or "boundless-b2"} --debug'
         )
     if not cia_dir.is_dir():
         common = build_cia.main_repo_root()
@@ -593,16 +594,16 @@ def ensure_debug_cxi(target: dict) -> Path:
                     cia_dir = shared_dir
             except ValueError:
                 pass
-    if target.get('compat') == 'boundless-vol3':
-        stage = json.loads((cia_dir / 'vol3_stage.json').read_text(encoding='utf-8'))
+    if compat_id == 'unwritten':
+        stage = json.loads((cia_dir / 'unwritten_stage.json').read_text(encoding='utf-8'))
         debug = json.loads((elf.parent / 'report.json').read_text(encoding='utf-8'))
         mode = 'local' if debug.get('local_3d_bgs') else 'native'
         if not stage.get('sinnoh') or stage.get('battle_bg_mode') != mode:
-            raise RuntimeError('Restage Vol. III with make 3ds-vol3-cia and the same LOCAL_3D_BGS setting.')
+            raise RuntimeError('Restage Pokémon Unwritten with make 3ds-unwritten-cia and the same LOCAL_3D_BGS setting.')
         if mode == 'local':
-            stem = 'bb2_vol3_3d'
+            stem = 'unwritten_3d'
     rsf = cia_dir / f'{stem}.rsf'
-    if not rsf.is_file():
+    if compat_id != 'unwritten' and not rsf.is_file():
         rsf_matches = sorted(cia_dir.glob('*.rsf'))
         if rsf_matches:
             rsf = rsf_matches[0]
@@ -613,7 +614,6 @@ def ensure_debug_cxi(target: dict) -> Path:
         if not dep.is_file():
             raise FileNotFoundError(f'Missing debug CXI prerequisite: {dep}')
 
-    compat_id = target.get('compat')
     if compat_id:
         build_cia.verify_staged_compat_romfs(cia_dir, compat_id)
 
@@ -622,14 +622,18 @@ def ensure_debug_cxi(target: dict) -> Path:
     game = report.get('game_id') or ('white2' if 'white2' in stem else 'black2')
     variant_id = report.get('variant_id') or stem
     cxi.parent.mkdir(parents=True, exist_ok=True)
-    bnr, _ = build_cia.ensure_fresh_banner(
-        cia_dir,
-        cxi.parent,
-        stem=stem,
-        game=game,
-        variant_id=variant_id,
-        report=report,
-    )
+    if compat_id == 'unwritten':
+        # Unwritten packages its own HOME Menu art outside the generic banner generator.
+        bnr = cia_dir / f'{stem}.bnr'
+    else:
+        bnr, _ = build_cia.ensure_fresh_banner(
+            cia_dir,
+            cxi.parent,
+            stem=stem,
+            game=game,
+            variant_id=variant_id,
+            report=report,
+        )
 
     from tools.workspace import global_store_dir, prune_lru, sha256_file
 
@@ -645,23 +649,25 @@ def ensure_debug_cxi(target: dict) -> Path:
     texcache = cia_dir / 'romfs' / 'texcache.bin'
     if texcache.is_file():
         key_h.update(sha256_file(texcache).encode('ascii'))
-    # Title overlays are staged independently of NitroFS and the ELF.
-    for texture in sorted((cia_dir / 'romfs' / 'title').glob('logo_*.bin')):
-        key_h.update(texture.name.encode('ascii'))
-        key_h.update(sha256_file(texture).encode('ascii'))
+    # Title overlays and opening movies are staged independently of NitroFS and the ELF.
+    for pattern in ('title/logo_*.bin', 'fmv/*.m1v'):
+        for asset in sorted((cia_dir / 'romfs').glob(pattern)):
+            key_h.update(asset.name.encode('ascii'))
+            key_h.update(sha256_file(asset).encode('ascii'))
     romfs_manifest = cia_dir / 'romfs' / 'manifest.json'
     if romfs_manifest.is_file():
         key_h.update(sha256_file(romfs_manifest).encode('ascii'))
     elif report.get('recipe', {}).get('final_rom_sha256'):
         key_h.update(str(report['recipe']['final_rom_sha256']).encode('ascii'))
     # Unwritten's manifest lists only file sizes, so an edit that keeps a NARC's size needs the pak's own hash.
-    if not report.get('recipe', {}).get('final_rom_sha256'):
-        pak = cia_dir / 'romfs' / f'{game}-nitrofs-1.pak'
-        if pak.is_file():
-            digest = sha256_file(pak)
-            if compat_id == 'boundless-vol3' and digest != stage['pak_sha256']:
-                raise RuntimeError('Staged Vol. III game data changed. Run make 3ds-vol3-cia again.')
-            key_h.update(digest.encode('ascii'))
+    pak = cia_dir / 'romfs' / f'{game}-nitrofs-1.pak'
+    if compat_id == 'unwritten':
+        digest = sha256_file(pak)
+        if digest != stage['pak_sha256']:
+            raise RuntimeError('Staged Pokémon Unwritten game data changed. Run make 3ds-unwritten-cia again.')
+        key_h.update(digest.encode('ascii'))
+    elif not report.get('recipe', {}).get('final_rom_sha256') and pak.is_file():
+        key_h.update(sha256_file(pak).encode('ascii'))
     cached_cxi = store_dir / f'{cxi.stem}-{key_h.hexdigest()[:16]}.cxi'
     if cached_cxi.is_file():
         try:

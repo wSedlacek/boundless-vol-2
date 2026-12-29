@@ -724,10 +724,11 @@ def _gen5_dialogue(text: str) -> list[int]:
     return codes
 
 
-def patch_intro_text(raw: bytes, volume: str) -> bytes:
+def patch_intro_text(raw: bytes, *, unwritten: bool) -> bytes:
+    title = "Pokémon Unwritten" if unwritten else "Boundless Black Vol. I"
     return patch_gen5_text_table(raw, {
         6: _gen5_dialogue(
-            f"Hi there! Welcome to\nBoundless Black Vol. {volume}![PAGE]\n"
+            f"Hi there! Welcome to\n{title}![PAGE]\n"
             "wSedlacek created this expansion of\nmagickappy's Boundless Black 2![PAGE]"
         ),
         49: _gen5_dialogue('Which Trainer would you like to be?[PAGE]'),
@@ -2873,7 +2874,7 @@ def merge_narcs(rom_bb: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
     n002_bb = ndspy.narc.NARC(rom_bb.files[fid_002_bb])
     n002_bb.files[2] = patch_gen5_text_table(bytes(n002_bb.files[2]), {0x6C: "That's not your Pokémon!"})
     n002_bb.files[442] = patch_gen5_text_table(bytes(n002_bb.files[442]), POKEDEX_TRUNCATED_ENTRY_FIXES)
-    n002_bb.files[54] = patch_intro_text(bytes(n002_bb.files[54]), 'I')
+    n002_bb.files[54] = patch_intro_text(bytes(n002_bb.files[54]), unwritten=False)
     n002_bb.files[375] = patch_gen5_text_table(bytes(n002_bb.files[375]), ABILITY_DESC_UPDATES)
     n002_bb.files[371] = patch_gen5_text_table(bytes(n002_bb.files[371]), START_MENU_TEXT_UPDATES)
     deluxe_polish = load_deluxe_dialogue_polish()

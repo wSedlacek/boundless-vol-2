@@ -714,7 +714,7 @@ def main():
             assert bytes(n002_enh.files[16]) == expected_16, 'a/0/0/2[16] missing battle move-use strings mismatch!'
             _verify_gen5_forward_key(bytes(n002_enh.files[16]), [99, 560 * 3, 657 * 3, 918 * 3], 'a/0/0/2[16]')
         elif idx == 54:
-            expected_54 = patch_intro_text(bytes(n002_col.files[54]), 'II' if with_unwritten_base else 'I')
+            expected_54 = patch_intro_text(bytes(n002_col.files[54]), unwritten=with_unwritten_base)
             assert bytes(n002_enh.files[54]) == expected_54, 'a/0/0/2[54] intro greeting or trainer prompt mismatch!'
             _verify_gen5_forward_key(bytes(n002_enh.files[54]), [6, 11, 40, 41, 49, 50], 'a/0/0/2[54]')
         elif idx == 375:

@@ -339,9 +339,18 @@ def remaster_movie(
     use_esrgan: bool = True,
     rife_model: str = "rife-v4.6",
     inspect_dir: Path | None = None,
+    replacements: dict[int, Image.Image] | None = None,
 ) -> Path:
     spec = ALL_MOVIES[movie_key]
-    narc_sha = hashlib.sha256(narc_bytes).hexdigest()
+    source = hashlib.sha256(narc_bytes)
+    left, top, right, bottom = spec["crop_box"]
+    edits = sorted((replacements or {}).items())
+    for index, image in edits:
+        if not 0 <= index < spec["frame_count"] or image.mode != "RGB" or image.size != (right - left, bottom - top):
+            raise ValueError(f"Invalid replacement for {movie_key} frame {index}")
+        source.update(struct.pack("<I", index))
+        source.update(image.tobytes())
+    narc_sha = source.hexdigest()
     rife_cache_key = hashlib.sha256(
         f"{PIPELINE_VERSION}:{movie_key}:{narc_sha}:mode={spec['mode']}:esrgan={use_esrgan}:model={rife_model}:q={spec['qscale']}".encode()
     ).hexdigest()[:16]
@@ -374,6 +383,8 @@ def remaster_movie(
 
     print(f"[fmv] {movie_key}: extracting {spec['frame_count']} DS RGB555 frames from {spec['narc_path']}...")
     frames = extract_narc_frames(narc_bytes, spec["frame_count"], spec["crop_box"])
+    for index, image in edits:
+        frames[index] = image
     cuts = detect_scene_cuts(frames) if rife_exe is not None else set()
     if rife_exe is not None:
         print(f"[fmv] {movie_key}: detected {len(cuts)} scene cuts: {sorted(cuts)}")

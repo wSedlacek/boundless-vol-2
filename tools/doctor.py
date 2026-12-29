@@ -155,7 +155,7 @@ def main() -> int:
     row(b2 is not None, "Vanilla Black 2 ROM", str(b2) if b2 else "place in roms/ or set BLACK2_ROM")
     row(w2 is not None, "Vanilla White 2 ROM", str(w2) if w2 else "place in roms/ or set WHITE2_ROM")
     row(b1 is not None, "Vanilla Black 1 ROM", str(b1) if b1 else "place in roms/ or set BLACK1_ROM")
-    row(sinnoh is not None, "Platinum Reforged ROM (Sinnoh)", str(sinnoh) if sinnoh else "required for Vol. III — place in roms/ or set SINNOH_ROM", optional=True)
+    row(sinnoh is not None, "Platinum Reforged ROM (Sinnoh)", str(sinnoh) if sinnoh else "required for Pokémon Unwritten — place in roms/ or set SINNOH_ROM", optional=True)
 
     # Built NDS ROMs & handoff contract
     for label, rel in (

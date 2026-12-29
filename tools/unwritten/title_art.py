@@ -14,6 +14,25 @@ def _native(layer: Image.Image, width: int) -> Image.Image:
     return hd._premul_lanczos_resize(hd._xbrz_4x_image(layer), size)
 
 
+def opening_frames(logo: Image.Image, *, light: bool = False) -> dict[int, Image.Image]:
+    # Both BW2 movies bake the edition into frames 107–187, including the outgoing zoom.
+    background = "white" if light else "black"
+    flash = Image.new("RGB", (256, 160), "#ffdec0" if light else "#adf5ff")
+    frames = {}
+    for i in range(107, 188):
+        zoom = max(0, i - 183)
+        width = 224 + 24 * zoom * zoom
+        card = Image.new("RGB", (256, 160), background)
+        mark = logo.resize((width, width // 2), Image.Resampling.LANCZOS)
+        card.paste(mark, (128 - width // 2, 80 - width // 4), mark)
+        if i < 123:
+            card = Image.blend(card, flash, ((123 - i) / 16) ** 2)
+        elif zoom:
+            card = Image.blend(card, Image.new("RGB", card.size, background), zoom / 5)
+        frames[i] = card
+    return frames
+
+
 def stage_title_art(pak: Path, manifest: Path, out: Path, *, preview_dir: Path | None = None) -> None:
     _, narc = hd.rom.file_from_pak(pak, manifest, hd.TITLE_ARCHIVE_PATH)
     if not hd.rom.narc_member(narc, 7 * hd.BANK_STRIDE - 1):

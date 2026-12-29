@@ -32,7 +32,7 @@ from tools.unwritten.unwritten_layout import (  # noqa: E402
 )
 from tools.port import build_cia, build_texcache, remaster_intro_video  # noqa: E402
 from tools.unwritten import home_menu  # noqa: E402
-from tools.unwritten.title_art import stage_title_art  # noqa: E402
+from tools.unwritten.title_art import opening_frames, stage_title_art  # noqa: E402
 from tools.workspace import find_vanilla_black1, find_vanilla_white2, sha1_file, sha256_file  # noqa: E402
 
 # Matches SAVE_BYTES in compat/unwritten/patches/0001-unwritten-core-hooks.patch.
@@ -73,9 +73,13 @@ def stage_unwritten_romfs(
     _load_compat_stage_hook().stage_extra_romfs(unwritten_base_rom.read_bytes(), romfs_dir)
 
     # 3. 60 FPS HD intro FMVs (Black 2, White 2, BW1 N's Coronation, and Game Freak logo) + pre-xBRZ texture cache
+    logo = home_menu.title_logo(pak_path)
     for movie_key, spec in remaster_intro_video.MOVIES.items():
         narc_bytes = remaster_intro_video.read_narc_from_pak(pak_path, manifest, spec["narc_path"])
-        remaster_intro_video.remaster_movie(movie_key, narc_bytes, romfs_dir / "fmv" / spec["out_name"])
+        remaster_intro_video.remaster_movie(
+            movie_key, narc_bytes, romfs_dir / "fmv" / spec["out_name"],
+            replacements=opening_frames(logo) if movie_key == "opening" else None,
+        )
 
     bw1_src = bw1_rom if (bw1_rom is not None and bw1_rom.is_file()) else find_vanilla_black1()
     if bw1_src is not None and bw1_src.is_file():
@@ -89,7 +93,10 @@ def stage_unwritten_romfs(
     if w2_src is not None and w2_src.is_file():
         spec_w2 = remaster_intro_video.EXTRA_MOVIES["opening_w2"]
         narc_w2 = remaster_intro_video.read_narc_from_nds(w2_src, spec_w2["narc_path"])
-        remaster_intro_video.remaster_movie("opening_w2", narc_w2, romfs_dir / "fmv" / spec_w2["out_name"])
+        remaster_intro_video.remaster_movie(
+            "opening_w2", narc_w2, romfs_dir / "fmv" / spec_w2["out_name"],
+            replacements=opening_frames(logo, light=True),
+        )
     else:
         print("[unwritten-cia] White 2 ROM not found; opening_w2.m1v omitted (falls back to opening.m1v)")
 

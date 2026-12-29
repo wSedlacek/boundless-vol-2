@@ -830,18 +830,21 @@ class CiaRecipeTests(unittest.TestCase):
             self.assertEqual((stale_cia_dir / "boundless-b2.bnr").read_bytes(), legacy_bytes)
             self.assertEqual((cxi_dir / "boundless-b2.bnr").read_bytes(), fresh_bnr_bytes)
 
-    def test_boundless_install_paths_match_bridge(self):
-        for volume in ("vol1", "vol2"):
-            for local in (False, True):
-                key = volume + ("-3d" if local else "")
-                stage = boundless_bridge.stage_directory("boundless-b2", key)
-                filename = boundless_bridge.cia_filename_for_variant(key)
-                self.assertEqual(filename, "bb2_" + key.replace("-", "_") + ".cia")
+    def test_install_paths_match_current_titles(self):
+        for local in (False, True):
+            key = "vol1-3d" if local else "vol1"
+            stage = boundless_bridge.stage_directory("boundless-b2", key)
+            filename = boundless_bridge.cia_filename_for_variant(key)
+            self.assertEqual(filename, "bb2_" + key.replace("-", "_") + ".cia")
+            unwritten = "unwritten_3d" if local else "unwritten"
+            for target, path in (
+                ("install-3ds", f"{stage}/{filename}"),
+                ("install-3ds-unwritten", f"unwritten/{unwritten}.cia"),
+            ):
                 commands = subprocess.check_output(
-                    ["make", "-n", "install-3ds", f"BOUNDLESS_VARIANT={volume}", f"LOCAL_3D_BGS={int(local)}"],
-                    cwd=ROOT, text=True,
+                    ["make", "-n", "-o", target.removeprefix("install-"), target, f"LOCAL_3D_BGS={int(local)}"], cwd=ROOT, text=True,
                 )
-                self.assertIn(f'install "build/cia-variants/{stage}/{filename}"', commands)
+                self.assertIn(f'install "build/cia-variants/{path}"', commands)
 
     def test_compat_recipe_and_staged_romfs_version_guards(self):
         # 1. Stale compat-package recipe (1.0.10) is rejected against compat/boundless-b2 (1.1.0)

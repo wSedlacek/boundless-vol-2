@@ -1811,7 +1811,7 @@ def build_unwritten_pak(
 
     sys_txt_v2 = load_narc(vol2, "a/0/0/2")
     sys_txt_b1 = load_narc(bw1, "a/0/0/2")
-    sys_txt_v2[54] = patch_intro_text(sys_txt_v2[54], "III")
+    sys_txt_v2[54] = patch_intro_text(sys_txt_v2[54], unwritten=True)
     stats["gag_endings"].update(add_loss_messages(sys_txt_v2))
 
     # FieldTradeInput_Create selects this suffix in Act I. The offer's two
