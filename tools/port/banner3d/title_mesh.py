@@ -25,7 +25,26 @@ BASE = {
                (174,114),(79,124),(68,114),(65,100),(17,104),(11,91)],
 }
 
+def unwritten():
+    # Bow the lettering toward the viewer. The enamel signature sits above the wordmark.
+    positions, normals, uv, indices = [], [], [], []
+    for row, v in enumerate((0, .32, .56, .66, .82, 1)):
+        for col in range(13):
+            u = col / 12
+            x = 2*u - 1
+            z = .65*(1-x*x) + .42*max(0, 1-abs(v-.82)/.26)
+            positions.extend((7.7*x, (.5-v)*6.75 + .6, z))
+            normals.extend((.17*x, 0, 1))
+            uv.extend((u,v))
+            if row and col:
+                i = row*13+col
+                indices.extend((i-1,i,i-13,i-1,i-13,i-14))
+    return positions, normals, uv, indices
+
+
 def geometry(emblem):
+    if emblem == "unwritten":
+        return unwritten()
     width, height, cx, cy, radius = EMBLEMS[emblem]
     scale = 14.4 / width
     positions, normals, uv, indices = [], [], [], []

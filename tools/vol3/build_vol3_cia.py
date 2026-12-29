@@ -31,6 +31,7 @@ from tools.vol3.vol3_layout import (  # noqa: E402
     VOL3_PAK_BUILD_ID,
 )
 from tools.port import build_cia, build_texcache, remaster_intro_video  # noqa: E402
+from tools.vol3 import home_menu  # noqa: E402
 from tools.vol3.title_art import stage_title_art  # noqa: E402
 from tools.workspace import find_vanilla_black1, find_vanilla_white2, sha1_file, sha256_file  # noqa: E402
 
@@ -148,8 +149,6 @@ def main() -> int:
     else:
         if not (stats.get("sinnoh") and stats.get("kanto_region") and stats.get("heartfelt_johto_maps", {}).get("applied")):
             raise ValueError("Incomplete Vol. III regions. Rebuild with make 3ds-vol3-pak")
-        if sha1_file(Path(pak_meta["bw1_rom"])) != pak_meta["bw1_sha1"]:
-            raise ValueError("Black ROM changed after packing Vol. III")
     elf_report = json.loads((elf_path.parent / "report.json").read_text(encoding="utf-8"))
     if pak_meta.get("battle_bg_mode") != want_mode or bool(elf_report.get("local_3d_bgs")) != args.local_3d_bgs:
         raise RuntimeError(
@@ -163,6 +162,8 @@ def main() -> int:
 
     cia_dir = args.output_dir.resolve()
     cia_dir.mkdir(parents=True, exist_ok=True)
+    if bw1_rom is None or sha1_file(bw1_rom) != pak_meta["bw1_sha1"]:
+        raise ValueError("The original Black ROM is required for the Unwritten banner")
     romfs_dir = stage_vol3_romfs(args.pak.resolve(), vol2_rom, cia_dir, bw1_rom=bw1_rom)
     if not public:
         from tools.vol3.sinnoh_defog import stage_machine
@@ -199,24 +200,19 @@ def main() -> int:
     identity = {
         "game_id": "black2",
         "variant_id": VOL3_COMPAT_ID,
-        "kyurem": "black",
         "cia_filename": f"{cia_stem}.cia",
-        "rsf_title": "Boundless Black Vol. III",
+        "rsf_title": "Unwritten",
         "product_code": VOL3_CIA_PRODUCT_CODE,
         "unique_id": "0xF9300",
         "save_size_bytes": VOL3_SAVE_BYTES,
-        "title_short": "Boundless Black Vol. III",
-        "title_long": "Boundless Black Vol. III",
+        "title_short": "Pokémon Unwritten",
+        "title_long": "Pokémon Unwritten",
         "publisher": "Boundless Team",
     }
-    rom = vol2_rom
     build_cia.write_working_rsf(romfs_dir, identity)
-    build_cia.make_home_art(rom, identity)
+    home_menu.build(args.pak.resolve(), cia_dir / f"{cia_stem}.bnr", build_cia.HOME_ART, bw1_rom)
     smdh = build_cia.make_smdh(build_cia.HOME_ART / "icon.png", identity)
     shutil.copy2(smdh, romfs_dir / "icon.smdh")
-    _, banner = build_cia.make_banner(rom, "3d", None, identity=identity)
-    if banner.get("title_source") != "emblem-boundless":
-        raise RuntimeError(f"Vol. 3 banner used {banner.get('title_source')!r}, not the Boundless emblem")
 
     if args.stage_only:
         return 0

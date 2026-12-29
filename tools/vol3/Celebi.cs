@@ -79,6 +79,7 @@ class Celebi
         for (int i = 0; i < bones.Count; i++)
             Matrix4x4.Invert(bones[i].GetWorldTransform(bones), out inverse[i]);
 
+        var joints = new List<int>();
         var poses = new List<Func<Vector3>>();
         var uv = new List<short>();
         var ids = new List<ushort>();
@@ -111,6 +112,7 @@ class Celebi
                         seen[id] = checked((ushort)poses.Count);
                         uv.Add((short)Math.Round((v.TexCoord0.X * tex.M11 + tex.M41) * w * 16));
                         uv.Add((short)Math.Round((v.TexCoord0.Y * tex.M22 + tex.M42) * h * 16));
+                        joints.Add(sub.BoneIndices[v.Indices[0]]);
                         poses.Add(() => {
                             Vector3 point = Vector3.Zero;
                             float sum = 0;
@@ -126,6 +128,11 @@ class Celebi
             }
         }
         var points = new List<Vector3>();
+        var used = joints.Distinct().OrderBy(i => i).ToList();
+        var first = new Matrix4x4[bones.Count];
+        var rig = new BinaryWriter(File.Create("rig.bin"));
+        rig.Write(used.Count);
+        foreach (var j in joints) rig.Write((byte)used.IndexOf(j));
         for (int f = 0; f < idle.FramesCount; f += 2)
         {
             for (int i = 0; i < bones.Count; i++)
@@ -146,10 +153,22 @@ class Celebi
                 skin[i] = inverse[i] * world[i];
             }
             points.AddRange(poses.Select(p => p()));
+            // HOME Menu uses rigid joints. Move the posed mesh relative to its first frame.
+            foreach (int j in used) {
+                if (f == 0) Matrix4x4.Invert(world[j], out first[j]);
+                var m = first[j] * world[j];
+                foreach (float x in new [] { m.M11,m.M21,m.M31,m.M41, m.M12,m.M22,m.M32,m.M42,
+                                             m.M13,m.M23,m.M33,m.M43 }) rig.Write(x);
+            }
         }
-        Simplify(ids, batches, points);
         var min = points.Aggregate(Vector3.Min);
         var max = points.Aggregate(Vector3.Max);
+        var center = (min + max) * 0.5f;
+        float scale = 20700 / (max.Y - min.Y);
+        rig.Write(center.X); rig.Write(center.Y); rig.Write(center.Z);
+        rig.Write(scale);
+        rig.Dispose();
+        Simplify(ids, batches, points);
         Console.WriteLine("Celebi {0} vertices, {1} indices, {2} pixels, {3} to {4}", poses.Count, ids.Count, pixels.Count, min, max);
         using (var w = new BinaryWriter(File.Create("celebi.bin")))
         {
@@ -163,7 +182,7 @@ class Celebi
             foreach (var u in uv) w.Write(u);
             foreach (var p in points)
             {
-                var v = (p - (min + max) * 0.5f) * (20700 / (max.Y - min.Y));
+                var v = (p - center) * scale;
                 w.Write(checked((short)v.X));
                 w.Write(checked((short)v.Y));
                 w.Write(checked((short)v.Z));
