@@ -12418,7 +12418,7 @@ index 7bf3559281..fd56471c04 100644
 +
  #endif
 diff --git a/port/game/resident/port_gx3d_pica.c b/port/game/resident/port_gx3d_pica.c
-index 580e440320..41f25b4a10 100644
+index 580e440320..1217b05d1b 100644
 --- a/port/game/resident/port_gx3d_pica.c
 +++ b/port/game/resident/port_gx3d_pica.c
 @@ -28,6 +28,7 @@
@@ -18070,7 +18070,7 @@ index 580e440320..41f25b4a10 100644
          }
      }
      blend=(sDisp3d&8u)!=0;
-@@ -2672,136 +6501,422 @@ static void draw_scene(const PicaView *view)
+@@ -2672,136 +6501,427 @@ static void draw_scene(const PicaView *view)
      edging=edges.enabled && view->edgeFb[0]!=NULL && part!=PICA_DRAW_OPAQUE;
      /* (the opaque polygons' stencil is their polygon ID, for the copies) */
      copying=edging && sEdgeCopying && !sShadowReady;
@@ -18367,6 +18367,11 @@ index 580e440320..41f25b4a10 100644
 +                const NitroGx3dBatch *batch=&sBatches[b];
 +                if(sBatchTex[b].gen!=sBatchTexGen || !sBatchTex[b].holes || !sBatchTex[b].cut ||
 +                   ((batch->polygon_attr>>4)&3u)!=0u || (batch->polygon_attr&NITRO_GX3D_ATTR_STEREO_FLAT))continue;
++                /* MultiCellSprite packs unrelated cells edge to edge. Keep the opaque
++                 * pass's half-alpha cutoff so bilinear taps outside a cell stay hidden. */
++                uint32_t param=batch->texture_param;
++                if(sDrawInBattle && (param&(15u<<16))==(15u<<16) &&
++                   NitroPort_Gx3dTexFormat(param)==3u && (param&(1u<<29)))continue;
 +                if(gpuCmdBufSize-gpuCmdBufOffset<64u*DRAW_WORDS)break;
 +                if(!active){
 +                    C3D_DepthTest(true,GPU_LESS,GPU_WRITE_COLOR);
