@@ -255,7 +255,27 @@ def trainer_name(words):
     raise ValueError("Unterminated compressed trainer name")
 
 
-def convert_party(header, party):
+# Reforged trainer ID -> species, dropped move, replacement. Pastoria pivots
+# back to injured teammates. Snowpoint punishes switches or bypasses the slow.
+GYM_MOVES = {
+    497: (226, 60, 812), 339: (279, 371, 369), 498: (456, 1, 812),
+    483: (279, 371, 369), 293: (118, 64, 812), 401: (457, 1, 369),
+    827: (471, 324, 46), 270: (478, 109, 196), 271: (229, 261, 389),
+    269: (76, 216, 46), 828: (461, 97, 420), 268: (470, 216, 98),
+}
+
+
+def gym_moves(old, species, moves):
+    change = GYM_MOVES.get(old)
+    if change and species == change[0]:
+        _, drop, new = change
+        if drop not in moves or new in moves:
+            raise ValueError(f"Check imported Gym moves for trainer {old}, species {species}")
+        return tuple(new if move == drop else move for move in moves)
+    return moves
+
+
+def convert_party(header, party, old=None):
     if (
         len(header) != 20
         or header[0] != 4
@@ -295,6 +315,7 @@ def convert_party(header, party):
             and max(m1, m2, m3, m4) <= 559
         ):
             raise ValueError("Invalid Reforged party member")
+        m1, m2, m3, m4 = gym_moves(old, species, (m1, m2, m3, m4))
         native.extend(
             struct.pack(
                 "<BB8H",
@@ -672,7 +693,7 @@ def add_trainers(rom, archive, data):
         trainers[old + 2999] = tid
         if header[16] == 2:
             trainers[old + 4999] = tid
-        meta, party, profile = convert_party(header, parties[source])
+        meta, party, profile = convert_party(header, parties[source], old)
         if old in unwritten_overrides:
             meta, party, profile = encode_unwritten_sinnoh_override(
                 meta, unwritten_overrides[old], tid, lookup, personal, moves_narc

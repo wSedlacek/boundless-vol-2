@@ -5,7 +5,7 @@
       "gym": "Aspertia City Gym (Cheren)",
       "bank_id": 171,
       "line_id": 22,
-      "text": "Cheren uses Work Up to hit harder.\nDon't give him a quiet turn![PAGE]\nBring a Fighting move or drop his\nAttack before he sets up.[PAGE]\nTry Floccesy Ranch if you need a new\npartner."
+      "text": "Cheren uses Work Up to hit harder.\nHis first boost also restores HP![PAGE]\nEach partner gets that heal once.\nTry boosting after taking a hit.[PAGE]\nTry Floccesy Ranch if you need a new\npartner."
     },
     {
       "gym": "Virbank City Gym (Roxie)",
@@ -59,43 +59,43 @@
       "gym": "Violet City Gym (Falkner)",
       "bank_id": 783,
       "line_id": 1,
-      "text": "Falkner rides a Tailwind. Wait out the\ngusts behind a sturdy defender.[PAGE]\nElectric attacks trouble his fliers.\nHave a second plan for Ground types."
+      "text": "Flying above the ground gives you\n20% more Speed in this Gym![PAGE]\nFalkner can add Tailwind on top.\nTry priority moves to beat him."
     },
     {
       "gym": "Azalea Town Gym (Bugsy)",
       "bank_id": 798,
       "line_id": 0,
-      "text": "Bugsy likes to switch attackers to\nkeep you guessing.[PAGE]\nField - Swarm Season: Bug-type moves\ndeal 20% more damage for both sides![PAGE]\nPack Flying for Mega Heracross and\nFire for Scizor! Rocks punish swaps."
+      "text": "After a knockout, the next partner\nbrings two turns of double Speed![PAGE]\nBugsy can send in Scizor next.\nTry waiting out that burst."
     },
     {
       "gym": "Goldenrod City Gym (Whitney)",
       "bank_id": 819,
       "line_id": 8,
-      "text": "Whitney can wear you down while you\ntry to get past Miltank.[PAGE]\nBring Fighting attacks and keep a\nSteel type ready for her Fairies."
+      "text": "Keep landing the same attack to add\n10% each turn, up to 40%![PAGE]\nWatch Whitney and Miltank.\nBlock a hit to break the streak."
     },
     {
       "gym": "Ecruteak City Gym (Morty)",
       "bank_id": 771,
       "line_id": 7,
-      "text": "Morty likes to disrupt your plans\nbefore Gengar takes the stage.[PAGE]\nField - Haunted Floor: Ghost-type moves\ndeal 20% more damage for both sides![PAGE]\nDark attacks help. A quick strike can\nfinish a fast Ghost."
+      "text": "Here, a burn or other status wears\noff after two turns on the field.[PAGE]\nMorty can strike while it lasts.\nWatch out for Gengar!"
     },
     {
       "gym": "Cianwood City Gym (Chuck)",
       "bank_id": 754,
       "line_id": 2,
-      "text": "Chuck's waterfall opens the fight\nin steady Rain for both sides![PAGE]\nHe hits hard with Fighting moves from\nboth sides. Bring a flier and a Fairy."
+      "text": "The first time you land a contact\nhit each turn, you recover some HP.[PAGE]\nChuck loves close-range Fighting\nmoves. Try a Rocky Helmet!"
     },
     {
       "gym": "Olivine City Gym (Jasmine)",
       "bank_id": 749,
       "line_id": 9,
-      "text": "Jasmine's Magnezone floats on\nan Air Balloon.[PAGE]\nField - Lighthouse Forge: Steel moves\ndeal 20% more damage for both sides![PAGE]\nPop the balloon with a hit first. Save\na special Water attack for Steelix."
+      "text": "Jasmine's Magnezone floats on\nan Air Balloon.[PAGE]\nSurvive a super-effective hit and\nDefense rises once per partner![PAGE]\nPop the balloon with a hit first. Save\na special Water attack for Steelix."
     },
     {
       "gym": "Blackthorn City Gym (Clair)",
       "bank_id": 845,
       "line_id": 0,
-      "text": "Clair's Garchomp carries a berry that\nsoftens Ice hits. Watch Kingdra![PAGE]\nField - Dragon's Den: Dragon-type moves\ndeal 20% more damage for both sides![PAGE]\nTry a Fairy attack, but keep an answer\nfor Poison types in reserve."
+      "text": "Below half HP, your opponent can't\nlower your stats in this Gym.[PAGE]\nWeaken Clair's Kingdra early.\nYou can still slow it with status."
     },
     {
       "gym": "Mahogany Town Gym (Pryce)",

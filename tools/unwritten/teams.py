@@ -13,6 +13,13 @@ from tools.unwritten.base_lib import (
 DATA = Path(__file__).resolve().parents[2] / 'data'
 
 
+def gym_partners():
+    rows = json.loads((DATA / 'unwritten/gym_partners.json').read_text())
+    if [t['id'] for t in rows] != list(range(1332, 1341)):
+        raise ValueError('Gym partners must fit between the base trainer bank and Act I guests')
+    return rows
+
+
 def kanto_trainers():
     rows = json.loads((DATA / 'unwritten/kanto_trainers.json').read_text())
     end = UNWRITTEN_KANTO_TRAINER_BASE + UNWRITTEN_KANTO_TRAINER_COUNT

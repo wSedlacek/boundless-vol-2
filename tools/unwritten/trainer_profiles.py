@@ -233,6 +233,20 @@ def bw1_route_ace_item(max_lv: int, sp: int, sp_stats: dict[int, Stats]) -> int:
     return 0
 
 
+# Raw Black IDs. These preferences pass through the same level and TM checks
+# as the rest of the route party, in both the game and the guide export.
+GYM_MOVES = {
+    9: (44, 249), 10: (44, 555),  # Bite, Rock Smash, Snarl
+    86: (197, 44), 87: (526, 44), 88: (526, 44),
+    196: (81, 884), 198: (884, 81), 199: (81, 317), 200: (884, 81),
+    66: (521, 86), 67: (521, 115), 68: (521, 113), 69: (369, 521),
+    168: (317, 523), 201: (201, 523), 202: (157, 91), 203: (201, 91), 95: (157, 89),
+    127: (314, 366), 125: (332,), 70: (366, 314), 128: (403,), 71: (332, 211),
+    215: (175,), 214: (420,), 213: (156, 175), 217: (175,), 216: (420,), 212: (115,),
+    272: (279,), 267: (279,), 271: (317,), 266: (269,), 275: (184,), 265: (526,), 270: (337,),
+}
+
+
 def upgrade_route_party(
     trdata: bytes, trpoke_blob: bytes, sp_stats: dict[int, Stats], policy: dict, ov: dict | None = None, *,
     tid: int, lineup: list[str] | None = None, ace_level: int | None = None, fair: bool = False, sets: RouteSets | None = None,
@@ -248,6 +262,16 @@ def upgrade_route_party(
     stride = {0: 8, 1: 16, 2: 10, 3: 18}.get(fmt)
     if stride is None or count == 0 or len(trpoke_blob) < count * stride:
         return bytes(out_d), trpoke_blob, []
+
+    # Give the solo pivots somewhere to go and let both museum students
+    # demonstrate the shield on their second Pokémon.
+    if sets and count == 1 and tid in (66, 69, 86, 88):
+        lead = {66: 'Magnemite', 69: 'Joltik', 86: 'Purrloin', 88: 'Patrat'}[tid]
+        record = bytearray(stride)
+        level = struct.unpack_from('<H', trpoke_blob, 2)[0]
+        struct.pack_into('<BBHH', record, 0, 80, 16, max(1, level - 1), sets.lookup.rom_species(lead))
+        trpoke_blob = bytes(record) + trpoke_blob
+        count = out_d[3] = 2
 
     raw_mons = []
     for i in range(min(6, count)):
@@ -292,7 +316,7 @@ def upgrade_route_party(
             held = ace_item
         moves = struct.unpack_from("<4H", trpoke_blob, off + stride - 8) if fmt & 1 and not changed else ()
         if sets:
-            authored = [m for m in moves if m]
+            authored = [*GYM_MOVES.get(tid, ()), *(m for m in moves if m)]
             moves = sets.pick(sp & 0x7FF, fm, new_lv, authored=authored, item=held, single=out_d[2] == 0)
             if held and sets.item_problem(held, ab_byte, sp & 0x7FF, fm, moves):
                 held = 0

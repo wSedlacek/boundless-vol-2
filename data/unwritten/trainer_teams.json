@@ -5804,7 +5804,7 @@
         "moves": [
           "Toxic Spikes",
           "Acid Spray",
-          "Pound",
+          "Round",
           "Recycle"
         ],
         "item": "Oran Berry"
@@ -5817,7 +5817,7 @@
           "Venoshock",
           "Low Sweep",
           "Fake Out",
-          "Poison Sting"
+          "Round"
         ]
       },
       {
@@ -5828,7 +5828,7 @@
           "Venoshock",
           "Ember",
           "Toxic",
-          "Knock Off"
+          "Round"
         ]
       },
       {
@@ -6318,7 +6318,7 @@
         "moves": [
           "Scratch",
           "Lick",
-          "Fury Swipes",
+          "Work Up",
           "Fake Tears"
         ]
       },
@@ -6602,7 +6602,7 @@
         "moves": [
           "Venoshock",
           "Acid Spray",
-          "Bite",
+          "Round",
           "Toxic Spikes"
         ]
       },
@@ -6639,7 +6639,7 @@
         "ability": "Flame Body",
         "moves": [
           "Ember",
-          "Faint Attack",
+          "Round",
           "Smog",
           "Leer"
         ]
@@ -6650,7 +6650,7 @@
         "moves": [
           "Venoshock",
           "Poison Fang",
-          "Fury Swipes",
+          "Round",
           "Taunt"
         ],
         "item": "Oran Berry",
@@ -6688,7 +6688,7 @@
   "181": {
     "pokemon": [
       {
-        "species": "Flab\u00e9b\u00e9",
+        "species": "Flabébé",
         "level": 7,
         "ability": "Grassy Surge",
         "moves": [
@@ -26625,7 +26625,7 @@
         "ability": "Compoundeyes",
         "moves": [
           "Volt Switch",
-          "Thunder Wave",
+          "Electroweb",
           "Struggle Bug",
           "Giga Drain"
         ]
@@ -27599,7 +27599,7 @@
         "moves": [
           "Toxic Spikes",
           "Acid Spray",
-          "Pound",
+          "Round",
           "Recycle"
         ],
         "item": "Oran Berry"
@@ -27635,7 +27635,7 @@
           "Venoshock",
           "Ember",
           "Toxic",
-          "Taunt"
+          "Round"
         ],
         "item": "Sitrus Berry",
         "ability": "Corrosion"
@@ -30034,7 +30034,7 @@
   "821": {
     "pokemon": [
       {
-        "species": "Flab\u00e9b\u00e9",
+        "species": "Flabébé",
         "level": 7,
         "ability": "Grassy Surge",
         "moves": [
@@ -30087,7 +30087,7 @@
   "823": {
     "pokemon": [
       {
-        "species": "Flab\u00e9b\u00e9",
+        "species": "Flabébé",
         "level": 26,
         "ability": "Grassy Surge",
         "moves": [
@@ -34677,7 +34677,7 @@
           "Horn Leech",
           "Poltergeist",
           "Earthquake",
-          "Drain Punch"
+          "Will-O-Wisp"
         ]
       }
     ]
@@ -34689,8 +34689,8 @@
         "level": 66,
         "ability": "Infiltrator",
         "moves": [
-          "Calm Mind",
-          "Shadow Ball",
+          "Will-O-Wisp",
+          "Hex",
           "Flamethrower",
           "Energy Ball"
         ]
@@ -34717,7 +34717,7 @@
         "ability": "Prankster",
         "moves": [
           "Will-O-Wisp",
-          "Taunt",
+          "Protect",
           "Foul Play",
           "Recover"
         ]
@@ -34754,8 +34754,8 @@
         "level": 67,
         "ability": "Wandering Spirit",
         "moves": [
-          "Stealth Rock",
-          "Poltergeist",
+          "Will-O-Wisp",
+          "Hex",
           "Earthquake",
           "Body Press"
         ]
@@ -36374,7 +36374,7 @@
           "Sticky Web",
           "Bug Buzz",
           "Psychic",
-          "Recover"
+          "Protect"
         ]
       },
       {
@@ -37641,7 +37641,7 @@
         "moves": [
           "Coil",
           "Double-Edge",
-          "Aqua Tail",
+          "Protect",
           "U-turn"
         ]
       },

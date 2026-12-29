@@ -285,6 +285,10 @@
       "dst": "include/transitions.h"
     },
     {
+      "src": "shared/gym_field_events.h",
+      "dst": "include/gym_field_events.h"
+    },
+    {
       "src": "shared/gym_field_rules.h",
       "dst": "include/gym_field_rules.h"
     },

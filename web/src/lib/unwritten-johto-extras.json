@@ -1884,6 +1884,84 @@
       ]
     }
   ],
+  "zone-1076": [
+    {
+      "tid": 1339,
+      "classId": 2,
+      "className": "Youngster",
+      "name": "Ferris",
+      "minLv": 30,
+      "maxLv": 31,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Magnemite",
+          "level": 30,
+          "ability": "Magnet Pull",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Thunder Wave", "Volt Switch", "Mirror Shot", "SonicBoom"],
+          "training": {
+            "easy": [0, 5, 3, 3, 5, 3, 3, 0, 0, 0, 0, 0, 0],
+            "normal": [15, 18, 13, 13, 18, 13, 13, 56, 0, 0, 60, 0, 0],
+            "challenge": [15, 25, 20, 20, 25, 20, 20, 112, 0, 0, 128, 0, 0]
+          }
+        },
+        {
+          "species": "Skarmory",
+          "level": 31,
+          "ability": "Sturdy",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Steel Wing", "Drill Peck", "Spikes", "Roost"],
+          "training": {
+            "easy": [0, 5, 3, 5, 3, 3, 3, 0, 0, 0, 0, 0, 0],
+            "normal": [8, 18, 13, 18, 13, 13, 13, 56, 0, 60, 0, 0, 0],
+            "challenge": [8, 25, 20, 25, 20, 20, 20, 112, 0, 128, 0, 0, 0]
+          }
+        }
+      ]
+    },
+    {
+      "tid": 1340,
+      "classId": 52,
+      "className": "Scientist",
+      "name": "Zinc",
+      "minLv": 30,
+      "maxLv": 31,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Magneton",
+          "level": 30,
+          "ability": "Magnet Pull",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Flash Cannon", "Volt Switch", "Discharge", "Tri Attack"],
+          "training": {
+            "easy": [0, 3, 3, 3, 5, 3, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [15, 13, 13, 13, 18, 13, 18, 0, 0, 0, 60, 0, 56],
+            "challenge": [15, 20, 20, 20, 25, 20, 25, 0, 0, 0, 128, 0, 112]
+          }
+        },
+        {
+          "species": "Steelix",
+          "level": 31,
+          "ability": "Sturdy",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Rock Slide", "Bulldoze", "Iron Tail", "Curse"],
+          "training": {
+            "easy": [0, 5, 5, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0],
+            "normal": [3, 18, 18, 13, 13, 13, 13, 56, 60, 0, 0, 0, 0],
+            "challenge": [3, 25, 25, 20, 20, 20, 20, 112, 128, 0, 0, 0, 0]
+          }
+        }
+      ]
+    }
+  ],
   "zone-1080": [
     {
       "tid": 2049,

@@ -46,7 +46,7 @@ from tools.story.stage_inspect import (  # noqa: E402
 )
 from tools.unwritten.field_events import audit_events, map_events  # noqa: E402
 from tools.unwritten.cameos import GUESTS, place_guests  # noqa: E402
-from tools.unwritten.teams import act_one_teams, compile_teams, encode_guests, encode_regional_trainer, johto_extra_trainers, kanto_trainers, reunion_bosses, verify_base_parties  # noqa: E402
+from tools.unwritten.teams import act_one_teams, compile_teams, encode_guests, encode_regional_trainer, gym_partners, johto_extra_trainers, kanto_trainers, reunion_bosses, verify_base_parties  # noqa: E402
 from tools.unwritten.bw1_badge_case import build_badge_case  # noqa: E402
 from tools.unwritten.aspertia import lookout_dialogue, lookout_script  # noqa: E402
 from tools.unwritten.apply_heartfelt_maps import apply_heartfelt_johto_maps  # noqa: E402
@@ -1461,6 +1461,8 @@ def build_unwritten_pak(
     stats["postgame_encounters"] = placements.install(
         scr_v2, txt_v2, ent_v2, list(ZONE_STRUCT.iter_unpack(kanto_zones)))
 
+    partners = gym_partners()
+    kanto_region.install_johto_challengers(scr_v2, txt_v2, ent_v2, kanto_zones, [t for t in partners if "zone" in t])
     extra_rows = johto_extra_trainers()
     kanto_region.install_johto_challengers(scr_v2, txt_v2, ent_v2, kanto_zones, extra_rows)
     stats["johto_extra_trainers"] = len(extra_rows)
@@ -1678,6 +1680,11 @@ def build_unwritten_pak(
     if max(len(trd_v2), len(trp_v2_body)) > min(GUESTS) or max(GUESTS) >= UNWRITTEN_BW1_TRAINER_BASE:
         raise ValueError("Act I guest slots overlap the trainer banks")
     guest_records = encode_guests(vol2, GUESTS, trd_v2)
+    for trainer in partners:
+        tid = trainer["id"]
+        if tid < max(len(trd_v2), len(trp_v2_body)) or tid in guest_records or tid >= UNWRITTEN_BW1_TRAINER_BASE:
+            raise ValueError(f"Gym trainer slot {tid} is occupied")
+        guest_records[tid] = encode_regional_trainer(trainer, route_sets.lookup, route_sets.personal)
     for tid, (header, _) in guest_records.items():
         trd_out[tid] = header
     # TRPOKE (a/0/9/2 <- BW1 a/0/9/3) + three difficulty profiles per trainer
@@ -1872,6 +1879,8 @@ def build_unwritten_pak(
         out_w.append(0xFFFF ^ key)
         return (out_w, 0)
 
+    for trainer in partners:
+        v2_names[trainer["id"]] = encode_gen5_ascii(trainer["name"], trainer["id"])
     for tid, custom_name in stats["johto_option_a_trainers"].get("trainer_name_overrides", {}).items():
         if 0 <= tid < len(v2_names):
             v2_names[tid] = encode_gen5_ascii(custom_name, tid)
@@ -2267,7 +2276,7 @@ def build_unwritten_pak(
         raise FileNotFoundError("Unwritten requires the Heartfelt Gold Johto Maps directory")
 
     if region_source:
-        stats["kanto_region"] = kanto_region.Region(vol2, region_source, place_ids, regional_bgm).build(kanto_rows)
+        stats["kanto_region"] = kanto_region.Region(vol2, region_source, place_ids, regional_bgm).build(kanto_rows + [t for t in partners if "map" in t])
         townmap_data = load_narc(vol2, "a/0/8/5")
     else:
         print("[unwritten-pak] Heartfelt Gold reference ROM absent. Using standalone Kanto Gyms.")

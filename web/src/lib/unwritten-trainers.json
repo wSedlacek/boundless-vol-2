@@ -21966,7 +21966,7 @@
               "item": "",
               "itemKey": "",
               "ability": "Analytic",
-              "moves": ["Detect", "Bide", "Bite", "Leer"],
+              "moves": ["Bite", "Detect", "Bide", "Leer"],
               "training": {
                 "easy": [0, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0],
                 "normal": [0, 6, 6, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0],
@@ -21979,7 +21979,7 @@
               "item": "",
               "itemKey": "",
               "ability": "Prankster",
-              "moves": ["Fury Swipes", "Bite", "Snarl", "Sand-Attack"],
+              "moves": ["Bite", "Snarl", "Fury Swipes", "Sand-Attack"],
               "training": {
                 "easy": [0, 1, 2, 1, 1, 1, 2, 0, 0, 0, 0, 0, 0],
                 "normal": [0, 4, 6, 4, 4, 4, 6, 0, 0, 0, 0, 0, 0],
@@ -22004,7 +22004,7 @@
               "item": "",
               "itemKey": "",
               "ability": "Intimidate",
-              "moves": ["Headbutt", "Baby-Doll Eyes", "Bite", "Yawn"],
+              "moves": ["Bite", "Rock Smash", "Headbutt", "Baby-Doll Eyes"],
               "training": {
                 "easy": [0, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0],
                 "normal": [0, 6, 6, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0],
@@ -22280,7 +22280,7 @@
               "item": "",
               "itemKey": "",
               "ability": "Intimidate",
-              "moves": ["Tackle", "Bite", "Leer", "Work Up"],
+              "moves": ["Work Up", "Bite", "Tackle", "Leer"],
               "training": {
                 "easy": [0, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0],
                 "normal": [0, 9, 9, 6, 6, 6, 6, 8, 8, 0, 0, 0, 0],
@@ -22293,7 +22293,7 @@
               "item": "",
               "itemKey": "",
               "ability": "Sand Rush",
-              "moves": ["Howl", "Rock Throw", "Bite", "Sand-Attack"],
+              "moves": ["Bite", "Howl", "Rock Throw", "Sand-Attack"],
               "training": {
                 "easy": [0, 1, 2, 1, 1, 1, 2, 0, 0, 0, 0, 0, 0],
                 "normal": [0, 6, 9, 6, 6, 6, 9, 0, 8, 0, 0, 0, 8],
@@ -22306,7 +22306,7 @@
               "item": "",
               "itemKey": "",
               "ability": "Intimidate",
-              "moves": ["Flame Wheel", "Leer", "Ember", "Howl"],
+              "moves": ["Bite", "Flame Wheel", "Leer", "Ember"],
               "training": {
                 "easy": [0, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0],
                 "normal": [0, 9, 9, 6, 6, 6, 6, 8, 8, 0, 0, 0, 0],
@@ -22320,18 +22320,31 @@
           "className": "School Kid",
           "classId": 4,
           "name": "Carter",
-          "minLv": 19,
+          "minLv": 18,
           "maxLv": 19,
           "isDouble": false,
           "isHealer": false,
           "party": [
+            {
+              "species": "Purrloin",
+              "level": 18,
+              "item": "",
+              "itemKey": "",
+              "ability": "Prankster",
+              "moves": ["Bite", "Assurance", "Pursuit", "Fury Swipes"],
+              "training": {
+                "easy": [0, 3, 5, 3, 3, 3, 5, 0, 0, 0, 0, 0, 0],
+                "normal": [0, 6, 9, 6, 6, 6, 9, 0, 8, 0, 0, 0, 8],
+                "challenge": [3, 15, 19, 15, 15, 15, 19, 0, 64, 0, 0, 0, 56]
+              }
+            },
             {
               "species": "Patrat",
               "level": 19,
               "item": "",
               "itemKey": "",
               "ability": "Analytic",
-              "moves": ["Hypnosis", "Crunch", "Headbutt", "Sand-Attack"],
+              "moves": ["Detect", "Bite", "Hypnosis", "Headbutt"],
               "training": {
                 "easy": [0, 5, 5, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0],
                 "normal": [0, 9, 9, 6, 6, 6, 6, 8, 8, 0, 0, 0, 0],
@@ -22345,18 +22358,31 @@
           "className": "Scientist",
           "classId": 46,
           "name": "Satomi",
-          "minLv": 19,
+          "minLv": 18,
           "maxLv": 19,
           "isDouble": false,
           "isHealer": false,
           "party": [
+            {
+              "species": "Patrat",
+              "level": 18,
+              "item": "",
+              "itemKey": "",
+              "ability": "Analytic",
+              "moves": ["Work Up", "Bite", "Hypnosis", "Headbutt"],
+              "training": {
+                "easy": [0, 5, 5, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0],
+                "normal": [0, 9, 9, 6, 6, 6, 6, 8, 8, 0, 0, 0, 0],
+                "challenge": [3, 19, 19, 15, 15, 15, 15, 56, 64, 0, 0, 0, 0]
+              }
+            },
             {
               "species": "Herdier",
               "level": 19,
               "item": "",
               "itemKey": "",
               "ability": "Intimidate",
-              "moves": ["Tackle", "Bite", "Leer", "Baby-Doll Eyes"],
+              "moves": ["Work Up", "Bite", "Tackle", "Leer"],
               "training": {
                 "easy": [0, 5, 5, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0],
                 "normal": [0, 9, 9, 6, 6, 6, 6, 8, 8, 0, 0, 0, 0],
@@ -22598,11 +22624,11 @@
               "item": "",
               "itemKey": "",
               "ability": "Sharpness",
-              "moves": ["Struggle Bug", "Skitter Smack", "Magical Leaf", "Razor Leaf"],
+              "moves": ["String Shot", "Pounce", "Struggle Bug", "Skitter Smack"],
               "training": {
                 "easy": [0, 5, 5, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0],
                 "normal": [0, 9, 9, 6, 6, 6, 6, 8, 8, 0, 0, 0, 0],
-                "challenge": [4, 19, 19, 15, 15, 15, 15, 56, 64, 0, 0, 0, 0]
+                "challenge": [3, 19, 19, 15, 15, 15, 15, 56, 64, 0, 0, 0, 0]
               }
             },
             {
@@ -22611,7 +22637,7 @@
               "item": "",
               "itemKey": "",
               "ability": "Speed Boost",
-              "moves": ["Bug Bite", "Toxic Spikes", "Poison Tail", "Protect"],
+              "moves": ["Pounce", "Bug Bite", "Toxic Spikes", "Poison Tail"],
               "training": {
                 "easy": [0, 5, 5, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0],
                 "normal": [0, 9, 9, 6, 6, 6, 6, 8, 8, 0, 0, 0, 0],
@@ -22636,7 +22662,7 @@
               "item": "",
               "itemKey": "",
               "ability": "Sharpness",
-              "moves": ["Razor Leaf", "Bug Bite", "String Shot", "Tackle"],
+              "moves": ["String Shot", "Razor Leaf", "Bug Bite", "Tackle"],
               "training": {
                 "easy": [0, 5, 5, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0],
                 "normal": [0, 9, 9, 6, 6, 6, 6, 8, 8, 0, 0, 0, 0],
@@ -22649,7 +22675,7 @@
               "item": "",
               "itemKey": "",
               "ability": "Sturdy",
-              "moves": ["Fury Cutter", "Rock Blast", "Faint Attack", "Pounce"],
+              "moves": ["Rock Tomb", "Fury Cutter", "Rock Blast", "Faint Attack"],
               "training": {
                 "easy": [0, 5, 5, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0],
                 "normal": [0, 9, 9, 6, 6, 6, 6, 8, 8, 0, 0, 0, 0],
@@ -22674,7 +22700,7 @@
               "item": "",
               "itemKey": "",
               "ability": "Speed Boost",
-              "moves": ["Bug Bite", "Toxic Spikes", "Poison Tail", "Protect"],
+              "moves": ["Pounce", "Bug Bite", "Toxic Spikes", "Poison Tail"],
               "training": {
                 "easy": [0, 5, 5, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0],
                 "normal": [0, 9, 9, 6, 6, 6, 6, 8, 8, 0, 0, 0, 0],
@@ -22687,11 +22713,11 @@
               "item": "",
               "itemKey": "",
               "ability": "Sharpness",
-              "moves": ["Struggle Bug", "Skitter Smack", "Magical Leaf", "Razor Leaf"],
+              "moves": ["Pounce", "String Shot", "Struggle Bug", "Skitter Smack"],
               "training": {
                 "easy": [0, 5, 5, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0],
                 "normal": [0, 9, 9, 6, 6, 6, 6, 8, 8, 0, 0, 0, 0],
-                "challenge": [4, 19, 19, 15, 15, 15, 15, 56, 64, 0, 0, 0, 0]
+                "challenge": [3, 19, 19, 15, 15, 15, 15, 56, 64, 0, 0, 0, 0]
               }
             }
           ]
@@ -22712,11 +22738,11 @@
               "item": "",
               "itemKey": "",
               "ability": "Sharpness",
-              "moves": ["Struggle Bug", "Skitter Smack", "Magical Leaf", "Razor Leaf"],
+              "moves": ["Pounce", "String Shot", "Struggle Bug", "Skitter Smack"],
               "training": {
                 "easy": [0, 5, 5, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0],
                 "normal": [0, 12, 12, 8, 8, 8, 8, 20, 16, 0, 0, 0, 0],
-                "challenge": [4, 22, 22, 18, 18, 18, 18, 84, 96, 0, 0, 0, 0]
+                "challenge": [3, 22, 22, 18, 18, 18, 18, 84, 96, 0, 0, 0, 0]
               }
             }
           ]
@@ -23279,7 +23305,7 @@
               "item": "",
               "itemKey": "",
               "ability": "Volt Absorb",
-              "moves": ["Electro Ball", "Eerie Impulse", "Shock Wave", "Swift"],
+              "moves": ["Volt Switch", "Light Screen", "Electro Ball", "Eerie Impulse"],
               "training": {
                 "easy": [0, 5, 3, 3, 3, 5, 3, 0, 0, 0, 0, 0, 0],
                 "normal": [0, 12, 8, 8, 8, 12, 8, 16, 0, 0, 0, 20, 0],
@@ -23292,11 +23318,11 @@
               "item": "",
               "itemKey": "",
               "ability": "Motor Drive",
-              "moves": ["Electro Ball", "Razor Wind", "Shock Wave", "Wing Attack"],
+              "moves": ["Volt Switch", "Light Screen", "Electro Ball", "Razor Wind"],
               "training": {
                 "easy": [0, 3, 3, 3, 5, 3, 5, 0, 0, 0, 0, 0, 0],
                 "normal": [0, 8, 8, 8, 12, 8, 12, 0, 0, 0, 16, 0, 20],
-                "challenge": [14, 18, 18, 18, 22, 18, 22, 0, 0, 0, 96, 0, 84]
+                "challenge": [10, 18, 18, 18, 22, 18, 22, 0, 0, 0, 96, 0, 84]
               }
             }
           ]
@@ -23317,7 +23343,7 @@
               "item": "",
               "itemKey": "",
               "ability": "Mold Breaker",
-              "moves": ["Electro Ball", "Take Down", "Shock Wave", "Charge"],
+              "moves": ["Volt Switch", "Reflect", "Electro Ball", "Take Down"],
               "training": {
                 "easy": [0, 5, 3, 3, 5, 3, 3, 0, 0, 0, 0, 0, 0],
                 "normal": [0, 12, 8, 8, 12, 8, 8, 20, 0, 0, 16, 0, 0],
@@ -23330,7 +23356,7 @@
               "item": "",
               "itemKey": "",
               "ability": "Motor Drive",
-              "moves": ["Spark", "Pursuit", "Electro Ball", "Thunder Wave"],
+              "moves": ["Volt Switch", "Spark", "Pursuit", "Electro Ball"],
               "training": {
                 "easy": [0, 3, 5, 3, 3, 3, 5, 0, 0, 0, 0, 0, 0],
                 "normal": [0, 8, 12, 8, 8, 8, 12, 0, 16, 0, 0, 0, 20],
@@ -23344,22 +23370,35 @@
           "className": "Rich Boy",
           "classId": 41,
           "name": "Cody",
-          "minLv": 28,
+          "minLv": 27,
           "maxLv": 28,
           "isDouble": false,
           "isHealer": false,
           "party": [
+            {
+              "species": "Magnemite",
+              "level": 27,
+              "item": "",
+              "itemKey": "",
+              "ability": "Magnet Pull",
+              "moves": ["Volt Switch", "Thunder Wave", "Metal Sound", "Mirror Shot"],
+              "training": {
+                "easy": [0, 5, 3, 3, 5, 3, 3, 0, 0, 0, 0, 0, 0],
+                "normal": [0, 12, 8, 8, 12, 8, 8, 20, 0, 0, 16, 0, 0],
+                "challenge": [15, 22, 18, 18, 22, 18, 18, 84, 0, 0, 96, 0, 0]
+              }
+            },
             {
               "species": "Blitzle",
               "level": 28,
               "item": "Sitrus Berry",
               "itemKey": "sitrusberry",
               "ability": "Motor Drive",
-              "moves": ["Spark", "Pursuit", "Electro Ball", "Thunder Wave"],
+              "moves": ["Volt Switch", "Thunder Wave", "Spark", "Pursuit"],
               "training": {
                 "easy": [0, 3, 5, 3, 3, 3, 5, 0, 0, 0, 0, 0, 0],
                 "normal": [0, 8, 12, 8, 8, 8, 12, 0, 16, 0, 0, 0, 20],
-                "challenge": [14, 18, 22, 18, 18, 18, 22, 0, 96, 0, 0, 0, 84]
+                "challenge": [13, 18, 22, 18, 18, 18, 22, 0, 96, 0, 0, 0, 84]
               }
             }
           ]
@@ -23369,22 +23408,35 @@
           "className": "Lady",
           "classId": 42,
           "name": "Colette",
-          "minLv": 28,
+          "minLv": 27,
           "maxLv": 28,
           "isDouble": false,
           "isHealer": false,
           "party": [
+            {
+              "species": "Joltik",
+              "level": 27,
+              "item": "",
+              "itemKey": "",
+              "ability": "Compoundeyes",
+              "moves": ["Volt Switch", "Silver Wind", "Slash", "Gastro Acid"],
+              "training": {
+                "easy": [0, 3, 3, 3, 5, 3, 5, 0, 0, 0, 0, 0, 0],
+                "normal": [0, 8, 8, 8, 12, 8, 12, 0, 0, 0, 16, 0, 20],
+                "challenge": [19, 18, 18, 18, 22, 18, 22, 0, 0, 0, 96, 0, 84]
+              }
+            },
             {
               "species": "Emolga",
               "level": 28,
               "item": "Sitrus Berry",
               "itemKey": "sitrusberry",
               "ability": "Motor Drive",
-              "moves": ["Electro Ball", "Razor Wind", "Shock Wave", "Wing Attack"],
+              "moves": ["U-turn", "Volt Switch", "Electro Ball", "Razor Wind"],
               "training": {
                 "easy": [0, 3, 3, 3, 5, 3, 5, 0, 0, 0, 0, 0, 0],
                 "normal": [0, 8, 8, 8, 12, 8, 12, 0, 0, 0, 16, 0, 20],
-                "challenge": [14, 18, 18, 18, 22, 18, 22, 0, 0, 0, 96, 0, 84]
+                "challenge": [10, 18, 18, 18, 22, 18, 22, 0, 0, 0, 96, 0, 84]
               }
             }
           ]
@@ -23827,7 +23879,7 @@
               "item": "",
               "itemKey": "",
               "ability": "Intimidate",
-              "moves": ["Dig", "Crunch", "Mud-Slap", "Bulldoze"],
+              "moves": ["Rock Tomb", "Bulldoze", "Dig", "Crunch"],
               "training": {
                 "easy": [0, 3, 5, 3, 3, 3, 5, 0, 0, 0, 0, 0, 0],
                 "normal": [0, 10, 15, 10, 10, 10, 15, 0, 36, 0, 0, 0, 32],
@@ -23840,7 +23892,7 @@
               "item": "",
               "itemKey": "",
               "ability": "Sand Rush",
-              "moves": ["Rock Slide", "Slash", "Crush Claw", "Dig"],
+              "moves": ["Rock Tomb", "Bulldoze", "Rock Slide", "Slash"],
               "training": {
                 "easy": [0, 3, 5, 3, 3, 3, 5, 0, 0, 0, 0, 0, 0],
                 "normal": [0, 10, 15, 10, 10, 10, 15, 0, 36, 0, 0, 0, 32],
@@ -23853,7 +23905,7 @@
               "item": "Sitrus Berry",
               "itemKey": "sitrusberry",
               "ability": "Swift Swim",
-              "moves": ["Muddy Water", "Uproar", "Bulldoze", "Aqua Ring"],
+              "moves": ["Bulldoze", "Muddy Water", "Uproar", "Aqua Ring"],
               "training": {
                 "easy": [0, 3, 3, 3, 5, 3, 5, 0, 0, 0, 0, 0, 0],
                 "normal": [0, 10, 10, 10, 15, 10, 15, 0, 0, 0, 36, 0, 32],
@@ -23878,7 +23930,7 @@
               "item": "",
               "itemKey": "",
               "ability": "Swift Swim",
-              "moves": ["Earth Power", "Muddy Water", "Uproar", "Bulldoze"],
+              "moves": ["Bulldoze", "Earth Power", "Muddy Water", "Uproar"],
               "training": {
                 "easy": [0, 3, 3, 3, 5, 3, 5, 0, 0, 0, 0, 0, 0],
                 "normal": [0, 10, 10, 10, 15, 10, 15, 0, 0, 0, 36, 0, 32],
@@ -23891,7 +23943,7 @@
               "item": "Sitrus Berry",
               "itemKey": "sitrusberry",
               "ability": "Sand Rush",
-              "moves": ["Rock Slide", "Slash", "Crush Claw", "Dig"],
+              "moves": ["Sandstorm", "Bulldoze", "Rock Slide", "Slash"],
               "training": {
                 "easy": [0, 3, 5, 3, 3, 3, 5, 0, 0, 0, 0, 0, 0],
                 "normal": [0, 10, 15, 10, 10, 10, 15, 0, 36, 0, 0, 0, 32],
@@ -23929,7 +23981,7 @@
               "item": "Sitrus Berry",
               "itemKey": "sitrusberry",
               "ability": "Sand Rush",
-              "moves": ["Rock Slide", "Slash", "Crush Claw", "Dig"],
+              "moves": ["Rock Slide", "Dig", "Slash", "Crush Claw"],
               "training": {
                 "easy": [0, 3, 5, 3, 3, 3, 5, 0, 0, 0, 0, 0, 0],
                 "normal": [0, 10, 15, 10, 10, 10, 15, 0, 36, 0, 0, 0, 32],
@@ -23954,7 +24006,7 @@
               "item": "Sitrus Berry",
               "itemKey": "sitrusberry",
               "ability": "Intimidate",
-              "moves": ["Dig", "Crunch", "Bulldoze", "Mud-Slap"],
+              "moves": ["Sandstorm", "Dig", "Crunch", "Bulldoze"],
               "training": {
                 "easy": [0, 3, 5, 3, 3, 3, 5, 0, 0, 0, 0, 0, 0],
                 "normal": [0, 10, 15, 10, 10, 10, 15, 0, 36, 0, 0, 0, 32],
@@ -23979,7 +24031,7 @@
               "item": "Sitrus Berry",
               "itemKey": "sitrusberry",
               "ability": "Sand Rush",
-              "moves": ["Earthquake", "Rock Slide", "Slash", "Crush Claw"],
+              "moves": ["Rock Slide", "Earthquake", "Slash", "Crush Claw"],
               "training": {
                 "easy": [0, 3, 5, 3, 3, 3, 5, 0, 0, 0, 0, 0, 0],
                 "normal": [0, 10, 15, 10, 10, 10, 15, 0, 36, 0, 0, 0, 32],
@@ -24230,7 +24282,7 @@
               "item": "",
               "itemKey": "",
               "ability": "No Guard",
-              "moves": ["Tailwind", "Rain Dance", "Air Slash", "Scald"],
+              "moves": ["Air Cutter", "Tailwind", "Rain Dance", "Scald"],
               "training": {
                 "easy": [0, 5, 3, 3, 5, 3, 3, 0, 0, 0, 0, 0, 0],
                 "normal": [0, 15, 10, 10, 15, 10, 10, 32, 0, 0, 36, 0, 0],
@@ -24243,7 +24295,7 @@
               "item": "Sitrus Berry",
               "itemKey": "sitrusberry",
               "ability": "Simple",
-              "moves": ["Future Sight", "Air Slash", "Calm Mind", "Amnesia"],
+              "moves": ["Air Cutter", "Future Sight", "Air Slash", "Calm Mind"],
               "training": {
                 "easy": [0, 3, 3, 3, 5, 3, 5, 0, 0, 0, 0, 0, 0],
                 "normal": [0, 10, 10, 10, 15, 10, 15, 0, 0, 0, 36, 0, 32],
@@ -24268,11 +24320,11 @@
               "item": "",
               "itemKey": "",
               "ability": "Gale Wings",
-              "moves": ["Razor Wind", "Dual Wingbeat", "Air Slash", "Taunt"],
+              "moves": ["Aerial Ace", "Razor Wind", "Dual Wingbeat", "Air Slash"],
               "training": {
-                "easy": [0, 5, 3, 3, 5, 3, 3, 0, 0, 0, 0, 0, 0],
-                "normal": [0, 15, 10, 10, 15, 10, 10, 32, 0, 0, 36, 0, 0],
-                "challenge": [19, 25, 20, 20, 25, 20, 20, 112, 0, 0, 128, 0, 0]
+                "easy": [0, 5, 5, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0],
+                "normal": [0, 15, 15, 10, 10, 10, 10, 32, 36, 0, 0, 0, 0],
+                "challenge": [4, 25, 25, 20, 20, 20, 20, 112, 128, 0, 0, 0, 0]
               }
             },
             {
@@ -24281,7 +24333,7 @@
               "item": "Sitrus Berry",
               "itemKey": "sitrusberry",
               "ability": "Intimidate",
-              "moves": ["Take Down", "Dual Wingbeat", "Aerial Ace", "Whirlwind"],
+              "moves": ["Aerial Ace", "Take Down", "Dual Wingbeat", "Whirlwind"],
               "training": {
                 "easy": [0, 3, 5, 3, 3, 3, 5, 0, 0, 0, 0, 0, 0],
                 "normal": [0, 10, 15, 10, 10, 10, 15, 0, 36, 0, 0, 0, 32],
@@ -24306,7 +24358,7 @@
               "item": "",
               "itemKey": "",
               "ability": "No Guard",
-              "moves": ["Tailwind", "Rain Dance", "Air Slash", "Scald"],
+              "moves": ["Tailwind", "Air Cutter", "Rain Dance", "Scald"],
               "training": {
                 "easy": [0, 5, 3, 3, 5, 3, 3, 0, 0, 0, 0, 0, 0],
                 "normal": [0, 15, 10, 10, 15, 10, 10, 32, 0, 0, 36, 0, 0],
@@ -24319,7 +24371,7 @@
               "item": "Sitrus Berry",
               "itemKey": "sitrusberry",
               "ability": "Magic Guard",
-              "moves": ["Reflect", "Light Screen", "Air Cutter", "Psybeam"],
+              "moves": ["Tailwind", "Air Cutter", "Reflect", "Psybeam"],
               "training": {
                 "easy": [0, 3, 3, 3, 5, 3, 5, 0, 0, 0, 0, 0, 0],
                 "normal": [0, 10, 10, 10, 15, 10, 15, 0, 0, 0, 36, 0, 32],
@@ -24344,7 +24396,7 @@
               "item": "Sitrus Berry",
               "itemKey": "sitrusberry",
               "ability": "Simple",
-              "moves": ["Future Sight", "Air Slash", "Calm Mind", "Amnesia"],
+              "moves": ["Air Slash", "Future Sight", "Calm Mind", "Amnesia"],
               "training": {
                 "easy": [0, 3, 3, 3, 5, 3, 5, 0, 0, 0, 0, 0, 0],
                 "normal": [0, 10, 10, 10, 15, 10, 15, 0, 0, 0, 36, 0, 32],
@@ -24369,7 +24421,7 @@
               "item": "Sitrus Berry",
               "itemKey": "sitrusberry",
               "ability": "Gale Wings",
-              "moves": ["Night Slash", "Razor Wind", "Dual Wingbeat", "Air Slash"],
+              "moves": ["Aerial Ace", "Night Slash", "Razor Wind", "Dual Wingbeat"],
               "training": {
                 "easy": [0, 3, 5, 3, 3, 3, 5, 0, 0, 0, 0, 0, 0],
                 "normal": [0, 10, 15, 10, 10, 10, 15, 0, 36, 0, 0, 0, 32],
@@ -24521,7 +24573,7 @@
               "item": "",
               "itemKey": "",
               "ability": "Slush Rush",
-              "moves": ["Rest", "Close Combat", "Flail", "Cross Chop"],
+              "moves": ["Flail", "Rest", "Close Combat", "Cross Chop"],
               "training": {
                 "easy": [0, 5, 7, 5, 5, 5, 7, 0, 0, 0, 0, 0, 0],
                 "normal": [0, 12, 17, 12, 12, 12, 17, 0, 56, 0, 0, 0, 48],
@@ -24572,7 +24624,7 @@
               "item": "",
               "itemKey": "",
               "ability": "Slush Rush",
-              "moves": ["Rest", "Close Combat", "Flail", "Cross Chop"],
+              "moves": ["Rest", "Flail", "Close Combat", "Cross Chop"],
               "training": {
                 "easy": [0, 5, 7, 5, 5, 5, 7, 0, 0, 0, 0, 0, 0],
                 "normal": [0, 12, 17, 12, 12, 12, 17, 0, 56, 0, 0, 0, 48],
@@ -24585,7 +24637,7 @@
               "item": "Wise Glasses",
               "itemKey": "wiseglasses",
               "ability": "Snow Warning",
-              "moves": ["Frost Breath", "Ice Beam", "Acid Armor", "Mirror Shot"],
+              "moves": ["Rest", "Frost Breath", "Ice Beam", "Acid Armor"],
               "training": {
                 "easy": [0, 7, 5, 5, 7, 5, 5, 0, 0, 0, 0, 0, 0],
                 "normal": [0, 17, 12, 12, 17, 12, 12, 48, 0, 0, 56, 0, 0],
@@ -24623,7 +24675,7 @@
               "item": "Muscle Band",
               "itemKey": "muscleband",
               "ability": "Slush Rush",
-              "moves": ["Rest", "Close Combat", "Flail", "Cross Chop"],
+              "moves": ["Flail", "Rest", "Close Combat", "Cross Chop"],
               "training": {
                 "easy": [0, 5, 7, 5, 5, 5, 7, 0, 0, 0, 0, 0, 0],
                 "normal": [0, 12, 17, 12, 12, 12, 17, 0, 56, 0, 0, 0, 48],
@@ -24673,7 +24725,7 @@
               "item": "Wise Glasses",
               "itemKey": "wiseglasses",
               "ability": "Levitate",
-              "moves": ["Ice Spinner", "Freeze-Dry", "Reflect", "Ice Beam"],
+              "moves": ["Reflect", "Ice Spinner", "Freeze-Dry", "Ice Beam"],
               "training": {
                 "easy": [0, 5, 5, 5, 7, 5, 7, 0, 0, 0, 0, 0, 0],
                 "normal": [0, 12, 12, 12, 17, 12, 17, 0, 0, 0, 56, 0, 48],
@@ -24991,7 +25043,7 @@
               "item": "Muscle Band",
               "itemKey": "muscleband",
               "ability": "Rough Skin",
-              "moves": ["Dragon Tail", "Night Slash", "Revenge", "Chip Away"],
+              "moves": ["Revenge", "Dragon Tail", "Night Slash", "Chip Away"],
               "training": {
                 "easy": [0, 7, 7, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0],
                 "normal": [0, 17, 17, 12, 12, 12, 0, 48, 56, 0, 0, 0, 0],
@@ -25016,7 +25068,7 @@
               "item": "",
               "itemKey": "",
               "ability": "Mold Breaker",
-              "moves": ["Iron Tail", "Heavy Slam", "Dragon Pulse", "Taunt"],
+              "moves": ["Rock Tomb", "Iron Tail", "Heavy Slam", "Dragon Pulse"],
               "training": {
                 "easy": [0, 7, 7, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0],
                 "normal": [0, 17, 17, 12, 12, 12, 12, 48, 56, 0, 0, 0, 0],
@@ -25029,7 +25081,7 @@
               "item": "Muscle Band",
               "itemKey": "muscleband",
               "ability": "Rough Skin",
-              "moves": ["Scale Shot", "StompingTantrum", "Dig", "Spikes"],
+              "moves": ["Rock Tomb", "Scale Shot", "StompingTantrum", "Dig"],
               "training": {
                 "easy": [0, 5, 7, 5, 5, 5, 7, 0, 0, 0, 0, 0, 0],
                 "normal": [0, 12, 17, 12, 12, 12, 17, 0, 56, 0, 0, 0, 48],
@@ -25080,7 +25132,7 @@
               "item": "Muscle Band",
               "itemKey": "muscleband",
               "ability": "Rough Skin",
-              "moves": ["Dragon Tail", "Night Slash", "Revenge", "Chip Away"],
+              "moves": ["Revenge", "Dragon Tail", "Night Slash", "Chip Away"],
               "training": {
                 "easy": [0, 7, 7, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0],
                 "normal": [0, 17, 17, 12, 12, 12, 0, 48, 56, 0, 0, 0, 0],
@@ -25105,7 +25157,7 @@
               "item": "Muscle Band",
               "itemKey": "muscleband",
               "ability": "Mold Breaker",
-              "moves": ["Iron Tail", "Heavy Slam", "Dragon Pulse", "Taunt"],
+              "moves": ["Taunt", "Iron Tail", "Heavy Slam", "Dragon Pulse"],
               "training": {
                 "easy": [0, 7, 7, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0],
                 "normal": [0, 17, 17, 12, 12, 12, 12, 48, 56, 0, 0, 0, 0],
@@ -25143,7 +25195,7 @@
               "item": "Muscle Band",
               "itemKey": "muscleband",
               "ability": "Mold Breaker",
-              "moves": ["Iron Tail", "Heavy Slam", "Dragon Pulse", "Taunt"],
+              "moves": ["Scary Face", "Iron Tail", "Heavy Slam", "Dragon Pulse"],
               "training": {
                 "easy": [0, 7, 7, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0],
                 "normal": [0, 17, 17, 12, 12, 12, 12, 48, 56, 0, 0, 0, 0],
@@ -25168,7 +25220,7 @@
               "item": "Muscle Band",
               "itemKey": "muscleband",
               "ability": "Hustle",
-              "moves": ["Dragon Rush", "Work Up", "Scale Shot", "Dragon Pulse"],
+              "moves": ["Work Up", "Dragon Rush", "Scale Shot", "Dragon Pulse"],
               "training": {
                 "easy": [0, 7, 7, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0],
                 "normal": [0, 17, 17, 12, 12, 12, 12, 48, 56, 0, 0, 0, 0],
@@ -25193,11 +25245,11 @@
               "item": "Muscle Band",
               "itemKey": "muscleband",
               "ability": "Mold Breaker",
-              "moves": ["Iron Tail", "Heavy Slam", "Dragon Pulse", "Taunt"],
+              "moves": ["Dragon Claw", "Iron Tail", "Heavy Slam", "Dragon Pulse"],
               "training": {
                 "easy": [0, 7, 7, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0],
                 "normal": [0, 17, 17, 12, 12, 12, 12, 48, 56, 0, 0, 0, 0],
-                "challenge": [4, 27, 27, 22, 25, 22, 22, 140, 160, 0, 0, 0, 0]
+                "challenge": [3, 27, 27, 25, 22, 22, 22, 140, 160, 0, 0, 0, 0]
               }
             }
           ]

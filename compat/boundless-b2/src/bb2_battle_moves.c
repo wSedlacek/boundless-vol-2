@@ -434,6 +434,12 @@ static void bb2_terrain_set_ex(BattleServerFlow *flow, Bb2TerrainKind kind, u8 s
         }
     }
     sTerrainKind = kind;
+    /* A Gym opens before send-out. Member-in handles seeds and abilities,
+     * and the field banner announces the terrain after both leads appear. */
+    if (setterMonId == 0xff) {
+        sTerrainTurns = 0;
+        return;
+    }
     sTerrainTurns = turns;
     u16 msg = MSG19_ELEC_TERRAIN_START;
     if (kind == BB2_TERRAIN_GRASSY) msg = MSG19_GRASSY_TERRAIN_START;
@@ -1271,7 +1277,7 @@ static const BattleEventHandlerEntry sMvScreenBreak[] = {
     { 0x84, mv_screen_break },
 };
 
-static void clear_side_hazards(BattleServerFlow *flow, u8 monId, u8 side) {
+void clear_side_hazards(BattleServerFlow *flow, u8 monId, u8 side) {
     if (side < 2 && sStickyWebSide[side]) {
         sStickyWebSide[side] = 0;
         push_std_msg(flow, side == 0 ? MSG19_STICKY_WEB_ALLY_END : MSG19_STICKY_WEB_FOE_END);

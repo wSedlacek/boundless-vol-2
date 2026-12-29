@@ -170,7 +170,7 @@ void bb2_charge_update_on_move_param(u8 monId, u16 moveId, u8 moveType);
 /* Symmetric Gym & Elite Four Field Effects (shared/gym_field_rules.h) */
 uint8_t bb2_gym_field_rule_for_mainmod(BattleMainModule *mainMod);
 uint32_t bb2_gym_field_eval_ratio(BattleMainModule *mainMod, BattleMon *atk, BattleMon *def,
-                                  uint16_t moveId, uint8_t moveType);
+                                  uint16_t moveId, uint8_t moveType, int effectiveness);
 void bb2_gym_field_on_start_weather(BattleServerFlow *flow, u8 *weatherInOut);
 BOOL bb2_gym_field_on_battle_start(BattleServerFlow *flow);
 void bb2_gym_field_apply_damage(BattleServerFlow *flow);

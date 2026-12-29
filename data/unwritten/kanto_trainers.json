@@ -937,7 +937,7 @@
     "z": 5,
     "name": "Sumi",
     "trainer_class": 49,
-    "prompt": "Think you found Janine?",
+    "prompt": "Fast hands hit harder here!",
     "pokemon": [
       {
         "species": "Arbok",
@@ -948,7 +948,7 @@
           "Crunch",
           "Poison Jab",
           "Double-Edge",
-          "Earthquake"
+          "Sucker Punch"
         ]
       },
       {
@@ -1009,7 +1009,7 @@
           "Gunk Shot",
           "Double-Edge",
           "Earthquake",
-          "Jump Kick"
+          "Shadow Sneak"
         ]
       },
       {
@@ -1045,7 +1045,7 @@
           "Night Slash",
           "Megahorn",
           "Gunk Shot",
-          "Earthquake"
+          "Sucker Punch"
         ]
       },
       {
@@ -1093,7 +1093,7 @@
           "Gunk Shot",
           "Power Whip",
           "Earthquake",
-          "Jump Kick"
+          "Sucker Punch"
         ]
       },
       {
@@ -1130,7 +1130,7 @@
     "z": 17,
     "name": "Ashby",
     "trainer_class": 418,
-    "prompt": "Warm up before you face Blaine?",
+    "prompt": "The sun is already out!",
     "pokemon": [
       {
         "species": "Ninetales",
@@ -1554,7 +1554,7 @@
     "z": 20,
     "name": "Petra",
     "trainer_class": 49,
-    "prompt": "These fossils still have fight.",
+    "prompt": "Chip away at my armor first!",
     "pokemon": [
       {
         "species": "Kabutops",
@@ -1577,7 +1577,7 @@
           "Drill Peck",
           "Head Smash",
           "Double-Edge",
-          "Earthquake"
+          "Stealth Rock"
         ]
       },
       {
@@ -1602,7 +1602,7 @@
     "z": 23,
     "name": "Rio",
     "trainer_class": 409,
-    "prompt": "Ready to dive in?",
+    "prompt": "Water washes hazards away!",
     "pokemon": [
       {
         "species": "Vaporeon",
@@ -1637,7 +1637,7 @@
           "Close Combat",
           "Wave Crash",
           "Double-Edge",
-          "Earthquake"
+          "Circle Throw"
         ],
         "item": "Mystic Water"
       }
@@ -1650,7 +1650,7 @@
     "z": 21,
     "name": "Wes",
     "trainer_class": 402,
-    "prompt": "Both switches or a battle first?",
+    "prompt": "No naps on this floor!",
     "pokemon": [
       {
         "species": "Jolteon",
@@ -1661,7 +1661,7 @@
           "Thunderbolt",
           "Energy Ball",
           "Hydro Pump",
-          "Flamethrower"
+          "Volt Switch"
         ]
       },
       {
@@ -1698,7 +1698,7 @@
     "z": 34,
     "name": "Flora",
     "trainer_class": 407,
-    "prompt": "Careful of the vines!",
+    "prompt": "Grass heals us both!",
     "pokemon": [
       {
         "species": "Exeggutor",
@@ -1734,7 +1734,7 @@
           "Giga Drain",
           "Thunderbolt",
           "AncientPower",
-          "Double-Edge"
+          "Leech Seed"
         ],
         "item": "Miracle Seed"
       }
@@ -1747,7 +1747,7 @@
     "z": 6,
     "name": "Noor",
     "trainer_class": 401,
-    "prompt": "Where will the next pad lead?",
+    "prompt": "Try using priority on me!",
     "pokemon": [
       {
         "species": "Rapidash",
@@ -1771,7 +1771,7 @@
           "Psychic",
           "Thunderbolt",
           "Power Gem",
-          "Aura Sphere"
+          "Reflect"
         ]
       },
       {

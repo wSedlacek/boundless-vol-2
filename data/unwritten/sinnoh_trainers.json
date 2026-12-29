@@ -32,7 +32,7 @@
           "ability": "Sturdy",
           "ability_slot": 3,
           "moves": [
-            "Stealth Rock",
+            "Rock Polish",
             "Rock Throw",
             "Defense Curl",
             "Tackle"
@@ -120,8 +120,8 @@
         }
       ],
       "gym_order": 1,
-      "field_rule": "GFR_WEATHER_SAND",
-      "lesson": "Oreburgh Sandstorm boosts Rock Sp.Def; break Sturdy Geodude and Sheer Force Cranidos with physical Water or Fighting leads."
+      "field_rule": "GFR_FAULT_LINE",
+      "lesson": "The first Rock hit on each side sets Stealth Rock. Break Sturdy early and avoid unnecessary switches."
     },
     {
       "old_id": 315,
@@ -252,8 +252,8 @@
         }
       ],
       "gym_order": 2,
-      "field_rule": "GFR_WEATHER_SUN",
-      "lesson": "Eterna's Harsh Sunlight activates Chlorophyll and Fire Weather Ball; bring Fire resists or weather overrides."
+      "field_rule": "GFR_OVERGROWTH",
+      "lesson": "The first major status clears at turn end. Save a second status move or pressure Gardenia with Fire."
     },
     {
       "old_id": 318,
@@ -384,9 +384,9 @@
         }
       ],
       "gym_order": 3,
-      "field_rule": "GFR_HAUNTED_FLOOR",
+      "field_rule": "GFR_PHANTOM_STAGE",
       "mega_stone": "Gengarite G",
-      "lesson": "Haunted Floor amplifies Ghost moves x1.2; clear burns before Hex and respect Mega Gengar G's speed tier."
+      "lesson": "After a knockout, the finishing move must rest for a turn. Keep a second attack ready."
     },
     {
       "old_id": 317,
@@ -517,9 +517,9 @@
         }
       ],
       "gym_order": 4,
-      "field_rule": "GFR_IRON_DOJO",
+      "field_rule": "GFR_FIGHTING_SPIRIT",
       "mega_stone": "Lucarionite Z",
-      "lesson": "Iron Dojo boosts all contact attacks x1.2; punish reckless contact with Rocky Helmet, Intimidate, or Flying pivots."
+      "lesson": "Surviving contact raises Attack once per turn. Use ranged attacks against Maylene."
     },
     {
       "old_id": 316,
@@ -676,9 +676,9 @@
         }
       ],
       "gym_order": 5,
-      "field_rule": "GFR_WEATHER_RAIN",
+      "field_rule": "GFR_RIPTIDE",
       "mega_stone": "Swampertite",
-      "lesson": "Pastoria Rain fuels Swift Swim Floatzel, Basculegion, and Mega Swampert; break the tempo with Grass or Freeze-Dry."
+      "lesson": "Reserves heal on entry the first time they arrive hurt. Use entry hazards to draw out the heal."
     },
     {
       "old_id": 250,
@@ -836,9 +836,9 @@
         }
       ],
       "gym_order": 6,
-      "field_rule": "GFR_LIGHTHOUSE_FORGE",
+      "field_rule": "GFR_STEELWORKS",
       "mega_stone": "Mawilite",
-      "lesson": "Lighthouse Forge powers up Steel attacks x1.2; watch Levitate Bronzong and Huge Power Mega Mawile's Sucker Punch."
+      "lesson": "The first physical hit on each Pokémon deals half damage. Break armor with a small hit or use special attacks."
     },
     {
       "old_id": 319,
@@ -996,9 +996,9 @@
         }
       ],
       "gym_order": 7,
-      "field_rule": "GFR_WEATHER_SNOW",
+      "field_rule": "GFR_THIN_ICE",
       "mega_stone": "Glalitite",
-      "lesson": "Snowpoint Blizzard enables Aurora Veil and 100%-accurate Blizzard; break screens with Brick Break or clear the snow."
+      "lesson": "Switching in slows you for one turn. Use priority to get ahead of Candice."
     },
     {
       "old_id": 320,
@@ -1158,9 +1158,9 @@
         }
       ],
       "gym_order": 8,
-      "field_rule": "GFR_LIVE_WIRE",
+      "field_rule": "GFR_POWER_GRID",
       "mega_stone": "Raichunite Y",
-      "lesson": "Live Wire boosts Electric moves x1.2 while Hisuian Electrode and Surf Mega Raichu Y punish careless Ground switch-ins."
+      "lesson": "Electric hits charge the next coverage attack. A Ground switch blocks the charge, but watch for Surf."
     }
   ],
   "team_galactic": [
@@ -1902,7 +1902,7 @@
       "name": "Elite Four Aaron",
       "role": "elite_four",
       "cap": 58,
-      "location": "Sinnoh Pok\u00e9mon League",
+      "location": "Sinnoh Pokémon League",
       "pokemon": [
         {
           "species": "Yanmega",
@@ -2073,7 +2073,7 @@
       "name": "Elite Four Bertha",
       "role": "elite_four",
       "cap": 59,
-      "location": "Sinnoh Pok\u00e9mon League",
+      "location": "Sinnoh Pokémon League",
       "pokemon": [
         {
           "species": "Hippowdon",
@@ -2244,7 +2244,7 @@
       "name": "Elite Four Flint",
       "role": "elite_four",
       "cap": 60,
-      "location": "Sinnoh Pok\u00e9mon League",
+      "location": "Sinnoh Pokémon League",
       "pokemon": [
         {
           "species": "Torkoal",
@@ -2417,7 +2417,7 @@
       "name": "Elite Four Lucian",
       "role": "elite_four",
       "cap": 61,
-      "location": "Sinnoh Pok\u00e9mon League",
+      "location": "Sinnoh Pokémon League",
       "pokemon": [
         {
           "species": "Mr. Mime",
@@ -2841,7 +2841,7 @@
           "item": "Assault Vest"
         }
       ],
-      "field_rule": "GFR_WEATHER_SAND"
+      "field_rule": "GFR_FAULT_LINE"
     },
     {
       "old_id": 857,
@@ -2931,7 +2931,7 @@
           "item": "Life Orb"
         }
       ],
-      "field_rule": "GFR_WEATHER_SUN"
+      "field_rule": "GFR_OVERGROWTH"
     },
     {
       "old_id": 860,
@@ -3021,7 +3021,7 @@
           "item": "Gengarite G"
         }
       ],
-      "field_rule": "GFR_HAUNTED_FLOOR",
+      "field_rule": "GFR_PHANTOM_STAGE",
       "mega_stone": "Gengarite G"
     },
     {
@@ -3111,7 +3111,7 @@
           "item": "Lucarionite Z"
         }
       ],
-      "field_rule": "GFR_IRON_DOJO",
+      "field_rule": "GFR_FIGHTING_SPIRIT",
       "mega_stone": "Lucarionite Z"
     },
     {
@@ -3201,7 +3201,7 @@
           "item": "Swampertite"
         }
       ],
-      "field_rule": "GFR_WEATHER_RAIN",
+      "field_rule": "GFR_RIPTIDE",
       "mega_stone": "Swampertite"
     },
     {
@@ -3292,7 +3292,7 @@
           "item": "Mawilite"
         }
       ],
-      "field_rule": "GFR_LIGHTHOUSE_FORGE",
+      "field_rule": "GFR_STEELWORKS",
       "mega_stone": "Mawilite"
     },
     {
@@ -3383,7 +3383,7 @@
           "item": "Glalitite"
         }
       ],
-      "field_rule": "GFR_WEATHER_SNOW",
+      "field_rule": "GFR_THIN_ICE",
       "mega_stone": "Glalitite"
     },
     {
@@ -3475,7 +3475,7 @@
           "item": "Raichunite Y"
         }
       ],
-      "field_rule": "GFR_LIVE_WIRE",
+      "field_rule": "GFR_POWER_GRID",
       "mega_stone": "Raichunite Y"
     },
     {
@@ -3484,7 +3484,7 @@
       "name": "Elite Four Aaron (Rematch)",
       "role": "postgame_boss",
       "cap": 76,
-      "location": "Sinnoh Pok\u00e9mon League",
+      "location": "Sinnoh Pokémon League",
       "pokemon": [
         {
           "species": "Yanmega",
@@ -3574,7 +3574,7 @@
       "name": "Elite Four Bertha (Rematch)",
       "role": "postgame_boss",
       "cap": 76,
-      "location": "Sinnoh Pok\u00e9mon League",
+      "location": "Sinnoh Pokémon League",
       "pokemon": [
         {
           "species": "Hippowdon",
@@ -3664,7 +3664,7 @@
       "name": "Elite Four Flint (Rematch)",
       "role": "postgame_boss",
       "cap": 77,
-      "location": "Sinnoh Pok\u00e9mon League",
+      "location": "Sinnoh Pokémon League",
       "pokemon": [
         {
           "species": "Torkoal",
@@ -3755,7 +3755,7 @@
       "name": "Elite Four Lucian (Rematch)",
       "role": "postgame_boss",
       "cap": 77,
-      "location": "Sinnoh Pok\u00e9mon League",
+      "location": "Sinnoh Pokémon League",
       "pokemon": [
         {
           "species": "Mr. Mime",

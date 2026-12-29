@@ -46,6 +46,7 @@ import ndspy.narc  # noqa: E402
 import ndspy.rom  # noqa: E402
 
 from tools.unwritten import kanto_region as kr  # noqa: E402
+from tools.unwritten.teams import gym_partners  # noqa: E402
 from tools.unwritten import sinnoh_canalave as canalave  # noqa: E402
 from tools.unwritten import sinnoh_hearthome as hearthome  # noqa: E402
 from tools.unwritten import sinnoh_grotto, sinnoh_honey, sinnoh_items, sinnoh_trainers  # noqa: E402
@@ -574,6 +575,7 @@ def build_kanto_world(lk: GuideLookup) -> dict:
 
     # Index Kanto trainers by map_id
     trainers_by_map: dict[int, list[dict]] = collections.defaultdict(list)
+    ktrainers.extend(t for t in gym_partners() if "map" in t)
     for tr in ktrainers:
         trainers_by_map[int(tr["map"])].append(tr)
 
@@ -1155,6 +1157,7 @@ def build_sinnoh_world(lk: GuideLookup) -> dict:
                 evs,
             ) in sinnoh_trainers.MEMBER.iter_unpack(party_raw):
                 sp_id, fm = packed & 1023, packed >> 10
+                m1, m2, m3, m4 = sinnoh_trainers.gym_moves(old_id, sp_id, (m1, m2, m3, m4))
                 ab_slot = traits & 3
                 sp_name, entry = lk.register_species_by_id(sp_id, fm)
                 p_idx = personal_index_for(lk.n016, sp_id, fm)
@@ -1651,6 +1654,7 @@ def build_sinnoh_world(lk: GuideLookup) -> dict:
 
 def build_johto_extras(lk: GuideLookup) -> dict[str, list[dict]]:
     raw = json.loads((ROOT / "data/unwritten/johto_extra_trainers.json").read_text(encoding="utf-8"))
+    raw.extend(t for t in gym_partners() if "zone" in t)
     by_zone: dict[str, list[dict]] = collections.defaultdict(list)
     for tr in raw:
         cls_name = kr.TRAINER_CLASSES.get(int(tr["trainer_class"]), (0, "Trainer"))[1]

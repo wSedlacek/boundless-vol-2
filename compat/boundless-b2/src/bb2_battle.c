@@ -42,6 +42,59 @@
 #include "difficulty_picker.h"
 #include "gym_field_rules.h"
 
+#define gym_var BattleEventVar_GetValue
+#define gym_mon GetBattleMon
+#define gym_stat GetBattleMonStat
+#define gym_contact(move) getMoveFlag(move, MOVE_FLAG_CONTACT)
+#define gym_status GetBattleMonStatus
+#define gym_scale BattleEventVar_MulValue
+#define gym_rewrite BattleEventVar_RewriteValue
+#define gym_floating BattleServerFlow_IsFloating
+
+static void gym_heal(void *flow, unsigned id, unsigned shift) {
+    BattleMon *mon = GetBattleMon(flow, id);
+    if (!mon || !mon->core.hp || mon->core.hp == mon->core.maxHP) return;
+    BattleHandlerRecoverHPParam *p = BattleHandler_PushWork(flow, BATTLE_HANDLER_RECOVER_HP, id);
+    if (!p) return;
+    p->targetIndex = id;
+    p->amount = mon->core.maxHP >> shift;
+    if (!p->amount) p->amount = 1;
+    BattleHandler_PopWork(flow, p);
+}
+
+static void gym_raise(void *flow, unsigned id, unsigned stat) {
+    BattleHandlerStatChangeParam *p = BattleHandler_PushWork(flow, BATTLE_HANDLER_STAT_CHANGE, id);
+    if (!p) return;
+    p->stat = stat;
+    p->change = 1;
+    p->count = 1;
+    p->monIds[0] = id;
+    BattleHandler_PopWork(flow, p);
+}
+
+static void gym_cure(void *flow, unsigned id, unsigned status) {
+    BattleHandlerCureConditionParam *p = BattleHandler_PushWork(flow, BATTLE_HANDLER_CURE_CONDITION, id);
+    if (!p) return;
+    p->condition = status;
+    p->count = 1;
+    p->monIds[0] = id;
+    BattleHandler_PopWork(flow, p);
+}
+
+#ifdef GFR_INCLUDE_UNWRITTEN
+#define gym_clear clear_side_hazards
+static void gym_rocks(void *flow, unsigned id) {
+    BattleHandlerAddSideEffectParam *p = BattleHandler_PushWork(flow, BATTLE_HANDLER_ADD_SIDE_EFFECT, id);
+    if (!p) return;
+    p->side = GetOpposingSide(GetSideFromMonID(id));
+    p->effect = SIDE_CONDITION_STEALTH_ROCK;
+    p->cont = MakeConditionPermanent();
+    BattleHandler_PopWork(flow, p);
+}
+#endif
+#include "gym_field_events.h"
+static uint8_t gymRule;
+
 extern GameSystem *g_GameSystem;
 
 /* ============================================================================
@@ -178,6 +231,7 @@ void bb2_battle_init_state(void) {
     s_oppSuppress = FALSE;
     s_typeEffOneShot = 0;
     bb2_mega_init_battle();
+    gymRule = GFR_NONE;
     bb2_moves_init_battle();
 }
 
@@ -675,6 +729,8 @@ void bb2_battle_call_handlers_wrapped(BattleServerFlow *flow, u32 event, u32 fac
         coreFn(flow, event, factorType, checkSkip);
     }
 
+    if (factorType == BATTLE_EVENT_FACTOR_ALL && gymRule)
+        gym_event(flow, gymRule, event);
     if (event == BATTLE_EVENT_CALCULATION_DAMAGE && factorType == BATTLE_EVENT_FACTOR_ALL) {
         bb2_gym_field_apply_damage(flow);
     }
@@ -718,15 +774,16 @@ uint8_t bb2_gym_field_rule_for_mainmod(BattleMainModule *mainMod) {
     if (setup->trainers[3] != NULL) {
         t3 = (uint16_t)setup->trainers[3]->trainerId;
     }
-    return gfr_rule_for_trainers(t1, t3);
+    return gfr_for_battle(setup->fieldSituation.env.zoneId, t1, t3);
 }
 
 static uint32_t bb2_gym_field_eval_rule(uint8_t rule, BattleMon *atk, BattleMon *def,
-                                        uint16_t moveId, uint8_t moveType) {
+                                        uint16_t moveId, uint8_t moveType, int effectiveness) {
     GymFieldMoveCtx ctx;
     if (!gfr_rule_is_damage(rule) || moveId == 0u) {
         return GFR_RATIO_ONE;
     }
+    if (rule == GFR_BEDROCK && def && def->core.hp == def->core.maxHP && effectiveness >= 4) return 3072;
     MI_CpuFill8(&ctx, 0, sizeof(ctx));
     ctx.move_id       = moveId;
     ctx.move_type     = moveType;
@@ -754,21 +811,31 @@ static uint32_t bb2_gym_field_eval_rule(uint8_t rule, BattleMon *atk, BattleMon 
             }
         }
     }
+    if (atk && def) {
+        uint32_t ratio = gym_ratio(rule, atk->core.monId, def->core.monId, moveId,
+                                   moveType, PML_MoveGetParam(moveId, MOVE_PARAM_CATEGORY));
+        if (ratio != GFR_RATIO_ONE) return ratio;
+    }
     return gfr_damage_ratio(rule, &ctx);
 }
 
 uint32_t bb2_gym_field_eval_ratio(BattleMainModule *mainMod, BattleMon *atk, BattleMon *def,
-                                  uint16_t moveId, uint8_t moveType) {
+                                  uint16_t moveId, uint8_t moveType, int effectiveness) {
     uint8_t rule = bb2_gym_field_rule_for_mainmod(mainMod);
-    return bb2_gym_field_eval_rule(rule, atk, def, moveId, moveType);
+    return bb2_gym_field_eval_rule(rule, atk, def, moveId, moveType, effectiveness);
 }
 
 void bb2_gym_field_on_start_weather(BattleServerFlow *flow, u8 *weatherInOut) {
     uint8_t rule, w;
-    if (flow == NULL || weatherInOut == NULL || *weatherInOut != 0u) {
+    if (flow == NULL || weatherInOut == NULL) {
         return;
     }
     rule = bb2_gym_field_rule_for_mainmod(flow->mainModule);
+    gym_reset();
+    gymRule = rule;
+    if (rule == GFR_ELECTRIC_TERRAIN) bb2_terrain_set(flow, BB2_TERRAIN_ELECTRIC, 0xff);
+    if (rule == GFR_GRASSY_TERRAIN) bb2_terrain_set(flow, BB2_TERRAIN_GRASSY, 0xff);
+    if (rule == GFR_PSYCHIC_TERRAIN) bb2_terrain_set(flow, BB2_TERRAIN_PSYCHIC, 0xff);
     w = gfr_opening_weather(rule);
     if (w != 0u) {
         *weatherInOut = w;
@@ -782,6 +849,7 @@ BOOL bb2_gym_field_on_battle_start(BattleServerFlow *flow) {
         return FALSE;
     }
     rule = bb2_gym_field_rule_for_mainmod(flow->mainModule);
+    gym.opening = 0;
     msgId = gfr_start_msg_id(rule);
     if (msgId == 0u) {
         return FALSE;
@@ -810,7 +878,8 @@ void bb2_gym_field_apply_damage(BattleServerFlow *flow) {
     moveType = (u8)BattleEventVar_GetValue(BATTLE_EVAR_MOVE_TYPE);
     atk      = (atkId < 24u) ? GetBattleMon(flow, atkId) : NULL;
     def      = (defId < 24u) ? GetBattleMon(flow, defId) : NULL;
-    ratio    = bb2_gym_field_eval_rule(rule, atk, def, moveId, moveType);
+    ratio    = bb2_gym_field_eval_rule(rule, atk, def, moveId, moveType,
+                                         BattleEventVar_GetValue(BATTLE_EVAR_EFFECTIVENESS));
     if (ratio != GFR_RATIO_ONE) {
         BattleEventVar_MulValue(BATTLE_EVAR_RATIO, (s32)ratio);
     }

@@ -1,0 +1,317 @@
+[
+  {
+    "id": 1332,
+    "map": 473,
+    "x": 8,
+    "z": 14,
+    "name": "Cade",
+    "trainer_class": 2,
+    "prompt": "Can you break my guard?",
+    "pokemon": [
+      {
+        "species": "Sudowoodo",
+        "level": 63,
+        "ability": "Sturdy",
+        "ability_slot": 1,
+        "moves": [
+          "Stealth Rock",
+          "Rock Slide",
+          "Wood Hammer",
+          "Sucker Punch"
+        ]
+      },
+      {
+        "species": "Omastar",
+        "level": 64,
+        "ability": "Weak Armor",
+        "ability_slot": 2,
+        "moves": [
+          "Shell Smash",
+          "Surf",
+          "Power Gem",
+          "Ice Beam"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 1333,
+    "map": 427,
+    "x": 19,
+    "z": 8,
+    "name": "Marina",
+    "trainer_class": 29,
+    "prompt": "Can you wash away my spikes?",
+    "pokemon": [
+      {
+        "species": "Cloyster",
+        "level": 63,
+        "ability": "Skill Link",
+        "ability_slot": 1,
+        "moves": [
+          "Spikes",
+          "Icicle Spear",
+          "Rock Blast",
+          "Razor Shell"
+        ]
+      },
+      {
+        "species": "Tentacruel",
+        "level": 64,
+        "ability": "Clear Body",
+        "ability_slot": 1,
+        "moves": [
+          "Toxic Spikes",
+          "Sludge Wave",
+          "Scald",
+          "Rapid Spin"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 1334,
+    "map": 365,
+    "x": 5,
+    "z": 13,
+    "name": "Ellis",
+    "trainer_class": 52,
+    "prompt": "Can you ground my team?",
+    "pokemon": [
+      {
+        "species": "Magnezone",
+        "level": 63,
+        "ability": "Magnet Pull",
+        "ability_slot": 1,
+        "moves": [
+          "Flash Cannon",
+          "Discharge",
+          "Volt Switch",
+          "Reflect"
+        ]
+      },
+      {
+        "species": "Jolteon",
+        "level": 64,
+        "ability": "Volt Absorb",
+        "ability_slot": 1,
+        "moves": [
+          "Thunderbolt",
+          "Energy Ball",
+          "Hydro Pump",
+          "Volt Switch"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 1335,
+    "map": 395,
+    "x": 10,
+    "z": 17,
+    "name": "Fern",
+    "trainer_class": 49,
+    "prompt": "Who heals faster in the grass?",
+    "pokemon": [
+      {
+        "species": "Vileplume",
+        "level": 63,
+        "ability": "Effect Spore",
+        "ability_slot": 2,
+        "moves": [
+          "Giga Drain",
+          "Sludge Bomb",
+          "Moonlight",
+          "Stun Spore"
+        ]
+      },
+      {
+        "species": "Victreebel",
+        "level": 64,
+        "ability": "Corrosion",
+        "ability_slot": 2,
+        "moves": [
+          "Power Whip",
+          "Poison Jab",
+          "Sucker Punch",
+          "Swords Dance"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 1336,
+    "map": 410,
+    "x": 5,
+    "z": 24,
+    "name": "Inez",
+    "trainer_class": 52,
+    "prompt": "Can you stop a fast attacker?",
+    "pokemon": [
+      {
+        "species": "Hypno",
+        "level": 63,
+        "ability": "Bad Dreams",
+        "ability_slot": 1,
+        "moves": [
+          "Hypnosis",
+          "Psychic",
+          "Focus Blast",
+          "Shadow Ball"
+        ]
+      },
+      {
+        "species": "Espeon",
+        "level": 64,
+        "ability": "Magic Bounce",
+        "ability_slot": 1,
+        "moves": [
+          "Psychic",
+          "Thunderbolt",
+          "Power Gem",
+          "Reflect"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 1337,
+    "map": 496,
+    "x": 5,
+    "z": 38,
+    "name": "Beau",
+    "trainer_class": 49,
+    "prompt": "Which stat rises first?",
+    "pokemon": [
+      {
+        "species": "Arcanine",
+        "level": 63,
+        "ability": "Intimidate",
+        "ability_slot": 1,
+        "moves": [
+          "Roar",
+          "Flare Blitz",
+          "Crunch",
+          "Will-O-Wisp"
+        ]
+      },
+      {
+        "species": "Gyarados",
+        "level": 64,
+        "ability": "Intimidate",
+        "ability_slot": 1,
+        "moves": [
+          "Wave Crash",
+          "Drill Peck",
+          "Power Whip",
+          "Mega Kick"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 1338,
+    "map": 496,
+    "x": 2,
+    "z": 23,
+    "name": "Vera",
+    "trainer_class": 2,
+    "prompt": "Can you keep your boosts?",
+    "pokemon": [
+      {
+        "species": "Crobat",
+        "level": 63,
+        "ability": "Infiltrator",
+        "ability_slot": 1,
+        "moves": [
+          "Brave Bird",
+          "Cross Poison",
+          "U-turn",
+          "Taunt"
+        ]
+      },
+      {
+        "species": "Milotic",
+        "level": 64,
+        "ability": "Marvel Scale",
+        "ability_slot": 1,
+        "moves": [
+          "Haze",
+          "Scald",
+          "Recover",
+          "Ice Beam"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 1339,
+    "zone": 1076,
+    "x": 13,
+    "z": 24,
+    "name": "Ferris",
+    "trainer_class": 2,
+    "prompt": "Can you break Sturdy?",
+    "pokemon": [
+      {
+        "species": "Magnemite",
+        "level": 30,
+        "ability": "Magnet Pull",
+        "ability_slot": 1,
+        "moves": [
+          "Thunder Wave",
+          "Volt Switch",
+          "Mirror Shot",
+          "SonicBoom"
+        ]
+      },
+      {
+        "species": "Skarmory",
+        "level": 31,
+        "ability": "Sturdy",
+        "ability_slot": 1,
+        "moves": [
+          "Steel Wing",
+          "Drill Peck",
+          "Spikes",
+          "Roost"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 1340,
+    "zone": 1076,
+    "x": 15,
+    "z": 17,
+    "name": "Zinc",
+    "trainer_class": 52,
+    "prompt": "Try a special attack!",
+    "pokemon": [
+      {
+        "species": "Magneton",
+        "level": 30,
+        "ability": "Magnet Pull",
+        "ability_slot": 1,
+        "moves": [
+          "Flash Cannon",
+          "Volt Switch",
+          "Discharge",
+          "Tri Attack"
+        ]
+      },
+      {
+        "species": "Steelix",
+        "level": 31,
+        "ability": "Sturdy",
+        "ability_slot": 1,
+        "moves": [
+          "Rock Slide",
+          "Bulldoze",
+          "Iron Tail",
+          "Curse"
+        ]
+      }
+    ]
+  }
+]

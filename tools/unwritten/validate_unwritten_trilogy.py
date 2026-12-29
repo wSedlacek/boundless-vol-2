@@ -30,7 +30,7 @@ UNWRITTEN_SRC = ROOT / "compat" / "unwritten" / "src"
 
 from tools.unwritten.team_design import challenge_roster, odd_double, odd_doubles  # noqa: E402
 from tools.unwritten import build_dex_manifest, kanto_region, placements, team_laws, wild_laws  # noqa: E402
-from tools.unwritten.teams import campaign_trainers, johto_extra_trainers, kanto_trainers  # noqa: E402
+from tools.unwritten.teams import campaign_trainers, gym_partners, johto_extra_trainers, kanto_trainers  # noqa: E402
 from tools.unwritten.base_lib import (  # noqa: E402
     BANNED_ITEMS,
     BANNED_MOVES,
@@ -669,6 +669,12 @@ def validate_all() -> list[str]:
     kanto = {t["id"]: t for t in kanto_trainers()}
     kanto_region.interior_cast(kanto.values())
     johto_extra = {t["id"]: t for t in johto_extra_trainers()}
+    for trainer in gym_partners():
+        kanto_region.check_challenger(trainer)
+        _audit_trainer_roster_doctrine(
+            f"Gym partner {trainer['id']}", trainer['pokemon'], is_boss=False, battle_format="Single",
+            move_cats=move_cats, sp_abs=sp_abs, known_stones=all_known_stones, errors=errors,
+        )
     for trainer in (*kanto.values(), *johto_extra.values()):
         region = 'Johto' if trainer['id'] in johto_extra else "Kanto"
         if region == "Johto":

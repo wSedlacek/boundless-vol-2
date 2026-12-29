@@ -720,7 +720,7 @@ static u32 adjust_switch_move_power(BattleClient *client, BattleMon *candMon, Ba
     }
 
     {
-        uint32_t gfr = bb2_gym_field_eval_ratio(sf->mainModule, candMon, enemyMon, (uint16_t)moveId, (uint8_t)moveType);
+        uint32_t gfr = bb2_gym_field_eval_ratio(sf->mainModule, candMon, enemyMon, (uint16_t)moveId, (uint8_t)moveType, eff);
         if (gfr != GFR_RATIO_ONE) {
             val = (u32)(((uint64_t)val * (uint64_t)gfr) >> 12);
         }
