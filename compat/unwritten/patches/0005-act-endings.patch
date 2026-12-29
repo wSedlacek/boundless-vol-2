@@ -434,7 +434,7 @@ index 54fe0e7724..2478d9d54e 100644
  }
  
 diff --git a/src/system/game/game_boot_proc.c b/src/system/game/game_boot_proc.c
-index 9aff1cef15..ca74f1b27f 100644
+index 2f039f72ba..621d9a82ae 100644
 --- a/src/system/game/game_boot_proc.c
 +++ b/src/system/game/game_boot_proc.c
 @@ -26,6 +26,10 @@ const GameProcFunctions EVENT_TITLE_FUNCS = {

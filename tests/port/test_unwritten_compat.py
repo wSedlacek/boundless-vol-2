@@ -2473,8 +2473,12 @@ int main(void) {
 
         # 3-sequence BW1 sprite (Bianca): seq 0 = intro, seq 1 & seq 2 = post-battle static.
         bianca = make_nmar([(2, 0, 4), (1, 1, 164), (2, 2, 4)])
+        normalized = normalize_bw1_trainer_nmar(bianca)
+        seq_base = 24 + struct.unpack_from("<I", normalized, 28)[0]
+        offsets = [struct.unpack_from("<I", normalized, seq_base + i * 16 + 12)[0] for i in range(3)]
+        self.assertEqual(len(set(offsets)), 3)
         self.assertEqual(
-            read_seqs(normalize_bw1_trainer_nmar(bianca)),
+            read_seqs(normalized),
             [(1, 1, 164), (2, 2, 4), (2, 2, 4)],
         )
 

@@ -1142,8 +1142,15 @@ def normalize_bw1_trainer_nmar(blob: bytes) -> bytes:
     out[seq_base : seq_base + 16] = intro
     out[seq_base + 16 : seq_base + 32] = post_battle
     if num_seq >= 3:
-        # `trainer_slide_in` plays seq 2 right before `TrainerMove` sets seq 1.
-        out[seq_base + 32 : seq_base + 48] = post_battle
+        # The SDK relocates frame pointers in place once per sequence. Give
+        # TrainerMove its own copy of the slide-in pose in the unused first slot.
+        frame_base = 24 + struct.unpack_from("<I", blob, 32)[0]
+        first, post = (struct.unpack_from("<I", seq, 12)[0] for seq in (seqs[0], post_battle))
+        if (struct.unpack_from("<H", seqs[0])[0] != 1 or struct.unpack_from("<H", post_battle)[0] != 1
+                or first == post or frame_base + max(first, post) + 8 > len(blob)):
+            raise ValueError("Expected separate static BW1 trainer poses")
+        out[frame_base + first : frame_base + first + 8] = blob[frame_base + post : frame_base + post + 8]
+        struct.pack_into("<I", out, seq_base + 16 + 12, first)
     return bytes(out)
 
 
