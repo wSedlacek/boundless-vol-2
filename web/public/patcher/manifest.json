@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-29T19:35:52Z",
+  "updatedAt": "2026-12-29T19:47:22Z",
   "baseUrl": "",
   "releases": [
     {
@@ -24,7 +24,7 @@
         "downloadUrl": "https://magickappy.github.io/boundless-black-2/download/",
         "downloadLabel": "Boundless Black 2 Download"
       },
-      "builtAt": "2026-12-29T19:35:52Z",
+      "builtAt": "2026-12-29T19:47:22Z",
       "outputFilename": "bb2_vol1-alpha.nds",
       "outputSize": 528925696,
       "outputSha256": "6dcc749e85edb11fad2674ffcca4e0d1c58b6860d71b550e869cc726cd09ce49",
@@ -75,47 +75,47 @@
         "downloadUrl": "https://magickappy.github.io/boundless-black-2/download/",
         "downloadLabel": "Boundless Black 2 Download"
       },
-      "builtAt": "2026-12-29T19:35:52Z",
+      "builtAt": "2026-12-29T19:47:22Z",
       "outputFilename": "bb2_vol1-alpha.cia",
       "outputSize": 517256128,
-      "outputSha256": "5811edfddce597e37055268a947a894950f908ec51870578b24a34b90e30edf2",
+      "outputSha256": "9f4d7092caee5016c8b71c80e24a66458d7e96b81f2037b5a5bcf3a5a0f01423",
       "expectedInputTitle": "Pok\u00e9mon Black 2 (USA, Europe).nds",
       "expectedInputGameCode": "IREO",
       "expectedInputSize": 536870912,
       "expectedInputSha256": "2e6b2415354aa41471bc7617068dce059a59931bf5c4348a264f8043f297683a",
-      "patchSize": 87993669,
-      "patchUncompressedSize": 94909496,
-      "patchSha256": "3b2de9ed04224deb2a3203fd3ff269e35b1238b35c900d6f5304d3aefbbd13c9",
+      "patchSize": 88008274,
+      "patchUncompressedSize": 94923496,
+      "patchSha256": "2ad73c0f33c340d7bf59247d063c9812cc5906fd56bf98add1061e5abde3d30d",
       "parts": [
         {
-          "url": "/patcher/standard/2abd76df789087b2300d0949904f8ca48a981b5d6d6924357875a9d46472ed5c.bin",
+          "url": "/patcher/standard/c7b86f8a34180ecb0565e7273e83e59ea5583395ef8f3749b2b670640968563f.bin",
           "size": 16777216,
-          "sha256": "2abd76df789087b2300d0949904f8ca48a981b5d6d6924357875a9d46472ed5c"
+          "sha256": "c7b86f8a34180ecb0565e7273e83e59ea5583395ef8f3749b2b670640968563f"
         },
         {
-          "url": "/patcher/standard/ce06c2ffeb8fbde908b89366e8a34741846e2a470ab838724509e77fcb7a527b.bin",
+          "url": "/patcher/standard/cd8270b2869e99c1fc2f28acc22c0053203d2175b88cb0f8a611766a0c8e02b8.bin",
           "size": 16777216,
-          "sha256": "ce06c2ffeb8fbde908b89366e8a34741846e2a470ab838724509e77fcb7a527b"
+          "sha256": "cd8270b2869e99c1fc2f28acc22c0053203d2175b88cb0f8a611766a0c8e02b8"
         },
         {
-          "url": "/patcher/standard/67cf6c38317e5f7899af1735135785ff39c2b09b683ab0aade1f4a924dfa49f2.bin",
+          "url": "/patcher/standard/5a518640ccb80fcb1cb7ee0f2765f31ae9953fbea8798a63b0571f296962c321.bin",
           "size": 16777216,
-          "sha256": "67cf6c38317e5f7899af1735135785ff39c2b09b683ab0aade1f4a924dfa49f2"
+          "sha256": "5a518640ccb80fcb1cb7ee0f2765f31ae9953fbea8798a63b0571f296962c321"
         },
         {
-          "url": "/patcher/standard/9eea1b43d17e65cfbf74dd340d959360533d535fc8475e37c0c971fb98f5015b.bin",
+          "url": "/patcher/standard/53c509cfc46b6b3229e905faf321007d6535ae0a547464e5620c924d9caaafda.bin",
           "size": 16777216,
-          "sha256": "9eea1b43d17e65cfbf74dd340d959360533d535fc8475e37c0c971fb98f5015b"
+          "sha256": "53c509cfc46b6b3229e905faf321007d6535ae0a547464e5620c924d9caaafda"
         },
         {
-          "url": "/patcher/standard/3d9dcf97b151009bb474de84e16489448367ce3dbcd2026571c1f2225f7f0b2a.bin",
+          "url": "/patcher/standard/c84b2c7fde8f62186ff388b5d82503544d2ec88ede9568749e34a511118294e9.bin",
           "size": 16777216,
-          "sha256": "3d9dcf97b151009bb474de84e16489448367ce3dbcd2026571c1f2225f7f0b2a"
+          "sha256": "c84b2c7fde8f62186ff388b5d82503544d2ec88ede9568749e34a511118294e9"
         },
         {
-          "url": "/patcher/standard/169852232c6afd60aa99a2c485a1f6f0781607397b463daa4fa93aaacfe27231.bin",
-          "size": 4107589,
-          "sha256": "169852232c6afd60aa99a2c485a1f6f0781607397b463daa4fa93aaacfe27231"
+          "url": "/patcher/standard/c63e223a464a0a3035a4379bfa7adebe7a9fae23164bc58f29b73a86391391b5.bin",
+          "size": 4122194,
+          "sha256": "c63e223a464a0a3035a4379bfa7adebe7a9fae23164bc58f29b73a86391391b5"
         }
       ],
       "badge": "Alpha",
