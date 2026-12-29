@@ -1,3 +1,4 @@
+import { story } from './campaign-story';
 import data from '../../../research/snapshots/methodology_snapshot.json';
 
 export const findings = [
@@ -243,8 +244,9 @@ export const laws = [
     title: 'What makes the Leader’s strongest Pokémon dangerous?',
     summary:
       'We compare the levels and roles of each team member. Earlier Pokémon can slow you down or wear you out, leaving the Leader’s strongest attacker in a better position.',
-    example:
-      'On Normal, Cheren has a level 11 Patrat, a level 12 Stufful and a level 14 Lillipup. Your limit is 13, so it helps to keep a healthy teammate ready for Lillipup.',
+    get example() {
+      return story('cherenLevels');
+    },
     check:
       'We compare the final Pokémon on each major opponent’s team with the rest of the party and with your current level limit.',
     tests: [
@@ -465,14 +467,12 @@ export const cheren = [
   {
     mode: 'Normal',
     id: 156,
-    takeaway:
-      'Patrat can raise its Attack with Work Up. Stufful’s Mach Punch usually goes first, so keep a weakened Pokémon out of its way. When Lillipup comes in, try to have a teammate ready to attack immediately. Otherwise Lillipup can use the turn you spend switching to raise its Attack.',
+    takeaway: 'cherenNormal',
   },
   {
     mode: 'Challenge',
     id: 764,
-    takeaway:
-      'On Challenge, Aipom can use Fake Out on its first turn to make your Pokémon flinch. The bigger risk comes after you knock out Stufful. Lillipup’s Retaliate has twice its usual power on the turn after a teammate faints, so choose carefully who finishes that fight.',
+    takeaway: 'cherenChallenge',
   },
 ] as const;
 

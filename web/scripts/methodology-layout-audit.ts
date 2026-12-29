@@ -15,21 +15,20 @@ interface TrainerMon {
 }
 
 interface TrainerEntry {
-  readonly id: number;
   readonly pokemon: ReadonlyArray<TrainerMon>;
 }
 
 const snapshot = JSON.parse(
   readFileSync(new URL('../../research/snapshots/methodology_snapshot.json', import.meta.url), 'utf8'),
 ) as MethodologySnapshot;
-const { trainers } = JSON.parse(
-  readFileSync(new URL('../../data/unwritten/base/trainers_unova.json', import.meta.url), 'utf8'),
-) as { readonly trainers: ReadonlyArray<TrainerEntry> };
+const trainers = JSON.parse(
+  readFileSync(new URL('../../data/unwritten/trainer_teams.json', import.meta.url), 'utf8'),
+) as Record<number, TrainerEntry>;
 const cherenIds = [156, 764];
 const cherenTeams = cherenIds.map((id) => {
-  const team = trainers.find((t) => t.id === id);
-  assert.ok(team, `Missing trainer ${id} in trainers_unova.json`);
-  return team;
+  const team = trainers[id];
+  assert.ok(team, `Missing trainer ${id} in trainer_teams.json`);
+  return { id, ...team };
 });
 const expectedItems = cherenTeams.reduce((n, team) => n + team.pokemon.filter((p) => p.item).length, 0);
 const expectedMoves = cherenTeams.reduce((n, team) => n + team.pokemon.reduce((m, p) => m + p.moves.length, 0), 0);
@@ -222,7 +221,7 @@ const runAudit = async (browser: Browser, baseURL: string): Promise<void> => {
           heading.y >= bar.y + ((await picker.isVisible()) ? bar.height : 0) && heading.y < 260,
           'heading obscured at ' + width,
         );
-        const search = article.getByRole('searchbox', { name: 'Search design laws' });
+        const search = article.getByRole('searchbox', { name: 'Search design rules' });
         await search.fill('14');
         const results = article.locator('#methodology-laws button[aria-expanded]');
         assert.equal(await results.count(), 1);

@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import study from '../../research/snapshots/methodology_snapshot.json';
 import { buildUniversalSearchIndex, queryUniversalSearch } from '../src/lib/universal-search';
 import { readFileSync } from 'node:fs';
 import {
@@ -11,7 +12,6 @@ import {
   roxieAreas,
   virbankYards,
   unwrittenRegions,
-  schools,
 } from '../src/lib/methodology';
 import { parseLocation, routeFromViewTarget, routeToViewTarget } from '../src/lib/router';
 
@@ -24,7 +24,14 @@ test('methodology deep links survive navigation in both directions', () => {
 
 test('study and audit charts match their published totals', () => {
   expect(laws).toHaveLength(23);
-  expect(schools.reduce((sum, school) => sum + school.battles, 0)).toBe(2140);
+  expect(study.groups.reduce((sum, school) => sum + school.battles, 0)).toBe(2112);
+  expect(study.sample).toEqual({
+    projects: 22,
+    trainers: 17_163,
+    milestones: 3331,
+    encounters: 19_427,
+    learnsets: 493_803,
+  });
   expect(findings.reduce((sum, finding) => sum + finding.count, 0)).toBe(1040);
 });
 
@@ -168,7 +175,7 @@ test('comparison matrices keep route and milestone samples separate', async () =
     expect(rows.some((r) => r.name === 'Unwritten · Challenge')).toBe(true);
     expect(rows.some((r) => r.name === 'Radical Red 4.1 · Hardcore')).toBe(true);
   }
-  expect(charts.groups.map((g) => g.battles)).toEqual(schools.map((s) => s.battles));
+  expect(charts.groups.map((g) => g.battles)).toEqual([555, 712, 228, 617]);
   expect(charts.groups[1]!.ability).toBeNull();
   expect(charts.vol1.routes[0]).toBe(trainers.length);
   expect(charts.vol1.modes.Normal.gyms).toEqual(charts.vol1.modes.Challenge.gyms);

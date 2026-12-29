@@ -238,7 +238,6 @@
   }
   .example h3,
   .reading h3 {
-    font-size: 14px;
     margin: 0 0 6px;
   }
   .example p,
@@ -300,7 +299,7 @@
   }
   .principles h3 {
     grid-column: 1/-1;
-    font: 750 1.125rem/1.25 var(--font-display);
+    font-family: var(--font-display);
     margin: 6px 0 3px;
   }
   .principles a {

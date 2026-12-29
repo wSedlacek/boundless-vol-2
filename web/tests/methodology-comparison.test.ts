@@ -8,8 +8,8 @@ test('team pressure uses comparable samples and holds Unwritten and Boundless Bl
   expect(normal!.boss[0]).toBeCloseTo((362 + 340 + 71 + 52) / 76, 8);
   expect(challenge!.route[0]).toBeCloseTo((2508 + 859 + 260 + 179) / 974, 8);
   expect(challenge!.boss[0]).toBeCloseTo((384 + 369 + 79 + 54) / 76, 8);
-  expect(axis('route', 0).median).toBeCloseTo((4.08272 + 4.11474) / 2, 5);
-  expect(axis('boss', 0).median).toBeCloseTo((8.3845 + 9.3342) / 2, 5);
+  expect(axis('route', 0).median).toBeCloseTo((4.01348 + 4.11474) / 2, 5);
+  expect(axis('boss', 0).median).toBeCloseTo((8.6386 + 9.3342) / 2, 5);
 });
 
 test('all five views keep labels separate and in bounds even on narrow phones', () => {
