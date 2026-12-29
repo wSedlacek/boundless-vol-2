@@ -150,6 +150,7 @@ Read the matching doc before changing code in that area; review enforces them.
 | `headless-nds-testing` | NDS libretro melonDS DS scenarios, RAM inspection, or `battle_lab.py` |
 | `headless-replays` | Hidden Azahar 3DS replays, OTel telemetry, or widescreen routes |
 | `vol2-and-guide` | Editing `data/vol2/*.json` or `data/vol3/*.json`, doctrine checks, or `web/` companion |
+| `bgm-scoring` | Scoring cutscenes, setting zone/battle BGM, or auditing soundtrack usage across Vol. III |
 | `strategy-guide-preview` | Starting or visually inspecting the Strategy Guide dev/preview server |
 | `svelte-code-writer` / `svelte-core-bestpractices` | Creating, editing, or reviewing `.svelte` or `.svelte.ts` modules |
 

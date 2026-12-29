@@ -151,13 +151,27 @@ BGM_COLRESS = 1238
 BGM_SHADOW_TRIAD = 1239
 BGM_GHETSIS = 1093                 # Ghetsis in person, nobody else
 BGM_PLASMA = 1266                  # Neo Team Plasma
-BGM_ROCKET = 2460                  # Rocket's Grunts and Proton
-BGM_GIOVANNI = 2461                # Rocket Hideout: Giovanni, and the zones Rocket runs in Kanto
-BGM_SILVER = 2477
-BGM_HO_OH = 2435
+BGM_TROUBLE = 3015                 # BW1's urgent crisis theme: ambushes, roadblocks, Proton
+BGM_ROCKET = 2460                  # Short Rocket eye-contact sting ONLY (never stretch over full scenes)
+BGM_GIOVANNI = 2461                # Rocket Hideout: Giovanni in person & Silph Co.
+BGM_SILVER = 2477                  # Hostile Silver (Johto clashes only)
+BGM_HG_SILVER_ALLY = 3115          # HGSS Silver Returns (post-turn ally; connected/HG builds only)
+BGM_HO_OH = 2435                   # Ho-Oh battle theme (never use for dialogue)
+BGM_BELLCHIME = 2418               # Bellchime Trail: sacred Ho-Oh arrival / Bell Tower dialogue
+BGM_BELL_TOWER = 2419              # Bell Tower ambiance (restores Bell Tower Roof map BGM off Emotion)
+BGM_KIMONO_DANCE = 2448            # Ecruteak Dance Theater ceremony
+BGM_SINJOH_RUINS = 2478            # Haunting Celebi / shrine time-anomaly theme
 BGM_SNOW = 1079                    # Giant Chasm's own song: the frozen Unova heard through the shrine and the door
-BGM_KANTO = 2462
-BGM_EMOTION = 1095                 # one goodbye per act
+BGM_FROZEN_UNOVA = 1241            # BW2 Frozen Opelucid: frozen Unova crisis cue
+BGM_COLD_STORAGE = 1077            # Dim industrial stronghold (Power Plant guard room / fallback)
+BGM_ANCIENT = 1094                 # Quiet mythic tension (Silph Co. three years ago)
+BGM_JOHTO_GYM = 2438               # Gen 2 Gym interior (standalone Kanto Gym fallback)
+BGM_HG_GYM = 3091                  # Authentic HGSS Gym interior (connected/HG builds)
+BGM_HG_RADIO_TAKEOVER = 3120       # HGSS Rocket occupation theme (connected/HG Power Plant)
+BGM_KANTO = 2462                   # Route 27
+BGM_LEADERS_UNITE = 3014           # BW1 Gym Leaders Unite: Kanto waking up
+BGM_EMOTION = 1095                 # strict cap: at most once per act, never as a zone BGM or over exposition/travel
+BGM_EPILOGUE = 1242                # warm aftermath / journey home (distinct from BGM_EMOTION)
 SPECIES_CELEBI = 251
 
 # ---------------------------------------------------------------------------
@@ -1972,12 +1986,123 @@ def run_vol3_scene_audit() -> list[SceneAuditReport]:
     return reports
 
 
+def run_vol3_bgm_audit() -> dict[str, Any]:
+    """Audit BGM usage across all Vol. III story scripts (Unova/Johto/Kanto/Finale) and patched zone headers."""
+    from collections import Counter
+    import re
+    import ndspy.narc
+    import ndspy.rom
+    from tools import workspace
+    from tools.vol3 import kanto as vol3_kanto
+    from tools.vol3.build_vol3_pak import ZONE_STRUCT, _read_sdat_symb_list
+
+    story_files = (
+        ROOT / "tools/vol3/story_scripts.py",
+        ROOT / "tools/vol3/story_act3_expansion.py",
+        ROOT / "tools/vol3/story_johto_siege.py",
+        ROOT / "tools/vol3/kanto.py",
+        ROOT / "tools/vol3/story_finale.py",
+    )
+    const_map = {k: v for k, v in globals().items() if k.startswith("BGM_") and isinstance(v, int)}
+    calls: dict[str, list[str]] = {}
+    counts: Counter[str] = Counter()
+    for path in story_files:
+        for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            m = re.search(r"sb\w*\.(bgm|bgm_silence)\(([^)]*)\)", line)
+            if not m:
+                continue
+            key = "BGM_SILENCE" if m.group(1) == "bgm_silence" else m.group(2).split(",")[0].strip()
+            counts[key] += 1
+            calls.setdefault(key, []).append(f"{path.name}:{lineno}")
+
+    warnings: list[str] = []
+    if counts.get("BGM_EMOTION", 0) > 1:
+        warnings.append(
+            f"BGM_EMOTION (1095) called {counts['BGM_EMOTION']} times in Act III scripts "
+            f"({', '.join(calls.get('BGM_EMOTION', ()))}); max 1 per act."
+        )
+    if counts.get("BGM_ROCKET", 0) > 2:
+        warnings.append(
+            f"BGM_ROCKET (2460, short eye-contact loop) called {counts['BGM_ROCKET']} times "
+            f"({', '.join(calls.get('BGM_ROCKET', ()))}); max 2 brief stings."
+        )
+    if counts.get("BGM_HO_OH", 0) > 0:
+        warnings.append(
+            f"BGM_HO_OH (2435, boss battle theme) used in dialogue scripts "
+            f"({', '.join(calls.get('BGM_HO_OH', ()))}); use BGM_BELLCHIME/BGM_BELL_TOWER/BGM_SINJOH_RUINS."
+        )
+    story_new_zone_bgms = Counter(
+        bgm for zid, (_, bgm, _) in vol3_kanto.NEW_ZONES.items()
+        if zid not in {g.zone for g in vol3_kanto.KANTO_GYMS}
+    )
+    if story_new_zone_bgms.get(BGM_GIOVANNI, 0) > 1:
+        warnings.append(
+            f"BGM_GIOVANNI (2461) assigned to {story_new_zone_bgms[BGM_GIOVANNI]} Kanto story zones; max 1."
+        )
+    for g in vol3_kanto.KANTO_GYMS:
+        if vol3_kanto.NEW_ZONES[g.zone][1] == BGM_KANTO:
+            warnings.append(f"Kanto Gym zone {g.zone} ({g.place}) uses Route 27 (BGM_KANTO) instead of Gym BGM.")
+
+    zone_emotion_leaks: list[int] = []
+    bb2_path = workspace.find_boundless_black2()
+    if bb2_path is not None and bb2_path.exists():
+        rom = ndspy.rom.NintendoDSRom.fromFile(str(bb2_path))
+        seqs = _read_sdat_symb_list(rom.files[rom.filenames.idOf("swan_sound_data.sdat")], 0)
+        zone_data = ndspy.narc.NARC(rom.files[rom.filenames.idOf("a/0/1/2")]).files[0]
+        scr_narc = ndspy.narc.NARC(rom.files[rom.filenames.idOf("a/0/5/6")])
+        txt_narc = ndspy.narc.NARC(rom.files[rom.filenames.idOf("a/0/0/3")])
+        ent_narc = ndspy.narc.NARC(rom.files[rom.filenames.idOf("a/1/2/6")])
+        place_ids = {name: 0 for _, _, name in vol3_kanto.NEW_ZONES.values()}
+        patched_zones = vol3_kanto.patch_zone_bgms(
+            vol3_kanto.add_new_zones(
+                list(scr_narc.files), list(txt_narc.files), list(ent_narc.files), zone_data, place_ids
+            )
+        )
+        n_zones = len(patched_zones) // ZONE_STRUCT.size
+        for zid in range(1024, n_zones):
+            hdr = ZONE_STRUCT.unpack_from(patched_zones, zid * ZONE_STRUCT.size)
+            if BGM_EMOTION in hdr[7:11]:
+                zone_emotion_leaks.append(zid)
+                warnings.append(
+                    f"Zone {zid} header leaks BGM_EMOTION ({BGM_EMOTION} {seqs.get(BGM_EMOTION, '')}) as map BGM."
+                )
+
+    return {
+        "counts": dict(counts.most_common()),
+        "ids": {k: const_map.get(k) for k in counts},
+        "calls": calls,
+        "zone_emotion_leaks": zone_emotion_leaks,
+        "warnings": warnings,
+    }
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="cmd", required=True)
     p_audit = sub.add_parser("audit", help="Audit all Vol. III field cutscenes against real ROM maps")
     p_audit.add_argument("--json", action="store_true", help="Emit JSON output")
+    p_bgm = sub.add_parser("bgm-audit", help="Audit BGM usage budgets and zone-header leaks across Vol. III")
+    p_bgm.add_argument("--json", action="store_true", help="Emit JSON output")
     args = parser.parse_args(argv)
+
+    if args.cmd == "bgm-audit":
+        res = run_vol3_bgm_audit()
+        if args.json:
+            print(json.dumps(res, indent=2))
+        else:
+            print(f"{'Track':<20} {'ID':>5} {'Calls':>5}  Locations")
+            print("-" * 78)
+            for k, cnt in res["counts"].items():
+                tid = res["ids"].get(k) or ""
+                locs = ", ".join(res["calls"][k][:4])
+                if len(res["calls"][k]) > 4:
+                    locs += f" (+{len(res['calls'][k]) - 4} more)"
+                print(f"{k:<20} {str(tid):>5} {cnt:>5}  {locs}")
+            if res["warnings"]:
+                print("\nBGM WARNINGS:")
+                for w in res["warnings"]:
+                    print(f"  [BGM] {w}")
+        return 1 if res["warnings"] else 0
 
     if args.cmd == "audit":
         reports = run_vol3_scene_audit()
