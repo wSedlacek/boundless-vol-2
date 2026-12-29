@@ -610,7 +610,7 @@ int main(void) {
         self.assertIn("bb2_battle_resolve_def_3d_bg", col_c)
         self.assertIn("bb2_col_default_options", col_c)
         col_h = (ROOT / "compat/boundless-b2/src/bb2_collection.h").read_text()
-        self.assertIn("BB2_3D_BACKDROPS_DEFAULT_ON", col_h)
+        self.assertIn("0x1721", col_h)
         self.assertIn("BB2_COL_OPT_3D_BACKDROPS_OFF", col_h)
         p0009 = (ROOT / "compat/boundless-b2/patches/0009-ui-bag-menus-intro-and-facilities.patch").read_text()
         self.assertIn("ConfigPanel_IsOptionHidden", p0009)

@@ -40,7 +40,7 @@ index d7da650b75..dc90275372 100644
  
  void SaveBattleFieldStatus(BattleFieldStatus *status, GameData *gameData, Field *field);
 diff --git a/port/game/src/bb2_collection.c b/port/game/src/bb2_collection.c
-index e431f9fc64..60243801ee 100644
+index 8bae63182c..81a42e7f95 100644
 --- a/port/game/src/bb2_collection.c
 +++ b/port/game/src/bb2_collection.c
 @@ -28,6 +28,7 @@
@@ -51,7 +51,7 @@ index e431f9fc64..60243801ee 100644
  
  #include <string.h>
  
-@@ -707,6 +708,7 @@ void bb2_battle_resolve_def_3d_bg(const void *bgTableBytes, u32 tableSize,
+@@ -694,6 +695,7 @@ void bb2_battle_resolve_def_3d_bg(const void *bgTableBytes, u32 tableSize,
      u8 fieldId = *ioFieldId;
      u8 fieldSeason = *ioFieldSeason;
      u8 stageId = *ioStageId;

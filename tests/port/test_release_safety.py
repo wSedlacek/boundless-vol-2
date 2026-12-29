@@ -168,7 +168,7 @@ class ReleaseSafetyTests(unittest.TestCase):
                     (root / name).write_bytes(data)
                     url = f"./patcher/releases/test/{name}"
                     manifest["releases"].append({
-                        "volume": volume, "platform": platform, "has3dBackgrounds": False, "builtAt": "now",
+                        "volume": volume, "platform": platform, "builtAt": "now",
                         "patchSha256": digest, "patchSize": len(data),
                         "parts": [{"url": url, "size": len(data), "sha256": digest}],
                     })
