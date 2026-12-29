@@ -24,6 +24,7 @@ Put new behavior in `src/vol3_*.c` and keep a patch to the hook that calls it. T
 | `0023` | Dynamic Black 2 / White 2 version-exclusive world, gimmick, and ending features |
 | `0024` | Battle Factory rental levels |
 | `0025` | Veilstone slot machine bonus rounds and prize eligibility |
+| `0026` | Style Case Bag, field rewards, player graphics and challenge battles |
 
 
 ### Local title assets

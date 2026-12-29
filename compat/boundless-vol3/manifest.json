@@ -31,7 +31,8 @@
     "patches/0022-vol3-act3-hm-gates.patch",
     "patches/0023-vol3-version-exclusive-features.patch",
     "patches/0024-sinnoh-factory-level.patch",
-    "patches/0025-veilstone-slots.patch"
+    "patches/0025-veilstone-slots.patch",
+    "patches/0026-style-case.patch"
   ],
   "files": [
     {
@@ -209,6 +210,14 @@
     {
       "src": "src/vol3_livesync.c",
       "dst": "port/game/src/vol3_livesync.c"
+    },
+    {
+      "src": "src/vol3_style.c",
+      "dst": "port/game/src/vol3_style.c"
+    },
+    {
+      "src": "src/vol3_style.h",
+      "dst": "include/vol3_style.h"
     }
   ]
 }

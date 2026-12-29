@@ -2284,6 +2284,8 @@ def build_vol3_pak(
 
     # Collect all NitroFS files in Vol. 2's file ID space and write the 3DS `.pak`
     stats["dynamic_title_screens"] = pack_vol3_dynamic_title_screens(vol2, bw1)
+    from tools.vol3 import style_case
+    stats["style_case"] = style_case.install(vol2)
 
     def collect_nitrofs(folder, prefix: str, out_triples: list[tuple[int, str, bytes]]):
         for fn in folder.files:
