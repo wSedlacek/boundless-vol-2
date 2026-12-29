@@ -216,4 +216,33 @@ static inline uint8_t unwritten_regional_scene(uint16_t zone, unsigned terrain, 
     return 0;
 }
 
+// Trainers can challenge from the path beside the encounter tiles. Only the
+// scenery borrows nearby terrain, never the battle rules or the pedestal.
+static inline uint8_t unwritten_trainer_scene(uint16_t zone, unsigned terrain, unsigned season)
+{
+    enum UnwrittenLandscape area = unwritten_landscape(zone);
+    switch (terrain) {
+    case 0: case 1: case 2: case 4: case 5: case 17: // grass, paths, puddles and fallen leaves
+        if (zone == 1053) terrain = 6; // Lake of Rage shoreline
+        else if (area == UNWRITTEN_BG_CAVERN) terrain = 10;
+        else if (area == UNWRITTEN_BG_MARSH) terrain = 9;
+        else if (area == UNWRITTEN_BG_COAST && terrain != 4) terrain = 8;
+        else terrain = 0;
+        break;
+    case 8: // sandy banks on inland routes
+        if (area == UNWRITTEN_BG_COUNTRY || area == UNWRITTEN_BG_MEADOW) terrain = 0;
+        break;
+    case 11: // rippling water
+        terrain = 6;
+        break;
+    case 12: // shallows along the beach
+        terrain = area == UNWRITTEN_BG_COAST || area == UNWRITTEN_BG_COAST_ROAD ? 8 : 6;
+        break;
+    case 14:
+        if (area == UNWRITTEN_BG_CAVERN) terrain = 10;
+        break;
+    }
+    return unwritten_regional_scene(zone, terrain, season);
+}
+
 #endif

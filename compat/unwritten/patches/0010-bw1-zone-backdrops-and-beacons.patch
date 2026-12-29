@@ -115,7 +115,7 @@ index 3ca250fb6a..38c2ddf540 100644
      BattleViewField *field;
      BattleViewFieldResourceIds *table;
 diff --git a/src/field/encounter/encounter.c b/src/field/encounter/encounter.c
-index 036dc7d76c..a67282731f 100644
+index 036dc7d76c..6eaf9a4e86 100644
 --- a/src/field/encounter/encounter.c
 +++ b/src/field/encounter/encounter.c
 @@ -34,6 +34,7 @@
@@ -126,7 +126,7 @@ index 036dc7d76c..a67282731f 100644
  
  static int FieldEncounter_DecideTypeByTerrain(u32 tileType, u32 mode);
  static const EncounterRateConfig *EncounterSystem_GetEncounterRateConfig(EncounterSystem *system, int encounterType);
-@@ -296,14 +297,20 @@ void SaveBattleFieldStatus(BattleFieldStatus *status, GameData *gameData, Field
+@@ -296,14 +297,21 @@ void SaveBattleFieldStatus(BattleFieldStatus *status, GameData *gameData, Field
      RTCTime time;
  
      status->bgId = GetZoneBattleBGID(zoneId);
@@ -134,7 +134,8 @@ index 036dc7d76c..a67282731f 100644
 +    u16 tileClass = GetTileClass(FieldPlayer_GetTileTypeUnder(player));
 +    status->terrain = GetTileEncounterType(tileClass);
 +    status->standingTerrain = status->terrain;
-+    status->onBridge = tileClass == TILE_CLASS_BRIDGE;
++    status->onBridge = tileClass == TILE_CLASS_BRIDGE ||
++        (!UNWRITTEN_IS_SINNOH_ZONE(zoneId) && (tileClass == TILE_CLASS_CATWALK || tileClass == TILE_CLASS_CATWALK_ENTRY));
 +    status->regionalBackdrop = FALSE;
      status->zoneId = zoneId;
      RTC_GetCachedTime(&time);
@@ -149,7 +150,7 @@ index 036dc7d76c..a67282731f 100644
  }
  
  static int FieldEncounter_DecideTypeByTerrain(u32 tileType, u32 mode) {
-@@ -378,6 +385,7 @@ static void FieldEncounter_SetupNormal(EncounterSystem *system, EncounterManager
+@@ -378,6 +386,7 @@ static void FieldEncounter_SetupNormal(EncounterSystem *system, EncounterManager
          PokemonParty_AddPkm(party, pkm);
      }
      SaveBattleFieldStatus(&status, system->gameData, system->field);
@@ -157,7 +158,7 @@ index 036dc7d76c..a67282731f 100644
      if (manager->pairActive) {
          BattleSetup_SetWildMulti(setup, system->gameData, party, GetNowFollowerAllyTrainerID(system->gameData), &status,
                                   heapId);
-@@ -430,11 +438,13 @@ void BattleSetup_SetTrainerLocal(EncounterSystem *encounterSystem, BattleSetup *
+@@ -430,11 +439,13 @@ void BattleSetup_SetTrainerLocal(EncounterSystem *encounterSystem, BattleSetup *
      BattleSetup_Reset(setup);
      SaveBattleFieldStatus(&status, encounterSystem->gameData, encounterSystem->field);
      terrain = GetTrainerClassBattlePedestal(TrainerData_GetParam(trainerId, TRAINER_PARAM_CLASS));
@@ -245,7 +246,7 @@ index 4ff2166ab9..d728ef9557 100644
                                               (const FieldPropSourceInfo *)(props + 1), props->count);
          }
 diff --git a/src/move_effect/move_effect_battle_view_effect.c b/src/move_effect/move_effect_battle_view_effect.c
-index 00276d0c09..cb54d68ae8 100644
+index 00276d0c09..e40d243c82 100644
 --- a/src/move_effect/move_effect_battle_view_effect.c
 +++ b/src/move_effect/move_effect_battle_view_effect.c
 @@ -35,7 +35,7 @@
@@ -257,7 +258,7 @@ index 00276d0c09..cb54d68ae8 100644
  #include "system/player/player_my_status.h"
  #include "nitro/fx.h"
  #include "nitro/gx.h"
-@@ -328,34 +328,85 @@ void BattleViewEffect_Init(BattleViewEffectSetup *setup, Font *font, HeapID heap
+@@ -328,34 +328,87 @@ void BattleViewEffect_Init(BattleViewEffectSetup *setup, Font *font, HeapID heap
      }
  
      u32 bgTableId = bb2_battle_bg_table_id();
@@ -268,7 +269,9 @@ index 00276d0c09..cb54d68ae8 100644
 +    u32 regionalScene = 0;
 +    BOOL reforged = FALSE;
 +    if (sinnohZone >= UNWRITTEN_SINNOH_ZONE_COUNT && env->regionalBackdrop && !env->onBridge) {
-+        regionalScene = unwritten_regional_scene(env->zoneId, env->standingTerrain, env->season);
++        regionalScene = setup->battleType == BTL_TYPE_TRAINER
++            ? unwritten_trainer_scene(env->zoneId, env->standingTerrain, env->season)
++            : unwritten_regional_scene(env->zoneId, env->standingTerrain, env->season);
 +    }
 +    if ((sinnohZone < UNWRITTEN_SINNOH_ZONE_COUNT || regionalScene) && setup->studioMode == BTL_STUDIO_MODE_NONE) {
 +        u32 last = GFL_ArcSystemGetDataMax(ARCID_BATTLE_BG_DATA) - 1;

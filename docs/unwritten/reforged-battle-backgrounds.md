@@ -2,7 +2,9 @@
 
 With Sinnoh installed, Unwritten reuses nine Reforged scenes across **157 zones**. The [regional selector](../../compat/unwritten/src/unwritten_battle_backgrounds.h) covers 30 Kanto zones, 46 Johto and Mt. Silver zones, 35 Act I Unova zones and 46 Black 2 Unova zones. Viridian Forest, Ilex Forest and inner Pinwheel Forest all use Eterna Forest (84) on grass.
 
-The [renderer](../../compat/unwritten/patches/0010-bw1-zone-backdrops-and-beacons.patch) uses the existing [Sinnoh resources](../../tools/unwritten/sinnoh_backgrounds.py). Outside Sinnoh the selection applies to random encounters, visible wild encounters, Juniper’s Route 1 catching demonstration, fishing and local trainers without a background or pedestal override. Visible wild encounters use the Pokémon’s tile for scenery, so a player standing on the path can still see the meadow. Static encounters, bridges, studio battles and builds without the Reforged table keep their existing selection.
+The [renderer](../../compat/unwritten/patches/0010-bw1-zone-backdrops-and-beacons.patch) uses the existing [Sinnoh resources](../../tools/unwritten/sinnoh_backgrounds.py). Outside Sinnoh the selection applies to random encounters, visible wild encounters, Juniper’s Route 1 catching demonstration, fishing and local trainers without a background or pedestal override. Visible wild encounters use the Pokémon’s tile for scenery, so a player standing on the path can still see the meadow. Static encounters, bridges, catwalks, studio battles and builds without the Reforged table keep their existing selection.
+
+Local trainers can challenge from paths outside the encounter tiles, as Bianca does on Route 2. On mapped routes, the scenery follows the surrounding landscape on ordinary paths, puddles and inland sand. Forest paths, cave floors, marsh banks outside winter and the Lake of Rage shore use their regional scene. Coastal shallows use the beach and rippling water uses the local water scene. The player’s actual terrain still controls battle mechanics. The tables below describe the base terrain choices.
 
 ## Scene key
 
