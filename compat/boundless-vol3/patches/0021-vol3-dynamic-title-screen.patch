@@ -1,3 +1,23 @@
+diff --git a/port/game/resident/port_fmv.c b/port/game/resident/port_fmv.c
+index e512595844..9cb44bb920 100644
+--- a/port/game/resident/port_fmv.c
++++ b/port/game/resident/port_fmv.c
+@@ -788,7 +788,14 @@ static FILE *open_title_hd_file(int variant, char *openedPath, size_t cap)
+         "logo_b1.bin",
+         "logo_w1.bin",
+     };
+-    const char *name = (variant >= 0 && variant < 4) ? kNames[variant] : kNames[0];
++    static const char *const chapterNames[] = {
++        "logo_gold.bin",
++        "logo_platinum.bin",
++        "logo_unwritten.bin",
++    };
++    const unsigned chapter = (unsigned)variant - 4u;
++    if (variant < 0 || (variant >= 4 && chapter >= sizeof(chapterNames) / sizeof(chapterNames[0]))) return NULL;
++    const char *name = variant < 4 ? kNames[variant] : chapterNames[chapter];
+     const char *dataDir = NitroPort_DataDir();
+     char path[256];
+     FILE *f;
 diff --git a/src/demo/intro/intro_command.c b/src/demo/intro/intro_command.c
 index 90d1735231..9ca7a5698a 100644
 --- a/src/demo/intro/intro_command.c
@@ -165,7 +185,7 @@ index 4634d34fe8..9e019e46db 100644
      work->scriptCursor = script;
  }
 diff --git a/src/demo/title/title.c b/src/demo/title/title.c
-index 91c101fbe1..0a1d080c30 100644
+index 91c101fbe1..0169aaccd2 100644
 --- a/src/demo/title/title.c
 +++ b/src/demo/title/title.c
 @@ -1,6 +1,7 @@
@@ -176,11 +196,20 @@ index 91c101fbe1..0a1d080c30 100644
  #include "constants/species.h"
  #include "constants/text_banks.h"
  #include "demo/title/title.h"
-@@ -34,9 +35,11 @@
+@@ -30,13 +31,20 @@
+ #include "nitro/hw.h"
+ #include "nitro/os.h"
+ #include "system/game/game_version.h"
++#include "system/save_data/save_data_player.h"
++#include "system/save_data/save_data_save_control.h"
+ #include "system/sound/sound_system.h"
  #include "system/ui/ui_gf_font.h"
  #include "system/ui/ui_print_system.h"
  #include "text/system/title.h"
 +#include "vol3_dragon_branch.h"
++#include "vol3_title_celebi.h"
++#include "vol3_campaign.h"
++#include "nnsys/snd.h"
  #if defined(SDK_PORT_3DS)
  #include "port_wide_layout.h"
  #include "nitro_port_options.h"
@@ -188,7 +217,15 @@ index 91c101fbe1..0a1d080c30 100644
  
  /* Title 2D overlays across remaster screens.
   * Sub BG2 (ARCID_TITLE file 3) is an 8-tile icy period strip: WIDE_SHOW lets
-@@ -217,20 +220,96 @@ static const G3DSceneActorSetup sActors[] = {
+@@ -144,6 +152,7 @@ typedef struct {
+ typedef struct {
+     G3DManager *manager;
+     u16 scene;
++    u16 departure;
+     G3DLight *light;
+     G3DCurve *curve;
+     G3DCamera *camera;
+@@ -217,20 +226,126 @@ static const G3DSceneActorSetup sActors[] = {
      { 4, 0, 4, 0, sAnimations2, NELEMS(sAnimations2) },
  };
  
@@ -260,7 +297,17 @@ index 91c101fbe1..0a1d080c30 100644
 +    u32 endFrame;
 +} Vol3TitleConfig;
 +
-+static const Vol3TitleConfig sVol3TitleConfigs[4] = {
++static const G3DSceneResourceSetup sHoOh[] = {
++    { ARCID_DEMO3D_RESOURCE, 616, 0 }, { ARCID_DEMO3D_RESOURCE, 617, 0 },
++};
++static const G3DSceneResourceSetup sGiratina[] = {
++    { ARCID_DEMO3D_RESOURCE, 618, 0 }, { ARCID_DEMO3D_RESOURCE, 619, 0 },
++};
++static const G3DSceneActorSetup sSoloActor[] = { { 0, 0, 0, 0, sAnimations0, 1 } };
++static const G3DSceneSetup sGold = { sHoOh, 2, sSoloActor, 1 };
++static const G3DSceneSetup sPlatinum = { sGiratina, 2, sSoloActor, 1 };
++static const G3DSceneSetup sCelebi = { NULL, 0, NULL, 0 };
++static const Vol3TitleConfig sVol3TitleConfigs[] = {
 +    [VOL3_TITLE_BLACK2] = { &sSceneSetupBlack2, { 1, 1, 2 }, 453u, 0u * VOL3_TITLE_2D_BANK_STRIDE,
 +                            SPECIES_KYUREM, 2u, +1, TIMEOUT_FRAMES, CURVE_LEAVE_FRAME, CURVE_LOOP_FRAME, CURVE_END_FRAME },
 +    [VOL3_TITLE_WHITE2] = { &sSceneSetupWhite2, { 1, 1, 2 }, 461u, 1u * VOL3_TITLE_2D_BANK_STRIDE,
@@ -269,6 +316,12 @@ index 91c101fbe1..0a1d080c30 100644
 +                            SPECIES_RESHIRAM, 0u, +1, 4800u, 5001u, 5300u, 5619u },
 +    [VOL3_TITLE_WHITE1] = { &sSceneSetupWhite1, { 2, 1, 1 }, VOL3_BW1_TITLE_3D_BASE + 15u, 3u * VOL3_TITLE_2D_BANK_STRIDE,
 +                            SPECIES_ZEKROM, 0u, -1, 4800u, 5001u, 5300u, 5780u },
++    [VOL3_LOGO_GOLD] = { &sGold, { 1 }, 453u, 4u * VOL3_TITLE_2D_BANK_STRIDE, SPECIES_HO_OH, 0, +1,
++                         TIMEOUT_FRAMES, CURVE_LEAVE_FRAME, CURVE_LOOP_FRAME, CURVE_END_FRAME },
++    [VOL3_LOGO_PLATINUM] = { &sPlatinum, { 1 }, 453u, 5u * VOL3_TITLE_2D_BANK_STRIDE, SPECIES_GIRATINA, 1, +1,
++                             TIMEOUT_FRAMES, CURVE_LEAVE_FRAME, CURVE_LOOP_FRAME, CURVE_END_FRAME },
++    [VOL3_LOGO_UNWRITTEN] = { &sCelebi, { 0 }, 453u, 6u * VOL3_TITLE_2D_BANK_STRIDE, SPECIES_CELEBI, 0, +1,
++                              TIMEOUT_FRAMES, CURVE_LEAVE_FRAME, CURVE_LOOP_FRAME, CURVE_END_FRAME },
 +};
 +
 +static u8 sActiveTitleVariant = VOL3_TITLE_BLACK2;
@@ -277,12 +330,26 @@ index 91c101fbe1..0a1d080c30 100644
 +#endif
 +
 +static const Vol3TitleConfig *Title_GetConfig(void) {
-+    return &sVol3TitleConfigs[(sActiveTitleVariant < 4u) ? sActiveTitleVariant : VOL3_TITLE_BLACK2];
++    return &sVol3TitleConfigs[sActiveTitleVariant];
 +}
 +
-+static BOOL Title_IsBW1(void) {
-+    return (sActiveTitleVariant == VOL3_TITLE_BLACK1 || sActiveTitleVariant == VOL3_TITLE_WHITE1) ? TRUE : FALSE;
++static u16 Title_GetSequence(void) {
++    switch (sActiveTitleVariant) {
++    case VOL3_TITLE_BLACK1:
++    case VOL3_TITLE_WHITE1:
++        return SEQ_BGM_POKEMON_THEME;
++    case VOL3_LOGO_GOLD:
++        return VOL3_HG_OFFSET + 1132; // GS_VS_HOUOU
++    case VOL3_LOGO_PLATINUM:
++        return VOL3_PT_OFFSET + 1173; // TITLE01
++    case VOL3_LOGO_UNWRITTEN:
++        return VOL3_HG_OFFSET + 1083; // Tokiwa Forest
++    default:
++        return 0;
++    }
 +}
++
++static u16 sTitleSequence;
 +
 +static u16 Title_Get2DBankOffset(void) {
 +    u16 off = Title_GetConfig()->bank2d;
@@ -291,7 +358,7 @@ index 91c101fbe1..0a1d080c30 100644
  
  static const BGSetup sBGSetupSub3 = {
      0,
-@@ -311,10 +390,13 @@ static const LightSetup sLightSetups[] = {
+@@ -311,10 +426,13 @@ static const LightSetup sLightSetups[] = {
  
  static const LightSetupList sLightSetupList = { sLightSetups, NELEMS(sLightSetups) };
  
@@ -308,29 +375,33 @@ index 91c101fbe1..0a1d080c30 100644
  
  static const SRTMatrix sTransform = {
      { 0, 0, 0 },
-@@ -352,7 +434,20 @@ static BOOL Title_Init(GameProc *proc, u32 *state, void *param, void *data) {
+@@ -352,7 +470,24 @@ static BOOL Title_Init(GameProc *proc, u32 *state, void *param, void *data) {
      work = GFL_ProcInitSubsystem(proc, sizeof(TitleWork), HEAPID_TITLE);
      MI_CpuFill8(work, 0, sizeof(TitleWork));
      work->heapId = HEAPID_TITLE;
 -    GFL_SoundStreamInit(HEAPID_TITLE);
-+    sActiveTitleVariant = vol3_dragon_get_title_screen();
-+    if (sActiveTitleVariant >= 4u) {
-+        sActiveTitleVariant = VOL3_TITLE_BLACK2;
++    SaveControl *save = SaveControl_GetInstance();
++    BOOL hasSave = save && SaveControl_IsDataAlreadyPresent(save);
++    SaveLocation location = {0};
++    if (hasSave) {
++        SaveControl_GetPlayerLocation(save, &location);
 +    }
-+    if ((sActiveTitleVariant == VOL3_TITLE_BLACK1 || sActiveTitleVariant == VOL3_TITLE_WHITE1) &&
-+        GFL_ArcSystemGetDataMax(ARCID_DEMO3D_RESOURCE) <= sVol3TitleConfigs[sActiveTitleVariant].curveFile) {
-+        sActiveTitleVariant = VOL3_TITLE_BLACK2;
-+    }
++    sActiveTitleVariant = vol3_title_logo(vol3_dragon_get_title_screen(), location.zoneId, hasSave);
 +#if defined(SDK_PORT_3DS)
-+    sTitleHdLoaded = (u8)NitroPort_TitleHdLoad((int)sActiveTitleVariant);
++    sTitleHdLoaded = (u8)NitroPort_TitleHdLoad(sActiveTitleVariant);
 +#endif
-+    if (!Title_IsBW1()) {
++    sTitleSequence = Title_GetSequence();
++    if (sTitleSequence) {
++        const NNSSndArcSeqInfo *seq = NNS_SndArcGetSeqInfo(sTitleSequence);
++        if (!seq || !seq->param.volume) sTitleSequence = SEQ_BGM_POKEMON_THEME;
++    }
++    if (!sTitleSequence) {
 +        GFL_SoundStreamInit(HEAPID_TITLE);
 +    }
      return TRUE;
  }
  
-@@ -361,20 +456,23 @@ static void Title_UpdateTimer(TitleWork *work) {
+@@ -361,20 +496,23 @@ static void Title_UpdateTimer(TitleWork *work) {
          GFL_FadeSet(FADE_ENGINE_A_WHITE | FADE_ENGINE_B_WHITE, 16, 0, 3);
          GFL_BGSystemSetDisplayLayout(GX_DISP_SELECT_MAIN_SUB);
  #if defined(SDK_PORT_3DS)
@@ -359,7 +430,7 @@ index 91c101fbe1..0a1d080c30 100644
          work->next = NEXT_NONE;
          work->state = STATE_FADE_OUT;
      }
-@@ -385,26 +483,43 @@ static void Title_HandleInput(TitleWork *work) {
+@@ -385,26 +523,47 @@ static void Title_HandleInput(TitleWork *work) {
          work->layers == LAYERS_HIDDEN) {
          GFL_BGSystemSetDisplayLayout(GX_DISP_SELECT_SUB_MAIN);
  #if defined(SDK_PORT_3DS)
@@ -390,7 +461,11 @@ index 91c101fbe1..0a1d080c30 100644
 -        work->cry = PokemonVoice_Play(SPECIES_KYUREM, KYUREM_FORM, 64, 0, 0, 0, 0, 0);
 -        TitleG3D_SetFrame(&work->g3d, CURVE_LEAVE_FRAME);
 +        work->cry = PokemonVoice_Play(cfg->crySpecies, cfg->cryForm, 64, 0, 0, 0, 0, 0);
-+        TitleG3D_SetFrame(&work->g3d, cfg->leaveFrame);
++        if (sActiveTitleVariant >= VOL3_LOGO_GOLD) {
++            work->g3d.departure = 1;
++        } else {
++            TitleG3D_SetFrame(&work->g3d, cfg->leaveFrame);
++        }
          GFL_BGSystemSetDisplayLayout(GX_DISP_SELECT_SUB_MAIN);
          GFL_BGSystemSetBGEnabled(6, TRUE);
          GFL_BGSystemSetBGEnabledB(GX_PLANEMASK_OBJ, FALSE);
@@ -401,7 +476,7 @@ index 91c101fbe1..0a1d080c30 100644
 +#endif
          GFL_FadeSet(FADE_ENGINE_A_WHITE | FADE_ENGINE_B_WHITE, 16, 0, 3);
 -        GFL_SoundStreamFadeStop(4);
-+        if (Title_IsBW1()) {
++        if (sTitleSequence) {
 +            GFL_SoundBGMFadeOut(4);
 +        } else {
 +            GFL_SoundStreamFadeStop(4);
@@ -409,36 +484,36 @@ index 91c101fbe1..0a1d080c30 100644
          TitleSystem_SetCaptureBlend(&work->sys, 8, 8);
          return;
      }
-@@ -422,7 +537,9 @@ static void Title_HandleInput(TitleWork *work) {
+@@ -422,7 +581,9 @@ static void Title_HandleInput(TitleWork *work) {
  static BOOL Title_Main(GameProc *proc, u32 *state, void *param, void *data) {
      TitleWork *work = data;
  
 -    GFL_SoundStreamUpdate();
-+    if (!Title_IsBW1()) {
++    if (!sTitleSequence) {
 +        GFL_SoundStreamUpdate();
 +    }
      switch (work->state) {
      case STATE_INIT_DISPLAY:
          Title_ResetDisplay();
-@@ -437,7 +554,11 @@ static BOOL Title_Main(GameProc *proc, u32 *state, void *param, void *data) {
+@@ -437,7 +598,11 @@ static BOOL Title_Main(GameProc *proc, u32 *state, void *param, void *data) {
          GFL_FadeSet(FADE_ENGINE_A_BLACK | FADE_ENGINE_B_BLACK, 16, 0, 2);
          work->frames = 0;
          work->state = STATE_WAIT_FADE_IN;
 -        GFL_SoundStreamPlay(0);
-+        if (Title_IsBW1()) {
-+            GFL_SoundBGMStop(SEQ_BGM_POKEMON_THEME);
++        if (sTitleSequence) {
++            GFL_SoundBGMPlay(sTitleSequence, SND_CHANNEL_MASK_ALL);
 +        } else {
 +            GFL_SoundStreamPlay(0);
 +        }
          work->vblankCount = OS_GetVBlankCount();
          break;
      case STATE_WAIT_FADE_IN:
-@@ -461,16 +582,29 @@ static BOOL Title_Main(GameProc *proc, u32 *state, void *param, void *data) {
+@@ -461,16 +626,29 @@ static BOOL Title_Main(GameProc *proc, u32 *state, void *param, void *data) {
          GFL_FadeSet(FADE_ENGINE_A_BLACK | FADE_ENGINE_B_BLACK, 0, 16, 2);
          work->state = STATE_WAIT_FADE_OUT;
          Title_Update(work);
 -        GFL_SoundStreamFadeStop(16);
-+        if (Title_IsBW1()) {
++        if (sTitleSequence) {
 +            GFL_SoundBGMFadeOut(16);
 +        } else {
 +            GFL_SoundStreamFadeStop(16);
@@ -447,8 +522,8 @@ index 91c101fbe1..0a1d080c30 100644
      case STATE_WAIT_FADE_OUT:
 -        if (!GFL_FadeIsRunning() && !GFL_SoundStreamIsPlaying()) {
 -            GFL_SoundStreamStop();
-+        if (!GFL_FadeIsRunning() && (Title_IsBW1() ? !GFL_SoundBGMIsFading() : !GFL_SoundStreamIsPlaying())) {
-+            if (Title_IsBW1()) {
++        if (!GFL_FadeIsRunning() && (sTitleSequence ? !GFL_SoundBGMIsFading() : !GFL_SoundStreamIsPlaying())) {
++            if (sTitleSequence) {
 +                GFL_SoundBGMStopImmediate();
 +            } else {
 +                GFL_SoundStreamStop();
@@ -466,12 +541,12 @@ index 91c101fbe1..0a1d080c30 100644
          TitleObj_Free(&work->obj);
          TitleG3D_Free(&work->g3d);
          TitleBG_Free(&work->bg);
-@@ -486,7 +620,11 @@ static BOOL Title_Exit(GameProc *proc, u32 *state, void *param, void *data) {
+@@ -486,7 +664,11 @@ static BOOL Title_Exit(GameProc *proc, u32 *state, void *param, void *data) {
      TitleWork *work = data;
      u32 next = work->next;
  
 -    GFL_SoundStreamFree();
-+    if (Title_IsBW1()) {
++    if (sTitleSequence) {
 +        GFL_SoundBGMStopImmediate();
 +    } else {
 +        GFL_SoundStreamFree();
@@ -479,7 +554,7 @@ index 91c101fbe1..0a1d080c30 100644
      GFL_ProcReleaseSubsystem(proc);
      GFL_HeapDelete(HEAPID_TITLE);
      if (next == NEXT_START_MENU) {
-@@ -497,6 +635,8 @@ static BOOL Title_Exit(GameProc *proc, u32 *state, void *param, void *data) {
+@@ -497,6 +679,8 @@ static BOOL Title_Exit(GameProc *proc, u32 *state, void *param, void *data) {
          GCTX_ProcManagerReplaceProc(OVERLAY_ID(253), &MIC_TEST_PROC_FUNCTIONS, NULL);
      }
  #if defined(SDK_PORT_3DS)
@@ -488,7 +563,7 @@ index 91c101fbe1..0a1d080c30 100644
      NitroPort_SpeedHold(4u, 0);
  #endif
      return TRUE;
-@@ -531,6 +671,13 @@ static void Title_Update(TitleWork *work) {
+@@ -531,6 +715,13 @@ static void Title_Update(TitleWork *work) {
      } while (--frames != 0);
      TitleG3D_Draw(&work->g3d, work->heapId);
      TitleObj_Update(&work->obj, work->heapId);
@@ -502,7 +577,7 @@ index 91c101fbe1..0a1d080c30 100644
  }
  
  static void TitleSystem_VBlank(TCB *tcb, void *data) {
-@@ -560,7 +707,7 @@ static void TitleSystem_Init(TitleSystem *sys, HeapID heapId) {
+@@ -560,7 +751,7 @@ static void TitleSystem_Init(TitleSystem *sys, HeapID heapId) {
      sys->captureEva = 12;
      sys->captureEvb = 4;
  #if defined(SDK_PORT_3DS)
@@ -511,7 +586,21 @@ index 91c101fbe1..0a1d080c30 100644
  #endif
  }
  
-@@ -591,17 +738,22 @@ static void TitleBG_Init(TitleBG *bg, HeapID heapId) {
+@@ -586,22 +777,34 @@ static void TitleSystem_SetCaptureBlend(TitleSystem *sys, s16 eva, s16 evb) {
+ // The sub engine's BG 1 has a line of text, blank in this version, which TitleBG_Update hides
+ static void TitleBG_Init(TitleBG *bg, HeapID heapId) {
+     s32 width;
+-
+-    GFL_BGSystemCreateBG(3, &sBGSetupMain3, BGMODE_TEXT);
++    BGSetup lower = sBGSetupMain3;
++    BOOL scenery = sActiveTitleVariant == VOL3_LOGO_PLATINUM || sActiveTitleVariant == VOL3_LOGO_UNWRITTEN;
++    if (scenery) {
++        /* Reserve the first 8 KiB for maps. The 768 4bpp tiles fill the rest of F/G. */
++        lower.charBase = GX_BG_CHARBASE(0);
++        lower.charSize = 0x8000;
++        lower.priority = 2;
++    }
++    GFL_BGSystemCreateBG(3, &lower, BGMODE_TEXT);
      GFL_BGSystemCreateBG(5, &sBGSetupSub1, BGMODE_TEXT);
      GFL_BGSystemCreateBG(7, &sBGSetupSub3, BGMODE_TEXT);
      GFL_BGSystemCreateBG(6, &sBGSetupSub2, BGMODE_TEXT);
@@ -519,7 +608,7 @@ index 91c101fbe1..0a1d080c30 100644
 -    loadBGScreenToVramByNarcNoReserveNegAlign(ARCID_TITLE, 10, 3, 0, 0, TRUE, heapId);
 -    GFL_BGSystemLoadNCLRDefault(ARCID_TITLE, 8, 0, 0, 0, heapId);
 +    u16 bank2d = Title_Get2DBankOffset();
-+    GFL_BGSystemLoadNCGRStatic(ARCID_TITLE, bank2d + 9u, 3, 0, 0, TRUE, heapId);
++    GFL_BGSystemLoadNCGRStatic(ARCID_TITLE, bank2d + 9u, 3, scenery ? 256 : 0, 0, TRUE, heapId);
 +    loadBGScreenToVramByNarcNoReserveNegAlign(ARCID_TITLE, bank2d + 10u, 3, 0, 0, TRUE, heapId);
 +    GFL_BGSystemLoadNCLRDefault(ARCID_TITLE, bank2d + 8u, 0, 0, 0, heapId);
      GFL_BGSystemLoadScript(3);
@@ -541,7 +630,7 @@ index 91c101fbe1..0a1d080c30 100644
      GFL_BGSystemSetBGEnabled(6, TRUE);
      GFL_BGSystemFillChar(5, 0, 1, 0);
      GFL_BGSystemFillScriptArea(5, 0, 0, 0, 32, 32, 17);
-@@ -631,11 +783,7 @@ static void TitleBG_Init(TitleBG *bg, HeapID heapId) {
+@@ -631,11 +834,7 @@ static void TitleBG_Init(TitleBG *bg, HeapID heapId) {
  static void TitleBG_Update(TitleBG *bg, HeapID heapId) {
      GFL_BGSystemSetBGEnabled(5, FALSE);
      GFL_BGSystemMoveBGRequest(6, BG_MOVE_SET_X, bg->scroll / 2);
@@ -554,22 +643,24 @@ index 91c101fbe1..0a1d080c30 100644
  }
  
  static void TitleBG_Free(TitleBG *bg) {
-@@ -666,11 +814,12 @@ static void TitleG3D_Init(TitleG3D *g3d, HeapID heapId) {
+@@ -666,11 +865,13 @@ static void TitleG3D_Init(TitleG3D *g3d, HeapID heapId) {
      fx32 left;
      fx32 right;
  
 +    const Vol3TitleConfig *cfg = Title_GetConfig();
++    if (sActiveTitleVariant == VOL3_LOGO_UNWRITTEN) Celebi_Load();
      g3d->manager = GFL_G3DManagerCreate(7, 3, heapId);
 -    g3d->scene = GFL_G3DManagerNewScene(g3d->manager, &sSceneSetup);
 +    g3d->scene = GFL_G3DManagerNewScene(g3d->manager, cfg->sceneSetup);
      firstActor = GFL_G3DManagerGetSceneFirstActorIdx(g3d->manager, g3d->scene);
-     for (i = 0; i < 3; i++) {
+-    for (i = 0; i < 3; i++) {
 -        count = sAnimationCounts[i];
++    for (i = 0; i < Title_GetConfig()->sceneSetup->actorCount; i++) {
 +        count = cfg->animCounts[i];
          for (j = 0; j < count; j++) {
              GFL_G3DActorBindAnim(GFL_G3DManagerGetActor(g3d->manager, firstActor + i), j);
          }
-@@ -685,7 +834,7 @@ static void TitleG3D_Init(TitleG3D *g3d, HeapID heapId) {
+@@ -685,7 +886,7 @@ static void TitleG3D_Init(TitleG3D *g3d, HeapID heapId) {
      g3d->camera =
          GFL_G3DCameraCreate(G3DCAM_PROJECTION_FRUSTUM, top, bottom, left, right, CAMERA_NEAR, FX32_CONST(2048),
                              CAMERA_NEAR, &sCameraPosition, &sCameraUpVector, &sCameraTarget, heapId);
@@ -578,25 +669,88 @@ index 91c101fbe1..0a1d080c30 100644
      g3d->light = GFL_G3DLightCreate(&sLightSetupList, heapId);
      GFL_G3DLightFlush(g3d->light);
      GFL_BGSystemSet3DBGPriority(1);
-@@ -716,7 +865,7 @@ static void TitleG3D_Draw(TitleG3D *g3d, HeapID heapId) {
+@@ -705,18 +906,52 @@ static void TitleG3D_Draw(TitleG3D *g3d, HeapID heapId) {
+     s32 count;
+     s32 j;
+     G3DActor *actor;
+-
+     firstActor = GFL_G3DManagerGetSceneFirstActorIdx(g3d->manager, g3d->scene);
+-    GFL_G3DCurveApplyCamera(g3d->camera, g3d->curve);
++    u32 tick = GFL_G3DCurveGetNowFrame(g3d->curve) / FX32_ONE;
++    if (sActiveTitleVariant < VOL3_LOGO_GOLD) {
++        GFL_G3DCurveApplyCamera(g3d->camera, g3d->curve);
++    } else {
++        BOOL gold = sActiveTitleVariant == VOL3_LOGO_GOLD;
++        BOOL fairy = sActiveTitleVariant == VOL3_LOGO_UNWRITTEN;
++        VecFx32 target = { 0, fairy ? 0 : (gold ? 20 : 105) * FX32_ONE,
++                           fairy ? 0 : (gold ? -12 : 54) * FX32_ONE };
++        fx32 radius = (fairy ? 6 : gold ? 349 : 433) * FX32_ONE;
++        u16 angle = FX_SinIdx(tick * 96) * 2;
++        if (g3d->departure) {
++            // Start on the same pose under the white flash, regardless of idle phase.
++            if (g3d->departure == 1 && !fairy) {
++                GFL_G3DActorResetAnimFrame(GFL_G3DManagerGetActor(g3d->manager, firstActor), 0);
++            }
++            tick = 0;
++            u32 t = g3d->departure;
++            if (t < 36) g3d->departure++;
++            fx32 zoom = t * (72 - t) * FX32_ONE / (36 * 36);
++            fx32 faceY = fairy ? FX32_CONST(0.05) : (gold ? 51 : 125) * FX32_ONE;
++            fx32 faceZ = fairy ? FX32_CONST(0.45) : (gold ? 90 : 230) * FX32_ONE;
++            fx32 distance = fairy ? FX32_CONST(3.85) : (gold ? 68 : 65) * FX32_ONE;
++            target.y += FX_Mul(faceY - target.y, zoom);
++            target.z += FX_Mul(faceZ - target.z, zoom);
++            radius += FX_Mul(distance - radius, zoom);
++            angle = DEG_TO_IDX(fairy ? 53 : gold ? 55 : 15);
++        }
++        VecFx32 eye = { FX_Mul(radius, FX_SinIdx(angle)), target.y + (g3d->departure ? 0 : radius / 12),
++                        target.z + FX_Mul(radius, FX_CosIdx(angle)) };
++        GFL_G3DCameraSetLookatTarget(g3d->camera, &target);
++        GFL_G3DCameraSetLookatPosition(g3d->camera, &eye);
++    }
+     GFL_G3DCameraFlush(g3d->camera);
+     GFL_G3DSystemReset();
+     GFL_G3DSystemMtxViewFlush();
+-    for (i = 0; i < 3; i++) {
++    for (i = 0; i < Title_GetConfig()->sceneSetup->actorCount; i++) {
+         GFL_G3DSystemDrawObj(GFL_G3DManagerGetActor(g3d->manager, firstActor + i), &sTransform);
      }
++    if (sActiveTitleVariant == VOL3_LOGO_UNWRITTEN) {
++        Vol3_DrawCelebi(tick);
++    }
      GFL_G3DSystemRequestSwapBuffers();
-     for (k = 0; k < 3; k++) {
+-    for (k = 0; k < 3; k++) {
 -        count = sAnimationCounts[k];
++    if (g3d->departure) return;
++    for (k = 0; k < Title_GetConfig()->sceneSetup->actorCount; k++) {
 +        count = Title_GetConfig()->animCounts[k];
          actor = GFL_G3DManagerGetActor(g3d->manager, firstActor + k);
          for (j = 0; j < count; j++) {
              GFL_G3DActorStepAnimFrameLoop(actor, j, FX32_ONE);
-@@ -744,7 +893,7 @@ static void TitleG3D_SetFrame(TitleG3D *g3d, u32 frame) {
+@@ -728,6 +963,7 @@ static void TitleG3D_Free(TitleG3D *g3d) {
+     GFL_G3DCurveFree(g3d->curve);
+     GFL_G3DCameraFree(g3d->camera);
+     GFL_G3DLightFree(g3d->light);
++    if (sActiveTitleVariant == VOL3_LOGO_UNWRITTEN) Celebi_Free();
+     GFL_G3DManagerDeleteScene(g3d->manager, g3d->scene);
+     GFL_G3DManagerFree(g3d->manager);
+ }
+@@ -740,11 +976,11 @@ static void TitleG3D_SetFrame(TitleG3D *g3d, u32 frame) {
+     s32 count;
+     s32 j;
+     G3DActor *actor;
+-
      GFL_G3DCurveFrameSet(g3d->curve, frameFx);
++    if (sActiveTitleVariant >= VOL3_LOGO_GOLD) return;
      firstActor = GFL_G3DManagerGetSceneFirstActorIdx(g3d->manager, g3d->scene);
-     for (i = 0; i < 3; i++) {
+-    for (i = 0; i < 3; i++) {
 -        count = sAnimationCounts[i];
++    for (i = 0; i < Title_GetConfig()->sceneSetup->actorCount; i++) {
 +        count = Title_GetConfig()->animCounts[i];
          actor = GFL_G3DManagerGetActor(g3d->manager, firstActor + i);
          for (j = 0; j < count; j++) {
              GFL_G3DActorSetAnimFrame(actor, j, &frameFx);
-@@ -759,9 +908,10 @@ static void TitleObj_Init(TitleObj *obj, HeapID heapId) {
+@@ -759,9 +995,10 @@ static void TitleObj_Init(TitleObj *obj, HeapID heapId) {
      CellActorSystem_Create(&gCellActorSystemSetupSplitScreens, &sVRAMConfig, heapId);
      obj->unit = CellActorUnit_Create(64, 0, heapId);
      CellActorUnit_UseSystemRenderer(obj->unit);
@@ -610,7 +764,7 @@ index 91c101fbe1..0a1d080c30 100644
      setup.x = 128;
      setup.y = 96;
      setup.sequence = 0;
-@@ -769,7 +919,11 @@ static void TitleObj_Init(TitleObj *obj, HeapID heapId) {
+@@ -769,7 +1006,11 @@ static void TitleObj_Init(TitleObj *obj, HeapID heapId) {
      setup.priority = 0;
      obj->actor = CellActor_Create(obj->unit, obj->chars, obj->palette, obj->cellAnims, &setup, 1, heapId);
      CellActor_SetAutoAnim(obj->actor, TRUE);
@@ -656,3 +810,18 @@ index 8ed0ce2997..756c0ac5b3 100644
          }
          if (cityMessage != 0) {
              str = GFL_MessageDataLoadStringBufferNew(work->messageData, cityMessage);
+diff --git a/src/system/sound/sound_system.c b/src/system/sound/sound_system.c
+index 35c5addccb..5a62544302 100644
+--- a/src/system/sound/sound_system.c
++++ b/src/system/sound/sound_system.c
+@@ -21,7 +21,9 @@
+ // A timed sleep lets the SDK idle thread advance an entire display frame.
+ // Give the archive loader a turn directly, then resume at a block boundary.
+ #define SND_THREAD_PRIORITY OS_THREAD_LAUNCHER_PRIORITY
+-#define SND_HEAP_SIZE 0x9d000
++// The merged FAT and resident effects use 245 KiB before loading up to
++// 501 KiB of regional title music, plus player heaps and allocation headers.
++#define SND_HEAP_SIZE 0xd0000
+ // What NNS_SndArcSetLoadBlockSize reads at a time while a thread loads the next BGM
+ #define SND_LOAD_BLOCK_SIZE 0x1300
+ // The player of BGM2, which plays over the BGM's

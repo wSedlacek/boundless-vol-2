@@ -2436,8 +2436,31 @@ def _make_white_2d_title_fallback(dark_bank: list[bytes]) -> list[bytes]:
     return out
 
 
+def chapter_title_models() -> list[bytes]:
+    from tools.workspace import _find_vanilla_rom
+
+    models = []
+    for env, filenames, archive, index, digest in (
+        ("HEARTGOLD_ROM", ("Pokémon HeartGold (USA).nds", "heartgold.nds"), "a/0/4/6", 25, "905111c7676cdd8fa783bb060ef8a0d99c530a897862d26ab9661458c3452d20"),
+        ("PLATINUM_ROM", ("Pokémon Platinum (Rev 1) (USA).nds", "Pokémon Platinum (Rev 0) (USA).nds",
+                          "platinum.nds"), "demo/title/titledemo.narc", 1, "4f4a983ce5a42f6a05445a2085a0f51e087168b2f5d3003007f1637687890df0"),
+    ):
+        path = _find_vanilla_rom(None, env, filenames)
+        if path is None:
+            raise FileNotFoundError(f"Set {env} to the local {filenames[0]} for its title model")
+        files = ndspy.narc.NARC(read_nds_nitrofs_file(path, archive)).files
+        model, animation = files[index:index + 2]
+        if hashlib.sha256(model + animation).hexdigest() != digest:
+            raise ValueError(f"Unexpected title model or animation in {path.name}")
+        models.extend((model, animation))
+    return models
+
+
 def pack_vol3_dynamic_title_screens(vol2: ndspy.rom.NintendoDSRom, bw1: ndspy.rom.NintendoDSRom) -> dict:
-    """Pack all 4 route-aware Title Screens (B2/W2/B1/W1) into a/1/5/8 and a/0/2/6."""
+    """Pack the seven title scenes into the native model and background archives."""
+    from tools.vol3.celebi import celebi_idle
+    from tools.vol3.title_backdrops import chapter_banks
+
     def _load_title2d(rom_path: Path) -> list[bytes]:
         return [bytes(f) for f in ndspy.narc.NARC(read_nds_nitrofs_file(rom_path, "a/0/2/6")).files[:15]]
 
@@ -2451,10 +2474,11 @@ def pack_vol3_dynamic_title_screens(vol2: ndspy.rom.NintendoDSRom, bw1: ndspy.ro
     if len(bw1_title_3d) != 16:
         raise ValueError(f"Expected 16 BW1 title 3D files at a/1/6/0[226..241], got {len(bw1_title_3d)}")
     demo3d_out = pad_and_extend_narc(demo3d_v2, 600, bw1_title_3d)
+    demo3d_out.extend(chapter_title_models())
+    demo3d_out.append(celebi_idle())
     demo3d_bytes = save_narc(vol2, "a/1/5/8", demo3d_out)
 
-    # 2. 2D logos & backdrops (a/0/2/6): 4 banks of 15 files (0=B2, 15=W2, 30=B1, 45=W1).
-    # Use vanilla Black 2 logo ("Pokémon Black Version 2") when available so all 4 title screens are uniform.
+    # Each scene uses a bank of 15 files. The later chapters inherit the Black 2 sprite layout.
     b2_vanilla_path = find_vanilla_black2()
     if b2_vanilla_path is not None:
         t_b2 = _load_title2d(b2_vanilla_path)
@@ -2480,7 +2504,7 @@ def pack_vol3_dynamic_title_screens(vol2: ndspy.rom.NintendoDSRom, bw1: ndspy.ro
         t_w1 = _make_white_2d_title_fallback(t_b1)
         w1_src = "fallback_light_palette"
 
-    title2d_out = t_b2 + t_w2 + t_b1 + t_w1
+    title2d_out = t_b2 + t_w2 + t_b1 + t_w1 + chapter_banks(t_b2)
     title2d_bytes = save_narc(vol2, "a/0/2/6", title2d_out)
     return {
         "a/1/5/8_total": len(demo3d_out),

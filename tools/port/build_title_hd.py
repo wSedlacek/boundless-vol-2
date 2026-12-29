@@ -475,17 +475,31 @@ def build_variant_blob(
     ps_4x = _xbrz_4x_image(ps_ds)
     ps_native = _premul_lanczos_resize(ps_4x, (PS_NATIVE_W, PS_NATIVE_H))
 
+    logo = Image.new("RGBA", (TOP_W, TOP_H))
+    logo.paste(logo_320, (40, 0))
+    blob = pack_title_overlay(logo, ps_native, preview_path, light=bank_index in (1, 3))
+    tmp = cache_file.with_suffix(f".{os.getpid()}.tmp")
+    tmp.write_bytes(blob)
+    tmp.replace(cache_file)
+    return blob
+
+
+def pack_title_overlay(
+    logo: Image.Image, prompt: Image.Image, preview_path: Path | None = None, *, light: bool = False
+) -> bytes:
+    """Keep the blinking prompt separate from the transparent upper-screen logo."""
+    if logo.size != (TOP_W, TOP_H) or prompt.size != (PS_NATIVE_W, PS_NATIVE_H):
+        raise ValueError("Invalid native title overlay dimensions")
     atlas = Image.new("RGBA", (TEX_W, TEX_H), (0, 0, 0, 0))
-    atlas.paste(logo_320, (40, 0))
-    atlas.paste(ps_native, (PS_ATLAS_X, PS_ATLAS_Y))
+    atlas.paste(logo, (0, 0))
+    atlas.paste(prompt, (PS_ATLAS_X, PS_ATLAS_Y))
 
     if preview_path is not None:
         preview_path.parent.mkdir(parents=True, exist_ok=True)
-        # Save composited 400x240 preview with dark/light checkerboard depending on bank
-        bg_col = (245, 245, 245, 255) if bank_index in (1, 3) else (12, 14, 20, 255)
+        bg_col = (245, 245, 245, 255) if light else (12, 14, 20, 255)
         comp = Image.new("RGBA", (TOP_W, TOP_H), bg_col)
-        comp.alpha_composite(logo_320, (40, 0))
-        comp.alpha_composite(ps_native, (PS_SCREEN_X, PS_SCREEN_Y))
+        comp.alpha_composite(logo, (0, 0))
+        comp.alpha_composite(prompt, (PS_SCREEN_X, PS_SCREEN_Y))
         comp.save(preview_path)
 
     header = HEADER_STRUCT.pack(
@@ -497,11 +511,7 @@ def build_variant_blob(
         PS_NATIVE_H,
         0,
     )
-    blob = header + pack_morton_gpu_rgba8(atlas)
-    tmp = cache_file.with_suffix(f".{os.getpid()}.tmp")
-    tmp.write_bytes(blob)
-    tmp.replace(cache_file)
-    return blob
+    return header + pack_morton_gpu_rgba8(atlas)
 
 
 def stage_title_hd_assets(

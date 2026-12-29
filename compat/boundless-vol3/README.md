@@ -19,8 +19,15 @@ Put new behavior in `src/vol3_*.c` and keep a patch to the hook that calls it. T
 | `0018` | Engine hooks for the Act I gym puzzles in `src/vol3_bw1_gyms.c` |
 | `0019` | Giant Chasm Ghetsis Mid-Battle Fracture, Vault #2, Act III story actions and Act I ideology work sync in `src/vol3_fracture.c`; Hilbert's escape and the shared party, boxes, Bag and money in `src/vol3_reunion.c` |
 | `0020` | Dragon branching (Act I Truth/Ideals and Act II Black 2/White 2 route) in `src/vol3_dragon_branch.c` |
-| `0021` | Dynamic 4-version Title Screen (Black 1, White 1, Black 2, White 2) |
+| `0021` | Unwritten title scenes for the four Unova routes, Gold, Platinum and the combined ending |
 | `0022` | Act III HM lockdown and progressive Johto Badge HM restoration |
 | `0023` | Dynamic Black 2 / White 2 version-exclusive world, gimmick, and ending features |
 | `0024` | Battle Factory rental levels |
 | `0025` | Veilstone slot machine bonus rounds and prize eligibility |
+
+
+### Local title assets
+
+Rebuild the Vol. III pack after changing title scenes. Gold and Platinum import their original model and animation from local US cartridges. Set `BW2_ROM_DIR` to your NDS library directory to find the original White, HeartGold and Platinum titles together. You can also set `HEARTGOLD_ROM` and `PLATINUM_ROM` individually. The standalone ending uses Celebi from the decrypted Pokémon Y Legacy image in `~/ROMs` or `Y_LEGACY_ROM`.
+
+The first Y Legacy conversion uses Mono (`csc`, `mcs`, `mono`) and fetches a pinned SPICA checkout into the ignored build directory. For offline builds, set `SPICA_SOURCE` to a clean checkout at the revision in [celebi.py](../../tools/vol3/celebi.py). The importer verifies the source members and caches the converted idle locally. Keep extracted assets out of source control.

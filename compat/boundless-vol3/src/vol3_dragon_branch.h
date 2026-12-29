@@ -86,20 +86,26 @@ uint16_t vol3_dragon_resolve_demo3d_id(uint16_t demo_id, bool is_bw1_era);
 /* Translate BW1 PlayFieldEffect IDs (badges M/F, Pokedex M/F, Fly, items) to BW2 a/1/1/8 IDs. */
 uint16_t vol3_resolve_bw1_field_effect_id(uint16_t effect_id, bool is_bw1_era);
 
-/* Route-aware 4-way Title Screen selector (Black 2 / White 2 / Black 1 / White 1).
- * 3D assets live in a/1/5/8 (B2=446..453, W2=454..461, B1=600..607, W1=608..615).
- * 2D logo/BG banks live in a/0/2/6 at stride 15 (0=B2, 15=W2, 30=B1, 45=W1). */
+/* The opening movie uses the four Unova routes. The title scene adds three
+ * chapter banks at the same stride, with models in a/1/5/8[616..620]. */
 #define VOL3_BW1_TITLE_3D_BASE       600u
 #define VOL3_TITLE_2D_BANK_STRIDE    15u
 
 enum Vol3TitleScreen {
-    VOL3_TITLE_BLACK2 = 0, /* Black Kyurem (Act II/III Black 2 route or fresh boot) */
-    VOL3_TITLE_WHITE2 = 1, /* White Kyurem (Act II/III White 2 route)               */
-    VOL3_TITLE_BLACK1 = 2, /* Reshiram     (Act I Truth route or pre-Accumula)      */
+    VOL3_TITLE_BLACK2 = 0, /* Black Kyurem (Black 2 route) */
+    VOL3_TITLE_WHITE2 = 1, /* White Kyurem (White 2 route)               */
+    VOL3_TITLE_BLACK1 = 2, /* Reshiram     (fresh title and Truth route)      */
     VOL3_TITLE_WHITE1 = 3  /* Zekrom       (Act I Ideals route)                     */
 };
 
+enum Vol3TitleLogo {
+    VOL3_LOGO_GOLD = 4,
+    VOL3_LOGO_PLATINUM,
+    VOL3_LOGO_UNWRITTEN
+};
+
 uint8_t  vol3_dragon_get_title_screen(void);
+uint8_t  vol3_title_logo(uint8_t scene, uint16_t saved_zone, bool has_save);
 bool     vol3_dragon_is_white_title(void);
 bool     vol3_dragon_is_bw1_title(void);
 
