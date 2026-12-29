@@ -43,7 +43,7 @@ jobs:
       - name: Check repository content safety
         run: python3 tools/content_safety.py
 
-      - name: Check ARM sources, JSON and ROM-free NDS/Vol. II tests
+      - name: Check ARM sources, JSON and ROM-free NDS/Unwritten tests
         run: BW2_MAX_JOBS=$(nproc) make ci-nds SHELL=/bin/bash PYTHON=python3 ARM_CC=clang
 
       # The linker scripts need a newer LLD than the runner's default LLVM.
@@ -56,7 +56,7 @@ jobs:
 
       - name: Link the NDS payloads within their slots
         run: >-
-          make payload vol2-abilities SHELL=/bin/bash PYTHON=python3 ARM_CC=clang-20
+          make payload unwritten-abilities SHELL=/bin/bash PYTHON=python3 ARM_CC=clang-20
           ARM_LD=ld.lld-20 ARM_OBJCOPY=llvm-objcopy-20 LLVM_NM=llvm-nm-20
 
       - &prepare
@@ -264,7 +264,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [3ds-elf, 3ds-debug, 3ds-vol3-elf, 3ds-vol3-debug, resident]
+        target: [3ds-elf, 3ds-debug, 3ds-unwritten-elf, 3ds-unwritten-debug, resident]
     steps:
       - *checkout-without-deltas
 

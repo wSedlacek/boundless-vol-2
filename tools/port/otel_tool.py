@@ -429,12 +429,12 @@ def _infer_event_name(subsys: str, body: str) -> str:
 def _canonical_build_variant(build_var: str, raw_var: str) -> str:
     if build_var:
         lo = build_var.lower()
-        if 'vol3' in lo:
-            return 'bb2_vol3'
+        if 'unwritten' in lo:
+            return 'unwritten'
         if 'vol1' in lo:
             return 'bb2_vol1'
         if 'vol2' in lo:
-            return 'bb2_vol2'
+            return 'bb2_vol1'
         if 'white' in lo:
             return 'white-2'
         if 'black' in lo:
@@ -442,12 +442,12 @@ def _canonical_build_variant(build_var: str, raw_var: str) -> str:
         return build_var
     if raw_var:
         lo = raw_var.lower()
-        if 'vol3' in lo:
-            return 'bb2_vol3'
+        if 'unwritten' in lo:
+            return 'unwritten'
         if 'vol1' in lo:
             return 'bb2_vol1'
         if 'vol2' in lo:
-            return 'bb2_vol2'
+            return 'bb2_vol1'
         if 'white' in lo:
             return 'white-2'
         if 'boundless' not in lo and 'bb2' not in lo:
@@ -559,17 +559,17 @@ def _build_resource_obj(r: dict) -> dict:
     inst = r.get('instanceId') or '00000000'
     raw_var = r.get('variant') or 'black-2'
     build_var = _canonical_build_variant(r.get('buildVariant', ''), raw_var)
-    game_var = build_var or ('bb2_vol2' if 'boundless' in raw_var.lower() else raw_var)
+    game_var = build_var or ('bb2_vol1' if 'boundless' in raw_var.lower() else raw_var)
     dev = r.get('deviceModel') or '3ds'
     prof = r.get('buildProfile') or 'release'
     model_id = 'KTR' if 'new' in dev.lower() else 'CTR'
     gv_lo = game_var.lower()
-    if 'vol3' in gv_lo:
-        exec_name = 'bb2_vol3.elf'
+    if 'unwritten' in gv_lo:
+        exec_name = 'unwritten.elf'
     elif 'vol1' in gv_lo:
         exec_name = 'bb2_vol1.elf'
     elif 'vol2' in gv_lo or 'bb2' in gv_lo or 'boundless' in gv_lo:
-        exec_name = 'bb2_vol2.elf'
+        exec_name = 'bb2_vol1.elf'
     elif 'white' in gv_lo:
         exec_name = 'white-2.elf'
     else:

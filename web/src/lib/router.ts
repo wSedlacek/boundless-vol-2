@@ -38,8 +38,10 @@ interface NavigateOpts {
   viewTransition?: boolean;
 }
 
-export function isVol3WalkthroughAnchor(id: string): boolean {
-  return /^(?:v3-(?:ch|a3|gf|tr|lm|ev|stage)-|vol3-(?:route-|boss-|static-|bt-|act))/u.test(id);
+export function isUnwrittenWalkthroughAnchor(id: string): boolean {
+  return /^(?:(?:v3|uw)-(?:ch|a3|kanto|sinnoh|gf|tr|lm|ev|stage)-|v3-(?:kanto|sinnoh)$|unwritten-(?:route-|boss-|static-|bt-|act))/u.test(
+    id,
+  );
 }
 
 type Navigator = typeof routerNavigate;
@@ -107,8 +109,8 @@ export function parseLocation(
   }
 
   const view = parts[0];
-  if (view === 'vol3') {
-    return { view: 'features', anchor: 'features-vol3' };
+  if (view === 'unwritten') {
+    return { view: 'features', anchor: 'features-unwritten' };
   }
   if (view === 'dex' || view === 'patcher' || view === 'map' || view === 'report-bug') {
     return { view };
@@ -168,12 +170,7 @@ export function pathForRoute(route: GuideRoute): string {
       if (route.anchor && route.anchor !== 'top' && route.anchor !== 'view-guide') {
         const page = route.page ?? route.anchor;
         if (isChapter(page)) {
-          const edition =
-            route.edition ??
-            (typeof document !== 'undefined' && document.documentElement.dataset['edition'] === 'vol3'
-              ? 'vol3'
-              : 'vol2');
-          return chapterPath(page, edition) + (page === route.anchor ? '' : '#' + route.anchor);
+          return chapterPath(page, 'unwritten') + (page === route.anchor ? '' : '#' + route.anchor);
         }
         return `/#${route.anchor}`;
       }

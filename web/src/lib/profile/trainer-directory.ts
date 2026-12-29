@@ -3,7 +3,7 @@ import { campaignTrainers } from '../guide/battle-records';
 import { trainerProgressSummary } from '../guide/campaign-progress';
 import type { GuideEdition } from '../state.svelte';
 import type { Difficulty, Starter, TrainerRec } from '../types';
-import { actOneTrainerRanks } from '../vol3-timeline';
+import { actOneTrainerRanks } from '../unwritten-timeline';
 
 export interface TrainerSource {
   trainers: Record<string, TrainerRec>;
@@ -94,10 +94,10 @@ export function trainerDirectory(
       },
     ];
   });
-  if (edition === 'vol3') {
+  if (edition === 'unwritten') {
     firstActRanks ??= actOneTrainerRanks();
   }
-  const ranks = edition === 'vol3' ? firstActRanks : undefined;
+  const ranks = edition === 'unwritten' ? firstActRanks : undefined;
   rows.sort((a, b) => {
     const first = ranks?.get(a.tid);
     const second = ranks?.get(b.tid);

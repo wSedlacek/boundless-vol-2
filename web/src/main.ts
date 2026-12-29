@@ -39,7 +39,7 @@ const isDeepGuideBoot = bootAnchor && bootAnchor !== 'top' && bootAnchor !== 'vi
 if (isDeepGuideBoot) {
   if (
     bootAnchor.startsWith('v3-a3-') ||
-    (bootRoute.view === 'guide' && bootRoute.edition === 'vol3' && bootAnchor === 'boss-shauntal')
+    (bootRoute.view === 'guide' && bootRoute.edition === 'unwritten' && bootAnchor === 'boss-shauntal')
   ) {
     prefetch(ensureTrMonsLoaded);
   }
@@ -113,9 +113,9 @@ if (!root) {
   throw new Error(t('error.guideRoot'));
 }
 
-// The static shell stays on screen while a Vol. III reader's chapters or the patcher load.
+// The static shell stays on screen while a Unwritten reader's chapters or the patcher load.
 const beforeMount: Promise<unknown>[] = [];
-if (appState.edition === 'vol3') {
+if (appState.edition === 'unwritten') {
   beforeMount.push(loadActOne());
 }
 // On a stalled connection, mount anyway so navigation and the retry panel work.

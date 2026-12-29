@@ -3,11 +3,11 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { stampServiceWorker } from '../sw-stamp';
 
-const ORIGIN = 'https://vol2.pokebw.dev';
+const ORIGIN = 'https://unwritten.pokebw.dev';
 const SW_SOURCE = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');
-const CACHE_NAME = 'bb2-vol2-guide-dev-shell';
-const DATA_CACHE_NAME = 'bb2-vol2-guide-data-dev-content';
-const ASSET_CACHE_NAME = 'bb2-vol2-guide-assets-dev-content';
+const CACHE_NAME = 'unwritten-guide-dev-shell';
+const DATA_CACHE_NAME = 'unwritten-guide-data-dev-content';
+const ASSET_CACHE_NAME = 'unwritten-guide-assets-dev-content';
 
 interface SwRequest {
   url: string;

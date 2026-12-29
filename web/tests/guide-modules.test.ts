@@ -92,15 +92,15 @@ test('isSafeTrackerKey blocks prototype-pollution keys and empty strings', () =>
 });
 
 test('tracker backups retain the edition and keep the two starter choices independent', () => {
-  for (const edition of ['vol2', 'vol3'] as const) {
-    const items = { 'boss:bw1_gym1_striaton': 1, 'tm:83': 1 } as const;
-    const giftChoices = { 'v3-gf-starter': 'tepig' };
-    const backup = trackerBackup(edition, items, giftChoices, 'snivy');
-    expect(backup.filename).toBe(`bb2-${edition}-guide-progress.json`);
-    expect(parseTrackerImportJson(backup.txt)).toEqual({ edition, items, giftChoices, starter: 'snivy' });
-  }
+  const edition = 'unwritten' as const;
+  const items = { 'boss:bw1_gym1_striaton': 1, 'tm:83': 1 } as const;
+  const giftChoices = { 'v3-gf-starter': 'tepig' };
+  const backup = trackerBackup(edition, items, giftChoices, 'snivy');
+  expect(backup.filename).toBe(`bb2-${edition}-guide-progress.json`);
+  expect(parseTrackerImportJson(backup.txt)).toEqual({ edition, items, giftChoices, starter: 'snivy' });
   expect(parseTrackerImportJson('{"tm:83":1}').edition).toBeNull();
   expect(() => parseTrackerImportJson('{"v":2,"items":null}')).toThrow();
+  expect(() => parseTrackerImportJson('{"edition":"vol2","items":{}}')).toThrow();
   expect(() => parseTrackerImportJson('{"edition":"unknown","items":{}}')).toThrow();
 });
 

@@ -894,7 +894,7 @@ export function createModalCatalogController(
     const bpStr = bp > 1 ? String(bp) : bp === 1 ? 'Var' : ' - ';
     const accStr = acc >= 1 && acc <= 100 ? `${acc}%` : ' - ';
     const ppStr = pp ? String(pp) : ' - ';
-    const tmLblStr = tmLbl ? String(tmLbl) : appState.edition === 'vol3' ? hiddenMachine(Number(mid)) : '';
+    const tmLblStr = tmLbl ? String(tmLbl) : appState.edition === 'unwritten' ? hiddenMachine(Number(mid)) : '';
     const tmBadge = tmLblStr
       ? `<span class="clk-inline gm-tm-pill" role="button" tabindex="0" data-item-link="${esc(normalizeKey(tmLblStr))}">${esc(tmLblStr)}</span>`
       : '';

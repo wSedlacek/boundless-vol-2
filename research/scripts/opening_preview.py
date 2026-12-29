@@ -6,11 +6,11 @@ from types import SimpleNamespace
 from ndspy.narc import NARC
 from ndspy.rom import NintendoDSRom
 
-from tools.vol2.audit_vol2_design import spec
-from tools.vol2.vol2_balance import pools
-from tools.vol2.vol2_journey import opening
-from tools.vol2.vol2_lib import BB2Lookup, TR3D_FILE_IDX, parse_tr3d_table, patch_learnset
-from tools.vol2.vol2_preparation import capture_moves
+from tools.unwritten.audit_base_design import spec
+from tools.unwritten.base_balance import pools
+from tools.unwritten.base_journey import opening
+from tools.unwritten.base_lib import BB2Lookup, TR3D_FILE_IDX, parse_tr3d_table, patch_learnset
+from tools.unwritten.base_preparation import capture_moves
 
 
 def main():

@@ -1,0 +1,693 @@
+diff --git a/include/app/name_input/name_input_setup.h b/include/app/name_input/name_input_setup.h
+index 0ebad10f7e..5b922d2420 100644
+--- a/include/app/name_input/name_input_setup.h
++++ b/include/app/name_input/name_input_setup.h
+@@ -65,6 +65,7 @@ typedef struct {
+     TrainerGameInfoSave *gameInfo;
+     // 1 to allow more than 4 digits, 2 to skip the check of profane words
+     u32 skipChecks;
++    const u16 *otherTrainerName;
+     // The save block that a third preset name, for modes that offer some, is read from
+     u16 *presetNameSave;
+     // Set to which preset name (1 to 3) the name that was entered is, if any
+diff --git a/port/game/src/bb2_ext_save.c b/port/game/src/bb2_ext_save.c
+index efd90aa435..f0c82abb2a 100644
+--- a/port/game/src/bb2_ext_save.c
++++ b/port/game/src/bb2_ext_save.c
+@@ -1,4 +1,6 @@
+ #include "bb2_ext_save.h"
++#include "unwritten_save_timeskip.h"
++#include "unwritten_bw1_offsets.h"
+ #include "bb2_compat.h"
+ #include "bb2_sha256.h"
+ #if !defined(BB2_HOST_TEST)
+@@ -760,6 +762,8 @@ static bool load_ext_from_flash(const Bb2SaveCtx *ctx)
+         }
+     }
+ 
++    if (!unwritten_save_load_from_flash(ctx->flash_read, hdrs[slot].slot_sha256, hdrs[slot].ext_generation))
++        return false;
+     sActiveHdr = hdrs[slot];
+     sExt.active_slot = slot;
+     sExt.payload_size = psz;
+@@ -966,7 +970,10 @@ uint32_t bb2_on_save_load(const Bb2SaveCtx *ctx, uint32_t stock_load_result)
+         return BB2_SAVE_LOAD_OK;
+     }
+     if (stock_load_result == BB2_SAVE_LOAD_OK_PARTIAL) {
+-        (void)load_ext_from_flash(ctx);
++        if (!load_ext_from_flash(ctx)) {
++            sExt.faulted = 1;
++            return BB2_SAVE_LOAD_BROKEN;
++        }
+ #if !defined(BB2_HOST_TEST)
+         if (ctx->data != NULL && ctx->get_block_offset != NULL) {
+             bb2_col_sync_themes_from_cfg(ctx->data + ctx->get_block_offset(ctx->sv, 0x1Bu));
+@@ -1308,6 +1315,12 @@ uint32_t bb2_on_save_step_single(const Bb2SaveCtx *ctx, int *pass_ended)
+             sExt.save_phase = 0;
+             return BB2_SAVE_STEP_NG;
+         }
++        /* Stage before stock writes. An interrupted save still selects the old binding. */
++        if (!unwritten_save_write_to_flash(ctx->flash_write, sPendingHdr.slot_sha256)) {
++            sExt.faulted = 1;
++            sExt.save_phase = 0;
++            return BB2_SAVE_STEP_NG;
++        }
+         sExt.save_phase = 2u;
+         /* Fall through into phase 2 */
+     }
+@@ -1477,6 +1490,8 @@ uint32_t bb2_get_load_generation(void)
+ 
+ int32_t bb2_item_ext_dense_index(uint32_t item_id)
+ {
++    /* HM08 shares HM07's disc graphics and pocket, but has its own ownership bit. */
++    if (item_id == UNWRITTEN_SINNOH_DEFOG_ITEM && bb2_extra_tmhm_is_hm(item_id)) item_id = 1178u;
+     if (item_id == 534u) return 0;
+     if (item_id == 535u) return 1;
+     if (item_id < 639u || item_id > BB2_ITEM_LAST) {
+@@ -1932,3 +1947,68 @@ const uint8_t *bb2_ext_get_hvar_buf(uint16_t *out_len)
+     if (out_len != NULL) *out_len = (uint16_t)sizeof(sHvarBuf);
+     return sHvarBuf;
+ }
++
++static uint8_t sUnwrittenCheckpointExtra[sizeof(sDexNavBuf) + sizeof(sHasTlv) + sizeof(sEvntBuf) +
++    sizeof(sFusnBuf) + sizeof(sTmhmBuf) + sizeof(sRgnfBuf) + sizeof(sRgnvBuf) + sizeof(sHvarBuf)];
++
++uint32_t unwritten_checkpoint_extra_size(void)
++{
++    return (uint32_t)sizeof(sUnwrittenCheckpointExtra);
++}
++
++static void unwritten_pack_checkpoint_extra(void)
++{
++    uint8_t *cursor = sUnwrittenCheckpointExtra;
++    for (int i = 1; i < 7; ++i) {
++        uint32_t len = kTlvSpecs[i].body_size;
++        memcpy(cursor, tlv_ram_buf(i), len);
++        cursor += len;
++    }
++    memcpy(cursor, sDexNavBuf, sizeof(sDexNavBuf));
++    memcpy(cursor + sizeof(sDexNavBuf), sHasTlv, sizeof(sHasTlv));
++}
++
++static void unwritten_unpack_checkpoint_extra(void)
++{
++    uint8_t *cursor = sUnwrittenCheckpointExtra;
++    for (int i = 1; i < 7; ++i) {
++        uint32_t len = kTlvSpecs[i].body_size;
++        memcpy(tlv_ram_buf(i), cursor, len);
++        cursor += len;
++    }
++    memcpy(sDexNavBuf, cursor, sizeof(sDexNavBuf));
++    memcpy(sHasTlv, cursor + sizeof(sDexNavBuf), sizeof(sHasTlv));
++    sExt.load_generation++;
++    sTmCachedBag = NULL;
++}
++
++void unwritten_checkpoint_reset_ext_for_bw1(void)
++{
++    bb2_event_work_init_ext();
++    memset(sFusnBuf, 0, sizeof(sFusnBuf));
++    memset(sTmhmBuf, 0, sizeof(sTmhmBuf));
++    sExt.load_generation++;
++    sTmCachedBag = NULL;
++}
++
++bool unwritten_checkpoint_snapshot_rosa(void *data, uint32_t size)
++{
++    unwritten_pack_checkpoint_extra();
++    return unwritten_rosa_checkpoint(data, size, sUnwrittenCheckpointExtra, (uint32_t)sizeof(sUnwrittenCheckpointExtra), false);
++}
++
++bool unwritten_checkpoint_campaign(void *data, uint32_t size, bool restore)
++{
++    if (restore) {
++        if (!unwritten_rosa_checkpoint(data, size, sUnwrittenCheckpointExtra, (uint32_t)sizeof(sUnwrittenCheckpointExtra), true)) {
++            return false;
++        }
++        unwritten_unpack_checkpoint_extra();
++        return true;
++    }
++    if (!unwritten_checkpoint_snapshot_rosa(data, size)) {
++        return false;
++    }
++    unwritten_checkpoint_reset_ext_for_bw1();
++    return true;
++}
+diff --git a/port/game/src/bb2_pml.c b/port/game/src/bb2_pml.c
+index cf44ea631f..969d375cb1 100644
+--- a/port/game/src/bb2_pml.c
++++ b/port/game/src/bb2_pml.c
+@@ -1,4 +1,5 @@
+ #include "bb2_pml.h"
++#include "unwritten_bw1_offsets.h"
+ #include "bb2_compat.h"
+ #include "bb2_ext_save.h"
+ 
+@@ -488,6 +489,7 @@ bool bb2_item_get_ext_graphics_id(uint16_t item, uint32_t is_palette, unsigned i
+ 
+ bool bb2_item_is_unholdable(uint16_t item)
+ {
++    if (item == UNWRITTEN_SINNOH_DEFOG_ITEM && bb2_extra_tmhm_is_hm(item)) return true;
+     if (item > BB2_ITEM_LAST) return false;
+     const uint8_t *tbl = bb2_al4_ptr(AL4_UNHOLDABLE_ITEMS, 37u * 4u);
+     if (tbl == NULL) return false;
+diff --git a/src/demo/intro/intro_command.c b/src/demo/intro/intro_command.c
+index 7edf3a3ce5..e4ac8ebf6a 100644
+--- a/src/demo/intro/intro_command.c
++++ b/src/demo/intro/intro_command.c
+@@ -29,6 +29,8 @@
+ #include "system/ui/ui_print_system.h"
+ #include "system/ui/ui_word_set.h"
+ #include "text/system/game_start.h"
++#include "unwritten_campaign.h"
++#include "unwritten_save_timeskip.h"
+ 
+ // Runs the intro's scripts (intro_script.c)
+ 
+@@ -780,6 +782,10 @@ static BOOL IntroCommand_ChooseGender(IntroCommand *cmd, IntroCommandWork *work,
+             setTrainerGender(info, GENDER_FEMALE);
+             IntroG3d_SetMode(cmd->g3d, INTRO_G3D_MODE_CONFIRM_FEMALE);
+         }
++        if (!unwritten_save_is_bw2_intro_pending()) {
++            unwritten_campaign_select_new_game_era(work->counter == GENDER_MALE ? UNWRITTEN_ERA_BW1 : UNWRITTEN_ERA_BW2);
++            unwritten_campaign_apply_era_protagonist();
++        }
+         work->state++;
+         break;
+     }
+diff --git a/src/demo/intro/intro_message.c b/src/demo/intro/intro_message.c
+index 235b51d6c4..83a890fecb 100644
+--- a/src/demo/intro/intro_message.c
++++ b/src/demo/intro/intro_message.c
+@@ -127,6 +127,26 @@ void IntroMessage_Update(IntroMessage *msg) {
+     PrintQueue_Main(msg->printQueue);
+ }
+ 
++static const char *const journeyText[] = {
++    "Two years later...\nAspertia City, at dawn.",
++    "A girl races up the steps.\nWhat is her name?",
++    "Her rival is waiting.\nWhat is his name?",
++    "At the League gates, a boy\nin a red cap stands waiting.",
++    "A worn journal rests open.\nA faded photo slips free.",
++    "A familiar bedroom waits\ninside the fading snapshot.",
++    "Two years earlier...\nWhat was the boy's name?",
++    "His rival knocks twice.\nWhat is his name?",
++    "Back at the League gates,\nthe photo lies between them.",
++    "A blank page waits open.\nA map of Johto rests beside it.",
++    "Two journeys converge on\nthe road ahead.",
++    "Sixteen badges catch the\nmorning sun at the gates.",
++    "The cavern floor falls away.\nThe battle refuses to close.",
++    "An empty belt. Your team is gone.\nThe Pok\xC3\xA9" "dex knows another owner.",
++    "Morning light in Aspertia.\nAnother journey waits inside.",
++    "The cavern breaks in white light.\nThe Pok\xC3\xA9" "dex knows another owner.",
++    "Two years ago, its first owner's\njourney pulls back into focus...",
++};
++
+ void IntroMessage_Print(IntroMessage *msg, u32 messageId, BOOL frame) {
+     s32 wait = TextSpeed_GetCurrentWait();
+     BmpWindow *window = msg->window;
+@@ -135,7 +155,19 @@ void IntroMessage_Print(IntroMessage *msg, u32 messageId, BOOL frame) {
+     GFL_TextRndUpdateColorIndexLUT(1, 2, 15);
+     {
+         const u16 *nuzStr = bb2_nuzlocke_get_intro_string(messageId);
+-        if (nuzStr != NULL) {
++        if (messageId >= 100 && messageId < 100 + NELEMS(journeyText)) {
++            GFL_StringBufClear(msg->stringBuffer);
++            for (const u8 *c = (const u8 *)journeyText[messageId - 100]; *c; ++c) {
++                if (*c == (u8)'\n') {
++                    GFL_StringBufAppend(msg->stringBuffer, CHAR_NEWLINE);
++                } else if ((*c & 0xE0u) == 0xC0u && (c[1] & 0xC0u) == 0x80u) {
++                    GFL_StringBufAppend(msg->stringBuffer, (u16)(((u16)(c[0] & 0x1Fu) << 6) | (u16)(c[1] & 0x3Fu)));
++                    ++c;
++                } else {
++                    GFL_StringBufAppend(msg->stringBuffer, (u16)*c);
++                }
++            }
++        } else if (nuzStr != NULL) {
+             GFL_StringBufLoadString(msg->stringBuffer, nuzStr);
+         } else if (messageId == 49u && messageId >= GFL_MessageDataGetLineCount(msg->messageData)) {
+             static const u16 kAskStyle[] = {
+diff --git a/src/demo/intro/intro_script.c b/src/demo/intro/intro_script.c
+index 5095190b14..31dd22d340 100644
+--- a/src/demo/intro/intro_script.c
++++ b/src/demo/intro/intro_script.c
+@@ -80,6 +80,7 @@ static const IntroCommandEntry sScriptAboutYou[] = {
+     { INTRO_COMMAND_GOTO, { INTRO_SCRIPT_GENDER } },
+ };
+ 
++// Hilbert on the left, Rosa on the right: the choice also picks the act (see IntroCommand_ChooseGender).
+ static const IntroCommandEntry sScriptGender[] = {
+     { INTRO_COMMAND_SET_MODEL_VISIBLE, { TRUE }, TRUE },
+     { INTRO_COMMAND_OPEN_MODEL },
+@@ -93,37 +94,9 @@ static const IntroCommandEntry sScriptGender[] = {
+     { INTRO_COMMAND_TALK, { GameStart_Text_YoureGirlRight, INTRO_SPRITE_PROFESSOR, TRUE } },
+     // YES / NO
+     { INTRO_COMMAND_YES_NUMBER, { GameStart_Text_Yes, GameStart_Text_No, TRUE } },
+-    { INTRO_COMMAND_GOTO, { INTRO_SCRIPT_STYLE } },
+-    { INTRO_COMMAND_MODEL_BACK },
+-    { INTRO_COMMAND_GOTO, { INTRO_SCRIPT_GENDER } },
+-};
+-
+-static const IntroCommandEntry sScriptStyle[] = {
+-    { INTRO_COMMAND_LOAD_APPEARANCE_MODEL, { 1 } },
+-    { INTRO_COMMAND_SET_MODEL_VISIBLE, { TRUE }, TRUE },
+-    { INTRO_COMMAND_OPEN_MODEL },
+-    { INTRO_COMMAND_TALK, { 49, INTRO_SPRITE_PROFESSOR, TRUE } },
+-    { INTRO_COMMAND_CHOOSE_APPEARANCE, { 1 } },
+-    { INTRO_COMMAND_TALK, { 50, INTRO_SPRITE_PROFESSOR, TRUE } },
+-    { INTRO_COMMAND_YES_NUMBER, { GameStart_Text_Yes, GameStart_Text_No, TRUE } },
+-    { INTRO_COMMAND_LOAD_APPEARANCE_MODEL, { 2 } },
+-    { INTRO_COMMAND_MODEL_BACK },
+-    { INTRO_COMMAND_GOTO, { INTRO_SCRIPT_STYLE } },
+-    { INTRO_COMMAND_END },
+-};
+-
+-static const IntroCommandEntry sScriptAppearance[] = {
+-    { INTRO_COMMAND_LOAD_APPEARANCE_MODEL },
+-    { INTRO_COMMAND_SET_MODEL_VISIBLE, { TRUE }, TRUE },
+-    { INTRO_COMMAND_OPEN_MODEL },
+-    { INTRO_COMMAND_TALK, { 40, INTRO_SPRITE_PROFESSOR, TRUE } },
+-    { INTRO_COMMAND_CHOOSE_APPEARANCE },
+-    { INTRO_COMMAND_TALK, { 41, INTRO_SPRITE_PROFESSOR, TRUE } },
+-    { INTRO_COMMAND_YES_NUMBER, { GameStart_Text_Yes, GameStart_Text_No, TRUE } },
+     { INTRO_COMMAND_GOTO, { INTRO_SCRIPT_NUZLOCKE_ASK } },
+     { INTRO_COMMAND_MODEL_BACK },
+-    { INTRO_COMMAND_GOTO, { INTRO_SCRIPT_APPEARANCE } },
+-    { INTRO_COMMAND_END },
++    { INTRO_COMMAND_GOTO, { INTRO_SCRIPT_GENDER } },
+ };
+ 
+ static const IntroCommandEntry sScriptNuzlockeAsk[] = {
+@@ -196,8 +169,6 @@ static const IntroCommandEntry sScriptAskRivalName[] = {
+     // So your name's {WORD 0}! What a wonderful name!
+     { INTRO_COMMAND_TALK, { GameStart_Text_NamesWhatWonderfulName, INTRO_SPRITE_PROFESSOR, TRUE } },
+     { INTRO_COMMAND_FADE_SPRITE, { INTRO_SPRITE_PROFESSOR, FALSE } },
+-    { INTRO_COMMAND_OPEN_BAND },
+-    { INTRO_COMMAND_OBJ_FADE_IN },
+     // Could you tell me a little about your friend--the older boy who lives nearby?
+     { INTRO_COMMAND_TALK, { GameStart_Text_CouldTellLittleAbout, INTRO_SPRITE_PROFESSOR, TRUE } },
+     // Would you mind telling me his name?
+@@ -212,10 +183,7 @@ static const IntroCommandEntry sScriptRivalNamed[] = {
+     { INTRO_COMMAND_CREATE_OBJ },
+     { INTRO_COMMAND_ADD_SPRITE, { INTRO_SPRITE_PROFESSOR, SPECIES_NONE, 0, FX32_CONST(5.628) }, TRUE },
+     { INTRO_COMMAND_SAVE_RESUME },
+-    { INTRO_COMMAND_SET_SPRITE_VISIBLE, { INTRO_SPRITE_PROFESSOR, FALSE } },
+     { INTRO_COMMAND_FADE, { FADE_ENGINE_A_BLACK | FADE_ENGINE_B_BLACK, 16, 0, 2 } },
+-    { INTRO_COMMAND_OPEN_BAND },
+-    { INTRO_COMMAND_OBJ_FADE_IN },
+     { INTRO_COMMAND_SET_WORD, { INTRO_WORD_RIVAL_NAME, 1 }, TRUE },
+     // {WORD 1}? Did I get that right?
+     { INTRO_COMMAND_TALK, { GameStart_Text_DidGetRight, INTRO_SPRITE_PROFESSOR, TRUE } },
+@@ -235,9 +203,7 @@ static const IntroCommandEntry sScriptRenameRival[] = {
+ 
+ static const IntroCommandEntry sScriptFarewell[] = {
+     { INTRO_COMMAND_SET_RESULT, { INTRO_RESULT_DONE } },
+-    { INTRO_COMMAND_OBJ_FADE_OUT },
+-    { INTRO_COMMAND_CLOSE_BAND },
+-    { INTRO_COMMAND_FADE_SPRITE, { INTRO_SPRITE_PROFESSOR, TRUE } },
++
+     { INTRO_COMMAND_SAVE_NOP },
+     { INTRO_COMMAND_SAVE_WAIT },
+     { INTRO_COMMAND_SET_WORD, { INTRO_WORD_PLAYER_NAME, 0 }, TRUE },
+@@ -275,8 +241,6 @@ static const IntroCommandEntry *sScripts[INTRO_SCRIPT_COUNT] = {
+     [INTRO_SCRIPT_RENAME_RIVAL] = sScriptRenameRival,
+     [INTRO_SCRIPT_FAREWELL] = sScriptFarewell,
+     [INTRO_SCRIPT_FINISH] = sScriptFinish,
+-    [INTRO_SCRIPT_STYLE] = sScriptStyle,
+-    [INTRO_SCRIPT_APPEARANCE] = sScriptAppearance,
+     [INTRO_SCRIPT_NUZLOCKE_ASK] = sScriptNuzlockeAsk,
+     [INTRO_SCRIPT_NUZLOCKE_RULES] = sScriptNuzlockeRules,
+ };
+@@ -318,41 +282,142 @@ static const IntroCommandEntry sScriptPokemonBw1[] = {
+     { INTRO_COMMAND_GOTO, { INTRO_SCRIPT_ABOUT_YOU } },
+ };
+ 
+-static const IntroCommandEntry sScriptBw1Farewell[] = {
+-    { INTRO_COMMAND_SET_RESULT, { INTRO_RESULT_DONE } },
++// Hilbert never names his rival: Cheren is fixed, as in Black.
++static const IntroCommandEntry sBw1Farewell[] = {
+     { INTRO_COMMAND_TALK, { GameStart_Text_NamesWhatWonderfulName, INTRO_SPRITE_PROFESSOR, TRUE } },
+-    { INTRO_COMMAND_SAVE_NOP },
+-    { INTRO_COMMAND_SAVE_WAIT },
+-    { INTRO_COMMAND_SET_WORD, { INTRO_WORD_PLAYER_NAME, 0 }, TRUE },
+-    { INTRO_COMMAND_TALK, { GameStart_Text_ImGoingEntrustPokemon, INTRO_SPRITE_PROFESSOR, TRUE } },
+-    { INTRO_COMMAND_TALK, { GameStart_Text_MomentChoosePokemonWill, INTRO_SPRITE_PROFESSOR, TRUE } },
+-    { INTRO_COMMAND_FADE_SPRITE, { INTRO_SPRITE_PROFESSOR, FALSE } },
+-    { INTRO_COMMAND_GOTO, { INTRO_SCRIPT_FINISH } },
++    { INTRO_COMMAND_GOTO, { INTRO_SCRIPT_FAREWELL } },
++};
++
++static const IntroCommandEntry sLater[] = {
++    { INTRO_COMMAND_CLEAR_MESSAGE },
++    { INTRO_COMMAND_FADE, { FADE_ENGINE_A_BLACK | FADE_ENGINE_B_BLACK, 16, 0, 4 } },
++    { INTRO_COMMAND_BGM_PLAY, { SEQ_BGM_STARTING2 }, TRUE },
++    { INTRO_COMMAND_MESSAGE, { 100, TRUE } },
++    { INTRO_COMMAND_WAIT_INPUT },
++    { INTRO_COMMAND_MESSAGE, { 101, TRUE } },
++    { INTRO_COMMAND_WAIT_INPUT },
++    { INTRO_COMMAND_SET_RESULT, { INTRO_RESULT_ENTER_NAME } },
++    { INTRO_COMMAND_FADE, { FADE_ENGINE_A_BLACK | FADE_ENGINE_B_BLACK, 0, 16, 4 } },
++    { INTRO_COMMAND_END },
++};
++
++static const IntroCommandEntry sMemories[] = {
++    { INTRO_COMMAND_CLEAR_MESSAGE },
++    { INTRO_COMMAND_FADE, { FADE_ENGINE_A_BLACK | FADE_ENGINE_B_BLACK, 16, 0, 4 } },
++    { INTRO_COMMAND_BGM_PLAY, { SEQ_BGM_STARTING2 }, TRUE },
++    { INTRO_COMMAND_MESSAGE, { 103, TRUE } },
++    { INTRO_COMMAND_WAIT_INPUT },
++    { INTRO_COMMAND_MESSAGE, { 104, TRUE } },
++    { INTRO_COMMAND_WAIT_INPUT },
++    { INTRO_COMMAND_MESSAGE, { 105, TRUE } },
++    { INTRO_COMMAND_WAIT_INPUT },
++    { INTRO_COMMAND_MESSAGE, { 106, TRUE } },
++    { INTRO_COMMAND_WAIT_INPUT },
++    { INTRO_COMMAND_SET_RESULT, { INTRO_RESULT_ENTER_NAME } },
++    { INTRO_COMMAND_FADE, { FADE_ENGINE_A_BLACK | FADE_ENGINE_B_BLACK, 0, 16, 4 } },
++    { INTRO_COMMAND_END },
++};
++
++static const IntroCommandEntry sReturn[] = {
++    { INTRO_COMMAND_CLEAR_MESSAGE },
++    { INTRO_COMMAND_FADE, { FADE_ENGINE_A_BLACK | FADE_ENGINE_B_BLACK, 16, 0, 4 } },
++    { INTRO_COMMAND_BGM_PLAY, { SEQ_BGM_STARTING2 }, TRUE },
++    { INTRO_COMMAND_MESSAGE, { 108, TRUE } },
++    { INTRO_COMMAND_WAIT_INPUT },
++    { INTRO_COMMAND_MESSAGE, { 109, TRUE } },
++    { INTRO_COMMAND_WAIT_INPUT },
++    { INTRO_COMMAND_MESSAGE, { 110, TRUE } },
++    { INTRO_COMMAND_WAIT_INPUT },
++    { INTRO_COMMAND_SET_RESULT, { INTRO_RESULT_DONE } },
++    { INTRO_COMMAND_BGM_FADE_OUT, { 30 } },
++    { INTRO_COMMAND_FADE, { FADE_ENGINE_A_BLACK | FADE_ENGINE_B_BLACK, 0, 16, 4 } },
++    { INTRO_COMMAND_END },
++};
++
++static const IntroCommandEntry sMeeting[] = {
++    { INTRO_COMMAND_CLEAR_MESSAGE },
++    { INTRO_COMMAND_FADE, { FADE_ENGINE_A_BLACK | FADE_ENGINE_B_BLACK, 16, 0, 4 } },
++    { INTRO_COMMAND_BGM_PLAY, { SEQ_BGM_STARTING2 }, TRUE },
++    { INTRO_COMMAND_MESSAGE, { 103, TRUE } },
++    { INTRO_COMMAND_WAIT_INPUT },
++    { INTRO_COMMAND_MESSAGE, { 111, TRUE } },
++    { INTRO_COMMAND_WAIT_INPUT },
++    { INTRO_COMMAND_MESSAGE, { 109, TRUE } },
++    { INTRO_COMMAND_WAIT_INPUT },
++    { INTRO_COMMAND_MESSAGE, { 110, TRUE } },
++    { INTRO_COMMAND_WAIT_INPUT },
++    { INTRO_COMMAND_SET_RESULT, { INTRO_RESULT_DONE } },
++    { INTRO_COMMAND_BGM_FADE_OUT, { 30 } },
++    { INTRO_COMMAND_FADE, { FADE_ENGINE_A_BLACK | FADE_ENGINE_B_BLACK, 0, 16, 4 } },
++    { INTRO_COMMAND_END },
++};
++
++static const IntroCommandEntry sAct3Wake[] = {
++    { INTRO_COMMAND_CLEAR_MESSAGE },
++    { INTRO_COMMAND_FADE, { FADE_ENGINE_A_BLACK | FADE_ENGINE_B_BLACK, 16, 0, 4 } },
++    { INTRO_COMMAND_BGM_PLAY, { SEQ_BGM_STARTING2 }, TRUE },
++    { INTRO_COMMAND_MESSAGE, { 112, TRUE } },
++    { INTRO_COMMAND_WAIT_INPUT },
++    { INTRO_COMMAND_MESSAGE, { 113, TRUE } },
++    { INTRO_COMMAND_WAIT_INPUT },
++    { INTRO_COMMAND_MESSAGE, { 114, TRUE } },
++    { INTRO_COMMAND_WAIT_INPUT },
++    { INTRO_COMMAND_SET_RESULT, { INTRO_RESULT_DONE } },
++    { INTRO_COMMAND_BGM_FADE_OUT, { 30 } },
++    { INTRO_COMMAND_FADE, { FADE_ENGINE_A_BLACK | FADE_ENGINE_B_BLACK, 0, 16, 4 } },
++    { INTRO_COMMAND_END },
++};
++
++static const IntroCommandEntry sFractureMemories[] = {
++    { INTRO_COMMAND_CLEAR_MESSAGE },
++    { INTRO_COMMAND_FADE, { FADE_ENGINE_A_BLACK | FADE_ENGINE_B_BLACK, 16, 0, 4 } },
++    { INTRO_COMMAND_BGM_PLAY, { SEQ_BGM_STARTING2 }, TRUE },
++    { INTRO_COMMAND_MESSAGE, { 115, TRUE } },
++    { INTRO_COMMAND_WAIT_INPUT },
++    { INTRO_COMMAND_MESSAGE, { 116, TRUE } },
++    { INTRO_COMMAND_WAIT_INPUT },
++    { INTRO_COMMAND_MESSAGE, { 106, TRUE } },
++    { INTRO_COMMAND_WAIT_INPUT },
++    { INTRO_COMMAND_SET_RESULT, { INTRO_RESULT_ENTER_NAME } },
++    { INTRO_COMMAND_FADE, { FADE_ENGINE_A_BLACK | FADE_ENGINE_B_BLACK, 0, 16, 4 } },
++    { INTRO_COMMAND_END },
++};
++
++static const IntroCommandEntry sFriend[] = {
++    { INTRO_COMMAND_CLEAR_MESSAGE },
++    { INTRO_COMMAND_FADE, { FADE_ENGINE_A_BLACK | FADE_ENGINE_B_BLACK, 16, 0, 4 } },
++    { INTRO_COMMAND_MESSAGE, { 102, TRUE } },
++    { INTRO_COMMAND_WAIT_INPUT },
++    { INTRO_COMMAND_SET_RESULT, { INTRO_RESULT_ENTER_RIVAL_NAME } },
++    { INTRO_COMMAND_BGM_FADE_OUT, { 30 } },
++    { INTRO_COMMAND_FADE, { FADE_ENGINE_A_BLACK | FADE_ENGINE_B_BLACK, 0, 16, 4 } },
++    { INTRO_COMMAND_END },
++};
++
++static const IntroCommandEntry sSchoolFriend[] = {
++    { INTRO_COMMAND_SET_RESULT, { INTRO_RESULT_DONE } },
++    { INTRO_COMMAND_BGM_FADE_OUT, { 30 } },
++    { INTRO_COMMAND_END },
+ };
+ 
+ const IntroCommandEntry *IntroScript_Get(u32 script) {
+-    if (script == INTRO_SCRIPT_STYLE && GFL_ArcSystemGetDataMax(ARCID_INTRO) <= 36u) {
+-        return sScripts[INTRO_SCRIPT_APPEARANCE];
+-    }
+-    if (script == INTRO_SCRIPT_NUZLOCKE_ASK && !bb2_nuzlocke_is_supported()) {
+-        return sScripts[INTRO_SCRIPT_ASK_NAME];
++    if (unwritten_save_is_bw2_intro_pending()) {
++        if (script == INTRO_SCRIPT_START) {
++            switch (unwritten_save_get_state()->bw2_intro_pending) {
++            case UNWRITTEN_SCENE_TWO_YEARS_LATER: return sLater;
++            case UNWRITTEN_SCENE_MEMORIES: return unwritten_save_is_act2_fracture_vault_active() ? sFractureMemories : sMemories;
++            case UNWRITTEN_SCENE_RETURN: return unwritten_save_is_act2_fracture_vault_active() ? sAct3Wake : sReturn;
++            case UNWRITTEN_SCENE_MEETING: return sMeeting;
++            case UNWRITTEN_SCENE_ACT3_WAKE: return sAct3Wake;
++            }
++        }
++        if (script == INTRO_SCRIPT_PLAYER_NAMED) return unwritten_is_bw1_era() ? sSchoolFriend : sFriend;
+     }
++    if (script == INTRO_SCRIPT_NUZLOCKE_ASK && !bb2_nuzlocke_is_supported()) return sScriptAskName;
+     if (unwritten_is_bw1_era()) {
+-        if (script == INTRO_SCRIPT_GREETING) {
+-            return sScriptGreetingBw1;
+-        }
+-        if (script == INTRO_SCRIPT_POKEMON) {
+-            return sScriptPokemonBw1;
+-        }
+-        if (script == INTRO_SCRIPT_STYLE) {
+-            return bb2_nuzlocke_is_supported() ? sScripts[INTRO_SCRIPT_NUZLOCKE_ASK] : sScripts[INTRO_SCRIPT_ASK_NAME];
+-        }
+-        if (script == INTRO_SCRIPT_ASK_RIVAL_NAME) {
+-            return sScriptBw1Farewell;
+-        }
+-    } else if (unwritten_save_is_bw2_intro_pending() && script == INTRO_SCRIPT_STYLE) {
+-        /* Post-BW1 Timeskip: lock protagonist to Nate/Rosa (no Hilbert/Hilda picker) and keep Nuzlocke config. */
+-        return sScripts[INTRO_SCRIPT_ASK_NAME];
++        if (script == INTRO_SCRIPT_ASK_RIVAL_NAME) return sBw1Farewell;
++        if (script == INTRO_SCRIPT_GREETING) return sScriptGreetingBw1;
++        if (script == INTRO_SCRIPT_POKEMON) return sScriptPokemonBw1;
+     }
+     return sScripts[script];
+ }
+diff --git a/src/demo/title/title_game_start.c b/src/demo/title/title_game_start.c
+index ee9af286c5..e2bc9f9ded 100644
+--- a/src/demo/title/title_game_start.c
++++ b/src/demo/title/title_game_start.c
+@@ -10,6 +10,12 @@
+ #include "demo/title/title_background_save.h"
+ #include "demo/title/title_game_start.h"
+ #include "unwritten_campaign.h"
++#include "constants/pokemon.h"
++#include "gfl/save/save_backup_system.h"
++#include "system/save_data/save_data_pokedex.h"
++#include "system/ui/ui_key_info.h"
++#include "nitro/os.h"
++
+ #include "unwritten_save_timeskip.h"
+ #include "gfl/archive/archive_arc_util.h"
+ #include "gfl/gfl_gf_standard.h"
+@@ -96,6 +102,7 @@ typedef struct {
+     u32 pokemonVoice;
+     // The new game's player and config, which are copied into the save at the end
+     PlayerInfo *newPlayerInfo;
++    PlayerInfo firstTrainer;
+     Config *newConfig;
+     SaveControl *save;
+     u16 rivalName[8];
+@@ -232,10 +239,32 @@ static BOOL NewGame_Init(GameProc *proc, u32 *state, void *param, void *data) {
+     }
+     work->save = save;
+     work->newPlayerInfo = PlayerInfo_Create(HEAPID_USER);
++    PlayerInfo_Init(&work->firstTrainer);
+     work->newConfig = Config_Create(HEAPID_USER);
+     if (unwritten_save_is_bw2_intro_pending()) {
++        PlayerInfo_Copy(SaveControl_GetPlayerInfo(save), &work->firstTrainer);
+         initConfig((const Config *)getTrainerDataBlkAddress(save), work->newConfig);
++        const u8 scene = unwritten_save_get_state()->bw2_intro_pending;
++        if (scene == UNWRITTEN_SCENE_MEMORIES || scene == UNWRITTEN_SCENE_RETURN) {
++            u32 size;
++            void *blocks = SaveData_GetData(save->sv, &size);
++            PokemonDexSave dex = *getPokedexSaveAddress(save);
++            u32 savedDiff = GetGameDifficulty(getKeyInfoSaveBlk(save));
++            if (!unwritten_checkpoint_campaign(blocks, size, scene == UNWRITTEN_SCENE_RETURN)) {
++                OS_ResetSystem(0);
++                return FALSE;
++            }
++            if (scene == UNWRITTEN_SCENE_MEMORIES) {
++                initSaveBlkCallbacks(save->sv);
++                SetGameDifficulty(getKeyInfoSaveBlk(save), savedDiff);
++                unwritten_set_active_era(UNWRITTEN_ERA_BW1);
++            }
++            *getPokedexSaveAddress(save) = dex;
++        }
++        unwritten_campaign_prepare_act_intro(save, work->newConfig);
+     }
++    setTrainerGender(work->newPlayerInfo, unwritten_is_bw1_era() ? GENDER_MALE : GENDER_FEMALE);
++    unwritten_campaign_apply_era_protagonist();
+     MI_CpuFill8(work->rivalName, 0, sizeof(work->rivalName));
+     work->onlyCGearQuestion = FALSE;
+     work->config = work->newConfig;
+@@ -289,9 +318,20 @@ static BOOL NewGame_Main(GameProc *proc, u32 *state, void *param, void *data) {
+         if (procResult == PROCMGR_RUNNING) {
+             break;
+         }
++        if (work->introParam.result == INTRO_RESULT_DONE) {
++            *state = NEW_GAME_END;
++            break;
++        }
++        // The gender question in the intro picked the act, and with it the default name
++        static const u16 hilbert[] = { 'H', 'i', 'l', 'b', 'e', 'r', 't', 0xffff };
++        static const u16 rosa[] = { 'R', 'o', 's', 'a', 0xffff };
++        GFL_StringBufLoadString(work->nameEntryParam->name, unwritten_is_bw1_era() ? hilbert : rosa);
+         *state = NEW_GAME_NAME_ENTRY;
+         break;
+     case NEW_GAME_NAME_ENTRY:
++        if (!PlayerInfo_IsNameEmpty(&work->firstTrainer)) {
++            work->nameEntryParam->otherTrainerName = work->firstTrainer.name;
++        }
+         work->nameEntryParam->gender = getTrainerGender(work->playerInfo);
+         work->nameEntryParam->saveTask = work->saveTask;
+         QueueGameProc(work->procManager, OVERLAY_ID(280), &NAME_ENTRY_PROC_FUNCTIONS, work->nameEntryParam);
+@@ -305,6 +345,9 @@ static BOOL NewGame_Main(GameProc *proc, u32 *state, void *param, void *data) {
+         break;
+     case NEW_GAME_INTRO_PLAYER_NAMED:
+         NewGame_SetUpPlayer(work->newPlayerInfo, work->nameEntryParam->name, getTrainerGender(work->newPlayerInfo));
++        if (work->nameEntryParam->otherTrainerName) {
++            work->newPlayerInfo->id = unwritten_distinct_trainer_id(work->newPlayerInfo->id, work->firstTrainer.id);
++        }
+         work->introParam.mode = INTRO_MODE_PLAYER_NAMED;
+         QueueGameProc(work->procManager, OVERLAY_ID(294), &INTRO_PROC_FUNCTIONS, &work->introParam);
+         *state = NEW_GAME_WAIT_INTRO_PLAYER_NAMED;
+@@ -331,12 +374,16 @@ static BOOL NewGame_Main(GameProc *proc, u32 *state, void *param, void *data) {
+         }
+         break;
+     case NEW_GAME_RIVAL_NAME_ENTRY:
+-        // Hugh
+-        messageData = GFL_MessageSystemLoadData(FALSE, ARCID_SYSTEM_MESSAGE, TEXT_BANK_GAME_START, HEAPID_USER);
+-        name = GFL_MessageDataLoadStringBufferNew(messageData, 25);
+-        GFL_StringBufCopy(work->nameEntryParam->name, name);
+-        GFL_StringBufFree(name);
+-        GFL_MessageDataFree(messageData);
++        if (unwritten_is_bw1_era()) {
++            static const u16 cheren[] = { 'C', 'h', 'e', 'r', 'e', 'n', 0xffff };
++            GFL_StringBufLoadString(work->nameEntryParam->name, cheren);
++        } else {
++            messageData = GFL_MessageSystemLoadData(FALSE, ARCID_SYSTEM_MESSAGE, TEXT_BANK_GAME_START, HEAPID_USER);
++            name = GFL_MessageDataLoadStringBufferNew(messageData, 25);
++            GFL_StringBufCopy(work->nameEntryParam->name, name);
++            GFL_StringBufFree(name);
++            GFL_MessageDataFree(messageData);
++        }
+         work->nameEntryParam->mode = NAME_ENTRY_RIVAL;
+         QueueGameProc(work->procManager, OVERLAY_ID(280), &NAME_ENTRY_PROC_FUNCTIONS, work->nameEntryParam);
+         *state = NEW_GAME_WAIT_RIVAL_NAME_ENTRY;
+@@ -349,6 +396,10 @@ static BOOL NewGame_Main(GameProc *proc, u32 *state, void *param, void *data) {
+         break;
+     case NEW_GAME_INTRO_RIVAL_NAMED:
+         GFL_StringBufStoreString(work->nameEntryParam->name, work->rivalName, NELEMS(work->rivalName));
++        if (unwritten_save_is_bw2_intro_pending()) {
++            *state = NEW_GAME_END;
++            break;
++        }
+         work->introParam.mode = INTRO_MODE_RIVAL_NAMED;
+         QueueGameProc(work->procManager, OVERLAY_ID(294), &INTRO_PROC_FUNCTIONS, &work->introParam);
+         *state = NEW_GAME_WAIT_INTRO_RIVAL_NAMED;
+@@ -381,9 +432,18 @@ static BOOL NewGame_Exit(GameProc *proc, u32 *state, void *param, void *data) {
+ 
+     GFL_SoundBGMStack_Unload(work->preloadedSeqs);
+     SaveControlInterrupt_Free(work->saveTask);
+-    PlayerInfo_Copy(work->newPlayerInfo, SaveControl_GetPlayerInfo(save));
+-    initConfig(work->newConfig, (Config *)getTrainerDataBlkAddress(save));
+-    copyRivalNameIntoHollowBlock(getHollow_RivalData(save), work->rivalName);
++    const u8 scene = unwritten_save_get_state()->bw2_intro_pending;
++    if (scene == UNWRITTEN_SCENE_RETURN || scene == UNWRITTEN_SCENE_MEETING || scene == UNWRITTEN_SCENE_ACT3_WAKE) {
++        SaveLocation location;
++        SaveControl_GetPlayerLocation(save, &location);
++        procData = GameSystem_CreateProcData(GAME_ENTRYPOINT_FIELD_CONTINUE, location.zoneId,
++                                             &location.pos, location.rotation);
++    } else {
++        PlayerInfo_Copy(work->newPlayerInfo, SaveControl_GetPlayerInfo(save));
++        initConfig(work->newConfig, (Config *)getTrainerDataBlkAddress(save));
++        copyRivalNameIntoHollowBlock(getHollow_RivalData(save), work->rivalName);
++        procData = GameSystem_CreateProcData(GAME_ENTRYPOINT_OPENING, 0, &spawnPosition, 0);
++    }
+     GFL_HeapFree(work->newPlayerInfo);
+     GFL_HeapFree(work->newConfig);
+     FreeGameProcManager(work->procManager);
+@@ -395,7 +455,6 @@ static BOOL NewGame_Exit(GameProc *proc, u32 *state, void *param, void *data) {
+         bb2_nuzlocke_intro_commit(save);
+     }
+     unwritten_campaign_apply_era_protagonist();
+-    procData = GameSystem_CreateProcData(GAME_ENTRYPOINT_OPENING, 0, &spawnPosition, 0);
+     NameEntryParam_Free(work->nameEntryParam);
+     GFL_ProcReleaseSubsystem(proc);
+     GCTX_ProcManagerReplaceProc(OVERLAY_NONE, &GAMESYSTEM_PROC_FUNCTIONS, procData);
+diff --git a/src/demo/title/title_new_game.c b/src/demo/title/title_new_game.c
+index 1633491ab2..61d24ae1b4 100644
+--- a/src/demo/title/title_new_game.c
++++ b/src/demo/title/title_new_game.c
+@@ -9,6 +9,8 @@
+ #include "system/save_data/save_data_dream_world.h"
+ #include "system/save_data/save_data_save_control.h"
+ 
++#include "unwritten_save_timeskip.h"
++
+ // Overlay 279 is only loaded to set up the save data of a new game
+ 
+ void InitItemBag_(GameData *gameData, u32 heapId);
+@@ -16,9 +18,12 @@ void InitDreamRadarFlagSave_(GameData *gameData);
+ 
+ void InitItemBag_(GameData *gameData, u32 heapId) {
+     BagSave *bag = GameData_GetBag(gameData);
+-    PlayerInfo *player = GetGameDataPlayerInfo(gameData);
+-
+     BagSave_Init(bag);
++    if (unwritten_is_bw1_era()) {
++        return;
++    }
++
++    PlayerInfo *player = GetGameDataPlayerInfo(gameData);
+     if (getTrainerGender(player) == GENDER_MALE) {
+         BagSave_AddItem(bag, ITEM_XTRANSCEIVER_MALE, 1, heapId);
+     } else {
+diff --git a/src/demo/title/title_start_menu.c b/src/demo/title/title_start_menu.c
+index 102481421a..5043be63d1 100644
+--- a/src/demo/title/title_start_menu.c
++++ b/src/demo/title/title_start_menu.c
+@@ -13,6 +13,7 @@
+ #include "demo/title/title.h"
+ #include "demo/title/title_game_start.h"
+ #include "demo/title/title_start_menu.h"
++#include "unwritten_save_timeskip.h"
+ #if defined(SDK_PORT_3DS)
+ #include "port_wide_layout.h"
+ #include "nitro_port_options.h"
+@@ -859,6 +860,7 @@ static u32 StartMenu_NewGame(StartMenuWork *work) {
+         }
+         if (keys & PAD_BUTTON_A) {
+             GFL_SoundSEPlay(SEQ_SE_DECIDE1);
++            unwritten_save_clear_bw2_intro_pending();
+             bb2_set_new_game_difficulty(sDifficultyCursor);
+             StartMenu_CloseNotice(work, TRUE);
+             work->selection = ITEM_NEW_GAME;

@@ -1,7 +1,7 @@
 #include "bw2_addrs.h"
 #include "gym_field_rules.h"
 
-extern uint32_t bb2_is_vol2_layer(void);
+extern uint32_t bb2_is_unwritten_base_layer(void);
 
 extern void*    B2_GetFieldEffectData_FN(void*);
 extern uint32_t B2_ServerControl_AfterSwitchIn_FN(void*);
@@ -20,7 +20,7 @@ extern uint32_t B2_PML_MoveGetFlag_FN(uint32_t, uint32_t);
  * Active in Vol. II single/double leader battles only; Vol. I is untouched. */
 
 uint8_t nds_gym_field_rule_for_mainmod(void* mainMod) {
-    if (mainMod == (void*)0 || !bb2_is_vol2_layer()) {
+    if (mainMod == (void*)0 || !bb2_is_unwritten_base_layer()) {
         return GFR_NONE;
     }
     const uint8_t* setup = *(const uint8_t* const*)mainMod;

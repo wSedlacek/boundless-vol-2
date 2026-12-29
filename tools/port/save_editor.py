@@ -310,7 +310,7 @@ class GameDataIndex:
         try:
             import ndspy.narc
             import ndspy.rom
-            from tools.vol2.vol2_lib import decode_gen5_text
+            from tools.unwritten.base_lib import decode_gen5_text
 
             rom = ndspy.rom.NintendoDSRom.fromFile(rom_path)
             n002 = ndspy.narc.NARC(rom.getFileByName("a/0/0/2"))
@@ -429,7 +429,7 @@ class GameDataIndex:
 def get_index(rom_path_str: str | None = None) -> GameDataIndex:
     rp = Path(rom_path_str) if rom_path_str else None
     if rp is None:
-        cand = ROOT / "build" / "nds" / "bb2_vol2.nds"
+        cand = ROOT / "build" / "nds" / "unwritten_base.nds"
         if cand.is_file():
             rp = cand
     return GameDataIndex(rp)

@@ -151,7 +151,7 @@ interface LiveSyncWireExtendedDex {
   readonly forms: Array<{ readonly species: number; readonly normalMask: number; readonly shinyMask: number }>;
 }
 
-interface LiveSyncWireVol3 {
+interface LiveSyncWireUnwritten {
   readonly version: number;
   readonly generation: number;
   readonly era: 'bw1' | 'bw2';
@@ -264,7 +264,7 @@ export interface LiveSyncWireSnapshot extends LiveSyncEnvelopeBase {
     readonly xtransceiverHasSpecies: boolean;
     readonly fieldTradedMask: number;
   };
-  vol3?: LiveSyncWireVol3;
+  unwritten?: LiveSyncWireUnwritten;
 }
 
 export interface LiveSyncBattleUpdateMsg extends LiveSyncEnvelopeBase {
@@ -1287,7 +1287,7 @@ function decodeSnapshot(r: BinReader, base: LiveSyncEnvelopeBase): LiveSyncWireS
       const val = r.u16();
       bw1Works[idx] = val;
     }
-    out.vol3 = {
+    out.unwritten = {
       version,
       generation: genLo + genHi * 4_294_967_296,
       era,

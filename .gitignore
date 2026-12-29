@@ -50,6 +50,8 @@ screenshots/
 *.jpeg
 *.mp4
 !web/public/media/features/media-*.mp4
+!web/public/media/pokemon-unwritten-trailer.mp4
+!web/public/media/pokemon-unwritten-trailer-poster.jpg
 
 # Local virtual environments & Python caches
 .venv

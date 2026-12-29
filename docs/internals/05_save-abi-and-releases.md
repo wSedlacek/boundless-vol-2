@@ -16,9 +16,9 @@ Any save layout or offset change MUST stay bit-for-bit identical across:
 
 Run `tests.port.test_save_abi_layout` and `tests.port.test_save_image` (`make ci-3ds`) on every save-related edit.
 
-### Vol. III's 2 MiB save
+### Unwritten's 2 MiB save
 
-Vol. III uses a 2 MiB file. The trilogy's campaign slots fill the unused tail of the 1 MiB image, and the vault and Rosa's checkpoint take the second MiB. The layout is in [`vol3_save_timeskip.h`](../../compat/boundless-vol3/src/vol3_save_timeskip.h). Each campaign slot is bound to the active `B2DEXEXT` digest, so any tool that edits the Boundless banks and re-signs them must also re-sign the campaign slot, or the game rejects the save.
+Unwritten uses a 2 MiB file. The trilogy's campaign slots fill the unused tail of the 1 MiB image, and the vault and Rosa's checkpoint take the second MiB. The layout is in [`unwritten_save_timeskip.h`](../../compat/unwritten/src/unwritten_save_timeskip.h). Each campaign slot is bound to the active `B2DEXEXT` digest, so any tool that edits the Boundless banks and re-signs them must also re-sign the campaign slot, or the game rejects the save.
 
 Header flag bit 6 marks the layout with Kanto at zones 1707–1910 and Sinnoh at 1911–2537. Earlier Sinnoh test builds started at 1707. Continue relocates old locations only after the true ending when Sinnoh story work `0x51DA` is nonzero and bit 6 is clear. Set the bit in generated fixtures that use the new zone numbers.
 
@@ -33,7 +33,7 @@ Work `0x601F` determines which extra bytes follow the campaign digest in the com
 | `0x505B` | `0xC00` | 5,072 | Battle Hall records |
 | `0x505C` | `0xBC0` | 5,168 | Frontier checkpoint |
 
-The checkpoint moves the start of the entire extension back 64 bytes so the last byte still precedes the commit marker. Keep the base campaign digest unchanged. Truncating to 1 MiB drops the vault and the checkpoint. The guide checks the binding in [`vol3-binding.ts`](../../web/src/lib/profile/vol3-binding.ts).
+The checkpoint moves the start of the entire extension back 64 bytes so the last byte still precedes the commit marker. Keep the base campaign digest unchanged. Truncating to 1 MiB drops the vault and the checkpoint. The guide checks the binding in [`unwritten-binding.ts`](../../web/src/lib/profile/unwritten-binding.ts).
 
 ## Clean-room public releases & website deltas
 
@@ -46,4 +46,4 @@ Public releases (`make release`, `make release-web`, `make release-web-local`, `
 3. **Binary NARC & PAK provenance checks:** Before generating any `.vcdiff.gz`, verifies that each public NDS ROM and each staged CIA’s `romfs/black2-nitrofs-1.pak` contain base battle backgrounds (`a/0/1/1` = `593` files, `a/1/5/1` = 3 files, `a/1/5/1[0]` = `968` bytes — rejecting local private 3D's `890` / `3696`).
 4. **Bit-for-bit round-trip decode:** Every `.vcdiff.gz` (`xdelta3 -9 -S none` + gzip) is decoded via `gunzip + xdelta3 -d` and SHA-256 verified before replacing `web/public/patcher/manifest.json` (and cleanly replacing `web/public/patcher/releases/<ver>/` when using `make release-web-local`).
 
-The public bundle holds Vol. I and Vol. II. `build_vol3_delta` builds and round-trips Vol. III's CIA delta under `build/release/vol3/`, and only its hash enters the Pages receipt. CI rejects Vol. III in the public bundle.
+The public bundle holds Vol. I. `build_unwritten_delta` builds and round-trips Unwritten's CIA delta under `build/release/unwritten/`, and only its hash enters the Pages receipt. CI rejects Unwritten in the public bundle.

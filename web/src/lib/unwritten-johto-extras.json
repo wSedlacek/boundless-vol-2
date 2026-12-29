@@ -1,0 +1,2966 @@
+{
+  "zone-1036": [
+    {
+      "tid": 2000,
+      "classId": 405,
+      "className": "Ace Trainer",
+      "name": "Reid",
+      "minLv": 38,
+      "maxLv": 40,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Ampharos",
+          "level": 38,
+          "ability": "Mold Breaker",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Discharge", "Dragon Pulse", "Power Gem", "Dazzling Gleam"],
+          "training": {
+            "easy": [0, 7, 5, 5, 7, 5, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [15, 20, 15, 15, 20, 15, 15, 72, 0, 0, 80, 0, 0],
+            "challenge": [15, 27, 22, 22, 27, 25, 22, 140, 0, 0, 160, 0, 0]
+          }
+        },
+        {
+          "species": "Quagsire",
+          "level": 39,
+          "ability": "Unaware",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Aqua Tail", "Earthquake", "Jump Kick", "Take Down"],
+          "training": {
+            "easy": [0, 7, 7, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [3, 20, 20, 15, 15, 15, 15, 72, 80, 0, 0, 0, 0],
+            "challenge": [3, 27, 27, 25, 22, 22, 22, 140, 160, 0, 0, 0, 0]
+          }
+        },
+        {
+          "species": "Heracross",
+          "level": 40,
+          "ability": "Guts",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Submission", "FirstImpression", "Earthquake", "Take Down"],
+          "training": {
+            "easy": [0, 5, 7, 5, 5, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [13, 15, 20, 15, 15, 15, 20, 0, 80, 0, 0, 0, 72],
+            "challenge": [13, 25, 27, 22, 22, 22, 27, 0, 160, 0, 0, 0, 140]
+          }
+        }
+      ]
+    },
+    {
+      "tid": 2001,
+      "classId": 405,
+      "className": "Ace Trainer",
+      "name": "Kellan",
+      "minLv": 38,
+      "maxLv": 39,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Farigiraf",
+          "level": 38,
+          "ability": "Armor Tail",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Hyper Voice", "Psybeam", "Thunderbolt", "Mega Drain"],
+          "training": {
+            "easy": [0, 7, 5, 5, 7, 5, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [15, 20, 15, 15, 20, 15, 15, 72, 0, 0, 80, 0, 0],
+            "challenge": [15, 27, 22, 22, 27, 25, 22, 140, 0, 0, 160, 0, 0]
+          }
+        },
+        {
+          "species": "Wyrdeer",
+          "level": 39,
+          "ability": "Intimidate",
+          "item": "Expert Belt",
+          "itemKey": "expertbelt",
+          "moves": ["Take Down", "Zen Headbutt", "Earthquake", "Submission"],
+          "training": {
+            "easy": [0, 5, 7, 5, 5, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [3, 15, 20, 15, 15, 15, 20, 0, 80, 0, 0, 0, 72],
+            "challenge": [3, 25, 27, 22, 22, 22, 27, 0, 160, 0, 0, 0, 140]
+          }
+        }
+      ]
+    },
+    {
+      "tid": 2002,
+      "classId": 405,
+      "className": "Ace Trainer",
+      "name": "Bram",
+      "minLv": 39,
+      "maxLv": 41,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Forretress",
+          "level": 39,
+          "ability": "Bulletproof",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Mirror Shot", "Lunge", "Earthquake", "Jump Kick"],
+          "training": {
+            "easy": [0, 7, 7, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [4, 20, 20, 15, 15, 15, 15, 72, 80, 0, 0, 0, 0],
+            "challenge": [4, 27, 27, 22, 25, 22, 22, 140, 160, 0, 0, 0, 0]
+          }
+        },
+        {
+          "species": "Umbreon",
+          "level": 40,
+          "ability": "Filter",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Foul Play", "Sludge Bomb", "Earthquake", "Submission"],
+          "training": {
+            "easy": [0, 7, 7, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [4, 20, 20, 15, 15, 15, 15, 72, 80, 0, 0, 0, 0],
+            "challenge": [4, 27, 27, 22, 25, 22, 22, 140, 160, 0, 0, 0, 0]
+          }
+        },
+        {
+          "species": "Espeon",
+          "level": 41,
+          "ability": "Magic Bounce",
+          "item": "Leftovers",
+          "itemKey": "leftovers",
+          "moves": ["Psychic", "Thunderbolt", "Power Gem", "Hyper Voice"],
+          "training": {
+            "easy": [0, 5, 5, 5, 7, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [10, 15, 15, 15, 20, 15, 20, 0, 0, 0, 80, 0, 72],
+            "challenge": [10, 25, 22, 22, 27, 22, 27, 0, 0, 0, 160, 0, 140]
+          }
+        }
+      ]
+    },
+    {
+      "tid": 2003,
+      "classId": 407,
+      "className": "Beauty",
+      "name": "Celeste",
+      "minLv": 38,
+      "maxLv": 39,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Lapras",
+          "level": 38,
+          "ability": "Water Absorb",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Brine", "Dragon Pulse", "Ice Beam", "Hyper Voice"],
+          "training": {
+            "easy": [0, 7, 5, 5, 7, 5, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [15, 20, 15, 15, 20, 15, 15, 72, 0, 0, 80, 0, 0],
+            "challenge": [15, 27, 22, 22, 27, 25, 22, 140, 0, 0, 160, 0, 0]
+          }
+        },
+        {
+          "species": "Vaporeon",
+          "level": 39,
+          "ability": "Water Absorb",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Muddy Water", "Hyper Voice", "Aurora Beam", "Earthquake"],
+          "training": {
+            "easy": [0, 7, 5, 5, 7, 5, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [19, 20, 15, 15, 20, 15, 15, 72, 0, 0, 80, 0, 0],
+            "challenge": [19, 27, 25, 22, 27, 22, 22, 140, 0, 0, 160, 0, 0]
+          }
+        }
+      ]
+    },
+    {
+      "tid": 2004,
+      "classId": 407,
+      "className": "Beauty",
+      "name": "Rina",
+      "minLv": 40,
+      "maxLv": 41,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Togekiss",
+          "level": 40,
+          "ability": "Serene Grace",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Dazzling Gleam", "Air Cutter", "Ice Beam", "Thunderbolt"],
+          "training": {
+            "easy": [0, 5, 5, 5, 7, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [15, 15, 15, 15, 20, 15, 20, 0, 0, 0, 80, 0, 72],
+            "challenge": [15, 25, 22, 22, 27, 22, 27, 0, 0, 0, 160, 0, 140]
+          }
+        },
+        {
+          "species": "Wigglytuff",
+          "level": 41,
+          "ability": "Competitive",
+          "item": "Sharp Beak",
+          "itemKey": "sharpbeak",
+          "moves": ["Tri Attack", "Dazzling Gleam", "Ice Beam", "Thunderbolt"],
+          "training": {
+            "easy": [0, 7, 5, 5, 7, 5, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [15, 20, 15, 15, 20, 15, 15, 72, 0, 0, 80, 0, 0],
+            "challenge": [15, 27, 22, 22, 27, 25, 22, 140, 0, 0, 160, 0, 0]
+          }
+        }
+      ]
+    },
+    {
+      "tid": 2005,
+      "classId": 405,
+      "className": "Ace Trainer",
+      "name": "Ewan",
+      "minLv": 39,
+      "maxLv": 40,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Lanturn",
+          "level": 39,
+          "ability": "Volt Absorb",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Scald", "Discharge", "Signal Beam", "Icy Wind"],
+          "training": {
+            "easy": [0, 5, 5, 5, 7, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [15, 15, 15, 15, 20, 15, 20, 0, 0, 0, 80, 0, 72],
+            "challenge": [15, 25, 22, 22, 27, 22, 27, 0, 0, 0, 160, 0, 140]
+          }
+        },
+        {
+          "species": "Ursaring",
+          "level": 40,
+          "ability": "Guts",
+          "item": "Magnet",
+          "itemKey": "magnet",
+          "moves": ["Body Slam", "Earthquake", "Submission", "Play Rough"],
+          "training": {
+            "easy": [0, 7, 7, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [3, 20, 20, 15, 15, 15, 15, 72, 80, 0, 0, 0, 0],
+            "challenge": [3, 27, 27, 25, 22, 22, 22, 140, 160, 0, 0, 0, 0]
+          }
+        }
+      ]
+    },
+    {
+      "tid": 2006,
+      "classId": 407,
+      "className": "Beauty",
+      "name": "Odette",
+      "minLv": 38,
+      "maxLv": 40,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Bellossom",
+          "level": 38,
+          "ability": "Dancer",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Moonblast", "Energy Ball", "Thunderbolt", "Earthquake"],
+          "training": {
+            "easy": [0, 7, 5, 5, 7, 5, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [15, 20, 15, 15, 20, 15, 15, 72, 0, 0, 80, 0, 0],
+            "challenge": [15, 27, 22, 22, 27, 25, 22, 140, 0, 0, 160, 0, 0]
+          }
+        },
+        {
+          "species": "Jumpluff",
+          "level": 39,
+          "ability": "Infiltrator",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Gust", "Mega Drain", "Thunderbolt", "BubbleBeam"],
+          "training": {
+            "easy": [0, 5, 5, 5, 7, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [10, 15, 15, 15, 20, 15, 20, 0, 0, 0, 80, 0, 72],
+            "challenge": [10, 25, 22, 22, 27, 22, 27, 0, 0, 0, 160, 0, 140]
+          }
+        },
+        {
+          "species": "Sunflora",
+          "level": 40,
+          "ability": "Drought",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Flamethrower", "Magical Leaf", "Thunderbolt", "Scald"],
+          "training": {
+            "easy": [0, 7, 5, 5, 7, 5, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [15, 20, 15, 15, 20, 15, 15, 72, 0, 0, 80, 0, 0],
+            "challenge": [15, 27, 22, 22, 27, 25, 22, 140, 0, 0, 160, 0, 0]
+          }
+        }
+      ]
+    },
+    {
+      "tid": 2007,
+      "classId": 407,
+      "className": "Beauty",
+      "name": "Mabel",
+      "minLv": 38,
+      "maxLv": 39,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Lilligant",
+          "level": 38,
+          "ability": "Triage",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Dazzling Gleam", "Energy Ball", "Thunderbolt", "Earthquake"],
+          "training": {
+            "easy": [0, 5, 5, 5, 7, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [10, 15, 15, 15, 20, 15, 20, 0, 0, 0, 80, 0, 72],
+            "challenge": [10, 25, 22, 22, 27, 22, 27, 0, 0, 0, 160, 0, 140]
+          }
+        },
+        {
+          "species": "Florges",
+          "level": 39,
+          "ability": "Flower Veil",
+          "item": "Soft Sand",
+          "itemKey": "softsand",
+          "moves": ["Moonblast", "Energy Ball", "Psychic", "Thunderbolt"],
+          "training": {
+            "easy": [0, 5, 5, 5, 7, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [15, 15, 15, 15, 20, 15, 20, 0, 0, 0, 80, 0, 72],
+            "challenge": [15, 25, 22, 22, 27, 22, 27, 0, 0, 0, 160, 0, 140]
+          }
+        }
+      ]
+    },
+    {
+      "tid": 2008,
+      "classId": 407,
+      "className": "Beauty",
+      "name": "Sable",
+      "minLv": 39,
+      "maxLv": 41,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Granbull",
+          "level": 39,
+          "ability": "Intimidate",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Play Rough", "Submission", "Earthquake", "ThunderPunch"],
+          "training": {
+            "easy": [0, 7, 7, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [3, 20, 20, 15, 15, 15, 15, 72, 80, 0, 0, 0, 0],
+            "challenge": [3, 27, 27, 25, 22, 22, 22, 140, 160, 0, 0, 0, 0]
+          }
+        },
+        {
+          "species": "Blissey",
+          "level": 40,
+          "ability": "Natural Cure",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Hyper Voice", "Ice Beam", "Thunderbolt", "Mega Drain"],
+          "training": {
+            "easy": [0, 7, 5, 5, 5, 7, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [20, 20, 15, 15, 15, 20, 15, 80, 0, 0, 0, 72, 0],
+            "challenge": [20, 27, 22, 25, 22, 27, 22, 160, 0, 0, 0, 140, 0]
+          }
+        },
+        {
+          "species": "Azumarill",
+          "level": 41,
+          "ability": "Huge Power",
+          "item": "Miracle Seed",
+          "itemKey": "miracleseed",
+          "moves": ["Play Rough", "BubbleBeam", "Thunderbolt", "Earthquake"],
+          "training": {
+            "easy": [0, 7, 5, 5, 7, 5, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [19, 20, 15, 15, 20, 15, 15, 72, 0, 0, 80, 0, 0],
+            "challenge": [19, 27, 25, 22, 27, 22, 22, 140, 0, 0, 160, 0, 0]
+          }
+        }
+      ]
+    }
+  ],
+  "zone-1039": [
+    {
+      "tid": 2009,
+      "classId": 405,
+      "className": "Ace Trainer",
+      "name": "Tate",
+      "minLv": 44,
+      "maxLv": 45,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Clodsire",
+          "level": 44,
+          "ability": "Unaware",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Poison Jab", "Earthquake", "Jump Kick", "Take Down"],
+          "training": {
+            "easy": [0, 7, 5, 5, 5, 7, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [23, 20, 15, 15, 15, 20, 15, 80, 0, 0, 0, 72, 0],
+            "challenge": [23, 27, 22, 25, 22, 27, 22, 160, 0, 0, 0, 140, 0]
+          }
+        },
+        {
+          "species": "Scizor",
+          "level": 45,
+          "ability": "Technician",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Iron Head", "X-Scissor", "Earthquake", "Jump Kick"],
+          "training": {
+            "easy": [0, 7, 7, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [3, 20, 20, 15, 15, 15, 15, 72, 80, 0, 0, 0, 0],
+            "challenge": [3, 27, 27, 25, 22, 22, 22, 140, 160, 0, 0, 0, 0]
+          }
+        }
+      ]
+    },
+    {
+      "tid": 2010,
+      "classId": 423,
+      "className": "Camper",
+      "name": "Glen",
+      "minLv": 43,
+      "maxLv": 44,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Nidoking",
+          "level": 43,
+          "ability": "Sheer Force",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Poison Jab", "Earthquake", "Jump Kick", "Take Down"],
+          "training": {
+            "easy": [0, 5, 7, 5, 5, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [13, 15, 20, 15, 15, 15, 20, 0, 80, 0, 0, 0, 72],
+            "challenge": [13, 25, 27, 22, 22, 22, 27, 0, 160, 0, 0, 0, 140]
+          }
+        },
+        {
+          "species": "Sandslash",
+          "level": 44,
+          "ability": "Tough Claws",
+          "item": "Sitrus Berry",
+          "itemKey": "sitrusberry",
+          "moves": ["Earthquake", "Rock Climb", "Jump Kick", "Take Down"],
+          "training": {
+            "easy": [0, 5, 7, 5, 5, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [3, 15, 20, 15, 15, 15, 20, 0, 80, 0, 0, 0, 72],
+            "challenge": [3, 25, 27, 22, 22, 22, 27, 0, 160, 0, 0, 0, 140]
+          }
+        }
+      ]
+    },
+    {
+      "tid": 2011,
+      "classId": 407,
+      "className": "Beauty",
+      "name": "Hana",
+      "minLv": 44,
+      "maxLv": 45,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Miltank",
+          "level": 44,
+          "ability": "Thick Fat",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Take Down", "Earthquake", "Submission", "Play Rough"],
+          "training": {
+            "easy": [0, 5, 7, 5, 5, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [13, 15, 20, 15, 15, 15, 20, 0, 80, 0, 0, 0, 72],
+            "challenge": [13, 25, 27, 22, 22, 22, 27, 0, 160, 0, 0, 0, 140]
+          }
+        },
+        {
+          "species": "Clefable",
+          "level": 45,
+          "ability": "Magic Guard",
+          "item": "Expert Belt",
+          "itemKey": "expertbelt",
+          "moves": ["Moonblast", "Ice Beam", "Thunderbolt", "Psybeam"],
+          "training": {
+            "easy": [0, 7, 5, 5, 7, 5, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [15, 20, 15, 15, 20, 15, 15, 72, 0, 0, 80, 0, 0],
+            "challenge": [15, 27, 22, 22, 27, 25, 22, 140, 0, 0, 160, 0, 0]
+          }
+        }
+      ]
+    },
+    {
+      "tid": 2012,
+      "classId": 407,
+      "className": "Beauty",
+      "name": "Isla",
+      "minLv": 45,
+      "maxLv": 46,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Milotic",
+          "level": 45,
+          "ability": "Marvel Scale",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Moonblast", "Scald", "Earthquake", "Twister"],
+          "training": {
+            "easy": [0, 5, 5, 5, 7, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [15, 15, 15, 15, 20, 15, 20, 0, 0, 0, 80, 0, 72],
+            "challenge": [15, 25, 22, 22, 27, 22, 27, 0, 0, 0, 160, 0, 140]
+          }
+        },
+        {
+          "species": "Corsola",
+          "level": 46,
+          "ability": "Natural Cure",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["BubbleBeam", "Power Gem", "Earth Power", "Jump Kick"],
+          "training": {
+            "easy": [0, 7, 5, 5, 7, 5, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [19, 20, 15, 15, 20, 15, 15, 72, 0, 0, 80, 0, 0],
+            "challenge": [19, 27, 25, 22, 27, 22, 22, 140, 0, 0, 160, 0, 0]
+          }
+        }
+      ]
+    },
+    {
+      "tid": 2013,
+      "classId": 407,
+      "className": "Beauty",
+      "name": "Adele",
+      "minLv": 44,
+      "maxLv": 45,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Lilligant",
+          "level": 44,
+          "ability": "Triage",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Moonblast", "Energy Ball", "Thunderbolt", "Earth Power"],
+          "training": {
+            "easy": [0, 5, 5, 5, 7, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [10, 15, 15, 15, 20, 15, 20, 0, 0, 0, 80, 0, 72],
+            "challenge": [10, 25, 22, 22, 27, 22, 27, 0, 0, 0, 160, 0, 140]
+          }
+        },
+        {
+          "species": "Espeon",
+          "level": 45,
+          "ability": "Magic Bounce",
+          "item": "Mystic Water",
+          "itemKey": "mysticwater",
+          "moves": ["Psychic", "Thunderbolt", "Power Gem", "Aura Sphere"],
+          "training": {
+            "easy": [0, 5, 5, 5, 7, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [10, 15, 15, 15, 20, 15, 20, 0, 0, 0, 80, 0, 72],
+            "challenge": [10, 25, 22, 22, 27, 22, 27, 0, 0, 0, 160, 0, 140]
+          }
+        }
+      ]
+    },
+    {
+      "tid": 2014,
+      "classId": 423,
+      "className": "Camper",
+      "name": "Drew",
+      "minLv": 44,
+      "maxLv": 46,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Primeape",
+          "level": 44,
+          "ability": "Defiant",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Submission", "Earthquake", "ThunderPunch", "Fire Punch"],
+          "training": {
+            "easy": [0, 5, 7, 5, 5, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [13, 15, 20, 15, 15, 15, 20, 0, 80, 0, 0, 0, 72],
+            "challenge": [13, 25, 27, 22, 22, 22, 27, 0, 160, 0, 0, 0, 140]
+          }
+        },
+        {
+          "species": "Magmar",
+          "level": 45,
+          "ability": "Mega Launcher",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Lava Plume", "Dragon Pulse", "Dark Pulse", "Ice Beam"],
+          "training": {
+            "easy": [0, 5, 5, 5, 7, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [10, 15, 15, 15, 20, 15, 20, 0, 0, 0, 80, 0, 72],
+            "challenge": [10, 25, 22, 22, 27, 22, 27, 0, 0, 0, 160, 0, 140]
+          }
+        },
+        {
+          "species": "Electabuzz",
+          "level": 46,
+          "ability": "Iron Fist",
+          "item": "Sharp Beak",
+          "itemKey": "sharpbeak",
+          "moves": ["Jump Kick", "ThunderPunch", "Earthquake", "Ice Punch"],
+          "training": {
+            "easy": [0, 5, 7, 5, 5, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [13, 15, 20, 15, 15, 15, 20, 0, 80, 0, 0, 0, 72],
+            "challenge": [13, 25, 27, 22, 22, 22, 27, 0, 160, 0, 0, 0, 140]
+          }
+        }
+      ]
+    },
+    {
+      "tid": 2015,
+      "classId": 407,
+      "className": "Beauty",
+      "name": "Lottie",
+      "minLv": 44,
+      "maxLv": 46,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Lapras",
+          "level": 44,
+          "ability": "Water Absorb",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Brine", "Dragon Pulse", "Ice Beam", "Thunderbolt"],
+          "training": {
+            "easy": [0, 7, 5, 5, 7, 5, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [15, 20, 15, 15, 20, 15, 15, 72, 0, 0, 80, 0, 0],
+            "challenge": [15, 27, 22, 22, 27, 25, 22, 140, 0, 0, 160, 0, 0]
+          }
+        },
+        {
+          "species": "Vaporeon",
+          "level": 45,
+          "ability": "Water Absorb",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Bouncy Bubble", "Hyper Voice", "Aurora Beam", "Earthquake"],
+          "training": {
+            "easy": [0, 7, 5, 5, 7, 5, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [19, 20, 15, 15, 20, 15, 15, 72, 0, 0, 80, 0, 0],
+            "challenge": [19, 27, 25, 22, 27, 22, 22, 140, 0, 0, 160, 0, 0]
+          }
+        },
+        {
+          "species": "Corsola",
+          "level": 46,
+          "ability": "Natural Cure",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["BubbleBeam", "Power Gem", "Earth Power", "Jump Kick"],
+          "training": {
+            "easy": [0, 7, 5, 5, 7, 5, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [19, 20, 15, 15, 20, 15, 15, 72, 0, 0, 80, 0, 0],
+            "challenge": [19, 27, 25, 22, 27, 22, 22, 140, 0, 0, 160, 0, 0]
+          }
+        }
+      ]
+    },
+    {
+      "tid": 2016,
+      "classId": 407,
+      "className": "Beauty",
+      "name": "Mei",
+      "minLv": 43,
+      "maxLv": 44,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Clefable",
+          "level": 43,
+          "ability": "Magic Guard",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Moonblast", "Ice Beam", "Thunderbolt", "Psybeam"],
+          "training": {
+            "easy": [0, 7, 5, 5, 7, 5, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [15, 20, 15, 15, 20, 15, 15, 72, 0, 0, 80, 0, 0],
+            "challenge": [15, 27, 22, 22, 27, 25, 22, 140, 0, 0, 160, 0, 0]
+          }
+        },
+        {
+          "species": "Togekiss",
+          "level": 44,
+          "ability": "Serene Grace",
+          "item": "Charcoal",
+          "itemKey": "charcoal",
+          "moves": ["Moonblast", "Air Cutter", "Ice Beam", "Thunderbolt"],
+          "training": {
+            "easy": [0, 5, 5, 5, 7, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [15, 15, 15, 15, 20, 15, 20, 0, 0, 0, 80, 0, 72],
+            "challenge": [15, 25, 22, 22, 27, 22, 27, 0, 0, 0, 160, 0, 140]
+          }
+        }
+      ]
+    },
+    {
+      "tid": 2017,
+      "classId": 401,
+      "className": "Psychic",
+      "name": "Orin",
+      "minLv": 44,
+      "maxLv": 46,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Jynx",
+          "level": 44,
+          "ability": "Refrigerate",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Psyshock", "Ice Beam", "Thunderbolt", "Hyper Voice"],
+          "training": {
+            "easy": [0, 5, 5, 5, 7, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [10, 15, 15, 15, 20, 15, 20, 0, 0, 0, 80, 0, 72],
+            "challenge": [10, 25, 22, 22, 27, 22, 27, 0, 0, 0, 160, 0, 140]
+          }
+        },
+        {
+          "species": "Xatu",
+          "level": 45,
+          "ability": "Magic Bounce",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Air Slash", "Psychic", "Thunderbolt", "Ominous Wind"],
+          "training": {
+            "easy": [0, 5, 5, 5, 7, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [10, 15, 15, 15, 20, 15, 20, 0, 0, 0, 80, 0, 72],
+            "challenge": [10, 25, 22, 22, 27, 22, 27, 0, 0, 0, 160, 0, 140]
+          }
+        },
+        {
+          "species": "Slowking",
+          "level": 46,
+          "ability": "Regenerator",
+          "item": "Soft Sand",
+          "itemKey": "softsand",
+          "moves": ["Surf", "Psychic", "Ice Beam", "Thunderbolt"],
+          "training": {
+            "easy": [0, 7, 5, 5, 7, 5, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [15, 20, 15, 15, 20, 15, 15, 72, 0, 0, 80, 0, 0],
+            "challenge": [15, 27, 22, 22, 27, 25, 22, 140, 0, 0, 160, 0, 0]
+          }
+        }
+      ]
+    }
+  ],
+  "zone-1041": [
+    {
+      "tid": 2018,
+      "classId": 413,
+      "className": "Lass",
+      "name": "Faye",
+      "minLv": 45,
+      "maxLv": 46,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Sylveon",
+          "level": 45,
+          "ability": "Pixilate",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Sparkly Swirl", "Hyper Voice", "Psyshock", "Mystical Fire"],
+          "training": {
+            "easy": [0, 7, 5, 5, 7, 5, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [15, 20, 15, 15, 20, 15, 15, 72, 0, 0, 80, 0, 0],
+            "challenge": [15, 27, 22, 22, 27, 25, 22, 140, 0, 0, 160, 0, 0]
+          }
+        },
+        {
+          "species": "Sunflora",
+          "level": 46,
+          "ability": "Drought",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Flamethrower", "Magical Leaf", "Thunderbolt", "Earth Power"],
+          "training": {
+            "easy": [0, 7, 5, 5, 7, 5, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [15, 20, 15, 15, 20, 15, 15, 72, 0, 0, 80, 0, 0],
+            "challenge": [15, 27, 22, 22, 27, 25, 22, 140, 0, 0, 160, 0, 0]
+          }
+        }
+      ]
+    },
+    {
+      "tid": 2019,
+      "classId": 412,
+      "className": "Bird Keeper",
+      "name": "Hal",
+      "minLv": 45,
+      "maxLv": 47,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Honchkrow",
+          "level": 45,
+          "ability": "Moxie",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Foul Play", "Drill Peck", "Earthquake", "Submission"],
+          "training": {
+            "easy": [0, 5, 7, 5, 5, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [3, 15, 20, 15, 15, 15, 20, 0, 80, 0, 0, 0, 72],
+            "challenge": [3, 25, 27, 22, 22, 22, 27, 0, 160, 0, 0, 0, 140]
+          }
+        },
+        {
+          "species": "Fearow",
+          "level": 46,
+          "ability": "Sniper",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Sucker Punch", "Drill Peck", "Earthquake", "Jump Kick"],
+          "training": {
+            "easy": [0, 5, 7, 5, 5, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [13, 15, 20, 15, 15, 15, 20, 0, 80, 0, 0, 0, 72],
+            "challenge": [13, 25, 27, 22, 22, 22, 27, 0, 160, 0, 0, 0, 140]
+          }
+        },
+        {
+          "species": "Dodrio",
+          "level": 47,
+          "ability": "Rock Head",
+          "item": "Black Belt",
+          "itemKey": "blackbelt",
+          "moves": ["Drill Peck", "Earthquake", "Jump Kick", "ThunderPunch"],
+          "training": {
+            "easy": [0, 5, 7, 5, 5, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [13, 15, 20, 15, 15, 15, 20, 0, 80, 0, 0, 0, 72],
+            "challenge": [13, 25, 27, 22, 22, 22, 27, 0, 160, 0, 0, 0, 140]
+          }
+        }
+      ]
+    },
+    {
+      "tid": 2020,
+      "classId": 413,
+      "className": "Lass",
+      "name": "Alma",
+      "minLv": 44,
+      "maxLv": 45,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Granbull",
+          "level": 44,
+          "ability": "Intimidate",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Play Rough", "Submission", "Earthquake", "Take Down"],
+          "training": {
+            "easy": [0, 7, 7, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [3, 20, 20, 15, 15, 15, 15, 72, 80, 0, 0, 0, 0],
+            "challenge": [3, 27, 27, 25, 22, 22, 22, 140, 160, 0, 0, 0, 0]
+          }
+        },
+        {
+          "species": "Miltank",
+          "level": 45,
+          "ability": "Thick Fat",
+          "item": "Sitrus Berry",
+          "itemKey": "sitrusberry",
+          "moves": ["Take Down", "Earthquake", "Submission", "Play Rough"],
+          "training": {
+            "easy": [0, 5, 7, 5, 5, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [13, 15, 20, 15, 15, 15, 20, 0, 80, 0, 0, 0, 72],
+            "challenge": [13, 25, 27, 22, 22, 22, 27, 0, 160, 0, 0, 0, 140]
+          }
+        }
+      ]
+    },
+    {
+      "tid": 2021,
+      "classId": 405,
+      "className": "Ace Trainer",
+      "name": "Joss",
+      "minLv": 45,
+      "maxLv": 47,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Skarmory",
+          "level": 45,
+          "ability": "Sturdy",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Steel Wing", "Drill Peck", "Earthquake", "Jump Kick"],
+          "training": {
+            "easy": [0, 7, 5, 7, 5, 5, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [8, 20, 15, 20, 15, 15, 15, 80, 0, 72, 0, 0, 0],
+            "challenge": [8, 27, 22, 27, 22, 25, 22, 160, 0, 140, 0, 0, 0]
+          }
+        },
+        {
+          "species": "Crobat",
+          "level": 46,
+          "ability": "Infiltrator",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Drill Peck", "Cross Poison", "Earthquake", "Jump Kick"],
+          "training": {
+            "easy": [0, 5, 7, 5, 5, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [13, 15, 20, 15, 15, 15, 20, 0, 80, 0, 0, 0, 72],
+            "challenge": [13, 25, 27, 22, 22, 22, 27, 0, 160, 0, 0, 0, 140]
+          }
+        },
+        {
+          "species": "Noctowl",
+          "level": 47,
+          "ability": "Tinted Lens",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Air Slash", "Psychic", "Moonblast", "Hyper Voice"],
+          "training": {
+            "easy": [0, 5, 5, 5, 7, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [15, 15, 15, 15, 20, 15, 20, 0, 0, 0, 80, 0, 72],
+            "challenge": [15, 25, 22, 22, 27, 22, 27, 0, 0, 0, 160, 0, 140]
+          }
+        }
+      ]
+    }
+  ],
+  "zone-1045": [
+    {
+      "tid": 2022,
+      "classId": 412,
+      "className": "Bird Keeper",
+      "name": "Joel",
+      "minLv": 19,
+      "maxLv": 20,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Skiploom",
+          "level": 19,
+          "ability": "Infiltrator",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Wing Attack", "Cut", "Bite", "Rock Throw"],
+          "training": {
+            "easy": [0, 3, 5, 3, 3, 3, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [13, 9, 13, 9, 9, 9, 13, 0, 24, 0, 0, 0, 24],
+            "challenge": [13, 15, 19, 15, 15, 15, 19, 0, 64, 0, 0, 0, 56]
+          }
+        },
+        {
+          "species": "Togetic",
+          "level": 20,
+          "ability": "Serene Grace",
+          "item": "Oran Berry",
+          "itemKey": "oranberry",
+          "moves": ["Fairy Wind", "Gust", "Mega Drain", "ThunderShock"],
+          "training": {
+            "easy": [0, 5, 3, 3, 5, 3, 3, 0, 0, 0, 0, 0, 0],
+            "normal": [15, 13, 9, 9, 13, 9, 9, 24, 0, 0, 24, 0, 0],
+            "challenge": [15, 19, 15, 15, 19, 15, 15, 56, 0, 0, 64, 0, 0]
+          }
+        }
+      ]
+    },
+    {
+      "tid": 2023,
+      "classId": 423,
+      "className": "Camper",
+      "name": "Milo",
+      "minLv": 19,
+      "maxLv": 20,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Raticate",
+          "level": 19,
+          "ability": "Guts",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Stomp", "Rolling Kick", "Bite", "Wing Attack"],
+          "training": {
+            "easy": [0, 3, 5, 3, 3, 3, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [13, 9, 13, 9, 9, 9, 13, 0, 24, 0, 0, 0, 24],
+            "challenge": [13, 15, 19, 15, 15, 15, 19, 0, 64, 0, 0, 0, 56]
+          }
+        },
+        {
+          "species": "Nidorino",
+          "level": 20,
+          "ability": "Sheer Force",
+          "item": "Oran Berry",
+          "itemKey": "oranberry",
+          "moves": ["Poison Sting", "Rolling Kick", "Stomp", "Bite"],
+          "training": {
+            "easy": [0, 5, 5, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0],
+            "normal": [3, 13, 13, 9, 9, 9, 9, 24, 24, 0, 0, 0, 0],
+            "challenge": [3, 19, 19, 15, 15, 15, 15, 56, 64, 0, 0, 0, 0]
+          }
+        }
+      ]
+    },
+    {
+      "tid": 2024,
+      "classId": 413,
+      "className": "Lass",
+      "name": "Tilly",
+      "minLv": 20,
+      "maxLv": 21,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Marill",
+          "level": 20,
+          "ability": "Huge Power",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Aqua Jet", "Cut", "Rolling Kick", "Horn Attack"],
+          "training": {
+            "easy": [0, 5, 5, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0],
+            "normal": [3, 13, 13, 9, 9, 9, 9, 24, 24, 0, 0, 0, 0],
+            "challenge": [3, 19, 19, 15, 15, 15, 15, 56, 64, 0, 0, 0, 0]
+          }
+        },
+        {
+          "species": "Snubbull",
+          "level": 21,
+          "ability": "Intimidate",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Disarming Voice", "Rolling Kick", "Stomp", "Bite"],
+          "training": {
+            "easy": [0, 5, 5, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0],
+            "normal": [4, 13, 13, 9, 9, 9, 9, 24, 24, 0, 0, 0, 0],
+            "challenge": [4, 19, 19, 15, 15, 15, 15, 56, 64, 0, 0, 0, 0]
+          }
+        }
+      ]
+    },
+    {
+      "tid": 2025,
+      "classId": 428,
+      "className": "Super Nerd",
+      "name": "Dex",
+      "minLv": 19,
+      "maxLv": 21,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Slowpoke",
+          "level": 19,
+          "ability": "Regenerator",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Cut", "Rolling Kick", "Bite", "Wing Attack"],
+          "training": {
+            "easy": [0, 5, 5, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0],
+            "normal": [3, 13, 13, 9, 9, 9, 9, 24, 24, 0, 0, 0, 0],
+            "challenge": [3, 19, 19, 15, 15, 15, 15, 56, 64, 0, 0, 0, 0]
+          }
+        },
+        {
+          "species": "Drowzee",
+          "level": 20,
+          "ability": "Bad Dreams",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Faint Attack", "Confusion", "Cut", "Horn Attack"],
+          "training": {
+            "easy": [0, 5, 5, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0],
+            "normal": [4, 13, 13, 9, 9, 9, 9, 24, 24, 0, 0, 0, 0],
+            "challenge": [4, 19, 19, 15, 15, 15, 15, 56, 64, 0, 0, 0, 0]
+          }
+        },
+        {
+          "species": "Chinchou",
+          "level": 21,
+          "ability": "Volt Absorb",
+          "item": "Oran Berry",
+          "itemKey": "oranberry",
+          "moves": ["Water Gun", "Electro Ball", "Mega Drain", "Gust"],
+          "training": {
+            "easy": [0, 3, 3, 3, 5, 3, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [15, 9, 9, 9, 13, 9, 13, 0, 0, 0, 24, 0, 24],
+            "challenge": [15, 15, 15, 15, 19, 15, 19, 0, 0, 0, 64, 0, 56]
+          }
+        }
+      ]
+    }
+  ],
+  "zone-1046": [
+    {
+      "tid": 2026,
+      "classId": 428,
+      "className": "Super Nerd",
+      "name": "Bo",
+      "minLv": 19,
+      "maxLv": 20,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Grimer",
+          "level": 19,
+          "ability": "Poison Touch",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Poison Sting", "Knock Off", "Rock Tomb", "Rolling Kick"],
+          "training": {
+            "easy": [0, 5, 5, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0],
+            "normal": [3, 13, 13, 9, 9, 9, 9, 24, 24, 0, 0, 0, 0],
+            "challenge": [3, 19, 19, 15, 15, 15, 15, 56, 64, 0, 0, 0, 0]
+          }
+        },
+        {
+          "species": "Porygon",
+          "level": 20,
+          "ability": "Adaptability",
+          "item": "Oran Berry",
+          "itemKey": "oranberry",
+          "moves": ["Stomp", "ThunderShock", "Mega Drain", "Gust"],
+          "training": {
+            "easy": [0, 5, 3, 3, 5, 3, 3, 0, 0, 0, 0, 0, 0],
+            "normal": [19, 13, 9, 9, 13, 9, 9, 24, 0, 0, 24, 0, 0],
+            "challenge": [19, 19, 15, 15, 19, 15, 15, 56, 0, 0, 64, 0, 0]
+          }
+        }
+      ]
+    },
+    {
+      "tid": 2027,
+      "classId": 428,
+      "className": "Super Nerd",
+      "name": "Linus",
+      "minLv": 19,
+      "maxLv": 20,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Magnemite",
+          "level": 19,
+          "ability": "Magnet Pull",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["ThunderShock", "Mega Drain", "Gust", "Stomp"],
+          "training": {
+            "easy": [0, 5, 3, 3, 5, 3, 3, 0, 0, 0, 0, 0, 0],
+            "normal": [15, 13, 9, 9, 13, 9, 9, 24, 0, 0, 24, 0, 0],
+            "challenge": [15, 19, 15, 15, 19, 15, 15, 56, 0, 0, 64, 0, 0]
+          }
+        },
+        {
+          "species": "Voltorb",
+          "level": 20,
+          "ability": "Aftermath",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["ThunderShock", "Mega Drain", "Ember", "Gust"],
+          "training": {
+            "easy": [0, 3, 3, 3, 5, 3, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [10, 9, 9, 9, 13, 9, 13, 0, 0, 0, 24, 0, 24],
+            "challenge": [10, 15, 15, 15, 19, 15, 19, 0, 0, 0, 64, 0, 56]
+          }
+        }
+      ]
+    },
+    {
+      "tid": 2028,
+      "classId": 401,
+      "className": "Psychic",
+      "name": "Uma",
+      "minLv": 18,
+      "maxLv": 20,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Abra",
+          "level": 18,
+          "ability": "Magic Guard",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Mega Drain", "ThunderShock", "Water Gun", "Ember"],
+          "training": {
+            "easy": [0, 3, 3, 3, 5, 3, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [10, 9, 9, 9, 13, 9, 13, 0, 0, 0, 24, 0, 24],
+            "challenge": [10, 15, 15, 15, 19, 15, 19, 0, 0, 0, 64, 0, 56]
+          }
+        },
+        {
+          "species": "Smoochum",
+          "level": 19,
+          "ability": "Refrigerate",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Confusion", "Icy Wind", "ThunderShock", "Water Gun"],
+          "training": {
+            "easy": [0, 3, 3, 3, 5, 3, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [15, 9, 9, 9, 13, 9, 13, 0, 0, 0, 24, 0, 24],
+            "challenge": [15, 15, 15, 15, 19, 15, 19, 0, 0, 0, 64, 0, 56]
+          }
+        },
+        {
+          "species": "Kadabra",
+          "level": 20,
+          "ability": "Magic Guard",
+          "item": "Oran Berry",
+          "itemKey": "oranberry",
+          "moves": ["Confusion", "Mega Drain", "ThunderShock", "Water Gun"],
+          "training": {
+            "easy": [0, 3, 3, 3, 5, 3, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [10, 9, 9, 9, 13, 9, 13, 0, 0, 0, 24, 0, 24],
+            "challenge": [10, 15, 15, 15, 19, 15, 19, 0, 0, 0, 64, 0, 56]
+          }
+        }
+      ]
+    }
+  ],
+  "zone-1050": [
+    {
+      "tid": 2029,
+      "classId": 405,
+      "className": "Ace Trainer",
+      "name": "Corin",
+      "minLv": 47,
+      "maxLv": 49,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Kingdra",
+          "level": 47,
+          "ability": "Sniper",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["BubbleBeam", "Dragon Pulse", "Earthquake", "Jump Kick"],
+          "training": {
+            "easy": [0, 5, 5, 5, 7, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [14, 17, 17, 17, 22, 17, 22, 0, 0, 0, 100, 0, 88],
+            "challenge": [14, 24, 27, 24, 29, 24, 29, 0, 0, 0, 192, 0, 168]
+          }
+        },
+        {
+          "species": "Houndoom",
+          "level": 48,
+          "ability": "Flash Fire",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Dark Pulse", "Flamethrower", "Ice Beam", "Psybeam"],
+          "training": {
+            "easy": [0, 5, 5, 5, 7, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [10, 17, 17, 17, 22, 17, 22, 0, 0, 0, 100, 0, 88],
+            "challenge": [10, 27, 24, 24, 29, 24, 29, 0, 0, 0, 192, 0, 168]
+          }
+        },
+        {
+          "species": "Mamoswine",
+          "level": 49,
+          "ability": "Thick Fat",
+          "item": "Black Belt",
+          "itemKey": "blackbelt",
+          "moves": ["Headlong Rush", "Icicle Crash", "Double-Edge", "Jump Kick"],
+          "training": {
+            "easy": [0, 5, 7, 5, 5, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [3, 17, 22, 17, 17, 17, 22, 0, 100, 0, 0, 0, 88],
+            "challenge": [3, 27, 29, 24, 24, 24, 29, 0, 192, 0, 0, 0, 168]
+          }
+        }
+      ]
+    },
+    {
+      "tid": 2030,
+      "classId": 428,
+      "className": "Super Nerd",
+      "name": "Zed",
+      "minLv": 49,
+      "maxLv": 50,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Steelix",
+          "level": 49,
+          "ability": "Sturdy",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Iron Tail", "Earthquake", "Head Smash", "Double-Edge"],
+          "training": {
+            "easy": [0, 7, 7, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [3, 22, 22, 17, 17, 17, 17, 88, 100, 0, 0, 0, 0],
+            "challenge": [3, 29, 29, 27, 24, 24, 24, 168, 192, 0, 0, 0, 0]
+          }
+        },
+        {
+          "species": "Magnezone",
+          "level": 50,
+          "ability": "Magnet Pull",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Flash Cannon", "Discharge", "Overheat", "Hydro Pump"],
+          "training": {
+            "easy": [0, 7, 5, 5, 7, 5, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [15, 22, 17, 17, 22, 17, 17, 88, 0, 0, 100, 0, 0],
+            "challenge": [15, 29, 24, 24, 29, 27, 24, 168, 0, 0, 192, 0, 0]
+          }
+        }
+      ]
+    }
+  ],
+  "zone-1052": [
+    {
+      "tid": 2031,
+      "classId": 428,
+      "className": "Super Nerd",
+      "name": "Neil",
+      "minLv": 49,
+      "maxLv": 50,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Overqwil",
+          "level": 49,
+          "ability": "Intimidate",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Throat Chop", "Poison Jab", "Aqua Tail", "Earthquake"],
+          "training": {
+            "easy": [0, 5, 7, 5, 5, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [13, 17, 22, 17, 17, 17, 22, 0, 100, 0, 0, 0, 88],
+            "challenge": [13, 27, 29, 24, 24, 24, 29, 0, 192, 0, 0, 0, 168]
+          }
+        },
+        {
+          "species": "Electrode",
+          "level": 50,
+          "ability": "Aftermath",
+          "item": "Expert Belt",
+          "itemKey": "expertbelt",
+          "moves": ["Flash Cannon", "Discharge", "Hydro Pump", "Tri Attack"],
+          "training": {
+            "easy": [0, 5, 5, 5, 7, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [10, 17, 17, 17, 22, 17, 22, 0, 0, 0, 100, 0, 88],
+            "challenge": [10, 27, 24, 24, 29, 24, 29, 0, 0, 0, 192, 0, 168]
+          }
+        }
+      ]
+    },
+    {
+      "tid": 2032,
+      "classId": 405,
+      "className": "Ace Trainer",
+      "name": "Garth",
+      "minLv": 49,
+      "maxLv": 51,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Ursaluna",
+          "level": 49,
+          "ability": "Guts",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Double-Edge", "Headlong Rush", "Close Combat", "Play Rough"],
+          "training": {
+            "easy": [0, 7, 7, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [3, 22, 22, 17, 17, 17, 17, 88, 100, 0, 0, 0, 0],
+            "challenge": [3, 29, 29, 27, 24, 24, 24, 168, 192, 0, 0, 0, 0]
+          }
+        },
+        {
+          "species": "Donphan",
+          "level": 50,
+          "ability": "Sturdy",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Earthquake", "Double-Edge", "Jump Kick", "Play Rough"],
+          "training": {
+            "easy": [0, 7, 7, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [3, 22, 22, 17, 17, 17, 17, 88, 100, 0, 0, 0, 0],
+            "challenge": [3, 29, 29, 27, 24, 24, 24, 168, 192, 0, 0, 0, 0]
+          }
+        },
+        {
+          "species": "Electivire",
+          "level": 51,
+          "ability": "Iron Fist",
+          "item": "Leftovers",
+          "itemKey": "leftovers",
+          "moves": ["Close Combat", "Wild Charge", "Double-Edge", "Earthquake"],
+          "training": {
+            "easy": [0, 5, 7, 5, 5, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [13, 17, 22, 17, 17, 17, 22, 0, 100, 0, 0, 0, 88],
+            "challenge": [13, 27, 29, 24, 24, 24, 29, 0, 192, 0, 0, 0, 168]
+          }
+        }
+      ]
+    }
+  ],
+  "zone-1054": [
+    {
+      "tid": 2033,
+      "classId": 422,
+      "className": "Picnicker",
+      "name": "Ivy",
+      "minLv": 52,
+      "maxLv": 53,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Meganium",
+          "level": 52,
+          "ability": "Grassy Surge",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Moonblast", "Giga Drain", "Thunderbolt", "Earth Power"],
+          "training": {
+            "easy": [0, 5, 5, 5, 7, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [15, 17, 17, 17, 22, 17, 22, 0, 0, 0, 100, 0, 88],
+            "challenge": [15, 27, 24, 24, 29, 24, 29, 0, 0, 0, 192, 0, 168]
+          }
+        },
+        {
+          "species": "Bellossom",
+          "level": 53,
+          "ability": "Dancer",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Moonblast", "Leaf Storm", "Thunderbolt", "Earthquake"],
+          "training": {
+            "easy": [0, 7, 5, 5, 7, 5, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [15, 22, 17, 17, 22, 17, 17, 88, 0, 0, 100, 0, 0],
+            "challenge": [15, 29, 24, 24, 29, 27, 24, 168, 0, 0, 192, 0, 0]
+          }
+        }
+      ]
+    },
+    {
+      "tid": 2034,
+      "classId": 401,
+      "className": "Psychic",
+      "name": "Oren",
+      "minLv": 53,
+      "maxLv": 54,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Bronzong",
+          "level": 53,
+          "ability": "Levitate",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Spin Out", "Zen Headbutt", "Double-Edge", "Earthquake"],
+          "training": {
+            "easy": [0, 7, 7, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [3, 22, 22, 17, 17, 17, 17, 88, 100, 0, 0, 0, 0],
+            "challenge": [3, 29, 29, 27, 24, 24, 24, 168, 192, 0, 0, 0, 0]
+          }
+        },
+        {
+          "species": "Hypno",
+          "level": 54,
+          "ability": "Bad Dreams",
+          "item": "Sharp Beak",
+          "itemKey": "sharpbeak",
+          "moves": ["Dark Pulse", "Psychic", "Focus Blast", "Thunderbolt"],
+          "training": {
+            "easy": [0, 7, 5, 5, 7, 5, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [15, 22, 17, 17, 22, 17, 17, 88, 0, 0, 100, 0, 0],
+            "challenge": [15, 29, 24, 24, 29, 27, 24, 168, 0, 0, 192, 0, 0]
+          }
+        }
+      ]
+    },
+    {
+      "tid": 2035,
+      "classId": 422,
+      "className": "Picnicker",
+      "name": "Maren",
+      "minLv": 53,
+      "maxLv": 54,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Azumarill",
+          "level": 53,
+          "ability": "Huge Power",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Moonblast", "Hydro Pump", "Thunderbolt", "Superpower"],
+          "training": {
+            "easy": [0, 7, 5, 5, 7, 5, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [19, 22, 17, 17, 22, 17, 17, 88, 0, 0, 100, 0, 0],
+            "challenge": [19, 29, 27, 24, 29, 24, 24, 168, 0, 0, 192, 0, 0]
+          }
+        },
+        {
+          "species": "Farigiraf",
+          "level": 54,
+          "ability": "Armor Tail",
+          "item": "Magnet",
+          "itemKey": "magnet",
+          "moves": ["Hyper Voice", "Psychic", "Hydro Pump", "Thunderbolt"],
+          "training": {
+            "easy": [0, 7, 5, 5, 7, 5, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [15, 22, 17, 17, 22, 17, 17, 88, 0, 0, 100, 0, 0],
+            "challenge": [15, 29, 24, 24, 29, 27, 24, 168, 0, 0, 192, 0, 0]
+          }
+        }
+      ]
+    },
+    {
+      "tid": 2036,
+      "classId": 416,
+      "className": "School Kid",
+      "name": "Pip",
+      "minLv": 52,
+      "maxLv": 54,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Yanmega",
+          "level": 52,
+          "ability": "Speed Boost",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Bug Buzz", "Draco Meteor", "Air Slash", "Extrasensory"],
+          "training": {
+            "easy": [0, 5, 5, 5, 7, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [10, 17, 17, 17, 22, 17, 22, 0, 0, 0, 100, 0, 88],
+            "challenge": [10, 27, 24, 24, 29, 24, 29, 0, 0, 0, 192, 0, 168]
+          }
+        },
+        {
+          "species": "Furret",
+          "level": 53,
+          "ability": "Adaptability",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Take Down", "Earthquake", "Submission", "Play Rough"],
+          "training": {
+            "easy": [0, 5, 7, 5, 5, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [13, 17, 22, 17, 17, 17, 22, 0, 100, 0, 0, 0, 88],
+            "challenge": [13, 27, 29, 24, 24, 24, 29, 0, 192, 0, 0, 0, 168]
+          }
+        },
+        {
+          "species": "Politoed",
+          "level": 54,
+          "ability": "Drizzle",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Hydro Pump", "Boomburst", "Ice Beam", "Earth Power"],
+          "training": {
+            "easy": [0, 5, 5, 5, 7, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [15, 17, 17, 17, 22, 17, 22, 0, 0, 0, 100, 0, 88],
+            "challenge": [15, 27, 24, 24, 29, 24, 29, 0, 0, 0, 192, 0, 168]
+          }
+        }
+      ]
+    }
+  ],
+  "zone-1061": [
+    {
+      "tid": 2042,
+      "classId": 408,
+      "className": "Swimmer",
+      "name": "Lyle",
+      "minLv": 24,
+      "maxLv": 25,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Seel",
+          "level": 24,
+          "ability": "Ice Scales",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Water Pulse", "ThunderPunch", "Mega Punch", "Bite"],
+          "training": {
+            "easy": [0, 5, 5, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0],
+            "normal": [4, 16, 16, 11, 11, 11, 11, 40, 40, 0, 0, 0, 0],
+            "challenge": [4, 22, 22, 18, 18, 18, 18, 84, 96, 0, 0, 0, 0]
+          }
+        },
+        {
+          "species": "Staryu",
+          "level": 25,
+          "ability": "Natural Cure",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["BubbleBeam", "Aurora Beam", "Psybeam", "Swift"],
+          "training": {
+            "easy": [0, 3, 3, 3, 5, 3, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [10, 11, 11, 11, 16, 11, 16, 0, 0, 0, 40, 0, 40],
+            "challenge": [10, 18, 18, 18, 22, 18, 22, 0, 0, 0, 96, 0, 84]
+          }
+        }
+      ]
+    },
+    {
+      "tid": 2043,
+      "classId": 408,
+      "className": "Swimmer",
+      "name": "Mack",
+      "minLv": 25,
+      "maxLv": 26,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Tentacool",
+          "level": 25,
+          "ability": "Clear Body",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["BubbleBeam", "Venoshock", "Ice Punch", "ThunderPunch"],
+          "training": {
+            "easy": [0, 3, 3, 3, 5, 3, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [19, 11, 11, 11, 16, 11, 16, 0, 0, 0, 40, 0, 40],
+            "challenge": [19, 18, 18, 18, 22, 18, 22, 0, 0, 0, 96, 0, 84]
+          }
+        },
+        {
+          "species": "Poliwhirl",
+          "level": 26,
+          "ability": "Water Absorb",
+          "item": "Mystic Water",
+          "itemKey": "mysticwater",
+          "moves": ["BubbleBeam", "ThunderPunch", "Body Slam", "Rolling Kick"],
+          "training": {
+            "easy": [0, 3, 5, 3, 3, 3, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [14, 11, 16, 11, 11, 11, 16, 0, 40, 0, 0, 0, 40],
+            "challenge": [14, 18, 22, 18, 18, 18, 22, 0, 96, 0, 0, 0, 84]
+          }
+        }
+      ]
+    },
+    {
+      "tid": 2044,
+      "classId": 409,
+      "className": "Swimmer",
+      "name": "Sara",
+      "minLv": 25,
+      "maxLv": 26,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Qwilfish",
+          "level": 25,
+          "ability": "Intimidate",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Flip Turn", "Poison Tail", "Ice Punch", "ThunderPunch"],
+          "training": {
+            "easy": [0, 3, 5, 3, 3, 3, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [13, 11, 16, 11, 11, 11, 16, 0, 40, 0, 0, 0, 40],
+            "challenge": [13, 18, 22, 18, 18, 18, 22, 0, 96, 0, 0, 0, 84]
+          }
+        },
+        {
+          "species": "Seadra",
+          "level": 26,
+          "ability": "Sniper",
+          "item": "Sharp Beak",
+          "itemKey": "sharpbeak",
+          "moves": ["BubbleBeam", "DragonBreath", "Icy Wind", "ThunderPunch"],
+          "training": {
+            "easy": [0, 3, 3, 3, 5, 3, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [14, 11, 11, 11, 16, 11, 16, 0, 0, 0, 40, 0, 40],
+            "challenge": [14, 18, 18, 18, 22, 18, 22, 0, 0, 0, 96, 0, 84]
+          }
+        }
+      ]
+    },
+    {
+      "tid": 2045,
+      "classId": 409,
+      "className": "Swimmer",
+      "name": "Inez",
+      "minLv": 24,
+      "maxLv": 25,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Shellder",
+          "level": 24,
+          "ability": "Skill Link",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Flip Turn", "ThunderPunch", "Mega Punch", "Drill Peck"],
+          "training": {
+            "easy": [0, 5, 5, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0],
+            "normal": [3, 16, 16, 11, 11, 11, 11, 40, 40, 0, 0, 0, 0],
+            "challenge": [3, 22, 22, 18, 18, 18, 18, 84, 96, 0, 0, 0, 0]
+          }
+        },
+        {
+          "species": "Krabby",
+          "level": 25,
+          "ability": "Sheer Force",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Metal Claw", "Razor Shell", "ThunderPunch", "Mega Punch"],
+          "training": {
+            "easy": [0, 5, 5, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0],
+            "normal": [3, 16, 16, 11, 11, 11, 11, 40, 40, 0, 0, 0, 0],
+            "challenge": [3, 22, 22, 18, 18, 18, 18, 84, 96, 0, 0, 0, 0]
+          }
+        }
+      ]
+    },
+    {
+      "tid": 2046,
+      "classId": 408,
+      "className": "Swimmer",
+      "name": "Teo",
+      "minLv": 24,
+      "maxLv": 26,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Mantine",
+          "level": 24,
+          "ability": "Water Absorb",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["BubbleBeam", "Gust", "Signal Beam", "Psybeam"],
+          "training": {
+            "easy": [0, 3, 3, 3, 5, 3, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [15, 11, 11, 11, 16, 11, 16, 0, 0, 0, 40, 0, 40],
+            "challenge": [15, 18, 18, 18, 22, 18, 22, 0, 0, 0, 96, 0, 84]
+          }
+        },
+        {
+          "species": "Goldeen",
+          "level": 25,
+          "ability": "Lightningrod",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Aqua Jet", "ThunderPunch", "Mega Punch", "Bite"],
+          "training": {
+            "easy": [0, 5, 5, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0],
+            "normal": [3, 16, 16, 11, 11, 11, 11, 40, 40, 0, 0, 0, 0],
+            "challenge": [3, 22, 22, 18, 18, 18, 18, 84, 96, 0, 0, 0, 0]
+          }
+        },
+        {
+          "species": "Remoraid",
+          "level": 26,
+          "ability": "Sniper",
+          "item": "Charcoal",
+          "itemKey": "charcoal",
+          "moves": ["Scald", "ThunderPunch", "Body Slam", "Bite"],
+          "training": {
+            "easy": [0, 3, 5, 3, 3, 3, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [4, 11, 16, 11, 11, 11, 16, 0, 40, 0, 0, 0, 40],
+            "challenge": [4, 18, 22, 18, 18, 18, 22, 0, 96, 0, 0, 0, 84]
+          }
+        }
+      ]
+    },
+    {
+      "tid": 2047,
+      "classId": 408,
+      "className": "Swimmer",
+      "name": "Hugh",
+      "minLv": 25,
+      "maxLv": 26,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Wooper",
+          "level": 25,
+          "ability": "Unaware",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Water Gun", "Bulldoze", "ThunderPunch", "Strength"],
+          "training": {
+            "easy": [0, 5, 5, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0],
+            "normal": [3, 16, 16, 11, 11, 11, 11, 40, 40, 0, 0, 0, 0],
+            "challenge": [3, 22, 22, 18, 18, 18, 18, 84, 96, 0, 0, 0, 0]
+          }
+        },
+        {
+          "species": "Goldeen",
+          "level": 26,
+          "ability": "Lightningrod",
+          "item": "Soft Sand",
+          "itemKey": "softsand",
+          "moves": ["Aqua Jet", "ThunderPunch", "Mega Punch", "Bite"],
+          "training": {
+            "easy": [0, 5, 5, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0],
+            "normal": [3, 16, 16, 11, 11, 11, 11, 40, 40, 0, 0, 0, 0],
+            "challenge": [3, 22, 22, 18, 18, 18, 18, 84, 96, 0, 0, 0, 0]
+          }
+        }
+      ]
+    },
+    {
+      "tid": 2048,
+      "classId": 409,
+      "className": "Swimmer",
+      "name": "Opal",
+      "minLv": 25,
+      "maxLv": 26,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Staryu",
+          "level": 25,
+          "ability": "Natural Cure",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["BubbleBeam", "Aurora Beam", "Psybeam", "Swift"],
+          "training": {
+            "easy": [0, 3, 3, 3, 5, 3, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [10, 11, 11, 11, 16, 11, 16, 0, 0, 0, 40, 0, 40],
+            "challenge": [10, 18, 18, 18, 22, 18, 22, 0, 0, 0, 96, 0, 84]
+          }
+        },
+        {
+          "species": "Shellder",
+          "level": 26,
+          "ability": "Skill Link",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Flip Turn", "ThunderPunch", "Mega Punch", "Drill Peck"],
+          "training": {
+            "easy": [0, 5, 5, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0],
+            "normal": [3, 16, 16, 11, 11, 11, 11, 40, 40, 0, 0, 0, 0],
+            "challenge": [3, 22, 22, 18, 18, 18, 18, 84, 96, 0, 0, 0, 0]
+          }
+        }
+      ]
+    }
+  ],
+  "zone-1080": [
+    {
+      "tid": 2049,
+      "classId": 408,
+      "className": "Swimmer",
+      "name": "Ian",
+      "minLv": 26,
+      "maxLv": 27,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Marill",
+          "level": 26,
+          "ability": "Huge Power",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["BubbleBeam", "ThunderPunch", "Slam", "Ice Spinner"],
+          "training": {
+            "easy": [0, 5, 5, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0],
+            "normal": [4, 16, 16, 11, 11, 11, 11, 40, 40, 0, 0, 0, 0],
+            "challenge": [4, 22, 22, 18, 18, 18, 18, 84, 96, 0, 0, 0, 0]
+          }
+        },
+        {
+          "species": "Poliwhirl",
+          "level": 27,
+          "ability": "Water Absorb",
+          "item": "Black Belt",
+          "itemKey": "blackbelt",
+          "moves": ["BubbleBeam", "ThunderPunch", "Body Slam", "Rolling Kick"],
+          "training": {
+            "easy": [0, 3, 5, 3, 3, 3, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [14, 11, 16, 11, 11, 11, 16, 0, 40, 0, 0, 0, 40],
+            "challenge": [14, 18, 22, 18, 18, 18, 22, 0, 96, 0, 0, 0, 84]
+          }
+        }
+      ]
+    },
+    {
+      "tid": 2050,
+      "classId": 408,
+      "className": "Swimmer",
+      "name": "Van",
+      "minLv": 25,
+      "maxLv": 26,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Seadra",
+          "level": 25,
+          "ability": "Sniper",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["BubbleBeam", "DragonBreath", "Icy Wind", "ThunderPunch"],
+          "training": {
+            "easy": [0, 3, 3, 3, 5, 3, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [14, 11, 11, 11, 16, 11, 16, 0, 0, 0, 40, 0, 40],
+            "challenge": [14, 18, 18, 18, 22, 18, 22, 0, 0, 0, 96, 0, 84]
+          }
+        },
+        {
+          "species": "Tentacool",
+          "level": 26,
+          "ability": "Clear Body",
+          "item": "Sitrus Berry",
+          "itemKey": "sitrusberry",
+          "moves": ["BubbleBeam", "Venoshock", "Ice Punch", "ThunderPunch"],
+          "training": {
+            "easy": [0, 3, 3, 3, 5, 3, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [19, 11, 11, 11, 16, 11, 16, 0, 0, 0, 40, 0, 40],
+            "challenge": [19, 18, 18, 18, 22, 18, 22, 0, 0, 0, 96, 0, 84]
+          }
+        }
+      ]
+    },
+    {
+      "tid": 2051,
+      "classId": 409,
+      "className": "Swimmer",
+      "name": "Nia",
+      "minLv": 26,
+      "maxLv": 27,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Quagsire",
+          "level": 26,
+          "ability": "Unaware",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Water Gun", "Mud Bomb", "ThunderPunch", "Strength"],
+          "training": {
+            "easy": [0, 5, 5, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0],
+            "normal": [4, 16, 16, 11, 11, 11, 11, 40, 40, 0, 0, 0, 0],
+            "challenge": [4, 22, 22, 18, 18, 18, 18, 84, 96, 0, 0, 0, 0]
+          }
+        },
+        {
+          "species": "Chinchou",
+          "level": 27,
+          "ability": "Volt Absorb",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["BubbleBeam", "Shock Wave", "Signal Beam", "Mega Drain"],
+          "training": {
+            "easy": [0, 3, 3, 3, 5, 3, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [15, 11, 11, 11, 16, 11, 16, 0, 0, 0, 40, 0, 40],
+            "challenge": [15, 18, 18, 18, 22, 18, 22, 0, 0, 0, 96, 0, 84]
+          }
+        }
+      ]
+    },
+    {
+      "tid": 2052,
+      "classId": 408,
+      "className": "Swimmer",
+      "name": "Quinn",
+      "minLv": 25,
+      "maxLv": 27,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Mantine",
+          "level": 25,
+          "ability": "Water Absorb",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["BubbleBeam", "Gust", "Signal Beam", "Psybeam"],
+          "training": {
+            "easy": [0, 3, 3, 3, 5, 3, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [15, 11, 11, 11, 16, 11, 16, 0, 0, 0, 40, 0, 40],
+            "challenge": [15, 18, 18, 18, 22, 18, 22, 0, 0, 0, 96, 0, 84]
+          }
+        },
+        {
+          "species": "Lanturn",
+          "level": 26,
+          "ability": "Volt Absorb",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["BubbleBeam", "Shock Wave", "Icy Wind", "Mega Drain"],
+          "training": {
+            "easy": [0, 3, 3, 3, 5, 3, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [15, 11, 11, 11, 16, 11, 16, 0, 0, 0, 40, 0, 40],
+            "challenge": [15, 18, 18, 18, 22, 18, 22, 0, 0, 0, 96, 0, 84]
+          }
+        },
+        {
+          "species": "Qwilfish",
+          "level": 27,
+          "ability": "Intimidate",
+          "item": "Leftovers",
+          "itemKey": "leftovers",
+          "moves": ["Flip Turn", "Poison Tail", "Ice Punch", "ThunderPunch"],
+          "training": {
+            "easy": [0, 3, 5, 3, 3, 3, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [13, 11, 16, 11, 11, 11, 16, 0, 40, 0, 0, 0, 40],
+            "challenge": [13, 18, 22, 18, 18, 18, 22, 0, 96, 0, 0, 0, 84]
+          }
+        }
+      ]
+    },
+    {
+      "tid": 2053,
+      "classId": 408,
+      "className": "Swimmer",
+      "name": "Nico",
+      "minLv": 26,
+      "maxLv": 27,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Remoraid",
+          "level": 26,
+          "ability": "Sniper",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Scald", "ThunderPunch", "Body Slam", "Bite"],
+          "training": {
+            "easy": [0, 3, 5, 3, 3, 3, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [4, 11, 16, 11, 11, 11, 16, 0, 40, 0, 0, 0, 40],
+            "challenge": [4, 18, 22, 18, 18, 18, 22, 0, 96, 0, 0, 0, 84]
+          }
+        },
+        {
+          "species": "Wooper",
+          "level": 27,
+          "ability": "Unaware",
+          "item": "Mystic Water",
+          "itemKey": "mysticwater",
+          "moves": ["Water Gun", "Bulldoze", "ThunderPunch", "Strength"],
+          "training": {
+            "easy": [0, 5, 5, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0],
+            "normal": [3, 16, 16, 11, 11, 11, 11, 40, 40, 0, 0, 0, 0],
+            "challenge": [3, 22, 22, 18, 18, 18, 18, 84, 96, 0, 0, 0, 0]
+          }
+        }
+      ]
+    },
+    {
+      "tid": 2054,
+      "classId": 409,
+      "className": "Swimmer",
+      "name": "Tessa",
+      "minLv": 26,
+      "maxLv": 27,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Krabby",
+          "level": 26,
+          "ability": "Sheer Force",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Metal Claw", "Razor Shell", "ThunderPunch", "Mega Punch"],
+          "training": {
+            "easy": [0, 5, 5, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0],
+            "normal": [3, 16, 16, 11, 11, 11, 11, 40, 40, 0, 0, 0, 0],
+            "challenge": [3, 22, 22, 18, 18, 18, 18, 84, 96, 0, 0, 0, 0]
+          }
+        },
+        {
+          "species": "Slowpoke",
+          "level": 27,
+          "ability": "Regenerator",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Water Pulse", "Psybeam", "ThunderPunch", "Body Slam"],
+          "training": {
+            "easy": [0, 5, 5, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0],
+            "normal": [4, 16, 16, 11, 11, 11, 11, 40, 40, 0, 0, 0, 0],
+            "challenge": [4, 22, 22, 18, 18, 18, 18, 84, 96, 0, 0, 0, 0]
+          }
+        }
+      ]
+    }
+  ],
+  "zone-1168": [
+    {
+      "tid": 2037,
+      "classId": 400,
+      "className": "Bug Catcher",
+      "name": "Cole",
+      "minLv": 53,
+      "maxLv": 54,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Beedrill",
+          "level": 53,
+          "ability": "Technician",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Poison Jab", "FirstImpression", "Earthquake", "Jump Kick"],
+          "training": {
+            "easy": [0, 5, 7, 5, 5, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [3, 17, 22, 17, 17, 17, 22, 0, 100, 0, 0, 0, 88],
+            "challenge": [3, 27, 29, 24, 24, 24, 29, 0, 192, 0, 0, 0, 168]
+          }
+        },
+        {
+          "species": "Kleavor",
+          "level": 54,
+          "ability": "Sharpness",
+          "item": "Soft Sand",
+          "itemKey": "softsand",
+          "moves": ["Stone Edge", "X-Scissor", "Close Combat", "Double-Edge"],
+          "training": {
+            "easy": [0, 5, 7, 5, 5, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [13, 17, 22, 17, 17, 17, 22, 0, 100, 0, 0, 0, 88],
+            "challenge": [13, 27, 29, 24, 24, 24, 29, 0, 192, 0, 0, 0, 168]
+          }
+        }
+      ]
+    },
+    {
+      "tid": 2038,
+      "classId": 423,
+      "className": "Camper",
+      "name": "Rafe",
+      "minLv": 53,
+      "maxLv": 55,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Nidoqueen",
+          "level": 53,
+          "ability": "Sheer Force",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Sludge Wave", "Earth Power", "Ice Beam", "Superpower"],
+          "training": {
+            "easy": [0, 7, 5, 5, 7, 5, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [19, 22, 17, 17, 22, 17, 17, 88, 0, 0, 100, 0, 0],
+            "challenge": [19, 29, 27, 24, 29, 24, 24, 168, 0, 0, 192, 0, 0]
+          }
+        },
+        {
+          "species": "Tauros",
+          "level": 54,
+          "ability": "Intimidate",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Double-Edge", "Megahorn", "Earthquake", "Submission"],
+          "training": {
+            "easy": [0, 5, 7, 5, 5, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [13, 17, 22, 17, 17, 17, 22, 0, 100, 0, 0, 0, 88],
+            "challenge": [13, 27, 29, 24, 24, 24, 29, 0, 192, 0, 0, 0, 168]
+          }
+        },
+        {
+          "species": "Feraligatr",
+          "level": 55,
+          "ability": "Sheer Force",
+          "item": "Miracle Seed",
+          "itemKey": "miracleseed",
+          "moves": ["Crunch", "Aqua Tail", "Double-Edge", "Earthquake"],
+          "training": {
+            "easy": [0, 5, 7, 5, 5, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [13, 17, 22, 17, 17, 17, 22, 0, 100, 0, 0, 0, 88],
+            "challenge": [13, 27, 29, 24, 24, 24, 29, 0, 192, 0, 0, 0, 168]
+          }
+        }
+      ]
+    },
+    {
+      "tid": 2039,
+      "classId": 416,
+      "className": "School Kid",
+      "name": "Kitty",
+      "minLv": 54,
+      "maxLv": 55,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Sudowoodo",
+          "level": 54,
+          "ability": "Sturdy",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Wood Hammer", "Rock Climb", "Double-Edge", "Hammer Arm"],
+          "training": {
+            "easy": [0, 7, 7, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [3, 22, 22, 17, 17, 17, 17, 88, 100, 0, 0, 0, 0],
+            "challenge": [3, 29, 29, 27, 24, 24, 24, 168, 192, 0, 0, 0, 0]
+          }
+        },
+        {
+          "species": "Tangrowth",
+          "level": 55,
+          "ability": "Regenerator",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Giga Drain", "Thunderbolt", "AncientPower", "Double-Edge"],
+          "training": {
+            "easy": [0, 7, 5, 5, 7, 5, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [19, 22, 17, 17, 22, 17, 17, 88, 0, 0, 100, 0, 0],
+            "challenge": [19, 29, 27, 24, 29, 24, 24, 168, 0, 0, 192, 0, 0]
+          }
+        }
+      ]
+    },
+    {
+      "tid": 2040,
+      "classId": 423,
+      "className": "Camper",
+      "name": "Dean",
+      "minLv": 53,
+      "maxLv": 54,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Typhlosion",
+          "level": 53,
+          "ability": "Drought",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Eruption", "Earth Power", "Ice Beam", "Extrasensory"],
+          "training": {
+            "easy": [0, 5, 5, 5, 7, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [10, 17, 17, 17, 22, 17, 22, 0, 0, 0, 100, 0, 88],
+            "challenge": [10, 27, 24, 24, 29, 24, 29, 0, 0, 0, 192, 0, 168]
+          }
+        },
+        {
+          "species": "Arcanine",
+          "level": 54,
+          "ability": "Intimidate",
+          "item": "Sitrus Berry",
+          "itemKey": "sitrusberry",
+          "moves": ["Flare Blitz", "Head Smash", "Earthquake", "Submission"],
+          "training": {
+            "easy": [0, 5, 7, 5, 5, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [13, 17, 22, 17, 17, 17, 22, 0, 100, 0, 0, 0, 88],
+            "challenge": [13, 27, 29, 24, 24, 24, 29, 0, 192, 0, 0, 0, 168]
+          }
+        }
+      ]
+    },
+    {
+      "tid": 2041,
+      "classId": 400,
+      "className": "Bug Catcher",
+      "name": "Toby",
+      "minLv": 53,
+      "maxLv": 55,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Shuckle",
+          "level": 53,
+          "ability": "Sturdy",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Stone Edge", "Bug Bite", "Double-Edge", "Earthquake"],
+          "training": {
+            "easy": [0, 7, 5, 7, 5, 5, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [8, 22, 17, 22, 17, 17, 17, 100, 0, 88, 0, 0, 0],
+            "challenge": [8, 29, 24, 29, 24, 27, 24, 192, 0, 168, 0, 0, 0]
+          }
+        },
+        {
+          "species": "Butterfree",
+          "level": 54,
+          "ability": "Compoundeyes",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Hurricane", "Pollen Puff", "Ominous Wind", "Psybeam"],
+          "training": {
+            "easy": [0, 5, 5, 5, 7, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [10, 17, 17, 17, 22, 17, 22, 0, 0, 0, 100, 0, 88],
+            "challenge": [10, 27, 24, 24, 29, 24, 29, 0, 0, 0, 192, 0, 168]
+          }
+        },
+        {
+          "species": "Pinsir",
+          "level": 55,
+          "ability": "Mold Breaker",
+          "item": "Expert Belt",
+          "itemKey": "expertbelt",
+          "moves": ["Earthquake", "Megahorn", "Superpower", "Double-Edge"],
+          "training": {
+            "easy": [0, 5, 7, 5, 5, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [13, 17, 22, 17, 17, 17, 22, 0, 100, 0, 0, 0, 88],
+            "challenge": [13, 27, 29, 24, 24, 24, 29, 0, 192, 0, 0, 0, 168]
+          }
+        }
+      ]
+    }
+  ],
+  "zone-1219": [
+    {
+      "tid": 2059,
+      "classId": 2,
+      "className": "Youngster",
+      "name": "Abel",
+      "minLv": 60,
+      "maxLv": 62,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Ambipom",
+          "level": 60,
+          "ability": "Technician",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Crush Claw", "Earthquake", "Submission", "ThunderPunch"],
+          "training": {
+            "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
+            "normal": [13, 19, 24, 19, 19, 19, 24, 0, 120, 0, 0, 0, 104],
+            "challenge": [13, 29, 30, 26, 26, 26, 30, 0, 224, 0, 0, 0, 196]
+          }
+        },
+        {
+          "species": "Donphan",
+          "level": 61,
+          "ability": "Sturdy",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Earthquake", "Head Smash", "Double-Edge", "Jump Kick"],
+          "training": {
+            "easy": [0, 9, 9, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [3, 24, 24, 19, 19, 19, 19, 104, 120, 0, 0, 0, 0],
+            "challenge": [3, 30, 30, 29, 26, 26, 26, 196, 224, 0, 0, 0, 0]
+          }
+        },
+        {
+          "species": "Feraligatr",
+          "level": 62,
+          "ability": "Sheer Force",
+          "item": "Black Belt",
+          "itemKey": "blackbelt",
+          "moves": ["Crunch", "Wave Crash", "Head Smash", "Double-Edge"],
+          "training": {
+            "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
+            "normal": [13, 19, 24, 19, 19, 19, 24, 0, 120, 0, 0, 0, 104],
+            "challenge": [13, 29, 30, 26, 26, 26, 30, 0, 224, 0, 0, 0, 196]
+          }
+        }
+      ]
+    },
+    {
+      "tid": 2060,
+      "classId": 29,
+      "className": "Fisherman",
+      "name": "Roy",
+      "minLv": 61,
+      "maxLv": 62,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Octillery",
+          "level": 61,
+          "ability": "Sniper",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Fire Blast", "Hydro Pump", "Dragon Pulse", "Dark Pulse"],
+          "training": {
+            "easy": [0, 9, 7, 7, 9, 7, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [15, 24, 19, 19, 24, 19, 19, 104, 0, 0, 120, 0, 0],
+            "challenge": [15, 30, 26, 26, 30, 29, 26, 196, 0, 0, 224, 0, 0]
+          }
+        },
+        {
+          "species": "Gyarados",
+          "level": 62,
+          "ability": "Intimidate",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Wave Crash", "Drill Peck", "Power Whip", "Mega Kick"],
+          "training": {
+            "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
+            "normal": [3, 19, 24, 19, 19, 19, 24, 0, 120, 0, 0, 0, 104],
+            "challenge": [3, 29, 30, 26, 26, 26, 30, 0, 224, 0, 0, 0, 196]
+          }
+        }
+      ]
+    },
+    {
+      "tid": 2061,
+      "classId": 423,
+      "className": "Camper",
+      "name": "Heath",
+      "minLv": 60,
+      "maxLv": 62,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Gliscor",
+          "level": 60,
+          "ability": "Tough Claws",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Drill Peck", "Earthquake", "Double-Edge", "Crabhammer"],
+          "training": {
+            "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
+            "normal": [13, 19, 24, 19, 19, 19, 24, 0, 120, 0, 0, 0, 104],
+            "challenge": [13, 29, 30, 26, 26, 26, 30, 0, 224, 0, 0, 0, 196]
+          }
+        },
+        {
+          "species": "Rhyperior",
+          "level": 61,
+          "ability": "Solid Rock",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Earthquake", "Stone Edge", "Double-Edge", "Megahorn"],
+          "training": {
+            "easy": [0, 9, 9, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [3, 24, 24, 19, 19, 19, 19, 104, 120, 0, 0, 0, 0],
+            "challenge": [3, 30, 30, 29, 26, 26, 26, 196, 224, 0, 0, 0, 0]
+          }
+        },
+        {
+          "species": "Hitmontop",
+          "level": 62,
+          "ability": "Intimidate",
+          "item": "Expert Belt",
+          "itemKey": "expertbelt",
+          "moves": ["Superpower", "Mega Kick", "Spin Out", "Earthquake"],
+          "training": {
+            "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
+            "normal": [3, 19, 24, 19, 19, 19, 24, 0, 120, 0, 0, 0, 104],
+            "challenge": [3, 29, 30, 26, 26, 26, 30, 0, 224, 0, 0, 0, 196]
+          }
+        }
+      ]
+    },
+    {
+      "tid": 2062,
+      "classId": 423,
+      "className": "Camper",
+      "name": "Dane",
+      "minLv": 61,
+      "maxLv": 62,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Machamp",
+          "level": 61,
+          "ability": "No Guard",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Submission", "Double-Edge", "Earthquake", "Darkest Lariat"],
+          "training": {
+            "easy": [0, 9, 9, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [3, 24, 24, 19, 19, 19, 19, 104, 120, 0, 0, 0, 0],
+            "challenge": [3, 30, 30, 29, 26, 26, 26, 196, 224, 0, 0, 0, 0]
+          }
+        },
+        {
+          "species": "Hitmontop",
+          "level": 62,
+          "ability": "Intimidate",
+          "item": "Leftovers",
+          "itemKey": "leftovers",
+          "moves": ["Superpower", "Mega Kick", "Spin Out", "Earthquake"],
+          "training": {
+            "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
+            "normal": [3, 19, 24, 19, 19, 19, 24, 0, 120, 0, 0, 0, 104],
+            "challenge": [3, 29, 30, 26, 26, 26, 30, 0, 224, 0, 0, 0, 196]
+          }
+        }
+      ]
+    },
+    {
+      "tid": 2063,
+      "classId": 423,
+      "className": "Camper",
+      "name": "Miles",
+      "minLv": 60,
+      "maxLv": 62,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Nidoking",
+          "level": 60,
+          "ability": "Sheer Force",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Gunk Shot", "Earthquake", "Double-Edge", "Megahorn"],
+          "training": {
+            "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
+            "normal": [13, 19, 24, 19, 19, 19, 24, 0, 120, 0, 0, 0, 104],
+            "challenge": [13, 29, 30, 26, 26, 26, 30, 0, 224, 0, 0, 0, 196]
+          }
+        },
+        {
+          "species": "Nidoqueen",
+          "level": 61,
+          "ability": "Sheer Force",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Sludge Wave", "Earth Power", "Ice Beam", "Superpower"],
+          "training": {
+            "easy": [0, 9, 7, 7, 9, 7, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [19, 24, 19, 19, 24, 19, 19, 104, 0, 0, 120, 0, 0],
+            "challenge": [19, 30, 29, 26, 30, 26, 26, 196, 0, 0, 224, 0, 0]
+          }
+        },
+        {
+          "species": "Tauros",
+          "level": 62,
+          "ability": "Intimidate",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Double-Edge", "Close Combat", "Megahorn", "Earthquake"],
+          "training": {
+            "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
+            "normal": [13, 19, 24, 19, 19, 19, 24, 0, 120, 0, 0, 0, 104],
+            "challenge": [13, 29, 30, 26, 26, 26, 30, 0, 224, 0, 0, 0, 196]
+          }
+        }
+      ]
+    }
+  ],
+  "zone-1222": [
+    {
+      "tid": 2067,
+      "classId": 405,
+      "className": "Ace Trainer",
+      "name": "West",
+      "minLv": 51,
+      "maxLv": 52,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Magmortar",
+          "level": 51,
+          "ability": "Mega Launcher",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Flamethrower", "Dragon Pulse", "Energy Ball", "Dark Pulse"],
+          "training": {
+            "easy": [0, 5, 5, 5, 7, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [10, 17, 17, 17, 22, 17, 22, 0, 0, 0, 100, 0, 88],
+            "challenge": [10, 27, 24, 24, 29, 24, 29, 0, 0, 0, 192, 0, 168]
+          }
+        },
+        {
+          "species": "Tyranitar",
+          "level": 52,
+          "ability": "Sand Stream",
+          "item": "Soft Sand",
+          "itemKey": "softsand",
+          "moves": ["Crunch", "Strength", "Double-Edge", "Earthquake"],
+          "training": {
+            "easy": [0, 7, 7, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [3, 22, 22, 17, 17, 17, 17, 88, 100, 0, 0, 0, 0],
+            "challenge": [3, 29, 29, 27, 24, 24, 24, 168, 192, 0, 0, 0, 0]
+          }
+        }
+      ]
+    },
+    {
+      "tid": 2068,
+      "classId": 428,
+      "className": "Super Nerd",
+      "name": "Emil",
+      "minLv": 50,
+      "maxLv": 52,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Weezing",
+          "level": 50,
+          "ability": "Levitate",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Fire Blast", "Sludge Bomb", "Ice Beam", "Psybeam"],
+          "training": {
+            "easy": [0, 7, 5, 5, 7, 5, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [15, 22, 17, 17, 22, 17, 17, 88, 0, 0, 100, 0, 0],
+            "challenge": [15, 29, 24, 24, 29, 27, 24, 168, 0, 0, 192, 0, 0]
+          }
+        },
+        {
+          "species": "Muk",
+          "level": 51,
+          "ability": "Poison Touch",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Gunk Shot", "Double-Edge", "Earthquake", "Jump Kick"],
+          "training": {
+            "easy": [0, 7, 7, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [3, 22, 22, 17, 17, 17, 17, 88, 100, 0, 0, 0, 0],
+            "challenge": [3, 29, 29, 27, 24, 24, 24, 168, 192, 0, 0, 0, 0]
+          }
+        },
+        {
+          "species": "Porygon-Z",
+          "level": 52,
+          "ability": "Adaptability",
+          "item": "Miracle Seed",
+          "itemKey": "miracleseed",
+          "moves": ["Tri Attack", "Thunderbolt", "Hydro Pump", "Signal Beam"],
+          "training": {
+            "easy": [0, 5, 5, 5, 7, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [10, 17, 17, 17, 22, 17, 22, 0, 0, 0, 100, 0, 88],
+            "challenge": [10, 27, 24, 24, 29, 24, 29, 0, 0, 0, 192, 0, 168]
+          }
+        }
+      ]
+    }
+  ],
+  "zone-1238": [
+    {
+      "tid": 2055,
+      "classId": 401,
+      "className": "Psychic",
+      "name": "Eli",
+      "minLv": 54,
+      "maxLv": 55,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Delibird",
+          "level": 54,
+          "ability": "Refrigerate",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Brave Bird", "Ice Spinner", "Earthquake", "Jump Kick"],
+          "training": {
+            "easy": [0, 5, 7, 5, 5, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [13, 17, 22, 17, 17, 17, 22, 0, 100, 0, 0, 0, 88],
+            "challenge": [13, 27, 29, 24, 24, 24, 29, 0, 192, 0, 0, 0, 168]
+          }
+        },
+        {
+          "species": "Dewgong",
+          "level": 55,
+          "ability": "Ice Scales",
+          "item": "Magnet",
+          "itemKey": "magnet",
+          "moves": ["Surf", "Ice Beam", "Signal Beam", "Earthquake"],
+          "training": {
+            "easy": [0, 5, 5, 5, 7, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [19, 17, 17, 17, 22, 17, 22, 0, 0, 0, 100, 0, 88],
+            "challenge": [19, 24, 27, 24, 29, 24, 29, 0, 0, 0, 192, 0, 168]
+          }
+        }
+      ]
+    },
+    {
+      "tid": 2056,
+      "classId": 405,
+      "className": "Ace Trainer",
+      "name": "Rune",
+      "minLv": 54,
+      "maxLv": 56,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Weavile",
+          "level": 54,
+          "ability": "Technician",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Night Slash", "Icicle Crash", "Earthquake", "Submission"],
+          "training": {
+            "easy": [0, 5, 7, 5, 5, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [13, 17, 22, 17, 17, 17, 22, 0, 100, 0, 0, 0, 88],
+            "challenge": [13, 27, 29, 24, 24, 24, 29, 0, 192, 0, 0, 0, 168]
+          }
+        },
+        {
+          "species": "Cloyster",
+          "level": 55,
+          "ability": "Skill Link",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Razor Shell", "Icicle Crash", "Earthquake", "Jump Kick"],
+          "training": {
+            "easy": [0, 5, 7, 5, 5, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [3, 17, 22, 17, 17, 17, 22, 0, 100, 0, 0, 0, 88],
+            "challenge": [3, 27, 29, 24, 24, 24, 29, 0, 192, 0, 0, 0, 168]
+          }
+        },
+        {
+          "species": "Glaceon",
+          "level": 56,
+          "ability": "Ice Scales",
+          "item": "Charcoal",
+          "itemKey": "charcoal",
+          "moves": ["Freezy Frost", "Steel Beam", "Earth Power", "Hyper Voice"],
+          "training": {
+            "easy": [0, 5, 5, 5, 7, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [15, 17, 17, 17, 22, 17, 22, 0, 0, 0, 100, 0, 88],
+            "challenge": [15, 27, 24, 24, 29, 24, 29, 0, 0, 0, 192, 0, 168]
+          }
+        }
+      ]
+    },
+    {
+      "tid": 2057,
+      "classId": 410,
+      "className": "Hiker",
+      "name": "Burt",
+      "minLv": 54,
+      "maxLv": 55,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Sneasel",
+          "level": 54,
+          "ability": "Technician",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Knock Off", "Icicle Crash", "Earthquake", "Submission"],
+          "training": {
+            "easy": [0, 5, 7, 5, 5, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [13, 17, 22, 17, 17, 17, 22, 0, 100, 0, 0, 0, 88],
+            "challenge": [13, 27, 29, 24, 24, 24, 29, 0, 192, 0, 0, 0, 168]
+          }
+        },
+        {
+          "species": "Piloswine",
+          "level": 55,
+          "ability": "Thick Fat",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Earthquake", "Icicle Crash", "Double-Edge", "Jump Kick"],
+          "training": {
+            "easy": [0, 7, 7, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [3, 22, 22, 17, 17, 17, 17, 88, 100, 0, 0, 0, 0],
+            "challenge": [3, 29, 29, 27, 24, 24, 24, 168, 192, 0, 0, 0, 0]
+          }
+        }
+      ]
+    },
+    {
+      "tid": 2058,
+      "classId": 413,
+      "className": "Lass",
+      "name": "Yara",
+      "minLv": 55,
+      "maxLv": 56,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Frosmoth",
+          "level": 55,
+          "ability": "Ice Scales",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Blizzard", "Bug Buzz", "BubbleBeam", "Earthquake"],
+          "training": {
+            "easy": [0, 5, 5, 5, 7, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [15, 17, 17, 17, 22, 17, 22, 0, 0, 0, 100, 0, 88],
+            "challenge": [15, 27, 24, 24, 29, 24, 29, 0, 0, 0, 192, 0, 168]
+          }
+        },
+        {
+          "species": "Froslass",
+          "level": 56,
+          "ability": "Infiltrator",
+          "item": "Miracle Seed",
+          "itemKey": "miracleseed",
+          "moves": ["Ice Beam", "Shadow Ball", "Alluring Voice", "Psybeam"],
+          "training": {
+            "easy": [0, 5, 5, 5, 7, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [10, 17, 17, 17, 22, 17, 22, 0, 0, 0, 100, 0, 88],
+            "challenge": [10, 27, 24, 24, 29, 24, 29, 0, 0, 0, 192, 0, 168]
+          }
+        }
+      ]
+    }
+  ],
+  "zone-1239": [
+    {
+      "tid": 2064,
+      "classId": 401,
+      "className": "Psychic",
+      "name": "Lux",
+      "minLv": 55,
+      "maxLv": 56,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Abomasnow",
+          "level": 55,
+          "ability": "Snow Warning",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Wood Hammer", "Ice Hammer", "Double-Edge", "Hammer Arm"],
+          "training": {
+            "easy": [0, 7, 7, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [3, 22, 22, 17, 17, 17, 17, 88, 100, 0, 0, 0, 0],
+            "challenge": [3, 29, 29, 27, 24, 24, 24, 168, 192, 0, 0, 0, 0]
+          }
+        },
+        {
+          "species": "Cryogonal",
+          "level": 56,
+          "ability": "Levitate",
+          "item": "Sharp Beak",
+          "itemKey": "sharpbeak",
+          "moves": ["Ice Beam", "Flash Cannon", "Dazzling Gleam", "AncientPower"],
+          "training": {
+            "easy": [0, 5, 5, 5, 7, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [10, 17, 17, 17, 22, 17, 22, 0, 0, 0, 100, 0, 88],
+            "challenge": [10, 27, 24, 24, 29, 24, 29, 0, 0, 0, 192, 0, 168]
+          }
+        }
+      ]
+    },
+    {
+      "tid": 2065,
+      "classId": 416,
+      "className": "School Kid",
+      "name": "Bess",
+      "minLv": 54,
+      "maxLv": 55,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Mamoswine",
+          "level": 54,
+          "ability": "Thick Fat",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Headlong Rush", "Mountain Gale", "Double-Edge", "Jump Kick"],
+          "training": {
+            "easy": [0, 5, 7, 5, 5, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [3, 17, 22, 17, 17, 17, 22, 0, 100, 0, 0, 0, 88],
+            "challenge": [3, 27, 29, 24, 24, 24, 29, 0, 192, 0, 0, 0, 168]
+          }
+        },
+        {
+          "species": "Jynx",
+          "level": 55,
+          "ability": "Refrigerate",
+          "item": "Magnet",
+          "itemKey": "magnet",
+          "moves": ["Freezing Glare", "Ice Beam", "Focus Blast", "Thunderbolt"],
+          "training": {
+            "easy": [0, 5, 5, 5, 7, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [10, 17, 17, 17, 22, 17, 22, 0, 0, 0, 100, 0, 88],
+            "challenge": [10, 27, 24, 24, 29, 24, 29, 0, 0, 0, 192, 0, 168]
+          }
+        }
+      ]
+    },
+    {
+      "tid": 2066,
+      "classId": 405,
+      "className": "Ace Trainer",
+      "name": "Galen",
+      "minLv": 54,
+      "maxLv": 56,
+      "isDouble": false,
+      "isHealer": false,
+      "party": [
+        {
+          "species": "Piloswine",
+          "level": 54,
+          "ability": "Thick Fat",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Earthquake", "Icicle Crash", "Double-Edge", "Jump Kick"],
+          "training": {
+            "easy": [0, 7, 7, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0],
+            "normal": [3, 22, 22, 17, 17, 17, 17, 88, 100, 0, 0, 0, 0],
+            "challenge": [3, 29, 29, 27, 24, 24, 24, 168, 192, 0, 0, 0, 0]
+          }
+        },
+        {
+          "species": "Cryogonal",
+          "level": 55,
+          "ability": "Levitate",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Ice Beam", "Flash Cannon", "Dazzling Gleam", "AncientPower"],
+          "training": {
+            "easy": [0, 5, 5, 5, 7, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [10, 17, 17, 17, 22, 17, 22, 0, 0, 0, 100, 0, 88],
+            "challenge": [10, 27, 24, 24, 29, 24, 29, 0, 0, 0, 192, 0, 168]
+          }
+        },
+        {
+          "species": "Weavile",
+          "level": 56,
+          "ability": "Technician",
+          "item": "None",
+          "itemKey": "",
+          "moves": ["Night Slash", "Icicle Crash", "Earthquake", "Submission"],
+          "training": {
+            "easy": [0, 5, 7, 5, 5, 5, 7, 0, 0, 0, 0, 0, 0],
+            "normal": [13, 17, 22, 17, 17, 17, 22, 0, 100, 0, 0, 0, 88],
+            "challenge": [13, 27, 29, 24, 24, 24, 29, 0, 192, 0, 0, 0, 168]
+          }
+        }
+      ]
+    }
+  ]
+}

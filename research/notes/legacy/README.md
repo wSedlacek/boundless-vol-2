@@ -16,7 +16,7 @@
 | 2 | **Pokémon Yellow Legacy** & **Stadium Legacy** | Gen 1 (GB / N64) | 2024-05-04 *(Stadium: 2025-08-07)* | 750+ team hrs, 6 mos, 100+ test saves | [YELLOW_AND_STADIUM_LEGACY.md](YELLOW_AND_STADIUM_LEGACY.md) |
 | 3 | **Pokémon Emerald Legacy** | Gen 3 (GBA) | 2024-12-12 | 5,000+ team hrs, ~1.5 yrs | [EMERALD_LEGACY.md](EMERALD_LEGACY.md) |
 | 4 | **Pokémon X & Y Legacy** | Gen 6 (3DS) | 2026-11-26 | 10,000+ team hrs, ~1.5 yrs *(groundbreaking 3DS binary RE)* | [XY_LEGACY.md](XY_LEGACY.md) |
-| — | **Vol. II vs. Legacy Design Comparison** | Cross-Series | — | Direct comparison against shipped Boundless Black 2 Vol. I + Vol. II & open takeaways | [VOL2_VS_LEGACY_COMPARISON.md](VOL2_VS_LEGACY_COMPARISON.md) |
+| — | **Vol. II vs. Legacy Design Comparison** | Cross-Series | — | Direct comparison against shipped Boundless Black 2 Vol. I + Vol. II & open takeaways | [UNWRITTEN_VS_LEGACY_COMPARISON.md](UNWRITTEN_VS_LEGACY_COMPARISON.md) |
 
 ---
 
@@ -117,7 +117,7 @@
 
 ## 3. Recurring Legacy Playbook (Key Takeaways for Boundless Black 2 Vol. II)
 
-Cross-referencing this qualitative creator catalog against our quantitative database (`research/romhack_analysis.sqlite`) and [VOL2_PHILOSOPHY.md](../../../docs/vol2/VOL2_PHILOSOPHY.md):
+Cross-referencing this qualitative creator catalog against our quantitative database (`research/romhack_analysis.sqlite`) and [DESIGN_PHILOSOPHY.md](../../../docs/unwritten/reference/DESIGN_PHILOSOPHY.md):
 
 1. **Always Fix Learnsets & Availability Before Touching Base Stats:** Across all 4 games, giving early-, mid-, and late-game STAB moves and unlocking late-game native lines earlier produced far greater team-building variety than raw BST inflation.
 2. **Pre-Evolution & Evolution-Timing Adjustments Beat Late-Game Stat Sticks:** Lowering harsh Gen 3/5/6 evolution levels and buffing weak middle stages (Vibrava, Snorunt, Noibat, Goomy) lets players actually play with iconic lines during the main story rather than benching them until Victory Road.

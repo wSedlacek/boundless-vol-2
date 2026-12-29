@@ -2,7 +2,7 @@
 """Map, stage, collision, entity, path-validation, and live visual backdrop tool for storytelling.
 
 Gives the Director subagent (and the main-thread stage manager) exact spatial,
-mechanical, and visual ground truth for any zone in BW1, BW2, or Vol. III Johto:
+mechanical, and visual ground truth for any zone in BW1, BW2, or Unwritten Johto:
 
   - `zones`:      search/list zones across BW1 and BB2/Johto with exact header IDs
   - `map`:        render annotated ASCII stage map + walkable bounds + NPCs/warps/triggers/BGs + heights
@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tools.vol3.story_scripts import parse_entity_table  # noqa: E402
+from tools.unwritten.story_scripts import parse_entity_table  # noqa: E402
 from tools.workspace import find_boundless_black2, find_vanilla_black1  # noqa: E402
 
 ZONE_RECORD_SIZE = 48
@@ -35,7 +35,7 @@ SEC1_TILE_SIZE = 8
 SEC1_HEADER_SIZE = 4
 SEC1_MIN_SIZE = SEC1_HEADER_SIZE + CHUNK_TILES * CHUNK_TILES * SEC1_TILE_SIZE
 
-VOL3_BW1_ZONE_BASE = 1280
+UNWRITTEN_BW1_ZONE_BASE = 1280
 
 # New 3DS widescreen viewport (400x240): visible tiles from camera center before an actor is fully off-screen.
 WIDESCREEN_CLEAR_X = 9
@@ -58,7 +58,7 @@ DIR_DELTAS = {
 class ZoneInfo:
     era: str
     zone_id: int
-    vol3_zone_id: int
+    unwritten_zone_id: int
     name: str
     map_type: int
     matrix_id: int
@@ -472,11 +472,11 @@ class RomStageLoader:
         u16s = struct.unpack_from("<24H", rec, 0)
         name_id = u16s[13] & 0x3FF
         name = self._place_names[name_id] if 0 <= name_id < len(self._place_names) else f"Zone {raw_zone_id}"
-        vol3_id = raw_zone_id + VOL3_BW1_ZONE_BASE if self.era == "bw1" else raw_zone_id
+        unwritten_id = raw_zone_id + UNWRITTEN_BW1_ZONE_BASE if self.era == "bw1" else raw_zone_id
         return ZoneInfo(
             era=self.era,
             zone_id=raw_zone_id,
-            vol3_zone_id=vol3_id,
+            unwritten_zone_id=unwritten_id,
             name=name,
             map_type=rec[0],
             matrix_id=u16s[2],
@@ -549,13 +549,13 @@ class RomStageLoader:
 
 def _resolve_era_and_zone(zone_id: int, era_arg: str) -> tuple[str, int]:
     if era_arg == "bw1":
-        raw = zone_id - VOL3_BW1_ZONE_BASE if zone_id >= VOL3_BW1_ZONE_BASE else zone_id
+        raw = zone_id - UNWRITTEN_BW1_ZONE_BASE if zone_id >= UNWRITTEN_BW1_ZONE_BASE else zone_id
         return "bw1", raw
     if era_arg == "bw2":
         return "bw2", zone_id
     # auto
-    if zone_id >= VOL3_BW1_ZONE_BASE:
-        return "bw1", zone_id - VOL3_BW1_ZONE_BASE
+    if zone_id >= UNWRITTEN_BW1_ZONE_BASE:
+        return "bw1", zone_id - UNWRITTEN_BW1_ZONE_BASE
     return "bw2", zone_id
 
 
@@ -616,7 +616,7 @@ def cmd_zones(args: argparse.Namespace) -> int:
         loader = RomStageLoader(era=era)
         for zid in range(loader.zone_count()):
             z = loader.get_zone(zid)
-            if query and query not in z.name.lower() and query != str(z.zone_id) and query != str(z.vol3_zone_id):
+            if query and query not in z.name.lower() and query != str(z.zone_id) and query != str(z.unwritten_zone_id):
                 continue
             rows.append(asdict(z))
     if args.json:
@@ -624,7 +624,7 @@ def cmd_zones(args: argparse.Namespace) -> int:
         return 0
     for r in rows[: args.limit]:
         print(
-            f"[{r['era']}] z={r['zone_id']:4d} (v3={r['vol3_zone_id']:4d})  "
+            f"[{r['era']}] z={r['zone_id']:4d} (v3={r['unwritten_zone_id']:4d})  "
             f"mat={r['matrix_id']:3d} scr={r['script_id']:4d} txt={r['text_bank_id']:4d} "
             f"ent={r['entity_id']:4d} fly=({r['fly_x']},{r['fly_z']})  {r['name']}"
         )
@@ -675,7 +675,7 @@ def cmd_map(args: argparse.Namespace) -> int:
         return 0
 
     print(
-        f"=== STAGE MAP: {zone.name} ({zone.era} z={zone.zone_id}, vol3={zone.vol3_zone_id}) ===\n"
+        f"=== STAGE MAP: {zone.name} ({zone.era} z={zone.zone_id}, unwritten={zone.unwritten_zone_id}) ===\n"
         f"matrix={zone.matrix_id} scr={zone.script_id} init={zone.init_script_id} "
         f"txt={zone.text_bank_id} ent={zone.entity_id} fly=({zone.fly_x},{zone.fly_z}) "
         f"walkable_in_window={len(walkable_coords)} heights={heights}"
@@ -757,7 +757,7 @@ def cmd_check_path(args: argparse.Namespace) -> int:
 
 def scan_script_anchors(script: bytes) -> dict[str, Any]:
     """Scan raw Gen 5 field script bytecode for key structural anchors (entries, trainer battles, msg calls)."""
-    from tools.vol3.field_events import script_entries
+    from tools.unwritten.field_events import script_entries
 
     entries = script_entries(script) if script else []
     battles: list[dict[str, Any]] = []
@@ -825,7 +825,7 @@ def cmd_existing_script(args: argparse.Namespace) -> int:
         return 0
 
     print(
-        f"=== EXISTING SCRIPT & TEXT: {zone.name} ({zone.era} z={zone.zone_id}, vol3={zone.vol3_zone_id}) ===\n"
+        f"=== EXISTING SCRIPT & TEXT: {zone.name} ({zone.era} z={zone.zone_id}, unwritten={zone.unwritten_zone_id}) ===\n"
         f"scr={zone.script_id} ({anchors['script_bytes']} bytes, {anchors['entry_count']} entries) | "
         f"txt={zone.text_bank_id} ({len(lines)} messages)"
     )
@@ -856,19 +856,19 @@ def cmd_snapshot(args: argparse.Namespace) -> int:
             sys.path.insert(0, p)
 
     import replay_harness as rh  # noqa: E402
-    from tools.vol3.smoke_vol3_story import (  # noqa: E402
+    from tools.unwritten.smoke_unwritten_story import (  # noqa: E402
         BOOT_STEPS,
-        VOL3_ERA_BW1,
-        VOL3_ERA_BW2,
-        build_vol3_story_save,
+        UNWRITTEN_ERA_BW1,
+        UNWRITTEN_ERA_BW2,
+        build_unwritten_story_save,
     )
 
     era, raw_zid = _resolve_era_and_zone(args.zone_id, args.era)
-    vol3_zid = raw_zid + VOL3_BW1_ZONE_BASE if era == "bw1" else raw_zid
-    active_era = VOL3_ERA_BW1 if era == "bw1" else VOL3_ERA_BW2
+    unwritten_zid = raw_zid + UNWRITTEN_BW1_ZONE_BASE if era == "bw1" else raw_zid
+    active_era = UNWRITTEN_ERA_BW1 if era == "bw1" else UNWRITTEN_ERA_BW2
 
     out_path = Path(args.out).resolve() if args.out else (
-        ROOT / "build" / "replays" / "story_stage" / f"z{vol3_zid}_{int(args.x)}_{int(args.z)}.png"
+        ROOT / "build" / "replays" / "story_stage" / f"z{unwritten_zid}_{int(args.x)}_{int(args.z)}.png"
     )
     run_dir = out_path.parent / f"_run_{out_path.stem}"
     save_path = run_dir / "stage_snap.sav"
@@ -880,9 +880,9 @@ def cmd_snapshot(args: argparse.Namespace) -> int:
                 k, v = item.split("=", 1)
                 flags[int(k.strip(), 0)] = int(v.strip(), 0)
 
-    build_vol3_story_save(
+    build_unwritten_story_save(
         save_path,
-        zone_id=vol3_zid,
+        zone_id=unwritten_zid,
         tile_x=args.x + 0.5 if args.x == int(args.x) else args.x,
         tile_z=args.z + 0.5 if args.z == int(args.z) else args.z,
         world_y=args.y,
@@ -894,7 +894,7 @@ def cmd_snapshot(args: argparse.Namespace) -> int:
 
     scenario = {
         "save": str(save_path),
-        "target": "boundless-vol3-debug",
+        "target": "unwritten-debug",
         "steps": BOOT_STEPS + [{"wait": 30}, {"shot": "backdrop"}, {"shot_done": True}],
         "crop": "top",
         "sheet": False,
@@ -902,10 +902,10 @@ def cmd_snapshot(args: argparse.Namespace) -> int:
         "assert": {"no_fatal": True, "min_shots": 1},
     }
     rep = rh.run_script_scenario(
-        f"stage_snap_{vol3_zid}",
+        f"stage_snap_{unwritten_zid}",
         scenario,
         save_override=str(save_path),
-        target_override="boundless-vol3-debug",
+        target_override="unwritten-debug",
         out_dir=run_dir,
         window_mode="hidden",
     )
@@ -1107,11 +1107,11 @@ def cmd_clip(args: argparse.Namespace) -> int:
             sys.path.insert(0, p)
 
     import replay_harness as rh  # noqa: E402
-    from tools.vol3.smoke_vol3_story import (  # noqa: E402
+    from tools.unwritten.smoke_unwritten_story import (  # noqa: E402
         BOOT_STEPS,
-        VOL3_ERA_BW1,
-        VOL3_ERA_BW2,
-        build_vol3_story_save,
+        UNWRITTEN_ERA_BW1,
+        UNWRITTEN_ERA_BW2,
+        build_unwritten_story_save,
     )
 
     recipe: dict[str, Any] = {}
@@ -1137,8 +1137,8 @@ def cmd_clip(args: argparse.Namespace) -> int:
         zid = int(args.zone_id if args.zone_id is not None else recipe["zone_id"])
         era_str = args.era if args.era != "auto" else recipe.get("era", "auto")
         era, raw_zid = _resolve_era_and_zone(zid, era_str)
-        vol3_zid = raw_zid + VOL3_BW1_ZONE_BASE if era == "bw1" else raw_zid
-        active_era = VOL3_ERA_BW1 if era == "bw1" else VOL3_ERA_BW2
+        unwritten_zid = raw_zid + UNWRITTEN_BW1_ZONE_BASE if era == "bw1" else raw_zid
+        active_era = UNWRITTEN_ERA_BW1 if era == "bw1" else UNWRITTEN_ERA_BW2
         tile_x = float(args.x if args.x is not None else recipe.get("x", 0))
         tile_z = float(args.z if args.z is not None else recipe.get("z", 0))
         flags: dict[int, int] = {}
@@ -1153,9 +1153,9 @@ def cmd_clip(args: argparse.Namespace) -> int:
         for k, v in (recipe.get("evars") or {}).items():
             evars[int(str(k), 0)] = int(v)
         save_path = out_mp4.parent / f"{slug}.sav"
-        build_vol3_story_save(
+        build_unwritten_story_save(
             save_path,
-            zone_id=vol3_zid,
+            zone_id=unwritten_zid,
             tile_x=tile_x + 0.5 if tile_x == int(tile_x) else tile_x,
             tile_z=tile_z + 0.5 if tile_z == int(tile_z) else tile_z,
             world_y=int(args.y if args.y is not None else recipe.get("y", 0)),
@@ -1182,7 +1182,7 @@ def cmd_clip(args: argparse.Namespace) -> int:
         f"clip_{slug}",
         {
             "save": str(save_path),
-            "target": str(recipe.get("target", "boundless-vol3-debug")),
+            "target": str(recipe.get("target", "unwritten-debug")),
             "steps": steps,
             "crop": "top",
             "sheet": False,
@@ -1190,7 +1190,7 @@ def cmd_clip(args: argparse.Namespace) -> int:
             "assert": {"no_fatal": True, "min_shots": 1},
         },
         save_override=str(save_path),
-        target_override=str(recipe.get("target", "boundless-vol3-debug")),
+        target_override=str(recipe.get("target", "unwritten-debug")),
         out_dir=run_dir,
         window_mode="hidden",
     )
@@ -1238,7 +1238,7 @@ def build_parser() -> argparse.ArgumentParser:
     pz.set_defaults(func=cmd_zones)
 
     pm = sub.add_parser("map", help="Dump ASCII stage map, walkable bounds, heights, NPCs, warps, triggers, BGs")
-    pm.add_argument("zone_id", type=int, help="Raw zone ID (or Vol. III >=1280 BW1 zone ID)")
+    pm.add_argument("zone_id", type=int, help="Raw zone ID (or Unwritten >=1280 BW1 zone ID)")
     pm.add_argument("--era", choices=("auto", "bw1", "bw2"), default="auto")
     pm.add_argument("--cx", type=int, default=None, help="Optional center X tile")
     pm.add_argument("--cz", type=int, default=None, help="Optional center Z tile")
@@ -1277,7 +1277,7 @@ def build_parser() -> argparse.ArgumentParser:
     ps.add_argument("--y", type=int, default=0, help="World y_fx (e.g. 65536=16.0, 589824=144.0)")
     ps.add_argument("--dir", type=int, default=0, choices=(0, 1, 2, 3), help="0=UP, 1=DOWN, 2=LEFT, 3=RIGHT")
     ps.add_argument("--era", choices=("auto", "bw1", "bw2"), default="auto")
-    ps.add_argument("--stage", type=int, default=3, help="Vol. III campaign_stage (0..6)")
+    ps.add_argument("--stage", type=int, default=3, help="Unwritten campaign_stage (0..6)")
     ps.add_argument("--flags", default="", help="Optional comma-separated flag overrides like '0x020B=1,0x020D=1'")
     ps.add_argument("--out", default="", help="Destination PNG path (default under build/replays/story_stage/)")
     ps.set_defaults(func=cmd_snapshot)

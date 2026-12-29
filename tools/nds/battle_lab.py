@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Parallel Headless Battle Lab & Live RAM Telemetry Engine for boundless-vol-2.
+"""Parallel Headless Battle Lab & Live RAM Telemetry Engine for pokemon-unwritten.
 
 Runs dozens of NDS battles in parallel across CPU cores using isolated
 in-process `melondsds_libretro.dylib` workers (`tools/nds/headless_nds.py`),

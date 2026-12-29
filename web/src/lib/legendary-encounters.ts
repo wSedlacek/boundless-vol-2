@@ -1,6 +1,6 @@
 import { FIRST_JOURNEY } from './act-one-index';
 
-import placements from './vol3-placements.json';
+import placements from './unwritten-placements.json';
 import { t } from './i18n';
 
 export const endingGift = placements.endingGift;
@@ -10,8 +10,8 @@ export const sinnohSites = new Map(
   (placements.sinnohSites ?? []).flatMap((site) => site.ids.map((id) => [id, site] as const)),
 );
 
-// Suppress inherited cards even when the same species has a new Vol. III source.
-export const VOL3_SUPPRESSED_STATIC_KEYS: ReadonlySet<string> = new Set([
+// Suppress inherited cards even when the same species has a new Unwritten source.
+export const UNWRITTEN_SUPPRESSED_STATIC_KEYS: ReadonlySet<string> = new Set([
   ...[endingGift.id, ...sinnohReserved, ...postgameSites.keys()].map((id) => `${id}-0`),
   '144-1',
   '145-1',
@@ -23,7 +23,7 @@ export const VOL3_SUPPRESSED_STATIC_KEYS: ReadonlySet<string> = new Set([
   '1008-3',
 ]);
 
-const VOL3_SUPPRESSED_DEX_IDS: ReadonlySet<number> = new Set([
+const UNWRITTEN_SUPPRESSED_DEX_IDS: ReadonlySet<number> = new Set([
   endingGift.id,
   ...sinnohReserved,
   ...postgameSites.keys(),
@@ -36,8 +36,8 @@ const VOL3_SUPPRESSED_DEX_IDS: ReadonlySet<number> = new Set([
   1528,
 ]);
 
-/** High-level Johto Legends gated to Post Game in Vol. III (`kVol3PostgameOnlyBw2Flags`). */
-export const VOL3_POSTGAME_JOHTO_STATIC_KEYS: ReadonlySet<string> = new Set([
+/** High-level Johto Legends gated to Post Game in Unwritten (`kUnwrittenPostgameOnlyBw2Flags`). */
+export const UNWRITTEN_POSTGAME_JOHTO_STATIC_KEYS: ReadonlySet<string> = new Set([
   '243-0',
   '244-0',
   '245-0',
@@ -45,7 +45,7 @@ export const VOL3_POSTGAME_JOHTO_STATIC_KEYS: ReadonlySet<string> = new Set([
   '250-0',
 ]);
 
-const VOL3_POSTGAME_UNOVA_STATIC_KEYS: ReadonlySet<string> = new Set([
+const UNWRITTEN_POSTGAME_UNOVA_STATIC_KEYS: ReadonlySet<string> = new Set([
   '377-0',
   '378-0',
   '379-0',
@@ -59,7 +59,7 @@ const VOL3_POSTGAME_UNOVA_STATIC_KEYS: ReadonlySet<string> = new Set([
 ]);
 
 /** Grounded Johto overworld statics rescaled to Act III's level curve. */
-export const VOL3_ACT3_STATIC_LEVELS: Readonly<Record<string, number>> = {
+export const UNWRITTEN_ACT3_STATIC_LEVELS: Readonly<Record<string, number>> = {
   '185-0': 34,
   '131-0': 44,
   '101-0': 48,
@@ -71,9 +71,9 @@ export function staticAnchorKey(anchor: string): string | null {
   return m ? `${m[1]}-${m[2]}` : null;
 }
 
-export function isVol3SuppressedStatic(anchorOrRaw: string): boolean {
+export function isUnwrittenSuppressedStatic(anchorOrRaw: string): boolean {
   const key = staticAnchorKey(anchorOrRaw);
-  if (key && VOL3_SUPPRESSED_STATIC_KEYS.has(key)) {
+  if (key && UNWRITTEN_SUPPRESSED_STATIC_KEYS.has(key)) {
     return true;
   }
   if (anchorOrRaw.includes('Rumination Field')) {
@@ -89,8 +89,8 @@ export function isVol3SuppressedStatic(anchorOrRaw: string): boolean {
   );
 }
 
-export function isVol3SuppressedDexId(personalId: number): boolean {
-  return VOL3_SUPPRESSED_DEX_IDS.has(personalId);
+export function isUnwrittenSuppressedDexId(personalId: number): boolean {
+  return UNWRITTEN_SUPPRESSED_DEX_IDS.has(personalId);
 }
 
 export function firstJourneyEncounter(anchor: string) {
@@ -159,9 +159,9 @@ export function updateLegendaryReferences(fragment: LegendaryDomRoot) {
     }
     const text = paragraph.textContent ?? '';
     if (text.includes('Visit Dragonspiral Tower for Reshiram and Zekrom')) {
-      paragraph.textContent = t('vol3.dragons') + ' ' + t('vol3.unovaLegends');
+      paragraph.textContent = t('unwritten.dragons') + ' ' + t('unwritten.unovaLegends');
     } else if (text.includes('Unlocks Dragonspiral Legendaries')) {
-      paragraph.textContent = t('vol3.dragons');
+      paragraph.textContent = t('unwritten.dragons');
     } else if (text.includes('Karate King Kiyo and Galarian Moltres')) {
       paragraph.textContent =
         'With restored HM05 Waterfall, explore deeper into Mt. Mortar to challenge Karate King Kiyo, and revisit Dragon’s Den, Bell Tower, and Whirl Islands in Post Game for Johto’s legendary guardians.';
@@ -169,7 +169,7 @@ export function updateLegendaryReferences(fragment: LegendaryDomRoot) {
       paragraph.textContent =
         'Surf east from New Bark Town onto Route 27, climb Tohjo Falls with Waterfall, and push north along Route 26 into Johto Victory Road (Cap 82) toward Indigo Plateau (Cap 86) and Mt. Silver (Cap 95).';
     } else if (text.includes('final boss fight of Boundless Black 2 Vol. II')) {
-      paragraph.textContent = text.replace('Boundless Black 2 Vol. II', 'Boundless Black & White 2 Vol. III');
+      paragraph.textContent = text.replace('Boundless Black 2 Vol. II', 'Boundless Black & White 2 Unwritten');
     }
   }
   const ultraBtn = fragment.querySelector('[data-lcat="ultra"]');
@@ -185,9 +185,11 @@ export function updateLegendaryReferences(fragment: LegendaryDomRoot) {
     const site = postgameSites.get(id);
     const gift = id === endingGift.id;
     if ((site || gift) && key?.endsWith('-0')) {
-      const gate = t(gift ? 'vol3.endingGift' : 'vol3.postgame');
+      const gate = t(gift ? 'unwritten.endingGift' : 'unwritten.postgame');
       const order =
-        site && site.ids.length > 1 ? ` · ${t('vol3.sequence')} ${site.ids.indexOf(id) + 1}/${site.ids.length}` : '';
+        site && site.ids.length > 1
+          ? ` · ${t('unwritten.sequence')} ${site.ids.indexOf(id) + 1}/${site.ids.length}`
+          : '';
       const note = site ? `${site.location} · ${gate}${order}` : gate;
       const level = site?.level ?? endingGift.level;
       dataset['staticZone'] = site?.location ?? gate;
@@ -207,7 +209,7 @@ export function updateLegendaryReferences(fragment: LegendaryDomRoot) {
       }
       continue;
     }
-    if (sinnohReserved.has(id) || (key && VOL3_SUPPRESSED_STATIC_KEYS.has(key))) {
+    if (sinnohReserved.has(id) || (key && UNWRITTEN_SUPPRESSED_STATIC_KEYS.has(key))) {
       card.remove();
       continue;
     }
@@ -240,7 +242,7 @@ export function updateLegendaryReferences(fragment: LegendaryDomRoot) {
       }
       continue;
     }
-    if (key && VOL3_POSTGAME_JOHTO_STATIC_KEYS.has(key)) {
+    if (key && UNWRITTEN_POSTGAME_JOHTO_STATIC_KEYS.has(key)) {
       dataset['staticCat'] = 'Post Game · Johto';
       const detail = card.querySelector('.dex-desc-snip');
       if (detail && detail.textContent) {
@@ -251,13 +253,13 @@ export function updateLegendaryReferences(fragment: LegendaryDomRoot) {
       }
       continue;
     }
-    if (key && VOL3_POSTGAME_UNOVA_STATIC_KEYS.has(key)) {
+    if (key && UNWRITTEN_POSTGAME_UNOVA_STATIC_KEYS.has(key)) {
       dataset['staticCat'] = 'Post Game · Unova';
     }
   }
   for (const el of fragment.querySelectorAll('.ak-row[onclick*="static-"],article[id^="static-"]')) {
     const anchor = el.getAttribute('onclick') ?? el.id;
-    if (isVol3SuppressedStatic(anchor)) {
+    if (isUnwrittenSuppressedStatic(anchor)) {
       el.remove();
       continue;
     }

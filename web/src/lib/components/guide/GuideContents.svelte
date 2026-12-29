@@ -9,7 +9,7 @@
   import { appState } from '$lib/state.svelte';
 
   let { references = '', basics = '' }: { references?: string; basics?: string } = $props();
-  const trilogy = $derived(appState.edition === 'vol3');
+  const trilogy = $derived(appState.edition === 'unwritten');
   const stops = $derived(journeySteps(appState.edition).slice(2));
   const sections = $derived(
     [
@@ -42,27 +42,51 @@
       },
     ].filter((s) => s.links.length),
   );
+  const postgameRegions = $derived(
+    trilogy
+      ? [
+          {
+            name: 'Kanto',
+            game: 'Connected Region',
+            actLabel: 'Post Game',
+            art: 'mewtwo',
+            region: 'kanto' as const,
+            tone: '#dc2626',
+            links: stops.filter((s) => chapterAct(s.sec ?? '') === 'K'),
+          },
+          {
+            name: 'Sinnoh',
+            game: 'Platinum',
+            actLabel: 'Post Game',
+            art: 'giratina-origin',
+            region: 'sinnoh' as const,
+            tone: '#6366f1',
+            links: stops.filter((s) => chapterAct(s.sec ?? '') === 'S'),
+          },
+        ].filter((s) => s.links.length)
+      : [],
+  );
   const postgameGroups = $derived(
     trilogy
       ? [
           {
             id: 'pg-act2',
-            eyebrow: 'Unova · Black & White 2',
+            eyebrow: 'Unova II',
             title: 'League & Rematches',
             tone: '#339aca',
             links: stops.filter((s) => isPostgame(s.sec) && chapterAct(s.sec) === 'II'),
           },
           {
             id: 'pg-act1',
-            eyebrow: 'Unova · Black & White',
+            eyebrow: 'Unova I',
             title: 'Eastern Unova & Alder',
             tone: '#e66a54',
             links: stops.filter((s) => isPostgame(s.sec) && chapterAct(s.sec) === 'I'),
           },
           {
             id: 'pg-act3',
-            eyebrow: 'Johto · HeartGold & SoulSilver',
-            title: 'Indigo Plateau & Mt. Silver',
+            eyebrow: 'Johto',
+            title: 'Indigo & Mt. Silver',
             tone: '#da981d',
             links: stops.filter((s) => isPostgame(s.sec) && chapterAct(s.sec) === 'III'),
           },
@@ -72,7 +96,7 @@
 </script>
 
 <section id="toc" data-page-owner="toc" class="toc-section" aria-labelledby="contents-title">
-  <div class="sec-eyebrow">Boundless · Vol. {trilogy ? 'III' : 'II'}</div>
+  <div class="sec-eyebrow">Pokémon Unwritten</div>
   <h2 id="contents-title">Table of Contents</h2>
   <div class="chapters" style:--columns={sections.length}>
     {#each sections as section, index (section.art)}
@@ -104,7 +128,7 @@
             </a>
           {/each}
         </nav>
-        {#if section.name === 'Johto'}
+        {#if section.region === 'bw1'}
           <div class="toc-panel">
             <div class="toc-panel-hdr">Getting Started</div>
             {@html basics}
@@ -113,37 +137,70 @@
       </div>
     {/each}
   </div>
-  {#if trilogy && postgameGroups.length}
+  {#if trilogy && (postgameRegions.length || postgameGroups.length)}
     <div class="postgame-band" aria-labelledby="toc-postgame-title">
       <div class="postgame-hdr">
         <div>
-          <small>{t('vol3.both')}</small>
-          <h3 id="toc-postgame-title">{t('vol3.postgameBandTitle')}</h3>
+          <small>{t('unwritten.both')}</small>
+          <h3 id="toc-postgame-title">{t('unwritten.postgameBandTitle')}</h3>
         </div>
-        <p>{t('vol3.postgameBandSub')}</p>
+        <p>{t('unwritten.postgameBandSub')}</p>
       </div>
-      <div class="chapters postgame-grid" style:--columns={postgameGroups.length}>
-        {#each postgameGroups as group (group.id)}
-          <nav style:--tone={group.tone} aria-label={group.title}>
-            <div class="toc-panel-hdr">{group.eyebrow} · {group.title}</div>
-            {#each group.links as step (step.sec)}
-              {@const title = step.title ?? step.tip}
-              <a
-                aria-label={title}
-                {title}
-                href={chapterPath(step.sec, appState.edition)}
-                data-guide-page={step.sec}
-                data-pin={step.sec}
-              >
-                <span class="number">{chapterNumber(step.sec) ?? '◆'}</span>
-                <span class="chapter-title">{chapterName(step.sec, trilogy) ?? title}</span>
-                <small>{step.level?.replaceAll(' / ', '/')}</small>
-                <UiIcon icon="icon-[lucide--chevron-right]" class="size-3.5 text-muted-foreground" />
-              </a>
-            {/each}
-          </nav>
-        {/each}
-      </div>
+      {#if postgameRegions.length}
+        <div class="chapters postgame-regions" style:--columns={postgameRegions.length}>
+          {#each postgameRegions as section (section.region)}
+            <div class="column">
+              <nav style:--tone={section.tone} aria-label={section.name}>
+                <div class="region">
+                  <div>
+                    <small>{section.actLabel} · {section.game}</small>
+                    <h3>{section.name}</h3>
+                  </div>
+                  <img src={getEditorialArtUrl(section.art)} width="104" height="104" loading="lazy" alt="" />
+                </div>
+                <ActMap region={section.region} game={section.name} links={section.links} />
+                {#each section.links as step (step.sec)}
+                  {@const title = step.title ?? step.tip}
+                  <a
+                    aria-label={title}
+                    {title}
+                    href={chapterPath(step.sec, appState.edition)}
+                    data-guide-page={step.sec}
+                    data-pin={step.sec}
+                  >
+                    <span class="number">{chapterNumber(step.sec) ?? '◆'}</span>
+                    <span class="chapter-title">{chapterName(step.sec, trilogy) ?? title}</span>
+                    <small>{step.level?.replaceAll(' / ', '/')}</small>
+                    <UiIcon icon="icon-[lucide--chevron-right]" class="size-3.5 text-muted-foreground" />
+                  </a>
+                {/each}
+              </nav>
+              {#if section.region === 'kanto' && postgameGroups.length}
+                {#each postgameGroups as group (group.id)}
+                  <nav style:--tone={group.tone} aria-label={group.title} class="postgame-subnav">
+                    <div class="toc-panel-hdr">{group.eyebrow} · {group.title}</div>
+                    {#each group.links as step (step.sec)}
+                      {@const title = step.title ?? step.tip}
+                      <a
+                        aria-label={title}
+                        {title}
+                        href={chapterPath(step.sec, appState.edition)}
+                        data-guide-page={step.sec}
+                        data-pin={step.sec}
+                      >
+                        <span class="number">{chapterNumber(step.sec) ?? '◆'}</span>
+                        <span class="chapter-title">{chapterName(step.sec, trilogy) ?? title}</span>
+                        <small>{step.level?.replaceAll(' / ', '/')}</small>
+                        <UiIcon icon="icon-[lucide--chevron-right]" class="size-3.5 text-muted-foreground" />
+                      </a>
+                    {/each}
+                  </nav>
+                {/each}
+              {/if}
+            </div>
+          {/each}
+        </div>
+      {/if}
     </div>
   {/if}
   {@html references}
@@ -189,8 +246,12 @@
     font-size: 0.875rem;
     color: var(--muted-foreground);
   }
-  .postgame-grid {
+  .postgame-regions {
     margin-block: 0;
+  }
+  .postgame-subnav :global(.toc-panel-hdr) {
+    white-space: normal;
+    line-height: 1.3;
   }
   .column :global(.toc-panel) {
     margin: 0;

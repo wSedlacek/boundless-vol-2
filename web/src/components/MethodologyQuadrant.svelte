@@ -67,7 +67,7 @@
               class={[
                 'point p-0',
                 games[i]!.ours && 'ours',
-                games[i]!.vol3 && 'vol3',
+                games[i]!.unwritten && 'unwritten',
                 games[i]!.baseline && 'baseline',
               ]}
               aria-pressed={selected === i}
@@ -98,7 +98,9 @@
             aria-pressed={selected === i}
             onclick={() => (selected = i)}
           >
-            <b class={[game.ours && 'ours', game.vol3 && 'vol3', game.baseline && 'baseline']}>{i + 1}</b><span>
+            <b class={[game.ours && 'ours', game.unwritten && 'unwritten', game.baseline && 'baseline']}>
+              {i + 1}
+            </b><span>
               {game.name}
             </span>
           </Button>
@@ -125,10 +127,9 @@
       {/each}
     </div>
     <p class="pt-3 text-sm">
-      <b>Reading the three editions.</b> Base has larger teams on routes and in major battles. Vol. II keeps route teams short
-      and lightly equipped while putting held items, pivots and priority on major opponents. Vol. III keeps the same 2.55-Pokémon
-      route size while equipping more route trainers with tactical items across its 76-milestone trilogy, staying below the
-      external route-pressure median.
+      <b>Reading the editions.</b> Base has larger teams on routes and in major battles. Pokémon Unwritten keeps route teams
+      short (2.55 Pokémon on average) while equipping route trainers with tactical items across its 76-milestone trilogy and
+      concentrating held items, pivots, and priority on major opponents, staying below the external route-pressure median.
     </p>
     <footer class="mt-3 grid gap-2 border-t border-border pt-3">
       <p>
@@ -142,7 +143,7 @@
         and the Pokémon available to you all affect the outcome.
       </p>
       <p>
-        Each external mode with both samples counts once toward the medians. We exclude Vol. II, Vol. III, Boundless
+        Each external mode with both samples counts once toward the medians. We exclude Pokémon Unwritten, Boundless
         Black 2 and Emerald Kaizo, which has only route data. Axes adjust to the selected measure and may start above
         zero.
       </p>
@@ -234,8 +235,8 @@
     background: var(--primary);
     color: var(--primary-foreground);
   }
-  .plot :global(.vol3),
-  .key b.vol3 {
+  .plot :global(.unwritten),
+  .key b.unwritten {
     background: var(--violet-fg);
     color: var(--card);
   }

@@ -216,7 +216,7 @@ def analyze_hack(conn: sqlite3.Connection, slug: str) -> dict | None:
 
 def analyze_boundless_vol2() -> dict:
     trainers: list[dict] = []
-    for p in Path("data/vol2").glob("trainers*.json"):
+    for p in Path("data/unwritten/base").glob("trainers*.json"):
         data = json.loads(p.read_text())
         trainers.extend(data.get("trainers", []))
     normal = [t for t in trainers if t.get("mode") == "Normal"]
@@ -226,18 +226,18 @@ def analyze_boundless_vol2() -> dict:
         if t.get("role")
         in ("gym_leader", "elite_four", "champion", "evil_boss", "rival", "postgame_boss")
     ]
-    species = json.loads(Path("data/vol2/balance_species.json").read_text())["species"]
+    species = json.loads(Path("data/unwritten/base/balance_species.json").read_text())["species"]
     bst_re = re.compile(r"BST\s+(\d+)\s*->\s*(\d+)", re.I)
     deltas = []
     for s in species:
         m = bst_re.search(s.get("note") or "")
         if m:
             deltas.append(int(m.group(2)) - int(m.group(1)))
-    enc = json.loads(Path("data/vol2/encounters.json").read_text())
+    enc = json.loads(Path("data/unwritten/base/encounters.json").read_text())
     slots = sum(len(v) for loc in enc["locations"] for v in (loc.get("methods") or {}).values())
-    sig_ab = len(json.loads(Path("data/vol2/signature_abilities.json").read_text())["signatures"])
-    sig_mv = len(json.loads(Path("data/vol2/signature_moves.json").read_text())["signatures"])
-    curriculum = json.loads(Path("data/vol2/curriculum.json").read_text())["milestones"]
+    sig_ab = len(json.loads(Path("data/unwritten/base/signature_abilities.json").read_text())["signatures"])
+    sig_mv = len(json.loads(Path("data/unwritten/base/signature_moves.json").read_text())["signatures"])
+    curriculum = json.loads(Path("data/unwritten/base/curriculum.json").read_text())["milestones"]
 
     syn_c: Counter[str] = Counter()
     sizes: list[int] = []
@@ -300,10 +300,10 @@ def analyze_boundless_vol2() -> dict:
             "encounter_slots": slots,
             "curriculum_milestones": len(curriculum),
             "economy_items": len(
-                json.loads(Path("data/vol2/economy_items.json").read_text()).get("items", [])
+                json.loads(Path("data/unwritten/base/economy_items.json").read_text()).get("items", [])
             ),
             "marts": len(
-                json.loads(Path("data/vol2/economy_marts.json").read_text()).get("marts", [])
+                json.loads(Path("data/unwritten/base/economy_marts.json").read_text()).get("marts", [])
             ),
         },
         "caps": {

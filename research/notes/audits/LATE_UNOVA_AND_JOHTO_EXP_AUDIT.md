@@ -2,7 +2,7 @@
 
 Research date: 2026-12-15. **Documentary / source audit only** — not blind playtest. Examines the Marlon → late Unova cap transition and New Bark / early Johto EXP pacing.
 
-Evidence buckets: [PREP_WINDOW_LEARNINGS.md](../other_hacks/PREP_WINDOW_LEARNINGS.md) (Discord leads), [`nds/payload/difficulty_rules.c`](../../../nds/payload/difficulty_rules.c), Vol. II specs (`data/vol2/curriculum.json`, `encounters.json`, `trainers_*.json`).
+Evidence buckets: [PREP_WINDOW_LEARNINGS.md](../other_hacks/PREP_WINDOW_LEARNINGS.md) (Discord leads), [`nds/payload/difficulty_rules.c`](../../../nds/payload/difficulty_rules.c), Vol. II specs (`data/unwritten/base/curriculum.json`, `encounters.json`, `trainers_*.json`).
 
 ---
 
@@ -47,7 +47,7 @@ return (cap == 74u && ev && !B2_EventWork_CheckFlag(ev, 0x0375u)) ? 57u : 62u;
 
 ---
 
-## 2. Johto `kJohtoVol2Caps` (post-Unova HoF, flag `0x0960`)
+## 2. Johto `kJohtoBaseCaps` (post-Unova HoF, flag `0x0960`)
 
 Vol. II replaces vanilla’s coarse Johto badge formula (`76 + 2×badges` below 8 badges) with a smooth **+2** ladder shared by Normal and Challenge so Challenge Mode's native `+4` enemy bonus levels stay above the player's cap.
 
@@ -67,9 +67,9 @@ Vol. II replaces vanilla’s coarse Johto badge formula (`76 + 2×badges` below 
 | Post–Johto HoF (`0x352B`) | Mt. Silver / Red | **95** | **99** |
 | Red defeated (`0x0AFA`) | — | **100** | **100** |
 
-Source: `kJohtoVol2Caps[9]` and post-Unova branch in [`nds/payload/difficulty_rules.c`](../../../nds/payload/difficulty_rules.c).
+Source: `kJohtoBaseCaps[9]` and post-Unova branch in [`nds/payload/difficulty_rules.c`](../../../nds/payload/difficulty_rules.c).
 
-**Act II dynamic scaling:** nonlinear gym order adjusts trainer levels toward the **live** `kJohtoVol2Caps[jb]` ace target (`kAct2Gyms` table, same file). Structural intent: open-order Johto keeps **cap ≡ badge band**, not vanilla order.
+**Act II dynamic scaling:** nonlinear gym order adjusts trainer levels toward the **live** `kJohtoBaseCaps[jb]` ace target (`kAct2Gyms` table, same file). Structural intent: open-order Johto keeps **cap ≡ badge band**, not vanilla order.
 
 ---
 
@@ -104,11 +104,11 @@ Full table: [PREP_WINDOW_LEARNINGS.md](../other_hacks/PREP_WINDOW_LEARNINGS.md#d
 
 ## 4. EXP clamp mechanics (all regions)
 
-Edge EXP uses **max EXP = Lv(cap+1) − 1** (`c_hook_clamp_battle_exp_edge`, `c_hook_clamp_exp_at_level_edge`). This is **hard zero additional EXP** at cap (contrast Radical Red **soft** cap and Inclement **1 EXP/KO** — see [LEVEL_CAPS_AND_PREP.md](../../../docs/vol2/LEVEL_CAPS_AND_PREP.md)).
+Edge EXP uses **max EXP = Lv(cap+1) − 1** (`c_hook_clamp_battle_exp_edge`, `c_hook_clamp_exp_at_level_edge`). This is **hard zero additional EXP** at cap (contrast Radical Red **soft** cap and Inclement **1 EXP/KO** — see [LEVEL_CAPS_AND_PREP.md](../../../docs/unwritten/reference/LEVEL_CAPS_AND_PREP.md)).
 
 ---
 
 ## Related
 
-- Player cap ladders: [LEVEL_CAPS_AND_PREP.md](../../../docs/vol2/LEVEL_CAPS_AND_PREP.md)
+- Player cap ladders: [LEVEL_CAPS_AND_PREP.md](../../../docs/unwritten/reference/LEVEL_CAPS_AND_PREP.md)
 - Milestone stubs: [boundless_prep_windows.json](boundless_prep_windows.json) · [BOUNDLESS_PREP_WINDOWS.md](BOUNDLESS_PREP_WINDOWS.md)

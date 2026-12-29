@@ -43,7 +43,7 @@ def inventory():
     components = sorted(SRC.rglob('*.svelte'))
     sources = sorted(p for p in SRC.rglob('*') if p.suffix in ('.ts', '.svelte') and 'generated' not in p.parts)
     sources += sorted((ROOT / 'tools/guide').rglob('*.py')) + sorted((ROOT / 'web').glob('*.html'))
-    sources += sorted((ROOT / 'tools/vol3').glob('export*.py'))
+    sources += sorted((ROOT / 'tools/unwritten').glob('export*.py'))
     groups = defaultdict(list)
     for p in components:
         groups[p.parent.relative_to(SRC)].append(p.name)

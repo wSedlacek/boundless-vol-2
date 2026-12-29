@@ -15,7 +15,7 @@
   - **NPC fast walks only (`0x4C`/`0x10`, NEVER `0xA3`/`0x58`):** Always use standard 4-direction NPC walks (`MOV_WALK_*_6F` = `"jog"`, `MOV_WALK_*_4F` = `"dash"`). Never emit Gen 5 player running-shoes commands (`DASH_*_6F` `0xA3` / `RUN4F` `0x58`) on NPCs without running sheets, or they render their fallback `DOWN` frame while sliding sideways.
   - **Camera shake safety (`OP_EVCAMERA_SHAKE` `0x0148`):** Retail BW2's `FieldCameraShakeTask_Callback` dereferences `*FieldCamera_GetBind(camera)` and closes the Event Camera on finish. Always use `CinematicScriptBuilder.camera_shake()`, which automatically wraps `REBIND -> SHAKE -> INIT+UNBIND` when unbound so the camera never snaps to origin/void sky.
   - **Overworld BTX0 placeholder-frame audit:** Vanilla BW2 PWT sprites (such as Giovanni `a/0/4/8[236]`) ship with monochrome black `X` placeholders in unused UP/DOWN walk slots. Run `cinematic_director.py audit` to verify every moved/faced actor has complete multi-color frames across all 12 BTX0 slots.
-- **Cutscene battles fully teamed & verified:** Every cutscene that calls `OP_TRAINER_BATTLE` must have a curated entry in `data/vol3/johto_option_a_trainers.json` (or Act I/II specs) with an authentic trainer class & front sprite (`a/0/9/1`), matching display name (`a/0/0/2[382]`), single-battle smart AI (`ai_flags = 7`, clearing legacy `0x80` tag-battle bits), area-appropriate level cap, legal evolutions, 4-move sets, held items, and TR3D spreads. Use `sb.party_heal()` (`OP_PARTY_RECOVER_ALL = 0x0104`) between back-to-back cutscene boss battles so players are never unfairly attrition-wiped.
+- **Cutscene battles fully teamed & verified:** Every cutscene that calls `OP_TRAINER_BATTLE` must have a curated entry in `data/unwritten/johto_option_a_trainers.json` (or Act I/II specs) with an authentic trainer class & front sprite (`a/0/9/1`), matching display name (`a/0/0/2[382]`), single-battle smart AI (`ai_flags = 7`, clearing legacy `0x80` tag-battle bits), area-appropriate level cap, legal evolutions, 4-move sets, held items, and TR3D spreads. Use `sb.party_heal()` (`OP_PARTY_RECOVER_ALL = 0x0104`) between back-to-back cutscene boss battles so players are never unfairly attrition-wiped.
 - **Live 60 FPS clip verification (`instant_ui=False`):** Capture every finished cutscene as a native 60 FPS widescreen `.mp4` clip via `stage_inspect.py clip` with smooth Gen 5 scrolling text (`instant_ui=False`, `text_speed="fast"`), Rosa (`gender=1`) for Act II/III, and Hilbert (`gender=0`) for Act I. Always inspect the generated `sheet.png` contact sheet with an image viewer to catch sprite placeholders, gaze misses, text clipping, or dead pauses before sharing.
 - **Respect existing canonical scenes (`baseline` / `modify` / `new`):** Never change an existing BW1/BW2/HGSS script without an explicit narrative reason and an upfront change budget.
   - **`baseline`** scenes (e.g. `S1-01` Nuvema Lab): read-only continuity anchors — zero script edits allowed.
@@ -55,11 +55,11 @@ python3 tools/story/stage_inspect.py clip --recipe build/replays/story_clips/s1_
 
 ### Verify the edited scene in Azahar
 
-Rebuild and stage the Vol. III debug package after editing packed dialogue. List the available replays and run the ones that cover the change.
+Rebuild and stage the Unwritten debug package after editing packed dialogue. List the available replays and run the ones that cover the change.
 
 ```bash
-python3 tools/vol3/smoke_vol3_story.py --list
-python3 tools/vol3/smoke_vol3_story.py --beat act1_colress,act2_sister,beat1b_aspertia_bianca
+python3 tools/unwritten/smoke_unwritten_story.py --list
+python3 tools/unwritten/smoke_unwritten_story.py --beat act1_colress,act2_sister,beat1b_aspertia_bianca
 ```
 
 Open `build/replays/story_smoke/runs/<beat>/sheet.png` and compare the revised line, the reaction and the last action with the scene record. Check `log.txt` for the next script, warp or ending. A script can start and still leave the player at a menu. When the text gains a page, adjust the input sequence and rerun it. Keep the progression checks in place. Each replay starts from an isolated save, so report which transitions you actually saw.
@@ -69,7 +69,7 @@ Open `build/replays/story_smoke/runs/<beat>/sheet.png` and compare the revised l
 Every new or revised cutscene MUST be built with `CinematicScriptBuilder` (`tools/story/cinematic_director.py`) and audited against the real ROM collision & `400×240` widescreen geometry before shipping:
 
 ```bash
-# Audit every Vol. III field cutscene for collision clipping, player/NPC overlap, widescreen pop-in/poof-out, and cinematography score
+# Audit every Unwritten field cutscene for collision clipping, player/NPC overlap, widescreen pop-in/poof-out, and cinematography score
 python3 tools/story/cinematic_director.py audit
 ```
 
@@ -91,11 +91,11 @@ Key primitives in `tools/story/cinematic_director.py`:
 6. **Never Snap the Camera on Flash/Shake or Fight Scenic Camera Areas:**
    - Never call `OP_EVCAMERA_SHAKE` via `camera_rebind()` while panned away from the player; always shake in place via `CinematicScriptBuilder.camera_shake()`.
    - Never override custom scenic Camera Areas (like Aspertia Overlook) with `EvCameraMoveTo` using `CAM_PITCH_DEFAULT`.
-7. **Never Visually Swap Player Sprites Before a Time-Warp Fade:** Defer sprite switches to the warp load (`vol3_ensure_playing_character_for_warp`) and fade to white before triggering warp actions.
+7. **Never Visually Swap Player Sprites Before a Time-Warp Fade:** Defer sprite switches to the warp load (`unwritten_ensure_playing_character_for_warp`) and fade to white before triggering warp actions.
 8. **Show, Don't Tell in Epilogues:** An epilogue must be a real staged scene with the cast on stage, never a lone player reading summary narration boxes.
 9. **Compiled Dialogue & C-String Lint Gate:** Always run `tools/story/story_bible.py lint-compiled` alongside `tools/story/cinematic_director.py audit` to enforce zero banned dashes (`--`, `—`, `–`), zero out-of-universe meta terms (`Act I/II/III`, `Lv. 5`, `Vault`, `registry`, `ID`, `postgame`, `open-era`), zero `", yet "` prose crutches, and proper acute `é` (`Pokémon`, `Pokédex`) across all Python scripts AND C UI notices.
 10. **Dynamic Protagonist Name Tags & Custom Overworld Pokémon Sprites:** Never hardcode `"Hilbert"` or `"Rosa"` in compiled Gen 5 dialogue — use `[HILBERT]` (WordSet slot 6) and `[ROSA]` (WordSet slot 7), which expand dynamically to the player's custom save names at runtime while staying within the 34-char line budget under 7-char worst-case expansion. When a scene visibly features Celebi (`OBJ_CELEBI = 10894`), Weavile (`OBJ_WEAVILE = 10893`), or Sneasel (`OBJ_SNEASEL = 10892`), spawn the real overworld Pokémon actor instead of narrating an invisible creature.
 11. **Everyone Leaves on Cue:** Decide where each character goes when their part is over, and write it in the scene JSON. Whoever speaks needs one of these, or the pak build fails:
     - `"exits": [{"after": "GATE_BLUE_TRUCK_TEXT", "who": "GATE_GRUNT_POST_TEXT", "how": "The Grunt runs around Rosa and out to his truck."}]`. The speaker of `after` has to be gone before the next line. `who` names a line of the character leaving when somebody else has the last word. `through` names a doorway that is closer than three tiles.
     - `"stays": [{"line": "NEW_BARK_ELM_LAB_TEXT", "why": "This is his lab."}]`, for a character with a reason to be there afterwards. Being beaten, or out of things to say, is not a reason.
-    - Stepping aside is not an exit. Walk them off through a door or along an open road, then `actor_delete` them, and keep them gone with a hide flag that the map's init script sets. `tools/vol3/stage_exits.py` follows the compiled scripts to check this.
+    - Stepping aside is not an exit. Walk them off through a door or along an open road, then `actor_delete` them, and keep them gone with a hide flag that the map's init script sets. `tools/unwritten/stage_exits.py` follows the compiled scripts to check this.

@@ -699,13 +699,13 @@ void bb2_battle_call_handlers_wrapped(BattleServerFlow *flow, u32 event, u32 fac
 }
 
 /* ============================================================================
- * Symmetric Gym & Elite Four Field Effects (Vol. II & Vol. III)
+ * Symmetric Gym & Elite Four Field Effects (Vol. II & Unwritten)
  * ============================================================================ */
 
 uint8_t bb2_gym_field_rule_for_mainmod(BattleMainModule *mainMod) {
     BattleSetup *setup;
     uint16_t t1 = 0u, t3 = 0u;
-    if (mainMod == NULL || !bb2_is_vol2()) {
+    if (mainMod == NULL || !bb2_is_unwritten_base()) {
         return GFR_NONE;
     }
     setup = GetBattleSetupParam(mainMod);
@@ -1641,7 +1641,7 @@ BOOL bb2_is_assault_vest_blocked(BattleMon *mon, u16 move, BattleViewStringParam
 
 /* Vol. II Johto smooth +2 ladder: Chuck 66 -> Jasmine 68 -> Morty 70 -> Falkner 72 ->
  * Bugsy 74 -> Pryce 76 -> Whitney 78 -> Clair & Radio Tower 80 -> Act III / Lance 90 */
-static const uint8_t kJohtoVol2Caps[9] = { 66u, 68u, 70u, 72u, 74u, 76u, 78u, 80u, 90u };
+static const uint8_t kJohtoBaseCaps[9] = { 66u, 68u, 70u, 72u, 74u, 76u, 78u, 80u, 90u };
 
 static u32 count_johto_badges(EventWork *ew) {
     u32 jb = 0u;
@@ -1653,8 +1653,8 @@ static u32 count_johto_badges(EventWork *ew) {
     return jb;
 }
 
-u32 bb2_battle_get_post_unova_cap(bool is_vol2) {
-    if (!is_vol2) {
+u32 bb2_battle_get_post_unova_cap(bool is_unwritten_base) {
+    if (!is_unwritten_base) {
         return 0u; /* Vol. I keeps Base BB2 v1.1.0 level caps verbatim (no Johto cap override). */
     }
     SaveControl *sc = SaveControl_GetInstance();
@@ -1675,7 +1675,7 @@ u32 bb2_battle_get_post_unova_cap(bool is_vol2) {
         return 95u;
     }
     u32 jb = count_johto_badges(ew);
-    u32 jcap = (u32)kJohtoVol2Caps[jb];
+    u32 jcap = (u32)kJohtoBaseCaps[jb];
     /* Work 0x5182 >= 1 = Johto Victory Road Silver #3 (tr_1260, Ace Lv 88) defeated -> Indigo Plateau cap 90 */
     if (jb >= 8u) {
         uint16_t *vr_done = bb2_event_work_get_work_ptr(0x5182u);
@@ -1686,8 +1686,8 @@ u32 bb2_battle_get_post_unova_cap(bool is_vol2) {
     return jcap;
 }
 
-void bb2_battle_apply_tr3d_scaling(u32 trainerId, PokemonParty *party, bool is_vol2) {
-    if (party == NULL || !is_vol2) {
+void bb2_battle_apply_tr3d_scaling(u32 trainerId, PokemonParty *party, bool is_unwritten_base) {
+    if (party == NULL || !is_unwritten_base) {
         return;
     }
     /* Dynamic Level Scaling for ALL Nonlinear Johto Act II Gyms, Routes, Dungeons, Rocket HQ, Lyra & Silver #2 */
@@ -1728,7 +1728,7 @@ void bb2_battle_apply_tr3d_scaling(u32 trainerId, PokemonParty *party, bool is_v
                 if (jb >= 3u) {
                     /* Clamp jb >= 8 to 7 (Cap 80) so skipped Act II trainers never snap back to delta=0 post-8th-badge. */
                     u32 eff_jb = (jb > 7u) ? 7u : jb;
-                    j_lv_delta = (s32)kJohtoVol2Caps[eff_jb] - (s32)base_cap;
+                    j_lv_delta = (s32)kJohtoBaseCaps[eff_jb] - (s32)base_cap;
                 }
             }
         }
@@ -1783,12 +1783,12 @@ u32 bb2_apply_level_cap_and_get_level(BattleMon *mon, u32 *expInOut) {
     u32 lvl = GetBattleMonStat(mon, BATTLEMON_LEVEL);
     u32 cap = bb2_battle_get_level_cap();
     if (cap != 0u && cap < 100u) {
-        bool is_vol2 = bb2_is_vol2();
-        if (is_vol2 ? (lvl > cap) : (lvl >= cap)) {
+        bool is_unwritten_base = bb2_is_unwritten_base();
+        if (is_unwritten_base ? (lvl > cap) : (lvl >= cap)) {
             return 100u;
         }
         /* Vol. II: Edge EXP (bank up to 1 below cap + 1). Vol. I: Base hard cap at exact cap (no Edge EXP). */
-        u32 capExp = is_vol2
+        u32 capExp = is_unwritten_base
             ? (PML_UtilGetPkmLvExp(mon->core.species, mon->form, (u16)(cap + 1u)) - 1u)
             : PML_UtilGetPkmLvExp(mon->core.species, mon->form, (u16)cap);
         if (mon->core.exp >= capExp) {

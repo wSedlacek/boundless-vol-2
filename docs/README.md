@@ -5,8 +5,8 @@
   - [01_nds-3ds-parity.md](internals/01_nds-3ds-parity.md) — Mandatory NDS ↔ 3DS parity contract & PR Surfaces checklist
   - [02_nds-architecture.md](internals/02_nds-architecture.md) — Vol. I payload budget, Vol. II, and local extensions
   - [03_3ds-port-and-patches.md](internals/03_3ds-port-and-patches.md) — Resident 3DS runtime, pinned upstreams, and zero-overlap patch stacks
-  - [04_vol2-and-guide.md](internals/04_vol2-and-guide.md) — Vol. II and III campaign data, progression checks, and Strategy Guide (`web/`)
-  - [05_save-abi-and-releases.md](internals/05_save-abi-and-releases.md) — 1 MiB Save ABI (`boundless-1m`), Vol. III's 2 MiB save & clean public web delta releases
+  - [04_unwritten-and-guide.md](internals/04_unwritten-and-guide.md) — Vol. II and Unwritten campaign data, progression checks, and Strategy Guide (`web/`)
+  - [05_save-abi-and-releases.md](internals/05_save-abi-and-releases.md) — 1 MiB Save ABI (`boundless-1m`), Unwritten's 2 MiB save & clean public web delta releases
   - [06_testing.md](internals/06_testing.md) — Test keep bar, CI checks, and unified NDS + 3DS testbed (`tools/testbed.py`)
   - [07_scripts-and-targets.md](internals/07_scripts-and-targets.md) — Canonical Make targets and Python tool conventions
 - **[`docs/operations/`](operations/):** Maintainer setup, builds, hardware installs, and release runbooks.
@@ -16,13 +16,13 @@
   - [FEATURE_CATALOG.md](nds/FEATURE_CATALOG.md) — Complete Vol. I, Vol. II, and companion feature catalog
   - [AI.md](nds/AI.md) — Boundless Enemy Battle AI policy & VM architecture
   - [UPDATING.md](nds/UPDATING.md) — Updating pinned NDS upstream patches
-- **[`docs/vol2/`](vol2/):** Vol. II player reference guides, difficulty & cap guides, design doctrine, and live balance audits.
-  - **Generated Player Guides:** [README.md](vol2/README.md), [POKEMON_CHANGES.md](vol2/POKEMON_CHANGES.md), [MOVE_AND_LEARNSET_CHANGES.md](vol2/MOVE_AND_LEARNSET_CHANGES.md), [WILD_ENCOUNTERS.md](vol2/WILD_ENCOUNTERS.md), [ITEMS_AND_MARTS.md](vol2/ITEMS_AND_MARTS.md), [MILESTONES_AND_BOSSES.md](vol2/MILESTONES_AND_BOSSES.md)
-  - **Player Difficulty & AI Guides:** [LEVEL_CAPS_AND_PREP.md](vol2/LEVEL_CAPS_AND_PREP.md), [AT_CAP_TEAM_STRENGTH.md](vol2/AT_CAP_TEAM_STRENGTH.md), [BATTLE_AI_PLAYER_FAQ.md](vol2/BATTLE_AI_PLAYER_FAQ.md)
-  - **Design Doctrine & Live Audits:** [VOL2_PHILOSOPHY.md](vol2/VOL2_PHILOSOPHY.md), [DIFFICULTY_ANATOMY.md](vol2/DIFFICULTY_ANATOMY.md), [TEAM_DESIGN_CASE_STUDIES.md](vol2/TEAM_DESIGN_CASE_STUDIES.md), [BALANCE_AUDIT.md](vol2/BALANCE_AUDIT.md), [ITEM_OBTAINABILITY.md](vol2/ITEM_OBTAINABILITY.md), [DESIGN_DECISION_LOG.md](vol2/DESIGN_DECISION_LOG.md)
-- **[`docs/vol3/`](vol3/):** The New 3DS exclusive trilogy.
-  - [README.md](vol3/README.md) — The three acts, saves, builds and where Vol. III's data and code live
-  - [DOCTRINE.md](vol3/DOCTRINE.md) — How Vol. II's 23 laws apply to three acts
+- **[`docs/unwritten/reference/`](unwritten/reference/):** Vol. II player reference guides, difficulty & cap guides, design doctrine, and live balance audits.
+  - **Generated Player Guides:** [README.md](unwritten/reference/README.md), [POKEMON_CHANGES.md](unwritten/reference/POKEMON_CHANGES.md), [MOVE_AND_LEARNSET_CHANGES.md](unwritten/reference/MOVE_AND_LEARNSET_CHANGES.md), [WILD_ENCOUNTERS.md](unwritten/reference/WILD_ENCOUNTERS.md), [ITEMS_AND_MARTS.md](unwritten/reference/ITEMS_AND_MARTS.md), [MILESTONES_AND_BOSSES.md](unwritten/reference/MILESTONES_AND_BOSSES.md)
+  - **Player Difficulty & AI Guides:** [LEVEL_CAPS_AND_PREP.md](unwritten/reference/LEVEL_CAPS_AND_PREP.md), [AT_CAP_TEAM_STRENGTH.md](unwritten/reference/AT_CAP_TEAM_STRENGTH.md), [BATTLE_AI_PLAYER_FAQ.md](unwritten/reference/BATTLE_AI_PLAYER_FAQ.md)
+  - **Design Doctrine & Live Audits:** [DESIGN_PHILOSOPHY.md](unwritten/reference/DESIGN_PHILOSOPHY.md), [DIFFICULTY_ANATOMY.md](unwritten/reference/DIFFICULTY_ANATOMY.md), [TEAM_DESIGN_CASE_STUDIES.md](unwritten/reference/TEAM_DESIGN_CASE_STUDIES.md), [BALANCE_AUDIT.md](unwritten/reference/BALANCE_AUDIT.md), [ITEM_OBTAINABILITY.md](unwritten/reference/ITEM_OBTAINABILITY.md), [DESIGN_DECISION_LOG.md](unwritten/reference/DESIGN_DECISION_LOG.md)
+- **[`docs/unwritten/`](unwritten/):** The New 3DS exclusive trilogy.
+  - [README.md](unwritten/README.md) — The three acts, saves, builds and where Unwritten's data and code live
+  - [DOCTRINE.md](unwritten/DOCTRINE.md) — How Vol. II's 23 laws apply to three acts
 - **[`docs/3ds/`](3ds/):** Native New 3DS engine architecture, PICA200 pipeline, widescreen UI, engine features, and verification status.
   - [ARCHITECTURE.md](3ds/ARCHITECTURE.md) — 3DS port architecture & 4-core threading layout
   - [PIPELINE_PORT.md](3ds/PIPELINE_PORT.md) — Resident PICA200 display pipeline & capture design

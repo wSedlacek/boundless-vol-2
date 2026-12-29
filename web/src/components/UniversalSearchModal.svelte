@@ -4,7 +4,7 @@
   import CategoryIcon from '$lib/components/guide/CategoryIcon.svelte';
   import TypeIcon from '$lib/components/guide/TypeIcon.svelte';
   import { campaignTrainers } from '$lib/guide/battle-records';
-  import { nuvemaStarter } from '$lib/vol3-starters';
+  import { nuvemaStarter } from '$lib/unwritten-starters';
   import UiIcon from '$lib/components/layout/UiIcon.svelte';
   import * as InputGroup from '$lib/components/ui/input-group';
   import * as Dialog from '$lib/components/ui/dialog';
@@ -79,7 +79,7 @@
   let inputEl: HTMLInputElement | null = $state(null);
   let _builtIndex = $state.raw<Array<SearchEntry>>([]);
   const starter = $derived(nuvemaStarter(appState.giftChoices));
-  const campaign = $derived(appState.edition === 'vol3' ? `vol3-${starter}` : 'vol2');
+  const campaign = $derived(appState.edition === 'unwritten' ? `unwritten-${starter}` : 'vol2');
   let indexedCampaign = '';
   let indexedDexList: typeof DEX | null = null;
   let indexedMap: ReturnType<typeof getWorldMapSync> = null;

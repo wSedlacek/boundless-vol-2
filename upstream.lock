@@ -102,7 +102,7 @@
       "name": "Griseous Platinum",
       "author": "logdog2325",
       "version": "1.1.1",
-      "role": "Vol. III Sinnoh conversion reference and Platinum story checkpoints.",
+      "role": "Unwritten Sinnoh conversion reference and Platinum story checkpoints.",
       "license": "MIT, copyright (c) 2026 logdog2325. See upstream LICENSE."
     },
     "platinum-reforged-anvil": {
@@ -113,7 +113,7 @@
       "rom_sha256": "abfe9cdaa324661b92c15ef94c519efc6c7196b18ddbd0d63819569c0eaa7841",
       "name": "Platinum Reforged",
       "author": "smoldice",
-      "role": "Anvil documents the patch format. Local Vol. III builds import Sinnoh maps, battle backgrounds and music from the pinned Platinum Reforged ROM.",
+      "role": "Anvil documents the patch format. Local Unwritten builds import Sinnoh maps, battle backgrounds and music from the pinned Platinum Reforged ROM.",
       "license": "See upstream LICENSE.md and NOTICE.md for scope and exclusions"
     },
     "platinum": {

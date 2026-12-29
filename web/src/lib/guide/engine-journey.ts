@@ -22,11 +22,17 @@ import { ensureTutorsLoaded, ensureWildHeldLoaded } from '../extras-data';
 import { appState, setGuideEdition } from '../state.svelte';
 import { REF_PAGE_BY_ID, TOOL_PAGE_BY_ID, resolveRefPageId, resolveToolPageId } from '../page-routes';
 import { registerRouteHandler } from '../route-bridge';
-import { isVol3WalkthroughAnchor, currentRoute, routeFromViewTarget, routeToViewTarget, writeRoute } from '../router';
+import {
+  isUnwrittenWalkthroughAnchor,
+  currentRoute,
+  routeFromViewTarget,
+  routeToViewTarget,
+  writeRoute,
+} from '../router';
 import type { GuideRoute } from '../router';
 import { resolveGrottoAnchor } from '../specific-anchors';
 import { computeTopMenuPosition } from '../topbar-dropdown';
-import { loadGiftCards } from '../vol3-gifts';
+import { loadGiftCards } from '../unwritten-gifts';
 import { warmChapterArt } from './chapter-art';
 import { isHtmlImageElement } from './engine-context';
 import type { GuideEngineContext, JourneyController } from './engine-context';
@@ -54,7 +60,7 @@ function warmChapterPage(id: string | undefined): void {
   if (id) {
     warmChapterArt(id);
   }
-  if (id === 'ch-1' && appState.edition === 'vol3') {
+  if (id === 'ch-1' && appState.edition === 'unwritten') {
     loadGiftCards().catch(() => {});
   }
 }
@@ -162,11 +168,7 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
     if (guide) {
       const route = currentRoute();
       const requested =
-        route.view === 'guide' && route.edition === appState.edition
-          ? (route.page ?? route.anchor)
-          : appState.edition === 'vol2' && guide.dataset['milestone']?.startsWith('v3-')
-            ? 'ch-1'
-            : undefined;
+        route.view === 'guide' && route.edition === appState.edition ? (route.page ?? route.anchor) : undefined;
       sstate.guidePages = createGuidePages(guide, appState.edition, requested);
       const initialActive = guide.querySelector<HTMLElement>(':scope > .chapter[data-page-active]');
       if (initialActive?.classList.contains('lazy-sec') && initialActive.dataset['chunk']) {
@@ -719,12 +721,12 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
             ctx.scroll.finishBootHashReveal();
           }
         } else if (targetId) {
-          const isVol3WalkthroughTarget = isVol3WalkthroughAnchor(targetId);
-          const needsEditionFlip = isVol3WalkthroughTarget && appState.edition !== 'vol3';
+          const isUnwrittenWalkthroughTarget = isUnwrittenWalkthroughAnchor(targetId);
+          const needsEditionFlip = isUnwrittenWalkthroughTarget && appState.edition !== 'unwritten';
           const isBlock =
             targetId.startsWith('zone-') ||
             targetId.startsWith('ch-') ||
-            isVol3WalkthroughTarget ||
+            isUnwrittenWalkthroughTarget ||
             targetId.startsWith('app-') ||
             targetId.startsWith('boss-') ||
             targetId.startsWith('enc-card-') ||
@@ -739,7 +741,7 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
             });
           };
           if (needsEditionFlip) {
-            void setGuideEdition('vol3').then(() => requestAnimationFrame(() => requestAnimationFrame(doScroll)));
+            void setGuideEdition('unwritten').then(() => requestAnimationFrame(() => requestAnimationFrame(doScroll)));
           } else {
             doScroll();
           }
@@ -841,7 +843,7 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
         view === 'guide' &&
         targetId &&
         curView === 'guide' &&
-        !(isVol3WalkthroughAnchor(targetId) && appState.edition !== 'vol3')
+        !(isUnwrittenWalkthroughAnchor(targetId) && appState.edition !== 'unwritten')
       ) {
         ctx.scroll.scrollToAnchor(targetId, {
           behavior: 'instant',

@@ -1,15 +1,12 @@
-import { story } from './campaign-story';
-
 /**
- * Player-facing Features catalog for Boundless Black 2 (Base v1.1.0), Vol. I–III and New 3DS.
- * Organized by player-facing categories within each layer, with explicit external credits and
- * media placeholder specs for clips & screenshots.
+ * Player-facing Features catalog for Base Boundless Black 2 (v1.1.0), Vol. I,
+ * Pokémon Unwritten, and the Native New 3DS Port.
  * Rendered by FeaturesView.svelte and verified by web/tests/features.test.ts.
  */
 
 type FeatureTone = 'amber' | 'sky' | 'emerald' | 'violet' | 'rose' | 'teal';
 
-type FeatureLayer = 'base' | 'vol1' | 'vol2' | 'vol3' | '3ds';
+type FeatureLayer = 'base' | 'vol1' | 'unwritten' | '3ds';
 
 export type CreditKind = 'external' | 'extended' | 'inspired';
 
@@ -28,7 +25,7 @@ interface FeatureHighlight {
 }
 
 export interface FeatureMediaPlaceholder {
-  /** Stable asset ID used as filename stem when real media is captured (e.g. media-vol1-battle-hud). */
+  /** Stable asset ID used as filename stem when real media is captured (e.g. media-vol1-battle-info). */
   id: string;
   kind: 'clip' | 'screenshot';
   /** Expected framing ratio for the placeholder canvas. */
@@ -85,13 +82,23 @@ interface FeatureGroup {
   entries: Array<FeatureEntry>;
 }
 
-interface LayerMatrixRow {
-  area: string;
-  base: string;
-  vol1: string;
-  vol2: string;
-  vol3: string;
-  n3ds: string;
+export interface LayerOverviewPoint {
+  label: string;
+  detail: string;
+}
+
+export interface LayerOverviewCard {
+  id: FeatureLayer;
+  step: string;
+  anchor: string;
+  name: string;
+  role: string;
+  platforms: string;
+  saveSpec: string;
+  tone: FeatureTone;
+  icon: string;
+  summary: string;
+  points: ReadonlyArray<LayerOverviewPoint>;
 }
 
 interface MoveExpansionStep {
@@ -106,10 +113,11 @@ interface MoveExpansionStep {
 }
 
 export const FEATURES_START_NOTE = {
-  headline: 'Start a fresh save for Vol. II',
+  headline: 'Start a fresh save for Pokémon Unwritten',
   summary:
-    'Vol. II rewrites abilities, learnsets, and trainer data. Gen 5 stores each Pokémon’s ability ID directly in the save, so loading a pre-Vol. II file leaves old party members with outdated kits. Always begin a new adventure on the Vol. II patch.',
-  layers: 'Vol. I and II share saves with DS and melonDS. Vol. III uses a separate 2 MiB save.',
+    'Pokémon Unwritten reassigns species abilities, learnsets, and trainer rosters inside a 2 MiB three-act save. Gen 5 stores each Pokémon’s ability index inside the save file, so loading an old save produces mismatched abilities. Always start a new game.',
+  layers:
+    'Vol. I uses the shared 1 MiB boundless-1m save on DS, melonDS, and New 3DS. Pokémon Unwritten uses its own 2 MiB New 3DS save.',
 } as const;
 
 export const MOVE_EXPANSION_STEPS: ReadonlyArray<MoveExpansionStep> = [
@@ -136,99 +144,161 @@ export const MOVE_EXPANSION_STEPS: ReadonlyArray<MoveExpansionStep> = [
   {
     id: 'vol1',
     label: 'Vol. I',
-    sublabel: 'Preserves Base moves & compat',
+    sublabel: 'Keeps Base moves and save compat',
     moves: 758,
     tms: 194,
-    deltaMoves: 'Unchanged from Base',
-    deltaTms: 'TM01–TM194 (unchanged)',
+    deltaMoves: 'Same 758 moves as Base',
+    deltaTms: 'TM01–TM194',
     tone: 'sky',
   },
   {
-    id: 'vol2',
-    label: 'Vol. II',
-    sublabel: '+ Definitive moves & Champions balance',
+    id: 'unwritten',
+    label: 'Unwritten',
+    sublabel: '+ Definitive moves & full rebalance',
     moves: 822,
     tms: 199,
-    deltaMoves: '+63 unique moves · 301 rebalanced',
+    deltaMoves: '+63 unique moves · 301 revised',
     deltaTms: '+5 TMs (TM195–199) · 1,081 grants',
     tone: 'emerald',
   },
 ];
 
-export const LAYER_MATRIX_ROWS: ReadonlyArray<LayerMatrixRow> = [
+export const LAYER_OVERVIEW_CARDS: ReadonlyArray<LayerOverviewCard> = [
   {
-    area: 'Difficulty & AI',
-    base: 'Boundless trainer rework + Badge caps (15–74, no Edge EXP)',
-    vol1: 'Same Base level caps (no Edge EXP) · Battle Scan (L/R) · Boundless AI · Opt-in Nuzlocke',
-    get vol2() {
-      return story('aiMatrix');
-    },
-    vol3: '24 badges across three acts',
-    n3ds: 'Shared C AI policy & identical battle math',
+    id: 'base',
+    step: '01',
+    anchor: 'features-base',
+    name: 'Base Boundless Black 2',
+    role: 'Foundation · v1.1.0 by magickappy',
+    platforms: 'DS & New 3DS',
+    saveSpec: '1 MiB save',
+    tone: 'amber',
+    icon: 'icon-[lucide--layers]',
+    summary:
+      'Turns retail Pokémon Black 2 into a nine-generation, two-region RPG. Every build in this project starts here.',
+    points: [
+      {
+        label: 'Full National Dex',
+        detail: '1,025 Pokémon through Scarlet & Violet, regional forms, Fairy type, and Mega Evolution.',
+      },
+      {
+        label: 'Johto post-Unova campaign',
+        detail: 'Sail to Olivine City after the Unova League for 8 more Gyms, the Johto League, and Red on Mt. Silver.',
+      },
+      {
+        label: 'Modern moves & TMs',
+        detail: '758 moves (+199 over retail Black 2), TM01–TM194, and Gen 6–9 battle mechanics.',
+      },
+      {
+        label: 'Built-in quality of life',
+        detail: 'Following Pokémon, DexNav, Global EXP Share, Bag HMs, Party Move Relearner, and 1/512 shiny odds.',
+      },
+    ],
   },
   {
-    area: 'Wilds, Marts & World',
-    base: 'Original Boundless curve (~21.1 species/route) · stock marts & trades',
-    vol1: 'Unchanged Base wilds & marts + Overworld Temperaments & 100% Grottos',
-    get vol2() {
-      return story('wildMatrix');
-    },
-    vol3: 'Changing habitats',
-    n3ds: 'Identical encounters, marts, and level caps',
+    id: 'vol1',
+    step: '02',
+    anchor: 'features-vol1',
+    name: 'Vol. I',
+    role: 'Engine, UI, Audio & Modes',
+    platforms: 'DS & New 3DS',
+    saveSpec: 'Loads Base v1.1.0 saves',
+    tone: 'sky',
+    icon: 'icon-[lucide--zap]',
+    summary:
+      'Upgrades the battle HUD, Pokédex, wild overworld, audio, and menus while leaving Base Boundless Black 2’s balance and progression intact.',
+    points: [
+      {
+        label: 'Battle HUD & smart AI',
+        detail:
+          'Dual-type badges, effectiveness and catch-rate pills, Quick Throw (X), Battle Scan (L/R), reusable held items, and shared-C enemy AI.',
+      },
+      {
+        label: 'Overworld & Strategy Dex',
+        detail:
+          'Wild temperaments that chase or flee, SELECT Portable PC and season control, a 5-tab Strategy Pokédex, rebuilt BW2 DexNav, and 100% Hidden Grotto respawns.',
+      },
+      {
+        label: 'Sprites, skins & soundtrack',
+        detail:
+          'Playable Hilbert & Hilda, Black 2/White 2 UI themes with 8 accent colors, Complete OST (VIR8), 84 Legendary Transitions V32.3, and a 242-track Jukebox.',
+      },
+      {
+        label: 'Opt-in Nuzlocke mode',
+        detail:
+          'Engine-enforced 122-area catch locks, permadeath, forced nicknames, and optional clauses offered once at New Game.',
+      },
+    ],
   },
   {
-    area: 'Pokémon & Regions',
-    base: '1,025 Gens 1–9 + Megas · Unova & Johto',
-    vol1: 'Same roster + Mega/Regional Dex lore hooks',
-    get vol2() {
-      return story('roleMatrix');
-    },
-    vol3: '1,007 obtainable · 18 reserved for Sinnoh',
-    n3ds: 'Vol. I · Vol. II · Vol. III',
+    id: 'unwritten',
+    step: '03',
+    anchor: 'features-unwritten',
+    name: 'Pokémon Unwritten',
+    role: '32-Badge, 5-Region Campaign & Balance Overhaul',
+    platforms: 'New 3DS Exclusive',
+    saveSpec: 'Separate 2 MiB save',
+    tone: 'teal',
+    icon: 'icon-[lucide--book-open]',
+    summary:
+      'Connects Black & White, Black 2, Johto, Connected Kanto, and Sinnoh on top of Vol. I, with every species, move, route, shop, and major trainer rebuilt.',
+    points: [
+      {
+        label: 'Five connected regions',
+        detail:
+          'Play Act I as Hilbert in Black & White Unova, Act II as Rosa two years later, Act III across Johto, then open Connected Kanto’s 8 Gyms and the full Sinnoh region (8 Gyms, Distortion World, Cynthia, and Battle Frontier).',
+      },
+      {
+        label: 'Rebuilt bosses & difficulty modes',
+        detail:
+          'Easy, Normal, and Challenge modes with Edge EXP level caps, 62 briefed Unova/Johto fights, Kanto and Sinnoh Gym/League teams, Mega Stone boss rewards, and fairer Subway/PWT sets.',
+      },
+      {
+        label: 'Species, moves & abilities',
+        detail:
+          '187 type changes, 41 earlier evolutions, 63 Definitive Edition moves (822 total, TM01–TM199), 301 revised moves including Grass Cut and Rock Strength, and updated abilities.',
+      },
+      {
+        label: 'All 1,025 species & offline Guide',
+        detail:
+          'Retabled encounters across Unova, Johto, Kanto (53 areas, 26 grottos), and Sinnoh (64 areas, 21 grottos, 18 legendaries) with zero breeding needed, paired with this offline Strategy Guide & Pokédex.',
+      },
+    ],
   },
   {
-    area: 'Moves & TMs',
-    base: '758 moves (+199) · TM01–TM194',
-    vol1: 'Unchanged from Base (758 moves · TM01–TM194 · vanilla compat)',
-    vol2: 'Vol. II adds 63 moves and five TMs. For example, Cut becomes a Grass attack you can use against Water types.',
-    vol3: 'Vol. II · TM01–TM199',
-    n3ds: 'Full B2MA move animations at wide aspect',
-  },
-  {
-    area: 'Battle & Field QoL',
-    base: 'Global EXP Share · Following Pokémon · DexNav · Bag HMs',
-    vol1: 'Strategy Dex · Native DexNav · Quick Throw · SELECT Menu · Reusable Items · Fly Landmarks',
-    get vol2() {
-      return story('tempoMatrix');
-    },
-    vol3: 'Act 1 · Xtransceiver',
-    n3ds: 'LinkRoom Co-Op & Online GTS · Hold ZL 4× fast-forward · C-Gear LiveSync (Direct LAN)',
-  },
-  {
-    area: 'Visuals & Audio',
-    base: 'DS 256×192 · Gen 6–9 sprites & cries',
-    vol1: 'UI/Color Themes · Hilbert & Hilda · Complete OST (VIR8) · 84 Legendary Transitions V32.3 · 242-track Jukebox',
-    vol2: 'You keep the menu themes, sprites and 242-track Jukebox from Vol. I.',
-    vol3: 'New 3DS · 400×240 · 60 FPS',
-    n3ds: '400×240 widescreen · 60 FPS field · Stereo 3D · HD xBRZ filters · 3D Kyurem CIA banner',
-  },
-  {
-    area: 'Pokédex & Guide',
-    base: 'Base ROM Dex + community wiki (B4Ya guide)',
-    vol1: 'In-game Strategy Pokédex only (no Vol. I web guide)',
-    get vol2() {
-      return story('guideMatrix');
-    },
-    vol3: '27 Story Chapters + Post Game · Two journeys through Unova and one through Johto',
-    n3ds: 'Wireless C-Gear LiveSync (Direct LAN TLS) into the Guide',
-  },
-  {
-    area: 'Save Compatibility',
-    base: '1 MiB Boundless save',
-    vol1: 'Forward-compatible with Base v1.1.0 saves',
-    vol2: 'Start a new save so your Pokémon receive the correct abilities.',
-    vol3: 'Vol. III uses a separate 2 MiB save.',
-    n3ds: 'Vol. I / II · 1 MiB (DS, melonDS) · Vol. III · 2 MiB',
+    id: '3ds',
+    step: '04',
+    anchor: 'features-3ds',
+    name: 'Native New 3DS Port',
+    role: 'Hardware Runtime · Runs Vol. I & Unwritten',
+    platforms: 'New 3DS Hardware',
+    saveSpec: '1 MiB (Vol. I) · 2 MiB (Unwritten)',
+    tone: 'violet',
+    icon: 'icon-[lucide--gamepad-2]',
+    summary:
+      'Compiled native ARM11 C port that runs both Vol. I and Pokémon Unwritten directly from the 3DS HOME Menu with widescreen rendering, online play, and LiveSync.',
+    points: [
+      {
+        label: 'Widescreen, 60 FPS & 3D',
+        detail:
+          'Native 400×240 projection with 2×2 supersampling, 60 FPS presentation, stereoscopic 3D depth, and Smooth/Crisp sprite filters.',
+      },
+      {
+        label: 'Online multiplayer & LinkRoom',
+        detail:
+          'Up to 8-player shared overworld with Following Pokémon, tunneled Union Room and IR battles, plus built-in GTS, Wonder Trade, and Mystery Gift.',
+      },
+      {
+        label: 'ZL 4× fast-forward',
+        detail:
+          'Hold ZL for 4× overworld and battle speed with steady audio and automatic 1× in menus, fishing prompts, and FMVs.',
+      },
+      {
+        label: 'C-Gear LiveSync',
+        detail:
+          'Direct LAN TLS sync mirrors your party, PC Boxes, badges, battle state, and map location straight into this Strategy Guide.',
+      },
+    ],
   },
 ];
 
@@ -244,21 +314,20 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
     id: 'base',
     shortTitle: 'Base BB2',
     anchor: 'features-base',
-    kicker: 'Foundation · Boundless Black 2 v1.1.0',
+    kicker: 'Layer 01 · Boundless Black 2 v1.1.0',
     title: 'Base Boundless Black 2',
-    tagline:
-      'Everything in magickappy’s original Gen 5 expansion, preserved in every Vol. I, Vol. II, and New 3DS build.',
+    tagline: 'Everything in magickappy’s original Gen 5 expansion stays intact across Vol. I, Unwritten, and New 3DS.',
     intro:
-      'Before any Vol. I or Vol. II patch is applied, magickappy’s Boundless Black 2 already transforms retail Pokémon Black 2 into a two-region, nine-generation RPG. Understanding what Base includes makes it immediately clear what Vol. I and Vol. II add.',
+      'Before Vol. I or Unwritten touch a single byte, magickappy’s Boundless Black 2 expands retail Black 2 to nine generations and two regions. Knowing what Base already includes makes it clear what later layers add.',
     icon: 'icon-[lucide--layers]',
     tone: 'amber',
-    saveNote: 'Establishes the 1 MiB Boundless save format (40 PC boxes, extended Dex & Bag).',
+    saveNote: 'Defines the 1 MiB Boundless save layout (40 PC Boxes, extended Dex, expanded Bag).',
     categories: [
       {
         id: 'base-world-roster',
         label: 'Roster, Mechanics & Second Region',
         icon: 'icon-[lucide--globe]',
-        summary: 'The core Gen 1–9 expansion, Mega Evolution, and the Johto sequel adventure.',
+        summary: 'All nine generations of Pokémon, Mega Evolution, modern moves, and the Johto region.',
         entries: [
           {
             id: 'base-gen1-9-dex',
@@ -267,9 +336,9 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
             category: 'base-world-roster',
             badge: '1,025 Pokémon',
             credit: { label: 'magickappy & artists', creditId: 'boundless-black-2', kind: 'external' },
-            blurb: 'Every Pokémon through Scarlet & Violet with animated sprites, cries, and regional forms.',
+            blurb: 'Every Pokémon through Scarlet & Violet with Gen 5 animated sprites, cries, and regional forms.',
             details:
-              'Adds Alolan, Galarian, Hisuian, and Paldean regional forms, Fairy type, modern abilities, and animated Gen 5–style battle sprites and box icons built by the community.',
+              'Includes Alolan, Galarian, Hisuian, and Paldean forms, the Fairy type, modern abilities, 40 PC Boxes, and community-drawn animated Gen 5 battle sprites and box icons.',
             highlights: [
               { label: 'Species', value: '1,025 + forms' },
               { label: 'Typing', value: 'Fairy type' },
@@ -284,9 +353,9 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
             category: 'base-world-roster',
             badge: 'Battle',
             credit: { label: 'magickappy', creditId: 'boundless-black-2', kind: 'external' },
-            blurb: 'In-battle Mega Evolutions, Primal Reversions, and Gigantamax forms integrated as Megas.',
+            blurb: 'In-battle Mega Evolutions, Primal Reversions, and Gigantamax forms reworked as Megas.',
             details:
-              'Unlocks Mega Stones across Unova and Johto, with Legends: Z-A Megas and Gigantamax forms balanced as Mega transformations rather than 2×-HP Dynamax raids.',
+              'Places Mega Stones across Unova and Johto, bringing Legends: Z-A Megas and Gigantamax designs into standard battle rules as Mega forms instead of 2×-HP Dynamax.',
             media: {
               id: 'media-base-mega-evolution',
               kind: 'clip',
@@ -306,9 +375,9 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
             category: 'base-world-roster',
             badge: '16 Badges',
             credit: { label: 'magickappy', creditId: 'boundless-black-2', kind: 'external' },
-            blurb: 'Sail from Unova to Olivine City for 8 more Gyms, the Johto League, and Red on Mt. Silver.',
+            blurb: 'Sail from Unova to Olivine City for 8 Johto Gyms, the Johto League, and Red on Mt. Silver.',
             details:
-              'Continues after the Unova League with an expanded sequel storyline alongside N, cross-generation character cameos from Sinnoh, Kalos, and Alola, and a full 16-badge campaign.',
+              'Continues past the Unova League with a sequel story featuring N, cameos from Sinnoh, Kalos, and Alola trainers, and a 16-badge progression across both regions.',
             media: {
               id: 'media-base-johto-overworld',
               kind: 'screenshot',
@@ -328,9 +397,9 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
             category: 'base-world-roster',
             badge: '+199 vs B2',
             credit: { label: 'magickappy', creditId: 'boundless-black-2', kind: 'external' },
-            blurb: 'Boundless v1.1.0 adds 199 moves beyond retail Black 2 and doubles the TM list to 194.',
+            blurb: 'Adds 199 moves beyond retail Black 2 and expands the TM bag from 95 to 194.',
             details:
-              'Includes modern battle mechanics, updated Gen 7–9 move buffs, signature moves added in v1.1.0 (such as Population Bomb, Gigaton Hammer, Rage Fist, and Thousand Arrows), plus modern held items.',
+              'Carries Gen 6–9 battle mechanics, modern held items, and v1.1.0 signature attacks such as Population Bomb, Gigaton Hammer, Rage Fist, and Thousand Arrows.',
             highlights: [
               { label: 'Named Moves', value: '758 (+199)' },
               { label: 'TMs', value: 'TM01–TM194' },
@@ -344,7 +413,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
         id: 'base-qol-foundation',
         label: 'Built-In QoL & Overworld Core',
         icon: 'icon-[lucide--sparkles]',
-        summary: 'Core quality-of-life upgrades already shipped inside Base Boundless Black 2.',
+        summary: 'Quality-of-life systems already built into Base Boundless Black 2.',
         entries: [
           {
             id: 'base-followers-dexnav',
@@ -353,9 +422,9 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
             category: 'base-qol-foundation',
             badge: 'Field',
             credit: { label: 'magickappy', creditId: 'boundless-black-2', kind: 'external' },
-            blurb: 'Walk with your lead Pokémon behind you and hunt wild species with DexNav.',
+            blurb: 'Your lead Pokémon walks behind you on the map, and C-Gear DexNav chains wild encounters.',
             details:
-              'Every species has an overworld follower sprite, and the C-Gear DexNav lets you chain encounters for hidden abilities, egg moves, and boosted IVs.',
+              'Every species has an overworld follower sprite. Chaining encounters with DexNav boosts hidden ability odds, egg moves, and IVs.',
             tags: ['Followers', 'DexNav'],
           },
           {
@@ -367,7 +436,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
             credit: { label: 'magickappy', creditId: 'boundless-black-2', kind: 'external' },
             blurb: 'Global EXP Share, Bag HMs, Party Move Relearner, IV/EV viewer, and 1/512 shiny odds.',
             details:
-              'Removes classic Gen 5 friction with field HMs usable straight from the Bag, a Party Move Relearner (including HM forgetting), Nature Mints, Ability Capsules/Patches, Bottle Caps, Badge Level Caps, and 1/512 base shiny rates.',
+              'Use field HMs straight from the Bag without teaching them, relearn or forget moves (including HMs) from the Party screen, and customize builds with Nature Mints, Ability Capsules, Ability Patches, and Bottle Caps.',
             tags: ['EXP Share', 'Bag HMs', '1/512 Shiny'],
           },
           {
@@ -377,9 +446,9 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
             category: 'base-qol-foundation',
             badge: 'Battles',
             credit: { label: 'magickappy', creditId: 'boundless-black-2', kind: 'external' },
-            blurb: 'Updated trainer rosters, Battle Subway, and PWT teams spanning all nine generations.',
+            blurb: 'Updated story trainers, Battle Subway rosters, and PWT teams across all nine generations.',
             details:
-              'Rebuilds vanilla Black 2 teams with Gens 1–9 species and Megas while preserving Boundless’s original encounter and level curve, which Vol. I preserves and Vol. II overhauls.',
+              'Replaces retail Black 2 teams with Gens 1–9 species and Megas while keeping Base Boundless’s original encounter tables and badge level caps. Vol. I preserves this balance; Unwritten rebuilds it.',
             tags: ['Trainers', 'Battle Subway', 'PWT'],
           },
         ],
@@ -391,21 +460,21 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
     id: 'vol1',
     shortTitle: 'Vol. I',
     anchor: 'features-vol1',
-    kicker: 'Vol. I · Engine & QoL',
+    kicker: 'Layer 02 · Engine, UI, Audio & Modes',
     title: 'Vol. I: Engine, UI, QoL & Modes',
     tagline:
-      'Upgrades the battle HUD, Pokédex, overworld, audio, and hunting tools while keeping Base Boundless Black 2’s vanilla progression.',
+      'Upgrades the battle HUD, Pokédex, wild overworld, audio, and hunting tools without changing Base’s progression.',
     intro:
-      'Vol. I merges curated community patches with custom ARM9/overlay C features into a single zero-conflict build, with full parity across Nintendo DS and the native New 3DS port. Existing Base v1.1.0 saves load directly.',
+      'Vol. I folds community patches and custom C engine hooks into one conflict-free build with parity across Nintendo DS and the native New 3DS port. Existing Base v1.1.0 saves load as-is.',
     icon: 'icon-[lucide--zap]',
     tone: 'sky',
-    saveNote: 'Save-compatible with Base Boundless Black 2 v1.1.0.',
+    saveNote: 'Compatible with existing Base Boundless Black 2 v1.1.0 1 MiB saves.',
     categories: [
       {
         id: 'vol1-battle',
         label: 'Battle Tools & AI',
         icon: 'icon-[lucide--swords]',
-        summary: 'Clearer battle information, faster catching, enemy inspection, reusable items, and smarter AI.',
+        summary: 'Readable battle HUD, one-press Poké Ball throws, opponent scouting, reusable items, and sharper AI.',
         entries: [
           {
             id: 'battle-info',
@@ -414,16 +483,15 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
             category: 'vol1-battle',
             badge: 'Default ON',
             credit: { label: 'mymicrowaveisdry-web + Vol. I', creditId: 'bb2-patch-collection', kind: 'extended' },
-            blurb: 'Dual-type badges, move & target effectiveness pills, and color-coded Battle Bag catch percentages.',
+            blurb: 'Dual-type badges, move and target effectiveness pills, and color-coded Battle Bag catch odds.',
             details:
-              'Always on by default. Displays crisp 9×9 diagonal-split dual-type emblems beside HP gauges, a caught-species Poké Ball mark, rounded effectiveness pills on both move-select and Double/Triple target-select, and 4-tier capture percentage badges in the Battle Bag.',
+              'On by default. Draws 9×9 diagonal-split dual-type badges beside HP bars, marks caught species with a Poké Ball icon, labels move effectiveness on both move-select and Double/Triple target-select, and shows live catch percentages in the Battle Bag.',
             media: {
               id: 'media-vol1-battle-info',
               kind: 'screenshot',
               aspect: 'ds-dual',
               title: 'Battle Info HUD: Type Badges & Effectiveness',
-              capturePrompt:
-                'Wild battle showing 9x9 dual-type badges, caught Ball icon, move effectiveness pills, and Battle Bag catch % pills.',
+              capturePrompt: 'Castelia Sewers Double Battle showing 9x9 dual-type badges and move effectiveness pills.',
               platforms: 'NDS · 3DS',
               src: '/media/features/media-vol1-battle-info.webp',
             },
@@ -435,9 +503,9 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
             layer: 'vol1',
             category: 'vol1-battle',
             badge: 'X or touch',
-            blurb: 'Re-throw your last used Poké Ball straight from the battle root menu.',
+            blurb: 'Throw your last used Poké Ball straight from the battle root menu.',
             details:
-              'In single-target wild battles, the top status bar displays (X) with your last thrown Poké Ball, remaining stock, and live catch percentage. Press X or tap the bar to throw without opening the Bag, while fully respecting Nuzlocke catch locks.',
+              'In single-target wild encounters, the top bar shows (X), your last thrown Poké Ball, remaining count, and current catch rate. Press X or tap the bar to throw without opening the Bag. Respects Nuzlocke area catch locks.',
             media: {
               id: 'media-vol1-quick-throw',
               kind: 'clip',
@@ -456,9 +524,9 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
             layer: 'vol1',
             category: 'vol1-battle',
             badge: 'Fight',
-            blurb: 'Trigger Mega Evolution directly from a dedicated hex touch button on the Fight screen.',
+            blurb: 'Arm Mega Evolution from a dedicated hex touch button right on the Fight screen.',
             details:
-              'Once you hold the Key Stone and a matching Mega Stone, tap the hex touch button on the move screen to arm Mega Evolution cleanly across DS hardware, emulators, and New 3DS.',
+              'Once you carry the Key Stone and a matching Mega Stone, tap the hex touch button on the move menu to arm Mega Evolution on DS hardware, emulators, and New 3DS.',
             guideHref: 'controls-options',
             guideLabel: 'Controls & Options',
             tags: ['Mega Evolve', 'Touch UI'],
@@ -472,13 +540,14 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
             credit: { label: 'Cascade W2', creditId: 'cascade-white-2', kind: 'inspired' },
             blurb: 'Hold L or R while opening Pokémon or Summary in battle to inspect the opposing team.',
             details:
-              'Opens a read-only battle summary of enemy typing, stats, moves, held items, and abilities so tactical fights reward reading the board rather than guessing blindly.',
+              'Opens a read-only summary of the enemy’s typing, stats, moves, held items, and abilities so you can plan switches and damage rolls from real information.',
             media: {
               id: 'media-vol1-battle-scan',
               kind: 'screenshot',
               aspect: 'ds-dual',
-              title: 'Battle Scan Opponent Summary',
-              capturePrompt: 'Hold L/R during a trainer battle to show the enemy Pokémon’s read-only Summary screen.',
+              title: 'Battle Scan Opponent Roster',
+              capturePrompt:
+                'Hold L/R during a trainer battle to inspect the opposing leader’s full team and held items.',
               platforms: 'NDS · 3DS',
               src: '/media/features/media-vol1-battle-scan.webp',
             },
@@ -487,15 +556,16 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
             tags: ['Opponent Info', 'Hold L/R'],
           },
           {
-            id: 'vol2-ai',
+            id: 'unwritten-ai',
             name: 'Boundless Enemy Battle AI',
             layer: 'vol1',
             category: 'vol1-battle',
             badge: 'Shared C',
             credit: { label: 'Cascade W2', creditId: 'cascade-white-2', kind: 'inspired' },
-            blurb: 'Trainers weigh KO ranges, Speed tiers, immunities, and entry hazards when attacking or switching.',
+            blurb:
+              'Trainers check KO ranges, Speed order, immunities, and entry hazards before attacking or switching.',
             details:
-              'Compiled from shared C policy hooks on both NDS and New 3DS. Enemy trainers evaluate real damage/Speed forecasts, avoid immunity traps, respect Stealth Rock/Spikes switch risks, protect multi-battle allies, and gate player move knowledge by difficulty.',
+              'Built from shared C policy code compiled on both NDS and New 3DS. Opponents check real damage and Speed matchups, stop feeding immunity abilities, account for Stealth Rock and Spikes on switch-in, avoid hitting multi-battle partners, and gate knowledge of your moves by difficulty.',
             tags: ['Smart AI', 'Hazard Aware', 'NDS + 3DS'],
           },
           {
@@ -504,9 +574,9 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
             layer: 'vol1',
             category: 'vol1-battle',
             badge: 'Always ON',
-            blurb: 'Single-use battle items return to your Pokémon automatically once the fight ends.',
+            blurb: 'Consumable battle held items return to your Pokémon after the fight ends.',
             details:
-              'Focus Sash, type Gems, Berries, Booster Energy, Air Balloon, White/Mental/Power Herbs, Red Card, Eject Button, and Weakness Policy still trigger once per battle, then restore afterward so you actually use your best items.',
+              'Focus Sash, Berries, type Gems, Booster Energy, Air Balloon, White/Mental/Power Herbs, Red Card, Eject Button, and Weakness Policy still activate once per battle, then restore automatically afterward.',
             tags: ['Focus Sash', 'Berries', 'No Re-farming'],
           },
         ],
@@ -515,7 +585,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
         id: 'vol1-overworld',
         label: 'Overworld & Exploration',
         icon: 'icon-[lucide--compass]',
-        summary: 'Living tall-grass encounters, instant field shortcuts, landmark flying, and zero-wait grottos.',
+        summary: 'Roaming wild Pokémon, quick field utilities, landmark flying, and guaranteed Hidden Grottos.',
         entries: [
           {
             id: 'aggressive-overworld',
@@ -524,13 +594,13 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
             category: 'vol1-overworld',
             badge: 'Options toggle',
             credit: { label: 'r/PkmnBoundlessBlack2 + Vol. I', creditId: 'overworld-encounters', kind: 'extended' },
-            blurb: 'Roaming wild Pokémon appear in tall grass and react dynamically: chasing, searching, or fleeing.',
+            blurb: 'Wild Pokémon roam tall grass and react to your approach by chasing, searching, or fleeing.',
             details:
-              'Relocates and chains community Overworld Encounters cleanly into Nuzlocke and save hygiene, then adds 7 audited species temperaments (Timid to Ferocious) with individual PID variation. Bold spawns pause with …, chase with an angry bubble at Base-Speed-scaled pace, search with ? if you step away, and pounce with !. Wild Pokémon weigh their stats and type matchup against your lead, so skittish, outmatched, or Repelled spawns flee instead of vanishing. Toggle OVERWORLD ENC. off anytime for classic random encounters.',
+              'Integrates community Overworld Encounters cleanly with Nuzlocke and save rules, then adds 7 species temperaments (Timid through Ferocious) with per-spawn PID variation. Aggressive spawns notice you with …, chase with an angry bubble at Speed-scaled pace, search with ? if you leave grass, and pounce with !. Skittish, outmatched, or Repelled spawns visibly run away. Toggle OVERWORLD ENC. off anytime for classic random grass.',
             highlights: [
               { label: 'Temperaments', value: '7 tiers (Timid to Ferocious)' },
-              { label: 'Bubbles', value: '… Notice · Angry Chase · ? Search · Scared Flee' },
-              { label: 'Repels', value: 'Lower-level spawns flee visibly' },
+              { label: 'Reactions', value: '… Notice · Angry Chase · ? Search · Flee' },
+              { label: 'Repels', value: 'Lower-level spawns flee on sight' },
             ],
             media: {
               id: 'media-vol1-temperaments',
@@ -553,7 +623,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
             blurb:
               'Portable PC, persistent Change Season, 1-hour Day Cycle, Auto Run, and Wii-unlocked Infinite Repel.',
             details:
-              'Press SELECT while standing idle in the overworld. Swap boxes from anywhere via Portable PC, override the season (Auto / Spring / Summer / Autumn / Winter) for seasonal spawns and Castelia Sewers water, toggle Fake RTC Day Cycle (1 real hour = full 24h in-game day/night cycle without touching daily events), toggle Auto Run, and optionally unlock Infinite Repel from your Aspertia home Wii.',
+              'Press SELECT while standing in the overworld. Open Portable PC anywhere, force any season (Auto, Spring, Summer, Autumn, Winter) for seasonal spawns and Castelia Sewers water levels, run a 1-hour Fake RTC Day Cycle without disturbing daily events, toggle Auto Run, or enable Infinite Repel after unlocking it on your Aspertia Wii.',
             media: {
               id: 'media-vol1-select-menu',
               kind: 'screenshot',
@@ -575,9 +645,9 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
             category: 'vol1-overworld',
             badge: 'Town Map',
             credit: { label: 'mymicrowaveisdry-web', creditId: 'bb2-patch-collection', kind: 'external' },
-            blurb: 'Fly directly to major dungeons and landmarks outside cities once visited.',
+            blurb: 'Fly directly to major dungeons and landmarks outside cities once you visit them.',
             details:
-              'Adds 15 non-city Fly destinations (such as Floccesy Ranch and Giant Chasm) straight to the Town Map once you visit their outer area, cutting out repetitive backtracking.',
+              'Adds 15 non-city Fly points (including Floccesy Ranch and Giant Chasm) to the Town Map after you reach their entrance, cutting down route backtracking.',
             tags: ['Fast Travel', '15 Landmarks'],
           },
           {
@@ -586,9 +656,9 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
             layer: 'vol1',
             category: 'vol1-overworld',
             badge: '256 steps',
-            blurb: 'Every empty Hidden Grotto refills guaranteed every 256 steps instead of a 5% RNG roll.',
+            blurb: 'Every empty Hidden Grotto refills after 256 steps instead of rolling a 5% chance.',
             details:
-              'Replaces vanilla Black 2’s 5% regeneration roll with a deterministic 100% refill across all 20 Hidden Grottos so hunting Hidden Abilities and grotto loot never turns into mindless step grinding.',
+              'Replaces retail Black 2’s 5% refill check with a guaranteed respawn across all 20 Hidden Grottos, removing hours of empty step loops when hunting Hidden Abilities.',
             tags: ['Hidden Grottos', 'Zero RNG'],
           },
         ],
@@ -597,7 +667,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
         id: 'vol1-pokedex',
         label: 'Pokédex & DexNav',
         icon: 'icon-[lucide--book-open]',
-        summary: 'Self-contained in-game strategy reference and rebuilt native-BW2 radar hunting.',
+        summary: 'In-game stat and learnset reference plus a rebuilt BW2-native radar.',
         entries: [
           {
             id: 'strategy-dex',
@@ -606,9 +676,9 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
             category: 'vol1-pokedex',
             badge: '5 Tabs',
             blurb:
-              'Habitat-first Pokédex with live base stats, abilities, type chart, interactive evolutions, and full learnsets.',
+              'Habitat-first Pokédex showing live base stats, abilities, weaknesses, interactive evolution jumps, and full learnsets.',
             details:
-              'Opens directly to Habitat Dex (with National Dex alongside it) and unifies the bottom bar into INFO | AREA | MOVES | CRY | FORMS. Press SELECT on INFO to toggle Stats/Abilities/Weaknesses/Interactive Evolution jumps vs. Immunities/Resistances/Training & Breeding; press START to cycle forms; browse LVL, TM, EGG, and TUTOR moves on MOVES; and read widened 240px Mega & Regional entries.',
+              'Opens to Habitat Dex (with National Dex beside it) and organizes the bottom bar into INFO, AREA, MOVES, CRY, and FORMS. Press SELECT on INFO to swap between Stats/Abilities/Weaknesses/Evolution jumps and Immunities/Resistances/Training & Breeding; press START to cycle forms; inspect LVL, TM, EGG, and TUTOR moves on MOVES; and read widened 240px Mega and Regional entries.',
             media: {
               id: 'media-vol1-strategy-dex',
               kind: 'clip',
@@ -628,9 +698,9 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
             category: 'vol1-pokedex',
             badge: 'C-Gear',
             credit: { label: 'mymicrowaveisdry-web + Vol. I', creditId: 'bb2-patch-collection', kind: 'extended' },
-            blurb: 'Search any wild species in your current area (even unseen or uncaught) in native BW2 CRT UI.',
+            blurb: 'Scan for any wild species on your current route, even unseen ones, in a native BW2 CRT layout.',
             details:
-              'Replaces Boundless’s DexNav app and radar panel with a zero-permanent-RAM BW2 Pokédex + Dowsing Machine CRT interface, combined with touchscreen selection, ORAS shiny chain odds, and automatic level-cap compliance.',
+              'Replaces Boundless’s stock DexNav panel with a zero-permanent-RAM BW2 Pokédex and Dowsing Machine interface featuring touch species selection, ORAS shiny chain odds, and level-cap compliance.',
             media: {
               id: 'media-vol1-dexnav',
               kind: 'screenshot',
@@ -648,7 +718,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
         id: 'vol1-shiny',
         label: 'Shiny Hunting',
         icon: 'icon-[lucide--sparkles]',
-        summary: 'Dedicated tools that make full-odds and DexNav shiny hunting fast, readable, and safe.',
+        summary: 'Tools that keep full-odds, DexNav, and static shiny hunts fast and mistake-proof.',
         entries: [
           {
             id: 'shiny-sparkle',
@@ -657,9 +727,9 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
             category: 'vol1-shiny',
             badge: 'Always ON',
             credit: { label: 'mymicrowaveisdry-web', creditId: 'bb2-patch-collection', kind: 'external' },
-            blurb: 'Audio-visual cues on shiny spots plus a safety prompt before running from a wild shiny.',
+            blurb: 'Visual and audio cues on shiny encounters plus a confirmation prompt before fleeing a shiny.',
             details:
-              'Shiny Sparkle, ORAS DexNav shiny checks, and Shiny Odds indicators are locked ON by default, and trying to flee from a wild shiny asks for confirmation first so muscle memory never costs you a find.',
+              'Shiny Sparkle, ORAS DexNav shiny checks, and Shiny Odds displays stay enabled by default. Attempting to run from a wild shiny prompts for confirmation so habit never costs you a catch.',
             tags: ['Shiny Sparkle', 'Escape Prompt'],
           },
           {
@@ -669,9 +739,9 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
             category: 'vol1-shiny',
             badge: 'Statics',
             credit: { label: 'mymicrowaveisdry-web', creditId: 'bb2-patch-collection', kind: 'external' },
-            blurb: 'Run from a static encounter and immediately re-roll its shiny/stat spread with A.',
+            blurb: 'Flee a static encounter and re-roll its shiny and stat spread immediately by pressing A.',
             details:
-              'Fleeing a static encounter asks “Meet the Pokémon again?” Answering YES drops you back on the field so pressing A starts a fresh roll with zero soft resets required.',
+              'Running from a static encounter asks “Meet the Pokémon again?” Choosing YES puts you back in front of the sprite so pressing A rolls a fresh encounter without soft resetting.',
             tags: ['No Soft Reset', 'Legendaries'],
           },
         ],
@@ -680,7 +750,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
         id: 'vol1-qol',
         label: 'Speed & Everyday QoL',
         icon: 'icon-[lucide--gauge]',
-        summary: 'Removes dead waiting time across text, battles, healing, saving, catching, and inventory.',
+        summary: 'Cuts waiting time out of text, battle bars, healing, saving, catching, and bag management.',
         entries: [
           {
             id: 'instant-ui',
@@ -689,9 +759,9 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
             category: 'vol1-qol',
             badge: 'Options',
             credit: { label: 'mymicrowaveisdry-web + Vol. I', creditId: 'bb2-patch-collection', kind: 'extended' },
-            blurb: 'Instant text and HP/EXP bars separated cleanly from 2× battle animation speed.',
+            blurb: 'Instant dialogue and HP/EXP bars kept separate from 2× battle animation speed.',
             details:
-              'Instant UI snaps dialogue and HP/EXP bars immediately without speeding up overworld movement. Fast Battles toggles 2× battle animations independently in the consolidated Options menu.',
+              'Instant UI snaps text boxes and HP/EXP bars immediately without speeding up walking. Fast Battles toggles 2× battle animations on its own line in Options.',
             tags: ['Instant Text', 'Fast Bars', '2× Battles'],
           },
           {
@@ -700,9 +770,9 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
             layer: 'vol1',
             category: 'vol1-qol',
             badge: 'Always ON',
-            blurb: 'Single-press Nurse Joy healing and animation-free instant saving.',
+            blurb: 'One-press Pokémon Center healing and animation-free saving.',
             details:
-              'Talking to the Nurse heals your party immediately (preserving the jingle, Nuzlocke dead-skip, and Pokérus notice). Quick Save bypasses the lengthy save animation automatically on both DS and 3DS.',
+              'Talking to Nurse Joy heals your team right away while keeping the healing jingle, Nuzlocke fainted-slot protection, and Pokérus notice. Quick Save skips the save animation on both DS and New 3DS.',
             tags: ['Fast Heal', 'Quick Save'],
           },
           {
@@ -711,9 +781,9 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
             layer: 'vol1',
             category: 'vol1-qol',
             badge: 'Catching',
-            blurb: 'Add a newly caught Pokémon directly to a full 6-Pokémon party.',
+            blurb: 'Send a new catch straight into a full 6-Pokémon party.',
             details:
-              'Whenever your PC has space, catching a 7th Pokémon lets you open the native Party & Summary screens immediately to swap any slot (including Eggs) straight into the box.',
+              'As long as your PC has an open slot, catching a 7th Pokémon opens the Party and Summary screens right away so you can swap any teammate (including Eggs) directly into the box.',
             tags: ['Party Swap', 'Box Send'],
           },
           {
@@ -722,10 +792,9 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
             layer: 'vol1',
             category: 'vol1-qol',
             badge: 'Everyday QoL',
-            blurb:
-              'Persistent per-pocket Bag sorting, tap-to-rename in Summary, default QWERTY, and clean New Game overwrite.',
+            blurb: 'Per-pocket Bag sorting, tap-to-rename in Summary, QWERTY keyboard default, and New Game overwrite.',
             details:
-              'Bag Auto-Sort (default ON) remembers each pocket’s sort order across Field and Battle Bags and fixes A–Z sorting for all 1,179+ Boundless items. Tap any nickname in Party Summary to rename anytime, type on QWERTY by default, and overwrite an existing save cleanly when starting a New Game.',
+              'Bag Auto-Sort remembers each pocket’s sort order across Field and Battle Bags and fixes A–Z sorting across all 1,179+ Boundless items. Tap any nickname in Summary to rename on the spot, type on QWERTY by default, and start a New Game cleanly over an existing save.',
             tags: ['Auto-Sort', 'Tap Rename', 'QWERTY'],
           },
         ],
@@ -734,7 +803,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
         id: 'vol1-customization',
         label: 'Customization & Audio',
         icon: 'icon-[lucide--music]',
-        summary: 'Personalize your protagonist, menus, Poké Balls, and soundtrack.',
+        summary: 'Choose your protagonist, menu skin, Poké Balls, boss transitions, and soundtrack.',
         entries: [
           {
             id: 'bw1-protagonists',
@@ -742,9 +811,9 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
             layer: 'vol1',
             category: 'vol1-customization',
             badge: 'New Game',
-            blurb: 'Play as the original Black & White protagonists with complete overworld, battle, and UI remaps.',
+            blurb: 'Play as the original Black & White heroes with full overworld, battle, and portrait swaps.',
             details:
-              'Right after Boy/Girl at New Game, pick Nate/Rosa (keeping Boundless’s Light/Dark skin-tone picker) or Hilbert/Hilda, remapping all 18 overworld animations, battle front/back sprites, Trainer Card portraits, mini icons, Fly 3D animations, and Xtransceiver portraits.',
+              'After choosing Boy or Girl at New Game, pick Nate/Rosa (keeping Boundless’s Light/Dark skin-tone choice) or Hilbert/Hilda. Swaps all 18 overworld animations, battle front/back sprites, Trainer Card art, mini icons, Fly animations, and Xtransceiver portraits.',
             media: {
               id: 'media-vol1-bw1-protagonists',
               kind: 'screenshot',
@@ -763,9 +832,9 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
             layer: 'vol1',
             category: 'vol1-customization',
             badge: 'Options',
-            blurb: 'Switch between Black 2 and White 2 menu skins and 8 BGR555 accent colors mid-adventure.',
+            blurb: 'Swap between Black 2 and White 2 menu skins and 8 accent colors anytime in Options.',
             details:
-              'UI Theme swaps palettes and graphics across menus, battle HUD, Start Menu, Trainer Card, and intro screens at runtime without mutating SaveData. Color Theme recolors accents (Blue, Pink, Red, Green, Purple, Gold, Teal, Black) independently.',
+              'UI Theme changes palettes and frames across menus, battle HUD, Start Menu, Trainer Card, and intro screens on the fly without altering your save. Color Theme independently shifts accents across Blue, Pink, Red, Green, Purple, Gold, Teal, and Black.',
             media: {
               id: 'media-vol1-themes',
               kind: 'clip',
@@ -785,9 +854,9 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
             category: 'vol1-customization',
             badge: 'Aspertia',
             credit: { label: 'mymicrowaveisdry-web', creditId: 'bb2-patch-collection', kind: 'external' },
-            blurb: 'Transfer any party Pokémon into another Poké Ball from your Bag.',
+            blurb: 'Move any party Pokémon into another Poké Ball from your Bag.',
             details:
-              'Visit Mom in Aspertia City anytime to move a party Pokémon into a different Poké Ball you own (consuming the new ball).',
+              'Talk to Mom in Aspertia City anytime to transfer a party Pokémon into a different Poké Ball you own (consuming the new ball).',
             tags: ['Poké Balls', 'Cosmetic'],
           },
           {
@@ -797,9 +866,9 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
             category: 'vol1-customization',
             badge: '54+ Themes',
             credit: { label: 'teezgo', creditId: 'bb2-ost-patch', kind: 'external' },
-            blurb: 'Expanded custom soundtrack for major trainers, legendaries, mythicals, Johto, Gladion, and PWT.',
+            blurb: 'Expanded battle soundtrack for major trainers, legendaries, mythicals, Johto, Gladion, and PWT.',
             details:
-              'Compacts and deduplicates swan_sound_data.sdat to pack 54+ custom battle tracks and streamed themes into a clean cartridge-sized ROM.',
+              'Deduplicates and repacks swan_sound_data.sdat to fit 54+ custom battle themes and streamed tracks inside a standard cartridge footprint.',
             tags: ['OST V26', 'Boss Music', 'Legendaries'],
           },
           {
@@ -822,9 +891,9 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
             category: 'vol1-customization',
             badge: '11 Categories',
             credit: { label: 'CharizardMT + Vol. I', creditId: 'bb2-deluxe-jukebox', kind: 'extended' },
-            blurb: 'Play any of 242 audited BGM tracks across the overworld and battles with save persistence.',
+            blurb: 'Play any of 242 verified BGM tracks across the overworld and battles with save persistence.',
             details:
-              'CharizardMT created the jukebox catalog for his Deluxe Edition patch. We adapted it for DS and New 3DS and checked each track against teezgo’s OST V26. Your selection carries over between systems.',
+              'Adapted from CharizardMT’s Deluxe Edition Jukebox catalog for DS and New 3DS and audited track-by-track against teezgo’s OST V26. Your chosen track carries over across devices.',
             tags: ['242 Tracks', 'Persistent BGM'],
           },
         ],
@@ -833,7 +902,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
         id: 'vol1-challenge',
         label: 'Challenge Modes',
         icon: 'icon-[lucide--skull]',
-        summary: 'Hardcore self-imposed rules built natively into the engine when you want them.',
+        summary: 'Self-imposed challenge rules enforced natively when you ask for them.',
         entries: [
           {
             id: 'nuzlocke',
@@ -842,9 +911,10 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
             category: 'vol1-challenge',
             badge: 'Opt-in',
             credit: { label: 'mymicrowaveisdry-web', creditId: 'bb2-patch-collection', kind: 'external' },
-            blurb: 'Offered once at New Game (default No). Say Yes to enforce Nuzlocke rules in-engine for that save.',
+            blurb:
+              'Offered once at New Game (default No). Turn it on to enforce Nuzlocke rules in-engine for that save.',
             details:
-              'Enforces 122-area first-encounter catch locks, permadeath (no Pokémon Center, PC, script, or item revives; fainted mons turn gray with Release only), forced nicknames, and a whiteout game-over menu (A continue / START title), plus optional Dupes, Shiny, and Gifts/Statics/DexNav clauses. Set battle style stays governed by Difficulty Mode.',
+              'Tracks first-encounter catch locks across 122 areas, enforces permadeath (no Pokémon Center, PC, script, or item revives; fainted slots gray out with Release only), requires nicknames, adds a whiteout menu (A continue, START title), and lets you toggle Dupes, Shiny, and Gifts/Statics/DexNav clauses.',
             highlights: [
               { label: 'Catch Lock', value: '122 tracked areas' },
               { label: 'Clauses', value: 'Dupes · Shiny · Gifts/Statics' },
@@ -858,123 +928,267 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
   }),
 
   buildGroup({
-    id: 'vol2',
-    shortTitle: 'Vol. II',
-    anchor: 'features-vol2',
-    kicker: 'Vol. II · Optional Balance Overhaul',
-    title: 'Vol. II · How your team prepares for each Gym',
+    id: 'unwritten',
+    shortTitle: 'Unwritten',
+    anchor: 'features-unwritten',
+    kicker: 'Layer 03 · 32 Badges · 5 Regions · New 3DS Exclusive',
+    title: 'Pokémon Unwritten: The 5-Region Campaign & Rebalance',
     tagline:
-      'At the first Gym, Cheren’s Lillipup can use Work Up to raise both of its attacking stats. If you spend that turn switching Pokémon, your new teammate will face a stronger Headbutt on the next turn.',
+      'Three connected story acts across Black & White Unova, Black 2 Unova, and Johto, followed by Connected Kanto and the full Sinnoh region.',
     intro:
-      'You can see the same move earlier in the Gym when a trainer sends out Litleo. That gives you a chance to try a response before facing Cheren. You could lower Lillipup’s Attack with Growl, or bring a Fighting type that can hit it for extra damage while it uses Work Up. On Normal, you can also give your Pokémon Berry Juice before the fight so it can recover HP even though you cannot use your Bag.',
-    icon: 'icon-[lucide--sparkles]',
-    tone: 'emerald',
-    saveNote:
-      'Start a new save for Vol. II. An existing save records each Pokémon’s ability by number, and the new ability assignments can give a previously caught Pokémon the wrong ability.',
+      'Start as Hilbert in Act I, continue two years later as Rosa in Act II through Giant Chasm’s Fracture, and cross Johto at Lv 5 in Act III. Clearing the true ending opens Unova’s Leagues, Connected Kanto’s 8 Gyms, Mt. Silver, and a fresh-start Sinnoh campaign from Twinleaf Town to Cynthia and the Battle Frontier.',
+    saveNote: 'New 3DS exclusive. Uses a separate 2 MiB save file; always start a fresh game.',
+    icon: 'icon-[lucide--book-open]',
+    tone: 'teal',
     categories: [
       {
-        id: 'vol2-battles-guide',
+        id: 'unwritten-journeys',
+        label: 'Five Regions: Unova, Johto, Kanto & Sinnoh',
+        icon: 'icon-[lucide--signpost]',
+        summary:
+          'Three main story acts (24 Badges) leading into Connected Kanto (8 Gyms) and Sinnoh (8 Badges + Battle Frontier).',
+        entries: [
+          {
+            id: 'unwritten-hilbert',
+            name: 'Act I · Hilbert in Black & White Unova',
+            layer: 'unwritten',
+            category: 'unwritten-journeys',
+            badge: '8 Badges · Cap 58',
+            blurb: 'Play the original Unova campaign with Truth/Ideals branching through N’s Castle.',
+            details:
+              'Defeat King N and Ghetsis (Cap 58) to finish Act I. Hilbert’s party and PC Boxes stay safely set aside for later while his Pokédex progress carries directly into Act II.',
+            media: {
+              id: 'media-unwritten-act1-hilbert',
+              kind: 'clip',
+              aspect: '3ds-wide',
+              title: 'Unwritten Act I: Hilbert in BW1 Accumula Town',
+              capturePrompt:
+                '60 FPS widescreen clip of Hilbert and his Oshawott follower arriving at Team Plasma’s rally in BW1 Accumula Town.',
+              platforms: 'New 3DS',
+              src: '/media/features/media-unwritten-act1-hilbert.mp4',
+            },
+            guideHref: 'v3-ch-1',
+            guideLabel: 'Act I walkthrough',
+            tags: ['Hilbert', 'BW1 Unova', 'N’s Castle'],
+          },
+          {
+            id: 'unwritten-rosa',
+            name: 'Act II & Act III · Rosa’s Unova Fracture & Johto',
+            layer: 'unwritten',
+            category: 'unwritten-journeys',
+            badge: '16 More Badges',
+            blurb: 'Cross Unova two years later through Giant Chasm, then start fresh at Lv 5 for Mainland Johto.',
+            details:
+              'After Ghetsis triggers the Pokédex Fracture and seals away Rosa’s Act II team until you return, Act III begins in Aspertia City with Grookey, Fennekin, or Popplio. Earn 8 Johto Badges, track down Hilbert in Dragon’s Den, catch Ho-Oh, rescue Hilbert and N from Team Rocket in Kanto, and complete Return #1 and Return #2.',
+            media: {
+              id: 'media-unwritten-act3-rosa',
+              kind: 'clip',
+              aspect: '3ds-wide',
+              title: 'Unwritten Act III: Rosa in Mainland Johto',
+              capturePrompt:
+                '60 FPS widescreen clip of Rosa exploring Ecruteak City with her Act III starter Thwackey.',
+              platforms: 'New 3DS',
+              src: '/media/features/media-unwritten-act3-rosa.mp4',
+            },
+            tags: ['Rosa', 'Johto', 'Kanto Rescue'],
+          },
+          {
+            id: 'unwritten-kanto',
+            name: 'Connected Kanto · 8 Gyms, 53 Areas & 26 Grottos',
+            layer: 'unwritten',
+            category: 'unwritten-journeys',
+            badge: 'Post Game · Cap 67–75',
+            blurb:
+              'Cross east from Reception Gate after the true ending to battle all eight Kanto Gym Leaders and explore Cerulean Cave.',
+            details:
+              'Challenge Brock, Misty, Lt. Surge, Erika, Janine, Sabrina, and Blaine in any order at Cap 67 before facing Blue in Viridian Gym at Cap 75. Connected Kanto adds 53 curated wild areas (Gen 1 families plus Alolan and Galarian forms) and 26 Hidden Grottos.',
+            guideHref: 'v3-kanto',
+            guideLabel: 'Kanto walkthrough',
+            tags: ['8 Kanto Gyms', '53 Areas', '26 Grottos'],
+          },
+          {
+            id: 'unwritten-sinnoh',
+            name: 'Sinnoh (Platinum Reforged) · 8 Badges & Battle Frontier',
+            layer: 'unwritten',
+            category: 'unwritten-journeys',
+            badge: 'Post Game · Cap 14–62',
+            blurb:
+              'Fly from Mistralton Airfield to Twinleaf Town for a fresh 8-badge Sinnoh run, Distortion World, Cynthia, and 5 Frontier facilities.',
+            details:
+              'Starts fresh in Twinleaf Town with Rowlet, Scorbunny, or Piplup while keeping your Unova/Johto PC sealed until Champion Cynthia falls. Ships 64 curated Sinnoh wild areas, 21 Hidden Grottos, 71 Platinum tracks in the Jukebox, a Sinnoh Badge Case page, five widescreen Battle Frontier facilities, and all 18 Sinnoh legendaries.',
+            guideHref: 'v3-sinnoh',
+            guideLabel: 'Sinnoh walkthrough',
+            tags: ['8 Sinnoh Badges', 'Battle Frontier', '18 Legends'],
+          },
+        ],
+      },
+      {
+        id: 'unwritten-reunion',
+        label: 'Team Reunions, Switching & Post Game',
+        icon: 'icon-[lucide--history]',
+        summary: 'Reunite every act’s roster, swap protagonists on the fly, and revisit each era with Celebi.',
+        entries: [
+          {
+            id: 'unwritten-encounters',
+            name: 'Changing Habitats Across Two Years',
+            layer: 'unwritten',
+            category: 'unwritten-reunion',
+            badge: '63 Specials',
+            blurb: 'Familiar Unova routes shift their wild species between Act I and Act II, alongside retabled Johto.',
+            details:
+              'Returning to Unova two years later turns up new wild species on routes you already walked as Hilbert. After the true ending, 63 special encounters open across 49 sites; at shared Poké Ball spots, catch the active encounter and interact again for the next.',
+            tags: ['Two Eras', '49 Sites'],
+          },
+          {
+            id: 'unwritten-travel',
+            name: 'SELECT Switching & Celebi Time Travel',
+            layer: 'unwritten',
+            category: 'unwritten-reunion',
+            badge: 'Post Game',
+            blurb: 'Swap between Rosa and Hilbert with SELECT after Kanto’s Power Plant, then travel eras with Celebi.',
+            details:
+              'Press B at all three of N’s prompts to let go of every Pokémon and start anew with Lv 5 Celebi. With Celebi in your party, Time Travel moves freely between Act I Post Game (Alder Cap 75), Act II Post Game (Iris Cap 67), and Act III Post Game (Indigo Plateau Cap 86 and Red on Mt. Silver at Cap 95).',
+            tags: ['SELECT Swap', 'Time Travel', 'Cap 95 Red'],
+          },
+          {
+            id: 'unwritten-vault',
+            name: 'Multi-Act PC Storage (2 MiB Save)',
+            layer: 'unwritten',
+            category: 'unwritten-reunion',
+            badge: '2 MiB Save',
+            blurb: 'Every act’s team and PC Boxes stay stored cleanly until the reunion and final decision.',
+            details:
+              'Hilbert’s Act I and Johto Pokémon merge into your PC Boxes when he meets Rosa at Kanto’s Power Plant. Rosa recovers her Act II party and boxes at Return #1 in Giant Chasm before facing N’s choice in Accumula, where only the Trainer you keep retains their team.',
+            tags: ['Multi-Act Boxes', 'New 3DS Only'],
+          },
+        ],
+      },
+      {
+        id: 'unwritten-battles-guide',
         label: 'Bosses, Facilities & Companion Guide',
         icon: 'icon-[lucide--trophy]',
         summary:
-          'Gym trainers use some of the same tactics as their Leader. If a move catches you off guard, the Guide shows which nearby Pokémon can help and when they learn the move you need.',
+          'Gym trainers telegraph their Leader’s plan ahead of time, and this offline Guide lets you scout teams and counters.',
         entries: [
           {
-            id: 'vol2-bosses',
-            name: 'Route trainers and 62 major battles',
-            layer: 'vol2',
-            category: 'vol2-battles-guide',
+            id: 'unwritten-bosses',
+            name: 'Route Trainers & 62 Major Battles',
+            layer: 'unwritten',
+            category: 'unwritten-battles-guide',
             badge: '1,139 Trainers',
-            blurb: 'Short route battles leave you time to prepare for the next major opponent.',
+            blurb: 'Tighter route fights leave room to build real answers for each Gym Leader and boss.',
             details:
-              'Route trainers average two or three Pokémon and pay 20% more. Before each major battle, you can find at least three Pokémon families that can counter the opponent’s strategy in any season. In 17 fights, you win the Mega Stone your opponent used.',
+              'Route trainers average two to three Pokémon and pay 20% more prize money. Every major battle has at least three catchable Pokémon families that counter its gameplan in every season, and 17 boss fights award the Mega Stone your opponent used.',
+            media: {
+              id: 'media-unwritten-boss-battle',
+              kind: 'clip',
+              aspect: 'ds-dual',
+              title: 'Unwritten Gym Battle: Castelia Leader Burgh',
+              capturePrompt:
+                'Castelia Gym battle against Burgh showing the Silk Canopy field effect and a Lv. 24 cap counter team.',
+              platforms: 'New 3DS',
+              src: '/media/features/media-unwritten-boss-battle.mp4',
+            },
             tags: ['17 Mega Stones', '34 Briefings'],
           },
           {
-            id: 'vol2-facilities',
-            name: 'Battle Subway and tournament streaks',
-            layer: 'vol2',
-            category: 'vol2-battles-guide',
+            id: 'unwritten-facilities',
+            name: 'Battle Subway & Tournament Streaks',
+            layer: 'unwritten',
+            category: 'unwritten-battles-guide',
             badge: '7,136 Sets',
-            blurb: 'A lucky Quick Claw activation can no longer cost you a winning streak.',
+            blurb:
+              'Strips cheap RNG loss conditions like Quick Claw, OHKO moves, and Bright Powder from facility streaks.',
             details:
-              'Battle Subway and Pokémon World Tournament opponents no longer use Quick Claw, Guillotine, Bright Powder, Double Team or King’s Rock. Attacks can still miss, and critical hits still count.',
+              'Battle Subway and Pokémon World Tournament foes no longer run Quick Claw, Guillotine, Bright Powder, Double Team, or King’s Rock. Normal move accuracy and critical hits still apply.',
             tags: ['Battle Subway', 'PWT'],
           },
           {
             id: 'guide-pwa',
             name: 'Interactive Strategy Guide & 1,372-Entry Pokédex',
-            layer: 'vol2',
-            category: 'vol2-battles-guide',
-            badge: 'Vol. II Exclusive',
+            layer: 'unwritten',
+            category: 'unwritten-battles-guide',
+            badge: 'Unwritten Exclusive',
             credit: { label: 'B4Ya Guide', creditId: 'b4ya-community-guide', kind: 'inspired' },
-            blurb: 'Check the team you’ll face on your difficulty and see which Pokémon can survive its attacks.',
+            blurb: 'Scout enemy teams by difficulty, run damage calcs, and browse interactive 3D maps offline.',
             details:
-              'Use the damage calculator to compare teammates, then find them on the 3D maps of Unova and Johto. After downloading the Guide, you can use the maps, Pokédex and save tracker offline.',
+              'Built directly from the same JSON data compiled into the game. Compare defenders in the damage calculator, trace encounters on the 3D Unova and Johto maps, and track Living Dex progress from your 2 MiB save offline.',
             guideHref: 'view-guide',
             guideLabel: 'Open Walkthrough',
-            tags: ['3D Atlas', 'Damage Calc'],
+            tags: ['3D Atlas', 'Damage Calc', 'Offline PWA'],
           },
         ],
       },
       {
-        id: 'vol2-difficulty',
-        label: 'Difficulty & Campaign Pacing',
+        id: 'unwritten-difficulty',
+        label: 'Difficulty Modes & Level Curves',
         icon: 'icon-[lucide--trending-up]',
         summary:
-          'You choose your difficulty when starting a New Game, and it stays locked to that save. Your choice affects how far you can train before each battle, which Pokémon your opponents bring and how much they know about your team.',
+          'Pick Easy, Normal, or Challenge at New Game. Your mode sets level caps, battle rules, enemy EVs, and Challenge boss rosters.',
         entries: [
           {
             id: 'diff-modes',
             name: 'Easy, Normal & Challenge Modes',
-            layer: 'vol2',
-            category: 'vol2-difficulty',
+            layer: 'unwritten',
+            category: 'unwritten-difficulty',
             badge: 'New Game',
-            blurb: 'Choose how far you can train and when you can switch Pokémon or use your Bag.',
+            blurb:
+              'Choose open training and Bag healing on Easy, or Edge EXP level caps and Set rules on Normal and Challenge.',
             details:
-              'Easy lets you train freely, heal from your Bag and switch after a knockout. Normal and Challenge enforce level caps and remove free switches and Bag use in trainer battles. On Challenge, 18 major Unova teams change and opponents can be one to four levels higher.',
-            tags: ['Level Caps', 'Edge EXP'],
+              'Easy removes level caps, allows Bag items in trainer fights, and uses Switch mode. Normal and Challenge enforce Edge EXP level caps, Set battle style, and no Bag healing in trainer fights. Challenge also upgrades 18 major Unova teams and raises opponent levels by 1 to 4.',
+            tags: ['Level Caps', 'Edge EXP', 'Set Style'],
           },
           {
             id: 'johto-curve',
-            name: 'How Johto’s Gyms adjust to your badge order',
-            layer: 'vol2',
-            category: 'vol2-difficulty',
+            name: 'Badge-Scaled Johto Progression',
+            layer: 'unwritten',
+            category: 'unwritten-difficulty',
             badge: 'Lv 13–95',
-            blurb: 'After Morty, you can challenge five Johto Gyms in any order.',
+            blurb: 'After Morty, challenge five Johto Gyms in any order as their teams scale to your badge count.',
             details:
-              'On Normal and Challenge, your level limit rises from 62 at Iris to 66 for Chuck, 68 for Jasmine and 70 for Morty. The next five Gyms scale from 72 to 80 as you earn badges. Save a Leader for last and you’ll face a stronger team.',
+              'On Normal and Challenge, the balance curve runs from Lv 13 through Lv 62 at Iris, then 66 (Chuck), 68 (Jasmine), and 70 (Morty) before five open-order Johto Gyms scale from 72 to 80 and climb to Red at 95.',
             tags: ['Johto', 'Badge Scaling'],
           },
         ],
       },
       {
-        id: 'vol2-pokemon',
+        id: 'unwritten-pokemon',
         label: 'Pokémon, Moves & Abilities',
         icon: 'icon-[lucide--dna]',
-        summary:
-          'A Pokémon you remember from Black 2 may have a different type or ability in Vol. II. Check these changes before deciding which attacks it can survive and which moves to teach it.',
+        summary: 'Broad species buffs, 63 extra moves, 301 rebalanced attacks, and sharper ability effects.',
         entries: [
           {
-            id: 'vol2-species-retypes',
-            name: 'New types and earlier evolutions',
-            layer: 'vol2',
-            category: 'vol2-pokemon',
-            badge: '187 type changes',
-            blurb: 'Arbok’s new Dark typing lets it switch into Psychic attacks without taking damage.',
+            id: 'unwritten-species-retypes',
+            name: 'New Typings & Earlier Evolutions',
+            layer: 'unwritten',
+            category: 'unwritten-pokemon',
+            badge: '187 Type Changes',
+            blurb:
+              'Gives overlooked species real team roles, like Poison/Dark Arbok switching cleanly into Psychic attacks.',
             details:
-              'In Black 2, Psychic attacks dealt double damage to Arbok. Now it can protect a Fighting-type teammate by taking that attack for it. Across 1,080 forms, 187 species change type and 41 evolutions happen earlier.',
+              'Across 1,080 edited forms, 187 species gain revised typings, weak lines get stat and ability upgrades, and 41 late evolutions happen early enough to contribute during the main story.',
+            media: {
+              id: 'media-unwritten-retypes',
+              kind: 'screenshot',
+              aspect: 'ds-dual',
+              title: 'Unwritten Retyped Arbok (Poison / Dark)',
+              capturePrompt:
+                'Summary screen for Rosa’s Lv. 24 Arbok showing its Unwritten Poison / Dark dual typing and Berry Juice.',
+              platforms: 'New 3DS',
+              src: '/media/features/media-unwritten-retypes.webp',
+            },
             tags: ['128 Megas', '41 Earlier Evolutions'],
           },
           {
-            id: 'vol2-learnsets-tms',
-            name: 'Which moves can your Pokémon learn?',
-            layer: 'vol2',
-            category: 'vol2-pokemon',
+            id: 'unwritten-learnsets-tms',
+            name: 'Expanded Level-Up, TM & Egg Learnsets',
+            layer: 'unwritten',
+            category: 'unwritten-pokemon',
             badge: 'TM01–TM199',
-            blurb: 'More Pokémon can learn the moves you need to cover a weakness in your team.',
+            blurb:
+              'Broader coverage lets more Pokémon patch weaknesses without forcing the same six staples every run.',
             details:
-              'Check the Guide before replacing a teammate. Vol. II revises level-up moves for 916 Pokémon, adds 1,081 ways to teach moves with TMs and updates egg moves across 171 evolutionary lines.',
+              'Revises level-up moves for 916 Pokémon, adds 1,081 new TM compatibilities, and updates egg moves across 171 evolutionary families.',
             guideHref: 'app-moves',
             guideLabel: 'Moves directory',
             tags: ['Level Up', 'Egg Moves'],
@@ -982,73 +1196,76 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
           {
             id: 'definitive-moves',
             name: '63 Extra Moves & TM195–TM199',
-            layer: 'vol2',
-            category: 'vol2-pokemon',
-            badge: '822 total',
+            layer: 'unwritten',
+            category: 'unwritten-pokemon',
+            badge: '822 Total',
             credit: {
               label: 'Background_Border_33 & rep0mancer',
               creditId: 'bb2-definitive-edition',
               kind: 'external',
             },
-            blurb: 'Chilly Reception starts snow and switches in a teammate in a single turn.',
+            blurb:
+              'Adds 63 moves from Definitive Edition (such as Chilly Reception and Expanding Force) plus five TMs.',
             details:
-              'A teammate that benefits from snow can attack immediately on its next turn. The new moves from Definitive Edition also include Expanding Force, which grows stronger on Psychic Terrain.',
+              'Raises the move table from 758 to 822 moves (63 distinct additions across 64 slots) and extends the TM list to TM195–TM199, opening snow pivot lines, terrain payoffs, and modern coverage.',
             tags: ['822 Moves', '199 TMs'],
           },
           {
-            id: 'vol2-moves',
-            name: '301 revised moves, including Cut and Strength',
-            layer: 'vol2',
-            category: 'vol2-pokemon',
+            id: 'unwritten-moves',
+            name: '301 Revised Moves & Useful Field HMs',
+            layer: 'unwritten',
+            category: 'unwritten-pokemon',
             badge: '301 Moves',
-            blurb: 'Cut now hits Water types for extra damage, and Strength can take down Flying types.',
+            blurb: 'Cut becomes 65-power Grass, Strength becomes 85-power Rock, and Rock Smash hits at 60 power.',
             details:
-              'Cut is a Grass attack with 65 power. Strength is a Rock attack with 85 power. Rock Smash now has 60 power. The update also improves accuracy on several common attacks and limits some setup moves to five or ten uses.',
+              'Cleans up frustrating misses on common mid-game attacks, trims oppressive setup PP to 5 or 10 uses, and aligns move tuning with Champions 2026 standards.',
             tags: ['Champions 2026', 'HMs'],
           },
           {
-            id: 'vol2-abilities',
-            name: 'How abilities change in battle',
-            layer: 'vol2',
-            category: 'vol2-pokemon',
-            badge: 'Vol. II Only',
+            id: 'unwritten-abilities',
+            name: 'Updated Battle Abilities',
+            layer: 'unwritten',
+            category: 'unwritten-pokemon',
+            badge: 'Unwritten Only',
             credit: { label: 'Cascade W2', creditId: 'cascade-white-2', kind: 'inspired' },
-            blurb: 'Heatproof now prevents burns, protecting physical attackers from losing damage.',
+            blurb:
+              'Heatproof blocks burns, Truant allows status moves on loafing turns, and Iron Fist boosts punches by 30%.',
             details:
-              'Truant lets you use a status move on a resting turn. Iron Fist boosts punching moves by 30%, and Regenerator restores a quarter of a Pokémon’s maximum HP when it leaves battle.',
+              'Targeted ability tweaks make niche traits worth building around while keeping stalwart pivots fair (Regenerator heals 25% max HP on switch-out instead of 33%).',
             tags: ['Iron Fist', 'Regenerator'],
           },
         ],
       },
       {
-        id: 'vol2-ecology-economy',
-        label: 'Wild Pokémon, shops and trades',
+        id: 'unwritten-ecology-economy',
+        label: 'Wild Encounters, Shops & Trades',
         icon: 'icon-[lucide--trees]',
         summary:
-          'When you need a new teammate, the Area Map shows where to look. Shops, trades and items you find along the way can help you prepare that Pokémon for the next Gym.',
+          'Every starter is catchable in the wild, rare 1% slots have 5%+ backups, and shops stock real prep tools.',
         entries: [
           {
-            id: 'vol2-encounters',
-            name: 'Where to find Pokémon in each season',
-            layer: 'vol2',
-            category: 'vol2-ecology-economy',
+            id: 'unwritten-wild-ecology',
+            name: 'Seasonal Encounters & Zero-Breeding Dex',
+            layer: 'unwritten',
+            category: 'unwritten-ecology-economy',
             badge: '219 Locations',
-            blurb: 'Catch all 27 starters in the wild and complete the Pokédex without breeding.',
+            blurb: 'Catch all 27 starters in the wild and complete all 1,025 National Dex species without breeding.',
             details:
-              'If a Pokémon appears at a rate of just 1%, another encounter offers at least a 5% chance. The Guide shows which season to visit and whether to search grass, fish or use Surf.',
+              'Every species with a 1% slot in one area has at least a 5% encounter path elsewhere (such as shaking grass, fishing, or Surf). 1,007 species span Unova, Johto, and Kanto, and the final 18 legendaries and mythicals unlock in Sinnoh.',
             guideHref: 'app-grottos',
             guideLabel: 'Hidden Grottos',
             tags: ['Four Seasons', '20 Grottos'],
           },
           {
-            id: 'vol2-economy',
-            name: 'Shops, field items and trades',
-            layer: 'vol2',
-            category: 'vol2-ecology-economy',
+            id: 'unwritten-economy',
+            name: 'Repriced Poké Marts, Field Loot & Trades',
+            layer: 'unwritten',
+            category: 'unwritten-ecology-economy',
             badge: '33 Poké Marts',
-            blurb: 'Give a teammate the Berry Juice from Floccesy Ranch so it can heal during Cheren’s battle.',
+            blurb:
+              'Cheap Poké Balls and Repels, early Castelia Mints and Capsules, and useful pickups like Floccesy Berry Juice.',
             details:
-              'A Poké Ball costs ₽100 and a Repel costs ₽10. Castelia sells Mints and Ability Capsules for ₽5,000 each. In Driftveil, you can buy Berries to redistribute a teammate’s training points.',
+              'Poké Balls cost ₽100 and Repels cost ₽10. Castelia stocks Nature Mints, Ability Capsules (₽5,000), and Rare Candies so catching up a new teammate takes minutes, while Driftveil sells EV-resetting Berries.',
             guideHref: 'app-econ',
             guideLabel: 'PokéMarts & Shops',
             tags: ['147 Pickups', '35 Trades'],
@@ -1059,93 +1276,14 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
   }),
 
   buildGroup({
-    id: 'vol3',
-    shortTitle: 'Vol. III',
-    anchor: 'features-vol3',
-    kicker: '24 Badges · New 3DS Exclusive',
-    title: 'Vol. III · The Complete Trilogy',
-    tagline: 'Three connected acts back-to-back, followed by a full Post Game across every era and region.',
-    intro:
-      'Play Hilbert’s Act I in Black & White Unova, continue two years later as Rosa in Act II through Giant Chasm’s Fracture, and cross Johto in Act III before unlocking all three acts’ post-games together.',
-    saveNote: 'Vol. III uses a separate 2 MiB save.',
-    icon: 'icon-[lucide--layers]',
-    tone: 'teal',
-    categories: [
-      {
-        id: 'vol3-journeys',
-        label: 'Three Back-to-Back Acts',
-        icon: 'icon-[lucide--signpost]',
-        summary: 'One continuous 24-badge trilogy leading straight into Post Game across Unova and Johto.',
-        entries: [
-          {
-            id: 'vol3-hilbert',
-            name: 'Act I · Hilbert in Black & White Unova',
-            layer: 'vol3',
-            category: 'vol3-journeys',
-            blurb: 'Play the original Unova campaign with dynamic Truth/Ideals branching through N’s Castle.',
-            details:
-              'Defeat King N and Ghetsis (Cap 58) to keep Hilbert’s Act I party and PC Boxes safe for later while carrying his Pokédex forward into Act II.',
-            guideHref: 'v3-ch-1',
-            guideLabel: 'Act I walkthrough',
-          },
-          {
-            id: 'vol3-rosa',
-            name: 'Act II & Act III · Rosa’s Unova Fracture & Johto Convergence',
-            layer: 'vol3',
-            category: 'vol3-journeys',
-            blurb: 'Travel Unova two years later through Giant Chasm, then start fresh at Lv 5 for Johto.',
-            details:
-              'After Ghetsis triggers the Pokédex Fracture and locks Rosa’s Act II team away until you return, begin Act III in Aspertia City with Grookey, Fennekin, or Popplio, cross Mainland-first Johto across 8 Gyms, find Hilbert in Dragon’s Den, catch Ho-Oh, rescue him and N from Team Rocket in Kanto, and complete Return #1 and Return #2.',
-          },
-        ],
-      },
-      {
-        id: 'vol3-reunion',
-        label: 'Team Reunions, Switching & Post Game',
-        icon: 'icon-[lucide--history]',
-        summary: 'Reunite your teams before deciding which journey to keep.',
-        entries: [
-          {
-            id: 'vol3-encounters',
-            name: 'Changing Habitats Across Two Years',
-            layer: 'vol3',
-            category: 'vol3-reunion',
-            blurb: 'Look for different Pokémon on familiar Unova routes and retabled Johto habitats.',
-            details:
-              'Revisit Unova two years later to find new species on familiar routes. After the true ending, look for 63 special encounters at 49 sites. At a shared Poké Ball, catch the current Pokémon and interact again for the next one.',
-          },
-          {
-            id: 'vol3-travel',
-            name: 'SELECT Switching & Celebi Time Travel',
-            layer: 'vol3',
-            category: 'vol3-reunion',
-            blurb:
-              'Switch between Rosa and Hilbert via SELECT once he joins at Kanto’s Power Plant, and travel across eras in post-game.',
-            details:
-              'Press B at each of N’s three prompts to give up every Pokémon and start again with Lv 5 Celebi. With Celebi in your party, use Time Travel to move between Act I Post Game (Alder Cap 75), Act II Post Game (Iris Cap 67), and Act III Post Game (Indigo Plateau Cap 86 and Red on Mt. Silver at Cap 95).',
-          },
-          {
-            id: 'vol3-vault',
-            name: 'Full Multi-Act PC Storage (2 MiB Save)',
-            layer: 'vol3',
-            category: 'vol3-reunion',
-            blurb: 'Bring your teams together before the final choice.',
-            details:
-              'Hilbert’s Act I and Johto teams join your PC Boxes when he meets Rosa at Kanto’s Power Plant. Recover Rosa’s Act II party and PC Boxes at Return #1 in Giant Chasm before you answer N in Accumula. Only the Pokémon of the Trainer you keep can stay.',
-          },
-        ],
-      },
-    ],
-  }),
-
-  buildGroup({
     id: '3ds',
     shortTitle: 'New 3DS',
     anchor: 'features-3ds',
-    kicker: 'Native Hardware Presentation · New 3DS',
+    kicker: 'Layer 04 · Native Hardware Runtime',
     title: 'Native New 3DS Port Enhancements',
-    tagline: 'Vol. I and II share saves with DS and melonDS. Vol. III uses a separate 2 MiB save.',
-    intro: 'Play in widescreen at 60 FPS with stereoscopic 3D, ZL fast-forward and C-Gear LiveSync.',
+    tagline: 'Runs both Vol. I (1 MiB save shared with DS and melonDS) and Pokémon Unwritten (2 MiB New 3DS save).',
+    intro:
+      'Instead of running inside a DS emulator, the native ARM11 C port renders directly on New 3DS hardware with widescreen 3D, 60 FPS presentation, online multiplayer, ZL fast-forward, and C-Gear LiveSync.',
     icon: 'icon-[lucide--gamepad-2]',
     tone: 'violet',
     categories: [
@@ -1153,7 +1291,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
         id: 'n3ds-display',
         label: 'Widescreen, 60 FPS & Stereoscopic 3D',
         icon: 'icon-[lucide--monitor]',
-        summary: 'Native PICA200 rendering that fills both 3DS screens cleanly without stretching.',
+        summary: 'Native PICA200 rendering across both 3DS screens without aspect stretching.',
         entries: [
           {
             id: 'n3ds-widescreen',
@@ -1164,7 +1302,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
             credit: { label: 'pokebw2 · Ezequiel · GabeSud0', creditId: 'ezequiel-bw2-3ds', kind: 'extended' },
             blurb: 'True widened 3D projection across 108 validated layout tables with 480×800 PICA200 supersampling.',
             details:
-              'Overworld, battles, Title, and cutscenes render natively across the full 400×240 upper screen without stretching, while the lower display fills 320×240 with exact 1.25× touch mapping. Optional pixel_field and 800×240 2D scanout modes are included.',
+              'Overworld, battles, Title, and cutscenes fill the 400×240 top display naturally without horizontal stretching, while the bottom screen fills 320×240 with exact 1.25× touch coordinates. Includes optional pixel_field and 800×240 2D scanout modes.',
             media: {
               id: 'media-3ds-widescreen',
               kind: 'screenshot',
@@ -1183,10 +1321,9 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
             layer: '3ds',
             category: 'n3ds-display',
             badge: 'New 3DS',
-            blurb:
-              'Deadline-aligned 4-core pipeline holding locked ~59.8 FPS across overworld, menus, and Double Battles.',
+            blurb: '4-core frame pipeline holding ~59.8 FPS across the overworld, menus, and Double Battles.',
             details:
-              'Interpolates presentation at 60 Hz on New 3DS while keeping underlying game simulation ticks untouched for exact DS timing. Includes an optional on-screen FPS counter.',
+              'Interpolates camera and menu motion to 60 Hz on New 3DS while keeping underlying game ticks at exact DS cadence. Includes an optional on-screen FPS counter.',
             media: {
               id: 'media-3ds-60fps',
               kind: 'clip',
@@ -1205,9 +1342,9 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
             category: 'n3ds-display',
             badge: 'Options',
             credit: { label: 'Zenju (xBRZ)', creditId: '3ds-embedded-libs-relay', kind: 'extended' },
-            blurb: 'Hybrid Catmull-Rom + xBRZ + FXAA scaling with a live Smooth vs Crisp pixel-art sprite toggle.',
+            blurb: 'Catmull-Rom, xBRZ, and FXAA scaling paired with a live Smooth vs Crisp sprite switch.',
             details:
-              'Keeps authentic BW2 glyphs razor-sharp while smoothing 3D world textures and UI panels. Toggle Sprite Style between Smooth (HD) and Crisp (1× pixel art) live inside Options.',
+              'Keeps BW2 text sharp while smoothing 3D textures and UI frames. Switch Sprite Style between Smooth (HD) and Crisp (1× pixel art) directly inside Options.',
             tags: ['xBRZ + FXAA', 'Sprite Style'],
           },
           {
@@ -1217,9 +1354,9 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
             category: 'n3ds-display',
             badge: '3D Slider',
             credit: { label: 'GabeSud0 + Project_CTR', creditId: 'pokeplatinum-3ds', kind: 'extended' },
-            blurb: 'Per-eye PICA200 stereoscopic depth, clean HOME resume, and a rotating 3D Kyurem HOME Menu banner.',
+            blurb: 'Per-eye PICA200 stereoscopic 3D depth, clean HOME resume, and a rotating 3D Kyurem CIA banner.',
             details:
-              'Slide up the hardware 3D slider for true diorama-style stereoscopic depth. Packages from your own ROM into a standalone HOME Menu CIA with an animated 3D Kyurem banner and clean L+R+START+SELECT soft reset.',
+              'Raise the 3D slider for genuine diorama-style depth on New 3DS hardware. Builds from your own ROM into a standalone HOME Menu CIA with an animated 3D banner and L+R+START+SELECT soft reset.',
             tags: ['Stereo 3D', 'HOME Menu CIA', '3D Banner'],
           },
         ],
@@ -1228,8 +1365,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
         id: 'n3ds-hardware',
         label: 'Multiplayer, Hardware Controls & LiveSync',
         icon: 'icon-[lucide--wifi]',
-        summary:
-          'Shared-overworld co-op, tunneled wireless/IR play, built-in online services, ZL fast-forward, and LiveSync.',
+        summary: 'Shared-overworld co-op, online wireless/IR play, built-in GTS, ZL fast-forward, and LiveSync.',
         entries: [
           {
             id: 'n3ds-multiplayer',
@@ -1239,9 +1375,9 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
             badge: 'New 3DS only',
             credit: { label: 'pokebw2 + LinkRoom Relay', creditId: '3ds-embedded-libs-relay', kind: 'extended' },
             blurb:
-              'Explore Unova and Johto live with up to 8 friends and their Following Pokémon, tunnel Union Room/IR battles over the internet, and use built-in GTS, Wonder Trade, and Mystery Gift.',
+              'Walk Unova and Johto with up to 8 friends and their Following Pokémon, play Union Room/IR over the internet, and use built-in GTS, Wonder Trade, and Mystery Gift.',
             details:
-              'Host or join a 4-character LinkRoom code right from Game Sync Settings or C-Gear to see remote players and their Boundless Following Pokémon walk live beside you. Active LinkRooms automatically tunnel DS Local Wireless (WM) and Infrared (IR) frames over WebSockets for online Union Room, Entralink, Multi Battle Subway, IR Battles/Trades, and Join Avenue, alongside native Mystery Gift, Global Terminal GTS, Wonder Trade, Battle Videos, PWT Downloads, and Wi-Fi Club matchmaking.',
+              'Create or join a 4-character LinkRoom code from Game Sync Settings or C-Gear to see friends and their Following Pokémon live on your map. LinkRooms also tunnel DS Local Wireless (WM) and Infrared (IR) frames over WebSockets for online Union Room, Entralink, Multi Battle Subway, IR Battles/Trades, and Join Avenue, alongside Global Terminal GTS, Wonder Trade, Mystery Gift, Battle Videos, and Wi-Fi Club matchmaking.',
             highlights: [
               { label: 'Shared Overworld', value: 'Up to 8 players + followers' },
               { label: 'Wireless Tunnel', value: 'Union Room · Entralink · IR' },
@@ -1265,17 +1401,16 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
             layer: '3ds',
             category: 'n3ds-hardware',
             badge: 'Hold ZL',
-            blurb:
-              'Hold ZL for 4× overworld and battle speed with continuous audio and automatic 1× in menus and FMVs.',
+            blurb: 'Hold ZL for 4× overworld and battle speed with steady audio and automatic 1× in menus and FMVs.',
             details:
-              'A small FF indicator appears in the corner while you fast-forward, and the picture keeps its full quality. Release ZL to return to normal speed. Menus, fishing bite prompts and the opening sequence stay at 1×.',
+              'Shows a small FF badge while held without dropping visual quality. Release ZL to drop straight back to normal speed. Menus, fishing bite timing, and opening cutscenes stay at 1×.',
             media: {
               id: 'media-3ds-zl-ff',
               kind: 'clip',
               aspect: '3ds-wide',
               title: 'ZL 4× Fast-Forward',
               capturePrompt:
-                'Run through Nimbasa City at normal speed, hold ZL to run at 4× with the FF indicator showing, then release it and keep running at 1×.',
+                'Sprint along Mistralton City runway at normal speed, hold ZL to run at 4× with the FF indicator showing, then release back to 1×.',
               platforms: 'New 3DS',
               src: '/media/features/media-3ds-zl-ff.mp4',
             },
@@ -1291,7 +1426,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
             blurb:
               'Wireless live progress mirror from your New 3DS CIA to this Strategy Guide (not available on DS or emulators).',
             details:
-              'Enable LiveSync in Options or Game Sync Settings. Direct LAN uses *.lan.pokebw.dev TLS on your home Wi-Fi via stateless Bunny Scriptable DNS, syncing party, boxes, battle state, badges, and live location directly into this PWA.',
+              'Turn on LiveSync in Options or Game Sync Settings. Direct LAN connects over *.lan.pokebw.dev TLS on your home Wi-Fi using stateless Bunny Scriptable DNS, syncing party, PC Boxes, battle state, badges, and current location straight into this PWA.',
             media: {
               id: 'media-3ds-livesync',
               kind: 'clip',

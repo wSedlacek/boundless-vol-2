@@ -364,7 +364,7 @@ html[data-safari='1'] #view-guide :is(.ed-grain, .v2-plate, .v2-ch-plate, .v2-le
 
 /* WebKit otherwise repaints the dense Victory Road rosters on successive scroll frames.
    Keep a layer per mounted party, released with its virtualized route. */
-html[data-safari='1'][data-edition='vol3'] #ch-9 [data-page-tail] .rt-party[data-guide-party] {
+html[data-safari='1'][data-edition='unwritten'] #ch-9 [data-page-tail] .rt-party[data-guide-party] {
   transform: translateZ(0);
 }
 

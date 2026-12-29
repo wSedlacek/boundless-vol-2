@@ -1,0 +1,2260 @@
+{
+  "kantoRouteCount": 53,
+  "kantoGrottoCount": 26,
+  "sinnohRouteCount": 64,
+  "sinnohGrottoCount": 21,
+  "kanto": {
+    "Abomasnow": [
+      { "a": "Seafoam Islands (B1F)", "m": "Rustling / Dust", "r": 10, "lo": 65, "hi": 69 },
+      { "a": "Seafoam Islands (B2F)", "m": "Rustling / Dust", "r": 5, "lo": 66, "hi": 70 },
+      { "a": "Seafoam Islands (Shore)", "m": "Dark Grass", "r": 5, "lo": 65, "hi": 69 }
+    ],
+    "Aerodactyl": [
+      { "a": "Route 19 (Sea)", "m": "Rippling Surf", "r": 30, "lo": 64, "hi": 68 },
+      { "a": "Route 20 (Sea)", "m": "Rippling Surf", "r": 30, "lo": 65, "hi": 69 },
+      { "a": "Kanto Hidden Grotto", "m": "Hidden Grotto", "r": 20, "lo": 58, "hi": 62 },
+      { "a": "Mt. Moon (1F)", "m": "Rustling / Dust", "r": 5, "lo": 63, "hi": 67 },
+      { "a": "Mt. Moon (B1F)", "m": "Dark Grass", "r": 5, "lo": 64, "hi": 68 },
+      { "a": "Rock Tunnel (B1F)", "m": "Rustling / Dust", "r": 5, "lo": 64, "hi": 68 }
+    ],
+    "Alakazam": [
+      { "a": "Cerulean Cave (1F)", "m": "Dark Grass", "r": 25, "lo": 70, "hi": 74 },
+      { "a": "Cerulean Cave (1F)", "m": "Grass", "r": 25, "lo": 69, "hi": 73 },
+      { "a": "Cerulean Cave (1F)", "m": "Rustling / Dust", "r": 25, "lo": 70, "hi": 74 },
+      { "a": "Cerulean Cave (2F)", "m": "Dark Grass", "r": 25, "lo": 71, "hi": 75 },
+      { "a": "Cerulean Cave (2F)", "m": "Rustling / Dust", "r": 25, "lo": 71, "hi": 75 },
+      { "a": "Cerulean Cave (B1F / Mewtwo Sanctum)", "m": "Grass", "r": 25, "lo": 70, "hi": 74 }
+    ],
+    "Ampharos": [{ "a": "Route 10 (North / Power Plant)", "m": "Rustling / Dust", "r": 10, "lo": 57, "hi": 61 }],
+    "Arbok": [
+      { "a": "Route 4", "m": "Grass", "r": 25, "lo": 61, "hi": 65 },
+      { "a": "Route 11", "m": "Dark Grass", "r": 24, "lo": 63, "hi": 67 },
+      { "a": "Route 11", "m": "Rustling / Dust", "r": 24, "lo": 63, "hi": 67 },
+      { "a": "Route 3", "m": "Dark Grass", "r": 24, "lo": 62, "hi": 66 },
+      { "a": "Route 3", "m": "Rustling / Dust", "r": 24, "lo": 62, "hi": 66 },
+      { "a": "Route 4", "m": "Dark Grass", "r": 24, "lo": 62, "hi": 66 }
+    ],
+    "Arcanine": [
+      { "a": "Kanto Hidden Grotto", "m": "Hidden Grotto", "r": 20, "lo": 58, "hi": 62 },
+      { "a": "Route 7", "m": "Grass", "r": 20, "lo": 62, "hi": 66 },
+      { "a": "Route 8", "m": "Dark Grass", "r": 11, "lo": 63, "hi": 67 },
+      { "a": "Route 8", "m": "Rustling / Dust", "r": 11, "lo": 63, "hi": 67 },
+      { "a": "Route 5", "m": "Grass", "r": 10, "lo": 61, "hi": 65 },
+      { "a": "Route 8", "m": "Grass", "r": 10, "lo": 62, "hi": 66 }
+    ],
+    "Ariados": [
+      { "a": "Route 2 (South / Diglett Exit)", "m": "Dark Grass", "r": 10, "lo": 61, "hi": 65 },
+      { "a": "Route 2 (South / Diglett Exit)", "m": "Grass", "r": 10, "lo": 60, "hi": 64 }
+    ],
+    "Audino": [
+      { "a": "Cerulean Cave (1F)", "m": "Rustling / Dust", "r": 20, "lo": 70, "hi": 74 },
+      { "a": "Cerulean Cave (B1F / Mewtwo Sanctum)", "m": "Rustling / Dust", "r": 20, "lo": 71, "hi": 75 },
+      { "a": "Pal Park (Fuchsia Sanctuary)", "m": "Rustling / Dust", "r": 20, "lo": 67, "hi": 71 },
+      { "a": "Cerulean Cave (2F)", "m": "Rustling / Dust", "r": 10, "lo": 71, "hi": 75 },
+      { "a": "Diglett's Cave", "m": "Rustling / Dust", "r": 10, "lo": 63, "hi": 67 },
+      { "a": "Mt. Moon (1F)", "m": "Rustling / Dust", "r": 10, "lo": 63, "hi": 67 }
+    ],
+    "Avalugg": [{ "a": "Seafoam Islands (B4F / Articuno Cavern)", "m": "Rustling / Dust", "r": 5, "lo": 67, "hi": 71 }],
+    "Azumarill": [{ "a": "Cerulean City (Waters)", "m": "Surf", "r": 5, "lo": 61, "hi": 65 }],
+    "Basculegion": [
+      { "a": "Cerulean Cave (B1F / Mewtwo Sanctum)", "m": "Rippling Rod", "r": 40, "lo": 71, "hi": 75 },
+      { "a": "Fuchsia City (Pond)", "m": "Rippling Rod", "r": 5, "lo": 63, "hi": 67 },
+      { "a": "Viridian City (Pond)", "m": "Rippling Rod", "r": 5, "lo": 61, "hi": 65 }
+    ],
+    "Basculin": [{ "a": "Route 22", "m": "Rippling Rod", "r": 15, "lo": 56, "hi": 60 }],
+    "Baxcalibur": [
+      { "a": "Seafoam Islands (B2F)", "m": "Rustling / Dust", "r": 10, "lo": 66, "hi": 70 },
+      { "a": "Seafoam Islands (B3F)", "m": "Dark Grass", "r": 5, "lo": 66, "hi": 70 },
+      { "a": "Seafoam Islands (Shore)", "m": "Rustling / Dust", "r": 5, "lo": 65, "hi": 69 }
+    ],
+    "Beartic": [
+      { "a": "Seafoam Islands (B2F)", "m": "Grass", "r": 25, "lo": 65, "hi": 69 },
+      { "a": "Seafoam Islands (B2F)", "m": "Dark Grass", "r": 24, "lo": 66, "hi": 70 },
+      { "a": "Seafoam Islands (B2F)", "m": "Rustling / Dust", "r": 24, "lo": 66, "hi": 70 },
+      { "a": "Seafoam Islands (B4F / Articuno Cavern)", "m": "Rustling / Dust", "r": 10, "lo": 67, "hi": 71 },
+      { "a": "Seafoam Islands (B3F)", "m": "Rustling / Dust", "r": 5, "lo": 66, "hi": 70 }
+    ],
+    "Beedrill": [
+      { "a": "Route 2 (North)", "m": "Dark Grass", "r": 24, "lo": 61, "hi": 65 },
+      { "a": "Route 2 (North)", "m": "Rustling / Dust", "r": 24, "lo": 61, "hi": 65 },
+      { "a": "Viridian Forest", "m": "Dark Grass", "r": 24, "lo": 62, "hi": 66 },
+      { "a": "Viridian Forest", "m": "Rustling / Dust", "r": 24, "lo": 62, "hi": 66 },
+      { "a": "Route 2 (North)", "m": "Grass", "r": 20, "lo": 60, "hi": 64 },
+      { "a": "Viridian Forest", "m": "Grass", "r": 20, "lo": 61, "hi": 65 }
+    ],
+    "Beheeyem": [{ "a": "Mt. Moon (B1F)", "m": "Rustling / Dust", "r": 5, "lo": 64, "hi": 68 }],
+    "Bellossom": [{ "a": "Route 24 (Nugget Bridge)", "m": "Rustling / Dust", "r": 5, "lo": 63, "hi": 67 }],
+    "Blissey": [
+      { "a": "Cerulean Cave (B1F / Mewtwo Sanctum)", "m": "Dark Grass", "r": 11, "lo": 71, "hi": 75 },
+      { "a": "Cerulean Cave (B1F / Mewtwo Sanctum)", "m": "Grass", "r": 11, "lo": 70, "hi": 74 },
+      { "a": "Cerulean Cave (B1F / Mewtwo Sanctum)", "m": "Rustling / Dust", "r": 11, "lo": 71, "hi": 75 },
+      { "a": "Cerulean Cave (2F)", "m": "Rustling / Dust", "r": 5, "lo": 71, "hi": 75 },
+      { "a": "Mt. Moon Square", "m": "Dark Grass", "r": 5, "lo": 64, "hi": 68 },
+      { "a": "Mt. Moon Square (Clearing)", "m": "Rustling / Dust", "r": 5, "lo": 64, "hi": 68 }
+    ],
+    "Boltund": [{ "a": "Route 5", "m": "Rustling / Dust", "r": 15, "lo": 62, "hi": 66 }],
+    "Bouffalant": [{ "a": "Route 18", "m": "Rustling / Dust", "r": 10, "lo": 64, "hi": 68 }],
+    "Butterfree": [
+      { "a": "Route 2 (North)", "m": "Dark Grass", "r": 25, "lo": 61, "hi": 65 },
+      { "a": "Route 2 (North)", "m": "Rustling / Dust", "r": 25, "lo": 61, "hi": 65 },
+      { "a": "Viridian Forest", "m": "Dark Grass", "r": 25, "lo": 62, "hi": 66 },
+      { "a": "Viridian Forest", "m": "Rustling / Dust", "r": 25, "lo": 62, "hi": 66 },
+      { "a": "Route 2 (North)", "m": "Grass", "r": 20, "lo": 60, "hi": 64 },
+      { "a": "Viridian Forest", "m": "Grass", "r": 20, "lo": 61, "hi": 65 }
+    ],
+    "Camerupt": [{ "a": "Kanto Hidden Grotto", "m": "Hidden Grotto", "r": 20, "lo": 58, "hi": 62 }],
+    "Cetitan": [
+      { "a": "Seafoam Islands (B1F)", "m": "Grass", "r": 25, "lo": 64, "hi": 68 },
+      { "a": "Seafoam Islands (B1F)", "m": "Dark Grass", "r": 24, "lo": 65, "hi": 69 },
+      { "a": "Seafoam Islands (B1F)", "m": "Rustling / Dust", "r": 24, "lo": 65, "hi": 69 },
+      { "a": "Seafoam Islands (Shore)", "m": "Dark Grass", "r": 14, "lo": 65, "hi": 69 },
+      { "a": "Seafoam Islands (Shore)", "m": "Grass", "r": 14, "lo": 64, "hi": 68 },
+      { "a": "Seafoam Islands (Shore)", "m": "Rustling / Dust", "r": 14, "lo": 65, "hi": 69 }
+    ],
+    "Chansey": [
+      { "a": "Pal Park (Fuchsia Sanctuary)", "m": "Dark Grass", "r": 25, "lo": 67, "hi": 71 },
+      { "a": "Pal Park (Fuchsia Sanctuary)", "m": "Grass", "r": 25, "lo": 66, "hi": 70 },
+      { "a": "Pal Park (Fuchsia Sanctuary)", "m": "Rustling / Dust", "r": 25, "lo": 67, "hi": 71 },
+      { "a": "Cerulean Cave (2F)", "m": "Grass", "r": 10, "lo": 70, "hi": 74 },
+      { "a": "Mt. Moon Square", "m": "Grass", "r": 10, "lo": 63, "hi": 67 },
+      { "a": "Route 10 (South / Rock Tunnel)", "m": "Rustling / Dust", "r": 10, "lo": 57, "hi": 61 }
+    ],
+    "Clawitzer": [
+      { "a": "Route 24 (Nugget Bridge)", "m": "Rippling Rod", "r": 44, "lo": 63, "hi": 67 },
+      { "a": "Route 24 (Nugget Bridge)", "m": "Super Rod", "r": 44, "lo": 62, "hi": 66 },
+      { "a": "Route 24 (Nugget Bridge)", "m": "Surf", "r": 5, "lo": 62, "hi": 66 }
+    ],
+    "Clefable": [
+      { "a": "Mt. Moon (B1F)", "m": "Dark Grass", "r": 24, "lo": 64, "hi": 68 },
+      { "a": "Mt. Moon (B1F)", "m": "Rustling / Dust", "r": 24, "lo": 64, "hi": 68 },
+      { "a": "Mt. Moon Square", "m": "Dark Grass", "r": 24, "lo": 64, "hi": 68 },
+      { "a": "Mt. Moon Square", "m": "Rustling / Dust", "r": 24, "lo": 64, "hi": 68 },
+      { "a": "Mt. Moon Square (Clearing)", "m": "Dark Grass", "r": 24, "lo": 64, "hi": 68 },
+      { "a": "Mt. Moon Square (Clearing)", "m": "Rustling / Dust", "r": 24, "lo": 64, "hi": 68 }
+    ],
+    "Clefairy": [
+      { "a": "Mt. Moon Square", "m": "Dark Grass", "r": 25, "lo": 64, "hi": 68 },
+      { "a": "Mt. Moon Square", "m": "Rustling / Dust", "r": 25, "lo": 64, "hi": 68 },
+      { "a": "Mt. Moon Square (Clearing)", "m": "Dark Grass", "r": 25, "lo": 64, "hi": 68 },
+      { "a": "Mt. Moon Square (Clearing)", "m": "Rustling / Dust", "r": 25, "lo": 64, "hi": 68 },
+      { "a": "Mt. Moon Square", "m": "Grass", "r": 20, "lo": 63, "hi": 67 },
+      { "a": "Mt. Moon Square (Clearing)", "m": "Grass", "r": 20, "lo": 63, "hi": 67 }
+    ],
+    "Cloyster": [
+      { "a": "Seafoam Islands (1F)", "m": "Rippling Rod", "r": 44, "lo": 65, "hi": 69 },
+      { "a": "Seafoam Islands (1F)", "m": "Super Rod", "r": 44, "lo": 64, "hi": 68 },
+      { "a": "Seafoam Islands (B1F)", "m": "Rippling Rod", "r": 44, "lo": 65, "hi": 69 },
+      { "a": "Seafoam Islands (B1F)", "m": "Super Rod", "r": 44, "lo": 64, "hi": 68 },
+      { "a": "Seafoam Islands (B2F)", "m": "Rippling Rod", "r": 44, "lo": 66, "hi": 70 },
+      { "a": "Seafoam Islands (B2F)", "m": "Super Rod", "r": 44, "lo": 65, "hi": 69 }
+    ],
+    "Coalossal": [{ "a": "Kanto Hidden Grotto", "m": "Hidden Grotto", "r": 20, "lo": 58, "hi": 62 }],
+    "Cradily": [{ "a": "Mt. Moon (B1F)", "m": "Grass", "r": 10, "lo": 63, "hi": 67 }],
+    "Crawdaunt": [
+      { "a": "Route 4", "m": "Rippling Rod", "r": 41, "lo": 62, "hi": 66 },
+      { "a": "Route 4", "m": "Super Rod", "r": 41, "lo": 61, "hi": 65 },
+      { "a": "Route 6", "m": "Rippling Rod", "r": 15, "lo": 62, "hi": 66 },
+      { "a": "Fuchsia City (Pond)", "m": "Super Rod", "r": 5, "lo": 62, "hi": 66 }
+    ],
+    "Crobat": [
+      { "a": "Seafoam Islands (B3F)", "m": "Rippling Surf", "r": 64, "lo": 66, "hi": 70 },
+      { "a": "Seafoam Islands (B3F)", "m": "Surf", "r": 64, "lo": 65, "hi": 69 },
+      { "a": "Seafoam Islands (B2F)", "m": "Rippling Surf", "r": 31, "lo": 66, "hi": 70 },
+      { "a": "Seafoam Islands (B2F)", "m": "Surf", "r": 31, "lo": 65, "hi": 69 },
+      { "a": "Cerulean Cave (1F)", "m": "Grass", "r": 25, "lo": 69, "hi": 73 },
+      { "a": "Mt. Moon (B1F)", "m": "Dark Grass", "r": 25, "lo": 64, "hi": 68 }
+    ],
+    "Cryogonal": [
+      { "a": "Seafoam Islands (B4F / Articuno Cavern)", "m": "Rippling Surf", "r": 64, "lo": 67, "hi": 71 },
+      { "a": "Seafoam Islands (B4F / Articuno Cavern)", "m": "Surf", "r": 64, "lo": 66, "hi": 70 },
+      { "a": "Seafoam Islands (B3F)", "m": "Grass", "r": 14, "lo": 65, "hi": 69 },
+      { "a": "Seafoam Islands (B4F / Articuno Cavern)", "m": "Dark Grass", "r": 14, "lo": 67, "hi": 71 },
+      { "a": "Seafoam Islands (B4F / Articuno Cavern)", "m": "Grass", "r": 14, "lo": 66, "hi": 70 },
+      { "a": "Seafoam Islands (B4F / Articuno Cavern)", "m": "Rustling / Dust", "r": 14, "lo": 67, "hi": 71 }
+    ],
+    "Cyclizar": [
+      { "a": "Route 16 (East / Celadon)", "m": "Rustling / Dust", "r": 10, "lo": 63, "hi": 67 },
+      { "a": "Route 16 (West)", "m": "Rustling / Dust", "r": 10, "lo": 63, "hi": 67 },
+      { "a": "Route 17 (Cycling Road)", "m": "Grass", "r": 10, "lo": 63, "hi": 67 }
+    ],
+    "Dewgong": [
+      { "a": "Seafoam Islands (1F)", "m": "Rippling Surf", "r": 64, "lo": 65, "hi": 69 },
+      { "a": "Seafoam Islands (1F)", "m": "Surf", "r": 64, "lo": 64, "hi": 68 },
+      { "a": "Seafoam Islands (B1F)", "m": "Rippling Surf", "r": 64, "lo": 65, "hi": 69 },
+      { "a": "Seafoam Islands (B1F)", "m": "Surf", "r": 64, "lo": 64, "hi": 68 },
+      { "a": "Seafoam Islands (B2F)", "m": "Rippling Surf", "r": 64, "lo": 66, "hi": 70 },
+      { "a": "Seafoam Islands (B2F)", "m": "Surf", "r": 64, "lo": 65, "hi": 69 }
+    ],
+    "Diglett": [
+      { "a": "Diglett's Cave", "m": "Dark Grass", "r": 39, "lo": 63, "hi": 67 },
+      { "a": "Diglett's Cave", "m": "Rustling / Dust", "r": 39, "lo": 63, "hi": 67 },
+      { "a": "Diglett's Cave", "m": "Grass", "r": 30, "lo": 62, "hi": 66 }
+    ],
+    "Ditto": [
+      { "a": "Cerulean Cave (B1F / Mewtwo Sanctum)", "m": "Dark Grass", "r": 14, "lo": 71, "hi": 75 },
+      { "a": "Cerulean Cave (B1F / Mewtwo Sanctum)", "m": "Grass", "r": 14, "lo": 70, "hi": 74 },
+      { "a": "Cerulean Cave (B1F / Mewtwo Sanctum)", "m": "Rustling / Dust", "r": 14, "lo": 71, "hi": 75 },
+      { "a": "Cerulean Cave (2F)", "m": "Grass", "r": 10, "lo": 70, "hi": 74 },
+      { "a": "Route 14", "m": "Grass", "r": 10, "lo": 63, "hi": 67 },
+      { "a": "Route 15", "m": "Grass", "r": 10, "lo": 63, "hi": 67 }
+    ],
+    "Dodrio": [
+      { "a": "Route 17 (Cycling Road)", "m": "Dark Grass", "r": 24, "lo": 64, "hi": 68 },
+      { "a": "Route 17 (Cycling Road)", "m": "Rustling / Dust", "r": 24, "lo": 64, "hi": 68 },
+      { "a": "Route 18", "m": "Dark Grass", "r": 24, "lo": 64, "hi": 68 },
+      { "a": "Route 18", "m": "Rustling / Dust", "r": 24, "lo": 64, "hi": 68 },
+      { "a": "Kanto Hidden Grotto", "m": "Hidden Grotto", "r": 20, "lo": 58, "hi": 62 },
+      { "a": "Route 17 (Cycling Road)", "m": "Grass", "r": 20, "lo": 63, "hi": 67 }
+    ],
+    "Dondozo": [
+      { "a": "Cinnabar Island (Waters)", "m": "Rippling Rod", "r": 5, "lo": 65, "hi": 69 },
+      { "a": "Route 19 (Sea)", "m": "Rippling Rod", "r": 5, "lo": 64, "hi": 68 },
+      { "a": "Vermilion City (Harbor)", "m": "Rippling Rod", "r": 5, "lo": 62, "hi": 66 }
+    ],
+    "Dragalge": [
+      { "a": "Celadon City (Pond)", "m": "Rippling Rod", "r": 5, "lo": 62, "hi": 66 },
+      { "a": "Celadon City (Pond)", "m": "Rippling Surf", "r": 5, "lo": 62, "hi": 66 }
+    ],
+    "Dragonite": [
+      { "a": "Route 21 (Sea)", "m": "Rippling Surf", "r": 31, "lo": 65, "hi": 69 },
+      { "a": "Route 21 (Sea)", "m": "Surf", "r": 31, "lo": 64, "hi": 68 },
+      { "a": "Kanto Hidden Grotto", "m": "Hidden Grotto", "r": 20, "lo": 58, "hi": 62 },
+      { "a": "Route 21 (Sea)", "m": "Rippling Rod", "r": 15, "lo": 65, "hi": 69 },
+      { "a": "Cerulean Cave (B1F / Mewtwo Sanctum)", "m": "Dark Grass", "r": 11, "lo": 71, "hi": 75 },
+      { "a": "Cerulean Cave (B1F / Mewtwo Sanctum)", "m": "Grass", "r": 11, "lo": 70, "hi": 74 }
+    ],
+    "Drapion": [{ "a": "Route 9", "m": "Dark Grass", "r": 15, "lo": 57, "hi": 61 }],
+    "Drednaw": [
+      { "a": "Route 6", "m": "Rippling Rod", "r": 41, "lo": 62, "hi": 66 },
+      { "a": "Route 6", "m": "Super Rod", "r": 41, "lo": 61, "hi": 65 }
+    ],
+    "Drowzee": [{ "a": "Route 11", "m": "Rustling / Dust", "r": 5, "lo": 63, "hi": 67 }],
+    "Dugtrio": [
+      { "a": "Diglett's Cave", "m": "Dark Grass", "r": 35, "lo": 63, "hi": 67 },
+      { "a": "Diglett's Cave", "m": "Rustling / Dust", "r": 35, "lo": 63, "hi": 67 },
+      { "a": "Diglett's Cave", "m": "Grass", "r": 30, "lo": 62, "hi": 66 },
+      { "a": "Route 2 (South / Diglett Exit)", "m": "Dark Grass", "r": 14, "lo": 61, "hi": 65 },
+      { "a": "Route 2 (South / Diglett Exit)", "m": "Rustling / Dust", "r": 14, "lo": 61, "hi": 65 },
+      { "a": "Route 11", "m": "Grass", "r": 10, "lo": 62, "hi": 66 }
+    ],
+    "Eevee": [{ "a": "Route 25 (Cerulean Cape)", "m": "Rustling / Dust", "r": 5, "lo": 63, "hi": 67 }],
+    "Eiscue": [
+      { "a": "Seafoam Islands (1F)", "m": "Rippling Surf", "r": 31, "lo": 65, "hi": 69 },
+      { "a": "Seafoam Islands (1F)", "m": "Surf", "r": 31, "lo": 64, "hi": 68 },
+      { "a": "Seafoam Islands (1F)", "m": "Rippling Rod", "r": 15, "lo": 65, "hi": 69 },
+      { "a": "Seafoam Islands (B3F)", "m": "Rippling Rod", "r": 15, "lo": 66, "hi": 70 },
+      { "a": "Seafoam Islands (1F)", "m": "Grass", "r": 11, "lo": 64, "hi": 68 },
+      { "a": "Seafoam Islands (B1F)", "m": "Grass", "r": 11, "lo": 64, "hi": 68 }
+    ],
+    "Electabuzz": [
+      { "a": "Route 9", "m": "Dark Grass", "r": 20, "lo": 57, "hi": 61 },
+      { "a": "Route 10 (North / Power Plant)", "m": "Grass", "r": 14, "lo": 56, "hi": 60 },
+      { "a": "Route 10 (North / Power Plant)", "m": "Dark Grass", "r": 11, "lo": 57, "hi": 61 },
+      { "a": "Route 10 (North / Power Plant)", "m": "Rustling / Dust", "r": 11, "lo": 57, "hi": 61 },
+      { "a": "Route 9", "m": "Grass", "r": 10, "lo": 56, "hi": 60 }
+    ],
+    "Electivire": [
+      { "a": "Kanto Hidden Grotto", "m": "Hidden Grotto", "r": 20, "lo": 58, "hi": 62 },
+      { "a": "Cerulean Cave (2F)", "m": "Dark Grass", "r": 11, "lo": 71, "hi": 75 },
+      { "a": "Cerulean Cave (2F)", "m": "Rustling / Dust", "r": 11, "lo": 71, "hi": 75 },
+      { "a": "Cerulean Cave (2F)", "m": "Grass", "r": 10, "lo": 70, "hi": 74 }
+    ],
+    "Electrode": [
+      { "a": "Route 10 (North / Power Plant)", "m": "Grass", "r": 25, "lo": 56, "hi": 60 },
+      { "a": "Route 10 (North / Power Plant)", "m": "Dark Grass", "r": 24, "lo": 57, "hi": 61 },
+      { "a": "Route 10 (North / Power Plant)", "m": "Rustling / Dust", "r": 24, "lo": 57, "hi": 61 },
+      { "a": "Route 10 (South / Rock Tunnel)", "m": "Dark Grass", "r": 10, "lo": 57, "hi": 61 },
+      { "a": "Route 10 (South / Rock Tunnel)", "m": "Grass", "r": 10, "lo": 56, "hi": 60 },
+      { "a": "Route 11", "m": "Dark Grass", "r": 10, "lo": 63, "hi": 67 }
+    ],
+    "Empoleon": [{ "a": "Western Channel", "m": "Rippling Surf", "r": 5, "lo": 65, "hi": 69 }],
+    "Espeon": [
+      { "a": "Route 7", "m": "Rustling / Dust", "r": 15, "lo": 63, "hi": 67 },
+      { "a": "Mt. Moon Square (Clearing)", "m": "Grass", "r": 10, "lo": 63, "hi": 67 },
+      { "a": "Mt. Moon Square", "m": "Rustling / Dust", "r": 5, "lo": 64, "hi": 68 }
+    ],
+    "Excadrill": [{ "a": "Diglett's Cave", "m": "Dark Grass", "r": 5, "lo": 63, "hi": 67 }],
+    "Exeggutor": [
+      { "a": "Route 24 (Nugget Bridge)", "m": "Dark Grass", "r": 25, "lo": 63, "hi": 67 },
+      { "a": "Route 24 (Nugget Bridge)", "m": "Grass", "r": 25, "lo": 62, "hi": 66 },
+      { "a": "Route 24 (Nugget Bridge)", "m": "Rustling / Dust", "r": 25, "lo": 63, "hi": 67 },
+      { "a": "Route 21 (Sea)", "m": "Grass", "r": 22, "lo": 64, "hi": 68 },
+      { "a": "Route 21 (Sea)", "m": "Dark Grass", "r": 21, "lo": 65, "hi": 69 },
+      { "a": "Pal Park (Fuchsia Sanctuary)", "m": "Dark Grass", "r": 11, "lo": 67, "hi": 71 }
+    ],
+    "Farfetch'd": [
+      { "a": "Route 12 (Silence Bridge)", "m": "Grass", "r": 14, "lo": 62, "hi": 66 },
+      { "a": "Route 6", "m": "Grass", "r": 14, "lo": 61, "hi": 65 },
+      { "a": "Route 12 (Silence Bridge)", "m": "Dark Grass", "r": 11, "lo": 63, "hi": 67 },
+      { "a": "Route 12 (Silence Bridge)", "m": "Rustling / Dust", "r": 11, "lo": 63, "hi": 67 },
+      { "a": "Route 6", "m": "Dark Grass", "r": 11, "lo": 62, "hi": 66 },
+      { "a": "Route 6", "m": "Rustling / Dust", "r": 11, "lo": 62, "hi": 66 }
+    ],
+    "Farigiraf": [{ "a": "Route 2 (South / Diglett Exit)", "m": "Rustling / Dust", "r": 5, "lo": 61, "hi": 65 }],
+    "Fearow": [
+      { "a": "Route 16 (East / Celadon)", "m": "Dark Grass", "r": 25, "lo": 63, "hi": 67 },
+      { "a": "Route 16 (East / Celadon)", "m": "Rustling / Dust", "r": 25, "lo": 63, "hi": 67 },
+      { "a": "Route 16 (West)", "m": "Dark Grass", "r": 25, "lo": 63, "hi": 67 },
+      { "a": "Route 16 (West)", "m": "Rustling / Dust", "r": 25, "lo": 63, "hi": 67 },
+      { "a": "Route 17 (Cycling Road)", "m": "Dark Grass", "r": 25, "lo": 64, "hi": 68 },
+      { "a": "Route 17 (Cycling Road)", "m": "Rustling / Dust", "r": 25, "lo": 64, "hi": 68 }
+    ],
+    "Flareon": [{ "a": "Kanto Hidden Grotto", "m": "Hidden Grotto", "r": 20, "lo": 58, "hi": 62 }],
+    "Floatzel": [{ "a": "Route 4", "m": "Rippling Rod", "r": 15, "lo": 62, "hi": 66 }],
+    "Froslass": [
+      { "a": "Seafoam Islands (Shore)", "m": "Grass", "r": 14, "lo": 64, "hi": 68 },
+      { "a": "Seafoam Islands (1F)", "m": "Dark Grass", "r": 11, "lo": 65, "hi": 69 },
+      { "a": "Seafoam Islands (1F)", "m": "Grass", "r": 11, "lo": 64, "hi": 68 },
+      { "a": "Seafoam Islands (1F)", "m": "Rustling / Dust", "r": 11, "lo": 65, "hi": 69 },
+      { "a": "Seafoam Islands (Shore)", "m": "Dark Grass", "r": 11, "lo": 65, "hi": 69 },
+      { "a": "Seafoam Islands (Shore)", "m": "Rustling / Dust", "r": 11, "lo": 65, "hi": 69 }
+    ],
+    "Frosmoth": [
+      { "a": "Seafoam Islands (B3F)", "m": "Grass", "r": 25, "lo": 65, "hi": 69 },
+      { "a": "Seafoam Islands (B4F / Articuno Cavern)", "m": "Grass", "r": 25, "lo": 66, "hi": 70 },
+      { "a": "Seafoam Islands (B3F)", "m": "Dark Grass", "r": 24, "lo": 66, "hi": 70 },
+      { "a": "Seafoam Islands (B3F)", "m": "Rustling / Dust", "r": 24, "lo": 66, "hi": 70 },
+      { "a": "Seafoam Islands (B4F / Articuno Cavern)", "m": "Dark Grass", "r": 24, "lo": 67, "hi": 71 },
+      { "a": "Seafoam Islands (B4F / Articuno Cavern)", "m": "Rustling / Dust", "r": 24, "lo": 67, "hi": 71 }
+    ],
+    "Furfrou": [{ "a": "Route 5", "m": "Rustling / Dust", "r": 16, "lo": 62, "hi": 66 }],
+    "Furret": [
+      { "a": "Route 1", "m": "Dark Grass", "r": 14, "lo": 61, "hi": 65 },
+      { "a": "Route 1", "m": "Rustling / Dust", "r": 14, "lo": 61, "hi": 65 },
+      { "a": "Route 1", "m": "Grass", "r": 10, "lo": 60, "hi": 64 }
+    ],
+    "Garchomp": [{ "a": "Diglett's Cave", "m": "Rustling / Dust", "r": 5, "lo": 63, "hi": 67 }],
+    "Gengar": [
+      { "a": "Cerulean Cave (B1F / Mewtwo Sanctum)", "m": "Dark Grass", "r": 25, "lo": 71, "hi": 75 },
+      { "a": "Cerulean Cave (B1F / Mewtwo Sanctum)", "m": "Grass", "r": 25, "lo": 70, "hi": 74 },
+      { "a": "Cerulean Cave (B1F / Mewtwo Sanctum)", "m": "Rustling / Dust", "r": 25, "lo": 71, "hi": 75 },
+      { "a": "Route 8", "m": "Dark Grass", "r": 25, "lo": 63, "hi": 67 },
+      { "a": "Route 8", "m": "Rustling / Dust", "r": 25, "lo": 63, "hi": 67 },
+      { "a": "Route 8", "m": "Grass", "r": 20, "lo": 62, "hi": 66 }
+    ],
+    "Glalie": [
+      { "a": "Seafoam Islands (Shore)", "m": "Rippling Surf", "r": 31, "lo": 65, "hi": 69 },
+      { "a": "Seafoam Islands (Shore)", "m": "Surf", "r": 31, "lo": 64, "hi": 68 },
+      { "a": "Seafoam Islands (Shore)", "m": "Dark Grass", "r": 25, "lo": 65, "hi": 69 },
+      { "a": "Seafoam Islands (Shore)", "m": "Grass", "r": 25, "lo": 64, "hi": 68 },
+      { "a": "Seafoam Islands (Shore)", "m": "Rustling / Dust", "r": 25, "lo": 65, "hi": 69 },
+      { "a": "Seafoam Islands (1F)", "m": "Dark Grass", "r": 14, "lo": 65, "hi": 69 }
+    ],
+    "Gloom": [
+      { "a": "Route 12 (Silence Bridge)", "m": "Dark Grass", "r": 25, "lo": 63, "hi": 67 },
+      { "a": "Route 12 (Silence Bridge)", "m": "Grass", "r": 25, "lo": 62, "hi": 66 },
+      { "a": "Route 12 (Silence Bridge)", "m": "Rustling / Dust", "r": 25, "lo": 63, "hi": 67 },
+      { "a": "Route 24 (Nugget Bridge)", "m": "Grass", "r": 25, "lo": 62, "hi": 66 },
+      { "a": "Route 25 (Cerulean Cape)", "m": "Grass", "r": 25, "lo": 62, "hi": 66 },
+      { "a": "Route 24 (Nugget Bridge)", "m": "Dark Grass", "r": 24, "lo": 63, "hi": 67 }
+    ],
+    "Golbat": [
+      { "a": "Mt. Moon (1F)", "m": "Dark Grass", "r": 25, "lo": 63, "hi": 67 },
+      { "a": "Mt. Moon (1F)", "m": "Rustling / Dust", "r": 25, "lo": 63, "hi": 67 },
+      { "a": "Rock Tunnel (1F)", "m": "Dark Grass", "r": 25, "lo": 63, "hi": 67 },
+      { "a": "Rock Tunnel (1F)", "m": "Rustling / Dust", "r": 25, "lo": 63, "hi": 67 },
+      { "a": "Seafoam Islands (1F)", "m": "Dark Grass", "r": 25, "lo": 65, "hi": 69 },
+      { "a": "Seafoam Islands (1F)", "m": "Grass", "r": 25, "lo": 64, "hi": 68 }
+    ],
+    "Golduck": [
+      { "a": "Route 24 (Nugget Bridge)", "m": "Rippling Surf", "r": 64, "lo": 63, "hi": 67 },
+      { "a": "Route 24 (Nugget Bridge)", "m": "Surf", "r": 64, "lo": 62, "hi": 66 },
+      { "a": "Route 25 (Cerulean Cape)", "m": "Rippling Surf", "r": 64, "lo": 63, "hi": 67 },
+      { "a": "Route 25 (Cerulean Cape)", "m": "Surf", "r": 64, "lo": 62, "hi": 66 },
+      { "a": "Cerulean City (Waters)", "m": "Surf", "r": 60, "lo": 61, "hi": 65 },
+      { "a": "Cerulean Cave (1F)", "m": "Rippling Surf", "r": 34, "lo": 70, "hi": 74 }
+    ],
+    "Golem": [
+      { "a": "Route 9", "m": "Rustling / Dust", "r": 30, "lo": 57, "hi": 61 },
+      { "a": "Rock Tunnel (B1F)", "m": "Dark Grass", "r": 24, "lo": 64, "hi": 68 },
+      { "a": "Rock Tunnel (B1F)", "m": "Rustling / Dust", "r": 24, "lo": 64, "hi": 68 },
+      { "a": "Kanto Hidden Grotto", "m": "Hidden Grotto", "r": 20, "lo": 58, "hi": 62 },
+      { "a": "Rock Tunnel (B1F)", "m": "Grass", "r": 20, "lo": 63, "hi": 67 },
+      { "a": "Route 9", "m": "Dark Grass", "r": 20, "lo": 57, "hi": 61 }
+    ],
+    "Gorebyss": [{ "a": "Western Channel", "m": "Rippling Rod", "r": 5, "lo": 65, "hi": 69 }],
+    "Granbull": [
+      { "a": "Route 5", "m": "Rustling / Dust", "r": 30, "lo": 62, "hi": 66 },
+      { "a": "Route 5", "m": "Dark Grass", "r": 20, "lo": 62, "hi": 66 },
+      { "a": "Route 5", "m": "Grass", "r": 10, "lo": 61, "hi": 65 }
+    ],
+    "Graveler": [
+      { "a": "Rock Tunnel (1F)", "m": "Grass", "r": 30, "lo": 62, "hi": 66 },
+      { "a": "Rock Tunnel (1F)", "m": "Dark Grass", "r": 24, "lo": 63, "hi": 67 },
+      { "a": "Rock Tunnel (1F)", "m": "Rustling / Dust", "r": 24, "lo": 63, "hi": 67 },
+      { "a": "Mt. Moon (1F)", "m": "Dark Grass", "r": 14, "lo": 63, "hi": 67 },
+      { "a": "Mt. Moon (1F)", "m": "Rustling / Dust", "r": 14, "lo": 63, "hi": 67 },
+      { "a": "Mt. Moon (B1F)", "m": "Dark Grass", "r": 14, "lo": 64, "hi": 68 }
+    ],
+    "Grimmsnarl": [{ "a": "Route 7", "m": "Rustling / Dust", "r": 15, "lo": 63, "hi": 67 }],
+    "Gyarados": [
+      { "a": "Cinnabar Island (Waters)", "m": "Rippling Surf", "r": 60, "lo": 65, "hi": 69 },
+      { "a": "Cerulean Cave (1F)", "m": "Super Rod", "r": 56, "lo": 69, "hi": 73 },
+      { "a": "Cerulean Cave (B1F / Mewtwo Sanctum)", "m": "Super Rod", "r": 56, "lo": 70, "hi": 74 },
+      { "a": "Pal Park (Fuchsia Sanctuary)", "m": "Super Rod", "r": 56, "lo": 66, "hi": 70 },
+      { "a": "Celadon City (Pond)", "m": "Rippling Rod", "r": 40, "lo": 62, "hi": 66 },
+      { "a": "Celadon City (Pond)", "m": "Super Rod", "r": 40, "lo": 61, "hi": 65 }
+    ],
+    "Haunter": [
+      { "a": "Route 8", "m": "Dark Grass", "r": 10, "lo": 63, "hi": 67 },
+      { "a": "Route 8", "m": "Grass", "r": 10, "lo": 62, "hi": 66 }
+    ],
+    "Heracross": [
+      { "a": "Route 2 (North)", "m": "Rustling / Dust", "r": 5, "lo": 61, "hi": 65 },
+      { "a": "Viridian Forest", "m": "Rustling / Dust", "r": 5, "lo": 62, "hi": 66 }
+    ],
+    "Honchkrow": [{ "a": "Route 7", "m": "Grass", "r": 10, "lo": 62, "hi": 66 }],
+    "Houndoom": [
+      { "a": "Kanto Hidden Grotto", "m": "Hidden Grotto", "r": 20, "lo": 58, "hi": 62 },
+      { "a": "Route 5", "m": "Grass", "r": 20, "lo": 61, "hi": 65 },
+      { "a": "Route 5", "m": "Dark Grass", "r": 15, "lo": 62, "hi": 66 },
+      { "a": "Route 7", "m": "Dark Grass", "r": 15, "lo": 63, "hi": 67 },
+      { "a": "Route 7", "m": "Grass", "r": 10, "lo": 62, "hi": 66 },
+      { "a": "Route 8", "m": "Grass", "r": 10, "lo": 62, "hi": 66 }
+    ],
+    "Huntail": [{ "a": "Western Channel", "m": "Rippling Rod", "r": 15, "lo": 65, "hi": 69 }],
+    "Hypno": [
+      { "a": "Route 11", "m": "Dark Grass", "r": 14, "lo": 63, "hi": 67 },
+      { "a": "Route 11", "m": "Rustling / Dust", "r": 14, "lo": 63, "hi": 67 },
+      { "a": "Route 11", "m": "Grass", "r": 10, "lo": 62, "hi": 66 }
+    ],
+    "Jolteon": [
+      { "a": "Route 10 (North / Power Plant)", "m": "Dark Grass", "r": 11, "lo": 57, "hi": 61 },
+      { "a": "Route 10 (North / Power Plant)", "m": "Grass", "r": 11, "lo": 56, "hi": 60 },
+      { "a": "Route 10 (North / Power Plant)", "m": "Rustling / Dust", "r": 11, "lo": 57, "hi": 61 }
+    ],
+    "Jynx": [
+      { "a": "Seafoam Islands (B4F / Articuno Cavern)", "m": "Dark Grass", "r": 25, "lo": 67, "hi": 71 },
+      { "a": "Seafoam Islands (B4F / Articuno Cavern)", "m": "Grass", "r": 25, "lo": 66, "hi": 70 },
+      { "a": "Seafoam Islands (B4F / Articuno Cavern)", "m": "Rustling / Dust", "r": 25, "lo": 67, "hi": 71 },
+      { "a": "Seafoam Islands (Shore)", "m": "Grass", "r": 25, "lo": 64, "hi": 68 },
+      { "a": "Seafoam Islands (Shore)", "m": "Dark Grass", "r": 24, "lo": 65, "hi": 69 },
+      { "a": "Seafoam Islands (Shore)", "m": "Rustling / Dust", "r": 24, "lo": 65, "hi": 69 }
+    ],
+    "Kabutops": [
+      { "a": "Vermilion City (Harbor)", "m": "Surf", "r": 60, "lo": 61, "hi": 65 },
+      { "a": "Western Channel", "m": "Surf", "r": 60, "lo": 64, "hi": 68 },
+      { "a": "Route 24 (Nugget Bridge)", "m": "Rippling Rod", "r": 41, "lo": 63, "hi": 67 },
+      { "a": "Route 24 (Nugget Bridge)", "m": "Super Rod", "r": 41, "lo": 62, "hi": 66 },
+      { "a": "Route 19 (Sea)", "m": "Rippling Rod", "r": 40, "lo": 64, "hi": 68 },
+      { "a": "Route 19 (Sea)", "m": "Super Rod", "r": 40, "lo": 63, "hi": 67 }
+    ],
+    "Kadabra": [
+      { "a": "Route 24 (Nugget Bridge)", "m": "Dark Grass", "r": 11, "lo": 63, "hi": 67 },
+      { "a": "Route 24 (Nugget Bridge)", "m": "Grass", "r": 11, "lo": 62, "hi": 66 },
+      { "a": "Route 24 (Nugget Bridge)", "m": "Rustling / Dust", "r": 11, "lo": 63, "hi": 67 },
+      { "a": "Route 25 (Cerulean Cape)", "m": "Dark Grass", "r": 11, "lo": 63, "hi": 67 },
+      { "a": "Route 25 (Cerulean Cape)", "m": "Grass", "r": 11, "lo": 62, "hi": 66 },
+      { "a": "Route 25 (Cerulean Cape)", "m": "Rustling / Dust", "r": 11, "lo": 63, "hi": 67 }
+    ],
+    "Kangaskhan": [
+      { "a": "Pal Park (Fuchsia Sanctuary)", "m": "Grass", "r": 25, "lo": 66, "hi": 70 },
+      { "a": "Rock Tunnel (1F)", "m": "Dark Grass", "r": 10, "lo": 63, "hi": 67 },
+      { "a": "Rock Tunnel (1F)", "m": "Grass", "r": 10, "lo": 62, "hi": 66 },
+      { "a": "Rock Tunnel (B1F)", "m": "Dark Grass", "r": 10, "lo": 64, "hi": 68 },
+      { "a": "Rock Tunnel (B1F)", "m": "Grass", "r": 10, "lo": 63, "hi": 67 },
+      { "a": "Route 15", "m": "Grass", "r": 10, "lo": 63, "hi": 67 }
+    ],
+    "Kilowattrel": [
+      { "a": "Route 9", "m": "Rustling / Dust", "r": 15, "lo": 57, "hi": 61 },
+      { "a": "Route 17 (Cycling Road)", "m": "Rustling / Dust", "r": 10, "lo": 64, "hi": 68 }
+    ],
+    "Kingdra": [
+      { "a": "Cerulean Cave (1F)", "m": "Rippling Rod", "r": 44, "lo": 70, "hi": 74 },
+      { "a": "Cerulean Cave (1F)", "m": "Super Rod", "r": 44, "lo": 69, "hi": 73 },
+      { "a": "Cerulean Cave (B1F / Mewtwo Sanctum)", "m": "Rippling Rod", "r": 44, "lo": 71, "hi": 75 },
+      { "a": "Cerulean Cave (B1F / Mewtwo Sanctum)", "m": "Super Rod", "r": 44, "lo": 70, "hi": 74 },
+      { "a": "Pal Park (Fuchsia Sanctuary)", "m": "Rippling Rod", "r": 44, "lo": 67, "hi": 71 },
+      { "a": "Pal Park (Fuchsia Sanctuary)", "m": "Super Rod", "r": 44, "lo": 66, "hi": 70 }
+    ],
+    "Kingler": [
+      { "a": "Route 13", "m": "Rippling Rod", "r": 44, "lo": 63, "hi": 67 },
+      { "a": "Route 13", "m": "Super Rod", "r": 44, "lo": 62, "hi": 66 },
+      { "a": "Route 12 (Silence Bridge)", "m": "Rippling Rod", "r": 41, "lo": 63, "hi": 67 },
+      { "a": "Route 12 (Silence Bridge)", "m": "Super Rod", "r": 41, "lo": 62, "hi": 66 },
+      { "a": "Cinnabar Island (Waters)", "m": "Super Rod", "r": 40, "lo": 64, "hi": 68 },
+      { "a": "Pallet Town (Waters)", "m": "Super Rod", "r": 40, "lo": 60, "hi": 64 }
+    ],
+    "Kleavor": [{ "a": "Viridian Forest", "m": "Dark Grass", "r": 5, "lo": 62, "hi": 66 }],
+    "Klinklang": [{ "a": "Route 10 (South / Rock Tunnel)", "m": "Rustling / Dust", "r": 5, "lo": 57, "hi": 61 }],
+    "Krookodile": [{ "a": "Route 16 (West)", "m": "Rustling / Dust", "r": 5, "lo": 63, "hi": 67 }],
+    "Lanturn": [
+      { "a": "Route 25 (Cerulean Cape)", "m": "Rippling Rod", "r": 41, "lo": 63, "hi": 67 },
+      { "a": "Route 25 (Cerulean Cape)", "m": "Super Rod", "r": 41, "lo": 62, "hi": 66 },
+      { "a": "Route 25 (Cerulean Cape)", "m": "Rippling Surf", "r": 31, "lo": 63, "hi": 67 },
+      { "a": "Route 25 (Cerulean Cape)", "m": "Surf", "r": 31, "lo": 62, "hi": 66 },
+      { "a": "Seafoam Islands (B1F)", "m": "Rippling Surf", "r": 31, "lo": 65, "hi": 69 },
+      { "a": "Seafoam Islands (B1F)", "m": "Surf", "r": 31, "lo": 64, "hi": 68 }
+    ],
+    "Lapras": [
+      { "a": "Pal Park (Fuchsia Sanctuary)", "m": "Surf", "r": 66, "lo": 66, "hi": 70 },
+      { "a": "Pallet Town (Waters)", "m": "Rippling Surf", "r": 60, "lo": 61, "hi": 65 },
+      { "a": "Route 13", "m": "Rippling Surf", "r": 60, "lo": 63, "hi": 67 },
+      { "a": "Route 19 (Sea)", "m": "Rippling Surf", "r": 60, "lo": 64, "hi": 68 },
+      { "a": "Cerulean City (Waters)", "m": "Rippling Surf", "r": 30, "lo": 62, "hi": 66 },
+      { "a": "Kanto Hidden Grotto", "m": "Hidden Grotto", "r": 20, "lo": 58, "hi": 62 }
+    ],
+    "Ledian": [{ "a": "Route 2 (North)", "m": "Grass", "r": 10, "lo": 60, "hi": 64 }],
+    "Lickitung": [{ "a": "Route 2 (South / Diglett Exit)", "m": "Grass", "r": 10, "lo": 60, "hi": 64 }],
+    "Lunatone": [
+      { "a": "Mt. Moon Square (Clearing)", "m": "Dark Grass", "r": 14, "lo": 64, "hi": 68 },
+      { "a": "Mt. Moon Square (Clearing)", "m": "Rustling / Dust", "r": 14, "lo": 64, "hi": 68 },
+      { "a": "Mt. Moon Square", "m": "Dark Grass", "r": 11, "lo": 64, "hi": 68 },
+      { "a": "Mt. Moon Square", "m": "Rustling / Dust", "r": 11, "lo": 64, "hi": 68 },
+      { "a": "Mt. Moon (1F)", "m": "Grass", "r": 10, "lo": 62, "hi": 66 },
+      { "a": "Mt. Moon Square", "m": "Grass", "r": 10, "lo": 63, "hi": 67 }
+    ],
+    "Mabosstiff": [{ "a": "Route 5", "m": "Dark Grass", "r": 15, "lo": 62, "hi": 66 }],
+    "Machamp": [
+      { "a": "Cerulean Cave (2F)", "m": "Dark Grass", "r": 24, "lo": 71, "hi": 75 },
+      { "a": "Cerulean Cave (2F)", "m": "Rustling / Dust", "r": 24, "lo": 71, "hi": 75 },
+      { "a": "Cerulean Cave (2F)", "m": "Grass", "r": 20, "lo": 70, "hi": 74 },
+      { "a": "Cerulean Cave (1F)", "m": "Dark Grass", "r": 14, "lo": 70, "hi": 74 },
+      { "a": "Cerulean Cave (1F)", "m": "Grass", "r": 14, "lo": 69, "hi": 73 },
+      { "a": "Cerulean Cave (1F)", "m": "Rustling / Dust", "r": 14, "lo": 70, "hi": 74 }
+    ],
+    "Machoke": [
+      { "a": "Route 10 (South / Rock Tunnel)", "m": "Dark Grass", "r": 24, "lo": 57, "hi": 61 },
+      { "a": "Route 10 (South / Rock Tunnel)", "m": "Rustling / Dust", "r": 24, "lo": 57, "hi": 61 },
+      { "a": "Route 10 (South / Rock Tunnel)", "m": "Grass", "r": 20, "lo": 56, "hi": 60 },
+      { "a": "Rock Tunnel (1F)", "m": "Dark Grass", "r": 14, "lo": 63, "hi": 67 },
+      { "a": "Rock Tunnel (1F)", "m": "Rustling / Dust", "r": 14, "lo": 63, "hi": 67 },
+      { "a": "Rock Tunnel (1F)", "m": "Grass", "r": 10, "lo": 62, "hi": 66 }
+    ],
+    "Magcargo": [
+      { "a": "Kanto Hidden Grotto", "m": "Hidden Grotto", "r": 20, "lo": 58, "hi": 62 },
+      { "a": "Route 17 (Cycling Road)", "m": "Dark Grass", "r": 10, "lo": 64, "hi": 68 },
+      { "a": "Route 17 (Cycling Road)", "m": "Grass", "r": 10, "lo": 63, "hi": 67 }
+    ],
+    "Magmortar": [
+      { "a": "Kanto Hidden Grotto", "m": "Hidden Grotto", "r": 20, "lo": 58, "hi": 62 },
+      { "a": "Cerulean Cave (2F)", "m": "Dark Grass", "r": 10, "lo": 71, "hi": 75 },
+      { "a": "Cerulean Cave (2F)", "m": "Grass", "r": 10, "lo": 70, "hi": 74 }
+    ],
+    "Magneton": [
+      { "a": "Route 10 (North / Power Plant)", "m": "Dark Grass", "r": 25, "lo": 57, "hi": 61 },
+      { "a": "Route 10 (North / Power Plant)", "m": "Grass", "r": 25, "lo": 56, "hi": 60 },
+      { "a": "Route 10 (North / Power Plant)", "m": "Rustling / Dust", "r": 25, "lo": 57, "hi": 61 },
+      { "a": "Route 10 (South / Rock Tunnel)", "m": "Dark Grass", "r": 25, "lo": 57, "hi": 61 },
+      { "a": "Route 10 (South / Rock Tunnel)", "m": "Rustling / Dust", "r": 25, "lo": 57, "hi": 61 },
+      { "a": "Route 10 (South / Rock Tunnel)", "m": "Grass", "r": 20, "lo": 56, "hi": 60 }
+    ],
+    "Magnezone": [
+      { "a": "Cerulean Cave (1F)", "m": "Dark Grass", "r": 11, "lo": 70, "hi": 74 },
+      { "a": "Cerulean Cave (1F)", "m": "Grass", "r": 11, "lo": 69, "hi": 73 },
+      { "a": "Cerulean Cave (1F)", "m": "Rustling / Dust", "r": 11, "lo": 70, "hi": 74 },
+      { "a": "Route 10 (North / Power Plant)", "m": "Dark Grass", "r": 5, "lo": 57, "hi": 61 },
+      { "a": "Route 10 (South / Rock Tunnel)", "m": "Dark Grass", "r": 5, "lo": 57, "hi": 61 },
+      { "a": "Route 11", "m": "Dark Grass", "r": 5, "lo": 63, "hi": 67 }
+    ],
+    "Mamoswine": [{ "a": "Seafoam Islands (B1F)", "m": "Rustling / Dust", "r": 5, "lo": 65, "hi": 69 }],
+    "Mantine": [
+      { "a": "Route 13", "m": "Super Rod", "r": 56, "lo": 62, "hi": 66 },
+      { "a": "Western Channel", "m": "Surf", "r": 30, "lo": 64, "hi": 68 },
+      { "a": "Route 13", "m": "Rippling Rod", "r": 16, "lo": 63, "hi": 67 },
+      { "a": "Cinnabar Island (Waters)", "m": "Surf", "r": 5, "lo": 64, "hi": 68 },
+      { "a": "Route 21 (Sea)", "m": "Rippling Surf", "r": 5, "lo": 65, "hi": 69 }
+    ],
+    "Marowak": [
+      { "a": "Rock Tunnel (B1F)", "m": "Grass", "r": 20, "lo": 63, "hi": 67 },
+      { "a": "Route 9", "m": "Dark Grass", "r": 15, "lo": 57, "hi": 61 },
+      { "a": "Rock Tunnel (1F)", "m": "Dark Grass", "r": 11, "lo": 63, "hi": 67 },
+      { "a": "Rock Tunnel (1F)", "m": "Rustling / Dust", "r": 11, "lo": 63, "hi": 67 },
+      { "a": "Rock Tunnel (B1F)", "m": "Dark Grass", "r": 11, "lo": 64, "hi": 68 },
+      { "a": "Rock Tunnel (B1F)", "m": "Rustling / Dust", "r": 11, "lo": 64, "hi": 68 }
+    ],
+    "Meowth": [
+      { "a": "Route 5", "m": "Grass", "r": 10, "lo": 61, "hi": 65 },
+      { "a": "Route 7", "m": "Grass", "r": 10, "lo": 62, "hi": 66 }
+    ],
+    "Metagross": [{ "a": "Cerulean Cave (B1F / Mewtwo Sanctum)", "m": "Dark Grass", "r": 25, "lo": 71, "hi": 75 }],
+    "Milotic": [
+      { "a": "Cerulean Cave (B1F / Mewtwo Sanctum)", "m": "Rippling Surf", "r": 60, "lo": 71, "hi": 75 },
+      { "a": "Pal Park (Fuchsia Sanctuary)", "m": "Rippling Surf", "r": 60, "lo": 67, "hi": 71 },
+      { "a": "Cerulean Cave (1F)", "m": "Rippling Rod", "r": 40, "lo": 70, "hi": 74 },
+      { "a": "Fuchsia City (Pond)", "m": "Rippling Rod", "r": 40, "lo": 63, "hi": 67 },
+      { "a": "Pal Park (Fuchsia Sanctuary)", "m": "Rippling Rod", "r": 40, "lo": 67, "hi": 71 },
+      { "a": "Kanto Hidden Grotto", "m": "Hidden Grotto", "r": 20, "lo": 58, "hi": 62 }
+    ],
+    "Miltank": [{ "a": "Route 18", "m": "Rustling / Dust", "r": 5, "lo": 64, "hi": 68 }],
+    "Minior": [
+      { "a": "Mt. Moon Square (Clearing)", "m": "Dark Grass", "r": 11, "lo": 64, "hi": 68 },
+      { "a": "Mt. Moon Square (Clearing)", "m": "Rustling / Dust", "r": 11, "lo": 64, "hi": 68 },
+      { "a": "Mt. Moon (B1F)", "m": "Grass", "r": 10, "lo": 63, "hi": 67 },
+      { "a": "Mt. Moon Square", "m": "Dark Grass", "r": 10, "lo": 64, "hi": 68 },
+      { "a": "Mt. Moon Square", "m": "Grass", "r": 10, "lo": 63, "hi": 67 },
+      { "a": "Mt. Moon Square (Clearing)", "m": "Grass", "r": 10, "lo": 63, "hi": 67 }
+    ],
+    "Mismagius": [{ "a": "Route 7", "m": "Dark Grass", "r": 15, "lo": 63, "hi": 67 }],
+    "Mr. Mime": [
+      { "a": "Route 2 (South / Diglett Exit)", "m": "Grass", "r": 20, "lo": 60, "hi": 64 },
+      { "a": "Route 21 (Sea)", "m": "Dark Grass", "r": 14, "lo": 65, "hi": 69 },
+      { "a": "Route 21 (Sea)", "m": "Grass", "r": 14, "lo": 64, "hi": 68 },
+      { "a": "Route 21 (Sea)", "m": "Rustling / Dust", "r": 14, "lo": 65, "hi": 69 },
+      { "a": "Route 11", "m": "Dark Grass", "r": 11, "lo": 63, "hi": 67 },
+      { "a": "Route 11", "m": "Rustling / Dust", "r": 11, "lo": 63, "hi": 67 }
+    ],
+    "Mr. Rime": [
+      { "a": "Route 2 (South / Diglett Exit)", "m": "Dark Grass", "r": 5, "lo": 61, "hi": 65 },
+      { "a": "Route 21 (Sea)", "m": "Dark Grass", "r": 5, "lo": 65, "hi": 69 }
+    ],
+    "Muk": [
+      { "a": "Route 16 (East / Celadon)", "m": "Grass", "r": 20, "lo": 62, "hi": 66 },
+      { "a": "Route 16 (West)", "m": "Grass", "r": 20, "lo": 62, "hi": 66 },
+      { "a": "Route 16 (East / Celadon)", "m": "Dark Grass", "r": 11, "lo": 63, "hi": 67 },
+      { "a": "Route 16 (East / Celadon)", "m": "Rustling / Dust", "r": 11, "lo": 63, "hi": 67 },
+      { "a": "Route 16 (West)", "m": "Dark Grass", "r": 11, "lo": 63, "hi": 67 },
+      { "a": "Route 16 (West)", "m": "Rustling / Dust", "r": 11, "lo": 63, "hi": 67 }
+    ],
+    "Musharna": [
+      { "a": "Mt. Moon Square (Clearing)", "m": "Dark Grass", "r": 10, "lo": 64, "hi": 68 },
+      { "a": "Mt. Moon Square (Clearing)", "m": "Grass", "r": 10, "lo": 63, "hi": 67 }
+    ],
+    "Nidoking": [
+      { "a": "Route 13", "m": "Dark Grass", "r": 25, "lo": 63, "hi": 67 },
+      { "a": "Kanto Hidden Grotto", "m": "Hidden Grotto", "r": 20, "lo": 58, "hi": 62 },
+      { "a": "Route 9", "m": "Dark Grass", "r": 15, "lo": 57, "hi": 61 },
+      { "a": "Route 14", "m": "Dark Grass", "r": 5, "lo": 64, "hi": 68 },
+      { "a": "Route 15", "m": "Dark Grass", "r": 5, "lo": 64, "hi": 68 },
+      { "a": "Route 22", "m": "Dark Grass", "r": 5, "lo": 56, "hi": 60 }
+    ],
+    "Nidoqueen": [
+      { "a": "Kanto Hidden Grotto", "m": "Hidden Grotto", "r": 20, "lo": 58, "hi": 62 },
+      { "a": "Route 13", "m": "Rustling / Dust", "r": 20, "lo": 63, "hi": 67 }
+    ],
+    "Nidorina": [
+      { "a": "Route 13", "m": "Dark Grass", "r": 14, "lo": 63, "hi": 67 },
+      { "a": "Route 13", "m": "Grass", "r": 14, "lo": 62, "hi": 66 },
+      { "a": "Route 13", "m": "Rustling / Dust", "r": 14, "lo": 63, "hi": 67 },
+      { "a": "Route 14", "m": "Dark Grass", "r": 14, "lo": 64, "hi": 68 },
+      { "a": "Route 14", "m": "Rustling / Dust", "r": 14, "lo": 64, "hi": 68 },
+      { "a": "Route 15", "m": "Dark Grass", "r": 14, "lo": 64, "hi": 68 }
+    ],
+    "Nidorino": [
+      { "a": "Route 13", "m": "Dark Grass", "r": 25, "lo": 63, "hi": 67 },
+      { "a": "Route 13", "m": "Grass", "r": 25, "lo": 62, "hi": 66 },
+      { "a": "Route 13", "m": "Rustling / Dust", "r": 25, "lo": 63, "hi": 67 },
+      { "a": "Route 14", "m": "Dark Grass", "r": 24, "lo": 64, "hi": 68 },
+      { "a": "Route 14", "m": "Rustling / Dust", "r": 24, "lo": 64, "hi": 68 },
+      { "a": "Route 15", "m": "Dark Grass", "r": 24, "lo": 64, "hi": 68 }
+    ],
+    "Ninetales": [
+      { "a": "Route 7", "m": "Rustling / Dust", "r": 30, "lo": 63, "hi": 67 },
+      { "a": "Kanto Hidden Grotto", "m": "Hidden Grotto", "r": 20, "lo": 58, "hi": 62 },
+      { "a": "Route 7", "m": "Dark Grass", "r": 15, "lo": 63, "hi": 67 },
+      { "a": "Route 8", "m": "Dark Grass", "r": 14, "lo": 63, "hi": 67 },
+      { "a": "Route 8", "m": "Rustling / Dust", "r": 14, "lo": 63, "hi": 67 },
+      { "a": "Seafoam Islands (B4F / Articuno Cavern)", "m": "Grass", "r": 14, "lo": 66, "hi": 70 }
+    ],
+    "Noctowl": [{ "a": "Route 8", "m": "Grass", "r": 10, "lo": 62, "hi": 66 }],
+    "Omastar": [
+      { "a": "Viridian City (Pond)", "m": "Rippling Rod", "r": 40, "lo": 61, "hi": 65 },
+      { "a": "Viridian City (Pond)", "m": "Super Rod", "r": 40, "lo": 60, "hi": 64 },
+      { "a": "Viridian City (Pond)", "m": "Rippling Surf", "r": 30, "lo": 61, "hi": 65 },
+      { "a": "Viridian City (Pond)", "m": "Surf", "r": 30, "lo": 60, "hi": 64 },
+      { "a": "Route 24 (Nugget Bridge)", "m": "Super Rod", "r": 15, "lo": 62, "hi": 66 },
+      { "a": "Route 25 (Cerulean Cape)", "m": "Rippling Rod", "r": 15, "lo": 63, "hi": 67 }
+    ],
+    "Onix": [
+      { "a": "Mt. Moon (B1F)", "m": "Dark Grass", "r": 11, "lo": 64, "hi": 68 },
+      { "a": "Mt. Moon (B1F)", "m": "Rustling / Dust", "r": 11, "lo": 64, "hi": 68 },
+      { "a": "Rock Tunnel (1F)", "m": "Dark Grass", "r": 11, "lo": 63, "hi": 67 },
+      { "a": "Rock Tunnel (1F)", "m": "Rustling / Dust", "r": 11, "lo": 63, "hi": 67 },
+      { "a": "Route 10 (South / Rock Tunnel)", "m": "Dark Grass", "r": 11, "lo": 57, "hi": 61 },
+      { "a": "Route 10 (South / Rock Tunnel)", "m": "Rustling / Dust", "r": 11, "lo": 57, "hi": 61 }
+    ],
+    "Orthworm": [{ "a": "Diglett's Cave", "m": "Grass", "r": 10, "lo": 62, "hi": 66 }],
+    "Overqwil": [{ "a": "Celadon City (Pond)", "m": "Rippling Surf", "r": 5, "lo": 62, "hi": 66 }],
+    "Palafin": [
+      { "a": "Cinnabar Island (Waters)", "m": "Rippling Surf", "r": 5, "lo": 65, "hi": 69 },
+      { "a": "Route 19 (Sea)", "m": "Rippling Surf", "r": 5, "lo": 64, "hi": 68 },
+      { "a": "Route 20 (Sea)", "m": "Rippling Rod", "r": 5, "lo": 65, "hi": 69 }
+    ],
+    "Parasect": [
+      { "a": "Mt. Moon (1F)", "m": "Dark Grass", "r": 24, "lo": 63, "hi": 67 },
+      { "a": "Mt. Moon (1F)", "m": "Rustling / Dust", "r": 24, "lo": 63, "hi": 67 },
+      { "a": "Mt. Moon (1F)", "m": "Grass", "r": 20, "lo": 62, "hi": 66 },
+      { "a": "Mt. Moon (B1F)", "m": "Dark Grass", "r": 11, "lo": 64, "hi": 68 },
+      { "a": "Mt. Moon (B1F)", "m": "Rustling / Dust", "r": 11, "lo": 64, "hi": 68 },
+      { "a": "Viridian Forest", "m": "Dark Grass", "r": 11, "lo": 62, "hi": 66 }
+    ],
+    "Pawmot": [{ "a": "Route 9", "m": "Rustling / Dust", "r": 15, "lo": 57, "hi": 61 }],
+    "Pelipper": [
+      { "a": "Vermilion City (Harbor)", "m": "Surf", "r": 30, "lo": 61, "hi": 65 },
+      { "a": "Route 6", "m": "Dark Grass", "r": 11, "lo": 62, "hi": 66 },
+      { "a": "Route 6", "m": "Grass", "r": 11, "lo": 61, "hi": 65 },
+      { "a": "Route 6", "m": "Rustling / Dust", "r": 11, "lo": 62, "hi": 66 },
+      { "a": "Cinnabar Island (Waters)", "m": "Surf", "r": 5, "lo": 64, "hi": 68 },
+      { "a": "Pallet Town (Waters)", "m": "Surf", "r": 5, "lo": 60, "hi": 64 }
+    ],
+    "Persian": [
+      { "a": "Route 6", "m": "Grass", "r": 25, "lo": 61, "hi": 65 },
+      { "a": "Route 5", "m": "Rustling / Dust", "r": 24, "lo": 62, "hi": 66 },
+      { "a": "Route 6", "m": "Dark Grass", "r": 24, "lo": 62, "hi": 66 },
+      { "a": "Route 6", "m": "Rustling / Dust", "r": 24, "lo": 62, "hi": 66 },
+      { "a": "Route 7", "m": "Rustling / Dust", "r": 24, "lo": 63, "hi": 67 },
+      { "a": "Kanto Hidden Grotto", "m": "Hidden Grotto", "r": 20, "lo": 58, "hi": 62 }
+    ],
+    "Pidgeot": [
+      { "a": "Route 13", "m": "Grass", "r": 25, "lo": 62, "hi": 66 },
+      { "a": "Route 14", "m": "Dark Grass", "r": 25, "lo": 64, "hi": 68 },
+      { "a": "Route 14", "m": "Rustling / Dust", "r": 25, "lo": 64, "hi": 68 },
+      { "a": "Route 15", "m": "Dark Grass", "r": 25, "lo": 64, "hi": 68 },
+      { "a": "Route 15", "m": "Rustling / Dust", "r": 25, "lo": 64, "hi": 68 },
+      { "a": "Route 14", "m": "Grass", "r": 20, "lo": 63, "hi": 67 }
+    ],
+    "Pidgeotto": [
+      { "a": "Route 1", "m": "Dark Grass", "r": 25, "lo": 61, "hi": 65 },
+      { "a": "Route 1", "m": "Rustling / Dust", "r": 25, "lo": 61, "hi": 65 },
+      { "a": "Route 2 (South / Diglett Exit)", "m": "Dark Grass", "r": 25, "lo": 61, "hi": 65 },
+      { "a": "Route 2 (South / Diglett Exit)", "m": "Rustling / Dust", "r": 25, "lo": 61, "hi": 65 },
+      { "a": "Route 1", "m": "Grass", "r": 20, "lo": 60, "hi": 64 },
+      { "a": "Route 2 (South / Diglett Exit)", "m": "Grass", "r": 20, "lo": 60, "hi": 64 }
+    ],
+    "Pikachu": [
+      { "a": "Viridian Forest", "m": "Dark Grass", "r": 14, "lo": 62, "hi": 66 },
+      { "a": "Viridian Forest", "m": "Rustling / Dust", "r": 14, "lo": 62, "hi": 66 },
+      { "a": "Route 10 (North / Power Plant)", "m": "Grass", "r": 11, "lo": 56, "hi": 60 },
+      { "a": "Route 10 (North / Power Plant)", "m": "Dark Grass", "r": 10, "lo": 57, "hi": 61 },
+      { "a": "Route 2 (North)", "m": "Grass", "r": 10, "lo": 60, "hi": 64 },
+      { "a": "Viridian Forest", "m": "Grass", "r": 10, "lo": 61, "hi": 65 }
+    ],
+    "Pinsir": [
+      { "a": "Pal Park (Fuchsia Sanctuary)", "m": "Dark Grass", "r": 11, "lo": 67, "hi": 71 },
+      { "a": "Pal Park (Fuchsia Sanctuary)", "m": "Grass", "r": 11, "lo": 66, "hi": 70 },
+      { "a": "Pal Park (Fuchsia Sanctuary)", "m": "Rustling / Dust", "r": 11, "lo": 67, "hi": 71 },
+      { "a": "Route 25 (Cerulean Cape)", "m": "Grass", "r": 11, "lo": 62, "hi": 66 },
+      { "a": "Route 25 (Cerulean Cape)", "m": "Dark Grass", "r": 10, "lo": 63, "hi": 67 },
+      { "a": "Viridian Forest", "m": "Grass", "r": 10, "lo": 61, "hi": 65 }
+    ],
+    "Politoed": [
+      { "a": "Celadon City (Pond)", "m": "Rippling Surf", "r": 30, "lo": 62, "hi": 66 },
+      { "a": "Fuchsia City (Pond)", "m": "Rippling Surf", "r": 30, "lo": 63, "hi": 67 },
+      { "a": "Route 24 (Nugget Bridge)", "m": "Rippling Surf", "r": 5, "lo": 63, "hi": 67 },
+      { "a": "Route 6", "m": "Rippling Surf", "r": 5, "lo": 62, "hi": 66 }
+    ],
+    "Poliwhirl": [
+      { "a": "Route 22", "m": "Rippling Surf", "r": 64, "lo": 56, "hi": 60 },
+      { "a": "Route 22", "m": "Surf", "r": 64, "lo": 55, "hi": 59 },
+      { "a": "Viridian City (Pond)", "m": "Surf", "r": 60, "lo": 60, "hi": 64 },
+      { "a": "Route 24 (Nugget Bridge)", "m": "Rippling Surf", "r": 31, "lo": 63, "hi": 67 },
+      { "a": "Route 24 (Nugget Bridge)", "m": "Surf", "r": 31, "lo": 62, "hi": 66 },
+      { "a": "Route 6", "m": "Rippling Surf", "r": 31, "lo": 62, "hi": 66 }
+    ],
+    "Poliwrath": [
+      { "a": "Route 4", "m": "Rippling Surf", "r": 64, "lo": 62, "hi": 66 },
+      { "a": "Route 4", "m": "Surf", "r": 64, "lo": 61, "hi": 65 },
+      { "a": "Route 6", "m": "Rippling Surf", "r": 64, "lo": 62, "hi": 66 },
+      { "a": "Route 6", "m": "Surf", "r": 64, "lo": 61, "hi": 65 },
+      { "a": "Viridian City (Pond)", "m": "Rippling Surf", "r": 60, "lo": 61, "hi": 65 },
+      { "a": "Route 10 (North / Power Plant)", "m": "Rippling Rod", "r": 44, "lo": 57, "hi": 61 }
+    ],
+    "Polteageist": [{ "a": "Route 8", "m": "Rustling / Dust", "r": 10, "lo": 63, "hi": 67 }],
+    "Ponyta": [{ "a": "Route 17 (Cycling Road)", "m": "Grass", "r": 10, "lo": 63, "hi": 67 }],
+    "Poochyena": [{ "a": "Route 7", "m": "Grass", "r": 10, "lo": 62, "hi": 66 }],
+    "Primeape": [
+      { "a": "Route 22", "m": "Dark Grass", "r": 11, "lo": 56, "hi": 60 },
+      { "a": "Route 22", "m": "Grass", "r": 11, "lo": 55, "hi": 59 },
+      { "a": "Route 22", "m": "Rustling / Dust", "r": 11, "lo": 56, "hi": 60 },
+      { "a": "Route 4", "m": "Dark Grass", "r": 11, "lo": 62, "hi": 66 },
+      { "a": "Route 4", "m": "Grass", "r": 11, "lo": 61, "hi": 65 },
+      { "a": "Route 4", "m": "Rustling / Dust", "r": 11, "lo": 62, "hi": 66 }
+    ],
+    "Quagsire": [
+      { "a": "Celadon City (Pond)", "m": "Surf", "r": 30, "lo": 61, "hi": 65 },
+      { "a": "Celadon City (Pond)", "m": "Super Rod", "r": 15, "lo": 61, "hi": 65 },
+      { "a": "Route 12 (Silence Bridge)", "m": "Rippling Rod", "r": 15, "lo": 63, "hi": 67 },
+      { "a": "Route 12 (Silence Bridge)", "m": "Surf", "r": 5, "lo": 62, "hi": 66 },
+      { "a": "Viridian City (Pond)", "m": "Surf", "r": 5, "lo": 60, "hi": 64 }
+    ],
+    "Qwilfish": [
+      { "a": "Vermilion City (Harbor)", "m": "Rippling Surf", "r": 60, "lo": 62, "hi": 66 },
+      { "a": "Celadon City (Pond)", "m": "Rippling Rod", "r": 40, "lo": 62, "hi": 66 },
+      { "a": "Route 12 (Silence Bridge)", "m": "Super Rod", "r": 15, "lo": 62, "hi": 66 },
+      { "a": "Vermilion City (Harbor)", "m": "Super Rod", "r": 5, "lo": 61, "hi": 65 }
+    ],
+    "Raichu": [
+      { "a": "Route 10 (North / Power Plant)", "m": "Dark Grass", "r": 14, "lo": 57, "hi": 61 },
+      { "a": "Route 10 (North / Power Plant)", "m": "Grass", "r": 14, "lo": 56, "hi": 60 },
+      { "a": "Route 10 (North / Power Plant)", "m": "Rustling / Dust", "r": 14, "lo": 57, "hi": 61 },
+      { "a": "Route 1", "m": "Dark Grass", "r": 11, "lo": 61, "hi": 65 },
+      { "a": "Route 1", "m": "Rustling / Dust", "r": 11, "lo": 61, "hi": 65 },
+      { "a": "Route 1", "m": "Grass", "r": 10, "lo": 60, "hi": 64 }
+    ],
+    "Rapidash": [
+      { "a": "Kanto Hidden Grotto", "m": "Hidden Grotto", "r": 20, "lo": 58, "hi": 62 },
+      { "a": "Route 17 (Cycling Road)", "m": "Dark Grass", "r": 19, "lo": 64, "hi": 68 },
+      { "a": "Route 17 (Cycling Road)", "m": "Rustling / Dust", "r": 14, "lo": 64, "hi": 68 },
+      { "a": "Route 18", "m": "Dark Grass", "r": 14, "lo": 64, "hi": 68 },
+      { "a": "Route 18", "m": "Rustling / Dust", "r": 14, "lo": 64, "hi": 68 },
+      { "a": "Route 22", "m": "Grass", "r": 11, "lo": 55, "hi": 59 }
+    ],
+    "Raticate": [
+      { "a": "Route 1", "m": "Grass", "r": 30, "lo": 60, "hi": 64 },
+      { "a": "Route 11", "m": "Dark Grass", "r": 25, "lo": 63, "hi": 67 },
+      { "a": "Route 11", "m": "Rustling / Dust", "r": 25, "lo": 63, "hi": 67 },
+      { "a": "Route 22", "m": "Dark Grass", "r": 25, "lo": 56, "hi": 60 },
+      { "a": "Route 22", "m": "Grass", "r": 25, "lo": 55, "hi": 59 },
+      { "a": "Route 22", "m": "Rustling / Dust", "r": 25, "lo": 56, "hi": 60 }
+    ],
+    "Relicanth": [
+      { "a": "Western Channel", "m": "Rippling Rod", "r": 40, "lo": 65, "hi": 69 },
+      { "a": "Western Channel", "m": "Rippling Surf", "r": 30, "lo": 65, "hi": 69 },
+      { "a": "Cinnabar Island (Waters)", "m": "Super Rod", "r": 15, "lo": 64, "hi": 68 },
+      { "a": "Western Channel", "m": "Super Rod", "r": 5, "lo": 64, "hi": 68 }
+    ],
+    "Revavroom": [
+      { "a": "Route 16 (East / Celadon)", "m": "Dark Grass", "r": 5, "lo": 63, "hi": 67 },
+      { "a": "Route 16 (West)", "m": "Dark Grass", "r": 5, "lo": 63, "hi": 67 },
+      { "a": "Route 18", "m": "Dark Grass", "r": 5, "lo": 64, "hi": 68 }
+    ],
+    "Rhydon": [
+      { "a": "Kanto Hidden Grotto", "m": "Hidden Grotto", "r": 20, "lo": 58, "hi": 62 },
+      { "a": "Cerulean Cave (1F)", "m": "Dark Grass", "r": 11, "lo": 70, "hi": 74 },
+      { "a": "Cerulean Cave (1F)", "m": "Grass", "r": 11, "lo": 69, "hi": 73 },
+      { "a": "Cerulean Cave (1F)", "m": "Rustling / Dust", "r": 11, "lo": 70, "hi": 74 },
+      { "a": "Diglett's Cave", "m": "Grass", "r": 10, "lo": 62, "hi": 66 },
+      { "a": "Rock Tunnel (1F)", "m": "Grass", "r": 10, "lo": 62, "hi": 66 }
+    ],
+    "Rhyhorn": [{ "a": "Route 9", "m": "Grass", "r": 10, "lo": 56, "hi": 60 }],
+    "Rhyperior": [
+      { "a": "Cerulean Cave (1F)", "m": "Dark Grass", "r": 25, "lo": 70, "hi": 74 },
+      { "a": "Cerulean Cave (2F)", "m": "Dark Grass", "r": 11, "lo": 71, "hi": 75 },
+      { "a": "Cerulean Cave (2F)", "m": "Rustling / Dust", "r": 11, "lo": 71, "hi": 75 },
+      { "a": "Cerulean Cave (2F)", "m": "Grass", "r": 10, "lo": 70, "hi": 74 },
+      { "a": "Rock Tunnel (1F)", "m": "Rustling / Dust", "r": 5, "lo": 63, "hi": 67 },
+      { "a": "Rock Tunnel (B1F)", "m": "Dark Grass", "r": 5, "lo": 64, "hi": 68 }
+    ],
+    "Sandslash": [
+      { "a": "Route 3", "m": "Dark Grass", "r": 14, "lo": 62, "hi": 66 },
+      { "a": "Route 3", "m": "Rustling / Dust", "r": 14, "lo": 62, "hi": 66 },
+      { "a": "Route 4", "m": "Dark Grass", "r": 14, "lo": 62, "hi": 66 },
+      { "a": "Route 4", "m": "Grass", "r": 14, "lo": 61, "hi": 65 },
+      { "a": "Route 4", "m": "Rustling / Dust", "r": 14, "lo": 62, "hi": 66 },
+      { "a": "Diglett's Cave", "m": "Dark Grass", "r": 11, "lo": 63, "hi": 67 }
+    ],
+    "Scizor": [
+      { "a": "Viridian Forest", "m": "Dark Grass", "r": 11, "lo": 62, "hi": 66 },
+      { "a": "Viridian Forest", "m": "Rustling / Dust", "r": 11, "lo": 62, "hi": 66 },
+      { "a": "Viridian Forest", "m": "Grass", "r": 10, "lo": 61, "hi": 65 }
+    ],
+    "Scrafty": [{ "a": "Route 16 (East / Celadon)", "m": "Rustling / Dust", "r": 5, "lo": 63, "hi": 67 }],
+    "Scyther": [
+      { "a": "Pal Park (Fuchsia Sanctuary)", "m": "Dark Grass", "r": 14, "lo": 67, "hi": 71 },
+      { "a": "Pal Park (Fuchsia Sanctuary)", "m": "Grass", "r": 14, "lo": 66, "hi": 70 },
+      { "a": "Pal Park (Fuchsia Sanctuary)", "m": "Rustling / Dust", "r": 14, "lo": 67, "hi": 71 },
+      { "a": "Route 14", "m": "Grass", "r": 10, "lo": 63, "hi": 67 },
+      { "a": "Route 2 (North)", "m": "Rustling / Dust", "r": 10, "lo": 61, "hi": 65 },
+      { "a": "Route 24 (Nugget Bridge)", "m": "Rustling / Dust", "r": 10, "lo": 63, "hi": 67 }
+    ],
+    "Seadra": [
+      { "a": "Route 21 (Sea)", "m": "Rippling Rod", "r": 41, "lo": 65, "hi": 69 },
+      { "a": "Route 21 (Sea)", "m": "Super Rod", "r": 41, "lo": 64, "hi": 68 },
+      { "a": "Seafoam Islands (1F)", "m": "Rippling Rod", "r": 41, "lo": 65, "hi": 69 },
+      { "a": "Seafoam Islands (1F)", "m": "Super Rod", "r": 41, "lo": 64, "hi": 68 },
+      { "a": "Seafoam Islands (B1F)", "m": "Rippling Rod", "r": 41, "lo": 65, "hi": 69 },
+      { "a": "Seafoam Islands (B1F)", "m": "Super Rod", "r": 41, "lo": 64, "hi": 68 }
+    ],
+    "Seaking": [
+      { "a": "Route 10 (North / Power Plant)", "m": "Rippling Rod", "r": 41, "lo": 57, "hi": 61 },
+      { "a": "Route 10 (North / Power Plant)", "m": "Super Rod", "r": 41, "lo": 56, "hi": 60 },
+      { "a": "Celadon City (Pond)", "m": "Super Rod", "r": 40, "lo": 61, "hi": 65 },
+      { "a": "Cerulean City (Waters)", "m": "Super Rod", "r": 40, "lo": 61, "hi": 65 },
+      { "a": "Fuchsia City (Pond)", "m": "Super Rod", "r": 40, "lo": 62, "hi": 66 },
+      { "a": "Pallet Town (Waters)", "m": "Super Rod", "r": 40, "lo": 60, "hi": 64 }
+    ],
+    "Sharpedo": [{ "a": "Route 20 (Sea)", "m": "Super Rod", "r": 5, "lo": 64, "hi": 68 }],
+    "Sinistcha": [{ "a": "Route 8", "m": "Rustling / Dust", "r": 5, "lo": 63, "hi": 67 }],
+    "Sirfetch'd": [
+      { "a": "Route 12 (Silence Bridge)", "m": "Rustling / Dust", "r": 10, "lo": 63, "hi": 67 },
+      { "a": "Route 6", "m": "Rustling / Dust", "r": 5, "lo": 62, "hi": 66 }
+    ],
+    "Skarmory": [
+      { "a": "Route 9", "m": "Grass", "r": 20, "lo": 56, "hi": 60 },
+      { "a": "Route 9", "m": "Rustling / Dust", "r": 16, "lo": 57, "hi": 61 }
+    ],
+    "Slowbro": [
+      { "a": "Cerulean Cave (1F)", "m": "Surf", "r": 66, "lo": 69, "hi": 73 },
+      { "a": "Route 10 (North / Power Plant)", "m": "Rippling Surf", "r": 64, "lo": 57, "hi": 61 },
+      { "a": "Route 10 (North / Power Plant)", "m": "Surf", "r": 64, "lo": 56, "hi": 60 },
+      { "a": "Celadon City (Pond)", "m": "Surf", "r": 60, "lo": 61, "hi": 65 },
+      { "a": "Fuchsia City (Pond)", "m": "Surf", "r": 60, "lo": 62, "hi": 66 },
+      { "a": "Route 13", "m": "Rippling Surf", "r": 34, "lo": 63, "hi": 67 }
+    ],
+    "Slowking": [
+      { "a": "Cerulean Cave (B1F / Mewtwo Sanctum)", "m": "Surf", "r": 66, "lo": 70, "hi": 74 },
+      { "a": "Celadon City (Pond)", "m": "Rippling Surf", "r": 60, "lo": 62, "hi": 66 },
+      { "a": "Cerulean Cave (1F)", "m": "Rippling Surf", "r": 60, "lo": 70, "hi": 74 },
+      { "a": "Fuchsia City (Pond)", "m": "Rippling Surf", "r": 60, "lo": 63, "hi": 67 },
+      { "a": "Pal Park (Fuchsia Sanctuary)", "m": "Rippling Surf", "r": 34, "lo": 67, "hi": 71 },
+      { "a": "Pal Park (Fuchsia Sanctuary)", "m": "Surf", "r": 34, "lo": 66, "hi": 70 }
+    ],
+    "Snorlax": [
+      { "a": "Pal Park (Fuchsia Sanctuary)", "m": "Dark Grass", "r": 25, "lo": 67, "hi": 71 },
+      { "a": "Kanto Hidden Grotto", "m": "Hidden Grotto", "r": 20, "lo": 58, "hi": 62 },
+      { "a": "Route 12 (Silence Bridge)", "m": "Grass", "r": 11, "lo": 62, "hi": 66 },
+      { "a": "Route 12 (Silence Bridge)", "m": "Dark Grass", "r": 10, "lo": 63, "hi": 67 },
+      { "a": "Route 16 (East / Celadon)", "m": "Grass", "r": 10, "lo": 62, "hi": 66 },
+      { "a": "Route 16 (West)", "m": "Dark Grass", "r": 10, "lo": 63, "hi": 67 }
+    ],
+    "Solrock": [
+      { "a": "Mt. Moon Square", "m": "Dark Grass", "r": 11, "lo": 64, "hi": 68 },
+      { "a": "Mt. Moon Square", "m": "Rustling / Dust", "r": 11, "lo": 64, "hi": 68 },
+      { "a": "Mt. Moon Square (Clearing)", "m": "Dark Grass", "r": 11, "lo": 64, "hi": 68 },
+      { "a": "Mt. Moon Square (Clearing)", "m": "Rustling / Dust", "r": 11, "lo": 64, "hi": 68 },
+      { "a": "Mt. Moon (1F)", "m": "Grass", "r": 10, "lo": 62, "hi": 66 },
+      { "a": "Mt. Moon Square", "m": "Grass", "r": 10, "lo": 63, "hi": 67 }
+    ],
+    "Starmie": [
+      { "a": "Cerulean City (Waters)", "m": "Rippling Surf", "r": 60, "lo": 62, "hi": 66 },
+      { "a": "Cerulean City (Waters)", "m": "Rippling Rod", "r": 40, "lo": 62, "hi": 66 },
+      { "a": "Cerulean Cave (B1F / Mewtwo Sanctum)", "m": "Rippling Surf", "r": 34, "lo": 71, "hi": 75 },
+      { "a": "Cerulean Cave (B1F / Mewtwo Sanctum)", "m": "Surf", "r": 34, "lo": 70, "hi": 74 },
+      { "a": "Cerulean City (Waters)", "m": "Surf", "r": 30, "lo": 61, "hi": 65 },
+      { "a": "Cinnabar Island (Waters)", "m": "Surf", "r": 30, "lo": 64, "hi": 68 }
+    ],
+    "Staryu": [
+      { "a": "Route 25 (Cerulean Cape)", "m": "Super Rod", "r": 15, "lo": 62, "hi": 66 },
+      { "a": "Cerulean City (Waters)", "m": "Super Rod", "r": 5, "lo": 61, "hi": 65 }
+    ],
+    "Steelix": [
+      { "a": "Kanto Hidden Grotto", "m": "Hidden Grotto", "r": 20, "lo": 58, "hi": 62 },
+      { "a": "Rock Tunnel (B1F)", "m": "Dark Grass", "r": 11, "lo": 64, "hi": 68 },
+      { "a": "Rock Tunnel (B1F)", "m": "Rustling / Dust", "r": 11, "lo": 64, "hi": 68 },
+      { "a": "Rock Tunnel (B1F)", "m": "Grass", "r": 10, "lo": 63, "hi": 67 }
+    ],
+    "Stoutland": [
+      { "a": "Route 5", "m": "Rustling / Dust", "r": 15, "lo": 62, "hi": 66 },
+      { "a": "Route 1", "m": "Dark Grass", "r": 5, "lo": 61, "hi": 65 }
+    ],
+    "Swellow": [
+      { "a": "Route 4", "m": "Rippling Surf", "r": 5, "lo": 62, "hi": 66 },
+      { "a": "Route 4", "m": "Rustling / Dust", "r": 5, "lo": 62, "hi": 66 }
+    ],
+    "Sylveon": [{ "a": "Mt. Moon Square", "m": "Grass", "r": 10, "lo": 63, "hi": 67 }],
+    "Tangela": [
+      { "a": "Route 21 (Sea)", "m": "Dark Grass", "r": 25, "lo": 65, "hi": 69 },
+      { "a": "Route 21 (Sea)", "m": "Grass", "r": 25, "lo": 64, "hi": 68 },
+      { "a": "Route 21 (Sea)", "m": "Rustling / Dust", "r": 25, "lo": 65, "hi": 69 }
+    ],
+    "Tangrowth": [
+      { "a": "Route 21 (Sea)", "m": "Grass", "r": 25, "lo": 64, "hi": 68 },
+      { "a": "Route 21 (Sea)", "m": "Dark Grass", "r": 24, "lo": 65, "hi": 69 },
+      { "a": "Route 21 (Sea)", "m": "Rustling / Dust", "r": 24, "lo": 65, "hi": 69 },
+      { "a": "Route 14", "m": "Rustling / Dust", "r": 10, "lo": 64, "hi": 68 },
+      { "a": "Route 18", "m": "Dark Grass", "r": 10, "lo": 64, "hi": 68 },
+      { "a": "Route 18", "m": "Grass", "r": 10, "lo": 63, "hi": 67 }
+    ],
+    "Tatsugiri": [
+      { "a": "Route 12 (Silence Bridge)", "m": "Rippling Rod", "r": 44, "lo": 63, "hi": 67 },
+      { "a": "Route 12 (Silence Bridge)", "m": "Super Rod", "r": 44, "lo": 62, "hi": 66 }
+    ],
+    "Tauros": [
+      { "a": "Route 18", "m": "Grass", "r": 20, "lo": 63, "hi": 67 },
+      { "a": "Pal Park (Fuchsia Sanctuary)", "m": "Dark Grass", "r": 14, "lo": 67, "hi": 71 },
+      { "a": "Pal Park (Fuchsia Sanctuary)", "m": "Grass", "r": 14, "lo": 66, "hi": 70 },
+      { "a": "Pal Park (Fuchsia Sanctuary)", "m": "Rustling / Dust", "r": 14, "lo": 67, "hi": 71 },
+      { "a": "Route 1", "m": "Grass", "r": 10, "lo": 60, "hi": 64 },
+      { "a": "Route 15", "m": "Rustling / Dust", "r": 10, "lo": 64, "hi": 68 }
+    ],
+    "Tentacruel": [
+      { "a": "Route 13", "m": "Surf", "r": 66, "lo": 62, "hi": 66 },
+      { "a": "Route 12 (Silence Bridge)", "m": "Rippling Surf", "r": 64, "lo": 63, "hi": 67 },
+      { "a": "Route 12 (Silence Bridge)", "m": "Surf", "r": 64, "lo": 62, "hi": 66 },
+      { "a": "Cinnabar Island (Waters)", "m": "Surf", "r": 60, "lo": 64, "hi": 68 },
+      { "a": "Pallet Town (Waters)", "m": "Surf", "r": 60, "lo": 60, "hi": 64 },
+      { "a": "Route 19 (Sea)", "m": "Surf", "r": 60, "lo": 63, "hi": 67 }
+    ],
+    "Toedscruel": [{ "a": "Viridian Forest", "m": "Grass", "r": 10, "lo": 61, "hi": 65 }],
+    "Togekiss": [
+      { "a": "Mt. Moon Square (Clearing)", "m": "Dark Grass", "r": 5, "lo": 64, "hi": 68 },
+      { "a": "Route 21 (Sea)", "m": "Rustling / Dust", "r": 5, "lo": 65, "hi": 69 },
+      { "a": "Route 21 (Sea)", "m": "Surf", "r": 5, "lo": 64, "hi": 68 }
+    ],
+    "Torkoal": [{ "a": "Kanto Hidden Grotto", "m": "Hidden Grotto", "r": 20, "lo": 58, "hi": 62 }],
+    "Toxapex": [
+      { "a": "Celadon City (Pond)", "m": "Rippling Rod", "r": 15, "lo": 62, "hi": 66 },
+      { "a": "Celadon City (Pond)", "m": "Super Rod", "r": 5, "lo": 61, "hi": 65 },
+      { "a": "Celadon City (Pond)", "m": "Surf", "r": 5, "lo": 61, "hi": 65 }
+    ],
+    "Turtonator": [{ "a": "Rock Tunnel (B1F)", "m": "Rustling / Dust", "r": 10, "lo": 64, "hi": 68 }],
+    "Umbreon": [
+      { "a": "Route 7", "m": "Dark Grass", "r": 20, "lo": 63, "hi": 67 },
+      { "a": "Route 7", "m": "Rustling / Dust", "r": 16, "lo": 63, "hi": 67 },
+      { "a": "Mt. Moon Square (Clearing)", "m": "Grass", "r": 10, "lo": 63, "hi": 67 }
+    ],
+    "Vaporeon": [
+      { "a": "Route 25 (Cerulean Cape)", "m": "Rippling Rod", "r": 44, "lo": 63, "hi": 67 },
+      { "a": "Route 25 (Cerulean Cape)", "m": "Super Rod", "r": 44, "lo": 62, "hi": 66 },
+      { "a": "Route 20 (Sea)", "m": "Rippling Rod", "r": 40, "lo": 65, "hi": 69 },
+      { "a": "Vermilion City (Harbor)", "m": "Rippling Rod", "r": 40, "lo": 62, "hi": 66 },
+      { "a": "Vermilion City (Harbor)", "m": "Rippling Surf", "r": 30, "lo": 62, "hi": 66 },
+      { "a": "Route 25 (Cerulean Cape)", "m": "Dark Grass", "r": 25, "lo": 63, "hi": 67 }
+    ],
+    "Veluza": [
+      { "a": "Route 4", "m": "Rippling Surf", "r": 31, "lo": 62, "hi": 66 },
+      { "a": "Route 4", "m": "Surf", "r": 31, "lo": 61, "hi": 65 },
+      { "a": "Route 4", "m": "Super Rod", "r": 15, "lo": 61, "hi": 65 }
+    ],
+    "Venomoth": [
+      { "a": "Route 12 (Silence Bridge)", "m": "Dark Grass", "r": 14, "lo": 63, "hi": 67 },
+      { "a": "Route 12 (Silence Bridge)", "m": "Grass", "r": 14, "lo": 62, "hi": 66 },
+      { "a": "Route 12 (Silence Bridge)", "m": "Rustling / Dust", "r": 14, "lo": 63, "hi": 67 },
+      { "a": "Route 24 (Nugget Bridge)", "m": "Grass", "r": 14, "lo": 62, "hi": 66 },
+      { "a": "Route 25 (Cerulean Cape)", "m": "Grass", "r": 14, "lo": 62, "hi": 66 },
+      { "a": "Route 13", "m": "Dark Grass", "r": 11, "lo": 63, "hi": 67 }
+    ],
+    "Victreebel": [{ "a": "Route 5", "m": "Dark Grass", "r": 15, "lo": 62, "hi": 66 }],
+    "Vikavolt": [{ "a": "Route 10 (North / Power Plant)", "m": "Rustling / Dust", "r": 5, "lo": 57, "hi": 61 }],
+    "Vileplume": [
+      { "a": "Route 12 (Silence Bridge)", "m": "Dark Grass", "r": 5, "lo": 63, "hi": 67 },
+      { "a": "Route 24 (Nugget Bridge)", "m": "Dark Grass", "r": 5, "lo": 63, "hi": 67 },
+      { "a": "Route 25 (Cerulean Cape)", "m": "Dark Grass", "r": 5, "lo": 63, "hi": 67 }
+    ],
+    "Voltorb": [{ "a": "Route 10 (South / Rock Tunnel)", "m": "Grass", "r": 10, "lo": 56, "hi": 60 }],
+    "Wailord": [
+      { "a": "Route 13", "m": "Rippling Rod", "r": 40, "lo": 63, "hi": 67 },
+      { "a": "Cinnabar Island (Waters)", "m": "Rippling Surf", "r": 5, "lo": 65, "hi": 69 }
+    ],
+    "Walrein": [
+      { "a": "Seafoam Islands (B1F)", "m": "Super Rod", "r": 15, "lo": 64, "hi": 68 },
+      { "a": "Seafoam Islands (B2F)", "m": "Super Rod", "r": 15, "lo": 65, "hi": 69 },
+      { "a": "Seafoam Islands (B3F)", "m": "Super Rod", "r": 15, "lo": 65, "hi": 69 },
+      { "a": "Seafoam Islands (B4F / Articuno Cavern)", "m": "Super Rod", "r": 15, "lo": 66, "hi": 70 },
+      { "a": "Seafoam Islands (Shore)", "m": "Rippling Rod", "r": 15, "lo": 65, "hi": 69 },
+      { "a": "Seafoam Islands (B1F)", "m": "Rippling Surf", "r": 5, "lo": 65, "hi": 69 }
+    ],
+    "Weavile": [
+      { "a": "Seafoam Islands (1F)", "m": "Rustling / Dust", "r": 5, "lo": 65, "hi": 69 },
+      { "a": "Seafoam Islands (B1F)", "m": "Dark Grass", "r": 5, "lo": 65, "hi": 69 },
+      { "a": "Seafoam Islands (B4F / Articuno Cavern)", "m": "Dark Grass", "r": 5, "lo": 67, "hi": 71 }
+    ],
+    "Weepinbell": [
+      { "a": "Route 12 (Silence Bridge)", "m": "Grass", "r": 25, "lo": 62, "hi": 66 },
+      { "a": "Route 12 (Silence Bridge)", "m": "Dark Grass", "r": 24, "lo": 63, "hi": 67 },
+      { "a": "Route 12 (Silence Bridge)", "m": "Rustling / Dust", "r": 24, "lo": 63, "hi": 67 },
+      { "a": "Route 24 (Nugget Bridge)", "m": "Dark Grass", "r": 14, "lo": 63, "hi": 67 },
+      { "a": "Route 24 (Nugget Bridge)", "m": "Grass", "r": 14, "lo": 62, "hi": 66 },
+      { "a": "Route 24 (Nugget Bridge)", "m": "Rustling / Dust", "r": 14, "lo": 63, "hi": 67 }
+    ],
+    "Weezing": [
+      { "a": "Route 16 (West)", "m": "Grass", "r": 20, "lo": 62, "hi": 66 },
+      { "a": "Route 16 (West)", "m": "Dark Grass", "r": 11, "lo": 63, "hi": 67 },
+      { "a": "Route 16 (West)", "m": "Rustling / Dust", "r": 11, "lo": 63, "hi": 67 },
+      { "a": "Route 17 (Cycling Road)", "m": "Dark Grass", "r": 11, "lo": 64, "hi": 68 },
+      { "a": "Route 17 (Cycling Road)", "m": "Rustling / Dust", "r": 11, "lo": 64, "hi": 68 },
+      { "a": "Route 18", "m": "Dark Grass", "r": 11, "lo": 64, "hi": 68 }
+    ],
+    "Whiscash": [
+      { "a": "Route 22", "m": "Rippling Rod", "r": 41, "lo": 56, "hi": 60 },
+      { "a": "Route 22", "m": "Super Rod", "r": 41, "lo": 55, "hi": 59 },
+      { "a": "Viridian City (Pond)", "m": "Rippling Rod", "r": 15, "lo": 61, "hi": 65 },
+      { "a": "Viridian City (Pond)", "m": "Super Rod", "r": 5, "lo": 60, "hi": 64 }
+    ],
+    "Wigglytuff": [
+      { "a": "Mt. Moon Square", "m": "Dark Grass", "r": 14, "lo": 64, "hi": 68 },
+      { "a": "Mt. Moon Square", "m": "Rustling / Dust", "r": 14, "lo": 64, "hi": 68 },
+      { "a": "Route 3", "m": "Dark Grass", "r": 11, "lo": 62, "hi": 66 },
+      { "a": "Route 3", "m": "Rustling / Dust", "r": 11, "lo": 62, "hi": 66 },
+      { "a": "Mt. Moon Square", "m": "Grass", "r": 10, "lo": 63, "hi": 67 },
+      { "a": "Route 3", "m": "Grass", "r": 10, "lo": 61, "hi": 65 }
+    ],
+    "Wingull": [{ "a": "Vermilion City (Harbor)", "m": "Surf", "r": 5, "lo": 61, "hi": 65 }],
+    "Wugtrio": [
+      { "a": "Route 21 (Sea)", "m": "Rippling Surf", "r": 64, "lo": 65, "hi": 69 },
+      { "a": "Route 21 (Sea)", "m": "Surf", "r": 64, "lo": 64, "hi": 68 },
+      { "a": "Route 21 (Sea)", "m": "Rippling Rod", "r": 44, "lo": 65, "hi": 69 },
+      { "a": "Route 21 (Sea)", "m": "Super Rod", "r": 44, "lo": 64, "hi": 68 },
+      { "a": "Route 21 (Sea)", "m": "Grass", "r": 14, "lo": 64, "hi": 68 },
+      { "a": "Route 21 (Sea)", "m": "Dark Grass", "r": 11, "lo": 65, "hi": 69 }
+    ],
+    "Wyrdeer": [{ "a": "Route 2 (South / Diglett Exit)", "m": "Rustling / Dust", "r": 10, "lo": 61, "hi": 65 }],
+    "Yanmega": [{ "a": "Route 14", "m": "Rustling / Dust", "r": 5, "lo": 64, "hi": 68 }],
+    "Zebstrika": [{ "a": "Route 17 (Cycling Road)", "m": "Rustling / Dust", "r": 5, "lo": 64, "hi": 68 }],
+    "Zoroark": [{ "a": "Route 7", "m": "Dark Grass", "r": 15, "lo": 63, "hi": 67 }]
+  },
+  "sinnoh": {
+    "Abomasnow": [
+      { "a": "Acuity Lakefront", "m": "Grass", "r": 20, "lo": 39, "hi": 43 },
+      { "a": "Lake Acuity", "m": "Grass", "r": 20, "lo": 39, "hi": 43 },
+      { "a": "Route 216", "m": "Grass", "r": 20, "lo": 38, "hi": 42 },
+      { "a": "Route 217", "m": "Grass", "r": 20, "lo": 39, "hi": 43 },
+      { "a": "Mt. Coronet (North / Peak)", "m": "Grass", "r": 10, "lo": 42, "hi": 47 },
+      { "a": "Snowpoint Temple", "m": "Grass", "r": 10, "lo": 68, "hi": 74 }
+    ],
+    "Abra": [{ "a": "Route 203", "m": "Grass", "r": 10, "lo": 6, "hi": 10 }],
+    "Absol": [{ "a": "Mt. Coronet (North / Peak)", "m": "Grass", "r": 10, "lo": 42, "hi": 47 }],
+    "Aipom": [{ "a": "Honey Trees", "m": "Honey Trees", "r": 10, "lo": 10, "hi": 15 }],
+    "Ambipom": [
+      { "a": "Route 213", "m": "Grass", "r": 10, "lo": 30, "hi": 34 },
+      { "a": "Route 224", "m": "Grass", "r": 10, "lo": 64, "hi": 68 }
+    ],
+    "Annihilape": [{ "a": "Route 225", "m": "Grass", "r": 10, "lo": 65, "hi": 69 }],
+    "Applin": [{ "a": "Honey Trees", "m": "Honey Trees", "r": 10, "lo": 10, "hi": 15 }],
+    "Arcanine": [{ "a": "Route 227", "m": "Grass", "r": 5, "lo": 67, "hi": 71 }],
+    "Arctovish": [{ "a": "Victory Road", "m": "Super Rod", "r": 41, "lo": 49, "hi": 56 }],
+    "Aron": [
+      { "a": "Route 211", "m": "Hidden Grotto", "r": 20, "lo": 34, "hi": 38 },
+      { "a": "Oreburgh Mine", "m": "Grass", "r": 14, "lo": 8, "hi": 12 }
+    ],
+    "Arrokuda": [
+      { "a": "Route 203", "m": "Super Rod", "r": 15, "lo": 6, "hi": 10 },
+      { "a": "Great Marsh (Daily)", "m": "Great Marsh (Daily)", "r": 10, "lo": 26, "hi": 30 },
+      { "a": "Route 203", "m": "Surf", "r": 5, "lo": 25, "hi": 30 },
+      { "a": "Route 208", "m": "Super Rod", "r": 5, "lo": 20, "hi": 24 },
+      { "a": "Route 208", "m": "Surf", "r": 5, "lo": 25, "hi": 30 }
+    ],
+    "Avalugg": [
+      { "a": "Route 216", "m": "Grass", "r": 10, "lo": 38, "hi": 42 },
+      { "a": "Snowpoint Temple", "m": "Grass", "r": 10, "lo": 68, "hi": 74 }
+    ],
+    "Azumarill": [
+      { "a": "Route 220", "m": "Super Rod", "r": 40, "lo": 34, "hi": 38 },
+      { "a": "Lake Valor", "m": "Grass", "r": 10, "lo": 37, "hi": 41 },
+      { "a": "Route 215", "m": "Grass", "r": 10, "lo": 26, "hi": 30 },
+      { "a": "Route 203", "m": "Surf", "r": 5, "lo": 25, "hi": 30 },
+      { "a": "Route 209", "m": "Surf", "r": 5, "lo": 25, "hi": 30 },
+      { "a": "Route 210 (North / Fog)", "m": "Surf", "r": 5, "lo": 33, "hi": 37 }
+    ],
+    "Baltoy": [{ "a": "Solaceon Ruins", "m": "Grass", "r": 15, "lo": 25, "hi": 29 }],
+    "Banette": [
+      { "a": "Route 225", "m": "Hidden Grotto", "r": 20, "lo": 65, "hi": 69 },
+      { "a": "Route 225", "m": "Grass", "r": 10, "lo": 65, "hi": 69 }
+    ],
+    "Barboach": [
+      { "a": "Mt. Coronet (South 1F)", "m": "Super Rod", "r": 41, "lo": 20, "hi": 24 },
+      { "a": "Oreburgh Gate", "m": "Super Rod", "r": 40, "lo": 7, "hi": 11 },
+      { "a": "Ravaged Path", "m": "Super Rod", "r": 40, "lo": 8, "hi": 12 },
+      { "a": "Route 205 (North)", "m": "Super Rod", "r": 40, "lo": 15, "hi": 19 },
+      { "a": "Route 208", "m": "Super Rod", "r": 40, "lo": 20, "hi": 24 },
+      { "a": "Great Marsh (Daily)", "m": "Great Marsh (Daily)", "r": 10, "lo": 26, "hi": 30 }
+    ],
+    "Barraskewda": [{ "a": "Sendoff Spring", "m": "Super Rod", "r": 40, "lo": 50, "hi": 56 }],
+    "Basculegion": [
+      { "a": "Route 227", "m": "Super Rod", "r": 40, "lo": 67, "hi": 71 },
+      { "a": "Victory Road", "m": "Super Rod", "r": 15, "lo": 49, "hi": 56 },
+      { "a": "Sendoff Spring", "m": "Super Rod", "r": 5, "lo": 50, "hi": 56 },
+      { "a": "Sendoff Spring", "m": "Surf", "r": 5, "lo": 50, "hi": 56 }
+    ],
+    "Basculin": [
+      { "a": "Route 212 (North)", "m": "Surf", "r": 30, "lo": 29, "hi": 33 },
+      { "a": "Route 210 (North / Fog)", "m": "Super Rod", "r": 5, "lo": 33, "hi": 37 },
+      { "a": "Route 212 (North)", "m": "Super Rod", "r": 5, "lo": 29, "hi": 33 }
+    ],
+    "Bastiodon": [
+      { "a": "Route 218", "m": "Grass", "r": 20, "lo": 34, "hi": 38 },
+      { "a": "Route 224", "m": "Grass", "r": 10, "lo": 64, "hi": 68 }
+    ],
+    "Baxcalibur": [{ "a": "Snowpoint Temple", "m": "Grass", "r": 5, "lo": 68, "hi": 74 }],
+    "Beldum": [{ "a": "Route 228", "m": "Hidden Grotto", "r": 20, "lo": 67, "hi": 71 }],
+    "Bergmite": [{ "a": "Route 216", "m": "Hidden Grotto", "r": 20, "lo": 39, "hi": 43 }],
+    "Bibarel": [
+      { "a": "Lake Acuity", "m": "Surf", "r": 30, "lo": 39, "hi": 43 },
+      { "a": "Lake Valor", "m": "Surf", "r": 30, "lo": 37, "hi": 41 },
+      { "a": "Route 209", "m": "Surf", "r": 30, "lo": 25, "hi": 30 },
+      { "a": "Lake Valor", "m": "Grass", "r": 20, "lo": 37, "hi": 41 },
+      { "a": "Route 209", "m": "Grass", "r": 20, "lo": 24, "hi": 28 },
+      { "a": "Lake Acuity", "m": "Grass", "r": 10, "lo": 39, "hi": 43 }
+    ],
+    "Bidoof": [
+      { "a": "Lake Verity", "m": "Grass", "r": 20, "lo": 3, "hi": 6 },
+      { "a": "Route 201", "m": "Grass", "r": 20, "lo": 2, "hi": 5 },
+      { "a": "Route 205 (North)", "m": "Grass", "r": 20, "lo": 15, "hi": 19 },
+      { "a": "Route 202", "m": "Grass", "r": 10, "lo": 4, "hi": 7 },
+      { "a": "Route 204", "m": "Grass", "r": 10, "lo": 6, "hi": 11 },
+      { "a": "Route 205 (South)", "m": "Grass", "r": 10, "lo": 12, "hi": 16 }
+    ],
+    "Blipbug": [{ "a": "Route 205 (South)", "m": "Grass", "r": 16, "lo": 12, "hi": 16 }],
+    "Bonsly": [{ "a": "Trophy Garden", "m": "Trophy Garden", "r": 10, "lo": 18, "hi": 22 }],
+    "Bramblin": [{ "a": "Old Chateau", "m": "Grass", "r": 15, "lo": 15, "hi": 19 }],
+    "Braviary": [{ "a": "Route 226", "m": "Grass", "r": 10, "lo": 66, "hi": 70 }],
+    "Bronzong": [
+      { "a": "Route 221", "m": "Surf", "r": 60, "lo": 35, "hi": 39 },
+      { "a": "Turnback Cave", "m": "Grass", "r": 20, "lo": 52, "hi": 58 },
+      { "a": "Mt. Coronet (North / Peak)", "m": "Grass", "r": 10, "lo": 42, "hi": 47 },
+      { "a": "Route 211 (East)", "m": "Grass", "r": 10, "lo": 33, "hi": 37 }
+    ],
+    "Bronzor": [
+      { "a": "Route 211", "m": "Hidden Grotto", "r": 20, "lo": 34, "hi": 38 },
+      { "a": "Solaceon Ruins", "m": "Grass", "r": 20, "lo": 25, "hi": 29 },
+      { "a": "Mt. Coronet (South 1F)", "m": "Grass", "r": 14, "lo": 20, "hi": 24 },
+      { "a": "Route 206", "m": "Grass", "r": 10, "lo": 18, "hi": 22 },
+      { "a": "Route 211 (West)", "m": "Grass", "r": 10, "lo": 16, "hi": 20 },
+      { "a": "Wayward Cave", "m": "Grass", "r": 10, "lo": 19, "hi": 23 }
+    ],
+    "Budew": [
+      { "a": "Eterna Forest", "m": "Grass", "r": 20, "lo": 14, "hi": 18 },
+      { "a": "Route 204", "m": "Grass", "r": 20, "lo": 6, "hi": 11 },
+      { "a": "Route 204", "m": "Hidden Grotto", "r": 20, "lo": 8, "hi": 11 }
+    ],
+    "Buizel": [
+      { "a": "Route 205 (North)", "m": "Surf", "r": 30, "lo": 25, "hi": 30 },
+      { "a": "Route 205 (South)", "m": "Surf", "r": 30, "lo": 25, "hi": 30 },
+      { "a": "Valley Windworks", "m": "Surf", "r": 30, "lo": 25, "hi": 30 },
+      { "a": "Route 205", "m": "Hidden Grotto", "r": 20, "lo": 14, "hi": 17 },
+      { "a": "Route 205 (North)", "m": "Grass", "r": 20, "lo": 15, "hi": 19 },
+      { "a": "Route 205 (South)", "m": "Grass", "r": 20, "lo": 12, "hi": 16 }
+    ],
+    "Buneary": [
+      { "a": "Eterna Forest", "m": "Grass", "r": 20, "lo": 14, "hi": 18 },
+      { "a": "Route 204", "m": "Hidden Grotto", "r": 20, "lo": 8, "hi": 11 },
+      { "a": "Route 208", "m": "Grass", "r": 10, "lo": 20, "hi": 24 },
+      { "a": "Route 211 (West)", "m": "Grass", "r": 10, "lo": 16, "hi": 20 }
+    ],
+    "Bunnelby": [{ "a": "Ravaged Path", "m": "Grass", "r": 15, "lo": 8, "hi": 12 }],
+    "Burmy": [
+      { "a": "Wayward Cave", "m": "Grass", "r": 20, "lo": 19, "hi": 23 },
+      { "a": "Honey Trees", "m": "Honey Trees", "r": 10, "lo": 10, "hi": 15 }
+    ],
+    "Cacturne": [
+      { "a": "Route 228", "m": "Grass", "r": 20, "lo": 67, "hi": 71 },
+      { "a": "Route 228", "m": "Hidden Grotto", "r": 20, "lo": 67, "hi": 71 }
+    ],
+    "Camerupt": [
+      { "a": "Route 227", "m": "Grass", "r": 20, "lo": 67, "hi": 71 },
+      { "a": "Stark Mountain", "m": "Grass", "r": 20, "lo": 68, "hi": 74 }
+    ],
+    "Carkol": [{ "a": "Route 207", "m": "Grass", "r": 10, "lo": 19, "hi": 23 }],
+    "Carnivine": [
+      { "a": "Route 214", "m": "Surf", "r": 30, "lo": 29, "hi": 33 },
+      { "a": "Route 219", "m": "Surf", "r": 30, "lo": 34, "hi": 38 },
+      { "a": "Sunyshore City", "m": "Surf", "r": 30, "lo": 43, "hi": 48 },
+      { "a": "Great Marsh", "m": "Grass", "r": 10, "lo": 30, "hi": 34 },
+      { "a": "Great Marsh (Daily)", "m": "Great Marsh (Daily)", "r": 10, "lo": 26, "hi": 30 }
+    ],
+    "Carvanha": [{ "a": "Great Marsh", "m": "Super Rod", "r": 5, "lo": 30, "hi": 34 }],
+    "Cascoon": [{ "a": "Eterna Forest", "m": "Grass", "r": 10, "lo": 14, "hi": 18 }],
+    "Castform": [{ "a": "Trophy Garden", "m": "Trophy Garden", "r": 10, "lo": 18, "hi": 22 }],
+    "Cetitan": [
+      { "a": "Route 217", "m": "Grass", "r": 10, "lo": 39, "hi": 43 },
+      { "a": "Snowpoint Temple", "m": "Grass", "r": 5, "lo": 68, "hi": 74 }
+    ],
+    "Cetoddle": [{ "a": "Route 217", "m": "Hidden Grotto", "r": 20, "lo": 40, "hi": 44 }],
+    "Chansey": [
+      { "a": "Route 209", "m": "Hidden Grotto", "r": 20, "lo": 25, "hi": 28 },
+      { "a": "Route 209", "m": "Grass", "r": 10, "lo": 24, "hi": 28 },
+      { "a": "Route 210 (South)", "m": "Grass", "r": 10, "lo": 25, "hi": 29 },
+      { "a": "Trophy Garden", "m": "Grass", "r": 10, "lo": 30, "hi": 34 }
+    ],
+    "Charcadet": [
+      { "a": "Route 206", "m": "Hidden Grotto", "r": 20, "lo": 19, "hi": 22 },
+      { "a": "Route 206", "m": "Grass", "r": 10, "lo": 18, "hi": 22 }
+    ],
+    "Chatot": [
+      { "a": "Route 218", "m": "Surf", "r": 60, "lo": 34, "hi": 38 },
+      { "a": "Route 222", "m": "Surf", "r": 30, "lo": 43, "hi": 48 },
+      { "a": "Route 223", "m": "Surf", "r": 30, "lo": 44, "hi": 49 },
+      { "a": "Route 213", "m": "Hidden Grotto", "r": 20, "lo": 31, "hi": 35 },
+      { "a": "Route 213", "m": "Grass", "r": 10, "lo": 30, "hi": 34 },
+      { "a": "Route 218", "m": "Grass", "r": 10, "lo": 34, "hi": 38 }
+    ],
+    "Cherrim": [
+      { "a": "Route 218", "m": "Grass", "r": 20, "lo": 34, "hi": 38 },
+      { "a": "Route 230", "m": "Grass", "r": 10, "lo": 66, "hi": 70 }
+    ],
+    "Cherubi": [
+      { "a": "Honey Trees", "m": "Honey Trees", "r": 10, "lo": 10, "hi": 15 },
+      { "a": "Route 205 (North)", "m": "Grass", "r": 10, "lo": 15, "hi": 19 }
+    ],
+    "Chewtle": [{ "a": "Lake Verity", "m": "Grass", "r": 15, "lo": 3, "hi": 6 }],
+    "Chimecho": [
+      { "a": "Lake Acuity", "m": "Grass", "r": 10, "lo": 39, "hi": 43 },
+      { "a": "Lake Valor", "m": "Grass", "r": 10, "lo": 37, "hi": 41 },
+      { "a": "Mt. Coronet (North / Peak)", "m": "Grass", "r": 10, "lo": 42, "hi": 47 },
+      { "a": "Sendoff Spring", "m": "Grass", "r": 10, "lo": 50, "hi": 56 },
+      { "a": "Turnback Cave", "m": "Grass", "r": 10, "lo": 52, "hi": 58 }
+    ],
+    "Chinchou": [
+      { "a": "Mt. Coronet (South 1F)", "m": "Super Rod", "r": 15, "lo": 20, "hi": 24 },
+      { "a": "Valley Windworks", "m": "Super Rod", "r": 15, "lo": 13, "hi": 17 }
+    ],
+    "Chingling": [
+      { "a": "Mt. Coronet (South 1F)", "m": "Grass", "r": 25, "lo": 20, "hi": 24 },
+      { "a": "Route 211 (West)", "m": "Grass", "r": 20, "lo": 16, "hi": 20 },
+      { "a": "Route 211 (East)", "m": "Grass", "r": 10, "lo": 33, "hi": 37 }
+    ],
+    "Clauncher": [{ "a": "Ravaged Path", "m": "Super Rod", "r": 5, "lo": 8, "hi": 12 }],
+    "Clefable": [{ "a": "Mt. Coronet (North / Peak)", "m": "Grass", "r": 10, "lo": 42, "hi": 47 }],
+    "Clefairy": [
+      { "a": "Mt. Coronet (South 1F)", "m": "Grass", "r": 25, "lo": 20, "hi": 24 },
+      { "a": "Trophy Garden", "m": "Grass", "r": 10, "lo": 30, "hi": 34 }
+    ],
+    "Cleffa": [{ "a": "Trophy Garden", "m": "Trophy Garden", "r": 10, "lo": 18, "hi": 22 }],
+    "Clobbopus": [{ "a": "Great Marsh (Daily)", "m": "Great Marsh (Daily)", "r": 10, "lo": 26, "hi": 30 }],
+    "Clodsire": [{ "a": "Route 212 (South)", "m": "Grass", "r": 10, "lo": 30, "hi": 34 }],
+    "Coalossal": [
+      { "a": "Route 227", "m": "Grass", "r": 5, "lo": 67, "hi": 71 },
+      { "a": "Stark Mountain", "m": "Grass", "r": 5, "lo": 68, "hi": 74 }
+    ],
+    "Combee": [
+      { "a": "Honey Trees", "m": "Honey Trees", "r": 10, "lo": 10, "hi": 15 },
+      { "a": "Route 208", "m": "Grass", "r": 10, "lo": 20, "hi": 24 }
+    ],
+    "Corphish": [
+      { "a": "Ravaged Path", "m": "Super Rod", "r": 15, "lo": 8, "hi": 12 },
+      { "a": "Great Marsh (Daily)", "m": "Great Marsh (Daily)", "r": 10, "lo": 26, "hi": 30 },
+      { "a": "Oreburgh Gate", "m": "Super Rod", "r": 5, "lo": 7, "hi": 11 }
+    ],
+    "Cramorant": [{ "a": "Great Marsh (Daily)", "m": "Great Marsh (Daily)", "r": 10, "lo": 26, "hi": 30 }],
+    "Croagunk": [
+      { "a": "Route 212", "m": "Hidden Grotto", "r": 20, "lo": 31, "hi": 35 },
+      { "a": "Great Marsh", "m": "Grass", "r": 10, "lo": 30, "hi": 34 },
+      { "a": "Great Marsh (Daily)", "m": "Great Marsh (Daily)", "r": 10, "lo": 26, "hi": 30 },
+      { "a": "Route 212 (South)", "m": "Grass", "r": 10, "lo": 30, "hi": 34 }
+    ],
+    "Crobat": [
+      { "a": "Victory Road", "m": "Grass", "r": 25, "lo": 49, "hi": 56 },
+      { "a": "Mt. Coronet (North / Peak)", "m": "Grass", "r": 20, "lo": 42, "hi": 47 },
+      { "a": "Sendoff Spring", "m": "Grass", "r": 20, "lo": 50, "hi": 56 },
+      { "a": "Snowpoint Temple", "m": "Grass", "r": 20, "lo": 68, "hi": 74 },
+      { "a": "Turnback Cave", "m": "Grass", "r": 20, "lo": 52, "hi": 58 },
+      { "a": "Route 227", "m": "Grass", "r": 10, "lo": 67, "hi": 71 }
+    ],
+    "Cryogonal": [
+      { "a": "Acuity Lakefront", "m": "Grass", "r": 10, "lo": 39, "hi": 43 },
+      { "a": "Route 217", "m": "Grass", "r": 10, "lo": 39, "hi": 43 }
+    ],
+    "Cutiefly": [{ "a": "Honey Trees", "m": "Honey Trees", "r": 10, "lo": 10, "hi": 15 }],
+    "Dewgong": [
+      { "a": "Lake Acuity", "m": "Super Rod", "r": 40, "lo": 39, "hi": 43 },
+      { "a": "Lake Acuity", "m": "Surf", "r": 10, "lo": 39, "hi": 43 }
+    ],
+    "Ditto": [{ "a": "Trophy Garden", "m": "Trophy Garden", "r": 10, "lo": 18, "hi": 22 }],
+    "Dondozo": [{ "a": "Resort Area", "m": "Super Rod", "r": 5, "lo": 66, "hi": 70 }],
+    "Dragapult": [{ "a": "Turnback Cave", "m": "Grass", "r": 10, "lo": 52, "hi": 58 }],
+    "Dragonite": [{ "a": "Route 230", "m": "Grass", "r": 10, "lo": 66, "hi": 70 }],
+    "Drapion": [
+      { "a": "Route 221", "m": "Grass", "r": 20, "lo": 35, "hi": 39 },
+      { "a": "Great Marsh (Daily)", "m": "Great Marsh (Daily)", "r": 10, "lo": 26, "hi": 30 },
+      { "a": "Route 230", "m": "Grass", "r": 10, "lo": 66, "hi": 70 }
+    ],
+    "Drifblim": [
+      { "a": "Victory Road", "m": "Surf", "r": 64, "lo": 49, "hi": 56 },
+      { "a": "Route 214", "m": "Surf", "r": 60, "lo": 29, "hi": 33 },
+      { "a": "Turnback Cave", "m": "Grass", "r": 10, "lo": 52, "hi": 58 },
+      { "a": "Route 205 (North)", "m": "Surf", "r": 5, "lo": 25, "hi": 30 }
+    ],
+    "Drifloon": [{ "a": "Valley Windworks", "m": "Grass", "r": 10, "lo": 13, "hi": 17 }],
+    "Drilbur": [{ "a": "Ruin Maniac Cave", "m": "Grass", "r": 15, "lo": 29, "hi": 33 }],
+    "Dusknoir": [
+      { "a": "Sendoff Spring", "m": "Grass", "r": 10, "lo": 50, "hi": 56 },
+      { "a": "Turnback Cave", "m": "Grass", "r": 10, "lo": 52, "hi": 58 },
+      { "a": "Route 224", "m": "Grass", "r": 5, "lo": 64, "hi": 68 }
+    ],
+    "Duskull": [
+      { "a": "Route 209", "m": "Hidden Grotto", "r": 20, "lo": 25, "hi": 28 },
+      { "a": "Old Chateau", "m": "Grass", "r": 15, "lo": 15, "hi": 19 },
+      { "a": "Lost Tower", "m": "Grass", "r": 10, "lo": 25, "hi": 29 },
+      { "a": "Route 209", "m": "Grass", "r": 10, "lo": 24, "hi": 28 }
+    ],
+    "Eevee": [
+      { "a": "Route 212", "m": "Hidden Grotto", "r": 20, "lo": 31, "hi": 35 },
+      { "a": "Trophy Garden", "m": "Grass", "r": 10, "lo": 30, "hi": 34 },
+      { "a": "Trophy Garden", "m": "Trophy Garden", "r": 10, "lo": 18, "hi": 22 }
+    ],
+    "Electabuzz": [
+      { "a": "Route 222", "m": "Hidden Grotto", "r": 20, "lo": 44, "hi": 48 },
+      { "a": "Route 222", "m": "Grass", "r": 10, "lo": 43, "hi": 48 }
+    ],
+    "Electivire": [{ "a": "Route 226", "m": "Grass", "r": 10, "lo": 66, "hi": 70 }],
+    "Electrike": [{ "a": "Valley Windworks", "m": "Grass", "r": 10, "lo": 13, "hi": 17 }],
+    "Elgyem": [{ "a": "Solaceon Ruins", "m": "Grass", "r": 15, "lo": 25, "hi": 29 }],
+    "Empoleon": [
+      { "a": "Route 226", "m": "Surf", "r": 30, "lo": 66, "hi": 70 },
+      { "a": "Route 226", "m": "Grass", "r": 5, "lo": 66, "hi": 70 }
+    ],
+    "Excadrill": [{ "a": "Route 228", "m": "Grass", "r": 20, "lo": 67, "hi": 71 }],
+    "Exeggcute": [{ "a": "Great Marsh (Daily)", "m": "Great Marsh (Daily)", "r": 10, "lo": 26, "hi": 30 }],
+    "Falinks": [
+      { "a": "Route 215", "m": "Hidden Grotto", "r": 20, "lo": 27, "hi": 31 },
+      { "a": "Route 212 (North)", "m": "Grass", "r": 10, "lo": 29, "hi": 33 }
+    ],
+    "Farfetch'd": [
+      { "a": "Route 221", "m": "Hidden Grotto", "r": 20, "lo": 36, "hi": 40 },
+      { "a": "Route 221", "m": "Grass", "r": 10, "lo": 35, "hi": 39 },
+      { "a": "Route 221", "m": "Surf", "r": 5, "lo": 35, "hi": 39 }
+    ],
+    "Feebas": [
+      { "a": "Ravaged Path", "m": "Super Rod", "r": 40, "lo": 8, "hi": 12 },
+      { "a": "Route 209", "m": "Super Rod", "r": 40, "lo": 24, "hi": 28 },
+      { "a": "Mt. Coronet (North / Peak)", "m": "Super Rod", "r": 5, "lo": 42, "hi": 47 }
+    ],
+    "Fennekin": [{ "a": "Trophy Garden", "m": "Trophy Garden", "r": 10, "lo": 18, "hi": 22 }],
+    "Finneon": [
+      { "a": "Route 205 (South)", "m": "Super Rod", "r": 40, "lo": 12, "hi": 16 },
+      { "a": "Route 205 (North)", "m": "Super Rod", "r": 15, "lo": 15, "hi": 19 }
+    ],
+    "Flabébé": [{ "a": "Route 208", "m": "Hidden Grotto", "r": 20, "lo": 21, "hi": 24 }],
+    "Fletchling": [
+      { "a": "Route 205", "m": "Hidden Grotto", "r": 20, "lo": 14, "hi": 17 },
+      { "a": "Route 205 (South)", "m": "Grass", "r": 14, "lo": 12, "hi": 16 }
+    ],
+    "Floatzel": [
+      { "a": "Route 214", "m": "Super Rod", "r": 40, "lo": 29, "hi": 33 },
+      { "a": "Great Marsh", "m": "Surf", "r": 30, "lo": 30, "hi": 34 },
+      { "a": "Fuego Ironworks", "m": "Grass", "r": 20, "lo": 35, "hi": 39 },
+      { "a": "Route 213", "m": "Grass", "r": 20, "lo": 30, "hi": 34 },
+      { "a": "Route 213", "m": "Hidden Grotto", "r": 20, "lo": 31, "hi": 35 },
+      { "a": "Fuego Ironworks", "m": "Surf", "r": 5, "lo": 35, "hi": 39 }
+    ],
+    "Floette": [{ "a": "Route 208", "m": "Grass", "r": 10, "lo": 20, "hi": 24 }],
+    "Flygon": [
+      { "a": "Route 228", "m": "Surf", "r": 60, "lo": 67, "hi": 71 },
+      { "a": "Route 228", "m": "Grass", "r": 10, "lo": 67, "hi": 71 }
+    ],
+    "Froakie": [{ "a": "Great Marsh (Daily)", "m": "Great Marsh (Daily)", "r": 10, "lo": 26, "hi": 30 }],
+    "Froslass": [{ "a": "Acuity Lakefront", "m": "Grass", "r": 10, "lo": 39, "hi": 43 }],
+    "Frosmoth": [
+      { "a": "Acuity Lakefront", "m": "Grass", "r": 10, "lo": 39, "hi": 43 },
+      { "a": "Lake Acuity", "m": "Grass", "r": 10, "lo": 39, "hi": 43 },
+      { "a": "Route 217", "m": "Grass", "r": 10, "lo": 39, "hi": 43 }
+    ],
+    "Gabite": [{ "a": "Victory Road", "m": "Grass", "r": 11, "lo": 49, "hi": 56 }],
+    "Gallade": [{ "a": "Route 224", "m": "Grass", "r": 5, "lo": 64, "hi": 68 }],
+    "Garchomp": [
+      { "a": "Route 228", "m": "Grass", "r": 5, "lo": 67, "hi": 71 },
+      { "a": "Route 230", "m": "Grass", "r": 1, "lo": 66, "hi": 70 }
+    ],
+    "Gardevoir": [{ "a": "Route 224", "m": "Grass", "r": 5, "lo": 64, "hi": 68 }],
+    "Gastly": [
+      { "a": "Lost Tower", "m": "Grass", "r": 20, "lo": 25, "hi": 29 },
+      { "a": "Old Chateau", "m": "Grass", "r": 20, "lo": 15, "hi": 19 }
+    ],
+    "Gastrodon": [
+      { "a": "Route 212 (North)", "m": "Super Rod", "r": 40, "lo": 29, "hi": 33 },
+      { "a": "Mt. Coronet (South 1F)", "m": "Surf", "r": 31, "lo": 25, "hi": 30 },
+      { "a": "Fuego Ironworks", "m": "Grass", "r": 20, "lo": 35, "hi": 39 },
+      { "a": "Route 213", "m": "Grass", "r": 20, "lo": 30, "hi": 34 },
+      { "a": "Route 212 (South)", "m": "Super Rod", "r": 15, "lo": 30, "hi": 34 },
+      { "a": "Lake Valor", "m": "Grass", "r": 10, "lo": 37, "hi": 41 }
+    ],
+    "Gengar": [{ "a": "Turnback Cave", "m": "Grass", "r": 10, "lo": 52, "hi": 58 }],
+    "Geodude": [
+      { "a": "Oreburgh Gate", "m": "Grass", "r": 20, "lo": 7, "hi": 11 },
+      { "a": "Oreburgh Mine", "m": "Grass", "r": 20, "lo": 8, "hi": 12 },
+      { "a": "Ravaged Path", "m": "Grass", "r": 20, "lo": 8, "hi": 12 },
+      { "a": "Wayward Cave", "m": "Grass", "r": 20, "lo": 19, "hi": 23 },
+      { "a": "Route 207", "m": "Grass", "r": 10, "lo": 19, "hi": 23 }
+    ],
+    "Gible": [{ "a": "Wayward Cave", "m": "Grass", "r": 10, "lo": 19, "hi": 23 }],
+    "Girafarig": [
+      { "a": "Route 210 (South)", "m": "Grass", "r": 10, "lo": 25, "hi": 29 },
+      { "a": "Route 214", "m": "Grass", "r": 10, "lo": 29, "hi": 33 },
+      { "a": "Valor Lakefront", "m": "Grass", "r": 10, "lo": 30, "hi": 34 }
+    ],
+    "Glaceon": [{ "a": "Route 226", "m": "Grass", "r": 10, "lo": 66, "hi": 70 }],
+    "Glalie": [
+      { "a": "Lake Acuity", "m": "Grass", "r": 10, "lo": 39, "hi": 43 },
+      { "a": "Route 217", "m": "Grass", "r": 10, "lo": 39, "hi": 43 },
+      { "a": "Snowpoint Temple", "m": "Grass", "r": 5, "lo": 68, "hi": 74 }
+    ],
+    "Glameow": [{ "a": "Route 218", "m": "Hidden Grotto", "r": 20, "lo": 35, "hi": 39 }],
+    "Gligar": [
+      { "a": "Route 206", "m": "Grass", "r": 20, "lo": 18, "hi": 22 },
+      { "a": "Route 206", "m": "Hidden Grotto", "r": 20, "lo": 19, "hi": 22 },
+      { "a": "Route 207", "m": "Grass", "r": 10, "lo": 19, "hi": 23 }
+    ],
+    "Glimmet": [{ "a": "Oreburgh Mine", "m": "Grass", "r": 10, "lo": 8, "hi": 12 }],
+    "Gliscor": [
+      { "a": "Route 212 (North)", "m": "Surf", "r": 60, "lo": 29, "hi": 33 },
+      { "a": "Route 226", "m": "Grass", "r": 20, "lo": 66, "hi": 70 },
+      { "a": "Route 227", "m": "Grass", "r": 10, "lo": 67, "hi": 71 }
+    ],
+    "Golbat": [
+      { "a": "Iron Island", "m": "Grass", "r": 25, "lo": 35, "hi": 39 },
+      { "a": "Lost Tower", "m": "Grass", "r": 10, "lo": 25, "hi": 29 },
+      { "a": "Route 216", "m": "Grass", "r": 10, "lo": 38, "hi": 42 }
+    ],
+    "Goldeen": [
+      { "a": "Lake Verity", "m": "Super Rod", "r": 40, "lo": 3, "hi": 6 },
+      { "a": "Route 203", "m": "Super Rod", "r": 40, "lo": 6, "hi": 10 },
+      { "a": "Route 204", "m": "Super Rod", "r": 40, "lo": 6, "hi": 11 },
+      { "a": "Route 209", "m": "Super Rod", "r": 40, "lo": 24, "hi": 28 },
+      { "a": "Route 208", "m": "Super Rod", "r": 15, "lo": 20, "hi": 24 }
+    ],
+    "Golduck": [
+      { "a": "Mt. Coronet (North / Peak)", "m": "Surf", "r": 90, "lo": 42, "hi": 47 },
+      { "a": "Mt. Coronet (South 1F)", "m": "Surf", "r": 64, "lo": 25, "hi": 30 },
+      { "a": "Lake Acuity", "m": "Surf", "r": 60, "lo": 39, "hi": 43 },
+      { "a": "Lake Valor", "m": "Surf", "r": 60, "lo": 37, "hi": 41 },
+      { "a": "Lake Verity", "m": "Surf", "r": 30, "lo": 25, "hi": 30 },
+      { "a": "Oreburgh Gate", "m": "Surf", "r": 30, "lo": 25, "hi": 30 }
+    ],
+    "Golem": [
+      { "a": "Victory Road", "m": "Grass", "r": 25, "lo": 49, "hi": 56 },
+      { "a": "Mt. Coronet (North / Peak)", "m": "Grass", "r": 20, "lo": 42, "hi": 47 },
+      { "a": "Route 226", "m": "Grass", "r": 10, "lo": 66, "hi": 70 },
+      { "a": "Stark Mountain", "m": "Grass", "r": 10, "lo": 68, "hi": 74 },
+      { "a": "Route 227", "m": "Grass", "r": 5, "lo": 67, "hi": 71 }
+    ],
+    "Goomy": [{ "a": "Great Marsh (Daily)", "m": "Great Marsh (Daily)", "r": 10, "lo": 26, "hi": 30 }],
+    "Gorebyss": [
+      { "a": "Route 224", "m": "Super Rod", "r": 5, "lo": 64, "hi": 68 },
+      { "a": "Route 224", "m": "Surf", "r": 5, "lo": 64, "hi": 68 }
+    ],
+    "Gossifleur": [{ "a": "Route 208", "m": "Grass", "r": 10, "lo": 20, "hi": 24 }],
+    "Graveler": [
+      { "a": "Iron Island", "m": "Grass", "r": 25, "lo": 35, "hi": 39 },
+      { "a": "Route 210 (South)", "m": "Grass", "r": 20, "lo": 25, "hi": 29 },
+      { "a": "Route 211 (East)", "m": "Grass", "r": 20, "lo": 33, "hi": 37 },
+      { "a": "Route 214", "m": "Grass", "r": 20, "lo": 29, "hi": 33 },
+      { "a": "Ruin Maniac Cave", "m": "Grass", "r": 20, "lo": 29, "hi": 33 },
+      { "a": "Route 216", "m": "Grass", "r": 10, "lo": 38, "hi": 42 }
+    ],
+    "Greavard": [{ "a": "Old Chateau", "m": "Grass", "r": 15, "lo": 15, "hi": 19 }],
+    "Growlithe": [
+      { "a": "Route 205 (North)", "m": "Grass", "r": 16, "lo": 15, "hi": 19 },
+      { "a": "Route 211 (West)", "m": "Grass", "r": 16, "lo": 16, "hi": 20 }
+    ],
+    "Gulpin": [{ "a": "Great Marsh (Daily)", "m": "Great Marsh (Daily)", "r": 10, "lo": 26, "hi": 30 }],
+    "Gyarados": [
+      { "a": "Pokemon League", "m": "Super Rod", "r": 40, "lo": 50, "hi": 56 },
+      { "a": "Resort Area", "m": "Super Rod", "r": 40, "lo": 66, "hi": 70 },
+      { "a": "Mt. Coronet (North / Peak)", "m": "Super Rod", "r": 15, "lo": 42, "hi": 47 },
+      { "a": "Lake Acuity", "m": "Super Rod", "r": 5, "lo": 39, "hi": 43 },
+      { "a": "Lake Valor", "m": "Super Rod", "r": 5, "lo": 37, "hi": 41 }
+    ],
+    "Happiny": [{ "a": "Trophy Garden", "m": "Trophy Garden", "r": 10, "lo": 18, "hi": 22 }],
+    "Haunter": [{ "a": "Lost Tower", "m": "Grass", "r": 20, "lo": 25, "hi": 29 }],
+    "Heracross": [
+      { "a": "Honey Trees", "m": "Honey Trees", "r": 10, "lo": 10, "hi": 15 },
+      { "a": "Route 229", "m": "Grass", "r": 10, "lo": 66, "hi": 70 }
+    ],
+    "Hippopotas": [
+      { "a": "Route 214", "m": "Hidden Grotto", "r": 20, "lo": 30, "hi": 34 },
+      { "a": "Ruin Maniac Cave", "m": "Grass", "r": 20, "lo": 29, "hi": 33 },
+      { "a": "Route 214", "m": "Grass", "r": 10, "lo": 29, "hi": 33 }
+    ],
+    "Hippowdon": [
+      { "a": "Route 228", "m": "Hidden Grotto", "r": 20, "lo": 67, "hi": 71 },
+      { "a": "Route 228", "m": "Grass", "r": 10, "lo": 67, "hi": 71 }
+    ],
+    "Honchkrow": [
+      { "a": "Route 219", "m": "Surf", "r": 60, "lo": 34, "hi": 38 },
+      { "a": "Route 208", "m": "Surf", "r": 30, "lo": 25, "hi": 30 },
+      { "a": "Route 225", "m": "Grass", "r": 20, "lo": 65, "hi": 69 },
+      { "a": "Route 225", "m": "Surf", "r": 5, "lo": 65, "hi": 69 }
+    ],
+    "Hoothoot": [
+      { "a": "Route 205 (North)", "m": "Grass", "r": 10, "lo": 15, "hi": 19 },
+      { "a": "Route 205 (South)", "m": "Grass", "r": 10, "lo": 12, "hi": 16 }
+    ],
+    "Houndour": [
+      { "a": "Route 214", "m": "Hidden Grotto", "r": 20, "lo": 30, "hi": 34 },
+      { "a": "Route 214", "m": "Grass", "r": 10, "lo": 29, "hi": 33 },
+      { "a": "Valor Lakefront", "m": "Grass", "r": 10, "lo": 30, "hi": 34 }
+    ],
+    "Huntail": [
+      { "a": "Route 219", "m": "Super Rod", "r": 15, "lo": 34, "hi": 38 },
+      { "a": "Route 221", "m": "Super Rod", "r": 5, "lo": 35, "hi": 39 },
+      { "a": "Route 221", "m": "Surf", "r": 5, "lo": 35, "hi": 39 }
+    ],
+    "Igglybuff": [{ "a": "Trophy Garden", "m": "Trophy Garden", "r": 10, "lo": 18, "hi": 22 }],
+    "Indeedee": [{ "a": "Route 212 (North)", "m": "Grass", "r": 10, "lo": 29, "hi": 33 }],
+    "Joltik": [{ "a": "Honey Trees", "m": "Honey Trees", "r": 10, "lo": 10, "hi": 15 }],
+    "Kadabra": [
+      { "a": "Route 215", "m": "Grass", "r": 20, "lo": 26, "hi": 30 },
+      { "a": "Route 215", "m": "Hidden Grotto", "r": 20, "lo": 27, "hi": 31 }
+    ],
+    "Kangaskhan": [{ "a": "Great Marsh (Daily)", "m": "Great Marsh (Daily)", "r": 10, "lo": 26, "hi": 30 }],
+    "Kecleon": [{ "a": "Great Marsh (Daily)", "m": "Great Marsh (Daily)", "r": 10, "lo": 26, "hi": 30 }],
+    "Kilowattrel": [
+      { "a": "Route 218", "m": "Hidden Grotto", "r": 20, "lo": 35, "hi": 39 },
+      { "a": "Route 213", "m": "Grass", "r": 10, "lo": 30, "hi": 34 },
+      { "a": "Route 218", "m": "Grass", "r": 10, "lo": 34, "hi": 38 }
+    ],
+    "Kingdra": [
+      { "a": "Route 225", "m": "Super Rod", "r": 55, "lo": 65, "hi": 69 },
+      { "a": "Route 226", "m": "Super Rod", "r": 55, "lo": 66, "hi": 70 },
+      { "a": "Route 229", "m": "Super Rod", "r": 40, "lo": 66, "hi": 70 },
+      { "a": "Route 230", "m": "Super Rod", "r": 5, "lo": 66, "hi": 70 }
+    ],
+    "Kirlia": [
+      { "a": "Route 209", "m": "Grass", "r": 10, "lo": 24, "hi": 28 },
+      { "a": "Route 212 (North)", "m": "Grass", "r": 10, "lo": 29, "hi": 33 },
+      { "a": "Route 215", "m": "Grass", "r": 10, "lo": 26, "hi": 30 }
+    ],
+    "Klawf": [{ "a": "Great Marsh (Daily)", "m": "Great Marsh (Daily)", "r": 10, "lo": 26, "hi": 30 }],
+    "Kleavor": [
+      { "a": "Route 210 (North / Fog)", "m": "Grass", "r": 10, "lo": 33, "hi": 37 },
+      { "a": "Route 229", "m": "Grass", "r": 5, "lo": 66, "hi": 70 }
+    ],
+    "Kricketot": [
+      { "a": "Route 201", "m": "Grass", "r": 15, "lo": 2, "hi": 5 },
+      { "a": "Route 202", "m": "Grass", "r": 10, "lo": 4, "hi": 7 }
+    ],
+    "Kricketune": [
+      { "a": "Route 210 (South)", "m": "Grass", "r": 10, "lo": 25, "hi": 29 },
+      { "a": "Route 212 (North)", "m": "Grass", "r": 10, "lo": 29, "hi": 33 }
+    ],
+    "Krookodile": [{ "a": "Route 228", "m": "Grass", "r": 5, "lo": 67, "hi": 71 }],
+    "Lairon": [
+      { "a": "Iron Island", "m": "Grass", "r": 14, "lo": 35, "hi": 39 },
+      { "a": "Route 211 (East)", "m": "Grass", "r": 10, "lo": 33, "hi": 37 }
+    ],
+    "Lampent": [{ "a": "Lost Tower", "m": "Grass", "r": 10, "lo": 25, "hi": 29 }],
+    "Lanturn": [
+      { "a": "Route 222", "m": "Super Rod", "r": 40, "lo": 43, "hi": 48 },
+      { "a": "Route 220", "m": "Super Rod", "r": 15, "lo": 34, "hi": 38 },
+      { "a": "Canalave City", "m": "Super Rod", "r": 5, "lo": 34, "hi": 38 },
+      { "a": "Route 220", "m": "Surf", "r": 5, "lo": 34, "hi": 38 },
+      { "a": "Route 222", "m": "Surf", "r": 5, "lo": 43, "hi": 48 },
+      { "a": "Sunyshore City", "m": "Surf", "r": 5, "lo": 43, "hi": 48 }
+    ],
+    "Lapras": [
+      { "a": "Route 227", "m": "Surf", "r": 70, "lo": 67, "hi": 71 },
+      { "a": "Victory Road", "m": "Super Rod", "r": 44, "lo": 49, "hi": 56 },
+      { "a": "Mt. Coronet (North / Peak)", "m": "Super Rod", "r": 40, "lo": 42, "hi": 47 },
+      { "a": "Resort Area", "m": "Surf", "r": 35, "lo": 66, "hi": 70 },
+      { "a": "Route 230", "m": "Surf", "r": 35, "lo": 66, "hi": 70 },
+      { "a": "Route 227", "m": "Super Rod", "r": 15, "lo": 67, "hi": 71 }
+    ],
+    "Lickitung": [
+      { "a": "Route 215", "m": "Grass", "r": 20, "lo": 26, "hi": 30 },
+      { "a": "Route 215", "m": "Hidden Grotto", "r": 20, "lo": 27, "hi": 31 },
+      { "a": "Lake Valor", "m": "Grass", "r": 10, "lo": 37, "hi": 41 }
+    ],
+    "Litleo": [{ "a": "Route 207", "m": "Grass", "r": 10, "lo": 19, "hi": 23 }],
+    "Lopunny": [{ "a": "Route 221", "m": "Grass", "r": 20, "lo": 35, "hi": 39 }],
+    "Lotad": [
+      { "a": "Mt. Coronet (South 1F)", "m": "Super Rod", "r": 44, "lo": 20, "hi": 24 },
+      { "a": "Route 205 (South)", "m": "Super Rod", "r": 40, "lo": 12, "hi": 16 },
+      { "a": "Route 204", "m": "Super Rod", "r": 15, "lo": 6, "hi": 11 },
+      { "a": "Great Marsh (Daily)", "m": "Great Marsh (Daily)", "r": 10, "lo": 26, "hi": 30 }
+    ],
+    "Ludicolo": [{ "a": "Route 223", "m": "Super Rod", "r": 40, "lo": 44, "hi": 49 }],
+    "Lumineon": [
+      { "a": "Canalave City", "m": "Super Rod", "r": 95, "lo": 34, "hi": 38 },
+      { "a": "Fuego Ironworks", "m": "Super Rod", "r": 95, "lo": 35, "hi": 39 },
+      { "a": "Route 218", "m": "Super Rod", "r": 55, "lo": 34, "hi": 38 },
+      { "a": "Route 221", "m": "Super Rod", "r": 55, "lo": 35, "hi": 39 },
+      { "a": "Route 220", "m": "Super Rod", "r": 45, "lo": 34, "hi": 38 },
+      { "a": "Iron Island", "m": "Super Rod", "r": 44, "lo": 35, "hi": 39 }
+    ],
+    "Luvdisc": [{ "a": "Route 219", "m": "Super Rod", "r": 5, "lo": 34, "hi": 38 }],
+    "Luxio": [
+      { "a": "Route 222", "m": "Hidden Grotto", "r": 20, "lo": 44, "hi": 48 },
+      { "a": "Fuego Ironworks", "m": "Grass", "r": 10, "lo": 35, "hi": 39 }
+    ],
+    "Luxray": [{ "a": "Route 222", "m": "Grass", "r": 20, "lo": 43, "hi": 48 }],
+    "Mabosstiff": [{ "a": "Route 225", "m": "Grass", "r": 5, "lo": 65, "hi": 69 }],
+    "Machamp": [
+      { "a": "Route 226", "m": "Grass", "r": 10, "lo": 66, "hi": 70 },
+      { "a": "Route 225", "m": "Grass", "r": 5, "lo": 65, "hi": 69 }
+    ],
+    "Machoke": [
+      { "a": "Route 210 (North / Fog)", "m": "Grass", "r": 10, "lo": 33, "hi": 37 },
+      { "a": "Route 211 (East)", "m": "Grass", "r": 10, "lo": 33, "hi": 37 },
+      { "a": "Route 215", "m": "Grass", "r": 10, "lo": 26, "hi": 30 }
+    ],
+    "Machop": [
+      { "a": "Route 207", "m": "Grass", "r": 20, "lo": 19, "hi": 23 },
+      { "a": "Route 207", "m": "Hidden Grotto", "r": 20, "lo": 20, "hi": 23 },
+      { "a": "Route 203", "m": "Grass", "r": 14, "lo": 6, "hi": 10 },
+      { "a": "Route 211 (West)", "m": "Grass", "r": 14, "lo": 16, "hi": 20 },
+      { "a": "Mt. Coronet (South 1F)", "m": "Grass", "r": 11, "lo": 20, "hi": 24 },
+      { "a": "Oreburgh Mine", "m": "Grass", "r": 10, "lo": 8, "hi": 12 }
+    ],
+    "Magikarp": [{ "a": "Lake Verity", "m": "Super Rod", "r": 40, "lo": 3, "hi": 6 }],
+    "Magmar": [{ "a": "Fuego Ironworks", "m": "Grass", "r": 10, "lo": 35, "hi": 39 }],
+    "Magmortar": [{ "a": "Stark Mountain", "m": "Grass", "r": 20, "lo": 68, "hi": 74 }],
+    "Magnemite": [{ "a": "Route 218", "m": "Hidden Grotto", "r": 20, "lo": 35, "hi": 39 }],
+    "Magneton": [
+      { "a": "Fuego Ironworks", "m": "Grass", "r": 10, "lo": 35, "hi": 39 },
+      { "a": "Route 218", "m": "Grass", "r": 10, "lo": 34, "hi": 38 }
+    ],
+    "Mamoswine": [{ "a": "Snowpoint Temple", "m": "Grass", "r": 5, "lo": 68, "hi": 74 }],
+    "Mantine": [
+      { "a": "Sunyshore City", "m": "Super Rod", "r": 40, "lo": 43, "hi": 48 },
+      { "a": "Iron Island", "m": "Surf", "r": 5, "lo": 35, "hi": 39 },
+      { "a": "Pokemon League", "m": "Surf", "r": 5, "lo": 50, "hi": 56 },
+      { "a": "Route 220", "m": "Surf", "r": 5, "lo": 34, "hi": 38 },
+      { "a": "Route 222", "m": "Surf", "r": 5, "lo": 43, "hi": 48 },
+      { "a": "Route 223", "m": "Surf", "r": 5, "lo": 44, "hi": 49 }
+    ],
+    "Mantyke": [{ "a": "Valley Windworks", "m": "Super Rod", "r": 40, "lo": 13, "hi": 17 }],
+    "Mareep": [
+      { "a": "Route 205 (South)", "m": "Grass", "r": 10, "lo": 12, "hi": 16 },
+      { "a": "Valley Windworks", "m": "Grass", "r": 10, "lo": 13, "hi": 17 }
+    ],
+    "Marill": [
+      { "a": "Oreburgh Gate", "m": "Super Rod", "r": 40, "lo": 7, "hi": 11 },
+      { "a": "Route 205 (North)", "m": "Super Rod", "r": 40, "lo": 15, "hi": 19 },
+      { "a": "Route 214", "m": "Super Rod", "r": 40, "lo": 29, "hi": 33 }
+    ],
+    "Medicham": [
+      { "a": "Route 210 (North / Fog)", "m": "Grass", "r": 20, "lo": 33, "hi": 37 },
+      { "a": "Route 211 (East)", "m": "Grass", "r": 20, "lo": 33, "hi": 37 },
+      { "a": "Mt. Coronet (North / Peak)", "m": "Grass", "r": 10, "lo": 42, "hi": 47 },
+      { "a": "Route 216", "m": "Grass", "r": 10, "lo": 38, "hi": 42 }
+    ],
+    "Meditite": [
+      { "a": "Route 211", "m": "Hidden Grotto", "r": 20, "lo": 34, "hi": 38 },
+      { "a": "Route 211 (West)", "m": "Grass", "r": 20, "lo": 16, "hi": 20 },
+      { "a": "Mt. Coronet (South 1F)", "m": "Grass", "r": 14, "lo": 20, "hi": 24 }
+    ],
+    "Metagross": [
+      { "a": "Route 228", "m": "Grass", "r": 10, "lo": 67, "hi": 71 },
+      { "a": "Route 227", "m": "Grass", "r": 5, "lo": 67, "hi": 71 },
+      { "a": "Route 230", "m": "Grass", "r": 4, "lo": 66, "hi": 70 }
+    ],
+    "Milotic": [
+      { "a": "Route 224", "m": "Super Rod", "r": 80, "lo": 64, "hi": 68 },
+      { "a": "Route 229", "m": "Surf", "r": 65, "lo": 66, "hi": 70 },
+      { "a": "Route 224", "m": "Surf", "r": 60, "lo": 64, "hi": 68 },
+      { "a": "Resort Area", "m": "Super Rod", "r": 55, "lo": 66, "hi": 70 },
+      { "a": "Sendoff Spring", "m": "Super Rod", "r": 40, "lo": 50, "hi": 56 },
+      { "a": "Mt. Coronet (North / Peak)", "m": "Surf", "r": 5, "lo": 42, "hi": 47 }
+    ],
+    "Miltank": [{ "a": "Route 213", "m": "Grass", "r": 10, "lo": 30, "hi": 34 }],
+    "Mime Jr.": [
+      { "a": "Route 209", "m": "Grass", "r": 10, "lo": 24, "hi": 28 },
+      { "a": "Trophy Garden", "m": "Trophy Garden", "r": 10, "lo": 18, "hi": 22 }
+    ],
+    "Mimikyu": [
+      { "a": "Trophy Garden", "m": "Grass", "r": 10, "lo": 30, "hi": 34 },
+      { "a": "Trophy Garden", "m": "Trophy Garden", "r": 10, "lo": 18, "hi": 22 }
+    ],
+    "Minun": [{ "a": "Trophy Garden", "m": "Trophy Garden", "r": 10, "lo": 18, "hi": 22 }],
+    "Misdreavus": [
+      { "a": "Eterna Forest", "m": "Hidden Grotto", "r": 20, "lo": 16, "hi": 19 },
+      { "a": "Eterna Forest", "m": "Grass", "r": 10, "lo": 14, "hi": 18 },
+      { "a": "Lost Tower", "m": "Grass", "r": 10, "lo": 25, "hi": 29 }
+    ],
+    "Mismagius": [
+      { "a": "Route 220", "m": "Surf", "r": 60, "lo": 34, "hi": 38 },
+      { "a": "Sendoff Spring", "m": "Surf", "r": 60, "lo": 50, "hi": 56 },
+      { "a": "Route 225", "m": "Grass", "r": 20, "lo": 65, "hi": 69 },
+      { "a": "Sendoff Spring", "m": "Grass", "r": 10, "lo": 50, "hi": 56 }
+    ],
+    "Morpeko": [{ "a": "Trophy Garden", "m": "Trophy Garden", "r": 10, "lo": 18, "hi": 22 }],
+    "Mothim": [
+      { "a": "Route 212 (South)", "m": "Surf", "r": 30, "lo": 30, "hi": 34 },
+      { "a": "Route 220", "m": "Surf", "r": 30, "lo": 34, "hi": 38 },
+      { "a": "Route 212 (South)", "m": "Grass", "r": 10, "lo": 30, "hi": 34 },
+      { "a": "Valley Windworks", "m": "Surf", "r": 5, "lo": 25, "hi": 30 }
+    ],
+    "Mr. Mime": [
+      { "a": "Route 218", "m": "Grass", "r": 10, "lo": 34, "hi": 38 },
+      { "a": "Route 222", "m": "Grass", "r": 10, "lo": 43, "hi": 48 }
+    ],
+    "Mudkip": [{ "a": "Valor Lakefront", "m": "Grass", "r": 10, "lo": 30, "hi": 34 }],
+    "Munchlax": [{ "a": "Honey Trees", "m": "Honey Trees", "r": 10, "lo": 10, "hi": 15 }],
+    "Murkrow": [
+      { "a": "Eterna Forest", "m": "Hidden Grotto", "r": 20, "lo": 16, "hi": 19 },
+      { "a": "Eterna Forest", "m": "Grass", "r": 10, "lo": 14, "hi": 18 },
+      { "a": "Lost Tower", "m": "Grass", "r": 10, "lo": 25, "hi": 29 }
+    ],
+    "Nacli": [{ "a": "Oreburgh Gate", "m": "Grass", "r": 15, "lo": 7, "hi": 11 }],
+    "Nickit": [{ "a": "Route 202", "m": "Grass", "r": 16, "lo": 4, "hi": 7 }],
+    "Nidorina": [
+      { "a": "Route 221", "m": "Grass", "r": 10, "lo": 35, "hi": 39 },
+      { "a": "Valor Lakefront", "m": "Grass", "r": 10, "lo": 30, "hi": 34 }
+    ],
+    "Nidorino": [
+      { "a": "Route 221", "m": "Grass", "r": 10, "lo": 35, "hi": 39 },
+      { "a": "Valor Lakefront", "m": "Grass", "r": 10, "lo": 30, "hi": 34 }
+    ],
+    "Nincada": [{ "a": "Honey Trees", "m": "Honey Trees", "r": 10, "lo": 10, "hi": 15 }],
+    "Noctowl": [
+      { "a": "Route 210 (North / Fog)", "m": "Surf", "r": 30, "lo": 33, "hi": 37 },
+      { "a": "Acuity Lakefront", "m": "Grass", "r": 10, "lo": 39, "hi": 43 },
+      { "a": "Lake Acuity", "m": "Grass", "r": 10, "lo": 39, "hi": 43 },
+      { "a": "Lake Valor", "m": "Grass", "r": 10, "lo": 37, "hi": 41 },
+      { "a": "Route 210 (North / Fog)", "m": "Grass", "r": 10, "lo": 33, "hi": 37 },
+      { "a": "Route 211 (East)", "m": "Grass", "r": 10, "lo": 33, "hi": 37 }
+    ],
+    "Noibat": [{ "a": "Ravaged Path", "m": "Grass", "r": 15, "lo": 8, "hi": 12 }],
+    "Nosepass": [{ "a": "Mt. Coronet (South 1F)", "m": "Grass", "r": 11, "lo": 20, "hi": 24 }],
+    "Nymble": [{ "a": "Route 201", "m": "Grass", "r": 15, "lo": 2, "hi": 5 }],
+    "Obstagoon": [
+      { "a": "Route 225", "m": "Hidden Grotto", "r": 20, "lo": 65, "hi": 69 },
+      { "a": "Route 225", "m": "Grass", "r": 5, "lo": 65, "hi": 69 }
+    ],
+    "Octillery": [
+      { "a": "Route 222", "m": "Surf", "r": 60, "lo": 43, "hi": 48 },
+      { "a": "Route 222", "m": "Super Rod", "r": 55, "lo": 43, "hi": 48 },
+      { "a": "Route 223", "m": "Super Rod", "r": 55, "lo": 44, "hi": 49 },
+      { "a": "Sunyshore City", "m": "Super Rod", "r": 55, "lo": 43, "hi": 48 },
+      { "a": "Pokemon League", "m": "Super Rod", "r": 40, "lo": 50, "hi": 56 },
+      { "a": "Route 230", "m": "Super Rod", "r": 40, "lo": 66, "hi": 70 }
+    ],
+    "Onix": [
+      { "a": "Oreburgh Mine", "m": "Grass", "r": 20, "lo": 8, "hi": 12 },
+      { "a": "Iron Island", "m": "Grass", "r": 14, "lo": 35, "hi": 39 },
+      { "a": "Wayward Cave", "m": "Grass", "r": 10, "lo": 19, "hi": 23 }
+    ],
+    "Orthworm": [{ "a": "Route 228", "m": "Grass", "r": 5, "lo": 67, "hi": 71 }],
+    "Pachirisu": [
+      { "a": "Route 205", "m": "Hidden Grotto", "r": 20, "lo": 14, "hi": 17 },
+      { "a": "Fuego Ironworks", "m": "Grass", "r": 10, "lo": 35, "hi": 39 },
+      { "a": "Route 206", "m": "Grass", "r": 10, "lo": 18, "hi": 22 },
+      { "a": "Route 209", "m": "Grass", "r": 10, "lo": 24, "hi": 28 }
+    ],
+    "Palpitoad": [
+      { "a": "Great Marsh (Daily)", "m": "Great Marsh (Daily)", "r": 10, "lo": 26, "hi": 30 },
+      { "a": "Route 212 (South)", "m": "Grass", "r": 10, "lo": 30, "hi": 34 }
+    ],
+    "Paras": [{ "a": "Great Marsh (Daily)", "m": "Great Marsh (Daily)", "r": 10, "lo": 26, "hi": 30 }],
+    "Pawmi": [{ "a": "Route 203", "m": "Grass", "r": 10, "lo": 6, "hi": 10 }],
+    "Pelipper": [
+      { "a": "Route 210 (North / Fog)", "m": "Surf", "r": 60, "lo": 33, "hi": 37 },
+      { "a": "Canalave City", "m": "Surf", "r": 35, "lo": 34, "hi": 38 },
+      { "a": "Iron Island", "m": "Surf", "r": 31, "lo": 35, "hi": 39 },
+      { "a": "Fuego Ironworks", "m": "Surf", "r": 30, "lo": 35, "hi": 39 },
+      { "a": "Pokemon League", "m": "Surf", "r": 30, "lo": 50, "hi": 56 },
+      { "a": "Route 213", "m": "Surf", "r": 30, "lo": 30, "hi": 34 }
+    ],
+    "Phantump": [
+      { "a": "Eterna Forest", "m": "Hidden Grotto", "r": 20, "lo": 16, "hi": 19 },
+      { "a": "Eterna Forest", "m": "Grass", "r": 10, "lo": 14, "hi": 18 }
+    ],
+    "Pichu": [{ "a": "Trophy Garden", "m": "Trophy Garden", "r": 10, "lo": 18, "hi": 22 }],
+    "Pikachu": [
+      { "a": "Trophy Garden", "m": "Grass", "r": 20, "lo": 30, "hi": 34 },
+      { "a": "Route 212 (North)", "m": "Grass", "r": 10, "lo": 29, "hi": 33 }
+    ],
+    "Piloswine": [
+      { "a": "Acuity Lakefront", "m": "Grass", "r": 10, "lo": 39, "hi": 43 },
+      { "a": "Route 217", "m": "Grass", "r": 10, "lo": 39, "hi": 43 }
+    ],
+    "Pineco": [
+      { "a": "Eterna Forest", "m": "Grass", "r": 10, "lo": 14, "hi": 18 },
+      { "a": "Honey Trees", "m": "Honey Trees", "r": 10, "lo": 10, "hi": 15 }
+    ],
+    "Pinsir": [
+      { "a": "Honey Trees", "m": "Honey Trees", "r": 10, "lo": 10, "hi": 15 },
+      { "a": "Route 229", "m": "Grass", "r": 10, "lo": 66, "hi": 70 }
+    ],
+    "Plusle": [{ "a": "Trophy Garden", "m": "Trophy Garden", "r": 10, "lo": 18, "hi": 22 }],
+    "Politoed": [
+      { "a": "Route 227", "m": "Super Rod", "r": 40, "lo": 67, "hi": 71 },
+      { "a": "Route 228", "m": "Super Rod", "r": 40, "lo": 67, "hi": 71 },
+      { "a": "Route 225", "m": "Surf", "r": 30, "lo": 65, "hi": 69 },
+      { "a": "Route 227", "m": "Surf", "r": 30, "lo": 67, "hi": 71 },
+      { "a": "Route 228", "m": "Surf", "r": 30, "lo": 67, "hi": 71 }
+    ],
+    "Poliwag": [
+      { "a": "Route 203", "m": "Surf", "r": 30, "lo": 25, "hi": 30 },
+      { "a": "Lake Verity", "m": "Super Rod", "r": 15, "lo": 3, "hi": 6 },
+      { "a": "Oreburgh Gate", "m": "Super Rod", "r": 15, "lo": 7, "hi": 11 },
+      { "a": "Route 203", "m": "Super Rod", "r": 5, "lo": 6, "hi": 10 },
+      { "a": "Route 205 (North)", "m": "Super Rod", "r": 5, "lo": 15, "hi": 19 }
+    ],
+    "Poliwhirl": [
+      { "a": "Route 209", "m": "Surf", "r": 60, "lo": 25, "hi": 30 },
+      { "a": "Route 209", "m": "Super Rod", "r": 15, "lo": 24, "hi": 28 },
+      { "a": "Route 212 (South)", "m": "Surf", "r": 5, "lo": 30, "hi": 34 }
+    ],
+    "Poliwrath": [
+      { "a": "Route 225", "m": "Super Rod", "r": 40, "lo": 65, "hi": 69 },
+      { "a": "Route 227", "m": "Super Rod", "r": 5, "lo": 67, "hi": 71 },
+      { "a": "Route 228", "m": "Super Rod", "r": 5, "lo": 67, "hi": 71 },
+      { "a": "Route 228", "m": "Surf", "r": 5, "lo": 67, "hi": 71 }
+    ],
+    "Ponyta": [
+      { "a": "Route 206", "m": "Grass", "r": 20, "lo": 18, "hi": 22 },
+      { "a": "Route 207", "m": "Grass", "r": 20, "lo": 19, "hi": 23 },
+      { "a": "Route 207", "m": "Hidden Grotto", "r": 20, "lo": 20, "hi": 23 },
+      { "a": "Route 210 (South)", "m": "Grass", "r": 20, "lo": 25, "hi": 29 },
+      { "a": "Route 214", "m": "Grass", "r": 20, "lo": 29, "hi": 33 },
+      { "a": "Route 205 (North)", "m": "Grass", "r": 14, "lo": 15, "hi": 19 }
+    ],
+    "Poochyena": [{ "a": "Trophy Garden", "m": "Trophy Garden", "r": 10, "lo": 18, "hi": 22 }],
+    "Popplio": [{ "a": "Great Marsh (Daily)", "m": "Great Marsh (Daily)", "r": 10, "lo": 26, "hi": 30 }],
+    "Porygon": [
+      { "a": "Trophy Garden", "m": "Grass", "r": 10, "lo": 30, "hi": 34 },
+      { "a": "Trophy Garden", "m": "Trophy Garden", "r": 10, "lo": 18, "hi": 22 }
+    ],
+    "Probopass": [
+      { "a": "Route 223", "m": "Surf", "r": 60, "lo": 44, "hi": 49 },
+      { "a": "Sunyshore City", "m": "Surf", "r": 60, "lo": 43, "hi": 48 },
+      { "a": "Victory Road", "m": "Surf", "r": 31, "lo": 49, "hi": 56 }
+    ],
+    "Psyduck": [
+      { "a": "Lake Verity", "m": "Surf", "r": 60, "lo": 25, "hi": 30 },
+      { "a": "Oreburgh Gate", "m": "Surf", "r": 60, "lo": 25, "hi": 30 },
+      { "a": "Ravaged Path", "m": "Surf", "r": 60, "lo": 25, "hi": 30 },
+      { "a": "Route 203", "m": "Surf", "r": 60, "lo": 25, "hi": 30 },
+      { "a": "Route 204", "m": "Surf", "r": 60, "lo": 25, "hi": 30 },
+      { "a": "Route 208", "m": "Surf", "r": 60, "lo": 25, "hi": 30 }
+    ],
+    "Purugly": [
+      { "a": "Route 218", "m": "Grass", "r": 10, "lo": 34, "hi": 38 },
+      { "a": "Route 222", "m": "Grass", "r": 10, "lo": 43, "hi": 48 }
+    ],
+    "Quagsire": [
+      { "a": "Great Marsh", "m": "Surf", "r": 60, "lo": 30, "hi": 34 },
+      { "a": "Route 212 (South)", "m": "Surf", "r": 60, "lo": 30, "hi": 34 },
+      { "a": "Great Marsh", "m": "Grass", "r": 40, "lo": 30, "hi": 34 },
+      { "a": "Route 210 (North / Fog)", "m": "Super Rod", "r": 40, "lo": 33, "hi": 37 },
+      { "a": "Route 212 (North)", "m": "Super Rod", "r": 40, "lo": 29, "hi": 33 },
+      { "a": "Route 212 (South)", "m": "Grass", "r": 40, "lo": 30, "hi": 34 }
+    ],
+    "Qwilfish": [
+      { "a": "Route 213", "m": "Surf", "r": 60, "lo": 30, "hi": 34 },
+      { "a": "Iron Island", "m": "Super Rod", "r": 56, "lo": 35, "hi": 39 },
+      { "a": "Route 213", "m": "Super Rod", "r": 15, "lo": 30, "hi": 34 },
+      { "a": "Fuego Ironworks", "m": "Super Rod", "r": 5, "lo": 35, "hi": 39 }
+    ],
+    "Raichu": [
+      { "a": "Route 222", "m": "Hidden Grotto", "r": 20, "lo": 44, "hi": 48 },
+      { "a": "Route 222", "m": "Grass", "r": 10, "lo": 43, "hi": 48 }
+    ],
+    "Ralts": [
+      { "a": "Route 208", "m": "Grass", "r": 20, "lo": 20, "hi": 24 },
+      { "a": "Route 208", "m": "Hidden Grotto", "r": 20, "lo": 21, "hi": 24 }
+    ],
+    "Rampardos": [{ "a": "Route 222", "m": "Grass", "r": 20, "lo": 43, "hi": 48 }],
+    "Relicanth": [
+      { "a": "Route 226", "m": "Surf", "r": 60, "lo": 66, "hi": 70 },
+      { "a": "Route 226", "m": "Super Rod", "r": 5, "lo": 66, "hi": 70 }
+    ],
+    "Remoraid": [
+      { "a": "Route 205 (South)", "m": "Super Rod", "r": 5, "lo": 12, "hi": 16 },
+      { "a": "Valley Windworks", "m": "Super Rod", "r": 5, "lo": 13, "hi": 17 }
+    ],
+    "Rhydon": [{ "a": "Victory Road", "m": "Grass", "r": 14, "lo": 49, "hi": 56 }],
+    "Rhyhorn": [
+      { "a": "Route 214", "m": "Hidden Grotto", "r": 20, "lo": 30, "hi": 34 },
+      { "a": "Route 214", "m": "Grass", "r": 10, "lo": 29, "hi": 33 }
+    ],
+    "Rhyperior": [
+      { "a": "Route 227", "m": "Grass", "r": 20, "lo": 67, "hi": 71 },
+      { "a": "Route 228", "m": "Grass", "r": 10, "lo": 67, "hi": 71 },
+      { "a": "Stark Mountain", "m": "Grass", "r": 10, "lo": 68, "hi": 74 }
+    ],
+    "Riolu": [
+      { "a": "Route 209", "m": "Hidden Grotto", "r": 20, "lo": 25, "hi": 28 },
+      { "a": "Iron Island", "m": "Grass", "r": 11, "lo": 35, "hi": 39 },
+      { "a": "Route 209", "m": "Grass", "r": 10, "lo": 24, "hi": 28 }
+    ],
+    "Rockruff": [
+      { "a": "Route 207", "m": "Hidden Grotto", "r": 20, "lo": 20, "hi": 23 },
+      { "a": "Route 207", "m": "Grass", "r": 10, "lo": 19, "hi": 23 }
+    ],
+    "Roggenrola": [{ "a": "Oreburgh Gate", "m": "Grass", "r": 15, "lo": 7, "hi": 11 }],
+    "Rolycoly": [
+      { "a": "Oreburgh Mine", "m": "Grass", "r": 16, "lo": 8, "hi": 12 },
+      { "a": "Route 203", "m": "Grass", "r": 16, "lo": 6, "hi": 10 }
+    ],
+    "Roselia": [
+      { "a": "Route 208", "m": "Grass", "r": 20, "lo": 20, "hi": 24 },
+      { "a": "Route 208", "m": "Hidden Grotto", "r": 20, "lo": 21, "hi": 24 },
+      { "a": "Route 212 (North)", "m": "Grass", "r": 20, "lo": 29, "hi": 33 },
+      { "a": "Trophy Garden", "m": "Grass", "r": 20, "lo": 30, "hi": 34 },
+      { "a": "Route 212 (South)", "m": "Grass", "r": 10, "lo": 30, "hi": 34 },
+      { "a": "Route 221", "m": "Grass", "r": 10, "lo": 35, "hi": 39 }
+    ],
+    "Roserade": [
+      { "a": "Route 224", "m": "Grass", "r": 20, "lo": 64, "hi": 68 },
+      { "a": "Route 225", "m": "Grass", "r": 10, "lo": 65, "hi": 69 }
+    ],
+    "Rotom": [
+      { "a": "Route 218", "m": "Surf", "r": 30, "lo": 34, "hi": 38 },
+      { "a": "Route 221", "m": "Surf", "r": 30, "lo": 35, "hi": 39 },
+      { "a": "Route 218", "m": "Grass", "r": 10, "lo": 34, "hi": 38 },
+      { "a": "Route 214", "m": "Surf", "r": 5, "lo": 29, "hi": 33 }
+    ],
+    "Sableye": [{ "a": "Wayward Cave", "m": "Grass", "r": 10, "lo": 19, "hi": 23 }],
+    "Sandshrew": [{ "a": "Wayward Cave", "m": "Grass", "r": 10, "lo": 19, "hi": 23 }],
+    "Sandslash": [{ "a": "Ruin Maniac Cave", "m": "Grass", "r": 15, "lo": 29, "hi": 33 }],
+    "Scizor": [{ "a": "Route 229", "m": "Grass", "r": 10, "lo": 66, "hi": 70 }],
+    "Scyther": [
+      { "a": "Route 210", "m": "Hidden Grotto", "r": 20, "lo": 26, "hi": 30 },
+      { "a": "Route 210 (North / Fog)", "m": "Grass", "r": 20, "lo": 33, "hi": 37 },
+      { "a": "Route 210 (South)", "m": "Grass", "r": 10, "lo": 25, "hi": 29 },
+      { "a": "Route 215", "m": "Grass", "r": 10, "lo": 26, "hi": 30 },
+      { "a": "Route 210 (North / Fog)", "m": "Surf", "r": 5, "lo": 33, "hi": 37 }
+    ],
+    "Seaking": [
+      { "a": "Lake Acuity", "m": "Super Rod", "r": 55, "lo": 39, "hi": 43 },
+      { "a": "Lake Valor", "m": "Super Rod", "r": 55, "lo": 37, "hi": 41 },
+      { "a": "Route 212 (South)", "m": "Super Rod", "r": 40, "lo": 30, "hi": 34 },
+      { "a": "Route 213", "m": "Super Rod", "r": 40, "lo": 30, "hi": 34 },
+      { "a": "Route 219", "m": "Super Rod", "r": 40, "lo": 34, "hi": 38 },
+      { "a": "Route 212 (North)", "m": "Super Rod", "r": 15, "lo": 29, "hi": 33 }
+    ],
+    "Sentret": [{ "a": "Route 202", "m": "Grass", "r": 14, "lo": 4, "hi": 7 }],
+    "Sharpedo": [
+      { "a": "Pokemon League", "m": "Super Rod", "r": 5, "lo": 50, "hi": 56 },
+      { "a": "Route 213", "m": "Super Rod", "r": 5, "lo": 30, "hi": 34 },
+      { "a": "Route 213", "m": "Surf", "r": 5, "lo": 30, "hi": 34 },
+      { "a": "Route 222", "m": "Super Rod", "r": 5, "lo": 43, "hi": 48 }
+    ],
+    "Shellder": [{ "a": "Route 205 (South)", "m": "Super Rod", "r": 15, "lo": 12, "hi": 16 }],
+    "Shellos": [
+      { "a": "Route 205 (North)", "m": "Surf", "r": 60, "lo": 25, "hi": 30 },
+      { "a": "Route 205 (South)", "m": "Surf", "r": 60, "lo": 25, "hi": 30 },
+      { "a": "Valley Windworks", "m": "Surf", "r": 60, "lo": 25, "hi": 30 },
+      { "a": "Valley Windworks", "m": "Super Rod", "r": 40, "lo": 13, "hi": 17 },
+      { "a": "Route 205 (South)", "m": "Grass", "r": 20, "lo": 12, "hi": 16 },
+      { "a": "Valley Windworks", "m": "Grass", "r": 20, "lo": 13, "hi": 17 }
+    ],
+    "Shinx": [
+      { "a": "Route 202", "m": "Grass", "r": 20, "lo": 4, "hi": 7 },
+      { "a": "Route 202", "m": "Hidden Grotto", "r": 20, "lo": 6, "hi": 9 },
+      { "a": "Route 203", "m": "Grass", "r": 20, "lo": 6, "hi": 10 },
+      { "a": "Route 204", "m": "Grass", "r": 20, "lo": 6, "hi": 11 },
+      { "a": "Route 201", "m": "Grass", "r": 15, "lo": 2, "hi": 5 }
+    ],
+    "Shroomish": [{ "a": "Great Marsh (Daily)", "m": "Great Marsh (Daily)", "r": 10, "lo": 26, "hi": 30 }],
+    "Shuckle": [{ "a": "Honey Trees", "m": "Honey Trees", "r": 10, "lo": 10, "hi": 15 }],
+    "Shuppet": [{ "a": "Old Chateau", "m": "Grass", "r": 20, "lo": 15, "hi": 19 }],
+    "Silcoon": [{ "a": "Eterna Forest", "m": "Grass", "r": 10, "lo": 14, "hi": 18 }],
+    "Silicobra": [
+      { "a": "Ruin Maniac Cave", "m": "Grass", "r": 15, "lo": 29, "hi": 33 },
+      { "a": "Wayward Cave", "m": "Grass", "r": 10, "lo": 19, "hi": 23 }
+    ],
+    "Sinistcha": [{ "a": "Sendoff Spring", "m": "Grass", "r": 10, "lo": 50, "hi": 56 }],
+    "Sinistea": [{ "a": "Old Chateau", "m": "Grass", "r": 15, "lo": 15, "hi": 19 }],
+    "Skorupi": [
+      { "a": "Route 212", "m": "Hidden Grotto", "r": 20, "lo": 31, "hi": 35 },
+      { "a": "Great Marsh", "m": "Grass", "r": 10, "lo": 30, "hi": 34 },
+      { "a": "Great Marsh (Daily)", "m": "Great Marsh (Daily)", "r": 10, "lo": 26, "hi": 30 }
+    ],
+    "Skuntank": [
+      { "a": "Route 221", "m": "Hidden Grotto", "r": 20, "lo": 36, "hi": 40 },
+      { "a": "Route 214", "m": "Grass", "r": 10, "lo": 29, "hi": 33 },
+      { "a": "Route 221", "m": "Grass", "r": 10, "lo": 35, "hi": 39 },
+      { "a": "Route 225", "m": "Grass", "r": 10, "lo": 65, "hi": 69 }
+    ],
+    "Slakoth": [{ "a": "Honey Trees", "m": "Honey Trees", "r": 10, "lo": 10, "hi": 15 }],
+    "Smeargle": [{ "a": "Route 212 (North)", "m": "Grass", "r": 10, "lo": 29, "hi": 33 }],
+    "Smoliv": [
+      { "a": "Route 204", "m": "Hidden Grotto", "r": 20, "lo": 8, "hi": 11 },
+      { "a": "Route 204", "m": "Grass", "r": 16, "lo": 6, "hi": 11 }
+    ],
+    "Sneasel": [
+      { "a": "Route 216", "m": "Grass", "r": 30, "lo": 38, "hi": 42 },
+      { "a": "Lake Acuity", "m": "Grass", "r": 20, "lo": 39, "hi": 43 },
+      { "a": "Route 216", "m": "Hidden Grotto", "r": 20, "lo": 39, "hi": 43 },
+      { "a": "Route 217", "m": "Grass", "r": 20, "lo": 39, "hi": 43 },
+      { "a": "Acuity Lakefront", "m": "Grass", "r": 10, "lo": 39, "hi": 43 }
+    ],
+    "Sneasler": [{ "a": "Route 224", "m": "Grass", "r": 5, "lo": 64, "hi": 68 }],
+    "Snorunt": [
+      { "a": "Route 217", "m": "Hidden Grotto", "r": 20, "lo": 40, "hi": 44 },
+      { "a": "Route 216", "m": "Grass", "r": 10, "lo": 38, "hi": 42 }
+    ],
+    "Snover": [{ "a": "Route 216", "m": "Hidden Grotto", "r": 20, "lo": 39, "hi": 43 }],
+    "Spiritomb": [{ "a": "Turnback Cave", "m": "Grass", "r": 10, "lo": 52, "hi": 58 }],
+    "Stantler": [
+      { "a": "Route 210", "m": "Hidden Grotto", "r": 20, "lo": 26, "hi": 30 },
+      { "a": "Route 210 (North / Fog)", "m": "Grass", "r": 10, "lo": 33, "hi": 37 },
+      { "a": "Route 210 (South)", "m": "Grass", "r": 10, "lo": 25, "hi": 29 }
+    ],
+    "Staraptor": [
+      { "a": "Sendoff Spring", "m": "Surf", "r": 30, "lo": 50, "hi": 56 },
+      { "a": "Lake Valor", "m": "Grass", "r": 20, "lo": 37, "hi": 41 },
+      { "a": "Route 226", "m": "Grass", "r": 20, "lo": 66, "hi": 70 },
+      { "a": "Sendoff Spring", "m": "Grass", "r": 10, "lo": 50, "hi": 56 }
+    ],
+    "Staravia": [
+      { "a": "Route 209", "m": "Grass", "r": 20, "lo": 24, "hi": 28 },
+      { "a": "Route 212 (North)", "m": "Grass", "r": 20, "lo": 29, "hi": 33 },
+      { "a": "Valor Lakefront", "m": "Grass", "r": 20, "lo": 30, "hi": 34 },
+      { "a": "Route 210 (South)", "m": "Grass", "r": 10, "lo": 25, "hi": 29 },
+      { "a": "Route 215", "m": "Grass", "r": 10, "lo": 26, "hi": 30 },
+      { "a": "Trophy Garden", "m": "Grass", "r": 10, "lo": 30, "hi": 34 }
+    ],
+    "Starly": [
+      { "a": "Lake Verity", "m": "Grass", "r": 20, "lo": 3, "hi": 6 },
+      { "a": "Route 201", "m": "Grass", "r": 20, "lo": 2, "hi": 5 },
+      { "a": "Route 202", "m": "Grass", "r": 20, "lo": 4, "hi": 7 },
+      { "a": "Route 202", "m": "Hidden Grotto", "r": 20, "lo": 6, "hi": 9 },
+      { "a": "Route 203", "m": "Grass", "r": 20, "lo": 6, "hi": 10 },
+      { "a": "Route 204", "m": "Grass", "r": 10, "lo": 6, "hi": 11 }
+    ],
+    "Starmie": [
+      { "a": "Route 225", "m": "Surf", "r": 60, "lo": 65, "hi": 69 },
+      { "a": "Pokemon League", "m": "Surf", "r": 5, "lo": 50, "hi": 56 },
+      { "a": "Sunyshore City", "m": "Super Rod", "r": 5, "lo": 43, "hi": 48 }
+    ],
+    "Steelix": [
+      { "a": "Victory Road", "m": "Grass", "r": 14, "lo": 49, "hi": 56 },
+      { "a": "Snowpoint Temple", "m": "Grass", "r": 10, "lo": 68, "hi": 74 }
+    ],
+    "Stunfisk": [{ "a": "Great Marsh (Daily)", "m": "Great Marsh (Daily)", "r": 10, "lo": 26, "hi": 30 }],
+    "Stunky": [
+      { "a": "Route 206", "m": "Hidden Grotto", "r": 20, "lo": 19, "hi": 22 },
+      { "a": "Route 206", "m": "Grass", "r": 10, "lo": 18, "hi": 22 },
+      { "a": "Route 207", "m": "Grass", "r": 10, "lo": 19, "hi": 23 }
+    ],
+    "Sudowoodo": [
+      { "a": "Route 221", "m": "Hidden Grotto", "r": 20, "lo": 36, "hi": 40 },
+      { "a": "Route 214", "m": "Grass", "r": 10, "lo": 29, "hi": 33 },
+      { "a": "Route 221", "m": "Grass", "r": 10, "lo": 35, "hi": 39 }
+    ],
+    "Surskit": [
+      { "a": "Route 204", "m": "Surf", "r": 30, "lo": 25, "hi": 30 },
+      { "a": "Lake Verity", "m": "Grass", "r": 15, "lo": 3, "hi": 6 },
+      { "a": "Great Marsh (Daily)", "m": "Great Marsh (Daily)", "r": 10, "lo": 26, "hi": 30 },
+      { "a": "Route 204", "m": "Super Rod", "r": 5, "lo": 6, "hi": 11 }
+    ],
+    "Swablu": [
+      { "a": "Route 210 (North / Fog)", "m": "Grass", "r": 10, "lo": 33, "hi": 37 },
+      { "a": "Route 211 (East)", "m": "Grass", "r": 10, "lo": 33, "hi": 37 }
+    ],
+    "Swampert": [
+      { "a": "Resort Area", "m": "Surf", "r": 60, "lo": 66, "hi": 70 },
+      { "a": "Route 228", "m": "Super Rod", "r": 40, "lo": 67, "hi": 71 },
+      { "a": "Route 228", "m": "Surf", "r": 5, "lo": 67, "hi": 71 }
+    ],
+    "Swinub": [{ "a": "Route 217", "m": "Hidden Grotto", "r": 20, "lo": 40, "hi": 44 }],
+    "Tandemaus": [{ "a": "Honey Trees", "m": "Honey Trees", "r": 10, "lo": 10, "hi": 15 }],
+    "Tangela": [
+      { "a": "Great Marsh", "m": "Grass", "r": 10, "lo": 30, "hi": 34 },
+      { "a": "Great Marsh (Daily)", "m": "Great Marsh (Daily)", "r": 10, "lo": 26, "hi": 30 }
+    ],
+    "Tangrowth": [
+      { "a": "Route 224", "m": "Grass", "r": 20, "lo": 64, "hi": 68 },
+      { "a": "Route 230", "m": "Grass", "r": 10, "lo": 66, "hi": 70 },
+      { "a": "Route 229", "m": "Grass", "r": 5, "lo": 66, "hi": 70 }
+    ],
+    "Tarountula": [{ "a": "Honey Trees", "m": "Honey Trees", "r": 10, "lo": 10, "hi": 15 }],
+    "Tatsugiri": [{ "a": "Great Marsh (Daily)", "m": "Great Marsh (Daily)", "r": 10, "lo": 26, "hi": 30 }],
+    "Tauros": [
+      { "a": "Route 210", "m": "Hidden Grotto", "r": 20, "lo": 26, "hi": 30 },
+      { "a": "Route 210 (North / Fog)", "m": "Grass", "r": 10, "lo": 33, "hi": 37 },
+      { "a": "Valor Lakefront", "m": "Grass", "r": 10, "lo": 30, "hi": 34 }
+    ],
+    "Teddiursa": [{ "a": "Honey Trees", "m": "Honey Trees", "r": 10, "lo": 10, "hi": 15 }],
+    "Tentacool": [
+      { "a": "Route 205 (South)", "m": "Surf", "r": 5, "lo": 25, "hi": 30 },
+      { "a": "Valley Windworks", "m": "Surf", "r": 5, "lo": 25, "hi": 30 }
+    ],
+    "Tentacruel": [
+      { "a": "Iron Island", "m": "Surf", "r": 64, "lo": 35, "hi": 39 },
+      { "a": "Canalave City", "m": "Surf", "r": 60, "lo": 34, "hi": 38 },
+      { "a": "Fuego Ironworks", "m": "Surf", "r": 60, "lo": 35, "hi": 39 },
+      { "a": "Pokemon League", "m": "Surf", "r": 60, "lo": 50, "hi": 56 },
+      { "a": "Oreburgh Gate", "m": "Surf", "r": 5, "lo": 25, "hi": 30 },
+      { "a": "Ravaged Path", "m": "Surf", "r": 5, "lo": 25, "hi": 30 }
+    ],
+    "Tinkatink": [{ "a": "Oreburgh Gate", "m": "Grass", "r": 15, "lo": 7, "hi": 11 }],
+    "Tinkatuff": [{ "a": "Iron Island", "m": "Grass", "r": 11, "lo": 35, "hi": 39 }],
+    "Toedscool": [{ "a": "Great Marsh (Daily)", "m": "Great Marsh (Daily)", "r": 10, "lo": 26, "hi": 30 }],
+    "Togekiss": [
+      { "a": "Route 230", "m": "Surf", "r": 60, "lo": 66, "hi": 70 },
+      { "a": "Route 224", "m": "Surf", "r": 30, "lo": 64, "hi": 68 },
+      { "a": "Route 224", "m": "Grass", "r": 10, "lo": 64, "hi": 68 },
+      { "a": "Route 230", "m": "Grass", "r": 10, "lo": 66, "hi": 70 }
+    ],
+    "Torchic": [{ "a": "Fuego Ironworks", "m": "Grass", "r": 10, "lo": 35, "hi": 39 }],
+    "Torkoal": [{ "a": "Fuego Ironworks", "m": "Grass", "r": 10, "lo": 35, "hi": 39 }],
+    "Toxicroak": [
+      { "a": "Great Marsh (Daily)", "m": "Great Marsh (Daily)", "r": 10, "lo": 26, "hi": 30 },
+      { "a": "Route 222", "m": "Grass", "r": 10, "lo": 43, "hi": 48 }
+    ],
+    "Tropius": [
+      { "a": "Great Marsh", "m": "Grass", "r": 10, "lo": 30, "hi": 34 },
+      { "a": "Great Marsh (Daily)", "m": "Great Marsh (Daily)", "r": 10, "lo": 26, "hi": 30 }
+    ],
+    "Turtonator": [{ "a": "Stark Mountain", "m": "Grass", "r": 5, "lo": 68, "hi": 74 }],
+    "Tympole": [{ "a": "Lake Verity", "m": "Grass", "r": 15, "lo": 3, "hi": 6 }],
+    "Tyranitar": [
+      { "a": "Route 227", "m": "Grass", "r": 10, "lo": 67, "hi": 71 },
+      { "a": "Snowpoint Temple", "m": "Grass", "r": 10, "lo": 68, "hi": 74 },
+      { "a": "Route 226", "m": "Grass", "r": 5, "lo": 66, "hi": 70 },
+      { "a": "Route 228", "m": "Grass", "r": 5, "lo": 67, "hi": 71 },
+      { "a": "Route 230", "m": "Grass", "r": 5, "lo": 66, "hi": 70 },
+      { "a": "Stark Mountain", "m": "Grass", "r": 5, "lo": 68, "hi": 74 }
+    ],
+    "Unown": [{ "a": "Solaceon Ruins", "m": "Grass", "r": 20, "lo": 25, "hi": 29 }],
+    "Ursaluna": [{ "a": "Route 225", "m": "Grass", "r": 5, "lo": 65, "hi": 69 }],
+    "Ursaring": [{ "a": "Route 225", "m": "Hidden Grotto", "r": 20, "lo": 65, "hi": 69 }],
+    "Vaporeon": [
+      { "a": "Route 229", "m": "Super Rod", "r": 40, "lo": 66, "hi": 70 },
+      { "a": "Route 229", "m": "Surf", "r": 30, "lo": 66, "hi": 70 }
+    ],
+    "Varoom": [{ "a": "Route 206", "m": "Grass", "r": 10, "lo": 18, "hi": 22 }],
+    "Vespiquen": [{ "a": "Victory Road", "m": "Grass", "r": 11, "lo": 49, "hi": 56 }],
+    "Vibrava": [{ "a": "Ruin Maniac Cave", "m": "Grass", "r": 15, "lo": 29, "hi": 33 }],
+    "Victreebel": [
+      { "a": "Route 229", "m": "Grass", "r": 20, "lo": 66, "hi": 70 },
+      { "a": "Route 230", "m": "Grass", "r": 20, "lo": 66, "hi": 70 }
+    ],
+    "Vikavolt": [{ "a": "Route 229", "m": "Grass", "r": 5, "lo": 66, "hi": 70 }],
+    "Vileplume": [
+      { "a": "Route 229", "m": "Grass", "r": 20, "lo": 66, "hi": 70 },
+      { "a": "Route 230", "m": "Grass", "r": 20, "lo": 66, "hi": 70 }
+    ],
+    "Volcarona": [
+      { "a": "Route 229", "m": "Grass", "r": 5, "lo": 66, "hi": 70 },
+      { "a": "Stark Mountain", "m": "Grass", "r": 5, "lo": 68, "hi": 74 }
+    ],
+    "Voltorb": [{ "a": "Valley Windworks", "m": "Grass", "r": 16, "lo": 13, "hi": 17 }],
+    "Wailord": [
+      { "a": "Route 223", "m": "Super Rod", "r": 5, "lo": 44, "hi": 49 },
+      { "a": "Route 223", "m": "Surf", "r": 5, "lo": 44, "hi": 49 }
+    ],
+    "Walrein": [
+      { "a": "Route 226", "m": "Super Rod", "r": 40, "lo": 66, "hi": 70 },
+      { "a": "Route 230", "m": "Super Rod", "r": 40, "lo": 66, "hi": 70 },
+      { "a": "Route 228", "m": "Super Rod", "r": 15, "lo": 67, "hi": 71 },
+      { "a": "Route 226", "m": "Surf", "r": 10, "lo": 66, "hi": 70 },
+      { "a": "Route 230", "m": "Surf", "r": 5, "lo": 66, "hi": 70 }
+    ],
+    "Wattrel": [
+      { "a": "Route 213", "m": "Hidden Grotto", "r": 20, "lo": 31, "hi": 35 },
+      { "a": "Valley Windworks", "m": "Grass", "r": 14, "lo": 13, "hi": 17 }
+    ],
+    "Weavile": [
+      { "a": "Acuity Lakefront", "m": "Grass", "r": 20, "lo": 39, "hi": 43 },
+      { "a": "Snowpoint Temple", "m": "Grass", "r": 20, "lo": 68, "hi": 74 }
+    ],
+    "Weezing": [
+      { "a": "Route 227", "m": "Grass", "r": 10, "lo": 67, "hi": 71 },
+      { "a": "Stark Mountain", "m": "Grass", "r": 10, "lo": 68, "hi": 74 }
+    ],
+    "Whiscash": [
+      { "a": "Great Marsh", "m": "Super Rod", "r": 95, "lo": 30, "hi": 34 },
+      { "a": "Route 210 (North / Fog)", "m": "Super Rod", "r": 55, "lo": 33, "hi": 37 },
+      { "a": "Lake Valor", "m": "Super Rod", "r": 40, "lo": 37, "hi": 41 },
+      { "a": "Mt. Coronet (North / Peak)", "m": "Super Rod", "r": 40, "lo": 42, "hi": 47 },
+      { "a": "Route 218", "m": "Super Rod", "r": 40, "lo": 34, "hi": 38 },
+      { "a": "Sendoff Spring", "m": "Super Rod", "r": 15, "lo": 50, "hi": 56 }
+    ],
+    "Wiglett": [
+      { "a": "Route 213", "m": "Super Rod", "r": 40, "lo": 30, "hi": 34 },
+      { "a": "Route 213", "m": "Grass", "r": 10, "lo": 30, "hi": 34 }
+    ],
+    "Wimpod": [{ "a": "Great Marsh (Daily)", "m": "Great Marsh (Daily)", "r": 10, "lo": 26, "hi": 30 }],
+    "Wingull": [{ "a": "Route 205 (South)", "m": "Surf", "r": 5, "lo": 25, "hi": 30 }],
+    "Woobat": [{ "a": "Ravaged Path", "m": "Grass", "r": 15, "lo": 8, "hi": 12 }],
+    "Wooloo": [{ "a": "Route 201", "m": "Grass", "r": 15, "lo": 2, "hi": 5 }],
+    "Wooper": [{ "a": "Great Marsh (Daily)", "m": "Great Marsh (Daily)", "r": 20, "lo": 26, "hi": 30 }],
+    "Wormadam": [
+      { "a": "Sendoff Spring", "m": "Grass", "r": 20, "lo": 50, "hi": 56 },
+      { "a": "Valor Lakefront", "m": "Grass", "r": 20, "lo": 30, "hi": 34 }
+    ],
+    "Wurmple": [
+      { "a": "Honey Trees", "m": "Honey Trees", "r": 10, "lo": 10, "hi": 15 },
+      { "a": "Route 204", "m": "Grass", "r": 10, "lo": 6, "hi": 11 }
+    ],
+    "Yamask": [{ "a": "Solaceon Ruins", "m": "Grass", "r": 30, "lo": 25, "hi": 29 }],
+    "Yamper": [
+      { "a": "Route 202", "m": "Hidden Grotto", "r": 20, "lo": 6, "hi": 9 },
+      { "a": "Route 202", "m": "Grass", "r": 10, "lo": 4, "hi": 7 }
+    ],
+    "Yanma": [
+      { "a": "Great Marsh", "m": "Grass", "r": 10, "lo": 30, "hi": 34 },
+      { "a": "Great Marsh (Daily)", "m": "Great Marsh (Daily)", "r": 10, "lo": 26, "hi": 30 }
+    ],
+    "Yanmega": [
+      { "a": "Route 224", "m": "Grass", "r": 10, "lo": 64, "hi": 68 },
+      { "a": "Route 229", "m": "Grass", "r": 10, "lo": 66, "hi": 70 }
+    ],
+    "Zoroark": [{ "a": "Sendoff Spring", "m": "Grass", "r": 10, "lo": 50, "hi": 56 }],
+    "Zorua": [{ "a": "Lost Tower", "m": "Grass", "r": 10, "lo": 25, "hi": 29 }],
+    "Zubat": [
+      { "a": "Oreburgh Gate", "m": "Grass", "r": 20, "lo": 7, "hi": 11 },
+      { "a": "Ravaged Path", "m": "Grass", "r": 20, "lo": 8, "hi": 12 },
+      { "a": "Route 204", "m": "Grass", "r": 14, "lo": 6, "hi": 11 },
+      { "a": "Oreburgh Mine", "m": "Grass", "r": 10, "lo": 8, "hi": 12 },
+      { "a": "Route 203", "m": "Grass", "r": 10, "lo": 6, "hi": 10 },
+      { "a": "Route 206", "m": "Grass", "r": 10, "lo": 18, "hi": 22 }
+    ]
+  }
+}

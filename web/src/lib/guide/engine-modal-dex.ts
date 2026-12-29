@@ -6,8 +6,9 @@ import { battleMon, trainerDetails } from './battle-records';
 import { normalizeKey } from '../text-utils';
 import { t } from '../i18n';
 import { endingGift, postgameSites, sinnohReserved, sinnohSites } from '../legendary-encounters';
+import regionalEncounters from '../unwritten-regional-encounters.json';
 import { actOne } from '../act-one';
-import { staticAnchorId } from '../vol3-anchors';
+import { staticAnchorId } from '../unwritten-anchors';
 import { appState } from '../state.svelte';
 import { encounterHint } from '../atlas-statics';
 import {
@@ -111,7 +112,7 @@ function findSection(title: string, count: number, content: string) {
 }
 
 function trilogyLocations(name: string): string[] {
-  const info = actOne()?.getVol3SpeciesSummary(name);
+  const info = actOne()?.getUnwrittenSpeciesSummary(name);
   if (!info) {
     return [];
   }
@@ -142,6 +143,20 @@ function trilogyLocations(name: string): string[] {
   }
   for (const j of info.johtoWild) {
     add(j.area, `Act 3 Johto · ${j.rate}% Lv ${j.minLv}-${j.maxLv}`, `enc-card-${j.encId}`);
+  }
+  const kantoMap = regionalEncounters.kanto as Record<
+    string,
+    ReadonlyArray<{ a: string; m: string; r: number; lo: number; hi: number }>
+  >;
+  for (const k of kantoMap[name] ?? []) {
+    add(k.a, `Kanto · ${k.m} · ${k.r}% Lv ${k.lo}-${k.hi}`, 'v3-kanto-1');
+  }
+  const sinnohMap = regionalEncounters.sinnoh as Record<
+    string,
+    ReadonlyArray<{ a: string; m: string; r: number; lo: number; hi: number }>
+  >;
+  for (const s of sinnohMap[name] ?? []) {
+    add(s.a, `Sinnoh · ${s.m} · ${s.r}% Lv ${s.lo}-${s.hi}`, 'v3-sinnoh-1');
   }
   return rows;
 }
@@ -437,25 +452,25 @@ export function createModalDexController(ctx: GuideEngineContext): Omit<ModalDex
       }
       return chip(`${esc(s)}`);
     };
-    const isTrilogy = appState.edition === 'vol3';
+    const isTrilogy = appState.edition === 'unwritten';
     const trilogy = isTrilogy ? trilogyLocations(p.n) : [];
     const site = isTrilogy && postgameSites.get(p.i);
     const sinnohSite = isTrilogy && sinnohSites.get(p.i);
     const reserved = isTrilogy && sinnohReserved.has(p.i);
     const gift = isTrilogy && p.i === endingGift.id;
     if (gift) {
-      const label = t('vol3.endingGift');
+      const label = t('unwritten.endingGift');
       trilogy.push(locationChip(esc(label), '', label, true));
     } else if (site) {
       const order =
-        site.ids.length > 1 ? ` · ${t('vol3.sequence')} ${site.ids.indexOf(p.i) + 1}/${site.ids.length}` : '';
-      const label = `${site.location} · ${t('vol3.postgame')} · Lv ${site.level}${order}`;
+        site.ids.length > 1 ? ` · ${t('unwritten.sequence')} ${site.ids.indexOf(p.i) + 1}/${site.ids.length}` : '';
+      const label = `${site.location} · ${t('unwritten.postgame')} · Lv ${site.level}${order}`;
       trilogy.push(locationChip(esc(label), '', label, true));
     } else if (sinnohSite) {
-      const label = `${sinnohSite.location} · ${t('vol3.sinnohRegion')}`;
+      const label = `${sinnohSite.location} · ${t('unwritten.sinnohRegion')}`;
       trilogy.push(locationChip(esc(label), '', label, true));
     } else if (reserved) {
-      const label = t('vol3.sinnohReserved');
+      const label = t('unwritten.sinnohReserved');
       trilogy.push(locationChip(esc(label), '', label, true));
     }
     const baseLocations = reserved || site || gift ? [] : (p.lc ?? []);
@@ -985,7 +1000,7 @@ export function createModalDexController(ctx: GuideEngineContext): Omit<ModalDex
       : '';
     const locationCount = lcList.length + trilogy.length;
     const orderedFindHtml = findSection(
-      isTrilogy ? 'Vol. 3 Trilogy (Act 1, Act 2 & Johto)' : 'Vol. 2 Where to Find (Wild, Grotto, Gift & Static)',
+      isTrilogy ? 'Unwritten Trilogy (Act 1, Act 2 & Johto)' : 'Vol. 2 Where to Find (Wild, Grotto, Gift & Static)',
       locationCount,
       locHtml,
     );
@@ -1590,7 +1605,7 @@ export function createModalDexController(ctx: GuideEngineContext): Omit<ModalDex
       cat,
       kind,
       hint,
-      ...(card.id.startsWith('vol3-static-') ? { anchor: card.id } : null),
+      ...(card.id.startsWith('unwritten-static-') ? { anchor: card.id } : null),
       shiny: !!card.querySelector('[data-mon-shiny]'),
       title: cat || 'Static Encounter',
     });

@@ -2,9 +2,9 @@
   import ZoneExplorer from '../components/ZoneExplorer.svelte';
   import CheckChip from '$lib/components/layout/CheckChip.svelte';
   import { campaignZones } from '$lib/zone-progress';
-  import { VOL3_SPECIES_META } from '$lib/vol3-walkthrough';
-  const zones = campaignZones(undefined, 'vol3');
-  const names = new Map(Object.entries(VOL3_SPECIES_META).map(([n, m]) => [m.d, { n }]));
+  import { UNWRITTEN_SPECIES_META } from '$lib/unwritten-walkthrough';
+  const zones = campaignZones(undefined, 'unwritten');
+  const names = new Map(Object.entries(UNWRITTEN_SPECIES_META).map(([n, m]) => [m.d, { n }]));
   let caught = $state(false);
   let selected = $state('');
   const snapshot = $derived({ zones, names, caught: new Set(caught ? [921] : []) });

@@ -8,7 +8,7 @@ import { upgradeWhereMapLinks } from '../where-map';
 import { isHtmlElement, isHtmlInputElement } from '../dom-guards';
 import type { Difficulty, Starter, ThemeMode } from '../types';
 import { META, MON_IMG, getMapImg, replaceUiEmojisInNode, esc } from '../assets';
-import { VOL3_RETILED_MAP_KEYS } from '../vol3-retiled-maps';
+import { UNWRITTEN_RETILED_MAP_KEYS } from '../unwritten-retiled-maps';
 import { resetEditionRefSection } from '../legendary-encounters';
 import { renderBattleStats } from '../components/guide/stats';
 import { battleMon } from './battle-records';
@@ -466,7 +466,8 @@ export function createPreferencesController(ctx: GuideEngineContext): Preference
   function applyDiffScaling(root?: GuideDomRoot): void {
     const scope = root || document;
     const mult = getDiffMult();
-    const reunion = appState.edition === 'vol3' && !!scope.querySelector('[data-st-tmk], .sd-card[data-ed-v2-rival]');
+    const reunion =
+      appState.edition === 'unwritten' && !!scope.querySelector('[data-st-tmk], .sd-card[data-ed-v2-rival]');
     // The static snapshot only contains Vol. II normal stats.
     if (
       !reunion &&
@@ -722,7 +723,7 @@ export function createPreferencesController(ctx: GuideEngineContext): Preference
     const spr = document.querySelector('#tb-st-btn-spr');
     const lbl = document.querySelector('#tb-st-lbl');
     const rst = document.querySelector('#tb-st-reset');
-    const meta = s === 'none' ? undefined : (appState.edition === 'vol3' ? aspertia : _STARTER_META)[s];
+    const meta = s === 'none' ? undefined : (appState.edition === 'unwritten' ? aspertia : _STARTER_META)[s];
     if (meta && isHtmlImageElement(spr) && isHtmlElement(ico) && lbl) {
       const u = MON_IMG[meta.spr];
       if (u) {
@@ -781,20 +782,12 @@ export function createPreferencesController(ctx: GuideEngineContext): Preference
     const anchor = anchorEl || _findViewportAnchor('.gift-choice-card, .stvar-wrap, .sd-card, .mb-card, .chapter');
     _withZeroScrollShift(anchor, () => {
       document.documentElement.dataset['starter'] = s;
-      if (appState.edition === 'vol2') {
-        saveVol2Starter(s);
-      }
       syncStarterBtns();
       syncStarterConfrontationBanners(document, s);
       syncMiniBossStarterV2(document, s);
       if (!_fromGiftChoice) {
-        if (appState.edition === 'vol3') {
-          const opts = Object.fromEntries(Object.values(aspertia).map((m) => [m.slug, m.spr.split('_')[0] ?? '']));
-          selectGift('v3-aspertia', s === 'none' ? '' : aspertia[s].slug, opts, undefined, true);
-        } else {
-          const card = document.querySelector<HTMLElement>('.gift-choice-card[data-choice-group="unova-starter"]');
-          applyGiftChoice(card, s === 'none' ? '' : s, true);
-        }
+        const opts = Object.fromEntries(Object.values(aspertia).map((m) => [m.slug, m.spr.split('_')[0] ?? '']));
+        selectGift('v3-aspertia', s === 'none' ? '' : aspertia[s].slug, opts, undefined, true);
       }
       if (ctx.win._refreshJourneyBar) {
         ctx.win._refreshJourneyBar();
@@ -876,7 +869,7 @@ export function createPreferencesController(ctx: GuideEngineContext): Preference
       saveGiftChoices();
       saveTrk();
       syncTrkKey('gift:choice:v3-aspertia');
-      if (appState.edition === 'vol3') {
+      if (appState.edition === 'unwritten') {
         restoreStarter();
       }
     }
@@ -887,7 +880,7 @@ export function createPreferencesController(ctx: GuideEngineContext): Preference
         return;
       }
       const grp = card.dataset['choiceGroup'] || '';
-      if (grp === (appState.edition === 'vol3' ? 'unova-starter' : 'v3-aspertia')) {
+      if (grp === (appState.edition === 'unwritten' ? 'unova-starter' : 'v3-aspertia')) {
         return;
       }
       let val = appState.giftChoices[grp] || '';
@@ -973,7 +966,7 @@ export function createPreferencesController(ctx: GuideEngineContext): Preference
 
   function restoreStarter() {
     document.documentElement.dataset['starter'] =
-      appState.edition === 'vol3'
+      appState.edition === 'unwritten'
         ? aspertiaSlot(appState.giftChoices['v3-aspertia'] ?? '')
         : appState.giftChoices['unova-starter'] || vol2Starter;
     syncStarterBtns();
@@ -1018,7 +1011,7 @@ export function createPreferencesController(ctx: GuideEngineContext): Preference
       }
       for (const img of document.querySelectorAll<HTMLImageElement>('img[data-map]')) {
         const mk = img.dataset['map'];
-        if (mk && VOL3_RETILED_MAP_KEYS.has(mk)) {
+        if (mk && UNWRITTEN_RETILED_MAP_KEYS.has(mk)) {
           const nextSrc = getMapImg(mk, appState.edition);
           if (nextSrc && img.getAttribute('src') !== nextSrc) {
             img.src = nextSrc;

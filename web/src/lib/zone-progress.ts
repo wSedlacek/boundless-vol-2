@@ -1,17 +1,17 @@
 import type { GuideEdition } from './state.svelte';
 import type { PfData } from './types';
-import { routeAnchorId, backtrackAnchor } from './vol3-anchors';
-import type { Vol3EncounterEntry } from './vol3-walkthrough';
+import { routeAnchorId, backtrackAnchor } from './unwritten-anchors';
+import type { UnwrittenEncounterEntry } from './unwritten-walkthrough';
 import {
   routeVisit,
   hilbertStage,
-  vol3ChapterCap,
-  buildVol3BacktrackingData,
-  VOL3_HILBERT_CHAPTERS,
-  cleanVol3DisplayName,
-  getVol3SpeciesMeta,
-  VOL3_ZONE_SEASONS,
-} from './vol3-walkthrough';
+  unwrittenChapterCap,
+  buildUnwrittenBacktrackingData,
+  UNWRITTEN_HILBERT_CHAPTERS,
+  cleanUnwrittenDisplayName,
+  getUnwrittenSpeciesMeta,
+  UNWRITTEN_ZONE_SEASONS,
+} from './unwritten-walkthrough';
 
 type Zones = NonNullable<PfData['zoneDex']>;
 
@@ -19,55 +19,58 @@ export function activeZones(zones: Zones | undefined, edition: GuideEdition): Zo
   if (!zones) {
     return [];
   }
-  if (edition !== 'vol3') {
+  if (edition !== 'unwritten') {
     return zones;
   }
   return zones.map((row) => {
-    const seasons = VOL3_ZONE_SEASONS[row[0]];
+    const seasons = UNWRITTEN_ZONE_SEASONS[row[0]];
     return seasons ? [row[0], row[1], row[2], seasons] : row;
   });
 }
 
 type Zone = readonly [number | string, string, string, readonly (readonly number[])[]];
 
-export function actOneSpecies(entries: readonly Vol3EncounterEntry[]) {
+export function actOneSpecies(entries: readonly UnwrittenEncounterEntry[]) {
   return [
     ...new Set(
       entries.flatMap((entry) => {
-        const id = getVol3SpeciesMeta(entry.species)?.d;
+        const id = getUnwrittenSpeciesMeta(entry.species)?.d;
         return id ? [id] : [];
       }),
     ),
   ];
 }
-function bw1Zone(stage: string, anchor: string, name: string, entries: readonly Vol3EncounterEntry[]): Zone {
+function bw1Zone(stage: string, anchor: string, name: string, entries: readonly UnwrittenEncounterEntry[]): Zone {
   const species = actOneSpecies(entries);
   // BW1's encounter tables do not vary by season.
   return [anchor, stage + ' · ' + name, anchor, [species, species, species, species]];
 }
 
-const firstAct = VOL3_HILBERT_CHAPTERS.flatMap((ch, index) =>
+const firstAct = UNWRITTEN_HILBERT_CHAPTERS.flatMap((ch, index) =>
   ch.routes.map((route) =>
     bw1Zone(
       hilbertStage(index),
       routeAnchorId(route.name),
-      cleanVol3DisplayName(route.name),
+      cleanUnwrittenDisplayName(route.name),
       Object.values(route.methods).flat(),
     ),
   ),
 );
 
 function mapVisits() {
-  const initial = VOL3_HILBERT_CHAPTERS.flatMap((ch, index) =>
-    ch.routes.map((route) => ({ ...routeVisit(route, index, vol3ChapterCap(ch), 'now'), stage: hilbertStage(index) })),
+  const initial = UNWRITTEN_HILBERT_CHAPTERS.flatMap((ch, index) =>
+    ch.routes.map((route) => ({
+      ...routeVisit(route, index, unwrittenChapterCap(ch), 'now'),
+      stage: hilbertStage(index),
+    })),
   );
   const returns = [
-    ...buildVol3BacktrackingData('surf').map((visit) => ({ ...visit, stage: 'Act 1' })),
-    ...buildVol3BacktrackingData('rod').map((visit) => ({ ...visit, stage: 'Postgame' })),
+    ...buildUnwrittenBacktrackingData('surf').map((visit) => ({ ...visit, stage: 'Act 1' })),
+    ...buildUnwrittenBacktrackingData('rod').map((visit) => ({ ...visit, stage: 'Postgame' })),
   ];
   return [...initial, ...returns].map(({ route, phase, activity, methods, stage }) => {
     const anchor = phase === 'now' ? routeAnchorId(route.name) : backtrackAnchor(phase, route.name);
-    const name = cleanVol3DisplayName(route.name) + (phase === 'now' ? '' : ' · ' + activity);
+    const name = cleanUnwrittenDisplayName(route.name) + (phase === 'now' ? '' : ' · ' + activity);
     return bw1Zone(
       stage,
       anchor,
@@ -80,7 +83,7 @@ let visits: Zone[] | undefined;
 
 export function campaignZones(zones: Zones | undefined, edition: GuideEdition): readonly Zone[] {
   const later = activeZones(zones, edition);
-  return edition === 'vol3' ? [...firstAct, ...later] : later;
+  return edition === 'unwritten' ? [...firstAct, ...later] : later;
 }
 
 function zonePool(seasons: Zone[3], season: number) {
@@ -205,7 +208,7 @@ export function mapWildSpecies(
   zones: Zones | undefined,
   edition: GuideEdition,
 ): number[] {
-  if (edition !== 'vol3' || !zones || !ids.some((id) => VOL3_ZONE_SEASONS[id])) {
+  if (edition !== 'unwritten' || !zones || !ids.some((id) => UNWRITTEN_ZONE_SEASONS[id])) {
     return fallback;
   }
   const related = zones.filter((row) => ids.includes(row[0]));

@@ -7,7 +7,7 @@
   import { buildRosterFromDossierMons, rosterMembers } from '$lib/guide/editorial-bosses';
   import { getScaledMon } from '$lib/guide/trainer-scaling';
   import { actOne } from '$lib/act-one';
-  import type { Vol3WorldTrainer } from '$lib/vol3-walkthrough';
+  import type { UnwrittenWorldTrainer } from '$lib/unwritten-walkthrough';
   import { DEX_IDX, DEX_BY_PERSONAL_INDEX, getTrainerMons } from '$lib/data';
   import BattleRoster from './BattleRoster.svelte';
 
@@ -16,12 +16,14 @@
     trainer,
     keys,
     defer = false,
-  }: { tid: number; defer?: boolean; trainer?: Vol3WorldTrainer; keys?: string[] } = $props();
+  }: { tid: number; defer?: boolean; trainer?: UnwrittenWorldTrainer; keys?: string[] } = $props();
   const members = $derived.by(() => {
     const diff = appState.diff;
     const mons = trainer
-      ? (actOne()?.buildVol3RosterMons({ tid: trainer.tid, trainerName: trainer.name, mons: trainer.party }, diff) ??
-        [])
+      ? (actOne()?.buildUnwrittenRosterMons(
+          { tid: trainer.tid, trainerName: trainer.name, mons: trainer.party },
+          diff,
+        ) ?? [])
       : buildRosterFromDossierMons(
           (keys ?? []).map((k) => {
             const raw = getTrainerMons()[k];

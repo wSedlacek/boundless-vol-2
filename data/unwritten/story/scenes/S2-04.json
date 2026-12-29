@@ -1,0 +1,101 @@
+{
+  "scene_id": "S2-04",
+  "title": "Giant Chasm Cave: Mid-Battle Lockout & Fracture",
+  "act": "act2",
+  "era": "bw2",
+  "zone_id": 604,
+  "scene_mode": "modify",
+  "summary": "Giant Chasm inner cavern (z=604). Rosa defeats Kyurem to defuse it, then battles Ghetsis (tr=345). Mid-battle, Ghetsis activates his Poké Ball jammer (unwritten_fracture_run_lockout_client: animation, taunts, and forced recall of Rosa's active Pokémon), sealing Rosa's team into Vault #2. A post-battle defeat cutscene plays on the cavern floor with Ghetsis, N, and the Shadow Triad before fading to black and playing the credits and THE END before the title screen.",
+  "director_plan": {
+    "backdrop_summary": "Giant Chasm inner cavern (BW2 zone 604) where Ghetsis, N, and Kyurem stand.",
+    "actors": {}
+  },
+  "beats": [
+    {
+      "kind": "dialogue",
+      "key": "CHASM_DEFEAT_GHETSIS_1_TEXT",
+      "speaker": "ghetsis",
+      "edit_op": "insert_after",
+      "target_msg_id": 0,
+      "text": "Ghetsis: Go on. Try another Poké\nBall. I'll wait.[PAGE]That old Pokédex Bianca gave you\nstill remembers its first Trainer.[PAGE]Kyurem's surge sealed it under his\nname. How many of your Pokémon[SCROLL]will answer to yours now?"
+    },
+    {
+      "kind": "dialogue",
+      "key": "CHASM_DEFEAT_N_REACT_TEXT",
+      "speaker": "n",
+      "edit_op": "insert_after",
+      "target_msg_id": 0,
+      "text": "N: Ghetsis! I could hear her\nPokémon a moment ago! What have[SCROLL]you done to those Poké Balls?![PAGE]...Please, my friend, stay down.\nYou can barely lift your head[SCROLL]after what Kyurem did to you."
+    },
+    {
+      "kind": "dialogue",
+      "key": "CHASM_DEFEAT_TRIAD_TEXT",
+      "speaker": "shadow_triad",
+      "edit_op": "insert_after",
+      "target_msg_id": 0,
+      "text": "Shadow Triad: Every capsule on her\nbelt is sealed, Lord Ghetsis.[SCROLL]Even the Frigate terminal rejects[SCROLL]her Storage System link."
+    },
+    {
+      "kind": "dialogue",
+      "key": "CHASM_DEFEAT_GHETSIS_2_TEXT",
+      "speaker": "ghetsis",
+      "edit_op": "insert_after",
+      "target_msg_id": 0,
+      "text": "Ghetsis: Excellent. Signal the\nPlasma Frigate.[PAGE]You may keep the Poké Balls, girl.\nSee how long it takes you to stop[SCROLL]reaching for them."
+    },
+    {
+      "kind": "dialogue",
+      "key": "CHASM_DEFEAT_N_AFTER_TEXT",
+      "speaker": "n",
+      "edit_op": "insert_after",
+      "target_msg_id": 0,
+      "text": "N: ...I know that name on your\nPokédex. We met in Accumula two[SCROLL]years ago.[PAGE]Go home to Aspertia, [ROSA]. I'll\nfind out how to get your Pokémon[SCROLL]back. I promise."
+    }
+  ],
+  "modification_plan": {
+    "narrative_purpose": "Run the post-lockout Giant Chasm defeat cutscene after Ghetsis jams Rosa's Poké Balls mid-battle and seals Vault #2.",
+    "scope": "targeted_beat",
+    "anchor_description": "BW2 Giant Chasm cave (z=604) post-lockout cutscene wrapper",
+    "preserved_elements": [
+      "Kyurem battle and Ghetsis confrontation setup"
+    ]
+  },
+  "exits": [
+    {
+      "after": "CHASM_DEFEAT_GHETSIS_2_TEXT",
+      "how": "Ghetsis walks out of the cave."
+    },
+    {
+      "after": "CHASM_DEFEAT_GHETSIS_2_TEXT",
+      "how": "The Shadow Triad follow him out.",
+      "who": "CHASM_DEFEAT_TRIAD_TEXT"
+    }
+  ],
+  "stays": [
+    {
+      "line": "CHASM_DEFEAT_N_AFTER_TEXT",
+      "why": "N stays by Rosa and his dragon while Act II closes over them."
+    }
+  ],
+  "dramatic_turn": "Ghetsis makes Rosa check her belt for herself.",
+  "character_updates": {
+    "rosa": "My Poké Balls went cold. I couldn't reach anyone in storage either.",
+    "n": "Rosa's Pokémon fell silent when the machine fired. I have to find out where they went.",
+    "ghetsis": "The Triad confirmed the lock. I ordered the Frigate signaled.",
+    "shadow_triad": "We confirmed the Frigate rejected her link."
+  },
+  "character_state": {
+    "n": {
+      "objective": "Get her Pokémon back.",
+      "relationships": {
+        "rosa": "I made her a promise. I still don't know how to keep it."
+      }
+    },
+    "rosa": {
+      "objective": "Find a way to reach my team.",
+      "relationships": {
+        "n": "He heard them go quiet too."
+      }
+    }
+  }
+}

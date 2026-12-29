@@ -21,7 +21,7 @@
     {#snippet title()}{tutors ? t('ref.tutors') : t('ref.facilities')}{/snippet}
     {#snippet description()}
       {#if tutors}All 60 Shard Tutor moves across Driftveil, Lentimas, Humilau, and Nacrene Cities plus 9 Special Tutor
-        moves, with exact shard costs and live Vol. II compatibility across all {META.dexCounts.total.toLocaleString()}
+        moves, with exact shard costs and live Unwritten compatibility across all {META.dexCounts.total.toLocaleString()}
         Pokémon &amp; forms.{:else}Searchable ROM-extracted trainer &amp; Pokémon sets across all 7 Unova Battle Venues
         (Battle Subway, PWT &amp; Masters, Black Tower / White Treehollow, Big Stadium, Small Court, MS Royal Unova, and
         Ferris Wheel). Send any roster directly into the Gen 5 Damage Calc &amp; Switch Estimate.{/if}
@@ -38,8 +38,8 @@
   >
     {#snippet title()}{credits ? t('credits.title') : t('features.title')}{/snippet}
     {#snippet description()}
-      {#if credits}Everyone whose work makes Boundless Black 2 Vol. I &amp; Vol. II possible - upstream ROM patches,
-        base-hack artists, the native 3DS stack, B4Ya’s Boundless Black 2 Community Guide (<Link
+      {#if credits}Everyone whose work makes Pokémon Unwritten and Boundless Black 2 Vol. I possible - upstream ROM
+        patches, base-hack artists, the native 3DS stack, B4Ya’s Boundless Black 2 Community Guide (<Link
           external
           class="cred-inline-link underline break-all"
           href="https://b4yaa.github.io/boundless-black-2/"
@@ -60,8 +60,8 @@
         </Link>), research sources, tooling, and AI assistance.{:else}{FEATURES_BASE_NOTE.headerLead}
         <strong class="font-semibold text-foreground">Vol. I</strong> for UI polish and QoL on the vanilla Boundless
         curve;
-        <strong class="font-semibold text-foreground">Vol. II</strong> for difficulty and the balance overhaul (new
-        save);
+        <strong class="font-semibold text-foreground">Unwritten</strong> for the 32-badge, 5-region campaign, difficulty
+        modes, and balance overhaul (new save);
         <strong class="font-semibold text-foreground">New 3DS</strong> for widescreen, 60 FPS, stereo 3D, and HOME Menu CIA
         presentation.{/if}
     {/snippet}

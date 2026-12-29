@@ -429,7 +429,7 @@ index 47d17dc7e2..c67b37cdaa 100644
  int NitroPort_SunShadows(void);
  
 diff --git a/port/nitro/src/port_gx3d.c b/port/nitro/src/port_gx3d.c
-index 8b61e6d9e0..2ea84384f3 100644
+index 8b61e6d9e0..fa66940f15 100644
 --- a/port/nitro/src/port_gx3d.c
 +++ b/port/nitro/src/port_gx3d.c
 @@ -23,6 +23,7 @@
@@ -2682,7 +2682,7 @@ index 8b61e6d9e0..2ea84384f3 100644
 -        }
 -        if(sInterp && !battleToo && NitroPort_OverlayLoadedNamed && NitroPort_OverlayLoadedNamed("ov168")){
 +        /* Shed Smooth-3D mid-scene work briefly when a high-polygon scene
-+         * (>2,000 tris, e.g. Virbank Complex 2 / Vol. III Act I interiors)
++         * (>2,000 tris, e.g. Virbank Complex 2 / Unwritten Act I interiors)
 +         * spends >5 ms in make_mid_scene so Core 3 stays inside 16.67 ms. */
 +        static unsigned sMidCooldown;
 +        if(sInterp && sThreaded && !sOps.keep_every_scene && sMidCooldown>0u){

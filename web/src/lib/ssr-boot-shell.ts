@@ -6,7 +6,6 @@ import MobileBottomNav from '../components/MobileBottomNav.svelte';
 import Footer from '../components/Footer.svelte';
 import PatcherView from '../components/PatcherView.svelte';
 import Topbar from '../components/Topbar.svelte';
-import WalkthroughEditionSelector from '../components/WalkthroughEditionSelector.svelte';
 import WalkthroughCover from '../components/WalkthroughCover.svelte';
 import { META } from './assets';
 import { setLang, SUPPORTED_LANGS } from './i18n';
@@ -17,12 +16,10 @@ import type { ShellLang, ShellText } from './shell-text';
 import { syncShell } from './sync-shell';
 import { prepareBootIntroHtml } from './boot-sync';
 import { getEditorialArtUrl } from './editorial-art';
-import { VOL3_HILBERT_CHAPTERS } from './vol3-walkthrough';
+import { UNWRITTEN_HILBERT_CHAPTERS } from './unwritten-walkthrough';
 
 export interface RenderedBootShell {
-  vol2: ReturnType<typeof renderEdition>;
-  vol3: ReturnType<typeof renderEdition>;
-  selectorHtml: string;
+  unwritten: ReturnType<typeof renderEdition>;
   mobileNavHtml: string;
   introBody: string;
   patcherHtml: string;
@@ -59,15 +56,13 @@ function renderShell(): RenderedBootShell {
   const { bootIntroHtml } = prepareBootIntroHtml(META.introHtml);
 
   return {
-    vol2: renderEdition('vol2'),
-    vol3: renderEdition('vol3'),
-    selectorHtml: render(WalkthroughEditionSelector),
+    unwritten: renderEdition('unwritten'),
     mobileNavHtml: render(MobileBottomNav),
     introBody: bootIntroHtml,
     patcherHtml: render(PatcherView),
     footerHtml: render(Footer),
     actOneArt: Object.fromEntries(
-      VOL3_HILBERT_CHAPTERS.map(({ id, editorial }) => [
+      UNWRITTEN_HILBERT_CHAPTERS.map(({ id, editorial }) => [
         id.replace('v3-ch-', 'bw1-'),
         [getEditorialArtUrl(editorial.artSlug)],
       ]),
@@ -80,9 +75,9 @@ export type LangPacks = Readonly<Record<ShellLang, Record<string, string>>>;
 // Labels the boot scripts and the app add after the page is rendered.
 const BOOT_LABELS = ['Skip to main content', 'Next', 'Index', 'Active Difficulty', 'Active', 'Select'];
 
-function markup({ actOneArt: _art, vol2, vol3, ...parts }: RenderedBootShell): string {
+function markup({ actOneArt: _art, unwritten, ...parts }: RenderedBootShell): string {
   const labels = BOOT_LABELS.map((label) => `<i>${label}</i>`);
-  return [...Object.values(vol2), ...Object.values(vol3), ...Object.values(parts), syncShell, ...labels].join('');
+  return [...Object.values(unwritten), ...Object.values(parts), syncShell, ...labels].join('');
 }
 
 /** The English page, plus the strings each other language needs to paint it. */

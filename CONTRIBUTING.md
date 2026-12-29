@@ -9,7 +9,7 @@ for NDS and New 3DS parity expectations.
 
 When opening an issue, include:
 
-- the affected surface (NDS Vol. I/II, New 3DS Vol. I/II/III, or Strategy Guide / Patcher);
+- the affected surface (NDS Vol. I/II, New 3DS Vol. I/II or Unwritten, or Strategy Guide / Patcher);
 - the release version or commit SHA;
 - a clear description of the issue and steps to reproduce it; and
 - screenshots when relevant.

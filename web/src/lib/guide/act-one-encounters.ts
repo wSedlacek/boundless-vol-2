@@ -1,37 +1,37 @@
-import town from '../vol3-town-map.json';
+import town from '../unwritten-town-map.json';
 import { isLegendaryDex } from '../map-statics';
 import type { MapStatic } from '../map-statics';
-import { bossAnchorId, staticAnchorId } from '../vol3-anchors';
-import { buildChapterTimeline } from '../vol3-timeline';
+import { bossAnchorId, staticAnchorId } from '../unwritten-anchors';
+import { buildChapterTimeline } from '../unwritten-timeline';
 import {
-  VOL3_HILBERT_CHAPTERS,
-  getVol3BossEditorial,
-  getVol3ExtraBossMeta,
-  getVol3SpeciesMeta,
-} from '../vol3-walkthrough';
+  UNWRITTEN_HILBERT_CHAPTERS,
+  getUnwrittenBossEditorial,
+  getUnwrittenExtraBossMeta,
+  getUnwrittenSpeciesMeta,
+} from '../unwritten-walkthrough';
 
 // Battle scripts can sit on a gate or in an interior with no marker of its own.
 const battles: Record<string, string[]> = {
-  'v3-lm-nuvema': ['bianca_nuvema', 'cheren_nuvema', 'post_bianca'],
-  'v3-lm-accumula': ['n_accumula'],
+  'uw-lm-nuvema': ['bianca_nuvema', 'cheren_nuvema', 'post_bianca'],
+  'uw-lm-accumula': ['n_accumula'],
   '319': ['bianca_r2'],
   '6': ['cheren_school', 'gym1_striaton'],
   '321': ['cheren_r3'],
-  'v3-lm-nacrene': ['n_nacrene', 'gym2_lenora'],
-  'v3-lm-castelia-park': ['gym3_burgh', 'post_morimoto'],
+  'uw-lm-nacrene': ['n_nacrene', 'gym2_lenora'],
+  'uw-lm-castelia-park': ['gym3_burgh', 'post_morimoto'],
   '326': ['bianca_r4', 'cheren_r4'],
-  'v3-lm-nimbasa': ['n_nimbasa', 'gym4_elesa'],
+  'uw-lm-nimbasa': ['n_nimbasa', 'gym4_elesa'],
   '329': ['cheren_r5'],
   '96': ['gym5_clay', 'bianca_driftveil'],
   '195': ['n_chargestone'],
-  'v3-lm-mistralton': ['gym6_skyla'],
+  'uw-lm-mistralton': ['gym6_skyla'],
   bw1_zone_202: ['cheren_twist'],
   '113': ['gym7_brycen'],
   '345': ['bianca_r8'],
-  'v3-lm-opelucid': ['gym8_drayden'],
+  'uw-lm-opelucid': ['gym8_drayden'],
   bw1_zone_355: ['cheren_r10'],
   bw1_victory_road: ['post_cheren'],
-  'v3-lm-league': [
+  'uw-lm-league': [
     'e4_shauntal',
     'e4_grimsley',
     'e4_marshal',
@@ -45,11 +45,11 @@ const battles: Record<string, string[]> = {
 };
 
 const interiors: Record<string, string> = {
-  'Liberty Garden': 'v3-lm-liberty-garden',
-  "N's Castle": 'v3-lm-ns-castle',
+  'Liberty Garden': 'uw-lm-liberty-garden',
+  "N's Castle": 'uw-lm-ns-castle',
   'Relic Castle': '160',
   'P2 Laboratory': '387',
-  'Abyssal Ruins': 'v3-lm-undella-bay',
+  'Abyssal Ruins': 'uw-lm-undella-bay',
 };
 
 type MapBattle = { anchor: string; name: string; location: string; track: string };
@@ -60,14 +60,14 @@ export function actOneMapEncounters() {
   const bossNodes = new Map(
     Object.entries(battles).flatMap(([node, ids]) => ids.map((id) => ['bw1_' + id, node] as const)),
   );
-  for (const chapter of VOL3_HILBERT_CHAPTERS) {
+  for (const chapter of UNWRITTEN_HILBERT_CHAPTERS) {
     for (const item of buildChapterTimeline(chapter)) {
       if (item.kind !== 'boss' && item.kind !== 'extra') {
         continue;
       }
       const boss = item.boss;
       const node = bossNodes.get(boss.id);
-      const meta = getVol3BossEditorial(boss.id) ?? getVol3ExtraBossMeta(boss.id);
+      const meta = getUnwrittenBossEditorial(boss.id) ?? getUnwrittenExtraBossMeta(boss.id);
       if (!node || !meta) {
         throw new Error('Missing Act 1 map battle ' + boss.id);
       }
@@ -85,7 +85,7 @@ export function actOneMapEncounters() {
       const interior = Object.keys(interiors).find(matches);
       const node = town.nodes.find((n) => (interior ? n.keys.includes(interiors[interior] ?? '') : matches(n.name)))
         ?.keys[0];
-      const meta = getVol3SpeciesMeta(st.species);
+      const meta = getUnwrittenSpeciesMeta(st.species);
       if (!node || !meta) {
         throw new Error('Missing Act 1 map encounter ' + st.species);
       }

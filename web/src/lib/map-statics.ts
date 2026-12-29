@@ -1,10 +1,10 @@
 import { FIRST_JOURNEY } from './act-one-index';
 import {
   postgameSites,
-  isVol3SuppressedDexId,
-  isVol3SuppressedStatic,
+  isUnwrittenSuppressedDexId,
+  isUnwrittenSuppressedStatic,
   staticAnchorKey,
-  VOL3_ACT3_STATIC_LEVELS,
+  UNWRITTEN_ACT3_STATIC_LEVELS,
 } from './legendary-encounters';
 /**
  * Static and legendary encounters per World Map node, resolved from Pokédex `lc` entries
@@ -12,7 +12,7 @@ import {
  */
 import { DEX } from './data';
 import type { GuideEdition } from './state.svelte';
-import type { Vol3StaticItem } from './vol3-walkthrough';
+import type { UnwrittenStaticItem } from './unwritten-walkthrough';
 import type { WorldMapNode } from './extras-data';
 
 export interface MapStatic {
@@ -26,7 +26,7 @@ export interface MapStatic {
   /** The specific place within the node (e.g. "Nature Preserve" near Mistralton) */
   place: string;
   legendary: boolean;
-  source?: Vol3StaticItem;
+  source?: UnwrittenStaticItem;
   anchor?: string;
 }
 
@@ -102,8 +102,8 @@ export function staticsByNode(nodes: Array<WorldMapNode>, edition?: GuideEdition
 
   const trilogy =
     edition !== undefined
-      ? edition === 'vol3'
-      : typeof document !== 'undefined' && document.documentElement.dataset['edition'] === 'vol3';
+      ? edition === 'unwritten'
+      : typeof document !== 'undefined' && document.documentElement.dataset['edition'] === 'unwritten';
   if (cached?.dexLen === DEX.length && cached.trilogy === trilogy) {
     return cached.byNode;
   }
@@ -145,12 +145,12 @@ export function staticsByNode(nodes: Array<WorldMapNode>, edition?: GuideEdition
         byNode.set(node, list);
       }
     }
-    if (trilogy && (FIRST_JOURNEY.has(p.i) || isVol3SuppressedDexId(p.i))) {
+    if (trilogy && (FIRST_JOURNEY.has(p.i) || isUnwrittenSuppressedDexId(p.i))) {
       continue;
     }
     for (const raw of (p.lc as Array<string> | undefined) || []) {
       const rawStr = String(raw);
-      if (trilogy && isVol3SuppressedStatic(rawStr)) {
+      if (trilogy && isUnwrittenSuppressedStatic(rawStr)) {
         continue;
       }
       const head = (rawStr.split('||')[0] ?? '').trim();
@@ -167,7 +167,7 @@ export function staticsByNode(nodes: Array<WorldMapNode>, edition?: GuideEdition
       }
 
       const key = staticAnchorKey(rawStr);
-      const act3Lv = trilogy && key ? VOL3_ACT3_STATIC_LEVELS[key] : undefined;
+      const act3Lv = trilogy && key ? UNWRITTEN_ACT3_STATIC_LEVELS[key] : undefined;
       const lv = act3Lv !== undefined ? String(act3Lv) : (/Lv\.?\s*([\d–-]+)/i.exec(m[2] ?? '') || [])[1] || '';
       const list = byNode.get(nodeId) ?? [];
 

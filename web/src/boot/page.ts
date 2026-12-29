@@ -1,22 +1,8 @@
 import type { ShellTextWindow } from '../lib/shell-text';
 
-// Sync edition and difficulty off-DOM inside #boot-page before unwrapping it into
+// Sync difficulty off-DOM inside #boot-page before unwrapping it into
 // #ssr-shell so a streamed response can never paint a half-parsed .diff-cards grid.
 const ds = document.documentElement.dataset;
-
-function selectEdition(root: ParentNode): void {
-  const activeLabel = root.querySelector('.edition-card.active .dc-cta-lbl')?.textContent;
-  for (const card of root.querySelectorAll<HTMLElement>('[data-edition-card]')) {
-    const active = card.dataset['editionCard'] === ds['edition'];
-    card.classList.toggle('active', active);
-    card.setAttribute('aria-checked', String(active));
-    const label = card.querySelector('.dc-cta-lbl');
-    if (label) {
-      const idle = card.querySelector<HTMLElement>('.dc-cta')?.dataset['ctaIdle'];
-      label.textContent = (active ? activeLabel : idle) ?? '';
-    }
-  }
-}
 
 function selectDifficulty(root: ParentNode): void {
   const difficulty = ds['diff'] === 'easy' || ds['diff'] === 'challenge' ? ds['diff'] : 'normal';
@@ -47,13 +33,12 @@ function selectDifficulty(root: ParentNode): void {
 const template = document.querySelector<HTMLTemplateElement>('#ssr-shell #boot-page');
 if (template) {
   try {
-    const cover = template.content.querySelector<HTMLTemplateElement>('#boot-cover-' + ds['edition']);
+    const cover = template.content.querySelector<HTMLTemplateElement>('#boot-cover-unwritten');
     cover?.replaceWith(cover.content);
     if (ds['view'] === 'patcher') {
       const patcher = template.content.querySelector<HTMLTemplateElement>('#boot-patcher');
       patcher?.replaceWith(patcher.content);
     }
-    selectEdition(template.content);
     selectDifficulty(template.content);
     (window as ShellTextWindow).__bb2ShellText?.translate(template.content);
   } finally {

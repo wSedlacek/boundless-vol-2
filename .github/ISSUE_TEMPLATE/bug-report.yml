@@ -13,9 +13,9 @@ body:
     attributes:
       label: Affected surface
       options:
-        - Nintendo DS (Vol. I / Vol. II)
-        - New Nintendo 3DS (Vol. I / Vol. II)
-        - New Nintendo 3DS (Vol. III)
+        - Nintendo DS (Vol. I)
+        - New Nintendo 3DS (Vol. I)
+        - New Nintendo 3DS (Unwritten)
         - Strategy Guide / Browser Patcher PWA
         - Build / Tooling
     validations:

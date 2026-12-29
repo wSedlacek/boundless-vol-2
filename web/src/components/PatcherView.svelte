@@ -152,10 +152,9 @@
     manifestRetrySeq += 1;
   }
 
-  let chosenVolume = $state<1 | 2 | null>(null);
   const initial = $derived(pickInitialFormState(manifest?.releases));
-  const volume = $derived(chosenVolume ?? initial.volume);
-  const volumeLabel = $derived(volume === 1 ? 'Vol. I' : 'Vol. II');
+  const volume = 1 as const;
+  const volumeLabel = 'Vol. I';
 
   let chosenPlatform = $state<OutputPlatform | null>(null);
   const outputPlatform = $derived(chosenPlatform ?? initial.platform);
@@ -414,16 +413,8 @@
     }
   }
 
-  function setVolume(value: string): void {
-    if (value !== '1' && value !== '2') {
-      return;
-    }
-    const next = value === '1' ? 1 : 2;
-    if (patching || volume === next) {
-      return;
-    }
-    chosenVolume = next;
-    syncRomForForm();
+  function setVolume(_value: string): void {
+    // Only Vol. I is currently hosted; Unwritten is listed as coming soon.
   }
 
   function setOutputPlatform(next: OutputPlatform): void {
@@ -730,33 +721,24 @@
             value={String(volume)}
             onValueChange={setVolume}
             aria-labelledby="patch-volume-label"
-            class="ml-auto w-fit max-w-full grid-cols-[1fr_1fr_auto] gap-0.5 rounded-[7px] border border-border bg-background p-[3px]"
+            class="ml-auto w-fit max-w-full grid-cols-[1fr_auto] gap-0.5 rounded-[7px] border border-border bg-background p-[3px]"
           >
-            {#each [1, 2] as const as choice (choice)}
-              <RadioGroup.Item
-                value={String(choice)}
-                data-patch-control={`vol-${choice}`}
-                disabled={patching ||
-                  !manifestLoaded ||
-                  !resolvePatcherRelease(manifest?.releases, outputPlatform, choice)}
-                class={[
-                  'flex min-h-8 min-w-16 appearance-none items-center justify-center rounded-[4px] border-0 px-3 text-[13px] font-semibold leading-none transition-colors focus-visible:outline-2! focus-visible:outline-offset-1! focus-visible:outline-ring! focus-visible:ring-0 disabled:cursor-not-allowed pointer-coarse:min-h-10',
-                  volume === choice
-                    ? 'bg-primary text-primary-foreground'
-                    : 'bg-transparent text-muted-foreground hover:bg-surface-elevated hover:text-foreground',
-                ]}
-              >
-                {choice === 1 ? 'Vol. I' : 'Vol. II'}
-              </RadioGroup.Item>
-            {/each}
             <RadioGroup.Item
-              value="3"
+              value="1"
+              data-patch-control="vol-1"
+              disabled={patching || !manifestLoaded || !resolvePatcherRelease(manifest?.releases, outputPlatform, 1)}
+              class="flex min-h-8 min-w-16 appearance-none items-center justify-center rounded-[4px] border-0 bg-primary px-3 text-[13px] font-semibold leading-none text-primary-foreground transition-colors focus-visible:outline-2! focus-visible:outline-offset-1! focus-visible:outline-ring! focus-visible:ring-0 disabled:cursor-not-allowed pointer-coarse:min-h-10"
+            >
+              Vol. I
+            </RadioGroup.Item>
+            <RadioGroup.Item
+              value="unwritten"
               disabled
               class="flex min-h-10 cursor-not-allowed flex-col items-center justify-center gap-0.5 rounded-[4px] bg-muted px-2 py-1 text-muted-foreground disabled:opacity-100"
             >
               <span class="flex items-center gap-1 whitespace-nowrap text-[13px] font-semibold leading-none">
                 <span aria-hidden="true" class="icon-[lucide--lock] size-3"></span>
-                Vol. III
+                Unwritten
               </span>
               <span class="text-[10px] font-medium leading-tight">Coming soon</span>
             </RadioGroup.Item>
@@ -861,7 +843,7 @@
                 <span class="pl2-sep" aria-hidden="true">+</span>
                 <span class="pl2-node">BB2 v1.1.0</span>
                 <UiIcon icon="icon-[lucide--chevron-right]" tone="pl2-chev" />
-                <span class="pl2-node is-accent">{volume === 1 ? 'Vol. I Delta' : 'Vol. II Delta'}</span>
+                <span class="pl2-node is-accent">Vol. I Delta</span>
                 <UiIcon icon="icon-[lucide--chevron-right]" tone="pl2-chev" />
                 <span class="pl2-node is-done">{outputExt}</span>
               {/if}

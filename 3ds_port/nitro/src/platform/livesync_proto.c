@@ -1292,7 +1292,7 @@ int NitroLiveSync_WriteSnapshotBin(NitroLiveSyncWriteFn writeFn, void *ctx, uint
         ((s->hasVanillaDex ? 1u : 0u) << 4) |
         (((s->hasExtDex && s->extDexBytes <= sizeof(s->extCaught)) ? 1u : 0u) << 5) |
         ((s->hasActiveBattle ? 1u : 0u) << 6) |
-        ((s->hasVol3 ? 1u : 0u) << 7));
+        ((s->hasUnwritten ? 1u : 0u) << 7));
 
     bs_str8(&b, s->trainerName);
     bs_u16(&b, s->tid);
@@ -1455,43 +1455,43 @@ int NitroLiveSync_WriteSnapshotBin(NitroLiveSyncWriteFn writeFn, void *ctx, uint
 
     if (snapFlags & (1u << 7)) {
         uint16_t v3Bits = (uint16_t)(
-            (s->vol3Bw1Started ? 1u : 0u) |
-            ((s->vol3Bw1Completed ? 1u : 0u) << 1) |
-            ((s->vol3IrisCleared ? 1u : 0u) << 2) |
-            ((s->vol3Bw1MegaRingClaimed ? 1u : 0u) << 3) |
-            ((s->vol3Bw1LibertyPassClaimed ? 1u : 0u) << 4) |
-            ((s->vol3Bw1E4Cleared ? 1u : 0u) << 5) |
-            ((s->vol3MemoryLinkActive ? 1u : 0u) << 6) |
-            ((s->vol3VaultUnlocked ? 1u : 0u) << 7) |
-            ((s->vol3Act2FractureVaultActive ? 1u : 0u) << 8));
-        uint8_t msCnt = s->vol3Bw1MegaStoneCount <= 16u ? s->vol3Bw1MegaStoneCount : 16u;
-        uint16_t fLen = s->vol3Bw1FlagsLen <= sizeof(s->vol3Bw1Flags) ? s->vol3Bw1FlagsLen : (uint16_t)sizeof(s->vol3Bw1Flags);
-        uint16_t wTotal = s->vol3Bw1WorksCount <= 512u ? s->vol3Bw1WorksCount : 512u;
+            (s->unwrittenBw1Started ? 1u : 0u) |
+            ((s->unwrittenBw1Completed ? 1u : 0u) << 1) |
+            ((s->unwrittenIrisCleared ? 1u : 0u) << 2) |
+            ((s->unwrittenBw1MegaRingClaimed ? 1u : 0u) << 3) |
+            ((s->unwrittenBw1LibertyPassClaimed ? 1u : 0u) << 4) |
+            ((s->unwrittenBw1E4Cleared ? 1u : 0u) << 5) |
+            ((s->unwrittenMemoryLinkActive ? 1u : 0u) << 6) |
+            ((s->unwrittenVaultUnlocked ? 1u : 0u) << 7) |
+            ((s->unwrittenAct2FractureVaultActive ? 1u : 0u) << 8));
+        uint8_t msCnt = s->unwrittenBw1MegaStoneCount <= 16u ? s->unwrittenBw1MegaStoneCount : 16u;
+        uint16_t fLen = s->unwrittenBw1FlagsLen <= sizeof(s->unwrittenBw1Flags) ? s->unwrittenBw1FlagsLen : (uint16_t)sizeof(s->unwrittenBw1Flags);
+        uint16_t wTotal = s->unwrittenBw1WorksCount <= 512u ? s->unwrittenBw1WorksCount : 512u;
         uint16_t wNonZero = 0;
 
-        bs_u8(&b, s->vol3Version);
-        bs_u8(&b, s->vol3Era);
+        bs_u8(&b, s->unwrittenVersion);
+        bs_u8(&b, s->unwrittenEra);
         bs_u16(&b, v3Bits);
-        bs_u8(&b, s->vol3CampaignStage);
-        bs_u8(&b, s->vol3IdeologyChoice);
-        bs_u8(&b, s->vol3Bw1BadgeMask);
-        bs_i8(&b, s->vol3Bw1Starter);
-        bs_u8(&b, s->vol3DexSnapshotFlags);
-        bs_u16(&b, s->vol3VaultMonCount);
-        bs_u16(&b, s->vol3VaultClaimedCount);
-        bs_u64(&b, s->vol3Generation);
-        bs_u64(&b, s->vol3CaughtStatics);
+        bs_u8(&b, s->unwrittenCampaignStage);
+        bs_u8(&b, s->unwrittenIdeologyChoice);
+        bs_u8(&b, s->unwrittenBw1BadgeMask);
+        bs_i8(&b, s->unwrittenBw1Starter);
+        bs_u8(&b, s->unwrittenDexSnapshotFlags);
+        bs_u16(&b, s->unwrittenVaultMonCount);
+        bs_u16(&b, s->unwrittenVaultClaimedCount);
+        bs_u64(&b, s->unwrittenGeneration);
+        bs_u64(&b, s->unwrittenCaughtStatics);
         bs_u8(&b, msCnt);
-        for (i = 0; i < msCnt; i++) bs_u16(&b, s->vol3Bw1MegaStones[i]);
-        bs_str8(&b, s->vol3Bw1PlayerName);
+        for (i = 0; i < msCnt; i++) bs_u16(&b, s->unwrittenBw1MegaStones[i]);
+        bs_str8(&b, s->unwrittenBw1PlayerName);
         bs_u16(&b, fLen);
-        bs_bytes(&b, s->vol3Bw1Flags, fLen);
-        for (i = 0; i < wTotal; i++) if (s->vol3Bw1Works[i] != 0u) wNonZero++;
+        bs_bytes(&b, s->unwrittenBw1Flags, fLen);
+        for (i = 0; i < wTotal; i++) if (s->unwrittenBw1Works[i] != 0u) wNonZero++;
         bs_u16(&b, wNonZero);
         for (i = 0; i < wTotal; i++) {
-            if (s->vol3Bw1Works[i] != 0u) {
+            if (s->unwrittenBw1Works[i] != 0u) {
                 bs_u16(&b, (uint16_t)i);
-                bs_u16(&b, s->vol3Bw1Works[i]);
+                bs_u16(&b, s->unwrittenBw1Works[i]);
             }
         }
     }

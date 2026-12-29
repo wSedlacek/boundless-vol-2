@@ -1,7 +1,7 @@
 import { actOne } from '../act-one';
 import type { GuideEdition } from '../state.svelte';
 import type { ItemRow } from '../types';
-import { applyVol3CameoItemOverrides } from '../vol3-cameo-guide';
+import { applyUnwrittenCameoItemOverrides } from '../unwritten-cameo-guide';
 
 export interface Pickup {
   anchor: string;
@@ -32,11 +32,11 @@ export function hiddenMachine(mid: number) {
 }
 
 export function campaignLocations(edition: GuideEdition): ReadonlyMap<string, readonly Pickup[]> {
-  return (edition === 'vol3' && actOne()?.pickupIndex().locations) || new Map();
+  return (edition === 'unwritten' && actOne()?.pickupIndex().locations) || new Map();
 }
 
 export function campaignItems(base: Record<string, ItemRow>, edition: GuideEdition) {
-  const pickups = edition === 'vol3' ? actOne()?.pickupIndex() : undefined;
+  const pickups = edition === 'unwritten' ? actOne()?.pickupIndex() : undefined;
   if (!pickups) {
     return { items: base, locations: new Map<string, Pickup[]>() };
   }
@@ -52,7 +52,7 @@ export function campaignItems(base: Record<string, ItemRow>, edition: GuideEditi
       items[key][5] = id;
     }
   }
-  applyVol3CameoItemOverrides(items);
+  applyUnwrittenCameoItemOverrides(items);
   return { items, locations };
 }
 

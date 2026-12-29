@@ -2,8 +2,8 @@ import { RELAY_URL as UC_DEFAULT_URL } from '../relay';
 import { STORAGE_KEYS, readStored, writeStored } from '../storage';
 import { downloadBytes } from '../download';
 import { campaignBadgeCounts, badgeScore, badgeBreakdown } from './campaign-badges';
-import { nuvemaStarter } from '../vol3-starters';
-import { VOL3_SAVE_SIZE } from './save-parser';
+import { nuvemaStarter } from '../unwritten-starters';
+import { UNWRITTEN_SAVE_SIZE } from './save-parser';
 import type { ParsedSave } from './save-parser';
 import { profileButton } from '../components/ui/button/profile-button';
 import { appState } from '../state.svelte';
@@ -393,7 +393,7 @@ export function createUnovaConnectController(ctx: ProfileRuntimeCtx): UnovaConne
       }));
     const diff = PF.difficulty || document.documentElement.dataset['diff'] || 'normal';
     const diffCap = diff.charAt(0).toUpperCase() + diff.slice(1);
-    const choice = PF.vol3?.era === 'bw1' ? nuvemaStarter(appState.giftChoices) : PF.starter || appState.starter;
+    const choice = PF.unwritten?.era === 'bw1' ? nuvemaStarter(appState.giftChoices) : PF.starter || appState.starter;
     const starter = choice === 'none' ? '' : choice;
     const starterCap = starter ? starter.charAt(0).toUpperCase() + starter.slice(1) : '';
     const defId = UC.profileId || (PF.tid === null || PF.tid === undefined ? '' : `tid-${PF.tid}-${PF.sid || 0}`);
@@ -653,7 +653,7 @@ export function createUnovaConnectController(ctx: ProfileRuntimeCtx): UnovaConne
 
   async function ucUploadSaveBytes(bytes: Uint8Array, defaultLabel?: string, imported?: ParsedSave): Promise<void> {
     const msgEl = getEl('uc-cs-msg');
-    if (bytes.length > VOL3_SAVE_SIZE) {
+    if (bytes.length > UNWRITTEN_SAVE_SIZE) {
       if (msgEl) {
         msgEl.textContent = 'Save exceeds 2 MiB limit (' + bytes.length + ' bytes).';
       }

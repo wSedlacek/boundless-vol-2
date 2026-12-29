@@ -1,7 +1,7 @@
-import { campaignSlots, campaignMarker, matchesCampaign } from './profile/vol3-binding';
+import { campaignSlots, campaignMarker, matchesCampaign } from './profile/unwritten-binding';
 import { BB2_BLOCKS, TABLE_OFF, mainDigest, slotDigest } from './profile/bank-digest';
 export { BB2_BLOCKS } from './profile/bank-digest';
-import { RAW_SAVE_SIZE, VOL3_SAVE_SIZE } from './profile/save-format';
+import { RAW_SAVE_SIZE, UNWRITTEN_SAVE_SIZE } from './profile/save-format';
 import { t } from './i18n';
 import { required } from './required';
 /**
@@ -152,11 +152,11 @@ export function validateBb2Copy(
 }
 
 export function detectActiveBb2Copy(bytes: Uint8Array): { base: number; counter: number; hasDsvTrailer: boolean } {
-  if (bytes.length < BB2_RAW_SAVE_SIZE) {
-    throw new Error(`Save file too small (${bytes.length} bytes). Expected 1 MiB Boundless Black 2 save.`);
+  if (bytes.length !== UNWRITTEN_SAVE_SIZE) {
+    throw new Error(`Unsupported save size (${bytes.length} bytes). Expected 2 MiB Pokémon Unwritten save.`);
   }
 
-  const hasDsvTrailer = bytes.length > BB2_RAW_SAVE_SIZE && bytes.length < VOL3_SAVE_SIZE;
+  const hasDsvTrailer = false;
   const checks = COPY_BASES.flatMap((base) => {
     const check = { base, ...validateBb2Copy(bytes, base) };
     return check.valid ? [check] : [];
@@ -593,7 +593,7 @@ function resealDexSlots(original: Uint8Array, out: Uint8Array, plan: LivingDexPl
   const schema = [0x93, 0x31, 0xc9, 0xa0, 0xcd, 0xb7, 0x46, 0x25, 0x90, 0x48, 0xc4, 0x8a, 0x27, 0x6c, 0xe1, 0xaf];
   const decoder = new TextDecoder();
   let matched = false;
-  let campaignBound = original.length !== VOL3_SAVE_SIZE;
+  let campaignBound = original.length !== UNWRITTEN_SAVE_SIZE;
   for (const offset of [0x8_00_00, 0xa_00_00]) {
     const slot = out.subarray(offset, offset + 0x2_00_00);
     const view = new DataView(slot.buffer, slot.byteOffset, slot.byteLength);
@@ -619,7 +619,7 @@ function resealDexSlots(original: Uint8Array, out: Uint8Array, plan: LivingDexPl
     }
     slot.set(newHash, 0x34);
     slot.set(slotDigest(slot, size), 0x54);
-    if (original.length === VOL3_SAVE_SIZE) {
+    if (original.length === UNWRITTEN_SAVE_SIZE) {
       const campaign = campaignSlots.find((off) => matchesCampaign(original, off, offset));
       if (campaign !== undefined) {
         out.set(required(campaignMarker(out, campaign, offset)), campaign + 0x1f_f0);

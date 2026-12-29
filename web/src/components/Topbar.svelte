@@ -4,7 +4,6 @@
   import { activeActChapter } from '$lib/guide-pages';
   import TopbarShortcut from '$lib/components/layout/TopbarShortcut.svelte';
   import CloseButton from '$lib/components/ui/button/close-button.svelte';
-  import EditionSwitch from '$lib/components/layout/EditionSwitch.svelte';
   import UiIcon from '$lib/components/layout/UiIcon.svelte';
   import { MediaQuery } from 'svelte/reactivity';
   import { Button } from '$lib/components/ui/button';
@@ -17,11 +16,11 @@
   import { getTrainerArtUrl, resolveTrainerArtSlug } from '$lib/editorial-art';
   import type { GuideNavigator } from '$lib/guide/engine-context';
   import { preloadLangPacks, t } from '../lib/i18n';
-  import { appState, setGuideEdition } from '../lib/state.svelte';
-  import type { GuideEdition } from '../lib/state.svelte';
+  import { appState } from '../lib/state.svelte';
   import { applyPwaUpdate, promptPwaInstall } from '../lib/pwa';
   import { ACT_ONE_CHAPTERS } from '../lib/act-one-index';
   import { ACT_THREE_CHAPTERS } from '../lib/act-three-index';
+  import { KANTO_CHAPTER_META, SINNOH_CHAPTER_META } from '../lib/regional-index';
 
   import { journeySteps } from '../lib/guide/journey-steps';
   const activeMilestones = $derived(journeySteps(appState.edition));
@@ -53,7 +52,7 @@
   }
 
   function formatChapterChip(id: string): string {
-    return chapterChip(id, appState.edition === 'vol3');
+    return chapterChip(id, appState.edition === 'unwritten');
   }
 
   const isMobileScreen = new MediaQuery('(max-width: 760px)');
@@ -94,12 +93,14 @@
 
   const actChapter = $derived(
     ACT_ONE_CHAPTERS.find((c) => c.id === selectedChapterId) ??
-      ACT_THREE_CHAPTERS.find((c) => c.id === selectedChapterId),
+      ACT_THREE_CHAPTERS.find((c) => c.id === selectedChapterId) ??
+      KANTO_CHAPTER_META.find((c) => c.id === selectedChapterId) ??
+      SINNOH_CHAPTER_META.find((c) => c.id === selectedChapterId),
   );
   let activeChapterItems = $derived.by((): ZoneIndexItem[] => {
-    const v3Ch = actChapter;
-    if (v3Ch) {
-      return v3Ch.stops.map(({ id, label, isBoss }, order) => ({ id, label, kind: isBoss ? 'boss' : 'zone', order }));
+    const stops = actChapter?.stops;
+    if (stops) {
+      return stops.map(({ id, label, isBoss }, order) => ({ id, label, kind: isBoss ? 'boss' : 'zone', order }));
     }
     if (!idMapData) {
       return [];
@@ -207,23 +208,6 @@
     guideWindow().jumpToGuideAnchor?.(anchorId);
   }
 
-  async function selectEdition(next: GuideEdition) {
-    if (appState.edition === next) {
-      return;
-    }
-    await setGuideEdition(next);
-    if (appState.edition !== next) {
-      return;
-    }
-    if (next === 'vol3' && appState.view === 'guide') {
-      activeChapterId = 'v3-ch-1';
-      selectedChapterId = activeChapterId;
-    } else if (next === 'vol2' && activeChapterId.startsWith('v3-')) {
-      activeChapterId = 'ch-1';
-      selectedChapterId = activeChapterId;
-    }
-  }
-
   function goGuideTop(e: MouseEvent) {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
       return;
@@ -266,7 +250,7 @@
     document.addEventListener('guide:toggle-zone-index', onToggleZoneEvent);
 
     const unsubscribe = activeActChapter.subscribe((id) => {
-      if (activeChapterList.some((chapter) => chapter.id === id)) {
+      if (activeChapterList.some((chapter) => chapter.id === id) || formatChapterChip(id) !== 'Index') {
         activeChapterId = id;
       }
     });
@@ -385,16 +369,12 @@
           href="/"
           class="topbar-brand masthead-wordmark"
           data-no-press
-          title={appState.edition === 'vol3'
-            ? 'Boundless Black & White 2 Vol. III Trilogy · Back to Top of Strategy Guide'
-            : 'Boundless Black 2 Vol. II · Back to Top of Strategy Guide'}
+          title="Pokémon Unwritten · Back to Top of Strategy Guide"
           onclick={goGuideTop}
         >
           <BrandEmblem class="wm-emblem" size={22} />
-          <span class="wm-serif">Boundless</span>
+          <span class="wm-serif">Unwritten</span>
         </a>
-
-        <EditionSwitch onSelect={selectEdition} />
 
         <!-- Mobile-only Chapter & Zone Index trigger -->
         <button

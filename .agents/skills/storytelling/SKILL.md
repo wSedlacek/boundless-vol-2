@@ -1,9 +1,9 @@
 ---
 name: storytelling
-description: Author, revise, play through or critique Boundless Black 2 Vol. III story scenes. Use for a single line, an Act or the trilogy. Direct a cast with time-limited memories, test choices and payoffs, edit dialogue independently, and verify Gen 5 staging and gameplay.
+description: Author, revise, play through or critique Pokémon Unwritten story scenes. Use for a single line, an Act or the trilogy. Direct a cast with time-limited memories, test choices and payoffs, edit dialogue independently, and verify Gen 5 staging and gameplay.
 ---
 
-# Vol. III storytelling
+# Unwritten storytelling
 
 Read [the relay protocol](references/scene-protocol.md) and [role prompts](references/agent-prompts.md) before performing a scene. Read [production rules](references/staging.md) before changing dialogue, staging or scripts. Consult `.agents/skills/de-aify-prose/SKILL.md` before drafting or polishing. Keep drafts and clips in ignored `build/`.
 
@@ -23,4 +23,4 @@ Use `.venv/bin/python3 tools/story/story_bible.py list-scenes`. Take the order a
 - Keep Hilbert and Rosa voiceless. Let them choose, move, wait, offer something or turn away. Let others respond to what they can see. Never comment on their silence. Let Hilbert test physical evidence and Rosa take the first step when that fits the moment.
 - Use movement or a visible reaction first. A black box can show a detail too small for the sprite, including a thumb catching in a scratch. Cut the box if the player already saw it. Spoken words belong in actor balloons.
 - Match the existing prefix convention and use `[ROSA]` and `[HILBERT]` for player names. Check 34 characters per line with seven-character names. Preserve required closing controls, menu clearance, and key waits. No double, em or en dashes in game text.
-- Keep script keys, aliases, branch conditions, exits, stays, and battle hooks intact during a prose pass. Scene JSON feeds the game directly through `tools/vol3/story_dialogue.py`. An exported sketch is only a review aid.
+- Keep script keys, aliases, branch conditions, exits, stays, and battle hooks intact during a prose pass. Scene JSON feeds the game directly through `tools/unwritten/story_dialogue.py`. An exported sketch is only a review aid.

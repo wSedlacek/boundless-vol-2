@@ -10,8 +10,8 @@ Read the [release runbook](../../../docs/operations/00_development.md#publish-th
 ## Prepare locally
 
 1. Fetch `origin/main`, check `git status --short --branch`, and start from current committed source. Preserve unrelated changes. If the guide snapshot needs regeneration, finish and commit that work first. CI uses the tracked snapshot.
-2. Check the local NDS and New 3DS toolchains and ROM discovery with `make doctor`. Include clean Pokémon Black for Vol. III as well as the Black 2 and Boundless inputs. Clear local overrides. Never upload ROMs or private build inputs.
-3. Run `make release-pages`. It runs the desktop release, builds Vol. I and II NDS and CIA patches and a 3DS-only Vol. III patch, then round-trip verifies them. Keep Vol. III under `build/release/vol3/` while it is marked “Coming soon”. Only its digest belongs in the receipt. A failed build blocks the release.
+2. Check the local NDS and New 3DS toolchains and ROM discovery with `make doctor`. Include clean Pokémon Black for Unwritten as well as the Black 2 and Boundless inputs. Clear local overrides. Never upload ROMs or private build inputs.
+3. Run `make release-pages`. It runs the desktop release, builds Vol. I and II NDS and CIA patches and a 3DS-only Unwritten patch, then round-trip verifies them. Keep Unwritten under `build/release/unwritten/` while it is marked “Coming soon”. Only its digest belongs in the receipt. A failed build blocks the release.
 
 ### macOS toolchain check
 
@@ -32,7 +32,7 @@ python3 tools/pages_release.py
 git status --short
 ```
 
-The verifier reads `web/dist/patcher`. Check that all four public entries belong to this build and that Vol. III is absent. If a prior local preview left extra files, isolate those outputs and rebuild the guide. Never hand-edit the manifest, hashes or receipt to pass verification.
+The verifier reads `web/dist/patcher`. Check that all four public entries belong to this build and that Unwritten is absent. If a prior local preview left extra files, isolate those outputs and rebuild the guide. Never hand-edit the manifest, hashes or receipt to pass verification.
 
 For a release commit, stage only the generated paths below. Inspect additions and deletions. Keep the receipt and manifest in the same final commit even if some regenerated chunks are byte-identical.
 
@@ -46,4 +46,4 @@ git diff --cached -- .github/pages-release.json web/public/patcher/manifest.json
 
 Follow the repository PR and verification rules. If `python3 tools/pages_release.py` reports a stale release on the updated branch, rebuild from clean source. Otherwise the change cannot reach a patch, so only repeat verification. The source hash survives a squash merge that preserves file contents.
 
-For an authorized publication, verify the push workflow on `main` deployed the tested artifact. Manual CI runs cannot deploy. Compare the live [manifest](https://vol2.pokebw.dev/patcher/manifest.json) SHA-256 with `manifestSha256` in the merged receipt. Report the deployed revision and verification result. If the live digest differs, inspect the deployment before claiming success. Retry a transient failure through the original push run only if the release is still current.
+For an authorized publication, verify the push workflow on `main` deployed the tested artifact. Manual CI runs cannot deploy. Compare the live [manifest](https://unwritten.pokebw.dev/patcher/manifest.json) SHA-256 with `manifestSha256` in the merged receipt. Report the deployed revision and verification result. If the live digest differs, inspect the deployment before claiming success. Retry a transient failure through the original push run only if the release is still current.

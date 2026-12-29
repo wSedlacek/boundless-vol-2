@@ -1,0 +1,309 @@
+{
+  "schema": 1,
+  "description": "Pokémon Unwritten Fixed Point 1: Option A ('Triple Convergence') 3-Act Level Cap & Reunion Curve across Act I (BW1 Unova), Act II (BW2 Unova 2 Years Later), Act III (Fresh-Start Johto & Return #1 Giant Chasm), and Postgame (BW2 League, BW1 Postgame, Indigo Plateau & Mt. Silver).",
+  "acts": {
+    "act1_bw1_unova": {
+      "era": "bw1",
+      "protagonist": "Hilbert",
+      "start_level": 5,
+      "climax_cap": 58,
+      "bw1_badge_caps": [
+        15,
+        21,
+        25,
+        30,
+        35,
+        40,
+        44,
+        48,
+        55
+      ],
+      "bw1_climax_cap": 58,
+      "bw1_postgame_cap": 75,
+      "windows": [
+        {
+          "key": "bw1_0",
+          "badges": 0,
+          "cap": 15,
+          "party_size_normal": 3,
+          "party_size_challenge": 4,
+          "boss": "Striaton Trio (Cilan/Chili/Cress)",
+          "trainer_ids": [
+            11,
+            12,
+            13
+          ]
+        },
+        {
+          "key": "bw1_1",
+          "badges": 1,
+          "cap": 21,
+          "party_size_normal": 3,
+          "party_size_challenge": 4,
+          "boss": "Leader Lenora",
+          "trainer_ids": [
+            21
+          ]
+        },
+        {
+          "key": "bw1_2",
+          "badges": 2,
+          "cap": 25,
+          "party_size_normal": 4,
+          "party_size_challenge": 5,
+          "boss": "Leader Burgh (BW1)",
+          "trainer_ids": [
+            22
+          ]
+        },
+        {
+          "key": "bw1_3",
+          "badges": 3,
+          "cap": 30,
+          "party_size_normal": 4,
+          "party_size_challenge": 5,
+          "boss": "Leader Elesa (BW1)",
+          "trainer_ids": [
+            23
+          ]
+        },
+        {
+          "key": "bw1_4",
+          "badges": 4,
+          "cap": 35,
+          "party_size_normal": 5,
+          "party_size_challenge": 6,
+          "boss": "Leader Clay (BW1)",
+          "trainer_ids": [
+            24
+          ]
+        },
+        {
+          "key": "bw1_5",
+          "badges": 5,
+          "cap": 40,
+          "party_size_normal": 5,
+          "party_size_challenge": 6,
+          "boss": "Leader Skyla (BW1)",
+          "trainer_ids": [
+            25
+          ]
+        },
+        {
+          "key": "bw1_6",
+          "badges": 6,
+          "cap": 44,
+          "party_size_normal": 5,
+          "party_size_challenge": 6,
+          "boss": "Leader Brycen",
+          "trainer_ids": [
+            131
+          ]
+        },
+        {
+          "key": "bw1_7",
+          "badges": 7,
+          "cap": 48,
+          "party_size_normal": 6,
+          "party_size_challenge": 6,
+          "boss": "Leader Drayden / Iris (BW1)",
+          "trainer_ids": [
+            132,
+            133
+          ]
+        },
+        {
+          "key": "bw1_8a",
+          "badges": 8,
+          "cap": 55,
+          "party_size_normal": 5,
+          "party_size_challenge": 6,
+          "boss": "BW1 Elite Four (Shauntal/Grimsley/Marshal/Caitlin)",
+          "trainer_ids": [
+            228,
+            229,
+            230,
+            231
+          ]
+        },
+        {
+          "key": "bw1_8b",
+          "badges": 8,
+          "cap": 58,
+          "party_size_normal": 6,
+          "party_size_challenge": 6,
+          "boss": "N & Ghetsis (N's Castle Climax)",
+          "trainer_ids": [
+            586,
+            587,
+            232
+          ]
+        }
+      ]
+    },
+    "timeskip_transition": {
+      "vault_policy": "Act I -> Act II (S1-05) seals Hilbert's Party, occupied PC Boxes, Bag, money and Mega Stones into Vault #1 in the native 2 MiB save.sav. Rosa starts at Lv 5 with a fresh Party, PC, Bag and Cash (3000). Act II -> Act III (Giant Chasm, S2-04) seals Rosa's Act II Party and Boxes into Vault #2, and she starts Johto at Lv 5. The Pokedex never resets.",
+      "reunion_trigger": "Vault #1 opens when Hilbert joins Rosa in Kanto's Power Plant (S3-08J, stage 4), along with SELECT. Vault #2 opens when Rosa beats Ghetsis in Return #1 at Giant Chasm (S3-09, stage 5). Clair, Dragon's Den, the Ilex siege and Champion Iris open neither.",
+      "reunion_level_delta": "Hilbert's Act I squad (Cap 58) joins Rosa's Johto squad (Cap 59) at the Power Plant. Rosa's Act II squad (Cap 57) returns after Return #1 (Cap 62), before Champion Iris (Cap 67)."
+    },
+    "act2_bw2_unova": {
+      "era": "bw2",
+      "protagonist": "Rosa",
+      "start_level": 5,
+      "climax_cap": 57,
+      "postgame_league_cap": 62,
+      "windows": [
+        {
+          "key": "bw2_0",
+          "badges": 0,
+          "cap": 13,
+          "boss": "Cheren"
+        },
+        {
+          "key": "bw2_1",
+          "badges": 1,
+          "cap": 18,
+          "boss": "Roxie"
+        },
+        {
+          "key": "bw2_2",
+          "badges": 2,
+          "cap": 24,
+          "boss": "Burgh (BW2)"
+        },
+        {
+          "key": "bw2_3",
+          "badges": 3,
+          "cap": 30,
+          "boss": "Elesa (BW2)"
+        },
+        {
+          "key": "bw2_4",
+          "badges": 4,
+          "cap": 35,
+          "boss": "Clay (BW2)"
+        },
+        {
+          "key": "bw2_5",
+          "badges": 5,
+          "cap": 41,
+          "boss": "Skyla (BW2)"
+        },
+        {
+          "key": "bw2_6",
+          "badges": 6,
+          "cap": 47,
+          "boss": "Drayden (BW2)"
+        },
+        {
+          "key": "bw2_7",
+          "badges": 7,
+          "cap": 52,
+          "boss": "Marlon"
+        },
+        {
+          "key": "bw2_8a",
+          "badges": 8,
+          "cap": 57,
+          "boss": "Colress & Ghetsis (Giant Chasm Fracture)"
+        },
+        {
+          "key": "bw2_8b",
+          "badges": 8,
+          "cap": 62,
+          "boss": "Champion Iris (Postgame / Post-Return #1)",
+          "stage": "postgame_post_return_1"
+        }
+      ]
+    },
+    "act3_johto": {
+      "era": "johto_fresh_start",
+      "progression_order": "mainland_first",
+      "protagonist": "Rosa (Holding Hilbert's Act I Pokedex)",
+      "act3_starters": [
+        "Grookey",
+        "Fennekin",
+        "Popplio"
+      ],
+      "start_level": 5,
+      "start_cap": 24,
+      "climax_cap": 62,
+      "stage_caps": [
+        24,
+        29,
+        34,
+        39,
+        44,
+        49,
+        54,
+        59,
+        62
+      ],
+      "stages": [
+        {
+          "key": "johto_0",
+          "badges": 0,
+          "cap": 24,
+          "boss": "Leader Morty (Ecruteak Gym)"
+        },
+        {
+          "key": "johto_1",
+          "badges": 1,
+          "cap": 29,
+          "boss": "Leader Chuck (Cianwood Gym)"
+        },
+        {
+          "key": "johto_2",
+          "badges": 2,
+          "cap": 34,
+          "boss": "Leader Jasmine (Olivine Gym)"
+        },
+        {
+          "key": "johto_3",
+          "badges": 3,
+          "cap": 39,
+          "boss": "Leader Falkner (Violet Gym) & Silver #1"
+        },
+        {
+          "key": "johto_4",
+          "badges": 4,
+          "cap": 44,
+          "boss": "Leader Bugsy (Azalea Gym)"
+        },
+        {
+          "key": "johto_5",
+          "badges": 5,
+          "cap": 49,
+          "boss": "Leader Whitney (Goldenrod Gym)"
+        },
+        {
+          "key": "johto_6",
+          "badges": 6,
+          "cap": 54,
+          "boss": "Leader Pryce (Mahogany Gym)"
+        },
+        {
+          "key": "johto_7",
+          "badges": 7,
+          "cap": 59,
+          "boss": "Leader Clair (Blackthorn Gym) & Silver #2"
+        },
+        {
+          "key": "johto_8",
+          "badges": 8,
+          "cap": 62,
+          "boss": "Return #1 (Giant Chasm Convergence)"
+        }
+      ],
+      "postgame_caps": {
+        "bw2_league_iris": 67,
+        "bw1_postgame": 75,
+        "johto_victory_road": 82,
+        "johto_indigo_plateau": 86,
+        "mt_silver_red": 95
+      },
+      "prologue_eastern_unova_cap": 18,
+      "return1_cap": 67
+    }
+  }
+}

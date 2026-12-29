@@ -103,4 +103,4 @@ A useful placement study should record, for each selected boss: the available sp
 
 The upstream repository acknowledges unfinished map polish; redesigned maps are not evidence of verified collision or transition quality. [Project README](https://github.com/Trinsic64/Heartfelt-Gold).
 
-No assets were copied and no mechanics changed. These are candidate lessons for [Boundless's current feature set](../../../docs/nds/FEATURE_CATALOG.md), subject to [our doctrine](../../../docs/vol2/VOL2_PHILOSOPHY.md).
+No assets were copied and no mechanics changed. These are candidate lessons for [Boundless's current feature set](../../../docs/nds/FEATURE_CATALOG.md), subject to [our doctrine](../../../docs/unwritten/reference/DESIGN_PHILOSOPHY.md).

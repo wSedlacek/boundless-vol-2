@@ -33,12 +33,12 @@ await withPreviewServer(async (baseURL) => {
             await startup.promise;
             await route.continue();
           });
-          await chapter.goto('/guide/vol3/bw1-1', { waitUntil: 'commit' });
+          await chapter.goto('/guide/unwritten/bw1-1', { waitUntil: 'commit' });
           await chapter.locator('#ssr-shell #tb-mob-ch-btn').tap();
           startup.resolve();
           await chapter.locator('.zi-item').filter({ hasText: 'Striaton Gym' }).tap();
-          await chapter.waitForURL('**/bw1-1#v3-lm-striaton-gym');
-          await chapter.locator('#v3-lm-striaton-gym').waitFor();
+          await chapter.waitForURL('**/bw1-1#uw-lm-striaton-gym');
+          await chapter.locator('#uw-lm-striaton-gym').waitFor();
         } finally {
           startup.resolve();
           await chapter.close();

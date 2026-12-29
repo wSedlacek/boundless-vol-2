@@ -504,7 +504,7 @@ def extract_pokeapi_entries(sp_names: dict[int, str]) -> list[tuple[int, str, st
 # =============================================================================
 
 # Canonical 84-entry BB2 form description runs in a/0/0/2[442] starting at index 1109
-from tools.vol2.vol2_lib import BB2_DEX_FORM_RUNS
+from tools.unwritten.base_lib import BB2_DEX_FORM_RUNS
 
 
 # =============================================================================
@@ -762,7 +762,7 @@ def extract_mega_entries_from_bulbapedia(
 def extract_bb2_entries(sp_names: dict[int, str]) -> list[tuple[int, str, str, str, str, int, str, str]]:
     if not BB2_ROM.is_file():
         return []
-    from tools.vol2.vol2_lib import BB2Lookup, species_ids_from_rom
+    from tools.unwritten.base_lib import BB2Lookup, species_ids_from_rom
     rom = ndspy.rom.NintendoDSRom.fromFile(str(BB2_ROM))
     species_ids = species_ids_from_rom(BB2Lookup(rom))
     n002 = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/0/2')])
@@ -997,7 +997,7 @@ def update_megas_in_db_json() -> None:
     rom_path = BB2_ROM if BB2_ROM.is_file() else (ROOT / 'roms' / 'boundless_black2_vol1.nds')
     forms_out: dict[str, dict] = {}
     if rom_path.is_file():
-        from tools.vol2.vol2_lib import BB2Lookup, species_ids_from_rom
+        from tools.unwritten.base_lib import BB2Lookup, species_ids_from_rom
         rom = ndspy.rom.NintendoDSRom.fromFile(str(rom_path))
         lut = BB2Lookup(rom)
         species_ids = species_ids_from_rom(lut)

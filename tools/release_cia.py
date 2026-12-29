@@ -522,9 +522,9 @@ def split_into_parts(
 
 
 def build_public_elfs(clean_env: dict[str, str]) -> None:
-    from tools.vol3.vol3_layout import VOL3_COMPAT_ID
+    from tools.unwritten.unwritten_layout import UNWRITTEN_COMPAT_ID
 
-    for compat in ("boundless-b2", VOL3_COMPAT_ID):
+    for compat in ("boundless-b2", UNWRITTEN_COMPAT_ID):
         run_cmd(
             [sys.executable, "tools/port/build_sdk.py", "--game", "black2", "--compat", compat, "--public-release"],
             cwd=ROOT, env=clean_env,
@@ -584,29 +584,29 @@ def _build_clean_public_cia(vanilla_rom: Path, patched_rom: Path, recipe: dict, 
     return built_cia
 
 
-def build_vol3_delta(bb2_rom: Path, clean_env: dict[str, str], args: argparse.Namespace, elfs: Future[None]) -> str:
+def build_unwritten_delta(bb2_rom: Path, clean_env: dict[str, str], args: argparse.Namespace, elfs: Future[None]) -> str:
     from tools.port.build_cia import verify_embedded_file
-    from tools.vol3.vol3_layout import VOL3_COMPAT_ID, VOL3_PAK_BUILD_ID
+    from tools.unwritten.unwritten_layout import UNWRITTEN_COMPAT_ID, UNWRITTEN_PAK_BUILD_ID
 
-    private = ROOT / "build/release/vol3"
-    pak = private / "pack" / f"{VOL3_PAK_BUILD_ID}.pak"
+    private = ROOT / "build/release/unwritten"
+    pak = private / "pack" / f"{UNWRITTEN_PAK_BUILD_ID}.pak"
     stage = private / "cia-stage"
-    cia = stage / "bb2_vol3.cia"
-    run_cmd([sys.executable, "tools/vol3/build_vol3_pak.py", "--out-dir", str(pak.parent)], cwd=ROOT, env=clean_env)
+    cia = stage / "unwritten.cia"
+    run_cmd([sys.executable, "tools/unwritten/build_unwritten_pak.py", "--out-dir", str(pak.parent)], cwd=ROOT, env=clean_env)
     elfs.result()
-    report = ROOT / "build/project" / f"black2-{VOL3_COMPAT_ID}/resident/report.json"
-    elf = verify_clean_elf_report(report, VOL3_COMPAT_ID)
+    report = ROOT / "build/project" / f"black2-{UNWRITTEN_COMPAT_ID}/resident/report.json"
+    elf = verify_clean_elf_report(report, UNWRITTEN_COMPAT_ID)
     cia.unlink(missing_ok=True)
-    run_cmd([sys.executable, "tools/vol3/build_vol3_cia.py", "--pak", str(pak), "--output-dir", str(stage)],
+    run_cmd([sys.executable, "tools/unwritten/build_unwritten_cia.py", "--pak", str(pak), "--output-dir", str(stage)],
             cwd=ROOT, env=clean_env)
-    metadata = json.loads((stage / "vol3_stage.json").read_bytes())
+    metadata = json.loads((stage / "unwritten_stage.json").read_bytes())
     if not cia.is_file() or not cia.stat().st_size or metadata["elf_sha256"] != elf["elf_sha256"]:
-        raise RuntimeError("Missing Vol. III CIA or mismatched resident build")
+        raise RuntimeError("Missing Unwritten CIA or mismatched resident build")
     verify_embedded_file(cia, pak)
     verify_staged_backgrounds(stage)
-    pack = json.loads((pak.parent / "vol3_pak_manifest.json").read_bytes())
-    if Path(pack["vol2_rom"]).resolve() != (ROOT / "build/nds/bb2_vol2.nds").resolve():
-        raise RuntimeError("Vol. III did not use the release Vol. II ROM")
+    pack = json.loads((pak.parent / "unwritten_pak_manifest.json").read_bytes())
+    if Path(pack["base_rom"]).resolve() != (ROOT / "build/nds/unwritten_base.nds").resolve():
+        raise RuntimeError("Unwritten did not use the release Unwritten base ROM")
     # The dual-era patch needs both games. Keep it and its composite source out of the public bundle.
     with tempfile.TemporaryDirectory(dir=private) as tmp:
         source = Path(tmp) / "bb2-and-black.nds"
@@ -616,7 +616,7 @@ def build_vol3_delta(bb2_rom: Path, clean_env: dict[str, str], args: argparse.Na
                     shutil.copyfileobj(part, out, 2 * 1024 * 1024)
         _, _, digest = build_vcdiff_gz(
             xdelta3_bin=args.xdelta3, source_path=source, target_path=cia,
-            out_gz_path=private / "bb2_vol3.cia.vcdiff.gz", gzip_level=args.gzip_level,
+            out_gz_path=private / "unwritten.cia.vcdiff.gz", gzip_level=args.gzip_level,
             source_window=str(1 << 30),
         )
     return digest
@@ -686,7 +686,7 @@ def main() -> int:
     print(f"Verified Stage-1 ROM (Boundless Black 2 v{BB2_PATCH_VERSION}): {bb2_rom} ({bb2_rom_sha[:16]}…)", flush=True)
 
     base_ver = detect_base_version()
-    content_version = args.version or f"{base_ver}-vol2"
+    content_version = args.version or f"{base_ver}-vol1"
     now_iso = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     release_dir = ROOT / "build" / "release" / "web-deltas" / content_version
@@ -719,7 +719,7 @@ def main() -> int:
             "subtitle": "Classic 2D",
             "version": args.version or f"{base_ver}-vol{volume}",
             "platform": "nds-rom" if ext == "nds" else "3ds-cia",
-            "featured": volume == 2 and ext == "cia",
+            "featured": volume == 1 and ext == "cia",
             "has3dBackgrounds": False,
             "companionPatch": COMPANION_PATCH,
             "builtAt": now_iso,
@@ -757,7 +757,7 @@ def main() -> int:
         try:
             if args.nds_only:
                 make("nds")
-                jobs = [pool.submit(nds_release, volume) for volume in (2, 1)]
+                jobs = [pool.submit(nds_release, 1)]
             else:
                 from tools.port.build_cia import build_cia_tools
 
@@ -766,15 +766,14 @@ def main() -> int:
                 make("rom", "verify")
                 from_black2 = pool.submit(make, "vol1-from-black2-xdelta")
                 nds1 = pool.submit(nds_release, 1)
-                make("vol2-xdelta")
-                vol3 = pool.submit(build_vol3_delta, bb2_rom, clean_env, args, elfs)
-                nds2 = pool.submit(nds_release, 2)
+                make("unwritten-base", "verify-unwritten-base")
+                unwritten = pool.submit(build_unwritten_delta, bb2_rom, clean_env, args, elfs)
                 from_black2.result()
                 elfs.result()
                 make("handoff")
                 write_notices(ROOT / "build/release")
-                jobs = [nds2, pool.submit(cia_release, 2), nds1, pool.submit(cia_release, 1)]
-                vol3_digest = vol3.result()
+                jobs = [nds1, pool.submit(cia_release, 1)]
+                unwritten_digest = unwritten.result()
             releases_manifest = [job.result() for job in jobs]
         except BaseException:
             pool.shutdown(wait=False, cancel_futures=True)
@@ -793,7 +792,7 @@ def main() -> int:
     (release_dir / "manifest.json").write_text(manifest_text, encoding="utf-8")
 
     if args.pages:
-        pages_release.stage(manifest, parts_dir, source, vol3_digest)
+        pages_release.stage(manifest, parts_dir, source, unwritten_digest)
         print("Review and commit .github/pages-release.json and web/public/patcher together.")
         return 0
 

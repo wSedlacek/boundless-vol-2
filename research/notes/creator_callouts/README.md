@@ -260,5 +260,5 @@ Related: prep-window citations [PREP_WINDOW_LEARNINGS.md](../other_hacks/PREP_WI
 - [Pokémon Heartfelt Gold catalog](../other_hacks/HEARTFELT_GOLD.md)
 - [Unbound and Heartfelt statistics](../other_hacks/UNBOUND_HEARTFELT_STATS.md)
 - [Pokémon Legacy series catalog](../legacy/README.md)
-- [Vol. II Design Decision Log](../../../docs/vol2/DESIGN_DECISION_LOG.md)
-- [Vol. II Philosophy](../../../docs/vol2/VOL2_PHILOSOPHY.md)
+- [Vol. II Design Decision Log](../../../docs/unwritten/reference/DESIGN_DECISION_LOG.md)
+- [Vol. II Philosophy](../../../docs/unwritten/reference/DESIGN_PHILOSOPHY.md)

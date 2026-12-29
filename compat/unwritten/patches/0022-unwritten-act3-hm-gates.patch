@@ -1,0 +1,1281 @@
+diff --git a/include/battle/entree_forest_capture/entree_forest_capture_capture.h b/include/battle/entree_forest_capture/entree_forest_capture_capture.h
+index 95a4f42bfe..33724a4df5 100644
+--- a/include/battle/entree_forest_capture/entree_forest_capture_capture.h
++++ b/include/battle/entree_forest_capture/entree_forest_capture_capture.h
+@@ -26,6 +26,8 @@ PlayerInfo *EntreeForestCaptureWork_GetPlayerInfo(const EntreeForestCaptureWork
+ BagSave *EntreeForestCaptureWork_GetBag(const EntreeForestCaptureWork *work);
+ TrainerDataSave *EntreeForestCaptureWork_GetTrainerData(const EntreeForestCaptureWork *work);
+ PokemonDexSave *EntreeForestCaptureWork_GetPokedex(const EntreeForestCaptureWork *work);
++void EntreeForestCaptureWork_SetSafari(EntreeForestCaptureWork *data, u16 *session);
++u16 *EntreeForestCaptureWork_Safari(EntreeForestCaptureWork *data);
+ // Whether the Pokémon was caught
+ BOOL EntreeForestCaptureWork_IsCaught(const EntreeForestCaptureWork *work);
+ 
+diff --git a/include/battle/entree_forest_capture/entree_forest_capture_message.h b/include/battle/entree_forest_capture/entree_forest_capture_message.h
+index 11d7c8d4ac..824c0d94ed 100644
+--- a/include/battle/entree_forest_capture/entree_forest_capture_message.h
++++ b/include/battle/entree_forest_capture/entree_forest_capture_message.h
+@@ -18,6 +18,7 @@ EntreeForestCaptureMessage *EntreeForestCaptureMessage_Create(Font *font, const
+ void EntreeForestCaptureMessage_Free(EntreeForestCaptureMessage *msg);
+ // The messages: "The Pokémon your Pokémon saw in the dream appeared!", "What will the player do?", "Come here,
+ // Pokémon!", "Yes! Pokémon has joined your party!" and "The player left...". Each starts the window's fade in
++void EntreeForestCaptureMessage_Safari(EntreeForestCaptureMessage *msg, u16 line, u16 balls);
+ void EntreeForestCaptureMessage_StartSawDream(EntreeForestCaptureMessage *msg,
+                                               EntreeForestCaptureWork *entreeForestCapture);
+ void EntreeForestCaptureMessage_StartWhatWill(EntreeForestCaptureMessage *msg,
+diff --git a/include/field/encounter/encounter.h b/include/field/encounter/encounter.h
+index 0e6bfd44f0..e5d1fd32a2 100644
+--- a/include/field/encounter/encounter.h
++++ b/include/field/encounter/encounter.h
+@@ -145,6 +145,6 @@ void EventBattleCall_DecideEnvTrainer(u32 trainerId, Field *field, u32 *encounte
+ void EncounterSystem_CancelPhenomenon(EncounterSystem *encounterSystem);
+ BOOL EncounterState_CheckSpecialEncounterPosition(EncounterSystem *encounter, const s16 *gridPosition);
+ // The setup of the wild battle on the fishing rod, or NULL for none; rare is for rippling water
+-BattleSetup *BattleSetup_CreateFishing(EncounterSystem *encounter, BOOL rare);
++BattleSetup *BattleSetup_CreateFishing(EncounterSystem *encounter, BOOL rare, BOOL oldRod);
+ 
+ #endif // POKEBW2_FIELD_ENCOUNTER_H
+diff --git a/include/field/encounter/encounter_pokemon_set.h b/include/field/encounter/encounter_pokemon_set.h
+index 10b64ccc3a..b2cfb8202e 100644
+--- a/include/field/encounter/encounter_pokemon_set.h
++++ b/include/field/encounter/encounter_pokemon_set.h
+@@ -58,6 +58,8 @@ typedef struct {
+     u32 staticAbility : 1;
+     u32 higherLevel : 1;
+     u32 repelsWeaker : 1;
++    u32 oldRod : 1;
++    u32 sinnohWater : 1;
+ } EncounterManager;
+ 
+ // A swarm: its zone, species and form, and level range
+diff --git a/include/field/event/event_fishing.h b/include/field/event/event_fishing.h
+index 52738b576b..8eb8ba980e 100644
+--- a/include/field/event/event_fishing.h
++++ b/include/field/event/event_fishing.h
+@@ -33,6 +33,7 @@ struct FishingEventWork {
+     BattleSetup *battleSetup;
+ };
+ 
++GameEvent *EventFieldFishing_CreateSinnoh(Field *field, GameSystem *gsys, BOOL goodRod);
+ GameEvent *EventFieldFishing_Create(Field *field, GameSystem *gsys);
+ GameEventReturnCode EventFieldFishing_Callback(GameEvent *event, u32 *state, void *data);
+ 
+diff --git a/include/field/event/event_item_use_event.h b/include/field/event/event_item_use_event.h
+index be794c16e1..49e972aad1 100644
+--- a/include/field/event/event_item_use_event.h
++++ b/include/field/event/event_item_use_event.h
+@@ -19,6 +19,9 @@ enum {
+     FIELD_COMMON_EVENT_FISHING,
+     FIELD_COMMON_EVENT_DOWSING,
+     FIELD_COMMON_EVENT_COUNT,
++    FIELD_COMMON_EVENT_OLD_ROD = 9,
++    FIELD_COMMON_EVENT_GOOD_ROD,
++    FIELD_COMMON_EVENT_POFFIN_CASE,
+ };
+ 
+ // Runs one of the field's common events, a FIELD_COMMON_EVENT_*
+diff --git a/include/field/map/map_build_model.h b/include/field/map/map_build_model.h
+index 5130788783..26cecf5e7a 100644
+--- a/include/field/map/map_build_model.h
++++ b/include/field/map/map_build_model.h
+@@ -56,6 +56,7 @@ typedef enum {
+     FIELD_PROP_ANMCNT_AMBIENT,
+     FIELD_PROP_ANMCNT_DYNAMIC,
+     FIELD_PROP_ANMCNT_RTC, // by the time of day
++    FIELD_PROP_ANMCNT_HONEY,
+     FIELD_PROP_ANMCNT_COUNT
+ } FieldPropAnimControllerType;
+ 
+diff --git a/src/app/bag/bag_item_menu.c b/src/app/bag/bag_item_menu.c
+index 744b95768f..b52d7c224f 100644
+--- a/src/app/bag/bag_item_menu.c
++++ b/src/app/bag/bag_item_menu.c
+@@ -1,5 +1,8 @@
+ // The ROM names this file itemmenu.c.
+ #include "types.h"
++#include "field/player/player_state.h"
++#include "system/zone/zone_data.h"
++#include "unwritten_bw1_offsets.h"
+ #include "app/bag/bag.h"
+ #include "app/bag/bag_item.h"
+ #include "app/bag/bag_item_menu.h"
+@@ -184,11 +187,12 @@ static BOOL ItemMenu_UseTownMap(ItemMenuWork *work);
+ static BOOL ItemMenu_UsePalettePad(ItemMenuWork *work);
+ static BOOL ItemMenu_UseVsRecorder(ItemMenuWork *work);
+ static BOOL ItemMenu_UseHoney(ItemMenuWork *work);
+-static BOOL ItemMenu_UseSuperRod(ItemMenuWork *work);
++static BOOL ItemMenu_UseFishingRod(ItemMenuWork *work);
+ static BOOL ItemMenu_UseDowsingMchn(ItemMenuWork *work);
+ static BOOL ItemMenu_UseEscapeRope(ItemMenuWork *work);
+ static BOOL ItemMenu_UseXtransceiver(ItemMenuWork *work);
+ static BOOL ItemMenu_UseMedalBox(ItemMenuWork *work);
++static BOOL ItemMenu_UsePoffinCase(ItemMenuWork *work);
+ static BOOL ItemMenu_UseDexNav(ItemMenuWork *work);
+ static BOOL ItemMenu_UseCoinCase(ItemMenuWork *work);
+ static s32 ItemMenu_FindFieldUse(u16 item);
+@@ -282,13 +286,14 @@ static const ItemMenuFieldUse sItemMenuFieldUses[] = {
+     { ITEM_TOWN_MAP, 1, ItemMenu_UseTownMap },
+     { ITEM_PAL_PAD, 1, ItemMenu_UsePalettePad },
+     { ITEM_HONEY, 1, ItemMenu_UseHoney },
+-    { ITEM_SUPER_ROD, 1, ItemMenu_UseSuperRod },
++    { ITEM_OLD_ROD, 3, ItemMenu_UseFishingRod },
+     { ITEM_VS_RECORDER, 1, ItemMenu_UseVsRecorder },
+     { ITEM_DOWSING_MCHN, 1, ItemMenu_UseDowsingMchn },
+     { ITEM_ESCAPE_ROPE, 1, ItemMenu_UseEscapeRope },
+     { ITEM_XTRANSCEIVER_MALE, 1, ItemMenu_UseXtransceiver },
+     { ITEM_XTRANSCEIVER_FEMALE, 1, ItemMenu_UseXtransceiver },
+     { ITEM_MEDAL_BOX, 1, ItemMenu_UseMedalBox },
++    { ITEM_POFFIN_CASE, 1, ItemMenu_UsePoffinCase },
+     { 431, 1, ItemMenu_UseDexNav },
+     { 444, 1, ItemMenu_UseCoinCase },
+ };
+@@ -842,7 +847,7 @@ static BOOL ItemMenu_UseHoney(ItemMenuWork *work) {
+     return ItemMenu_UseInField(work, PLAYER_ACTION_HONEY, BAG_RESULT_HONEY, TRUE);
+ }
+ 
+-static BOOL ItemMenu_UseSuperRod(ItemMenuWork *work) {
++static BOOL ItemMenu_UseFishingRod(ItemMenuWork *work) {
+     u8 blocked = PlayerActionPerms_IsActionBlocked(work->perms, PLAYER_ACTION_FISHING);
+ 
+     if (blocked == FIELD_ACTION_ALLOWED) {
+@@ -880,6 +885,14 @@ static BOOL ItemMenu_UseMedalBox(ItemMenuWork *work) {
+     return ItemMenu_UseInField(work, PLAYER_ACTION_MEDAL_BOX, BAG_RESULT_MEDAL_BOX, FALSE);
+ }
+ 
++static BOOL ItemMenu_UsePoffinCase(ItemMenuWork *work) {
++    if (UNWRITTEN_IS_SINNOH_ZONE(PlayerState_GetZoneID(GameData_GetPlayerState(work->gameData)))) {
++        return ItemMenu_UseInField(work, PLAYER_ACTION_TOWN_MAP, 25, FALSE);
++    }
++    ItemMenu_ShowItemMessage(work, BagMenu_Text_JunipersWordsEchoedTheres_2);
++    return FALSE;
++}
++
+ static BOOL ItemMenu_UseDexNav(ItemMenuWork *work) {
+     return ItemMenu_UseInField(work, PLAYER_ACTION_TOWN_MAP, 23, FALSE);
+ }
+@@ -2016,7 +2029,10 @@ static void ItemMenu_SetUseAction(ItemMenuWork *work, ItemData *data, BagItem *s
+             actions[0] = ITEM_MENU_ACTION_USE;
+         }
+     }
+-    if (slot->item == ITEM_LIGHT_STONE || slot->item == ITEM_DARK_STONE || slot->item == ITEM_GB_SOUNDS) {
++    if (slot->item == ITEM_LIGHT_STONE || slot->item == ITEM_DARK_STONE || slot->item == ITEM_GB_SOUNDS ||
++        ((slot->item == ITEM_POFFIN_CASE ||
++          slot->item == ITEM_OLD_ROD || slot->item == ITEM_GOOD_ROD) &&
++         UNWRITTEN_IS_SINNOH_ZONE(PlayerState_GetZoneID(GameData_GetPlayerState(work->gameData))))) {
+         actions[0] = ITEM_MENU_ACTION_USE;
+     }
+ }
+diff --git a/src/battle/entree_forest_capture/entree_forest_capture_capture.c b/src/battle/entree_forest_capture/entree_forest_capture_capture.c
+index 15d8358c16..295b968acc 100644
+--- a/src/battle/entree_forest_capture/entree_forest_capture_capture.c
++++ b/src/battle/entree_forest_capture/entree_forest_capture_capture.c
+@@ -20,6 +20,7 @@ struct EntreeForestCaptureWork {
+     TrainerDataSave *trainerData;
+     PokemonDexSave *pokedex;
+     BOOL caught;
++    u16 *session;
+ };
+ 
+ // The process's work
+@@ -46,6 +47,7 @@ EntreeForestCaptureWork *EntreeForestCaptureWork_Create(GameData *gameData, Part
+     data->bag = bag;
+     data->trainerData = trainerData;
+     data->pokedex = pokedex;
++    data->session = NULL;
+     data->caught = FALSE;
+     return data;
+ }
+@@ -78,6 +80,14 @@ PokemonDexSave *EntreeForestCaptureWork_GetPokedex(const EntreeForestCaptureWork
+     return data->pokedex;
+ }
+ 
++void EntreeForestCaptureWork_SetSafari(EntreeForestCaptureWork *data, u16 *session) {
++    data->session = session;
++}
++
++u16 *EntreeForestCaptureWork_Safari(EntreeForestCaptureWork *data) {
++    return data->session;
++}
++
+ BOOL EntreeForestCaptureWork_IsCaught(const EntreeForestCaptureWork *data) {
+     return data->caught;
+ }
+diff --git a/src/battle/entree_forest_capture/entree_forest_capture_main.c b/src/battle/entree_forest_capture/entree_forest_capture_main.c
+index 597aed6fc4..889c9b755c 100644
+--- a/src/battle/entree_forest_capture/entree_forest_capture_main.c
++++ b/src/battle/entree_forest_capture/entree_forest_capture_main.c
+@@ -4,6 +4,15 @@
+ // is the ROM's string, from GFL_HeapAllocate's assert
+ 
+ #include "types.h"
++#include "constants/items.h"
++#include "constants/pokemon.h"
++#include "gfl/gfl_random.h"
++#include "pml/pml_pokemon_personal.h"
++#include "unwritten_bw1_offsets.h"
++#include "unwritten_safari.h"
++#include "constants/arc.h"
++#include "system/zone/zone_data.h"
++#include "gfl/archive/archive_arc_tool.h"
+ #include "battle/entree_forest_capture/entree_forest_capture_main.h"
+ #include "battle/entree_forest_capture/entree_forest_capture_message.h"
+ #include "battle/select/select_bag_main.h"
+@@ -56,6 +65,9 @@ struct EntreeForestCaptureMain {
+     HeapID heapId;
+     BagCursor *bagCursor;
+     u8 keyCursorFlag;
++    UnwrittenSafari safari;
++    BOOL fleeing;
++    u8 safariLine;
+ };
+ 
+ // The steps of the intro proc
+@@ -148,6 +160,21 @@ EntreeForestCaptureMain *EntreeForestCaptureMain_Create(EntreeForestCaptureWork
+                                                &work->keyCursorFlag, work->heapId);
+     work->tcbManager = GFL_TCBExManagerCreate(heapId, heapId, 0x40, 0x80);
+     work->pkm = EntreeForestCaptureWork_GetPkm(entreeForestCapture);
++    if (EntreeForestCaptureWork_Safari(entreeForestCapture)) {
++        u16 species = PokemonParty_GetParam(work->pkm, PKM_PARAM_SPECIES, NULL);
++        // The rate table precedes the 183 Sinnoh records. Area 1 uses record 23.
++        u16 file = GetZoneEncounterID(UNWRITTEN_SINNOH_MARSH_FIRST) - 24;
++        u8 rates[2];
++        if (species < 494) {
++            GFL_ArcSystemReadRange(rates, ARCID_ENCOUNTDATA, file, 2 * species, 2);
++        } else {
++            // Later-generation visitors have no Platinum personal row.
++            rates[0] = PML_PersonalGetParamSingle(species, PokemonParty_GetParam(work->pkm, PKM_PARAM_FORM, NULL),
++                                                  PERSONAL_CATCH_RATE);
++            rates[1] = 90;
++        }
++        work->safari = (UnwrittenSafari){ rates[0], rates[1], 6, 6 };
++    }
+     work->msg = EntreeForestCaptureMessage_Create(work->font,
+                                                   &EntreeForestCaptureWork_GetTrainerData(entreeForestCapture)->config,
+                                                   work->tcbManager, work->heapId);
+@@ -221,6 +248,79 @@ static void EntreeForestCaptureMain_ExitGraphics(void) {
+     GFL_G3DSystemFree();
+ }
+ 
++enum { SAFARI_MENU, SAFARI_PRINT, SAFARI_CHOOSE, SAFARI_THROW, SAFARI_REPORT, SAFARI_FLEE };
++
++static u32 SafariTurn(EntreeForestCaptureMain *work) {
++    u16 *session = EntreeForestCaptureWork_Safari(work->entreeForestCapture);
++    switch (work->seq) {
++    case SAFARI_MENU:
++        EntreeForestCaptureMessage_Safari(work->msg, 6, UNWRITTEN_MARSH_BALLS(*session));
++        work->seq = SAFARI_PRINT;
++        break;
++    case SAFARI_PRINT:
++        if (EntreeForestCaptureMessage_Step(work->msg)) work->seq = SAFARI_CHOOSE;
++        break;
++    case SAFARI_CHOOSE: {
++        u32 keys = GCTX_HIDGetPressedKeys();
++        if (keys & PAD_BUTTON_B) {
++            EntreeForestCaptureMain_SetProc(work, EntreeForestCaptureMain_ProcLeave);
++            break;
++        }
++        if (!(keys & (PAD_BUTTON_A | PAD_BUTTON_X | PAD_BUTTON_Y))) break;
++        // The wild battler chooses its action before this turn's bait or mud takes effect.
++        work->fleeing = unwritten_safari_flees(&work->safari, GFL_RandomLC(65536));
++        if (keys & PAD_BUTTON_A) {
++            unsigned threshold = unwritten_safari_threshold(&work->safari);
++            u8 shakes = 0;
++            while (shakes < 4 && (threshold == 65536 || GFL_RandomLC(65536) < threshold)) shakes++;
++            (*session)--;
++            BOOL caught = shakes == 4;
++            work->bag.item = ITEM_SAFARI_BALL;
++            BattleViewEffect_StartBallThrow(1, ITEM_SAFARI_BALL, shakes, caught, 0);
++            if (caught) {
++                EntreeForestCaptureMain_SetProc(work, EntreeForestCaptureMain_ProcBag);
++                work->seq = ENTREE_FOREST_CAPTURE_BAG_WAIT_THROW;
++                break;
++            }
++            work->safariLine = 7;
++        } else if (keys & PAD_BUTTON_X) {
++            unsigned roll = GFL_RandomLC(65536);
++            unwritten_safari_bait(&work->safari, roll);
++            work->safariLine = roll % 10 ? 8 : 13;
++        } else {
++            unsigned roll = GFL_RandomLC(65536);
++            unwritten_safari_mud(&work->safari, roll);
++            work->safariLine = roll % 10 ? 9 : 14;
++        }
++        work->seq = SAFARI_THROW;
++        break;
++    }
++    case SAFARI_THROW:
++        if (!BattleViewEffect_IsBusy()) {
++            EntreeForestCaptureMessage_Safari(work->msg, work->safariLine, 0);
++            work->seq = SAFARI_REPORT;
++        }
++        break;
++    case SAFARI_REPORT:
++        if (EntreeForestCaptureMessage_Step(work->msg)) {
++            if (!UNWRITTEN_MARSH_BALLS(*session) || work->fleeing) {
++                EntreeForestCaptureMessage_Safari(work->msg, UNWRITTEN_MARSH_BALLS(*session) ? 10 : 11, 0);
++                work->seq = SAFARI_FLEE;
++            } else work->seq = SAFARI_MENU;
++        }
++        break;
++    case SAFARI_FLEE:
++        if (EntreeForestCaptureMessage_Step(work->msg)) {
++            GFL_FadeSet(3, 0, 16, 2);
++            GFL_SoundBGMFadeOut(8);
++            EntreeForestCaptureMain_SetProc(work, EntreeForestCaptureMain_ProcLeave);
++            work->seq = ENTREE_FOREST_CAPTURE_LEAVE_WAIT_FADE;
++        }
++        break;
++    }
++    return 0;
++}
++
+ // The Pokémon appears and the messages introduce it
+ static u32 EntreeForestCaptureMain_ProcIntro(EntreeForestCaptureMain *work) {
+     switch (work->seq) {
+@@ -238,7 +338,10 @@ static u32 EntreeForestCaptureMain_ProcIntro(EntreeForestCaptureMain *work) {
+         break;
+     case ENTREE_FOREST_CAPTURE_INTRO_WAIT_APPEAR:
+         if (!BattleViewEffect_IsBusy()) {
+-            EntreeForestCaptureMessage_StartSawDream(work->msg, work->entreeForestCapture);
++            if (EntreeForestCaptureWork_Safari(work->entreeForestCapture))
++                EntreeForestCaptureMessage_Safari(work->msg, 5, 0);
++            else
++                EntreeForestCaptureMessage_StartSawDream(work->msg, work->entreeForestCapture);
+             work->seq++;
+         }
+         break;
+@@ -252,6 +355,10 @@ static u32 EntreeForestCaptureMain_ProcIntro(EntreeForestCaptureMain *work) {
+         break;
+     case ENTREE_FOREST_CAPTURE_INTRO_WAIT_HIDE_GAUGE:
+         if (EntreeForestCaptureMessage_IsHideDone(work->msg)) {
++            if (EntreeForestCaptureWork_Safari(work->entreeForestCapture)) {
++                EntreeForestCaptureMain_SetProc(work, SafariTurn);
++                break;
++            }
+             BattleViewEffect_Start(BATTLE_VIEW_EFFECT_ENTREE_FOREST_PLAYER_ENTER);
+             work->seq++;
+         }
+@@ -354,12 +461,16 @@ static u32 EntreeForestCaptureMain_ProcBag(EntreeForestCaptureMain *work) {
+         break;
+     case ENTREE_FOREST_CAPTURE_BAG_WAIT_THROW:
+         if (!BattleViewEffect_IsBusy()) {
+-            EntreeForestCaptureMessage_StartJoinedParty(work->msg, work->entreeForestCapture);
++            if (EntreeForestCaptureWork_Safari(work->entreeForestCapture))
++                EntreeForestCaptureMessage_Safari(work->msg, 12, 0);
++            else
++                EntreeForestCaptureMessage_StartJoinedParty(work->msg, work->entreeForestCapture);
+             work->seq++;
+         }
+         break;
+     case ENTREE_FOREST_CAPTURE_BAG_WAIT_JOINED:
+         if (EntreeForestCaptureMessage_ConsumeFinished(work->msg)) {
++            work->timer = 180;
+             GFL_SoundBGMPlay(SEQ_ME_POKEGET, 0xffff);
+         }
+         if (EntreeForestCaptureMessage_Step(work->msg)) {
+@@ -367,7 +478,8 @@ static u32 EntreeForestCaptureMain_ProcBag(EntreeForestCaptureMain *work) {
+         }
+         break;
+     case ENTREE_FOREST_CAPTURE_BAG_WAIT_JINGLE:
+-        if (!GFL_SoundBGMIsPlaying()) {
++        if (!GFL_SoundBGMIsPlaying() ||
++            (EntreeForestCaptureWork_Safari(work->entreeForestCapture) && --work->timer <= 0)) {
+             BattleViewEffect_Resume();
+             GFL_SoundBGMPlay(SEQ_BGM_WIN1, 0xffff);
+             work->seq++;
+diff --git a/src/battle/entree_forest_capture/entree_forest_capture_message.c b/src/battle/entree_forest_capture/entree_forest_capture_message.c
+index cbf3929350..630b84e223 100644
+--- a/src/battle/entree_forest_capture/entree_forest_capture_message.c
++++ b/src/battle/entree_forest_capture/entree_forest_capture_message.c
+@@ -139,6 +139,14 @@ void EntreeForestCaptureMessage_Free(EntreeForestCaptureMessage *msg) {
+     GFL_HeapFree(msg);
+ }
+ 
++void EntreeForestCaptureMessage_Safari(EntreeForestCaptureMessage *msg, u16 line, u16 balls) {
++    StringBuf *src = GFL_MessageDataLoadStringBufferNew(msg->messageData, line);
++    WordSetNumber(msg->wordSet, 0, balls, 2, 1, TRUE);
++    GFL_WordSetFormatStringBuffer(msg->wordSet, msg->stringBuffer, src);
++    EntreeForestCaptureMessage_Print(msg, line == 6 ? 1 : 65);
++    GFL_StringBufFree(src);
++}
++
+ void EntreeForestCaptureMessage_StartSawDream(EntreeForestCaptureMessage *msg,
+                                               EntreeForestCaptureWork *entreeForestCapture) {
+     StringBuf *src =
+diff --git a/src/field/encounter/encounter.c b/src/field/encounter/encounter.c
+index f1df4ee40f..d45c72742e 100644
+--- a/src/field/encounter/encounter.c
++++ b/src/field/encounter/encounter.c
+@@ -3,7 +3,12 @@
+ // static, fishing and trainers'. The name is the ROM's own, from GFL_HeapAllocate's file argument. Function names
+ // from swan (https://github.com/ds-pokemon-hacking/swan, GPL-3.0)
+ #include "types.h"
++#include "unwritten_bw1_offsets.h"
+ #include "constants/battle.h"
++#include "constants/arc.h"
++#include "field/player/player_state.h"
++#include "gfl/archive/archive_arc_tool.h"
++#include "gfl/gfl_rtc_cache.h"
+ #include "constants/species.h"
+ #include "field/actor/actor.h"
+ #include "field/actor/actor_pair_system.h"
+@@ -114,6 +119,8 @@ void EncounterSystem_Update(EncounterSystem *system, BOOL moved, BOOL turned) {
+         if (moved || turned) {
+             EncounterState_UpdateTerrain(state, tileType);
+         }
++        // Sinnoh counts eligible encounter rolls, not Unova's rate buildup.
++        if (UNWRITTEN_IS_SINNOH_ZONE(Field_GetPlayerStateZoneID(system->field))) return;
+         if (state->rateStepIncrement) {
+             EncounterSystem_UpdateEncounterRate(system, state, tileType);
+         } else if (moved) {
+@@ -123,6 +130,32 @@ void EncounterSystem_Update(EncounterSystem *system, BOOL moved, BOOL turned) {
+     }
+ }
+ 
++static int EncounterSystem_SinnohCalendar(void) {
++    static s8 changes[12][32];
++    static BOOL loaded;
++    if (!loaded) {
++        if (GFL_ArcSystemGetDataMax(ARCID_CALENDAR) < 3 ||
++            GFL_ArcSystemGetDataLength(ARCID_CALENDAR, 2) != sizeof(changes)) return 0;
++        GFL_ArcSystemReadRange(changes, ARCID_CALENDAR, 2, 0, sizeof(changes));
++        loaded = TRUE;
++    }
++    RTCDate date;
++    RTCTime time;
++    RTC_GetCachedDateTime(&date, &time);
++    if (date.month < 1 || date.month > 12 || date.day > 31) return 0;
++    return changes[date.month - 1][date.day];
++}
++
++static BOOL EncounterSystem_SinnohRoll(EncounterState *state, u32 rate, BOOL fast) {
++    // During the first few steps only 5% of rolls reach the terrain check.
++    if (rate < 80 && state->rateStepCounter < 8 - rate / 10) {
++        state->rateStepCounter++;
++        if (GFL_RandomLC(100) >= 5) return FALSE;
++    }
++    int chance = (fast ? 70 : 40) + EncounterSystem_SinnohCalendar();
++    return GFL_RandomLC(100) < (u32)chance && GFL_RandomLC(100) < rate;
++}
++
+ GameEvent *EventWildBattleCall_CreateRandom(EncounterSystem *system, u32 mode) {
+     WildPkmParam params[2];
+     EncounterManager manager;
+@@ -149,11 +182,17 @@ GameEvent *EventWildBattleCall_CreateRandom(EncounterSystem *system, u32 mode) {
+     }
+     CreateEncounterManager(&manager, system->gameData, encounterType, mode,
+                            FieldWeather_GetWeatherId(Field_GetWeatherSystem(system->field)));
+-    if (!forced &&
+-        !EncounterSystem_CheckRNGEncounter(
+-            system, state, FieldEncounter_CalculationEncounterRate(&manager, system->gameData, state->encounterRate),
+-            encounterType)) {
+-        return NULL;
++    if (!forced) {
++        BOOL sinnoh = UNWRITTEN_IS_SINNOH_ZONE(Field_GetPlayerStateZoneID(system->field));
++        u32 base = sinnoh ? system->encounterData->userData[encounterType] : state->encounterRate;
++        u32 rate = FieldEncounter_CalculationEncounterRate(&manager, system->gameData, base);
++        if (sinnoh) {
++            BOOL fast = GetTileClass(FieldPlayer_GetTileTypeUnder(player)) == TILE_CLASS_REALLY_TALL_GRASS ||
++                        FieldPlayer_GetExState(player) == FIELD_PLAYER_EXSTATE_CYCLING;
++            if (!EncounterSystem_SinnohRoll(state, rate, fast)) return NULL;
++        } else if (!EncounterSystem_CheckRNGEncounter(system, state, rate, encounterType)) {
++            return NULL;
++        }
+     }
+     if (mode == ENCOUNTER_MODE_EFFECT) {
+         RecordAddOne(GameData_GetRecords(system->gameData), 0x70);
+@@ -254,7 +293,7 @@ GameEvent *EventWildBattleCall_CreateStatic(EncounterSystem *system, u16 species
+     return EventWildBattleCall_Create(system->gsys, system->field, setup, 1, ENCOUNTER_MODE_NORMAL);
+ }
+ 
+-BattleSetup *BattleSetup_CreateFishing(EncounterSystem *system, BOOL rare) {
++BattleSetup *BattleSetup_CreateFishing(EncounterSystem *system, BOOL rare, BOOL oldRod) {
+     WildPkmParam params[2];
+     EncounterManager manager;
+     int encounterType;
+@@ -274,10 +313,14 @@ BattleSetup *BattleSetup_CreateFishing(EncounterSystem *system, BOOL rare) {
+     }
+     CreateEncounterManager(&manager, system->gameData, encounterType, rare,
+                            FieldWeather_GetWeatherId(Field_GetWeatherSystem(system->field)));
++    manager.oldRod = oldRod;
+     if (rare != TRUE) {
+         u32 encounterRate = FieldEncounter_CalculationEncounterRate(&manager, system->gameData, rate);
+ 
+-        if (GFL_RandomLC(100) > encounterRate) {
++        // Reforged rolls below the rate. Unova also accepts equality.
++        u32 roll = GFL_RandomLC(100);
++        BOOL sinnoh = UNWRITTEN_IS_SINNOH_ZONE(Field_GetPlayerStateZoneID(system->field));
++        if (sinnoh ? roll >= encounterRate : roll > encounterRate) {
+             return NULL;
+         }
+     }
+diff --git a/src/field/encounter/encounter_pokemon_set.c b/src/field/encounter/encounter_pokemon_set.c
+index c166303790..253a112c3d 100644
+--- a/src/field/encounter/encounter_pokemon_set.c
++++ b/src/field/encounter/encounter_pokemon_set.c
+@@ -3,9 +3,11 @@
+ // Function names from swan (https://github.com/ds-pokemon-hacking/swan, GPL-3.0)
+ #include "types.h"
+ #include "unwritten_save_timeskip.h"
++#include "unwritten_fracture.h"
+ #include "unwritten_bw1_offsets.h"
+ #include "unwritten_campaign.h"
+ #include "constants/abilities.h"
++#include "system/zone/zone_data.h"
+ #include "constants/flags.h"
+ #include "constants/items.h"
+ #include "constants/natures.h"
+@@ -38,7 +40,7 @@ static BOOL FieldEncounter_CheckLevelRepelled(EncounterManager *manager, u8 leve
+ static BOOL createSwarm(EncounterData *encounterData, EncounterManager *manager, u16 zoneId, WildEncounterSlot *slots);
+ static u8 FieldEncounter_PrepareActiveSlots(EncounterData *encounterData, EncounterManager *manager, u16 zoneId,
+                                             WildEncounterSlot *slots);
+-static void FieldEncounter_SetupFromData(const WildEncounterSlot *slot, WildPkmParam *param);
++static void FieldEncounter_SetupFromData(const WildEncounterSlot *slot, WildPkmParam *param, BOOL sinnohWater);
+ static u8 GetEncounterIndexForPreferredType(EncounterManager *manager, const WildEncounterSlot *slots, u8 type);
+ static void FieldEncounter_CheckApplyHighLevelWilds(const EncounterManager *manager, const WildEncounterSlot *slots,
+                                                     WildPkmParam *param);
+@@ -596,7 +598,8 @@ static u8 FieldEncounter_PrepareActiveSlots(EncounterData *encounterData, Encoun
+         src = encounterData->surfRare;
+         break;
+     case ENCTYPE_FISHING:
+-        functionIndex = 2;
++        // Reforged's Old Rod shares Surf's 60/30/5/4/1 distribution.
++        functionIndex = manager->oldRod ? 1 : 2;
+         count = 5;
+         src = encounterData->fishing;
+         break;
+@@ -606,13 +609,32 @@ static u8 FieldEncounter_PrepareActiveSlots(EncounterData *encounterData, Encoun
+         src = encounterData->fishingRare;
+         break;
+     }
++    manager->sinnohWater = UNWRITTEN_IS_SINNOH_ZONE(zoneId) &&
++        (manager->encounterType == ENCTYPE_SURF || manager->encounterType == ENCTYPE_FISHING);
+     manager->slotFunctionIndex = functionIndex;
+     manager->slotCount = count;
+     MI_CpuCopy8(src, slots, count * sizeof(WildEncounterSlot));
++    if (manager->encounterType == ENCTYPE_GRASS && UNWRITTEN_IS_SINNOH_ZONE(zoneId) &&
++        encounterData->surfRare[2].species &&
++        encounterData->surfRare[2].species == unwritten_sinnoh_outbreak(manager->gameData)) {
++        // Reforged replaces the species in the first two slots at every time of day.
++        slots[0].species = encounterData->surfRare[0].species;
++        slots[1].species = encounterData->surfRare[1].species;
++    } else if (manager->encounterType == ENCTYPE_GRASS && UNWRITTEN_IS_MARSH_ZONE(zoneId)) {
++        u16 visitor = unwritten_sinnoh_marsh_visitor(manager->gameData, zoneId);
++        if (visitor) slots[6].species = slots[7].species = visitor;
++    } else if (manager->encounterType == ENCTYPE_GRASS && zoneId == UNWRITTEN_SINNOH_ZONE_BASE + 287) {
++        // Backlot changes the species in slots 6 and 7, leaving their levels intact.
++        EventWork *work = GameData_GetEventWork(manager->gameData);
++        const u16 *current = EventWork_GetWorkPtr(work, UNWRITTEN_SINNOH_GARDEN_CURRENT);
++        const u16 *previous = EventWork_GetWorkPtr(work, UNWRITTEN_SINNOH_GARDEN_PREVIOUS);
++        if (current && *current && *current <= 493) slots[6].species = *current;
++        if (previous && *previous && *previous <= 493) slots[7].species = *previous;
++    }
+     return count;
+ }
+ 
+-static void FieldEncounter_SetupFromData(const WildEncounterSlot *slot, WildPkmParam *param) {
++static void FieldEncounter_SetupFromData(const WildEncounterSlot *slot, WildPkmParam *param, BOOL sinnohWater) {
+     s16 range = slot->maxLevel - slot->minLevel;
+     u8 formCount;
+ 
+@@ -620,7 +642,8 @@ static void FieldEncounter_SetupFromData(const WildEncounterSlot *slot, WildPkmP
+     if (range < 0) {
+         range = 0;
+     }
+-    param->level = slot->minLevel + GFL_RandomLC(100) % (range + 1);
++    // Reforged takes the remainder of a 16-bit roll for Surf and rods.
++    param->level = slot->minLevel + GFL_RandomLC(sinnohWater ? 65536 : 100) % (range + 1);
+     param->species = slot->species;
+     formCount = PML_PersonalGetParamSingle(slot->species, 0, PERSONAL_FORM_COUNT);
+     if (slot->form == WILD_ENCOUNTER_FORM_RANDOM) {
+@@ -693,8 +716,12 @@ static void FieldEncounter_GenWildPokemonParam(EncounterManager *manager, const
+     if (index == ENCOUNTER_SLOT_NONE) {
+         index = ENCOUNTER_SLOT_RANDOMIZE_FUNCS[manager->slotFunctionIndex](manager->slotCount);
+     }
+-    FieldEncounter_SetupFromData(&slots[index], param);
+-    FieldEncounter_CheckApplyHighLevelWilds(manager, slots, param);
++    FieldEncounter_SetupFromData(&slots[index], param, manager->sinnohWater);
++    if (manager->sinnohWater) {
++        if (manager->higherLevel) param->level = slots[index].maxLevel;
++    } else {
++        FieldEncounter_CheckApplyHighLevelWilds(manager, slots, param);
++    }
+ }
+ 
+ static void FieldEncounter_SetRandomHeldItem(PartyPkm *pkm, PersonalData *personal, BOOL compoundEyes,
+diff --git a/src/field/event/event_fishing.c b/src/field/event/event_fishing.c
+index a9086d0970..a49c07664a 100644
+--- a/src/field/event/event_fishing.c
++++ b/src/field/event/event_fishing.c
+@@ -1,4 +1,8 @@
+ #include "types.h"
++#include "constants/arc.h"
++#include "unwritten_bw1_offsets.h"
++#include "system/zone/zone_data.h"
++#include "gfl/archive/archive_arc_tool.h"
+ #include "constants/pokemon.h"
+ #include "constants/sound.h"
+ #include "entralink/funfest/funfest_script_command_funfest.h"
+@@ -7,6 +11,7 @@
+ #include "field/effect/effect.h"
+ #include "field/effect/effect_surf.h"
+ #include "field/encounter/encounter.h"
++#include "field/encounter/encounter_pokemon_set.h"
+ #include "field/encounter/encounter_event_wild_battle.h"
+ #include "field/event/event_battle.h"
+ #include "field/event/event_fishing.h"
+@@ -17,6 +22,8 @@
+ #include "field/script/script.h"
+ #include "gfl/gfl_gf_standard.h"
+ #include "gfl/gfl_random.h"
++#include "gfl/gfl_rtc_cache.h"
++#include "system/player/player_my_status.h"
+ #include "gfl/input/input_key.h"
+ #include "pml/pml_pokemon_party.h"
+ #include "struct_decls.h"
+@@ -36,6 +43,31 @@ enum {
+     FISHING_ANIMATION_HOOKED,
+ };
+ 
++typedef struct {
++    u8 rate;
++    u8 padding;
++    WildEncounterSlot slots[5];
++} SinnohRod;
++
++enum {
++    CORONET_LAKE = UNWRITTEN_SINNOH_ZONE_BASE + 219,
++    CORONET_MASK_OFFSET = sizeof(EncounterData) + 3 * sizeof(SinnohRod),
++    CORONET_MASK_BYTES = 136,
++};
++
++static BOOL Fishing_CoronetWater(const VecFx32 *position) {
++    u32 x = position->x >> 16;
++    u32 z = position->z >> 16;
++    if (x >= 32 || z < 18 || z >= 52) return FALSE;
++    u16 file = GetZoneEncounterID(CORONET_LAKE);
++    if (file == 0x1fff || GFL_ArcSystemGetDataLength(ARCID_ENCOUNTDATA, file) !=
++        CORONET_MASK_OFFSET + CORONET_MASK_BYTES) return FALSE;
++    u32 bit = (z - 18) * 32 + x;
++    u8 byte;
++    GFL_ArcSystemReadRange(&byte, ARCID_ENCOUNTDATA, file, CORONET_MASK_OFFSET + bit / 8, 1);
++    return (byte >> (bit % 8)) & 1;
++}
++
+ BOOL CreateSurfPosition(GameData *context, Field *field, VecFx32 *position) {
+     VecFx32 targetPosition;
+     MapTerrainBuf terrain;
+@@ -57,15 +89,18 @@ BOOL CreateSurfPosition(GameData *context, Field *field, VecFx32 *position) {
+     if (FieldG3DMapper_GetTerrain(mapper, &targetPosition, &terrain) == FALSE) {
+         return FALSE;
+     }
+-    if (MapTile_IsSurfEdge(GetTileClass(terrain.tileType)) == TRUE) {
+-        ExpandVecInGridDirection(direction, &targetPosition, 1 << 16);
+-        if (FieldG3DMapper_GetTerrain(mapper, &targetPosition, &terrain) == FALSE) {
++    // Platinum checks the adjacent square, including the lake's blocked water rim.
++    if (Field_GetPlayerStateZoneID(field) != CORONET_LAKE || !Fishing_CoronetWater(&targetPosition)) {
++        if (MapTile_IsSurfEdge(GetTileClass(terrain.tileType)) == TRUE) {
++            ExpandVecInGridDirection(direction, &targetPosition, 1 << 16);
++            if (FieldG3DMapper_GetTerrain(mapper, &targetPosition, &terrain) == FALSE) {
++                return FALSE;
++            }
++        }
++        if (IsTileSurfWater(GetTileClass(terrain.tileType)) == FALSE) {
+             return FALSE;
+         }
+     }
+-    if (IsTileSurfWater(GetTileClass(terrain.tileType)) == FALSE) {
+-        return FALSE;
+-    }
+     CopyActorWPosition(actor, &actorPosition);
+     heightDifference = actorPosition.y - terrain.height;
+     if (heightDifference < 0 || heightDifference >= (5 << 14)) {
+@@ -79,7 +114,56 @@ BOOL CreateSurfPosition(GameData *context, Field *field, VecFx32 *position) {
+     return TRUE;
+ }
+ 
+-GameEvent *EventFieldFishing_Create(Field *field, GameSystem *gsys) {
++static BOOL Fishing_CoronetTile(const u8 *mask, u32 tile, u32 seed) {
++    // The B1F matrix is one cell wide. Bits start at row 18.
++    if (tile < 576 || tile >= 1664) return FALSE;
++    tile -= 576;
++    if (!(mask[tile / 8] & (1u << (tile % 8)))) return FALSE;
++    u32 rank = 0;
++    for (u32 i = 0; i < tile; i++) {
++        rank += (mask[i / 8] >> (i % 8)) & 1;
++    }
++    if (rank >= 528) return FALSE;
++    u32 part = rank / 132;
++    return rank % 132 == ((seed >> (24 - 8 * part)) & 255) % 132;
++}
++
++static BattleSetup *Fishing_SinnohBattle(EncounterSystem *system, u32 rod, u32 tile) {
++    u16 zone = Field_GetPlayerStateZoneID(system->field);
++    if (!UNWRITTEN_IS_SINNOH_ZONE(zone) || !system->encounterData || rod > 2) return NULL;
++    u16 file = GetZoneEncounterID(zone);
++    BOOL coronet = zone == CORONET_LAKE;
++    u32 extra = sizeof(EncounterData) + 2 * sizeof(SinnohRod);
++    u32 suffix = coronet ? sizeof(SinnohRod) + CORONET_MASK_BYTES : 0;
++    if (UNWRITTEN_IS_MARSH_ZONE(zone)) suffix = UNWRITTEN_MARSH_POOL_SIZE;
++    if (file == 0x1fff || GFL_ArcSystemGetDataLength(ARCID_ENCOUNTDATA, file) != extra + suffix) return NULL;
++
++    EncounterData table = *system->encounterData;
++    EncounterSystem cast = *system;
++    cast.encounterData = &table;
++    SinnohRod record;
++    if (rod < 2) {
++        GFL_ArcSystemReadRange(&record, ARCID_ENCOUNTDATA, file,
++                               sizeof(EncounterData) + rod * sizeof(record), sizeof(record));
++        table.userData[ENCTYPE_FISHING] = record.rate;
++        MI_CpuCopy8(record.slots, table.fishing, sizeof(record.slots));
++    }
++    if (coronet) {
++        u8 mask[CORONET_MASK_BYTES];
++        GFL_ArcSystemReadRange(mask, ARCID_ENCOUNTDATA, file, CORONET_MASK_OFFSET, sizeof(mask));
++        u32 day = RTC_ConvertSecondsCached() / 86400;
++        u32 seed = unwritten_sinnoh_daily_seed(getIDAsUInt(GetGameDataPlayerInfo(system->gameData)), day);
++        if (Fishing_CoronetTile(mask, tile, seed)) {
++            GFL_ArcSystemReadRange(&record, ARCID_ENCOUNTDATA, file, extra, sizeof(record));
++            if (GFL_RandomLC(100) < record.rate) {
++                MI_CpuCopy8(record.slots, table.fishing, sizeof(record.slots));
++            }
++        }
++    }
++    return BattleSetup_CreateFishing(&cast, FALSE, rod == 0);
++}
++
++static GameEvent *Fishing_Create(Field *field, GameSystem *gsys, u32 rod) {
+     GameEvent *event;
+     FishingEventWork *work;
+     MapTerrainBuf terrain;
+@@ -117,17 +201,27 @@ GameEvent *EventFieldFishing_Create(Field *field, GameSystem *gsys) {
+         }
+         work->hideReflection = hideReflection;
+     }
+-    if (EncounterState_CheckSpecialEncounterPosition(work->encounterSystem, &work->gridX)) {
++    if (rod < 2 || Field_GetPlayerStateZoneID(field) == CORONET_LAKE) {
++        work->battleSetup = Fishing_SinnohBattle(work->encounterSystem, rod, work->gridZ * 32 + work->gridX);
++    } else if (EncounterState_CheckSpecialEncounterPosition(work->encounterSystem, &work->gridX)) {
+         work->isPhenomenon = TRUE;
+-        work->battleSetup = BattleSetup_CreateFishing(work->encounterSystem, TRUE);
++        work->battleSetup = BattleSetup_CreateFishing(work->encounterSystem, TRUE, FALSE);
+     } else {
+         work->isPhenomenon = FALSE;
+-        work->battleSetup = BattleSetup_CreateFishing(work->encounterSystem, FALSE);
++        work->battleSetup = BattleSetup_CreateFishing(work->encounterSystem, FALSE, FALSE);
+     }
+     DisableAllActorsMovement(work->actorSystem);
+     return event;
+ }
+ 
++GameEvent *EventFieldFishing_Create(Field *field, GameSystem *gsys) {
++    return Fishing_Create(field, gsys, 2);
++}
++
++GameEvent *EventFieldFishing_CreateSinnoh(Field *field, GameSystem *gsys, BOOL goodRod) {
++    return Fishing_Create(field, gsys, goodRod ? 1 : 0);
++}
++
+ // The steps of fishing: the form change, casting the line, waiting for a bite and for A to hook it, the scripts of no
+ // bite, of A pressed before the bite and of A not pressed in time, the form change back, and the battle
+ enum {
+diff --git a/src/field/event/event_hm_event.c b/src/field/event/event_hm_event.c
+index a2323b3209..0635b71962 100644
+--- a/src/field/event/event_hm_event.c
++++ b/src/field/event/event_hm_event.c
+@@ -6,6 +6,9 @@
+ #include "app/party_list/party_list.h"
+ #include "constants/moves.h"
+ #include "unwritten_campaign.h"
++#include "unwritten_fracture.h"
++#include "unwritten_bw1_offsets.h"
++#include "constants/weather.h"
+ #include "constants/obj_codes.h"
+ #include "field/actor/actor.h"
+ #include "field/beacon/beacon_game_beacon_set.h"
+@@ -20,6 +23,7 @@
+ #include "field/player/player.h"
+ #include "field/player/player_state.h"
+ #include "field/script/script.h"
++#include "field/script/script_event.h"
+ #include "gfl/heap/heap.h"
+ #include "nitro/os.h"
+ #include "system/game/game_data.h"
+@@ -145,6 +149,9 @@ const HiddenEventSpec HM_EVENTS_RUINS[HM_EVENT_COUNT] = {
+ };
+ 
+ u32 CheckAllowHMEvent(u32 kind, PlayerActionPossibilities *context) {
++    if (context != NULL && !unwritten_act3_hm_event_allowed(GSYS_GetGameData(context->gsys), kind)) {
++        return PARTY_LIST_HM_CHECK_BADGE_REQUIRED;
++    }
+     HiddenCheckFunction check = GetHMEventCheckFunction(context, kind);
+     if (check == NULL) {
+         return TRUE;
+@@ -346,6 +353,10 @@ GameEvent *EventFlash_Create(HiddenEventArgs *param, PlayerActionPossibilities *
+     GameEvent *event;
+     HiddenEventData *data;
+ 
++    if (UNWRITTEN_IS_SINNOH_ZONE(context->zoneId) &&
++        GetNowWeather(GSYS_GetGameData(context->gsys)) == WEATHER_TINT_9) {
++        return EventScriptCall_Create(context->gsys, UNWRITTEN_SINNOH_DEFOG_SCRIPT, NULL, HEAPID_FIELD_MAP);
++    }
+     event = GameEvent_Create(context->gsys, NULL, EventFlash_Callback, 0x14);
+     data = GameEvent_GetData(event);
+     HiddenEventData_Init(data, param, context);
+diff --git a/src/field/event/event_item_use_event.c b/src/field/event/event_item_use_event.c
+index be4ebd689a..431b92a7ab 100644
+--- a/src/field/event/event_item_use_event.c
++++ b/src/field/event/event_item_use_event.c
+@@ -9,6 +9,8 @@
+ #include "field/map/map.h"
+ #include "field/map/map_attribute.h"
+ #include "field/menu/menu_subscreen.h"
++#include "field/script/script_event.h"
++#include "gfl/heap/heap.h"
+ #include "field/player/player.h"
+ #include "field/player/player_state.h"
+ #include "gfl/gfl_gf_standard.h"
+@@ -18,6 +20,8 @@
+ #include "system/player/player_action_perms.h"
+ #include "system/zone/zone_data.h"
+ #include "bb2_dexnav.h"
++#include "system/game/game_event_work.h"
++#include "unwritten_bw1_offsets.h"
+ 
+ typedef FieldActionResult (*FieldActionBlockCheck)(GameData *gameData, Field *field, PlayerState *state);
+ 
+@@ -95,6 +99,12 @@ static FieldActionResult CheckFieldActionBlocked(u32 action, GameSystem *gsys, F
+ }
+ 
+ GameEvent *CallFieldCommonEventFunction(u32 id, GameSystem *gsys, Field *field) {
++    if (id == FIELD_COMMON_EVENT_POFFIN_CASE) {
++        return EventScriptCall_Create(gsys, UNWRITTEN_SINNOH_POFFIN_SCRIPT, NULL, HEAPID_FIELD_MAP);
++    }
++    if (id == FIELD_COMMON_EVENT_OLD_ROD || id == FIELD_COMMON_EVENT_GOOD_ROD) {
++        return EventFieldFishing_CreateSinnoh(field, gsys, id == FIELD_COMMON_EVENT_GOOD_ROD);
++    }
+     if (id == 7) {
+         return bb2_dexnav_create_open_event(gsys, field);
+     }
+@@ -107,6 +117,13 @@ static FieldActionResult FieldActionBlockCheck_Cycling(GameData *gameData, Field
+     BOOL tileBlocks = MapTile_IsBlocksCycling(GetTileClass(FieldPlayer_GetTileTypeUnder(Field_GetPlayer(field))));
+ 
+     if (exState == FIELD_PLAYER_EXSTATE_CYCLING) {
++        const u16 sinnoh = UNWRITTEN_SINNOH_ZONE_BASE;
++        /* Only the gate-controlled deck of Route 206 requires a Bicycle.
++         * Walkers below the bridge share its zone and can ride freely. */
++        if ((zoneId == sinnoh + 80 || zoneId == sinnoh + 350 || zoneId == sinnoh + 351) &&
++            EventWork_FlagGet(GameData_GetEventWork(gameData), 0x4588u)) {
++            return FIELD_ACTION_BLOCKED;
++        }
+         if (tileBlocks) {
+             return FIELD_ACTION_BLOCKED;
+         }
+diff --git a/src/field/event/event_proc_link.c b/src/field/event/event_proc_link.c
+index f227e6e971..4a970bf3ef 100644
+--- a/src/field/event/event_proc_link.c
++++ b/src/field/event/event_proc_link.c
+@@ -1,6 +1,7 @@
+ // The ROM names this file event_field_proclink.c.
+ #include "types.h"
+ #include "unwritten_campaign.h"
++#include "unwritten_fracture.h"
+ #include "constants/zones.h"
+ #include "app/bag/bag.h"
+ #include "app/battle_recorder/battle_recorder.h"
+@@ -805,7 +806,9 @@ u32 FieldAppCall_GetBagResult(FieldAppCallWork *work, void *data) {
+         work->input->eventId = FIELD_COMMON_EVENT_SWEET_SCENT;
+         return FIELD_APP_RESULT_COMMON_EVENT;
+     case 16:
+-        work->input->eventId = FIELD_COMMON_EVENT_FISHING;
++        work->input->eventId = param->item == ITEM_OLD_ROD ? FIELD_COMMON_EVENT_OLD_ROD :
++                               param->item == ITEM_GOOD_ROD ? FIELD_COMMON_EVENT_GOOD_ROD :
++                                                             FIELD_COMMON_EVENT_FISHING;
+         return FIELD_APP_RESULT_COMMON_EVENT;
+     case 14:
+         work->input->eventId = FIELD_COMMON_EVENT_ESCAPE_ROPE;
+@@ -841,6 +844,9 @@ u32 FieldAppCall_GetBagResult(FieldAppCallWork *work, void *data) {
+     case 20:
+         work->input->eventId = FIELD_COMMON_EVENT_DOWSING;
+         return FIELD_APP_RESULT_COMMON_EVENT;
++    case 25: /* Sinnoh Poffin Case */
++        work->input->eventId = FIELD_COMMON_EVENT_POFFIN_CASE;
++        return FIELD_APP_RESULT_COMMON_EVENT;
+     case 23: /* BB2 DexNav */
+         work->input->eventId = 7;
+         return FIELD_APP_RESULT_COMMON_EVENT;
+@@ -908,12 +914,13 @@ void *FieldAppCall_CreateTownMapParam(FieldAppCallWork *work, s32 appParam, s32
+     } else if (work->input->appId == FIELD_APP_PARTY_LIST) {
+         param->mode = TOWNMAP_MODE_FLY;
+     } else if (EventFly_Check(&work->action) == 0 &&
++               unwritten_act3_hm_event_allowed(gameData, HM_EVENT_FLY) &&
+                bb2_hm_can_fly_from_town_map(GSYS_GetGameData(param->gsys), HEAPID_GAME_EVENT)) {
+         param->mode = TOWNMAP_MODE_FLY;
+     } else {
+         param->mode = TOWNMAP_MODE_VIEW;
+     }
+-    if (!unwritten_time_map_open() && param->mode == TOWNMAP_MODE_FLY && unwritten_can_travel(gameData)) {
++    if (!UNWRITTEN_IS_SINNOH_ZONE(param->zoneId) && !unwritten_time_map_open() && param->mode == TOWNMAP_MODE_FLY && unwritten_can_travel(gameData)) {
+         unwritten_enable_map_toggle();
+     }
+     return param;
+diff --git a/src/field/map/map_build_model.c b/src/field/map/map_build_model.c
+index 96cc3e99f1..0723a760c6 100644
+--- a/src/field/map/map_build_model.c
++++ b/src/field/map/map_build_model.c
+@@ -16,6 +16,24 @@
+ #include "system/sound/sound_system.h"
+ #include "system/zone/zone_area_data.h"
+ #include "system/zone/zone_data.h"
++#include "unwritten_fracture.h"
++
++static void FieldPropAnimController_Honey_Update(FieldPropSystem *system, FieldPropResourceInstance *instance) {
++    u8 strength = unwritten_honey_shakes(instance->resource->info->animationHeader.unk1);
++    if (!strength) {
++        FieldPropResourceInstance_AnimStopAll(instance);
++        return;
++    }
++    u32 index = strength - 1;
++    if (instance->animationState[index] != FIELD_PROP_ANIM_STATE_LOOP) {
++        FieldPropResourceInstance_AnimStopAll(instance);
++        GFL_G3DActorBindAnim(instance->actor, index);
++        GFL_G3DActorResetAnimFrame(instance->actor, index);
++        instance->animationState[index] = FIELD_PROP_ANIM_STATE_LOOP;
++    } else {
++        GFL_G3DActorStepAnimFrameLoop(instance->actor, index, FX32_ONE);
++    }
++}
+ 
+ // The sounds of a prop type's animations
+ typedef struct {
+@@ -35,6 +53,8 @@ static const FieldPropAnimController FIELD_PROP_ANMCNT_VTABLES[FIELD_PROP_ANMCNT
+       FieldPropAnimController_Dynamic_ExecCommand },
+     { FieldPropAnimController_RTC_Init, FieldPropAnimController_RTC_Update,
+       FieldPropAnimController_Static_ExecCommand },
++    { FieldPropAnimController_Static_Init, FieldPropAnimController_Honey_Update,
++      FieldPropAnimController_Static_ExecCommand },
+ };
+ 
+ static const FieldPropDoorSounds DOOR_SOUND_ID_LUT[6] = {
+diff --git a/src/field/map/map_event.c b/src/field/map/map_event.c
+index 27bbec4b8d..34bd558712 100644
+--- a/src/field/map/map_event.c
++++ b/src/field/map/map_event.c
+@@ -5,6 +5,8 @@
+ // (https://github.com/ds-pokemon-hacking/swan, GPL-3.0); the works' layouts, their field names and the constants are
+ // our own. The code was first written by mariano54 on their parallel-decomp branch.
+ #include "types.h"
++#include "unwritten_bw1_offsets.h"
++#include "bb2_ext_save.h"
+ #include "app/c_gear/c_gear.h"
+ #include "app/ui/ui_shortcut_menu.h"
+ #include "communication/union/union_actor.h"
+@@ -18,6 +20,7 @@
+ #include "field/event/event_hm_event.h"
+ #include "system/save_data/save_data_bag.h"
+ #include "bb2_overworld.h"
++#include "unwritten_fracture.h"
+ #include "bb2_collection.h"
+ #include "bb2_ow_encounters.h"
+ #include "bb2_testbed.h"
+@@ -330,6 +333,20 @@ static GameEvent *FieldEventProvider_Grid_CheckForEvent(GameSystem *gsys, Field
+     }
+     if (work.stepped) {
+         GameData_UpdateUserStepCounter(work.gameData);
++        if (work.zoneId == UNWRITTEN_AMITY_ZONE) {
++            u16 *walk = EventWork_GetWorkPtr(GameData_GetEventWork(work.gameData), UNWRITTEN_AMITY_WALK);
++            if ((*walk >> 10) && ((*walk >> 2) & 255u) < 200u) *walk += 4;
++        }
++        if (UNWRITTEN_IS_MARSH_ZONE(work.zoneId)) {
++            u16 *session = bb2_event_work_get_work_ptr(UNWRITTEN_MARSH_SESSION);
++            if (session && UNWRITTEN_MARSH_ACTIVE(*session)) {
++                if (UNWRITTEN_MARSH_STEPS(*session)) *session -= 32;
++                if (!UNWRITTEN_MARSH_STEPS(*session) || !UNWRITTEN_MARSH_BALLS(*session)) {
++                    *scriptCalled = TRUE;
++                    return EventScriptCall_Create(gsys, UNWRITTEN_MARSH_END_SCRIPT, NULL, HEAPID_FIELD_MAP);
++                }
++            }
++        }
+     }
+     if (work.stepped) {
+         event = CheckNoneDirectionTriggerScriptEvent(&work);
+@@ -1664,6 +1681,9 @@ static u16 CheckFieldEnvInteraction(FieldInteractWork *work, Field *field) {
+ 
+ // The first Pokémon of the party, not an egg, that can use the move (known or untaught HM), or PARTY_SIZE
+ static u32 GameData_FindPartyPkmByMove(GameData *gameData, u16 move) {
++    if (!unwritten_act3_hm_move_allowed(gameData, move)) {
++        return PARTY_SIZE;
++    }
+     return bb2_hm_find_party_user(gameData, move, HEAPID_GAME_EVENT);
+ }
+ 
+diff --git a/src/field/script/script_command_item.c b/src/field/script/script_command_item.c
+index c58f490891..11e1cbb6c8 100644
+--- a/src/field/script/script_command_item.c
++++ b/src/field/script/script_command_item.c
+@@ -10,6 +10,7 @@
+ #include "system/game/game_vm.h"
+ #include "system/save_data/save_data_bag.h"
+ #include "unwritten_dragon_branch.h"
++#include "unwritten_fracture.h"
+ 
+ static u16 isMoveMachine(u16 item);
+ 
+@@ -53,6 +54,10 @@ BOOL ScriptCommand_Item_ItemCheckAmount(VM *vm, FieldScriptEnv *env) {
+     u16 count = ScriptReadAny(vm, env);
+     u16 *result = ScriptReadVar(vm, env);
+ 
++    if (!unwritten_act3_hm_item_allowed(FieldScriptEnv_GetGameData(env), item)) {
++        *result = FALSE;
++        return FALSE;
++    }
+     *result = BagSave_CheckAmount(bag, item, count, heapId);
+     return FALSE;
+ }
+@@ -63,6 +68,10 @@ BOOL ScriptCommand_Item_ItemGetCount(VM *vm, FieldScriptEnv *env) {
+     u16 item = unwritten_dragon_resolve_item_id(ScriptReadAny(vm, env), unwritten_is_bw1_era());
+     u16 *result = ScriptReadVar(vm, env);
+ 
++    if (!unwritten_act3_hm_item_allowed(FieldScriptEnv_GetGameData(env), item)) {
++        *result = 0;
++        return FALSE;
++    }
+     *result = BagSave_GetItemCountByID(bag, item, heapId);
+     return FALSE;
+ }
+diff --git a/src/field/script/script_command_map_change.c b/src/field/script/script_command_map_change.c
+index 56258634c2..9d6bdf447b 100644
+--- a/src/field/script/script_command_map_change.c
++++ b/src/field/script/script_command_map_change.c
+@@ -20,6 +20,8 @@
+ #include "system/game/game_vm.h"
+ #include "system/zone/zone_data.h"
+ #include "unwritten_campaign.h"
++#include "unwritten_bw1_offsets.h"
++#include "system/game/game_event_work.h"
+ 
+ // The world position of a tile
+ 
+@@ -137,7 +139,13 @@ BOOL ScriptCommand_MapChange_MapChangeCore(VM *vm, FieldScriptEnv *env) {
+     pos.y = FIELD_GRID_TO_FX32(y);
+     pos.z = FIELD_GRID_TO_FX32(z);
+     event = GSYS_GetNowEvent(gsys);
+-    GameEvent_ChainNext(event, EventMapChange_CreateGridDefault(gsys, field, zoneId, &pos, dir));
++    // Sinnoh uses this command for warps with an explicit floor height.
++    // The bare grid change leaves the message and menu layers hidden.
++    if (UNWRITTEN_IS_SINNOH_ZONE(zoneId)) {
++        GameEvent_ChainNext(event, EventMapChangeWarp_CreateGrid(gsys, field, zoneId, &pos, dir, FALSE));
++    } else {
++        GameEvent_ChainNext(event, EventMapChange_CreateGridDefault(gsys, field, zoneId, &pos, dir));
++    }
+     return TRUE;
+ }
+ 
+diff --git a/src/field/script/script_command_pokemon.c b/src/field/script/script_command_pokemon.c
+index fc77ab119a..4d72934d02 100644
+--- a/src/field/script/script_command_pokemon.c
++++ b/src/field/script/script_command_pokemon.c
+@@ -2,6 +2,7 @@
+ // Names from swan (https://github.com/ds-pokemon-hacking/swan, GPL-3.0). swan gives sWifiLocation, sStatsList and
+ // sIVSet one byte after each table, and calls sIVSet's second column iv_val
+ #include "types.h"
++#include "unwritten_fracture.h"
+ #include "bb2_nuzlocke.h"
+ #include "bb2_hm_field.h"
+ #include "constants/places.h"
+@@ -402,6 +403,9 @@ BOOL ScriptCommand_Pokemon_PokemonPartyHasMove(VM *vm, FieldScriptEnv *env) {
+     PartyPkm *pkm;
+ 
+     *result = FALSE;
++    if (!unwritten_act3_hm_move_allowed(FieldScriptEnv_GetGameData(env), move)) {
++        return FALSE;
++    }
+     if (CheckGetPartyPokemon(env, index, &pkm) == TRUE) {
+         if (CheckPokemonMoveLearned_NonEgg(pkm, move) == TRUE) {
+             *result = TRUE;
+@@ -414,6 +418,10 @@ BOOL ScriptCommand_Pokemon_PokemonPartyHasMoveAny(VM *vm, FieldScriptEnv *env) {
+     u16 *result = ScriptReadVar(vm, env);
+     u16 move = ScriptReadAny(vm, env);
+ 
++    *result = 6;
++    if (!unwritten_act3_hm_move_allowed(FieldScriptEnv_GetGameData(env), move)) {
++        return FALSE;
++    }
+     *result = (u16)bb2_hm_find_party_user(FieldScriptEnv_GetGameData(env), move, FieldScriptEnv_GetHeapID(env));
+     return FALSE;
+ }
+@@ -446,7 +454,27 @@ BOOL ScriptCommand_Pokemon_PokemonPartyAdd(VM *vm, FieldScriptEnv *env) {
+     params.sex = 2;
+     params.param1C = 2;
+     params.ball = 4;
+-    *result = addPkmToParty(gameData, &params);
++    if (form == 0x314e) { /* Route 201 briefcase marker, never a form ID. */
++        params.form = 0;
++        PartyPkm *starter = GameData_MakeBoxPkm(gameData, &params);
++        *result = unwritten_sinnoh_begin_party(gameData, starter);
++        if (*result) {
++            addPkmToDex(GameData_GetPokedex(gameData), starter);
++        }
++        if (starter != NULL) {
++            GFL_HeapFree(starter);
++        }
++    } else if (form == 0x314f && species == 486) { /* Sinnoh delivery */
++        PokemonParty *party = GameData_GetParty(gameData);
++        params.form = 0;
++        *result = addPkmToParty(gameData, &params);
++        if (*result) {
++            PartyPkm *gift = PokemonParty_GetPkm(party, PokemonParty_GetPkmCount(party) - 1);
++            PokemonParty_SetParam(gift, PKM_PARAM_FATEFUL_ENCOUNTER, TRUE);
++        }
++    } else {
++        *result = addPkmToParty(gameData, &params);
++    }
+     if (*result) {
+         bb2_nuzlocke_on_gift_pkm(gameData);
+     }
+diff --git a/src/field/script/script_command_proc_field.c b/src/field/script/script_command_proc_field.c
+index d341ed9119..134893a068 100644
+--- a/src/field/script/script_command_proc_field.c
++++ b/src/field/script/script_command_proc_field.c
+@@ -88,6 +88,10 @@ BOOL ScriptCommand_ProcField_CallPC(VM *vm, FieldScriptEnv *env) {
+     Field *field = GSYS_GetField(gsys);
+     u16 *result = ScriptReadVar(vm, env);
+     u16 mode = ScriptReadAny(vm, env);
++    if (unwritten_sinnoh_pc_locked(gameData)) {
++        *result = 0;
++        return FALSE;
++    }
+     Box2Param *param = GFL_HeapAllocate(HEAPID_GAME_EVENT, sizeof(Box2Param), FALSE, "scrcmd_proc_fld.c", 130);
+     PCCallWork *callWork;
+ 
+diff --git a/src/field/script/script_command_shop.c b/src/field/script/script_command_shop.c
+index 9701163d01..19040e9ce4 100644
+--- a/src/field/script/script_command_shop.c
++++ b/src/field/script/script_command_shop.c
+@@ -35,6 +35,8 @@
+ #include "nitro/gx.h"
+ #include "pml/pml_item.h"
+ #include "bb2_overworld.h"
++#include "unwritten_bw1_offsets.h"
++#include "field/map/map.h"
+ #include "pml/pml_pokemon_party.h"
+ #include "system/game/game_data.h"
+ #include "system/game/game_event.h"
+@@ -118,6 +120,7 @@ enum {
+     SHOP_ID_MOVE_TUTOR_DRIFTVEIL,
+     SHOP_ID_SPECIAL_MART_0_FIRST,
+     SHOP_ID_SPECIAL_MART_0_LAST = 0xfa,
++    SHOP_ID_POFFINS = 0xfc,
+     SHOP_ID_BP_TMS = 0xfd,
+     SHOP_ID_BP_ITEMS,
+     // The Poké Mart whose items grow with the badges
+@@ -296,6 +299,8 @@ typedef struct {
+     // Each entry's place in the tutor's list
+     u16 tutorMoveIndices[45];
+     u16 tutorMoveIndex;
++    MessageData *poffinText;
++    u16 *poffinChoice;
+ } ShopUIWork;
+ 
+ typedef struct {
+@@ -628,7 +633,7 @@ BOOL ScriptCommand_Shop_CallFriendlyShopBuy(VM *vm, FieldScriptEnv *env) {
+     FieldMessageBG *messageBGSystem;
+     ShopScriptWork *shop;
+ 
+-    ScriptReadVar(vm, env);
++    u16 *result = ScriptReadVar(vm, env);
+     gsys = FieldScriptEnv_GetGameSystem(env);
+     gameData = GSYS_GetGameData(gsys);
+     field = GSYS_GetField(gsys);
+@@ -636,6 +641,11 @@ BOOL ScriptCommand_Shop_CallFriendlyShopBuy(VM *vm, FieldScriptEnv *env) {
+     messageBGSystem = Field_GetMessageBGSystem(field);
+     shop = GFL_HeapAllocate(HEAPID_GAME_EVENT, sizeof(ShopScriptWork), TRUE, "scrcmd_shop.c", 293);
+     *heapPtr = shop;
++    if (shopId == SHOP_ID_POFFINS && Field_GetPlayerStateZoneID(field) == UNWRITTEN_SINNOH_ZONE_BASE + 566) {
++        shop->work.poffinText = GetFieldScriptMessageData(env);
++        shop->work.poffinChoice = result;
++        *result = 0xffff;
++    }
+     shop->work.font = MessageBGPrinter_GetFont(messageBGSystem);
+     shop->work.trainerCard = getTrainerCardDataBlkAddress(gameData);
+     shop->work.heapId = HEAPID_FIELD_MAP;
+@@ -843,18 +853,32 @@ static void ShopUI_Init(GameSystem *gsys, ShopUIWork *work, u32 shopId, u32 subI
+     GetGameDataPlayerInfo(gameData);
+     work->listMode = SHOP_LIST_ITEMS;
+     shopId = ShopUI_LoadMessageData(work, shopId);
+-    switch (shopId) {
++    if (work->poffinText) {
++        /* The field script checks the Case and commits the chosen recipe. */
++        work->entryCount = 10;
++        work->options = ListMenuCore_CreateOptionList(11, work->heapId);
++        for (int i = 0; i < 10; i++) {
++            ListMenuCore_AppendMessageOption(&work->options[i], work->poffinText, 25 + i, i, work->heapId);
++            work->entries[i].item = 449;
++            work->entries[i].price = 6400;
++        }
++        ListMenuCore_AppendMessageOption(&work->options[10], work->messageData, ScrcmdShop_Text_Cancel,
++                                         BMP_MENU_LIST_CANCEL, work->heapId);
++    } else switch (shopId) {
+     case SHOP_ID_BADGE_MART:
+         ShopUI_LoadPokemonMartItems(work, shopId, subId, getBadgeCount(getTrainerCardDataBlkAddress(gameData)));
+         break;
+     case SHOP_ID_BP_ITEMS:
+-        ShopUI_LoadBPShopItems(work, 0);
+-        work->currency = SHOP_CURRENCY_BP;
+-        break;
+     case SHOP_ID_BP_TMS:
+         work->currency = SHOP_CURRENCY_BP;
+-        work->listMode = SHOP_LIST_TMS;
+-        ShopUI_LoadBPShopItems(work, 1);
++        if (shopId == SHOP_ID_BP_TMS) work->listMode = SHOP_LIST_TMS;
++        if (Field_GetPlayerStateZoneID(GSYS_GetField(gsys)) == UNWRITTEN_SINNOH_ZONE_BASE + 559) {
++            /* The Sinnoh packer appends the item and TM counters last. */
++            u32 file = GFL_ArcSystemGetDataLength(ARCID_SHOP_ITEM_COUNTS, 0) - 2 + (shopId == SHOP_ID_BP_TMS);
++            ShopUI_LoadPokemonMartItems(work, shopId, file - 6, 0);
++        } else {
++            ShopUI_LoadBPShopItems(work, shopId == SHOP_ID_BP_TMS);
++        }
+         break;
+     case SHOP_ID_SPECIAL_MART_1_FIRST:
+     case SHOP_ID_SPECIAL_MART_1_FIRST + 1:
+@@ -987,6 +1011,11 @@ static void ShopUI_UpdateItemBrowse(ShopUIWork *work) {
+         work->state = SHOP_UI_SEQUENCE_EXIT;
+         return;
+     }
++    if (work->poffinChoice) {
++        *work->poffinChoice = index;
++        work->state = SHOP_UI_SEQUENCE_EXIT;
++        return;
++    }
+     work->item = work->entries[index].item;
+     work->price = work->entries[index].price;
+     work->tutorMoveIndex = work->tutorMoveIndices[index];
+@@ -1214,7 +1243,7 @@ static void ShopUI_LoadPokemonMartItems(ShopUIWork *work, u32 shopId, u32 fileId
+         {
+             u32 basePrice = GetItemParam(item, ITEM_PARAM_PRICE, work->heapId);
+             u32 price = bb2_shop_get_custom_mart_price(items, file, item, basePrice);
+-            work->entries[i].price = PassPower_ApplyBargain(price);
++            work->entries[i].price = work->currency == SHOP_CURRENCY_BP ? price : PassPower_ApplyBargain(price);
+         }
+     }
+     work->entryCount = i;
+@@ -1561,7 +1590,9 @@ static void ShopUI_PrintDescription(ShopUIWork *work, u16 item) {
+     if (item != 0xffff) {
+         StringBuf *stringBuffer;
+ 
+-        if (work->listMode == SHOP_LIST_MOVES) {
++        if (work->poffinText) {
++            stringBuffer = GFL_MessageDataLoadStringBufferNew(work->poffinText, item);
++        } else if (work->listMode == SHOP_LIST_MOVES) {
+             stringBuffer = GFL_MessageDataLoadStringBufferNew(work->moveInfoMessageData, item);
+         } else {
+             stringBuffer = GFL_MessageDataLoadStringBufferNew(work->itemInfoMessageData, item);
+@@ -1703,7 +1734,7 @@ static void ShopUI_CursorCallback(BmpMenuList *list, s32 value, u8 init) {
+     pos.y = cursorRow * 16 + 22;
+     CellActor_SetSurfacePosition(work->actors[0], &pos, 0);
+     if (value < NELEMS(work->entries)) {
+-        ShopUI_PrintDescription(work, work->entries[value].item);
++        ShopUI_PrintDescription(work, work->poffinText ? 40 + value : work->entries[value].item);
+         if (work->listMode != SHOP_LIST_MOVES) {
+             ShopUI_LoadItemSprite(work, work->entries[value].item);
+         }

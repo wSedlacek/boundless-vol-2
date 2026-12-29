@@ -264,14 +264,6 @@ export const ACT_THREE_CHAPTERS: ReadonlyArray<ActThreeIndexItem> = [
       { id: 'v3-a3-boss-silph-rocket', label: 'Silph Co. Rocket Grunt', isBoss: true },
       { id: 'v3-a3-boss-giovanni-today', label: 'Giovanni (Silph Co., Today)', isBoss: true },
       { id: 'v3-a3-boss-giovanni-past', label: 'Giovanni (Silph Co., Three Years Ago)', isBoss: true },
-      { id: 'v3-a3-boss-kanto-brock', label: 'Brock (Pewter Gym)', isBoss: true },
-      { id: 'v3-a3-boss-kanto-misty', label: 'Misty (Cerulean Gym)', isBoss: true },
-      { id: 'v3-a3-boss-kanto-lt-surge', label: 'Lt. Surge (Vermilion Gym)', isBoss: true },
-      { id: 'v3-a3-boss-kanto-erika', label: 'Erika (Celadon Gym)', isBoss: true },
-      { id: 'v3-a3-boss-kanto-janine', label: 'Janine (Fuchsia Gym)', isBoss: true },
-      { id: 'v3-a3-boss-kanto-sabrina', label: 'Sabrina (Saffron Gym)', isBoss: true },
-      { id: 'v3-a3-boss-kanto-blaine', label: 'Blaine (Seafoam Gym)', isBoss: true },
-      { id: 'v3-a3-boss-kanto-blue', label: 'Blue (Viridian Gym)', isBoss: true },
     ],
   },
 ];
@@ -296,7 +288,7 @@ export function resolveActThreeZoneAnchor(zoneId: string, activeChapterId?: stri
   if (!hit) {
     return undefined;
   }
-  // Johto chapters (v3-a3-2..10) replace Vol. II's ch-11/ch-12 in Vol. III, so Johto zone-* always maps to Act III.
+  // Johto chapters (v3-a3-2..10) replace Vol. II's ch-11/ch-12 in Unwritten, so Johto zone-* always maps to Act III.
   // Eastern Unova prologue zones (v3-a3-1) also exist in Act II (ch-1..ch-10), so remap them only from Act III pages.
   if (hit.chapter !== 'v3-a3-1' || activeChapterId?.startsWith('v3-a3-')) {
     return hit.id;

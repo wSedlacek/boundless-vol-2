@@ -1,4 +1,4 @@
-import { locations } from '../../../../data/vol2/encounters.json';
+import { locations } from '../../../../data/unwritten/base/encounters.json';
 import { getLang } from '../i18n';
 import { lookupInstantTranslation } from '../i18n-content';
 import type { DexEntry } from '../types';

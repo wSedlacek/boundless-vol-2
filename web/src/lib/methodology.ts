@@ -1,5 +1,5 @@
-// Reference snapshots from docs/vol2/VOL2_PHILOSOPHY.md §1 and
-// docs/vol2/BALANCE_AUDIT.md, “Outcome of the first review”.
+// Reference snapshots from docs/unwritten/reference/VOL2_PHILOSOPHY.md §1 and
+// docs/unwritten/reference/BALANCE_AUDIT.md, “Outcome of the first review”.
 export const schools = [
   { name: 'Legacy Team', battles: 555, utility: 33.9, item: 50.1, setup: 13.9 },
   { name: 'Drayano', battles: 712, utility: 34.4, item: 62.5, setup: 18.5 },
@@ -17,13 +17,13 @@ export const findings = [
   { label: 'Preparation and independent answers', count: 6 + 31 },
 ];
 
-// Match Law 17 in tools/vol2/validate_vol2.py. Keep the full trainer file out of the browser.
+// Match Law 17 in tools/unwritten/validate_vol2.py. Keep the full trainer file out of the browser.
 export const regions = [
   { name: 'Unova', trainers: 740, slots: 1947, items: 134 },
   { name: 'Johto', trainers: 251, slots: 619, items: 68 },
 ];
 
-export const vol3Regions = [
+export const unwrittenRegions = [
   { name: 'Unova', trainers: 740, slots: 1947, items: 567 },
   { name: 'Johto', trainers: 251, slots: 619, items: 289 },
 ];
@@ -394,7 +394,7 @@ export const pipelineStages = [
   {
     step: '02',
     title: 'Set the rules',
-    detail: '23 Vol. II + 14 AI laws',
+    detail: '23 Doctrine + 14 AI laws',
   },
   {
     step: '03',
@@ -459,11 +459,11 @@ export const guideHonestyChecks = [
   ],
   [
     'Where the numbers come from',
-    'We read the finished game’s Pokémon stats, moves, shop prices, teams and encounter tables. If a move changes in Vol. II, the Guide should show the version you will use in battle.',
+    'We read the finished game’s Pokémon stats, moves, shop prices, teams and encounter tables. If a move changes in Unwritten, the Guide should show the version you will use in battle.',
   ],
   [
     'Which damage rules apply?',
-    'The calculator uses Vol. II’s changes to moves and abilities. For example, it treats Cut as a Grass attack when it checks whether your target is weak to the move.',
+    'The calculator uses Unwritten’s changes to moves and abilities. For example, it treats Cut as a Grass attack when it checks whether your target is weak to the move.',
   ],
 ] as const;
 

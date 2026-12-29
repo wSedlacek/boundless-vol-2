@@ -2,7 +2,7 @@ import { prepareRouteParties } from './compiled-sections';
 import { activeActChapter } from '../guide-pages';
 import { aspertiaText } from './aspertia';
 import { updateLegendaryReferences } from '../legendary-encounters';
-import { updateVol3CameoReferences } from '../vol3-cameo-guide';
+import { updateUnwrittenCameoReferences } from '../unwritten-cameo-guide';
 import { isElement, isHtmlElement } from '../dom-guards';
 import {
   MON_IMG,
@@ -197,9 +197,9 @@ export function createVirtualizerController(ctx: GuideEngineContext): Virtualize
     if (!frag) {
       return;
     }
-    if (appState.edition === 'vol3') {
+    if (appState.edition === 'unwritten') {
       updateLegendaryReferences(frag);
-      updateVol3CameoReferences(frag);
+      updateUnwrittenCameoReferences(frag);
       const lookout = chapter === 'ch-1' && frag.querySelector('#zone-427');
       if (lookout) {
         const walker = document.createTreeWalker(lookout, NodeFilter.SHOW_TEXT);
@@ -217,7 +217,7 @@ export function createVirtualizerController(ctx: GuideEngineContext): Virtualize
               node.textContent = node.textContent
                 .replace(
                   'Entering the Hall of Fame opens eastern Unova, Ultra Space, the Distortion World and the ferry to Johto.',
-                  'In Vol. III Post Game (Cap 67), clearing Champion Iris opens eastern Unova’s legendary hunts and League Round 2 rematches.',
+                  'In Unwritten Post Game (Cap 67), clearing Champion Iris opens eastern Unova’s legendary hunts and League Round 2 rematches.',
                 )
                 .replace(
                   'Hall of Fame · Johto Ferry (Olivine City) Unlocked!',
@@ -777,7 +777,8 @@ export function createVirtualizerController(ctx: GuideEngineContext): Virtualize
   const safariWheel = document.documentElement.dataset['safari'] === '1';
   // Let WebKit scroll through dense Victory Road cards without waiting for a wheel handler.
   activeActChapter.subscribe((chapter) => {
-    nativeWheel = chapter.startsWith('v3-a3-') || (safariWheel && chapter === 'ch-9' && appState.edition === 'vol3');
+    nativeWheel =
+      chapter.startsWith('v3-a3-') || (safariWheel && chapter === 'ch-9' && appState.edition === 'unwritten');
     clearTimeout(wheelIdle);
     wheelIdle = 0;
     if (nativeWheel) {
@@ -1316,7 +1317,7 @@ export function createVirtualizerController(ctx: GuideEngineContext): Virtualize
       rectBefore &&
       rectBefore.top > innerHeight + 800 &&
       !opts?.force &&
-      appState.edition === 'vol3' &&
+      appState.edition === 'unwritten' &&
       el.dataset['vbSec'] === 'ch-9' &&
       el.closest('[data-page-tail]') &&
       stageRouteColumns(el, fragment)
@@ -1423,7 +1424,7 @@ export function createVirtualizerController(ctx: GuideEngineContext): Virtualize
       typeof ctx.preferences.applyDiffScaling === 'function' &&
       (getDiffMult() !== 0 ||
         trainerProgress.size ||
-        (appState.edition === 'vol3' && el.querySelector('[data-st-tmk], .sd-card[data-ed-v2-rival]')))
+        (appState.edition === 'unwritten' && el.querySelector('[data-st-tmk], .sd-card[data-ed-v2-rival]')))
     ) {
       if (trMonsReady) {
         ctx.preferences.applyDiffScaling(el);

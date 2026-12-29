@@ -1,0 +1,3932 @@
+{
+  "schema": 1,
+  "description": "Unwritten Sinnoh (Platinum Reforged) handcrafted boss rosters: 8 Gym Leaders, 12 Team Galactic battles, Sinnoh E4 + Cynthia, and 13 Battleground/League rematches.",
+  "sinnoh_badge_caps": [
+    14,
+    22,
+    26,
+    32,
+    37,
+    41,
+    44,
+    50,
+    62
+  ],
+  "starters": [
+    "Rowlet",
+    "Scorbunny",
+    "Piplup"
+  ],
+  "gym_leaders": [
+    {
+      "old_id": 246,
+      "id": 2317,
+      "name": "Leader Roark",
+      "role": "gym_leader",
+      "cap": 14,
+      "location": "Oreburgh Gym",
+      "pokemon": [
+        {
+          "species": "Geodude",
+          "level": 12,
+          "ability": "Sturdy",
+          "ability_slot": 3,
+          "moves": [
+            "Stealth Rock",
+            "Rock Throw",
+            "Defense Curl",
+            "Tackle"
+          ]
+        },
+        {
+          "species": "Nacli",
+          "level": 13,
+          "ability": "Purifying Salt",
+          "ability_slot": 1,
+          "moves": [
+            "Rock Polish",
+            "Smack Down",
+            "Mud Shot",
+            "Harden"
+          ],
+          "item": "Oran Berry"
+        },
+        {
+          "species": "Cranidos",
+          "level": 14,
+          "ability": "Sheer Force",
+          "ability_slot": 3,
+          "moves": [
+            "Rock Throw",
+            "Breaking Swipe",
+            "Bite",
+            "Pursuit"
+          ],
+          "item": "Sitrus Berry"
+        }
+      ],
+      "challenge_pokemon": [
+        {
+          "species": "Geodude",
+          "level": 13,
+          "ability": "Sturdy",
+          "ability_slot": 3,
+          "moves": [
+            "Stealth Rock",
+            "Rock Tomb",
+            "Defense Curl",
+            "Protect"
+          ],
+          "item": "Berry Juice"
+        },
+        {
+          "species": "Onix",
+          "level": 13,
+          "ability": "Sturdy",
+          "ability_slot": 2,
+          "moves": [
+            "Rock Tomb",
+            "Bind",
+            "Tackle",
+            "Curse"
+          ],
+          "item": "Hard Stone"
+        },
+        {
+          "species": "Nacli",
+          "level": 14,
+          "ability": "Purifying Salt",
+          "ability_slot": 1,
+          "moves": [
+            "Rock Polish",
+            "Smack Down",
+            "Mud Shot",
+            "Harden"
+          ],
+          "item": "Oran Berry"
+        },
+        {
+          "species": "Cranidos",
+          "level": 15,
+          "ability": "Sheer Force",
+          "ability_slot": 3,
+          "moves": [
+            "Headbutt",
+            "Rock Tomb",
+            "Breaking Swipe",
+            "Bite"
+          ],
+          "item": "Sitrus Berry"
+        }
+      ],
+      "gym_order": 1,
+      "field_rule": "GFR_WEATHER_SAND",
+      "lesson": "Oreburgh Sandstorm boosts Rock Sp.Def; break Sturdy Geodude and Sheer Force Cranidos with physical Water or Fighting leads."
+    },
+    {
+      "old_id": 315,
+      "id": 2386,
+      "name": "Leader Gardenia",
+      "role": "gym_leader",
+      "cap": 22,
+      "location": "Eterna Gym",
+      "pokemon": [
+        {
+          "species": "Cherubi",
+          "level": 19,
+          "ability": "Chlorophyll",
+          "ability_slot": 3,
+          "moves": [
+            "Sunny Day",
+            "Magical Leaf",
+            "Leech Seed",
+            "Dazzling Gleam"
+          ],
+          "item": "Heat Rock"
+        },
+        {
+          "species": "Grotle",
+          "level": 20,
+          "ability": "Bulletproof",
+          "ability_slot": 1,
+          "moves": [
+            "Razor Leaf",
+            "Rock Throw",
+            "Bulldoze",
+            "Curse"
+          ],
+          "item": "Miracle Seed"
+        },
+        {
+          "species": "Bellossom",
+          "level": 21,
+          "ability": "Chlorophyll",
+          "ability_slot": 1,
+          "moves": [
+            "Magical Leaf",
+            "Weather Ball",
+            "Giga Drain",
+            "Sleep Powder"
+          ],
+          "item": "Oran Berry"
+        },
+        {
+          "species": "Roserade",
+          "level": 22,
+          "ability": "Technician",
+          "ability_slot": 2,
+          "moves": [
+            "Magical Leaf",
+            "Venoshock",
+            "Weather Ball",
+            "Giga Drain"
+          ],
+          "item": "Sitrus Berry"
+        }
+      ],
+      "challenge_pokemon": [
+        {
+          "species": "Cherubi",
+          "level": 20,
+          "ability": "Chlorophyll",
+          "ability_slot": 3,
+          "moves": [
+            "Sunny Day",
+            "Magical Leaf",
+            "Weather Ball",
+            "Leech Seed"
+          ],
+          "item": "Focus Sash"
+        },
+        {
+          "species": "Grotle",
+          "level": 21,
+          "ability": "Bulletproof",
+          "ability_slot": 1,
+          "moves": [
+            "Seed Bomb",
+            "Rock Throw",
+            "Bulldoze",
+            "Curse"
+          ],
+          "item": "Miracle Seed"
+        },
+        {
+          "species": "Bellossom",
+          "level": 22,
+          "ability": "Chlorophyll",
+          "ability_slot": 1,
+          "moves": [
+            "Giga Drain",
+            "Weather Ball",
+            "Dazzling Gleam",
+            "Sleep Powder"
+          ],
+          "item": "Heat Rock"
+        },
+        {
+          "species": "Tangela",
+          "level": 22,
+          "ability": "Chlorophyll",
+          "ability_slot": 2,
+          "moves": [
+            "Giga Drain",
+            "Knock Off",
+            "Sleep Powder",
+            "Vine Whip"
+          ],
+          "item": "Eviolite"
+        },
+        {
+          "species": "Roserade",
+          "level": 23,
+          "ability": "Technician",
+          "ability_slot": 2,
+          "moves": [
+            "Giga Drain",
+            "Sludge Bomb",
+            "Weather Ball",
+            "Dazzling Gleam"
+          ],
+          "item": "Sitrus Berry"
+        }
+      ],
+      "gym_order": 2,
+      "field_rule": "GFR_WEATHER_SUN",
+      "lesson": "Eterna's Harsh Sunlight activates Chlorophyll and Fire Weather Ball; bring Fire resists or weather overrides."
+    },
+    {
+      "old_id": 318,
+      "id": 2389,
+      "name": "Leader Fantina",
+      "role": "gym_leader",
+      "cap": 26,
+      "location": "Hearthome Gym",
+      "pokemon": [
+        {
+          "species": "Drifloon",
+          "level": 24,
+          "ability": "Unburden",
+          "ability_slot": 1,
+          "moves": [
+            "Hex",
+            "Air Cutter",
+            "Will-O-Wisp",
+            "Tailwind"
+          ],
+          "item": "Sitrus Berry"
+        },
+        {
+          "species": "Misdreavus",
+          "level": 24,
+          "ability": "Levitate",
+          "ability_slot": 1,
+          "moves": [
+            "Shadow Ball",
+            "Psybeam",
+            "Power Gem",
+            "Will-O-Wisp"
+          ],
+          "item": "Eviolite"
+        },
+        {
+          "species": "Mismagius",
+          "level": 25,
+          "ability": "Levitate",
+          "ability_slot": 1,
+          "moves": [
+            "Shadow Ball",
+            "Dazzling Gleam",
+            "Mystical Fire",
+            "Nasty Plot"
+          ],
+          "item": "Spell Tag"
+        },
+        {
+          "species": "Gengar",
+          "level": 26,
+          "ability": "Cursed Body",
+          "ability_slot": 2,
+          "moves": [
+            "Shadow Ball",
+            "Sludge Bomb",
+            "Dazzling Gleam",
+            "Will-O-Wisp"
+          ],
+          "item": "Gengarite G"
+        }
+      ],
+      "challenge_pokemon": [
+        {
+          "species": "Drifloon",
+          "level": 25,
+          "ability": "Unburden",
+          "ability_slot": 1,
+          "moves": [
+            "Hex",
+            "Air Cutter",
+            "Will-O-Wisp",
+            "Tailwind"
+          ],
+          "item": "Focus Sash"
+        },
+        {
+          "species": "Spiritomb",
+          "level": 25,
+          "ability": "Pressure",
+          "ability_slot": 3,
+          "moves": [
+            "Sucker Punch",
+            "Shadow Sneak",
+            "Will-O-Wisp",
+            "Snarl"
+          ],
+          "item": "Leftovers"
+        },
+        {
+          "species": "Misdreavus",
+          "level": 25,
+          "ability": "Levitate",
+          "ability_slot": 1,
+          "moves": [
+            "Shadow Ball",
+            "Psybeam",
+            "Power Gem",
+            "Will-O-Wisp"
+          ],
+          "item": "Eviolite"
+        },
+        {
+          "species": "Mismagius",
+          "level": 26,
+          "ability": "Levitate",
+          "ability_slot": 1,
+          "moves": [
+            "Shadow Ball",
+            "Dazzling Gleam",
+            "Mystical Fire",
+            "Nasty Plot"
+          ],
+          "item": "Spell Tag"
+        },
+        {
+          "species": "Gengar",
+          "level": 27,
+          "ability": "Cursed Body",
+          "ability_slot": 2,
+          "moves": [
+            "Shadow Ball",
+            "Sludge Bomb",
+            "Dazzling Gleam",
+            "Focus Blast"
+          ],
+          "item": "Gengarite G"
+        }
+      ],
+      "gym_order": 3,
+      "field_rule": "GFR_HAUNTED_FLOOR",
+      "mega_stone": "Gengarite G",
+      "lesson": "Haunted Floor amplifies Ghost moves x1.2; clear burns before Hex and respect Mega Gengar G's speed tier."
+    },
+    {
+      "old_id": 317,
+      "id": 2388,
+      "name": "Leader Maylene",
+      "role": "gym_leader",
+      "cap": 32,
+      "location": "Veilstone Gym",
+      "pokemon": [
+        {
+          "species": "Meditite",
+          "level": 29,
+          "ability": "Pure Power",
+          "ability_slot": 1,
+          "moves": [
+            "Fake Out",
+            "Zen Headbutt",
+            "Brick Break",
+            "Ice Punch"
+          ],
+          "item": "Eviolite"
+        },
+        {
+          "species": "Machoke",
+          "level": 30,
+          "ability": "Guts",
+          "ability_slot": 2,
+          "moves": [
+            "Drain Punch",
+            "Knock Off",
+            "Bullet Punch",
+            "Bulk Up"
+          ],
+          "item": "Black Belt"
+        },
+        {
+          "species": "Hawlucha",
+          "level": 30,
+          "ability": "Unburden",
+          "ability_slot": 1,
+          "moves": [
+            "Flying Press",
+            "Acrobatics",
+            "U-turn",
+            "Swords Dance"
+          ],
+          "item": "Sitrus Berry"
+        },
+        {
+          "species": "Lucario",
+          "level": 32,
+          "ability": "Inner Focus",
+          "ability_slot": 1,
+          "moves": [
+            "Aura Sphere",
+            "Flash Cannon",
+            "ExtremeSpeed",
+            "Vacuum Wave"
+          ],
+          "item": "Lucarionite Z"
+        }
+      ],
+      "challenge_pokemon": [
+        {
+          "species": "Hitmontop",
+          "level": 30,
+          "ability": "Intimidate",
+          "ability_slot": 1,
+          "moves": [
+            "Fake Out",
+            "Close Combat",
+            "Triple Axel",
+            "Rapid Spin"
+          ],
+          "item": "Expert Belt"
+        },
+        {
+          "species": "Meditite",
+          "level": 31,
+          "ability": "Pure Power",
+          "ability_slot": 1,
+          "moves": [
+            "Fake Out",
+            "Zen Headbutt",
+            "Brick Break",
+            "Ice Punch"
+          ],
+          "item": "Eviolite"
+        },
+        {
+          "species": "Machoke",
+          "level": 31,
+          "ability": "Guts",
+          "ability_slot": 2,
+          "moves": [
+            "Drain Punch",
+            "Knock Off",
+            "Bullet Punch",
+            "Bulk Up"
+          ],
+          "item": "Black Belt"
+        },
+        {
+          "species": "Hawlucha",
+          "level": 32,
+          "ability": "Unburden",
+          "ability_slot": 1,
+          "moves": [
+            "Close Combat",
+            "Acrobatics",
+            "U-turn",
+            "Swords Dance"
+          ],
+          "item": "Sitrus Berry"
+        },
+        {
+          "species": "Lucario",
+          "level": 33,
+          "ability": "Inner Focus",
+          "ability_slot": 1,
+          "moves": [
+            "Aura Sphere",
+            "Flash Cannon",
+            "ExtremeSpeed",
+            "Nasty Plot"
+          ],
+          "item": "Lucarionite Z"
+        }
+      ],
+      "gym_order": 4,
+      "field_rule": "GFR_IRON_DOJO",
+      "mega_stone": "Lucarionite Z",
+      "lesson": "Iron Dojo boosts all contact attacks x1.2; punish reckless contact with Rocky Helmet, Intimidate, or Flying pivots."
+    },
+    {
+      "old_id": 316,
+      "id": 2387,
+      "name": "Leader Crasher Wake",
+      "role": "gym_leader",
+      "cap": 37,
+      "location": "Pastoria Gym",
+      "pokemon": [
+        {
+          "species": "Pelipper",
+          "level": 34,
+          "ability": "Drizzle",
+          "ability_slot": 1,
+          "moves": [
+            "Hurricane",
+            "Scald",
+            "U-turn",
+            "Roost"
+          ],
+          "item": "Damp Rock"
+        },
+        {
+          "species": "Floatzel",
+          "level": 35,
+          "ability": "Swift Swim",
+          "ability_slot": 1,
+          "moves": [
+            "Liquidation",
+            "Ice Fang",
+            "Crunch",
+            "Aqua Jet"
+          ],
+          "item": "Mystic Water"
+        },
+        {
+          "species": "Gastrodon",
+          "level": 35,
+          "ability": "Storm Drain",
+          "ability_slot": 1,
+          "moves": [
+            "Scald",
+            "Earth Power",
+            "Ice Beam",
+            "Recover"
+          ],
+          "item": "Leftovers"
+        },
+        {
+          "species": "Basculegion",
+          "level": 36,
+          "ability": "Swift Swim",
+          "ability_slot": 2,
+          "moves": [
+            "Wave Crash",
+            "Shadow Ball",
+            "Flip Turn",
+            "Aqua Jet"
+          ],
+          "item": "Expert Belt"
+        },
+        {
+          "species": "Swampert",
+          "level": 37,
+          "ability": "Sheer Force",
+          "ability_slot": 1,
+          "moves": [
+            "Liquidation",
+            "Earthquake",
+            "Ice Punch",
+            "Flip Turn"
+          ],
+          "item": "Swampertite"
+        }
+      ],
+      "challenge_pokemon": [
+        {
+          "species": "Pelipper",
+          "level": 35,
+          "ability": "Drizzle",
+          "ability_slot": 1,
+          "moves": [
+            "Hurricane",
+            "Scald",
+            "U-turn",
+            "Roost"
+          ],
+          "item": "Damp Rock"
+        },
+        {
+          "species": "Floatzel",
+          "level": 36,
+          "ability": "Swift Swim",
+          "ability_slot": 1,
+          "moves": [
+            "Wave Crash",
+            "Ice Spinner",
+            "Crunch",
+            "Aqua Jet"
+          ],
+          "item": "Life Orb"
+        },
+        {
+          "species": "Gastrodon",
+          "level": 36,
+          "ability": "Storm Drain",
+          "ability_slot": 1,
+          "moves": [
+            "Scald",
+            "Earth Power",
+            "Ice Beam",
+            "Recover"
+          ],
+          "item": "Leftovers"
+        },
+        {
+          "species": "Quagsire",
+          "level": 36,
+          "ability": "Unaware",
+          "ability_slot": 1,
+          "moves": [
+            "Liquidation",
+            "Earthquake",
+            "Toxic",
+            "Recover"
+          ],
+          "item": "Rocky Helmet"
+        },
+        {
+          "species": "Basculegion",
+          "level": 37,
+          "ability": "Swift Swim",
+          "ability_slot": 2,
+          "moves": [
+            "Wave Crash",
+            "Shadow Ball",
+            "Flip Turn",
+            "Aqua Jet"
+          ],
+          "item": "Spell Tag"
+        },
+        {
+          "species": "Swampert",
+          "level": 38,
+          "ability": "Sheer Force",
+          "ability_slot": 1,
+          "moves": [
+            "Liquidation",
+            "Earthquake",
+            "Ice Punch",
+            "Flip Turn"
+          ],
+          "item": "Swampertite"
+        }
+      ],
+      "gym_order": 5,
+      "field_rule": "GFR_WEATHER_RAIN",
+      "mega_stone": "Swampertite",
+      "lesson": "Pastoria Rain fuels Swift Swim Floatzel, Basculegion, and Mega Swampert; break the tempo with Grass or Freeze-Dry."
+    },
+    {
+      "old_id": 250,
+      "id": 2321,
+      "name": "Leader Byron",
+      "role": "gym_leader",
+      "cap": 41,
+      "location": "Canalave Gym",
+      "pokemon": [
+        {
+          "species": "Bronzong",
+          "level": 38,
+          "ability": "Levitate",
+          "ability_slot": 1,
+          "moves": [
+            "Gyro Ball",
+            "Psychic",
+            "Stealth Rock",
+            "Body Press"
+          ],
+          "item": "Leftovers"
+        },
+        {
+          "species": "Bastiodon",
+          "level": 39,
+          "ability": "Sturdy",
+          "ability_slot": 2,
+          "moves": [
+            "Heavy Slam",
+            "Body Press",
+            "Rock Slide",
+            "Iron Defense"
+          ],
+          "item": "Sitrus Berry"
+        },
+        {
+          "species": "Magnezone",
+          "level": 39,
+          "ability": "Sturdy",
+          "ability_slot": 3,
+          "moves": [
+            "Flash Cannon",
+            "Thunderbolt",
+            "Volt Switch",
+            "Tri Attack"
+          ],
+          "item": "Air Balloon"
+        },
+        {
+          "species": "Steelix",
+          "level": 40,
+          "ability": "Heatproof",
+          "ability_slot": 2,
+          "moves": [
+            "Iron Head",
+            "Earthquake",
+            "Rock Slide",
+            "Crunch"
+          ],
+          "item": "Life Orb"
+        },
+        {
+          "species": "Mawile",
+          "level": 41,
+          "ability": "Intimidate",
+          "ability_slot": 1,
+          "moves": [
+            "Iron Head",
+            "Play Rough",
+            "Sucker Punch",
+            "Fire Fang"
+          ],
+          "item": "Mawilite"
+        }
+      ],
+      "challenge_pokemon": [
+        {
+          "species": "Bronzong",
+          "level": 39,
+          "ability": "Levitate",
+          "ability_slot": 1,
+          "moves": [
+            "Gyro Ball",
+            "Psychic",
+            "Stealth Rock",
+            "Body Press"
+          ],
+          "item": "Leftovers"
+        },
+        {
+          "species": "Bastiodon",
+          "level": 40,
+          "ability": "Sturdy",
+          "ability_slot": 2,
+          "moves": [
+            "Heavy Slam",
+            "Body Press",
+            "Rock Slide",
+            "Iron Defense"
+          ],
+          "item": "Sitrus Berry"
+        },
+        {
+          "species": "Magnezone",
+          "level": 40,
+          "ability": "Sturdy",
+          "ability_slot": 3,
+          "moves": [
+            "Flash Cannon",
+            "Thunderbolt",
+            "Volt Switch",
+            "Body Press"
+          ],
+          "item": "Air Balloon"
+        },
+        {
+          "species": "Goodra",
+          "level": 40,
+          "ability": "Regenerator",
+          "ability_slot": 2,
+          "moves": [
+            "Flash Cannon",
+            "Dragon Pulse",
+            "Flamethrower",
+            "Ice Beam"
+          ],
+          "form": 1,
+          "item": "Assault Vest"
+        },
+        {
+          "species": "Steelix",
+          "level": 41,
+          "ability": "Heatproof",
+          "ability_slot": 2,
+          "moves": [
+            "Iron Head",
+            "Earthquake",
+            "Rock Slide",
+            "Crunch"
+          ],
+          "item": "Life Orb"
+        },
+        {
+          "species": "Mawile",
+          "level": 42,
+          "ability": "Intimidate",
+          "ability_slot": 1,
+          "moves": [
+            "Iron Head",
+            "Play Rough",
+            "Sucker Punch",
+            "Fire Fang"
+          ],
+          "item": "Mawilite"
+        }
+      ],
+      "gym_order": 6,
+      "field_rule": "GFR_LIGHTHOUSE_FORGE",
+      "mega_stone": "Mawilite",
+      "lesson": "Lighthouse Forge powers up Steel attacks x1.2; watch Levitate Bronzong and Huge Power Mega Mawile's Sucker Punch."
+    },
+    {
+      "old_id": 319,
+      "id": 2390,
+      "name": "Leader Candice",
+      "role": "gym_leader",
+      "cap": 44,
+      "location": "Snowpoint Gym",
+      "pokemon": [
+        {
+          "species": "Abomasnow",
+          "level": 41,
+          "ability": "Snow Warning",
+          "ability_slot": 1,
+          "moves": [
+            "Blizzard",
+            "Giga Drain",
+            "Ice Shard",
+            "Aurora Veil"
+          ],
+          "item": "Light Clay"
+        },
+        {
+          "species": "Froslass",
+          "level": 42,
+          "ability": "Snow Cloak",
+          "ability_slot": 3,
+          "moves": [
+            "Blizzard",
+            "Shadow Ball",
+            "Destiny Bond",
+            "Spikes"
+          ],
+          "item": "Focus Sash"
+        },
+        {
+          "species": "Weavile",
+          "level": 42,
+          "ability": "Tough Claws",
+          "ability_slot": 2,
+          "moves": [
+            "Triple Axel",
+            "Night Slash",
+            "Ice Shard",
+            "Low Kick"
+          ],
+          "item": "Never-Melt Ice"
+        },
+        {
+          "species": "Mamoswine",
+          "level": 43,
+          "ability": "Thick Fat",
+          "ability_slot": 1,
+          "moves": [
+            "Icicle Crash",
+            "Earthquake",
+            "Ice Shard",
+            "Stone Edge"
+          ],
+          "item": "Sitrus Berry"
+        },
+        {
+          "species": "Glalie",
+          "level": 44,
+          "ability": "Slush Rush",
+          "ability_slot": 1,
+          "moves": [
+            "Double-Edge",
+            "Freeze-Dry",
+            "Earthquake",
+            "Ice Shard"
+          ],
+          "item": "Glalitite"
+        }
+      ],
+      "challenge_pokemon": [
+        {
+          "species": "Abomasnow",
+          "level": 42,
+          "ability": "Snow Warning",
+          "ability_slot": 1,
+          "moves": [
+            "Blizzard",
+            "Giga Drain",
+            "Ice Shard",
+            "Aurora Veil"
+          ],
+          "item": "Light Clay"
+        },
+        {
+          "species": "Froslass",
+          "level": 43,
+          "ability": "Snow Cloak",
+          "ability_slot": 3,
+          "moves": [
+            "Blizzard",
+            "Shadow Ball",
+            "Destiny Bond",
+            "Spikes"
+          ],
+          "item": "Focus Sash"
+        },
+        {
+          "species": "Avalugg",
+          "level": 43,
+          "ability": "Strong Jaw",
+          "ability_slot": 1,
+          "moves": [
+            "Mountain Gale",
+            "Rock Slide",
+            "Crunch",
+            "Recover"
+          ],
+          "form": 1,
+          "item": "Heavy-Duty Boots"
+        },
+        {
+          "species": "Weavile",
+          "level": 43,
+          "ability": "Tough Claws",
+          "ability_slot": 2,
+          "moves": [
+            "Triple Axel",
+            "Knock Off",
+            "Ice Shard",
+            "Low Kick"
+          ],
+          "item": "Life Orb"
+        },
+        {
+          "species": "Mamoswine",
+          "level": 44,
+          "ability": "Thick Fat",
+          "ability_slot": 1,
+          "moves": [
+            "Icicle Crash",
+            "Earthquake",
+            "Ice Shard",
+            "Stone Edge"
+          ],
+          "item": "Sitrus Berry"
+        },
+        {
+          "species": "Glalie",
+          "level": 45,
+          "ability": "Slush Rush",
+          "ability_slot": 1,
+          "moves": [
+            "Double-Edge",
+            "Freeze-Dry",
+            "Earthquake",
+            "Ice Shard"
+          ],
+          "item": "Glalitite"
+        }
+      ],
+      "gym_order": 7,
+      "field_rule": "GFR_WEATHER_SNOW",
+      "mega_stone": "Glalitite",
+      "lesson": "Snowpoint Blizzard enables Aurora Veil and 100%-accurate Blizzard; break screens with Brick Break or clear the snow."
+    },
+    {
+      "old_id": 320,
+      "id": 2391,
+      "name": "Leader Volkner",
+      "role": "gym_leader",
+      "cap": 50,
+      "location": "Sunyshore Gym",
+      "pokemon": [
+        {
+          "species": "Jolteon",
+          "level": 47,
+          "ability": "Volt Absorb",
+          "ability_slot": 1,
+          "moves": [
+            "Thunderbolt",
+            "Shadow Ball",
+            "Volt Switch",
+            "Signal Beam"
+          ],
+          "item": "Focus Sash"
+        },
+        {
+          "species": "Luxray",
+          "level": 48,
+          "ability": "Intimidate",
+          "ability_slot": 1,
+          "moves": [
+            "Wild Charge",
+            "Crunch",
+            "Ice Fang",
+            "Volt Switch"
+          ],
+          "item": "Sitrus Berry"
+        },
+        {
+          "species": "Electrode",
+          "level": 48,
+          "ability": "Soundproof",
+          "ability_slot": 3,
+          "moves": [
+            "Thunderbolt",
+            "Chloroblast",
+            "Volt Switch",
+            "Foul Play"
+          ],
+          "form": 1,
+          "item": "Expert Belt"
+        },
+        {
+          "species": "Electivire",
+          "level": 49,
+          "ability": "Motor Drive",
+          "ability_slot": 2,
+          "moves": [
+            "Plasma Fists",
+            "Close Combat",
+            "Ice Punch",
+            "Earthquake"
+          ],
+          "item": "Life Orb"
+        },
+        {
+          "species": "Raichu",
+          "level": 50,
+          "ability": "Lightningrod",
+          "ability_slot": 1,
+          "moves": [
+            "Thunderbolt",
+            "Surf",
+            "Nasty Plot",
+            "Focus Blast"
+          ],
+          "item": "Raichunite Y"
+        }
+      ],
+      "challenge_pokemon": [
+        {
+          "species": "Jolteon",
+          "level": 48,
+          "ability": "Volt Absorb",
+          "ability_slot": 1,
+          "moves": [
+            "Thunderbolt",
+            "Shadow Ball",
+            "Volt Switch",
+            "Signal Beam"
+          ],
+          "item": "Focus Sash"
+        },
+        {
+          "species": "Rotom",
+          "level": 49,
+          "ability": "Levitate",
+          "ability_slot": 1,
+          "moves": [
+            "Hydro Pump",
+            "Thunderbolt",
+            "Volt Switch",
+            "Will-O-Wisp"
+          ],
+          "form": 2,
+          "item": "Leftovers"
+        },
+        {
+          "species": "Luxray",
+          "level": 49,
+          "ability": "Intimidate",
+          "ability_slot": 1,
+          "moves": [
+            "Wild Charge",
+            "Crunch",
+            "Ice Fang",
+            "Volt Switch"
+          ],
+          "item": "Sitrus Berry"
+        },
+        {
+          "species": "Electrode",
+          "level": 49,
+          "ability": "Soundproof",
+          "ability_slot": 3,
+          "moves": [
+            "Thunderbolt",
+            "Chloroblast",
+            "Volt Switch",
+            "Foul Play"
+          ],
+          "form": 1,
+          "item": "Expert Belt"
+        },
+        {
+          "species": "Electivire",
+          "level": 50,
+          "ability": "Motor Drive",
+          "ability_slot": 2,
+          "moves": [
+            "Plasma Fists",
+            "Close Combat",
+            "Ice Punch",
+            "Earthquake"
+          ],
+          "item": "Life Orb"
+        },
+        {
+          "species": "Raichu",
+          "level": 51,
+          "ability": "Lightningrod",
+          "ability_slot": 1,
+          "moves": [
+            "Thunderbolt",
+            "Surf",
+            "Nasty Plot",
+            "Focus Blast"
+          ],
+          "item": "Raichunite Y"
+        }
+      ],
+      "gym_order": 8,
+      "field_rule": "GFR_LIVE_WIRE",
+      "mega_stone": "Raichunite Y",
+      "lesson": "Live Wire boosts Electric moves x1.2 while Hisuian Electrode and Surf Mega Raichu Y punish careless Ground switch-ins."
+    }
+  ],
+  "team_galactic": [
+    {
+      "old_id": 295,
+      "id": 2366,
+      "name": "Commander Mars (Valley Windworks)",
+      "role": "story_boss",
+      "cap": 17,
+      "location": "Valley Windworks",
+      "pokemon": [
+        {
+          "species": "Zubat",
+          "level": 15,
+          "ability": "Infiltrator",
+          "ability_slot": 1,
+          "moves": [
+            "Wing Attack",
+            "Bite",
+            "Poison Fang",
+            "Confuse Ray"
+          ]
+        },
+        {
+          "species": "Glameow",
+          "level": 17,
+          "ability": "Thick Fat",
+          "ability_slot": 1,
+          "moves": [
+            "Fake Out",
+            "Scratch",
+            "Faint Attack",
+            "Hypnosis"
+          ],
+          "item": "Oran Berry"
+        }
+      ]
+    },
+    {
+      "old_id": 406,
+      "id": 2477,
+      "name": "Commander Jupiter (Eterna Bldg.)",
+      "role": "story_boss",
+      "cap": 22,
+      "location": "Galactic Eterna Building",
+      "pokemon": [
+        {
+          "species": "Zubat",
+          "level": 20,
+          "ability": "Infiltrator",
+          "ability_slot": 1,
+          "moves": [
+            "Wing Attack",
+            "Bite",
+            "Poison Fang",
+            "Air Cutter"
+          ]
+        },
+        {
+          "species": "Stunky",
+          "level": 22,
+          "ability": "Aftermath",
+          "ability_slot": 2,
+          "moves": [
+            "Bite",
+            "Acid Spray",
+            "Flame Burst",
+            "Poison Gas"
+          ],
+          "item": "Sitrus Berry"
+        }
+      ]
+    },
+    {
+      "old_id": 913,
+      "id": 2984,
+      "name": "Galactic Boss Cyrus (Celestic Ruins)",
+      "role": "story_boss",
+      "cap": 38,
+      "location": "Celestic Ruins",
+      "pokemon": [
+        {
+          "species": "Sneasel",
+          "level": 36,
+          "ability": "Tough Claws",
+          "ability_slot": 2,
+          "moves": [
+            "Ice Punch",
+            "Faint Attack",
+            "Fake Out",
+            "Brick Break"
+          ],
+          "item": "Never-Melt Ice"
+        },
+        {
+          "species": "Golbat",
+          "level": 36,
+          "ability": "Infiltrator",
+          "ability_slot": 1,
+          "moves": [
+            "Air Slash",
+            "Poison Fang",
+            "Heat Wave",
+            "U-turn"
+          ],
+          "item": "Eviolite"
+        },
+        {
+          "species": "Murkrow",
+          "level": 37,
+          "ability": "Prankster",
+          "ability_slot": 3,
+          "moves": [
+            "Foul Play",
+            "Brave Bird",
+            "Heat Wave",
+            "Tailwind"
+          ],
+          "item": "Scope Lens"
+        },
+        {
+          "species": "Houndoom",
+          "level": 38,
+          "ability": "Flash Fire",
+          "ability_slot": 1,
+          "moves": [
+            "Dark Pulse",
+            "Flamethrower",
+            "Sludge Bomb",
+            "Nasty Plot"
+          ],
+          "item": "Sitrus Berry"
+        }
+      ]
+    },
+    {
+      "old_id": 408,
+      "id": 2479,
+      "name": "Commander Saturn (Lake Valor)",
+      "role": "story_boss",
+      "cap": 42,
+      "location": "Valor Cavern",
+      "pokemon": [
+        {
+          "species": "Golbat",
+          "level": 39,
+          "ability": "Infiltrator",
+          "ability_slot": 1,
+          "moves": [
+            "Acrobatics",
+            "Cross Poison",
+            "U-turn",
+            "Confuse Ray"
+          ]
+        },
+        {
+          "species": "Bronzor",
+          "level": 40,
+          "ability": "Levitate",
+          "ability_slot": 1,
+          "moves": [
+            "Gyro Ball",
+            "Psychic",
+            "Stealth Rock",
+            "Hypnosis"
+          ],
+          "item": "Eviolite"
+        },
+        {
+          "species": "Overqwil",
+          "level": 41,
+          "ability": "Intimidate",
+          "ability_slot": 1,
+          "moves": [
+            "Barb Barrage",
+            "Crunch",
+            "Liquidation",
+            "Toxic Spikes"
+          ],
+          "item": "Black Sludge"
+        },
+        {
+          "species": "Toxicroak",
+          "level": 42,
+          "ability": "Dry Skin",
+          "ability_slot": 1,
+          "moves": [
+            "Drain Punch",
+            "Poison Jab",
+            "Sucker Punch",
+            "Swords Dance"
+          ],
+          "item": "Life Orb"
+        }
+      ]
+    },
+    {
+      "old_id": 405,
+      "id": 2476,
+      "name": "Commander Mars (Lake Verity)",
+      "role": "story_boss",
+      "cap": 42,
+      "location": "Lake Verity",
+      "pokemon": [
+        {
+          "species": "Golbat",
+          "level": 39,
+          "ability": "Infiltrator",
+          "ability_slot": 1,
+          "moves": [
+            "Air Slash",
+            "Sludge Bomb",
+            "Heat Wave",
+            "U-turn"
+          ]
+        },
+        {
+          "species": "Bronzor",
+          "level": 40,
+          "ability": "Levitate",
+          "ability_slot": 1,
+          "moves": [
+            "Extrasensory",
+            "Flash Cannon",
+            "Light Screen",
+            "Reflect"
+          ],
+          "item": "Light Clay"
+        },
+        {
+          "species": "Sneasler",
+          "level": 41,
+          "ability": "Unburden",
+          "ability_slot": 1,
+          "moves": [
+            "Dire Claw",
+            "Close Combat",
+            "U-turn",
+            "Fake Out"
+          ],
+          "item": "Sitrus Berry"
+        },
+        {
+          "species": "Purugly",
+          "level": 42,
+          "ability": "Defiant",
+          "ability_slot": 2,
+          "moves": [
+            "Fake Out",
+            "Double-Edge",
+            "Play Rough",
+            "U-turn"
+          ],
+          "item": "Silk Scarf"
+        }
+      ]
+    },
+    {
+      "old_id": 409,
+      "id": 2480,
+      "name": "Commander Saturn (Galactic HQ)",
+      "role": "story_boss",
+      "cap": 46,
+      "location": "Galactic Veilstone HQ",
+      "pokemon": [
+        {
+          "species": "Crobat",
+          "level": 43,
+          "ability": "Infiltrator",
+          "ability_slot": 1,
+          "moves": [
+            "Brave Bird",
+            "Cross Poison",
+            "U-turn",
+            "Taunt"
+          ],
+          "item": "Sharp Beak"
+        },
+        {
+          "species": "Bronzong",
+          "level": 44,
+          "ability": "Levitate",
+          "ability_slot": 1,
+          "moves": [
+            "Gyro Ball",
+            "Psychic",
+            "Earthquake",
+            "Stealth Rock"
+          ],
+          "item": "Leftovers"
+        },
+        {
+          "species": "Overqwil",
+          "level": 45,
+          "ability": "Intimidate",
+          "ability_slot": 1,
+          "moves": [
+            "Barb Barrage",
+            "Crunch",
+            "Liquidation",
+            "Destiny Bond"
+          ],
+          "item": "Black Sludge"
+        },
+        {
+          "species": "Toxicroak",
+          "level": 46,
+          "ability": "Dry Skin",
+          "ability_slot": 1,
+          "moves": [
+            "Close Combat",
+            "Gunk Shot",
+            "Sucker Punch",
+            "Swords Dance"
+          ],
+          "item": "Life Orb"
+        }
+      ]
+    },
+    {
+      "old_id": 403,
+      "id": 2474,
+      "name": "Galactic Boss Cyrus (Galactic HQ)",
+      "role": "story_boss",
+      "cap": 46,
+      "location": "Galactic Veilstone HQ",
+      "pokemon": [
+        {
+          "species": "Weavile",
+          "level": 44,
+          "ability": "Tough Claws",
+          "ability_slot": 2,
+          "moves": [
+            "Ice Punch",
+            "Night Slash",
+            "Fake Out",
+            "Low Kick"
+          ],
+          "item": "Focus Sash"
+        },
+        {
+          "species": "Crobat",
+          "level": 44,
+          "ability": "Infiltrator",
+          "ability_slot": 1,
+          "moves": [
+            "Brave Bird",
+            "Cross Poison",
+            "Heat Wave",
+            "U-turn"
+          ],
+          "item": "Sitrus Berry"
+        },
+        {
+          "species": "Honchkrow",
+          "level": 45,
+          "ability": "Moxie",
+          "ability_slot": 1,
+          "moves": [
+            "Brave Bird",
+            "Night Slash",
+            "Sucker Punch",
+            "Heat Wave"
+          ],
+          "item": "Expert Belt"
+        },
+        {
+          "species": "Houndoom",
+          "level": 46,
+          "ability": "Flash Fire",
+          "ability_slot": 1,
+          "moves": [
+            "Dark Pulse",
+            "Flamethrower",
+            "Sludge Bomb",
+            "Nasty Plot"
+          ],
+          "item": "Life Orb"
+        }
+      ]
+    },
+    {
+      "old_id": 528,
+      "id": 2599,
+      "name": "Commander Mars (Spear Pillar)",
+      "role": "story_boss",
+      "cap": 48,
+      "location": "Spear Pillar",
+      "pokemon": [
+        {
+          "species": "Bronzong",
+          "level": 46,
+          "ability": "Levitate",
+          "ability_slot": 1,
+          "moves": [
+            "Gyro Ball",
+            "Psychic",
+            "Light Screen",
+            "Reflect"
+          ],
+          "item": "Light Clay"
+        },
+        {
+          "species": "Sneasler",
+          "level": 47,
+          "ability": "Unburden",
+          "ability_slot": 1,
+          "moves": [
+            "Dire Claw",
+            "Close Combat",
+            "Acrobatics",
+            "U-turn"
+          ],
+          "item": "Sitrus Berry"
+        },
+        {
+          "species": "Purugly",
+          "level": 48,
+          "ability": "Defiant",
+          "ability_slot": 2,
+          "moves": [
+            "Fake Out",
+            "Double-Edge",
+            "Play Rough",
+            "Sucker Punch"
+          ],
+          "item": "Life Orb"
+        }
+      ]
+    },
+    {
+      "old_id": 407,
+      "id": 2478,
+      "name": "Commander Jupiter (Spear Pillar)",
+      "role": "story_boss",
+      "cap": 48,
+      "location": "Spear Pillar",
+      "pokemon": [
+        {
+          "species": "Crobat",
+          "level": 46,
+          "ability": "Infiltrator",
+          "ability_slot": 1,
+          "moves": [
+            "Brave Bird",
+            "Cross Poison",
+            "Heat Wave",
+            "U-turn"
+          ],
+          "item": "Sharp Beak"
+        },
+        {
+          "species": "Bronzong",
+          "level": 47,
+          "ability": "Levitate",
+          "ability_slot": 1,
+          "moves": [
+            "Flash Cannon",
+            "Psychic",
+            "Earthquake",
+            "Trick Room"
+          ],
+          "item": "Leftovers"
+        },
+        {
+          "species": "Skuntank",
+          "level": 48,
+          "ability": "Aftermath",
+          "ability_slot": 2,
+          "moves": [
+            "Night Slash",
+            "Poison Jab",
+            "Flamethrower",
+            "Sucker Punch"
+          ],
+          "item": "Black Sludge"
+        }
+      ]
+    },
+    {
+      "old_id": 404,
+      "id": 2475,
+      "name": "Galactic Boss Cyrus (Distortion World)",
+      "role": "story_boss",
+      "cap": 50,
+      "location": "Distortion World",
+      "pokemon": [
+        {
+          "species": "Houndoom",
+          "level": 48,
+          "ability": "Flash Fire",
+          "ability_slot": 1,
+          "moves": [
+            "Dark Pulse",
+            "Flamethrower",
+            "Sludge Bomb",
+            "Destiny Bond"
+          ],
+          "item": "Focus Sash"
+        },
+        {
+          "species": "Honchkrow",
+          "level": 48,
+          "ability": "Moxie",
+          "ability_slot": 1,
+          "moves": [
+            "Brave Bird",
+            "Night Slash",
+            "Sucker Punch",
+            "Heat Wave"
+          ],
+          "item": "Expert Belt"
+        },
+        {
+          "species": "Crobat",
+          "level": 49,
+          "ability": "Infiltrator",
+          "ability_slot": 1,
+          "moves": [
+            "Brave Bird",
+            "Cross Poison",
+            "Heat Wave",
+            "U-turn"
+          ],
+          "item": "Sitrus Berry"
+        },
+        {
+          "species": "Gyarados",
+          "level": 49,
+          "ability": "Intimidate",
+          "ability_slot": 1,
+          "moves": [
+            "Waterfall",
+            "Earthquake",
+            "Ice Fang",
+            "Dragon Dance"
+          ],
+          "item": "Lum Berry"
+        },
+        {
+          "species": "Weavile",
+          "level": 50,
+          "ability": "Tough Claws",
+          "ability_slot": 2,
+          "moves": [
+            "Triple Axel",
+            "Night Slash",
+            "Ice Shard",
+            "Low Kick"
+          ],
+          "item": "Life Orb"
+        }
+      ],
+      "challenge_pokemon": [
+        {
+          "species": "Houndoom",
+          "level": 49,
+          "ability": "Flash Fire",
+          "ability_slot": 1,
+          "moves": [
+            "Dark Pulse",
+            "Fire Blast",
+            "Sludge Bomb",
+            "Nasty Plot"
+          ],
+          "item": "Focus Sash"
+        },
+        {
+          "species": "Honchkrow",
+          "level": 49,
+          "ability": "Moxie",
+          "ability_slot": 1,
+          "moves": [
+            "Brave Bird",
+            "Night Slash",
+            "Sucker Punch",
+            "Heat Wave"
+          ],
+          "item": "Sharp Beak"
+        },
+        {
+          "species": "Crobat",
+          "level": 50,
+          "ability": "Infiltrator",
+          "ability_slot": 1,
+          "moves": [
+            "Brave Bird",
+            "Cross Poison",
+            "Heat Wave",
+            "U-turn"
+          ],
+          "item": "Heavy-Duty Boots"
+        },
+        {
+          "species": "Gyarados",
+          "level": 50,
+          "ability": "Intimidate",
+          "ability_slot": 1,
+          "moves": [
+            "Waterfall",
+            "Earthquake",
+            "Ice Fang",
+            "Dragon Dance"
+          ],
+          "item": "Lum Berry"
+        },
+        {
+          "species": "Ursaluna",
+          "level": 50,
+          "ability": "Guts",
+          "ability_slot": 1,
+          "moves": [
+            "Facade",
+            "Headlong Rush",
+            "Ice Punch",
+            "Drain Punch"
+          ],
+          "item": "Flame Orb"
+        },
+        {
+          "species": "Weavile",
+          "level": 51,
+          "ability": "Tough Claws",
+          "ability_slot": 2,
+          "moves": [
+            "Triple Axel",
+            "Knock Off",
+            "Ice Shard",
+            "Low Kick"
+          ],
+          "item": "Life Orb"
+        }
+      ],
+      "lesson": "Cyrus opens with Focus Sash Houndoom and stacks Intimidate Gyarados + Moxie Honchkrow; punish his Dark/Flying core with Electric and Rock."
+    },
+    {
+      "old_id": 926,
+      "id": 2997,
+      "name": "Commander Mars (Stark Mountain)",
+      "role": "story_boss",
+      "cap": 68,
+      "location": "Stark Mountain",
+      "pokemon": [
+        {
+          "species": "Bronzong",
+          "level": 66,
+          "ability": "Levitate",
+          "ability_slot": 1,
+          "moves": [
+            "Gyro Ball",
+            "Psychic",
+            "Body Press",
+            "Stealth Rock"
+          ],
+          "item": "Leftovers"
+        },
+        {
+          "species": "Sneasler",
+          "level": 67,
+          "ability": "Unburden",
+          "ability_slot": 1,
+          "moves": [
+            "Dire Claw",
+            "Close Combat",
+            "Acrobatics",
+            "U-turn"
+          ],
+          "item": "Sitrus Berry"
+        },
+        {
+          "species": "Purugly",
+          "level": 68,
+          "ability": "Defiant",
+          "ability_slot": 2,
+          "moves": [
+            "Fake Out",
+            "Double-Edge",
+            "Play Rough",
+            "Knock Off"
+          ],
+          "item": "Life Orb"
+        }
+      ]
+    },
+    {
+      "old_id": 927,
+      "id": 2998,
+      "name": "Commander Jupiter (Stark Mountain)",
+      "role": "story_boss",
+      "cap": 68,
+      "location": "Stark Mountain",
+      "pokemon": [
+        {
+          "species": "Crobat",
+          "level": 66,
+          "ability": "Infiltrator",
+          "ability_slot": 1,
+          "moves": [
+            "Brave Bird",
+            "Cross Poison",
+            "Heat Wave",
+            "U-turn"
+          ],
+          "item": "Sharp Beak"
+        },
+        {
+          "species": "Overqwil",
+          "level": 67,
+          "ability": "Intimidate",
+          "ability_slot": 1,
+          "moves": [
+            "Barb Barrage",
+            "Crunch",
+            "Liquidation",
+            "Poison Jab"
+          ],
+          "item": "Black Sludge"
+        },
+        {
+          "species": "Skuntank",
+          "level": 68,
+          "ability": "Aftermath",
+          "ability_slot": 2,
+          "moves": [
+            "Night Slash",
+            "Gunk Shot",
+            "Flamethrower",
+            "Sucker Punch"
+          ],
+          "item": "Life Orb"
+        }
+      ]
+    }
+  ],
+  "league": [
+    {
+      "old_id": 261,
+      "id": 2332,
+      "name": "Elite Four Aaron",
+      "role": "elite_four",
+      "cap": 58,
+      "location": "Sinnoh Pok\u00e9mon League",
+      "pokemon": [
+        {
+          "species": "Yanmega",
+          "level": 56,
+          "ability": "Speed Boost",
+          "ability_slot": 1,
+          "moves": [
+            "Bug Buzz",
+            "Air Slash",
+            "Giga Drain",
+            "Protect"
+          ],
+          "item": "Focus Sash"
+        },
+        {
+          "species": "Kleavor",
+          "level": 56,
+          "ability": "Sharpness",
+          "ability_slot": 1,
+          "moves": [
+            "Stone Axe",
+            "X-Scissor",
+            "Close Combat",
+            "Night Slash"
+          ],
+          "item": "Sitrus Berry"
+        },
+        {
+          "species": "Vespiquen",
+          "level": 56,
+          "ability": "Pressure",
+          "ability_slot": 3,
+          "moves": [
+            "Attack Order",
+            "Air Slash",
+            "Power Gem",
+            "Roost"
+          ],
+          "item": "Heavy-Duty Boots"
+        },
+        {
+          "species": "Heracross",
+          "level": 57,
+          "ability": "Moxie",
+          "ability_slot": 2,
+          "moves": [
+            "Close Combat",
+            "Megahorn",
+            "Rock Slide",
+            "Night Slash"
+          ],
+          "item": "Expert Belt"
+        },
+        {
+          "species": "Drapion",
+          "level": 57,
+          "ability": "Sniper",
+          "ability_slot": 1,
+          "moves": [
+            "Poison Jab",
+            "Night Slash",
+            "Earthquake",
+            "Ice Fang"
+          ],
+          "item": "Scope Lens"
+        },
+        {
+          "species": "Orbeetle",
+          "level": 58,
+          "ability": "Magic Bounce",
+          "ability_slot": 1,
+          "moves": [
+            "Bug Buzz",
+            "Psychic",
+            "Sticky Web",
+            "Recover"
+          ],
+          "item": "Orbeetlite G"
+        }
+      ],
+      "challenge_pokemon": [
+        {
+          "species": "Yanmega",
+          "level": 57,
+          "ability": "Speed Boost",
+          "ability_slot": 1,
+          "moves": [
+            "Bug Buzz",
+            "Air Slash",
+            "Giga Drain",
+            "Protect"
+          ],
+          "item": "Focus Sash"
+        },
+        {
+          "species": "Kleavor",
+          "level": 57,
+          "ability": "Sharpness",
+          "ability_slot": 1,
+          "moves": [
+            "Stone Axe",
+            "X-Scissor",
+            "Close Combat",
+            "U-turn"
+          ],
+          "item": "Life Orb"
+        },
+        {
+          "species": "Vespiquen",
+          "level": 57,
+          "ability": "Pressure",
+          "ability_slot": 3,
+          "moves": [
+            "Attack Order",
+            "Air Slash",
+            "Power Gem",
+            "Roost"
+          ],
+          "item": "Heavy-Duty Boots"
+        },
+        {
+          "species": "Heracross",
+          "level": 58,
+          "ability": "Moxie",
+          "ability_slot": 2,
+          "moves": [
+            "Close Combat",
+            "Megahorn",
+            "Rock Slide",
+            "Knock Off"
+          ],
+          "item": "Expert Belt"
+        },
+        {
+          "species": "Drapion",
+          "level": 58,
+          "ability": "Sniper",
+          "ability_slot": 1,
+          "moves": [
+            "Poison Jab",
+            "Night Slash",
+            "Earthquake",
+            "Ice Fang"
+          ],
+          "item": "Scope Lens"
+        },
+        {
+          "species": "Orbeetle",
+          "level": 59,
+          "ability": "Magic Bounce",
+          "ability_slot": 1,
+          "moves": [
+            "Bug Buzz",
+            "Psychic",
+            "Body Press",
+            "Recover"
+          ],
+          "item": "Orbeetlite G"
+        }
+      ],
+      "field_rule": "GFR_SWARM_SEASON",
+      "mega_stone": "Orbeetlite G",
+      "lesson": "Swarm Season powers up Bug moves x1.2 while Stone Axe Kleavor and Sniper Drapion punish passive Flying switch-ins."
+    },
+    {
+      "old_id": 262,
+      "id": 2333,
+      "name": "Elite Four Bertha",
+      "role": "elite_four",
+      "cap": 59,
+      "location": "Sinnoh Pok\u00e9mon League",
+      "pokemon": [
+        {
+          "species": "Hippowdon",
+          "level": 57,
+          "ability": "Sand Stream",
+          "ability_slot": 1,
+          "moves": [
+            "Earthquake",
+            "Rock Slide",
+            "Stealth Rock",
+            "Slack Off"
+          ],
+          "item": "Smooth Rock"
+        },
+        {
+          "species": "Whiscash",
+          "level": 57,
+          "ability": "Hydration",
+          "ability_slot": 3,
+          "moves": [
+            "Waterfall",
+            "Earthquake",
+            "Ice Beam",
+            "Dragon Dance"
+          ],
+          "item": "Sitrus Berry"
+        },
+        {
+          "species": "Gliscor",
+          "level": 57,
+          "ability": "Poison Heal",
+          "ability_slot": 1,
+          "moves": [
+            "Earthquake",
+            "Dual Wingbeat",
+            "Knock Off",
+            "Roost"
+          ],
+          "item": "Toxic Orb"
+        },
+        {
+          "species": "Rhyperior",
+          "level": 58,
+          "ability": "Solid Rock",
+          "ability_slot": 1,
+          "moves": [
+            "Earthquake",
+            "Stone Edge",
+            "Megahorn",
+            "Ice Punch"
+          ],
+          "item": "Assault Vest"
+        },
+        {
+          "species": "Ursaluna",
+          "level": 58,
+          "ability": "Guts",
+          "ability_slot": 1,
+          "moves": [
+            "Facade",
+            "Headlong Rush",
+            "Ice Punch",
+            "Drain Punch"
+          ],
+          "item": "Flame Orb"
+        },
+        {
+          "species": "Sandaconda",
+          "level": 59,
+          "ability": "Sand Spit",
+          "ability_slot": 1,
+          "moves": [
+            "Earthquake",
+            "Stone Edge",
+            "Body Press",
+            "Coil"
+          ],
+          "item": "Sandacondite G"
+        }
+      ],
+      "challenge_pokemon": [
+        {
+          "species": "Hippowdon",
+          "level": 58,
+          "ability": "Sand Stream",
+          "ability_slot": 1,
+          "moves": [
+            "Earthquake",
+            "Ice Fang",
+            "Stealth Rock",
+            "Slack Off"
+          ],
+          "item": "Smooth Rock"
+        },
+        {
+          "species": "Whiscash",
+          "level": 58,
+          "ability": "Simple",
+          "ability_slot": 2,
+          "moves": [
+            "Waterfall",
+            "Earthquake",
+            "Ice Beam",
+            "Dragon Dance"
+          ],
+          "item": "Sitrus Berry"
+        },
+        {
+          "species": "Gliscor",
+          "level": 58,
+          "ability": "Poison Heal",
+          "ability_slot": 1,
+          "moves": [
+            "Earthquake",
+            "Dual Wingbeat",
+            "Knock Off",
+            "Roost"
+          ],
+          "item": "Toxic Orb"
+        },
+        {
+          "species": "Rhyperior",
+          "level": 59,
+          "ability": "Solid Rock",
+          "ability_slot": 1,
+          "moves": [
+            "Earthquake",
+            "Stone Edge",
+            "Megahorn",
+            "Ice Punch"
+          ],
+          "item": "Assault Vest"
+        },
+        {
+          "species": "Ursaluna",
+          "level": 59,
+          "ability": "Guts",
+          "ability_slot": 1,
+          "moves": [
+            "Facade",
+            "Headlong Rush",
+            "Ice Punch",
+            "Drain Punch"
+          ],
+          "item": "Flame Orb"
+        },
+        {
+          "species": "Sandaconda",
+          "level": 60,
+          "ability": "Sand Spit",
+          "ability_slot": 1,
+          "moves": [
+            "Earthquake",
+            "Stone Edge",
+            "Body Press",
+            "Coil"
+          ],
+          "item": "Sandacondite G"
+        }
+      ],
+      "field_rule": "GFR_WEATHER_SAND",
+      "mega_stone": "Sandacondite G",
+      "lesson": "Bertha stacks status-immune wallbreakers (Poison Heal Gliscor + Guts Ursaluna) behind Sandstorm and Coil Mega Sandaconda G."
+    },
+    {
+      "old_id": 263,
+      "id": 2334,
+      "name": "Elite Four Flint",
+      "role": "elite_four",
+      "cap": 60,
+      "location": "Sinnoh Pok\u00e9mon League",
+      "pokemon": [
+        {
+          "species": "Torkoal",
+          "level": 58,
+          "ability": "Drought",
+          "ability_slot": 1,
+          "moves": [
+            "Lava Plume",
+            "SolarBeam",
+            "Stealth Rock",
+            "Body Press"
+          ],
+          "item": "Heat Rock"
+        },
+        {
+          "species": "Rapidash",
+          "level": 58,
+          "ability": "Flash Fire",
+          "ability_slot": 1,
+          "moves": [
+            "Flare Blitz",
+            "High Horsepower",
+            "Play Rough",
+            "Morning Sun"
+          ],
+          "item": "Sitrus Berry"
+        },
+        {
+          "species": "Arcanine",
+          "level": 58,
+          "ability": "Rock Head",
+          "ability_slot": 1,
+          "moves": [
+            "Flare Blitz",
+            "Head Smash",
+            "ExtremeSpeed",
+            "Wild Charge"
+          ],
+          "form": 1,
+          "item": "Heavy-Duty Boots"
+        },
+        {
+          "species": "Magmortar",
+          "level": 59,
+          "ability": "Flame Body",
+          "ability_slot": 2,
+          "moves": [
+            "Fire Blast",
+            "Thunderbolt",
+            "Focus Blast",
+            "Scorching Sands"
+          ],
+          "item": "Expert Belt"
+        },
+        {
+          "species": "Infernape",
+          "level": 59,
+          "ability": "Iron Fist",
+          "ability_slot": 1,
+          "moves": [
+            "Flare Blitz",
+            "Close Combat",
+            "U-turn",
+            "Mach Punch"
+          ],
+          "item": "Life Orb"
+        },
+        {
+          "species": "Blaziken",
+          "level": 60,
+          "ability": "Speed Boost",
+          "ability_slot": 1,
+          "moves": [
+            "Flare Blitz",
+            "Close Combat",
+            "Knock Off",
+            "Protect"
+          ],
+          "item": "Blazikenite"
+        }
+      ],
+      "challenge_pokemon": [
+        {
+          "species": "Torkoal",
+          "level": 59,
+          "ability": "Drought",
+          "ability_slot": 1,
+          "moves": [
+            "Eruption",
+            "SolarBeam",
+            "Stealth Rock",
+            "Body Press"
+          ],
+          "item": "Heat Rock"
+        },
+        {
+          "species": "Rapidash",
+          "level": 59,
+          "ability": "Flash Fire",
+          "ability_slot": 1,
+          "moves": [
+            "Flare Blitz",
+            "High Horsepower",
+            "Play Rough",
+            "Megahorn"
+          ],
+          "item": "Expert Belt"
+        },
+        {
+          "species": "Arcanine",
+          "level": 59,
+          "ability": "Rock Head",
+          "ability_slot": 1,
+          "moves": [
+            "Flare Blitz",
+            "Head Smash",
+            "ExtremeSpeed",
+            "Close Combat"
+          ],
+          "form": 1,
+          "item": "Heavy-Duty Boots"
+        },
+        {
+          "species": "Magmortar",
+          "level": 60,
+          "ability": "Flame Body",
+          "ability_slot": 2,
+          "moves": [
+            "Fire Blast",
+            "Thunderbolt",
+            "Focus Blast",
+            "Scorching Sands"
+          ],
+          "item": "Assault Vest"
+        },
+        {
+          "species": "Infernape",
+          "level": 60,
+          "ability": "Iron Fist",
+          "ability_slot": 1,
+          "moves": [
+            "Flare Blitz",
+            "Close Combat",
+            "U-turn",
+            "Mach Punch"
+          ],
+          "item": "Life Orb"
+        },
+        {
+          "species": "Blaziken",
+          "level": 61,
+          "ability": "Speed Boost",
+          "ability_slot": 1,
+          "moves": [
+            "Flare Blitz",
+            "Close Combat",
+            "Stone Edge",
+            "Protect"
+          ],
+          "item": "Blazikenite"
+        }
+      ],
+      "field_rule": "GFR_WEATHER_SUN",
+      "mega_stone": "Blazikenite",
+      "lesson": "Flint pairs Sun-boosted Rock Head Hisuian Arcanine and Solar Beam Torkoal with Speed Boost Mega Blaziken; deny Protect turns and clear Sun."
+    },
+    {
+      "old_id": 264,
+      "id": 2335,
+      "name": "Elite Four Lucian",
+      "role": "elite_four",
+      "cap": 61,
+      "location": "Sinnoh Pok\u00e9mon League",
+      "pokemon": [
+        {
+          "species": "Mr. Mime",
+          "level": 59,
+          "ability": "Filter",
+          "ability_slot": 1,
+          "moves": [
+            "Psychic",
+            "Dazzling Gleam",
+            "Light Screen",
+            "Reflect"
+          ],
+          "item": "Light Clay"
+        },
+        {
+          "species": "Espeon",
+          "level": 59,
+          "ability": "Magic Bounce",
+          "ability_slot": 1,
+          "moves": [
+            "Psychic",
+            "Dazzling Gleam",
+            "Shadow Ball",
+            "Morning Sun"
+          ],
+          "item": "Focus Sash"
+        },
+        {
+          "species": "Bronzong",
+          "level": 59,
+          "ability": "Levitate",
+          "ability_slot": 1,
+          "moves": [
+            "Gyro Ball",
+            "Psychic",
+            "Earthquake",
+            "Trick Room"
+          ],
+          "item": "Leftovers"
+        },
+        {
+          "species": "Gallade",
+          "level": 60,
+          "ability": "Sharpness",
+          "ability_slot": 1,
+          "moves": [
+            "Psycho Cut",
+            "Sacred Sword",
+            "Leaf Blade",
+            "Night Slash"
+          ],
+          "item": "Life Orb"
+        },
+        {
+          "species": "Wyrdeer",
+          "level": 60,
+          "ability": "Intimidate",
+          "ability_slot": 1,
+          "moves": [
+            "Psyshield Bash",
+            "Body Slam",
+            "Earthquake",
+            "Megahorn"
+          ],
+          "item": "Sitrus Berry"
+        },
+        {
+          "species": "Chimecho",
+          "level": 61,
+          "ability": "Levitate",
+          "ability_slot": 1,
+          "moves": [
+            "Psychic",
+            "Dazzling Gleam",
+            "Energy Ball",
+            "Recover"
+          ],
+          "item": "Chimechite"
+        }
+      ],
+      "challenge_pokemon": [
+        {
+          "species": "Mr. Mime",
+          "level": 60,
+          "ability": "Filter",
+          "ability_slot": 1,
+          "moves": [
+            "Psychic",
+            "Dazzling Gleam",
+            "Light Screen",
+            "Reflect"
+          ],
+          "item": "Light Clay"
+        },
+        {
+          "species": "Espeon",
+          "level": 60,
+          "ability": "Magic Bounce",
+          "ability_slot": 1,
+          "moves": [
+            "Psychic",
+            "Dazzling Gleam",
+            "Shadow Ball",
+            "Calm Mind"
+          ],
+          "item": "Focus Sash"
+        },
+        {
+          "species": "Bronzong",
+          "level": 60,
+          "ability": "Levitate",
+          "ability_slot": 1,
+          "moves": [
+            "Gyro Ball",
+            "Psychic",
+            "Earthquake",
+            "Trick Room"
+          ],
+          "item": "Leftovers"
+        },
+        {
+          "species": "Gallade",
+          "level": 61,
+          "ability": "Sharpness",
+          "ability_slot": 1,
+          "moves": [
+            "Psycho Cut",
+            "Sacred Sword",
+            "Leaf Blade",
+            "Night Slash"
+          ],
+          "item": "Life Orb"
+        },
+        {
+          "species": "Wyrdeer",
+          "level": 61,
+          "ability": "Intimidate",
+          "ability_slot": 1,
+          "moves": [
+            "Psyshield Bash",
+            "Double-Edge",
+            "Earthquake",
+            "Megahorn"
+          ],
+          "item": "Assault Vest"
+        },
+        {
+          "species": "Chimecho",
+          "level": 62,
+          "ability": "Levitate",
+          "ability_slot": 1,
+          "moves": [
+            "Psychic",
+            "Dazzling Gleam",
+            "Shadow Ball",
+            "Recover"
+          ],
+          "item": "Chimechite"
+        }
+      ],
+      "field_rule": "GFR_ASTRAL_CHAMBER",
+      "mega_stone": "Chimechite",
+      "lesson": "Astral Chamber boosts Psychic moves x1.2 behind dual screens and Magic Bounce Espeon; pack screen-breaking or Dark/Ghost wallbreakers."
+    },
+    {
+      "old_id": 267,
+      "id": 2338,
+      "name": "Champion Cynthia",
+      "role": "champion",
+      "cap": 62,
+      "location": "Sinnoh Champion's Room",
+      "pokemon": [
+        {
+          "species": "Spiritomb",
+          "level": 60,
+          "ability": "Pressure",
+          "ability_slot": 3,
+          "moves": [
+            "Shadow Ball",
+            "Dark Pulse",
+            "Will-O-Wisp",
+            "Sucker Punch"
+          ],
+          "item": "Leftovers"
+        },
+        {
+          "species": "Roserade",
+          "level": 60,
+          "ability": "Natural Cure",
+          "ability_slot": 1,
+          "moves": [
+            "Energy Ball",
+            "Sludge Bomb",
+            "Dazzling Gleam",
+            "Sleep Powder"
+          ],
+          "item": "Focus Sash"
+        },
+        {
+          "species": "Togekiss",
+          "level": 60,
+          "ability": "Super Luck",
+          "ability_slot": 2,
+          "moves": [
+            "Dazzling Gleam",
+            "Aura Sphere",
+            "Flamethrower",
+            "Roost"
+          ],
+          "item": "Sitrus Berry"
+        },
+        {
+          "species": "Milotic",
+          "level": 61,
+          "ability": "Marvel Scale",
+          "ability_slot": 1,
+          "moves": [
+            "Scald",
+            "Ice Beam",
+            "Dragon Pulse",
+            "Recover"
+          ],
+          "item": "Flame Orb"
+        },
+        {
+          "species": "Lucario",
+          "level": 61,
+          "ability": "Inner Focus",
+          "ability_slot": 1,
+          "moves": [
+            "Close Combat",
+            "Meteor Mash",
+            "ExtremeSpeed",
+            "Ice Punch"
+          ],
+          "item": "Life Orb"
+        },
+        {
+          "species": "Garchomp",
+          "level": 62,
+          "ability": "Rough Skin",
+          "ability_slot": 1,
+          "moves": [
+            "Earthquake",
+            "Dragon Claw",
+            "Poison Jab",
+            "Swords Dance"
+          ],
+          "item": "Garchompite Z"
+        }
+      ],
+      "challenge_pokemon": [
+        {
+          "species": "Spiritomb",
+          "level": 61,
+          "ability": "Pressure",
+          "ability_slot": 3,
+          "moves": [
+            "Shadow Ball",
+            "Dark Pulse",
+            "Will-O-Wisp",
+            "Sucker Punch"
+          ],
+          "item": "Leftovers"
+        },
+        {
+          "species": "Roserade",
+          "level": 61,
+          "ability": "Natural Cure",
+          "ability_slot": 1,
+          "moves": [
+            "Leaf Storm",
+            "Sludge Bomb",
+            "Dazzling Gleam",
+            "Toxic Spikes"
+          ],
+          "item": "Focus Sash"
+        },
+        {
+          "species": "Togekiss",
+          "level": 61,
+          "ability": "Super Luck",
+          "ability_slot": 2,
+          "moves": [
+            "Dazzling Gleam",
+            "Aura Sphere",
+            "Flamethrower",
+            "Roost"
+          ],
+          "item": "Scope Lens"
+        },
+        {
+          "species": "Milotic",
+          "level": 62,
+          "ability": "Marvel Scale",
+          "ability_slot": 1,
+          "moves": [
+            "Scald",
+            "Ice Beam",
+            "Mirror Coat",
+            "Recover"
+          ],
+          "item": "Flame Orb"
+        },
+        {
+          "species": "Lucario",
+          "level": 62,
+          "ability": "Inner Focus",
+          "ability_slot": 1,
+          "moves": [
+            "Aura Sphere",
+            "Flash Cannon",
+            "ExtremeSpeed",
+            "Nasty Plot"
+          ],
+          "item": "Life Orb"
+        },
+        {
+          "species": "Garchomp",
+          "level": 63,
+          "ability": "Rough Skin",
+          "ability_slot": 1,
+          "moves": [
+            "Earthquake",
+            "Scale Shot",
+            "Poison Jab",
+            "Swords Dance"
+          ],
+          "item": "Garchompite Z"
+        }
+      ],
+      "mega_stone": "Garchompite Z",
+      "lesson": "Cynthia blends every Sinnoh pillar: Marvel Scale Milotic, status-trapping Spiritomb, and Swords Dance Mega Garchomp Z."
+    }
+  ],
+  "rematches": [
+    {
+      "old_id": 858,
+      "id": 2929,
+      "name": "Leader Roark (Battleground)",
+      "role": "postgame_boss",
+      "cap": 72,
+      "location": "Battleground",
+      "pokemon": [
+        {
+          "species": "Tyranitar",
+          "level": 70,
+          "ability": "Sand Stream",
+          "ability_slot": 1,
+          "moves": [
+            "Stone Edge",
+            "Crunch",
+            "Earthquake",
+            "Stealth Rock"
+          ],
+          "item": "Smooth Rock"
+        },
+        {
+          "species": "Garganacl",
+          "level": 70,
+          "ability": "Purifying Salt",
+          "ability_slot": 1,
+          "moves": [
+            "Salt Cure",
+            "Body Press",
+            "Stone Edge",
+            "Recover"
+          ],
+          "item": "Leftovers"
+        },
+        {
+          "species": "Probopass",
+          "level": 70,
+          "ability": "Sturdy",
+          "ability_slot": 1,
+          "moves": [
+            "Power Gem",
+            "Flash Cannon",
+            "Earth Power",
+            "Volt Switch"
+          ],
+          "item": "Air Balloon"
+        },
+        {
+          "species": "Kleavor",
+          "level": 71,
+          "ability": "Sharpness",
+          "ability_slot": 1,
+          "moves": [
+            "Stone Axe",
+            "X-Scissor",
+            "Close Combat",
+            "U-turn"
+          ],
+          "item": "Expert Belt"
+        },
+        {
+          "species": "Rampardos",
+          "level": 71,
+          "ability": "Sheer Force",
+          "ability_slot": 3,
+          "moves": [
+            "Head Smash",
+            "Earthquake",
+            "Zen Headbutt",
+            "Fire Punch"
+          ],
+          "item": "Life Orb"
+        },
+        {
+          "species": "Rhyperior",
+          "level": 72,
+          "ability": "Solid Rock",
+          "ability_slot": 1,
+          "moves": [
+            "Earthquake",
+            "Stone Edge",
+            "Megahorn",
+            "Ice Punch"
+          ],
+          "item": "Assault Vest"
+        }
+      ],
+      "field_rule": "GFR_WEATHER_SAND"
+    },
+    {
+      "old_id": 857,
+      "id": 2928,
+      "name": "Leader Gardenia (Battleground)",
+      "role": "postgame_boss",
+      "cap": 72,
+      "location": "Battleground",
+      "pokemon": [
+        {
+          "species": "Torkoal",
+          "level": 70,
+          "ability": "Drought",
+          "ability_slot": 1,
+          "moves": [
+            "Lava Plume",
+            "SolarBeam",
+            "Stealth Rock",
+            "Rapid Spin"
+          ],
+          "item": "Heat Rock"
+        },
+        {
+          "species": "Cherrim",
+          "level": 70,
+          "ability": "Flower Gift",
+          "ability_slot": 1,
+          "moves": [
+            "SolarBeam",
+            "Weather Ball",
+            "Dazzling Gleam",
+            "Morning Sun"
+          ],
+          "item": "Sitrus Berry"
+        },
+        {
+          "species": "Torterra",
+          "level": 70,
+          "ability": "Bulletproof",
+          "ability_slot": 1,
+          "moves": [
+            "Wood Hammer",
+            "Headlong Rush",
+            "Stone Edge",
+            "Shell Smash"
+          ],
+          "item": "White Herb"
+        },
+        {
+          "species": "Lilligant",
+          "level": 71,
+          "ability": "Chlorophyll",
+          "ability_slot": 1,
+          "moves": [
+            "Solar Blade",
+            "Close Combat",
+            "Ice Spinner",
+            "Victory Dance"
+          ],
+          "form": 1,
+          "item": "Focus Sash"
+        },
+        {
+          "species": "Tangrowth",
+          "level": 71,
+          "ability": "Regenerator",
+          "ability_slot": 1,
+          "moves": [
+            "Power Whip",
+            "Knock Off",
+            "Earthquake",
+            "Giga Drain"
+          ],
+          "item": "Assault Vest"
+        },
+        {
+          "species": "Roserade",
+          "level": 72,
+          "ability": "Technician",
+          "ability_slot": 2,
+          "moves": [
+            "Leaf Storm",
+            "Sludge Bomb",
+            "Weather Ball",
+            "Dazzling Gleam"
+          ],
+          "item": "Life Orb"
+        }
+      ],
+      "field_rule": "GFR_WEATHER_SUN"
+    },
+    {
+      "old_id": 860,
+      "id": 2931,
+      "name": "Leader Fantina (Battleground)",
+      "role": "postgame_boss",
+      "cap": 72,
+      "location": "Battleground",
+      "pokemon": [
+        {
+          "species": "Drifblim",
+          "level": 70,
+          "ability": "Unburden",
+          "ability_slot": 1,
+          "moves": [
+            "Shadow Ball",
+            "Air Slash",
+            "Will-O-Wisp",
+            "Tailwind"
+          ],
+          "item": "Focus Sash"
+        },
+        {
+          "species": "Spiritomb",
+          "level": 70,
+          "ability": "Pressure",
+          "ability_slot": 3,
+          "moves": [
+            "Shadow Ball",
+            "Dark Pulse",
+            "Will-O-Wisp",
+            "Sucker Punch"
+          ],
+          "item": "Leftovers"
+        },
+        {
+          "species": "Dusknoir",
+          "level": 70,
+          "ability": "Pressure",
+          "ability_slot": 3,
+          "moves": [
+            "Poltergeist",
+            "Shadow Sneak",
+            "Earthquake",
+            "Pain Split"
+          ],
+          "item": "Sitrus Berry"
+        },
+        {
+          "species": "Zoroark",
+          "level": 71,
+          "ability": "Illusion",
+          "ability_slot": 1,
+          "moves": [
+            "Bitter Malice",
+            "Hyper Voice",
+            "Focus Blast",
+            "Nasty Plot"
+          ],
+          "form": 1,
+          "item": "Expert Belt"
+        },
+        {
+          "species": "Mismagius",
+          "level": 71,
+          "ability": "Levitate",
+          "ability_slot": 1,
+          "moves": [
+            "Shadow Ball",
+            "Dazzling Gleam",
+            "Mystical Fire",
+            "Nasty Plot"
+          ],
+          "item": "Life Orb"
+        },
+        {
+          "species": "Gengar",
+          "level": 72,
+          "ability": "Cursed Body",
+          "ability_slot": 2,
+          "moves": [
+            "Shadow Ball",
+            "Sludge Wave",
+            "Focus Blast",
+            "Dazzling Gleam"
+          ],
+          "item": "Gengarite G"
+        }
+      ],
+      "field_rule": "GFR_HAUNTED_FLOOR",
+      "mega_stone": "Gengarite G"
+    },
+    {
+      "old_id": 854,
+      "id": 2925,
+      "name": "Leader Maylene (Battleground)",
+      "role": "postgame_boss",
+      "cap": 72,
+      "location": "Battleground",
+      "pokemon": [
+        {
+          "species": "Hitmontop",
+          "level": 70,
+          "ability": "Intimidate",
+          "ability_slot": 1,
+          "moves": [
+            "Fake Out",
+            "Close Combat",
+            "Triple Axel",
+            "Bullet Punch"
+          ],
+          "item": "Focus Sash"
+        },
+        {
+          "species": "Medicham",
+          "level": 70,
+          "ability": "Pure Power",
+          "ability_slot": 1,
+          "moves": [
+            "Fake Out",
+            "Close Combat",
+            "Zen Headbutt",
+            "Ice Punch"
+          ],
+          "item": "Life Orb"
+        },
+        {
+          "species": "Machamp",
+          "level": 70,
+          "ability": "Guts",
+          "ability_slot": 2,
+          "moves": [
+            "Close Combat",
+            "Knock Off",
+            "Bullet Punch",
+            "Ice Punch"
+          ],
+          "item": "Flame Orb"
+        },
+        {
+          "species": "Hawlucha",
+          "level": 71,
+          "ability": "Unburden",
+          "ability_slot": 1,
+          "moves": [
+            "Close Combat",
+            "Acrobatics",
+            "U-turn",
+            "Swords Dance"
+          ],
+          "item": "Sitrus Berry"
+        },
+        {
+          "species": "Infernape",
+          "level": 71,
+          "ability": "Iron Fist",
+          "ability_slot": 1,
+          "moves": [
+            "Flare Blitz",
+            "Close Combat",
+            "U-turn",
+            "Mach Punch"
+          ],
+          "item": "Expert Belt"
+        },
+        {
+          "species": "Lucario",
+          "level": 72,
+          "ability": "Inner Focus",
+          "ability_slot": 1,
+          "moves": [
+            "Aura Sphere",
+            "Flash Cannon",
+            "ExtremeSpeed",
+            "Nasty Plot"
+          ],
+          "item": "Lucarionite Z"
+        }
+      ],
+      "field_rule": "GFR_IRON_DOJO",
+      "mega_stone": "Lucarionite Z"
+    },
+    {
+      "old_id": 859,
+      "id": 2930,
+      "name": "Leader Crasher Wake (Battleground)",
+      "role": "postgame_boss",
+      "cap": 72,
+      "location": "Battleground",
+      "pokemon": [
+        {
+          "species": "Pelipper",
+          "level": 70,
+          "ability": "Drizzle",
+          "ability_slot": 1,
+          "moves": [
+            "Hurricane",
+            "Scald",
+            "U-turn",
+            "Roost"
+          ],
+          "item": "Damp Rock"
+        },
+        {
+          "species": "Floatzel",
+          "level": 70,
+          "ability": "Swift Swim",
+          "ability_slot": 1,
+          "moves": [
+            "Wave Crash",
+            "Ice Spinner",
+            "Crunch",
+            "Aqua Jet"
+          ],
+          "item": "Life Orb"
+        },
+        {
+          "species": "Gastrodon",
+          "level": 70,
+          "ability": "Storm Drain",
+          "ability_slot": 1,
+          "moves": [
+            "Scald",
+            "Earth Power",
+            "Ice Beam",
+            "Recover"
+          ],
+          "item": "Leftovers"
+        },
+        {
+          "species": "Gyarados",
+          "level": 71,
+          "ability": "Intimidate",
+          "ability_slot": 1,
+          "moves": [
+            "Waterfall",
+            "Earthquake",
+            "Ice Fang",
+            "Dragon Dance"
+          ],
+          "item": "Lum Berry"
+        },
+        {
+          "species": "Basculegion",
+          "level": 71,
+          "ability": "Swift Swim",
+          "ability_slot": 2,
+          "moves": [
+            "Wave Crash",
+            "Shadow Ball",
+            "Flip Turn",
+            "Aqua Jet"
+          ],
+          "item": "Expert Belt"
+        },
+        {
+          "species": "Swampert",
+          "level": 72,
+          "ability": "Sheer Force",
+          "ability_slot": 1,
+          "moves": [
+            "Liquidation",
+            "Earthquake",
+            "Ice Punch",
+            "Flip Turn"
+          ],
+          "item": "Swampertite"
+        }
+      ],
+      "field_rule": "GFR_WEATHER_RAIN",
+      "mega_stone": "Swampertite"
+    },
+    {
+      "old_id": 856,
+      "id": 2927,
+      "name": "Leader Byron (Battleground)",
+      "role": "postgame_boss",
+      "cap": 72,
+      "location": "Battleground",
+      "pokemon": [
+        {
+          "species": "Bronzong",
+          "level": 70,
+          "ability": "Levitate",
+          "ability_slot": 1,
+          "moves": [
+            "Gyro Ball",
+            "Psychic",
+            "Stealth Rock",
+            "Body Press"
+          ],
+          "item": "Leftovers"
+        },
+        {
+          "species": "Bastiodon",
+          "level": 70,
+          "ability": "Sturdy",
+          "ability_slot": 2,
+          "moves": [
+            "Heavy Slam",
+            "Body Press",
+            "Rock Slide",
+            "Iron Defense"
+          ],
+          "item": "Sitrus Berry"
+        },
+        {
+          "species": "Magnezone",
+          "level": 70,
+          "ability": "Sturdy",
+          "ability_slot": 3,
+          "moves": [
+            "Flash Cannon",
+            "Thunderbolt",
+            "Volt Switch",
+            "Body Press"
+          ],
+          "item": "Air Balloon"
+        },
+        {
+          "species": "Goodra",
+          "level": 71,
+          "ability": "Regenerator",
+          "ability_slot": 2,
+          "moves": [
+            "Flash Cannon",
+            "Dragon Pulse",
+            "Flamethrower",
+            "Ice Beam"
+          ],
+          "form": 1,
+          "item": "Assault Vest"
+        },
+        {
+          "species": "Steelix",
+          "level": 71,
+          "ability": "Heatproof",
+          "ability_slot": 2,
+          "moves": [
+            "Iron Head",
+            "Earthquake",
+            "Rock Slide",
+            "Crunch"
+          ],
+          "item": "Life Orb"
+        },
+        {
+          "species": "Mawile",
+          "level": 72,
+          "ability": "Intimidate",
+          "ability_slot": 1,
+          "moves": [
+            "Iron Head",
+            "Play Rough",
+            "Sucker Punch",
+            "Fire Fang"
+          ],
+          "item": "Mawilite"
+        }
+      ],
+      "field_rule": "GFR_LIGHTHOUSE_FORGE",
+      "mega_stone": "Mawilite"
+    },
+    {
+      "old_id": 853,
+      "id": 2924,
+      "name": "Leader Candice (Battleground)",
+      "role": "postgame_boss",
+      "cap": 72,
+      "location": "Battleground",
+      "pokemon": [
+        {
+          "species": "Abomasnow",
+          "level": 70,
+          "ability": "Snow Warning",
+          "ability_slot": 1,
+          "moves": [
+            "Blizzard",
+            "Giga Drain",
+            "Ice Shard",
+            "Aurora Veil"
+          ],
+          "item": "Light Clay"
+        },
+        {
+          "species": "Froslass",
+          "level": 70,
+          "ability": "Snow Cloak",
+          "ability_slot": 3,
+          "moves": [
+            "Blizzard",
+            "Shadow Ball",
+            "Destiny Bond",
+            "Spikes"
+          ],
+          "item": "Focus Sash"
+        },
+        {
+          "species": "Avalugg",
+          "level": 70,
+          "ability": "Strong Jaw",
+          "ability_slot": 1,
+          "moves": [
+            "Mountain Gale",
+            "Rock Slide",
+            "Crunch",
+            "Recover"
+          ],
+          "form": 1,
+          "item": "Heavy-Duty Boots"
+        },
+        {
+          "species": "Weavile",
+          "level": 71,
+          "ability": "Tough Claws",
+          "ability_slot": 2,
+          "moves": [
+            "Triple Axel",
+            "Knock Off",
+            "Ice Shard",
+            "Low Kick"
+          ],
+          "item": "Life Orb"
+        },
+        {
+          "species": "Mamoswine",
+          "level": 71,
+          "ability": "Thick Fat",
+          "ability_slot": 1,
+          "moves": [
+            "Icicle Crash",
+            "Earthquake",
+            "Ice Shard",
+            "Stone Edge"
+          ],
+          "item": "Sitrus Berry"
+        },
+        {
+          "species": "Glalie",
+          "level": 72,
+          "ability": "Slush Rush",
+          "ability_slot": 1,
+          "moves": [
+            "Double-Edge",
+            "Freeze-Dry",
+            "Earthquake",
+            "Ice Shard"
+          ],
+          "item": "Glalitite"
+        }
+      ],
+      "field_rule": "GFR_WEATHER_SNOW",
+      "mega_stone": "Glalitite"
+    },
+    {
+      "old_id": 855,
+      "id": 2926,
+      "name": "Leader Volkner (Battleground)",
+      "role": "postgame_boss",
+      "cap": 72,
+      "location": "Battleground",
+      "pokemon": [
+        {
+          "species": "Jolteon",
+          "level": 70,
+          "ability": "Volt Absorb",
+          "ability_slot": 1,
+          "moves": [
+            "Thunderbolt",
+            "Shadow Ball",
+            "Volt Switch",
+            "Signal Beam"
+          ],
+          "item": "Focus Sash"
+        },
+        {
+          "species": "Rotom",
+          "level": 70,
+          "ability": "Levitate",
+          "ability_slot": 1,
+          "moves": [
+            "Hydro Pump",
+            "Thunderbolt",
+            "Volt Switch",
+            "Will-O-Wisp"
+          ],
+          "form": 2,
+          "item": "Leftovers"
+        },
+        {
+          "species": "Luxray",
+          "level": 70,
+          "ability": "Intimidate",
+          "ability_slot": 1,
+          "moves": [
+            "Wild Charge",
+            "Crunch",
+            "Ice Fang",
+            "Volt Switch"
+          ],
+          "item": "Sitrus Berry"
+        },
+        {
+          "species": "Electrode",
+          "level": 71,
+          "ability": "Soundproof",
+          "ability_slot": 3,
+          "moves": [
+            "Thunderbolt",
+            "Chloroblast",
+            "Volt Switch",
+            "Foul Play"
+          ],
+          "form": 1,
+          "item": "Expert Belt"
+        },
+        {
+          "species": "Electivire",
+          "level": 71,
+          "ability": "Motor Drive",
+          "ability_slot": 2,
+          "moves": [
+            "Plasma Fists",
+            "Close Combat",
+            "Ice Punch",
+            "Earthquake"
+          ],
+          "item": "Life Orb"
+        },
+        {
+          "species": "Raichu",
+          "level": 72,
+          "ability": "Lightningrod",
+          "ability_slot": 1,
+          "moves": [
+            "Thunderbolt",
+            "Surf",
+            "Nasty Plot",
+            "Focus Blast"
+          ],
+          "item": "Raichunite Y"
+        }
+      ],
+      "field_rule": "GFR_LIVE_WIRE",
+      "mega_stone": "Raichunite Y"
+    },
+    {
+      "old_id": 866,
+      "id": 2937,
+      "name": "Elite Four Aaron (Rematch)",
+      "role": "postgame_boss",
+      "cap": 76,
+      "location": "Sinnoh Pok\u00e9mon League",
+      "pokemon": [
+        {
+          "species": "Yanmega",
+          "level": 74,
+          "ability": "Speed Boost",
+          "ability_slot": 1,
+          "moves": [
+            "Bug Buzz",
+            "Air Slash",
+            "Giga Drain",
+            "Protect"
+          ],
+          "item": "Focus Sash"
+        },
+        {
+          "species": "Kleavor",
+          "level": 74,
+          "ability": "Sharpness",
+          "ability_slot": 1,
+          "moves": [
+            "Stone Axe",
+            "X-Scissor",
+            "Close Combat",
+            "U-turn"
+          ],
+          "item": "Life Orb"
+        },
+        {
+          "species": "Scizor",
+          "level": 74,
+          "ability": "Technician",
+          "ability_slot": 1,
+          "moves": [
+            "Bullet Punch",
+            "Bug Bite",
+            "Close Combat",
+            "Swords Dance"
+          ],
+          "item": "Sitrus Berry"
+        },
+        {
+          "species": "Heracross",
+          "level": 75,
+          "ability": "Moxie",
+          "ability_slot": 2,
+          "moves": [
+            "Close Combat",
+            "Megahorn",
+            "Rock Slide",
+            "Knock Off"
+          ],
+          "item": "Expert Belt"
+        },
+        {
+          "species": "Drapion",
+          "level": 75,
+          "ability": "Sniper",
+          "ability_slot": 1,
+          "moves": [
+            "Poison Jab",
+            "Night Slash",
+            "Earthquake",
+            "Ice Fang"
+          ],
+          "item": "Scope Lens"
+        },
+        {
+          "species": "Orbeetle",
+          "level": 76,
+          "ability": "Magic Bounce",
+          "ability_slot": 1,
+          "moves": [
+            "Bug Buzz",
+            "Psychic",
+            "Body Press",
+            "Recover"
+          ],
+          "item": "Orbeetlite G"
+        }
+      ],
+      "field_rule": "GFR_SWARM_SEASON",
+      "mega_stone": "Orbeetlite G"
+    },
+    {
+      "old_id": 867,
+      "id": 2938,
+      "name": "Elite Four Bertha (Rematch)",
+      "role": "postgame_boss",
+      "cap": 76,
+      "location": "Sinnoh Pok\u00e9mon League",
+      "pokemon": [
+        {
+          "species": "Hippowdon",
+          "level": 74,
+          "ability": "Sand Stream",
+          "ability_slot": 1,
+          "moves": [
+            "Earthquake",
+            "Ice Fang",
+            "Stealth Rock",
+            "Slack Off"
+          ],
+          "item": "Smooth Rock"
+        },
+        {
+          "species": "Gastrodon",
+          "level": 74,
+          "ability": "Storm Drain",
+          "ability_slot": 1,
+          "moves": [
+            "Scald",
+            "Earth Power",
+            "Ice Beam",
+            "Recover"
+          ],
+          "item": "Leftovers"
+        },
+        {
+          "species": "Gliscor",
+          "level": 74,
+          "ability": "Poison Heal",
+          "ability_slot": 1,
+          "moves": [
+            "Earthquake",
+            "Dual Wingbeat",
+            "Knock Off",
+            "Roost"
+          ],
+          "item": "Toxic Orb"
+        },
+        {
+          "species": "Rhyperior",
+          "level": 75,
+          "ability": "Solid Rock",
+          "ability_slot": 1,
+          "moves": [
+            "Earthquake",
+            "Stone Edge",
+            "Megahorn",
+            "Ice Punch"
+          ],
+          "item": "Assault Vest"
+        },
+        {
+          "species": "Ursaluna",
+          "level": 75,
+          "ability": "Guts",
+          "ability_slot": 1,
+          "moves": [
+            "Facade",
+            "Headlong Rush",
+            "Ice Punch",
+            "Drain Punch"
+          ],
+          "item": "Flame Orb"
+        },
+        {
+          "species": "Sandaconda",
+          "level": 76,
+          "ability": "Sand Spit",
+          "ability_slot": 1,
+          "moves": [
+            "Earthquake",
+            "Stone Edge",
+            "Body Press",
+            "Coil"
+          ],
+          "item": "Sandacondite G"
+        }
+      ],
+      "field_rule": "GFR_WEATHER_SAND",
+      "mega_stone": "Sandacondite G"
+    },
+    {
+      "old_id": 868,
+      "id": 2939,
+      "name": "Elite Four Flint (Rematch)",
+      "role": "postgame_boss",
+      "cap": 77,
+      "location": "Sinnoh Pok\u00e9mon League",
+      "pokemon": [
+        {
+          "species": "Torkoal",
+          "level": 75,
+          "ability": "Drought",
+          "ability_slot": 1,
+          "moves": [
+            "Eruption",
+            "SolarBeam",
+            "Stealth Rock",
+            "Body Press"
+          ],
+          "item": "Heat Rock"
+        },
+        {
+          "species": "Houndoom",
+          "level": 75,
+          "ability": "Flash Fire",
+          "ability_slot": 1,
+          "moves": [
+            "Fire Blast",
+            "Dark Pulse",
+            "Sludge Bomb",
+            "Nasty Plot"
+          ],
+          "item": "Focus Sash"
+        },
+        {
+          "species": "Arcanine",
+          "level": 75,
+          "ability": "Rock Head",
+          "ability_slot": 1,
+          "moves": [
+            "Flare Blitz",
+            "Head Smash",
+            "ExtremeSpeed",
+            "Close Combat"
+          ],
+          "form": 1,
+          "item": "Heavy-Duty Boots"
+        },
+        {
+          "species": "Magmortar",
+          "level": 76,
+          "ability": "Flame Body",
+          "ability_slot": 2,
+          "moves": [
+            "Fire Blast",
+            "Thunderbolt",
+            "Focus Blast",
+            "Scorching Sands"
+          ],
+          "item": "Assault Vest"
+        },
+        {
+          "species": "Infernape",
+          "level": 76,
+          "ability": "Iron Fist",
+          "ability_slot": 1,
+          "moves": [
+            "Flare Blitz",
+            "Close Combat",
+            "U-turn",
+            "Mach Punch"
+          ],
+          "item": "Life Orb"
+        },
+        {
+          "species": "Blaziken",
+          "level": 77,
+          "ability": "Speed Boost",
+          "ability_slot": 1,
+          "moves": [
+            "Flare Blitz",
+            "Close Combat",
+            "Stone Edge",
+            "Protect"
+          ],
+          "item": "Blazikenite"
+        }
+      ],
+      "field_rule": "GFR_WEATHER_SUN",
+      "mega_stone": "Blazikenite"
+    },
+    {
+      "old_id": 869,
+      "id": 2940,
+      "name": "Elite Four Lucian (Rematch)",
+      "role": "postgame_boss",
+      "cap": 77,
+      "location": "Sinnoh Pok\u00e9mon League",
+      "pokemon": [
+        {
+          "species": "Mr. Mime",
+          "level": 75,
+          "ability": "Filter",
+          "ability_slot": 1,
+          "moves": [
+            "Psychic",
+            "Dazzling Gleam",
+            "Light Screen",
+            "Reflect"
+          ],
+          "item": "Light Clay"
+        },
+        {
+          "species": "Espeon",
+          "level": 75,
+          "ability": "Magic Bounce",
+          "ability_slot": 1,
+          "moves": [
+            "Psychic",
+            "Dazzling Gleam",
+            "Shadow Ball",
+            "Calm Mind"
+          ],
+          "item": "Focus Sash"
+        },
+        {
+          "species": "Bronzong",
+          "level": 75,
+          "ability": "Levitate",
+          "ability_slot": 1,
+          "moves": [
+            "Gyro Ball",
+            "Psychic",
+            "Earthquake",
+            "Trick Room"
+          ],
+          "item": "Leftovers"
+        },
+        {
+          "species": "Gallade",
+          "level": 76,
+          "ability": "Sharpness",
+          "ability_slot": 1,
+          "moves": [
+            "Psycho Cut",
+            "Sacred Sword",
+            "Leaf Blade",
+            "Night Slash"
+          ],
+          "item": "Life Orb"
+        },
+        {
+          "species": "Wyrdeer",
+          "level": 76,
+          "ability": "Intimidate",
+          "ability_slot": 1,
+          "moves": [
+            "Psyshield Bash",
+            "Double-Edge",
+            "Earthquake",
+            "Megahorn"
+          ],
+          "item": "Assault Vest"
+        },
+        {
+          "species": "Chimecho",
+          "level": 77,
+          "ability": "Levitate",
+          "ability_slot": 1,
+          "moves": [
+            "Psychic",
+            "Dazzling Gleam",
+            "Shadow Ball",
+            "Recover"
+          ],
+          "item": "Chimechite"
+        }
+      ],
+      "field_rule": "GFR_ASTRAL_CHAMBER",
+      "mega_stone": "Chimechite"
+    },
+    {
+      "old_id": 870,
+      "id": 2941,
+      "name": "Champion Cynthia (Rematch)",
+      "role": "postgame_boss",
+      "cap": 78,
+      "location": "Sinnoh Champion's Room",
+      "pokemon": [
+        {
+          "species": "Spiritomb",
+          "level": 76,
+          "ability": "Pressure",
+          "ability_slot": 3,
+          "moves": [
+            "Shadow Ball",
+            "Dark Pulse",
+            "Will-O-Wisp",
+            "Sucker Punch"
+          ],
+          "item": "Leftovers"
+        },
+        {
+          "species": "Roserade",
+          "level": 76,
+          "ability": "Natural Cure",
+          "ability_slot": 1,
+          "moves": [
+            "Leaf Storm",
+            "Sludge Bomb",
+            "Dazzling Gleam",
+            "Toxic Spikes"
+          ],
+          "item": "Focus Sash"
+        },
+        {
+          "species": "Togekiss",
+          "level": 76,
+          "ability": "Super Luck",
+          "ability_slot": 2,
+          "moves": [
+            "Dazzling Gleam",
+            "Aura Sphere",
+            "Flamethrower",
+            "Roost"
+          ],
+          "item": "Scope Lens"
+        },
+        {
+          "species": "Milotic",
+          "level": 77,
+          "ability": "Marvel Scale",
+          "ability_slot": 1,
+          "moves": [
+            "Scald",
+            "Ice Beam",
+            "Mirror Coat",
+            "Recover"
+          ],
+          "item": "Flame Orb"
+        },
+        {
+          "species": "Lucario",
+          "level": 77,
+          "ability": "Inner Focus",
+          "ability_slot": 1,
+          "moves": [
+            "Aura Sphere",
+            "Flash Cannon",
+            "ExtremeSpeed",
+            "Nasty Plot"
+          ],
+          "item": "Life Orb"
+        },
+        {
+          "species": "Garchomp",
+          "level": 78,
+          "ability": "Rough Skin",
+          "ability_slot": 1,
+          "moves": [
+            "Earthquake",
+            "Scale Shot",
+            "Poison Jab",
+            "Swords Dance"
+          ],
+          "item": "Garchompite Z"
+        }
+      ],
+      "mega_stone": "Garchompite Z"
+    }
+  ]
+}

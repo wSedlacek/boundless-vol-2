@@ -61,7 +61,7 @@ function _calcReadField(): CalcFieldState {
     lightScreen: profileChecks['calc-lightscreen'],
     spread: profileChecks['calc-doubles'],
     helpingHand: profileChecks['calc-helpinghand'],
-    amplifiers: appState.edition === 'vol3' && profileChecks['calc-amps'],
+    amplifiers: appState.edition === 'unwritten' && profileChecks['calc-amps'],
     gravity: profileChecks['calc-gravity'],
     trickRoom: profileChecks['calc-tr'],
     stealthRock: profileChecks['calc-sr'],

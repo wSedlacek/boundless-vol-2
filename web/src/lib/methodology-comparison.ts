@@ -21,7 +21,7 @@ export const games = studies.flatMap(({ name, sets }) =>
         {
           name,
           ours: name.startsWith('Vol. II ·'),
-          vol3: name.startsWith('Vol. III ·'),
+          unwritten: name.startsWith('Unwritten ·'),
           baseline: name.startsWith('Boundless Black 2 ·'),
           route: scores(required(sets[0]), false),
           boss: scores(sets[1], true),
@@ -35,7 +35,7 @@ export function axis(side: 'route' | 'boss', metric: number) {
   const sample = values
     .filter((_, i) => {
       const g = required(games[i]);
-      return !g.ours && !g.vol3 && !g.baseline;
+      return !g.ours && !g.unwritten && !g.baseline;
     })
     .sort((a, b) => a - b);
   const median =

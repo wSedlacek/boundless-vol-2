@@ -14,7 +14,7 @@ from pathlib import Path
 OUTPUTS = {
     "build": (
         "nds", "cia-variants", "cia-backups", "workspaces", "project", "host", "clip_roms",
-        "nds-state-cache", "texcache-cache", "vol3", "release", "preview",
+        "nds-state-cache", "texcache-cache", "unwritten", "release", "preview",
         "headless_tmp", "guide_assets", "parity", "replays/apps",
         "handoff.json", ".handoff-cache.json",
     ),

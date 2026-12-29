@@ -8,7 +8,6 @@
   import GuideSection from '$lib/components/guide/GuideSection.svelte';
   import { guideSections } from '$lib/guide/sections';
   import WalkthroughCover from './WalkthroughCover.svelte';
-  import WalkthroughEditionSelector from './WalkthroughEditionSelector.svelte';
   import { GUIDE_TO_REF_SET } from '$lib/page-routes';
   import { META, observeGuideIcons, replaceUiEmojis } from '../lib/assets';
   import { prepareBootIntroHtml } from '../lib/boot-sync';
@@ -43,7 +42,6 @@
 
 <div id="view-guide" {@attach observeGuideIcons} hidden={appState.view !== 'guide'}>
   <WalkthroughCover />
-  <WalkthroughEditionSelector />
   <div class="guide-intro" {@attach onIntroChunkMounted}>
     {#if intro.difficulty}
       <ChoiceGroup
@@ -94,17 +92,19 @@
   {/snippet}
 
   {#if pager}
-    {@const page = edition === 'vol3' ? pager.current.id : undefined}
+    {@const page = edition === 'unwritten' ? pager.current.id : undefined}
     {@const transitionKey =
       page === 'v3-ch-8'
-        ? 'vol3.act1Continue'
+        ? 'unwritten.act1Continue'
         : page === 'ch-9'
-          ? 'vol3.act2Continue'
+          ? 'unwritten.act2Continue'
           : page === 'v3-a3-10'
-            ? 'vol3.act3Continue'
+            ? 'unwritten.act3Continue'
             : page === 'boss-red'
-              ? 'vol3.postgameContinue'
-              : undefined}
+              ? 'unwritten.postgameContinue'
+              : page === 'v3-sinnoh-10'
+                ? 'unwritten.sinnohContinue'
+                : undefined}
     <nav
       aria-label={t('nav.walkthrough')}
       class="guide-pager grid gap-2 px-4 py-4 sm:grid-cols-2 sm:gap-3 sm:px-8 sm:py-6"

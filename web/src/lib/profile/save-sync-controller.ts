@@ -6,8 +6,8 @@ import { scrollBehavior } from '../guide-motion';
 import { profileChecks } from '../profile-controls.svelte';
 import { advanceShadowTracker, evaluateSpecialRules } from '../save-flags';
 import { updateLiveZone } from '../live-location';
-import { setNuvemaStarter } from '../vol3-starters';
-import { evaluateVol3Progress, resolveVol3TrainerSync } from '../vol3-sync';
+import { setNuvemaStarter } from '../unwritten-starters';
+import { evaluateUnwrittenProgress, resolveUnwrittenTrainerSync } from '../unwritten-sync';
 import type { LiveBattleState } from './save-parser';
 import { ALL_PANELS, LS_AF_KEY, getEl, popcount, trainerKey, recordJournal } from './dom-helpers';
 import type { ProfileRuntimeCtx, SaveSyncController, SyncedProfileInput } from './dom-helpers';
@@ -126,9 +126,9 @@ export function createSaveSyncController(ctx: ProfileRuntimeCtx): SaveSyncContro
   }
 
   function pfSyncChapterObjectives(newlyAdded: Array<string>, newlyLabels?: Array<string>): void {
-    if (PF.vol3) {
-      for (const [tk, lbl] of evaluateVol3Progress({
-        vol3: PF.vol3,
+    if (PF.unwritten) {
+      for (const [tk, lbl] of evaluateUnwrittenProgress({
+        unwritten: PF.unwritten,
         activeFlags: ctx.indexSets.flags,
         workVars: PF.workVars || {},
         trainerWins: ctx.indexSets.trainerWins,
@@ -140,7 +140,7 @@ export function createSaveSyncController(ctx: ProfileRuntimeCtx): SaveSyncContro
       })) {
         pfMarkTrk(tk, lbl, newlyAdded, newlyLabels);
       }
-      if (PF.vol3.era === 'bw1') {
+      if (PF.unwritten.era === 'bw1') {
         return;
       }
     }
@@ -193,7 +193,7 @@ export function createSaveSyncController(ctx: ProfileRuntimeCtx): SaveSyncContro
   function pfSyncStoryEventsFromProgress(newlyAdded: Array<string>, newlyLabels?: Array<string>): void {
     const sync = PF_DATA.sync || {};
     const evMeta = sync.evMeta || [];
-    if (PF.vol3?.era === 'bw1') {
+    if (PF.unwritten?.era === 'bw1') {
       return;
     }
     const uMask = PF.unovaBadgeMask || 0;
@@ -304,7 +304,7 @@ export function createSaveSyncController(ctx: ProfileRuntimeCtx): SaveSyncContro
     const zones = PF_DATA.zones || {};
     if (battleMsg.kind === 'trainer' && Array.isArray(battleMsg.trainers) && battleMsg.trainers[0]) {
       const tid = Number(battleMsg.trainers[0]);
-      const v3Tr = PF.vol3 ? resolveVol3TrainerSync(tid) : null;
+      const v3Tr = PF.unwritten ? resolveUnwrittenTrainerSync(tid) : null;
       const bossInfo = (sync.tidToBoss || {})[String(tid)];
       const tr = trainerDetails(String(tid));
       const name = v3Tr?.label || bossInfo?.[1] || tr?.n || `Trainer #${tid}`;
@@ -356,7 +356,7 @@ export function createSaveSyncController(ctx: ProfileRuntimeCtx): SaveSyncContro
       sid: next.sid ?? PF.sid,
     });
     const trainerChanged = Boolean(next.source && previous !== current);
-    const campaignChanged = next.vol3 !== undefined && Boolean(next.vol3) !== Boolean(PF.vol3);
+    const campaignChanged = next.unwritten !== undefined && Boolean(next.unwritten) !== Boolean(PF.unwritten);
     const switching = trainerChanged || campaignChanged;
     if (trainerChanged) {
       const journals = (PF.journals ??= {});
@@ -426,7 +426,7 @@ export function createSaveSyncController(ctx: ProfileRuntimeCtx): SaveSyncContro
           ? Boolean(PF.schoolComplete)
           : Boolean(next.schoolComplete),
       memoryLink: next.memoryLink ?? (campaignChanged ? true : PF.memoryLink),
-      vol3: next.vol3 === undefined ? PF.vol3 : next.vol3,
+      unwritten: next.unwritten === undefined ? PF.unwritten : next.unwritten,
     });
     ctx.pfRebuildIndexSets();
     if (PF.zoneId !== null && PF.zoneId !== undefined) {
@@ -524,7 +524,7 @@ export function createSaveSyncController(ctx: ProfileRuntimeCtx): SaveSyncContro
     }
 
     // 2. Badges & League Champion clears -> Gym Leaders & Champions
-    const badges = badgeProgress(PF.vol3 ? 'vol3' : 'vol2', {}, campaignBadgeMasks(PF), PF_DATA);
+    const badges = badgeProgress('unwritten', {}, campaignBadgeMasks(PF), PF_DATA);
     for (const league of badges.leagues) {
       for (const badge of league.slots) {
         if (badge.earned) {
@@ -532,7 +532,7 @@ export function createSaveSyncController(ctx: ProfileRuntimeCtx): SaveSyncContro
         }
       }
     }
-    if (PF.vol3?.era !== 'bw1' && PF.firstLeague) {
+    if (PF.unwritten?.era !== 'bw1' && PF.firstLeague) {
       pfMarkTrk('boss:iris', 'Champion Iris', newlyAdded, newlyLabels);
     }
     if (PF.johtoLeague) {
@@ -541,7 +541,7 @@ export function createSaveSyncController(ctx: ProfileRuntimeCtx): SaveSyncContro
 
     // 3. Defeated Trainers -> Milestone Bosses, Rivals, Every Guide Trainer & Trainer-linked Story Events
     for (const tid of PF.trainerWins || []) {
-      const v3Tr = resolveVol3TrainerSync(tid);
+      const v3Tr = resolveUnwrittenTrainerSync(tid);
       if (v3Tr) {
         for (const [tk, lbl] of v3Tr.keys) {
           pfMarkTrk(tk, lbl, newlyAdded, newlyLabels);
@@ -612,18 +612,18 @@ export function createSaveSyncController(ctx: ProfileRuntimeCtx): SaveSyncContro
     }
 
     // 9. Unova Starter Gift Card & Aspertia Map Pin
-    if (PF.vol3?.era !== 'bw1' && PF.starter) {
+    if (PF.unwritten?.era !== 'bw1' && PF.starter) {
       pfMarkStarterChosen(PF.starter, newlyAdded, newlyLabels);
     }
-    if (PF.vol3?.bw1Starter) {
-      setNuvemaStarter(PF.vol3.bw1Starter);
+    if (PF.unwritten?.bw1Starter) {
+      setNuvemaStarter(PF.unwritten.bw1Starter);
     }
 
-    // 10. Chapter Objectives, Story Events & Full Vol. III Act I/III Sync
+    // 10. Chapter Objectives, Story Events & Full Unwritten Act I/III Sync
     pfSyncChapterObjectives(newlyAdded, newlyLabels);
     pfSyncStoryEventsFromProgress(newlyAdded, newlyLabels);
-    for (const [tk, lbl] of evaluateVol3Progress({
-      vol3: PF.vol3,
+    for (const [tk, lbl] of evaluateUnwrittenProgress({
+      unwritten: PF.unwritten,
       activeFlags: flagSet,
       workVars: mergedVars,
       trainerWins: ctx.indexSets.trainerWins,
@@ -655,7 +655,7 @@ export function createSaveSyncController(ctx: ProfileRuntimeCtx): SaveSyncContro
       setDifficulty(PF.difficulty);
     }
     if (
-      PF.vol3?.era !== 'bw1' &&
+      PF.unwritten?.era !== 'bw1' &&
       PF.starter &&
       typeof setStarter === 'function' &&
       document.documentElement.dataset['starter'] !== PF.starter

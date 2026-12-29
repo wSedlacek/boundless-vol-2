@@ -618,6 +618,10 @@ static void render_shape_dl(Framebuf *fb, const BoundMat *bm, int pass, const Ma
                             const Mat4 *mtxStack, float posScale,
                             const uint8_t *dl, size_t dl_sz) {
     Mat4 active = *curMtx;
+    Mat4 localStack[32];
+    memcpy(localStack, mtxStack, sizeof(localStack));
+    Mat4 dlStack[32];
+    int dlSp = 0;
     int prim = -1;
     ScreenVtx vbuf[4];
     int vcnt = 0;
@@ -649,9 +653,81 @@ static void render_shape_dl(Framebuf *fb, const BoundMat *bm, int pass, const Ma
             int emit = 0;
             switch (cmd) {
             case 0x00: break;
+            case 0x11: { /* MTX_PUSH */
+                if (dlSp < 32) dlStack[dlSp++] = active;
+                break;
+            }
+            case 0x12: { /* MTX_POP */
+                int32_t offs = (int32_t)(rd32(args) & 0x3Fu);
+                if (offs & 0x20) offs -= 0x40;
+                dlSp -= offs;
+                if (dlSp < 0) dlSp = 0;
+                if (dlSp >= 32) dlSp = 31;
+                active = dlStack[dlSp];
+                break;
+            }
+            case 0x13: { /* MTX_STORE */
+                uint32_t idx = rd32(args) & 31u;
+                localStack[idx] = active;
+                break;
+            }
             case 0x14: { /* MTX_RESTORE */
                 uint32_t idx = rd32(args) & 31u;
-                active = mtxStack[idx];
+                active = localStack[idx];
+                break;
+            }
+            case 0x15: { /* MTX_IDENTITY */
+                active = mat4_ident();
+                break;
+            }
+            case 0x16: { /* MTX_LOAD_4x4 */
+                Mat4 m;
+                for (int k = 0; k < 16; k++) m.m[k] = (float)rds32(args + (size_t)k * 4) / 4096.0f;
+                active = m;
+                break;
+            }
+            case 0x17: { /* MTX_LOAD_4x3 */
+                Mat4 m = mat4_ident();
+                for (int c = 0; c < 4; c++)
+                    for (int r = 0; r < 3; r++)
+                        m.m[c * 4 + r] = (float)rds32(args + (size_t)(c * 3 + r) * 4) / 4096.0f;
+                active = m;
+                break;
+            }
+            case 0x18: { /* MTX_MULT_4x4 */
+                Mat4 m;
+                for (int k = 0; k < 16; k++) m.m[k] = (float)rds32(args + (size_t)k * 4) / 4096.0f;
+                active = mat4_mul(active, m);
+                break;
+            }
+            case 0x19: { /* MTX_MULT_4x3 */
+                Mat4 m = mat4_ident();
+                for (int c = 0; c < 4; c++)
+                    for (int r = 0; r < 3; r++)
+                        m.m[c * 4 + r] = (float)rds32(args + (size_t)(c * 3 + r) * 4) / 4096.0f;
+                active = mat4_mul(active, m);
+                break;
+            }
+            case 0x1A: { /* MTX_MULT_3x3 */
+                Mat4 m = mat4_ident();
+                for (int c = 0; c < 3; c++)
+                    for (int r = 0; r < 3; r++)
+                        m.m[c * 4 + r] = (float)rds32(args + (size_t)(c * 3 + r) * 4) / 4096.0f;
+                active = mat4_mul(active, m);
+                break;
+            }
+            case 0x1B: { /* MTX_SCALE */
+                float sx = (float)rds32(args) / 4096.0f;
+                float sy = (float)rds32(args + 4) / 4096.0f;
+                float sz = (float)rds32(args + 8) / 4096.0f;
+                active = mat4_mul(active, mat4_scale(sx, sy, sz));
+                break;
+            }
+            case 0x1C: { /* MTX_TRANS */
+                float tx = (float)rds32(args) / 4096.0f;
+                float ty = (float)rds32(args + 4) / 4096.0f;
+                float tz = (float)rds32(args + 8) / 4096.0f;
+                active = mat4_mul(active, mat4_trans(tx, ty, tz));
                 break;
             }
             case 0x20: { /* COLOR */

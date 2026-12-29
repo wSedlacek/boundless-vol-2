@@ -2,7 +2,7 @@
 name: headless-nds-testing
 description: >-
   Run 100% headless, worktree-isolated Nintendo DS emulator tests for
-  boundless-vol-2 using the declarative NDS harness (tools/nds/nds_harness.py) or
+  pokemon-unwritten using the declarative NDS harness (tools/nds/nds_harness.py) or
   low-level libretro melonDS DS runner (tools/nds/headless_nds.py). Supports shared
   1 MiB saves from the native 3DS port, ROM-SHA-cached ~3s boot states, labeled contact
   sheets, exact DS touch input, and Main RAM inspection without opening GUI
@@ -11,7 +11,7 @@ description: >-
 
 # Headless NDS Testing (`tools/nds/nds_harness.py` & `tools/nds/headless_nds.py`)
 
-All automated NDS testing in `boundless-vol-2` runs **100% in-process** via `melondsds_libretro.dylib` with zero GUI windows, zero focus stealing, per-PID private temp directories (`build/headless_tmp/`), and read-only `.sav` fixtures. **Never** launch GUI `melonDS.app` or inject macOS `CGEvent` keyboard/mouse events.
+All automated NDS testing in `pokemon-unwritten` runs **100% in-process** via `melondsds_libretro.dylib` with zero GUI windows, zero focus stealing, per-PID private temp directories (`build/headless_tmp/`), and read-only `.sav` fixtures. **Never** launch GUI `melonDS.app` or inject macOS `CGEvent` keyboard/mouse events.
 
 ## 1. Declarative Scenario & Macro Harness (`tools/testbed.py` / `tools/nds/nds_harness.py`)
 
@@ -74,7 +74,7 @@ For custom RAM assertions, memory dumps (`0x02000000..0x023FFFFF`), or branching
 from tools.nds.headless_nds import HeadlessNDS
 from tools.nds.nds_harness import boot_into_overworld, resolve_rom, resolve_save, sha256_file
 
-rom = resolve_rom("vol2")
+rom = resolve_rom("unwritten-base")
 _, sav = resolve_save("boundless-route19-starter")
 with HeadlessNDS(rom_path=rom, sav_path=sav) as nds:
     boot_into_overworld(nds, rom_sha=sha256_file(rom), sav_sha=sha256_file(sav), mode="continue")

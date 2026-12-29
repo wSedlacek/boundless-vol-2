@@ -3,8 +3,8 @@
 
 #define BB2_JUKEBOX_INCLUDE_CATALOG
 #include "jukebox_catalog.h"
-#if __has_include("vol3_jukebox.h")
-#include "vol3_jukebox.h"
+#if __has_include("unwritten_jukebox.h")
+#include "unwritten_jukebox.h"
 #endif
 
 #include <string.h>
@@ -75,7 +75,7 @@ bool bb2_jukebox_is_gameplay_active(void) {
 }
 
 bool bb2_jukebox_is_overridable_seq(uint16_t seq_id) {
-#ifdef VOL3_JUKEBOX_H
+#ifdef UNWRITTEN_JUKEBOX_H
     if (seq_id >= 3020u) {
         return seq_id <= 3046u || (seq_id >= 3054u && seq_id <= 3226u) ||
                (seq_id >= 3233u && seq_id <= 3366u) ||
@@ -152,8 +152,8 @@ bool bb2_jukebox_filter_field_request(int *cmd, uint32_t *bgm, uint16_t *fade_ou
     return false;
 }
 
-#ifdef VOL3_JUKEBOX_H
-static bool vol3_has_hg_audio(void) {
+#ifdef UNWRITTEN_JUKEBOX_H
+static bool unwritten_has_hg_audio(void) {
 #if defined(SDK_PORT_3DS)
     const NNSSndArcSeqInfo *info = NNS_SndArcGetCurrent() ? NNS_SndArcGetSeqInfo(3366) : NULL;
     return info != NULL && info->param.volume != 0u;
@@ -162,7 +162,7 @@ static bool vol3_has_hg_audio(void) {
 #endif
 }
 
-static bool vol3_has_sinnoh_audio(void) {
+static bool unwritten_has_sinnoh_audio(void) {
 #if defined(SDK_PORT_3DS)
     const NNSSndArcSeqInfo *info = NNS_SndArcGetCurrent() ? NNS_SndArcGetSeqInfo(3568) : NULL;
     return info != NULL && info->param.volume != 0u;
@@ -171,19 +171,19 @@ static bool vol3_has_sinnoh_audio(void) {
 #endif
 }
 
-static uint32_t vol3_extra_slot(uint32_t rel) {
-    if (!vol3_has_hg_audio() && rel >= VOL3_BASE_EXTRAS) {
-        return rel + VOL3_HG_EXTRAS;
+static uint32_t unwritten_extra_slot(uint32_t rel) {
+    if (!unwritten_has_hg_audio() && rel >= UNWRITTEN_BASE_EXTRAS) {
+        return rel + UNWRITTEN_HG_EXTRAS;
     }
     return rel;
 }
 #endif
 
 uint32_t bb2_jukebox_track_count(void) {
-#ifdef VOL3_JUKEBOX_H
-    uint32_t count = VOL3_BASE_EXTRAS;
-    if (vol3_has_hg_audio()) count += VOL3_HG_EXTRAS;
-    if (vol3_has_sinnoh_audio()) count += VOL3_SINNOH_EXTRAS;
+#ifdef UNWRITTEN_JUKEBOX_H
+    uint32_t count = UNWRITTEN_BASE_EXTRAS;
+    if (unwritten_has_hg_audio()) count += UNWRITTEN_HG_EXTRAS;
+    if (unwritten_has_sinnoh_audio()) count += UNWRITTEN_SINNOH_EXTRAS;
     return BB2_JUKEBOX_TRACK_COUNT + count;
 #else
     return BB2_JUKEBOX_TRACK_COUNT;
@@ -192,9 +192,9 @@ uint32_t bb2_jukebox_track_count(void) {
 
 uint16_t bb2_jukebox_track_id(uint32_t idx) {
     if (idx < BB2_JUKEBOX_TRACK_COUNT) return kBb2JukeboxTrackIds[idx];
-#ifdef VOL3_JUKEBOX_H
+#ifdef UNWRITTEN_JUKEBOX_H
     if (idx < bb2_jukebox_track_count()) {
-        return kVol3Tracks[vol3_extra_slot(idx - BB2_JUKEBOX_TRACK_COUNT)].id;
+        return kUnwrittenTracks[unwritten_extra_slot(idx - BB2_JUKEBOX_TRACK_COUNT)].id;
     }
 #endif
     return 0u;
@@ -202,11 +202,11 @@ uint16_t bb2_jukebox_track_id(uint32_t idx) {
 
 uint32_t bb2_jukebox_find_index(uint16_t bgm_id) {
     uint32_t idx = bb2_jukebox_find_track_index(bgm_id);
-#ifdef VOL3_JUKEBOX_H
+#ifdef UNWRITTEN_JUKEBOX_H
     if (bgm_id && !idx) {
         uint32_t count = bb2_jukebox_track_count() - BB2_JUKEBOX_TRACK_COUNT;
         for (uint32_t i = 0; i < count; ++i) {
-            if (kVol3Tracks[vol3_extra_slot(i)].id == bgm_id) return BB2_JUKEBOX_TRACK_COUNT + i;
+            if (kUnwrittenTracks[unwritten_extra_slot(i)].id == bgm_id) return BB2_JUKEBOX_TRACK_COUNT + i;
         }
     }
 #endif
@@ -234,16 +234,16 @@ uint32_t bb2_jukebox_step_track(uint32_t cur_idx, int dir) {
 }
 
 static uint32_t category_start(uint32_t idx, const char **name) {
-#ifdef VOL3_JUKEBOX_H
+#ifdef UNWRITTEN_JUKEBOX_H
     if (idx >= BB2_JUKEBOX_TRACK_COUNT) {
-        uint32_t slot = vol3_extra_slot(idx - BB2_JUKEBOX_TRACK_COUNT);
+        uint32_t slot = unwritten_extra_slot(idx - BB2_JUKEBOX_TRACK_COUNT);
         uint32_t cat = 0;
-        while (cat + 1 < sizeof(kVol3Categories) / sizeof(kVol3Categories[0]) &&
-               kVol3Categories[cat + 1].start <= slot) ++cat;
-        if (name) *name = kVol3Categories[cat].name;
-        uint32_t start = kVol3Categories[cat].start;
-        if (!vol3_has_hg_audio() && start >= VOL3_SINNOH_START) {
-            start -= VOL3_HG_EXTRAS;
+        while (cat + 1 < sizeof(kUnwrittenCategories) / sizeof(kUnwrittenCategories[0]) &&
+               kUnwrittenCategories[cat + 1].start <= slot) ++cat;
+        if (name) *name = kUnwrittenCategories[cat].name;
+        uint32_t start = kUnwrittenCategories[cat].start;
+        if (!unwritten_has_hg_audio() && start >= UNWRITTEN_SINNOH_START) {
+            start -= UNWRITTEN_HG_EXTRAS;
         }
         return BB2_JUKEBOX_TRACK_COUNT + start;
     }
@@ -266,9 +266,9 @@ void bb2_jukebox_format_label(uint32_t idx, char *buf, size_t cap) {
     if (buf == NULL || cap == 0u) return;
     if (idx >= bb2_jukebox_track_count()) idx = 0u;
     const char *name = bb2_jukebox_track_name(idx);
-#ifdef VOL3_JUKEBOX_H
+#ifdef UNWRITTEN_JUKEBOX_H
     if (idx >= BB2_JUKEBOX_TRACK_COUNT) {
-        name = kVol3Tracks[vol3_extra_slot(idx - BB2_JUKEBOX_TRACK_COUNT)].name;
+        name = kUnwrittenTracks[unwritten_extra_slot(idx - BB2_JUKEBOX_TRACK_COUNT)].name;
     }
 #endif
     size_t len = strlen(name);

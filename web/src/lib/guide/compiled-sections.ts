@@ -33,7 +33,7 @@ import EncounterMethod from '../components/guide/EncounterMethod.svelte';
 import { originalText } from '../i18n-content';
 import { actOne } from '../act-one';
 import { _syncTrkRoot } from './engine-tracker';
-import { VOL3_SUPPRESSED_CAMEO_SELECTORS, patchVol3CosplayPikachuGift } from '../vol3-cameo-guide';
+import { UNWRITTEN_SUPPRESSED_CAMEO_SELECTORS, patchUnwrittenCosplayPikachuGift } from '../unwritten-cameo-guide';
 
 const routeParty = '.rt-card[data-tid] > .rt-party:not([data-guide-party])';
 
@@ -155,9 +155,9 @@ export function attachGuideSections(section: HTMLElement, trilogy: boolean) {
   const atlasSelector = `${buildingRow},${trainerRow},${pickupRow},[data-synced-warps],[data-gym-synced-trainers],${trainerGridSelector}`;
   const gift = 'article.gift-page:not([data-guide-gift])';
   const starter = '#gift-choice-unova-starter[data-choice-group="unova-starter"]';
-  // Vol. II cameos, Team Flare/AZ, Alola/Team Skull/Ultra Space, and Galactic/Distortion World beats suppressed in Vol. III.
-  const vol3HiddenSelector = [
-    ...VOL3_SUPPRESSED_CAMEO_SELECTORS,
+  // Vol. II cameos, Team Flare/AZ, Alola/Team Skull/Ultra Space, and Galactic/Distortion World beats suppressed in Unwritten.
+  const unwrittenHiddenSelector = [
+    ...UNWRITTEN_SUPPRESSED_CAMEO_SELECTORS,
     '#sd-tr-1254',
     '#sd-tr-1235',
     '#mb-tr-1225',
@@ -186,7 +186,7 @@ export function attachGuideSections(section: HTMLElement, trilogy: boolean) {
   const selector =
     [heading, atlasSelector, eventSelector, objectives, stageSelector, gift, routeParty].join(',') +
     (trilogy
-      ? `,.v2-ch-plate,.ch-bento > .mart-box,.ch-bento > .item-box,.wt-sec-card > div,.area-card[id^="enc-card-"] > .area-hdr > .area-title,.gym-lead-note,[data-item-link="swampertite"],[data-item-link="bellecostume"],${vol3HiddenSelector}`
+      ? `,.v2-ch-plate,.ch-bento > .mart-box,.ch-bento > .item-box,.wt-sec-card > div,.area-card[id^="enc-card-"] > .area-hdr > .area-title,.gym-lead-note,[data-item-link="swampertite"],[data-item-link="bellecostume"],${unwrittenHiddenSelector}`
       : '') +
     ',.enc-method,.enc-defer-bar:not([data-return-link])';
   function attachBlock(host: HTMLElement) {
@@ -206,7 +206,7 @@ export function attachGuideSections(section: HTMLElement, trilogy: boolean) {
       }
       return;
     }
-    if (trilogy && host.matches(vol3HiddenSelector)) {
+    if (trilogy && host.matches(unwrittenHiddenSelector)) {
       const prevHidden = host.hidden;
       host.hidden = true;
       mounted.set(host, () => {
@@ -262,7 +262,7 @@ export function attachGuideSections(section: HTMLElement, trilogy: boolean) {
         }
         host.innerHTML = prevHtml;
       };
-      host.dataset['vol3Swapped'] = '1';
+      host.dataset['unwrittenSwapped'] = '1';
       queueMicrotask(() => {
         const disposeRow = mounted.get(host);
         if (disposeRow) {
@@ -396,7 +396,7 @@ export function attachGuideSections(section: HTMLElement, trilogy: boolean) {
           stop.hidden = true;
         }
       }
-      const vol3PlateOverrides: Readonly<
+      const unwrittenPlateOverrides: Readonly<
         Record<number, { title?: string; cap: string; lead: string; spine?: string }>
       > = {
         9: {
@@ -413,7 +413,7 @@ export function attachGuideSections(section: HTMLElement, trilogy: boolean) {
           lead: 'Indigo Plateau and Mt. Silver open as the Act III Post Game summit after the three-act story concludes. Climb Johto Victory Road (Cap 82), defeat the Indigo Elite Four and Champion Lance (Cap 86), then ascend Mt. Silver to challenge Red at Cap 95.',
         },
       };
-      const override = vol3PlateOverrides[chapter];
+      const override = unwrittenPlateOverrides[chapter];
       if (override) {
         if (override.spine) {
           spine.textContent = override.spine;
@@ -485,7 +485,7 @@ export function attachGuideSections(section: HTMLElement, trilogy: boolean) {
       let giftSource = host;
       if (trilogy && section.id === 'ch-2' && host.querySelector('.gp-evo-meth')) {
         giftSource = host.cloneNode(true) as HTMLElement;
-        patchVol3CosplayPikachuGift(giftSource);
+        patchUnwrittenCosplayPikachuGift(giftSource);
       }
       const props =
         trilogy && host.matches(starter)
@@ -503,7 +503,7 @@ export function attachGuideSections(section: HTMLElement, trilogy: boolean) {
         title: text('h4'),
         body: '',
       };
-      // Hide Vol. II's Team Flare Radio Tower takeover stage in Vol. III (Team Flare is removed in Vol. III).
+      // Hide Vol. II's Team Flare Radio Tower takeover stage in Unwritten (Team Flare is removed in Unwritten).
       if (trilogy && section.id === 'ch-13' && stage.code === 'STAGE 13.1') {
         const prevHidden = host.hidden;
         host.hidden = true;

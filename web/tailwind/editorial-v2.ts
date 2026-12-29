@@ -1331,11 +1331,19 @@ export default [
     '.v2-rf-bot.is-stacked .v2-tr-rows, .v2-rf-bot.is-single .v2-tr-rows, .gym-lead-card > .rs-tr-grid, .rs-tr-wrap > .rs-tr-grid',
     'flex! flex-col! gap-3! [padding:12px]! bg-background! m-0! lg:grid! lg:grid-cols-2! lg:items-start!',
   ],
+  [
+    '.v2-rf-bot.is-stacked .v2-tr-rows[data-mosaic="1"], .v2-rf-bot.is-single .v2-tr-rows[data-mosaic="1"], .gym-lead-card > .rs-tr-grid[data-mosaic="1"], .rs-tr-wrap > .rs-tr-grid[data-mosaic="1"], .v2-tr-rows[data-mosaic="1"], .rs-tr-grid[data-mosaic="1"], .rt-details .rt-grid[data-mosaic="1"]',
+    'lg:auto-rows-[4px]! lg:grid-flow-dense! lg:items-start! lg:gap-y-0! lg:gap-x-3! lg:pb-0!',
+  ],
+  [
+    '.v2-rf-bot .v2-tr-rows[data-mosaic="1"] > .rt-card, .rs-tr-wrap > .rs-tr-grid[data-mosaic="1"] > .rt-card, .v2-tr-rows[data-mosaic="1"] > .rt-card, .rs-tr-grid[data-mosaic="1"] > .rt-card, .rt-details .rt-grid[data-mosaic="1"] > .rt-card',
+    'lg:self-start!',
+  ],
   ['.v2-tr-rows > .rt-card:only-child, .rs-tr-grid > .rt-card:only-child', 'lg:col-span-full!'],
   ['.v2-rf-bot:not(.is-stacked):not(.is-single) .v2-tr-rows', 'flex! flex-col! gap-3! p-3! bg-background!'],
   [
     '.v2-rf-bot .v2-tr-rows > .rt-card',
-    'flex! flex-col! w-full! m-0! border! [border-color:color-mix(in_oklch,_var(--border)_78%,_var(--foreground)_22%)]! rounded-[8px]! bg-card! overflow-hidden!',
+    'flex! flex-col! flex-none! w-full! m-0! border! [border-color:color-mix(in_oklch,_var(--border)_78%,_var(--foreground)_22%)]! rounded-[8px]! bg-card! overflow-hidden!',
   ],
   [
     '@container (min-width: 760px)',
@@ -1440,7 +1448,7 @@ export default [
   ['.v2-tr-rows', 'flex flex-col flex-1 gap-0! p-0! m-0!'],
   [
     '.v2-tr-entry',
-    'p-0! m-0! border-0! border-b! border-border! last:border-b-0! rounded-none! shadow-none! bg-card! flex! flex-col! gap-0! flex-1',
+    'p-0! m-0! border-0! border-b! border-border! last:border-b-0! rounded-none! shadow-none! bg-card! flex! flex-col! flex-none! gap-0!',
   ],
   ['.v2-tr-top', 'flex items-center justify-between gap-2'],
   ['.v2-tr-who', 'text-[12px]! font-bold! text-foreground!'],
@@ -1521,7 +1529,7 @@ export default [
   ['.rt-details .rt-grid:not(:has(> .rt-card:nth-child(2)))', 'lg:grid-cols-1!'],
   [
     '.rt-details .rt-grid > .rt-card',
-    'flex! flex-col! w-full! m-0! border! [border-color:color-mix(in_oklch,_var(--border)_78%,_var(--foreground)_22%)]! rounded-[8px]! bg-card! overflow-hidden!',
+    'flex! flex-col! flex-none! w-full! m-0! border! [border-color:color-mix(in_oklch,_var(--border)_78%,_var(--foreground)_22%)]! rounded-[8px]! bg-card! overflow-hidden!',
   ],
   [
     '.tough-badge',
@@ -2005,11 +2013,11 @@ export default [
   ['.wm-reuse .rs-tr-wrap > .rs-tr-grid', 'flex! lg:flex! [padding:0]!'],
   [
     '.rt-card, .rt-card.v2-tr-entry',
-    'bg-card! border! [border-color:color-mix(in_oklch,_var(--border)_78%,_var(--foreground)_22%)]! rounded-[8px]! p-0! shadow-none! overflow-hidden flex! flex-col! gap-0!',
+    'bg-card! border! [border-color:color-mix(in_oklch,_var(--border)_78%,_var(--foreground)_22%)]! rounded-[8px]! p-0! shadow-none! overflow-hidden flex! flex-col! flex-none! gap-0!',
   ],
   [
     '.v2-route-folio .rt-card, .gym-lead-card .rt-card, .rs-tr-wrap .rt-card, .rt-details .rt-card',
-    'flex! flex-col! w-full! m-0! border! [border-color:color-mix(in_oklch,_var(--border)_78%,_var(--foreground)_22%)]! rounded-[8px]! p-0! shadow-none! bg-card! overflow-hidden!',
+    'flex! flex-col! flex-none! w-full! m-0! border! [border-color:color-mix(in_oklch,_var(--border)_78%,_var(--foreground)_22%)]! rounded-[8px]! p-0! shadow-none! bg-card! overflow-hidden!',
   ],
   [
     '.rt-hdr, .rt-card.v2-tr-entry .rt-hdr',

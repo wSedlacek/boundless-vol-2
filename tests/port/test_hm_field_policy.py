@@ -107,7 +107,7 @@ int main(void) {
     assert(hm_field_find_party_slot(st.party_count, HM_FIELD_MOVE_WATERFALL, true,
                                     has_item, knows_move, can_learn_slot, &st) == HM_FIELD_PARTY_NONE);
 
-    /* 5. Outside-battle clearance false (e.g. Vol. III Act III badge gate) -> blocked even with HM + compatible mon. */
+    /* 5. Outside-battle clearance false (e.g. Unwritten Act III badge gate) -> blocked even with HM + compatible mon. */
     assert(hm_field_find_party_slot(st.party_count, HM_FIELD_MOVE_SURF, false,
                                     has_item, knows_move, can_learn_slot, &st) == HM_FIELD_PARTY_NONE);
 

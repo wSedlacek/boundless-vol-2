@@ -54,7 +54,7 @@ import settings_registry  # noqa: E402
 
 SAVE_SIZE_VANILLA = save_factory.SAVE_SIZE_VANILLA
 SAVE_SIZE_BOUNDLESS = save_factory.SAVE_SIZE_BOUNDLESS
-SAVE_SIZE_VOL3 = save_factory.SAVE_SIZE_VOL3
+SAVE_SIZE_UNWRITTEN = save_factory.SAVE_SIZE_UNWRITTEN
 VALID_SAVE_SIZES = tuple(save_factory.REPLAY_TARGET_BY_SIZE)
 SHOT_MAGIC = 0x53574250  # "PBWS"
 CLIP_MAGIC = 0x56574250  # "PBWV"
@@ -82,16 +82,16 @@ TARGETS = {
         'sd_dir': AZAHAR_SDMC / '3ds/pokebw-3ds/boundless-b2',
         'expected_save_size': SAVE_SIZE_BOUNDLESS,
     },
-    'boundless-vol3-debug': {
+    'unwritten-debug': {
         'kind': 'debug-cxi',
-        'compat': 'boundless-vol3',
-        'cxi': BUILD / 'replays/apps/boundless-vol3-debug.cxi',
-        'elf': BUILD / 'project/black2-boundless-vol3/resident-debug/black2-resident.elf',
-        'cia_dir': BUILD / 'cia-variants/boundless-vol3',
-        'cia_stem': 'bb2_vol3',
-        'profile_rel': '3ds/pokebw-3ds/boundless-vol3',
-        'sd_dir': AZAHAR_SDMC / '3ds/pokebw-3ds/boundless-vol3',
-        'expected_save_size': SAVE_SIZE_VOL3,
+        'compat': 'unwritten',
+        'cxi': BUILD / 'replays/apps/unwritten-debug.cxi',
+        'elf': BUILD / 'project/black2-unwritten/resident-debug/black2-resident.elf',
+        'cia_dir': BUILD / 'cia-variants/unwritten',
+        'cia_stem': 'unwritten',
+        'profile_rel': '3ds/pokebw-3ds/unwritten',
+        'sd_dir': AZAHAR_SDMC / '3ds/pokebw-3ds/unwritten',
+        'expected_save_size': SAVE_SIZE_UNWRITTEN,
     },
     'black2-debug': {
         'kind': '3dsx',
@@ -131,7 +131,7 @@ def load_zone_id_map() -> dict[int, str]:
 
 
 def inspect_save_bytes(data: bytes, zone_map: dict[int, str] | None = None) -> dict:
-    """Inspect a retail BW2, Boundless Black 2 or Vol. III save image."""
+    """Inspect a retail BW2, Boundless Black 2 or Unwritten save image."""
     size = len(data)
     if size not in VALID_SAVE_SIZES:
         raise ValueError(
@@ -654,7 +654,7 @@ def ensure_debug_cxi(target: dict) -> Path:
         key_h.update(sha256_file(romfs_manifest).encode('ascii'))
     elif report.get('recipe', {}).get('final_rom_sha256'):
         key_h.update(str(report['recipe']['final_rom_sha256']).encode('ascii'))
-    # Vol. III's manifest lists only file sizes, so an edit that keeps a NARC's size needs the pak's own hash.
+    # Unwritten's manifest lists only file sizes, so an edit that keeps a NARC's size needs the pak's own hash.
     if not report.get('recipe', {}).get('final_rom_sha256'):
         pak = cia_dir / 'romfs' / f'{game}-nitrofs-1.pak'
         if pak.is_file():
@@ -947,11 +947,11 @@ def run_script_scenario(
 
     expected_sz = target['expected_save_size']
     actual_sz = save_path.stat().st_size
-    if expected_sz == SAVE_SIZE_VOL3 and actual_sz == SAVE_SIZE_BOUNDLESS:
-        padded_path = Path(temp_conditioned_dir.name) / 'save_vol3_2m.sav'
-        padded_path.write_bytes(save_path.read_bytes() + b'\xff' * (SAVE_SIZE_VOL3 - SAVE_SIZE_BOUNDLESS))
+    if expected_sz == SAVE_SIZE_UNWRITTEN and actual_sz == SAVE_SIZE_BOUNDLESS:
+        padded_path = Path(temp_conditioned_dir.name) / 'save_unwritten_2m.sav'
+        padded_path.write_bytes(save_path.read_bytes() + b'\xff' * (SAVE_SIZE_UNWRITTEN - SAVE_SIZE_BOUNDLESS))
         save_path = padded_path
-        actual_sz = SAVE_SIZE_VOL3
+        actual_sz = SAVE_SIZE_UNWRITTEN
     if actual_sz != expected_sz:
         raise ValueError(
             f'save {save_ref!r} is {actual_sz} bytes, but target {target_name!r} expects {expected_sz}'
@@ -1555,7 +1555,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_ad.add_argument('--remaster', help='remaster.txt for the run (default "filter nearest\\nwide on"); '
                       'lines may be separated by a literal \\n')
     p_ad.add_argument('--start-era', choices=['bw1', 'bw2'],
-                      help='Vol. 3: write start_era.txt into the isolated replay sandbox')
+                      help='Unwritten: write start_era.txt into the isolated replay sandbox')
     p_ad.add_argument('--keys', help='in-emulator script macro e.g. "UP:40,A*10,shot:menu"')
     p_ad.add_argument('--crop', choices=['top', 'bottom', 'both'], default='both')
     p_ad.add_argument('--sheet', action='store_true', default=True)

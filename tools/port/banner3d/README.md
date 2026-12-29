@@ -1,13 +1,13 @@
 # The HOME Menu's animated 3D banner
 
-Vol. III ships as **Pokémon Unwritten** on the HOME Menu. Its [banner builder](../../vol3/home_menu.py)
-uses the [same local Y Legacy image](../../../compat/boundless-vol3/README.md) as the ending.
+Pokémon Unwritten ships with its own **Pokémon Unwritten** HOME Menu presentation. Its [banner builder](../../unwritten/home_menu.py)
+uses the [same local Y Legacy image](../../../compat/unwritten/README.md) as the ending.
 The icon shows a Poké Ball. The banner uses Celebi’s idle motion fitted to the HOME Menu’s joint budget.
-The CIA builder plays the opening 2.95 seconds of “Farewell” from the same Black ROM used for Vol. III.
-Install Rust and Cargo for the [DS audio player](../../vol3/banner-audio/). The first build downloads
+The CIA builder plays the opening 2.95 seconds of “Farewell” from the same Black ROM used for Unwritten.
+Install Rust and Cargo for the [DS audio player](../../unwritten/banner-audio/). The first build downloads
 the locked playback libraries. The sequence, instruments and recorded clip stay local.
 
-Vol. I and II and the stock games use the title screen's **Kyurem** (**Black Kyurem** for Black 2 and Boundless Black 2, **White Kyurem** for
+Boundless Black 2 Vol. I and the stock games use the title screen's **Kyurem** (**Black Kyurem** for Black 2 and Boundless Black 2, **White Kyurem** for
 White 2) and an extruded version emblem. Boundless places Black Kyurem above the title.
 The Boundless title stays centered while Kyurem moves. With a private
 `build/banner3d/kyurem-legacy.json` the banner plays Black Kyurem’s Legacy Y battle

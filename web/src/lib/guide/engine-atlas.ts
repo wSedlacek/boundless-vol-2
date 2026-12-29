@@ -4,9 +4,9 @@ import { STORAGE_KEYS, readStored, writeStored } from '../storage';
 import { aspertiaText } from './aspertia';
 import {
   firstJourneyEncounter,
-  isVol3SuppressedStatic,
+  isUnwrittenSuppressedStatic,
   staticAnchorKey,
-  VOL3_POSTGAME_JOHTO_STATIC_KEYS,
+  UNWRITTEN_POSTGAME_JOHTO_STATIC_KEYS,
 } from '../legendary-encounters';
 import { prepareAtlasChange } from './atlas-options';
 import { showGuideDialog } from '../guide-dialog';
@@ -1427,7 +1427,7 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
     }
     const vk = atlasActiveVar[String(zid)] || String(zid);
     const pins = m.vp && m.vp[vk] ? m.vp[vk] : m.p || [];
-    if (document.documentElement.dataset['edition'] !== 'vol3') {
+    if (document.documentElement.dataset['edition'] !== 'unwritten') {
       return pins;
     }
     if (String(zid) === '427') {
@@ -1599,7 +1599,7 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
     const mapMeta = MAPS_META[String(zid)];
     const pinsHtml = (pinsList || [])
       .map((p, idx) => {
-        if (p.k === 'static' && document.documentElement.dataset['edition'] === 'vol3') {
+        if (p.k === 'static' && document.documentElement.dataset['edition'] === 'unwritten') {
           const anchor = p.ea ?? '';
           const key = staticAnchorKey(anchor);
           const isAct3View = Boolean(
@@ -1608,8 +1608,8 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
           const isCounterpartDragon = String(zid) === '213' && anchor.includes('static-643-0');
           if (
             (!isCounterpartDragon && firstJourneyEncounter(anchor)) ||
-            isVol3SuppressedStatic(anchor) ||
-            (isAct3View && key && VOL3_POSTGAME_JOHTO_STATIC_KEYS.has(key))
+            isUnwrittenSuppressedStatic(anchor) ||
+            (isAct3View && key && UNWRITTEN_POSTGAME_JOHTO_STATIC_KEYS.has(key))
           ) {
             return '';
           }
@@ -3643,7 +3643,7 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
     }
   }
 
-  function scrollToMapTarget(targetId: string): void {
+  function scrollToMapTarget(targetId: string, pageId?: string): void {
     const modal = document.querySelector('#atlas-modal');
     if (isModalOpen(modal)) {
       closeAtlasZoom({ animate: false });
@@ -3658,7 +3658,7 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
         // World Map may already be closed.
       }
     }
-    if (appState.edition === 'vol3' && targetId.startsWith('zone-')) {
+    if (appState.edition === 'unwritten' && targetId.startsWith('zone-')) {
       const activePage = document.querySelector<HTMLElement>('#view-guide')?.dataset['milestone'];
       const remapped = resolveActThreeZoneAnchor(targetId, activePage);
       if (remapped) {
@@ -3675,6 +3675,8 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
     const isBlock =
       targetId.startsWith('zone-') ||
       targetId.startsWith('v3-a3-') ||
+      targetId.startsWith('v3-kanto-') ||
+      targetId.startsWith('v3-sinnoh-') ||
       targetId.startsWith('ch-') ||
       targetId.startsWith('app-') ||
       targetId.startsWith('boss-') ||
@@ -3686,6 +3688,7 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
       centerIfSmall: !isBlock,
       flashClass: 'warp-jump-hi',
       updateHash: true,
+      ...(pageId ? { page: pageId } : null),
     });
   }
 

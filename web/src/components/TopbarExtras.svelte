@@ -4,7 +4,6 @@
   import { STORAGE_KEYS, readStored } from '../lib/storage';
   import TopbarShortcut from '$lib/components/layout/TopbarShortcut.svelte';
   import CloseButton from '$lib/components/ui/button/close-button.svelte';
-  import EditionSwitch from '$lib/components/layout/EditionSwitch.svelte';
   import UiIcon from '$lib/components/layout/UiIcon.svelte';
   import { MediaQuery } from 'svelte/reactivity';
   import * as RadioGroup from '$lib/components/ui/radio-group';
@@ -18,7 +17,7 @@
   import type { GuideLang } from '../lib/i18n';
   import { REF_PAGE_BY_ID, TOOL_PAGE_BY_ID } from '../lib/page-routes';
   import type { ToolPageId } from '../lib/page-routes';
-  import { appState, setGuideEdition } from '../lib/state.svelte';
+  import { appState } from '../lib/state.svelte';
   import { formatGenderSuffix } from '../lib/profile/battle-wire';
   import * as Popover from '$lib/components/ui/popover';
 
@@ -262,12 +261,6 @@
     guideWindow().setGuideView?.(view);
   }
 
-  function selectEdition(ed: 'vol2' | 'vol3') {
-    closePopovers();
-    guideWindow().closeAllTopMenus?.();
-    void setGuideEdition(ed);
-  }
-
   function openPatcher() {
     closePopovers();
     guideWindow().closeAllTopMenus?.();
@@ -442,8 +435,8 @@
         aria-current={appState.view === 'guide' ? 'page' : undefined}
         id="tb-guide-tab"
         onclick={openWalkthrough}
-        title={appState.edition === 'vol3'
-          ? t('nav.vol3Title', 'Vol. 3 Trilogy (Act 1 + Act 2 + Johto, New 3DS Exclusive)')
+        title={appState.edition === 'unwritten'
+          ? t('nav.unwrittenTitle', 'Unwritten Trilogy (Act 1 + Act 2 + Johto, New 3DS Exclusive)')
           : t('nav.vol2Title', 'Vol. 2 Unova & Johto Walkthrough')}
       >
         <UiIcon icon="icon-[lucide--compass]" />
@@ -646,15 +639,6 @@
 </Popover.Root>
 
 {#snippet moreMenuInner()}
-  <!-- Mobile Sheet: Guide Edition Switcher (Vol. 2 / Vol. 3) -->
-  <div class="qx-mob-sec qx-mob-only-sec">
-    <div
-      class="qx-mob-hdr flex items-center justify-between text-2xs font-black tracking-wider uppercase text-muted-foreground py-0 px-0.5"
-    >
-      {t('nav.edition', 'Guide Edition')}
-    </div>
-    <EditionSwitch mobile onSelect={selectEdition} />
-  </div>
   <!-- Mobile Sheet: Quick Tools (LiveSync, Damage Calc, Active Party, 3DS Patcher, All Tools) -->
   <div class="qx-mob-sec qx-mob-only-sec">
     <div
@@ -893,12 +877,12 @@
   >
     <span>{t('footer.title')}</span>
     <Link
-      href="https://vol2.pokebw.dev"
+      href="https://unwritten.pokebw.dev"
       tone="muted"
       underline="hover"
       class="qx-mob-about-dom font-mono font-semibold flex-none text-2xs"
     >
-      vol2.pokebw.dev
+      unwritten.pokebw.dev
     </Link>
   </div>
 {/snippet}
@@ -918,7 +902,7 @@
           />
           <div class="flex flex-col min-w-0">
             <span class="font-mono text-[9.5px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-              {appState.edition === 'vol3' ? 'Boundless Black & White 2 · Vol. III' : 'Boundless Black 2 · Vol. II'}
+              {appState.edition === 'unwritten' ? 'Pokémon Unwritten' : 'Pokémon Unwritten'}
             </span>
             <span class="font-display text-[17px] font-extrabold leading-tight text-foreground truncate">
               Guide Menu

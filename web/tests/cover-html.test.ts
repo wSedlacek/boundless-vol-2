@@ -38,7 +38,7 @@ describe('cover-html', () => {
     expect(COVER_KICKER).toBeTruthy();
     expect(COVER_TITLE_PREFIX).toContain('Boundless Black');
     expect(COVER_SUB).toContain('Aspertia City');
-    expect(coverSrc).toContain('data-guide-page="ch-1"');
+    expect(coverSrc).toContain('data-guide-page="v3-ch-1"');
     expect(coverSrc).toContain('href="/patcher"');
     expect(coverSrc).toContain('href="/features"');
     expect(coverSrc).toContain('href="/dex"');

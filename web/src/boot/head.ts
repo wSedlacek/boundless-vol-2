@@ -48,21 +48,27 @@ function applyPreferences(root: HTMLElement): void {
 
 function applyRoute(root: HTMLElement): void {
   let path = location.pathname.replace(/\/+$/, '') || '/';
-  if (path === '/vol3') {
+  if (path === '/unwritten') {
     path = '/features';
-    history.replaceState(history.state, '', path + location.search + '#features-vol3');
+    history.replaceState(history.state, '', path + location.search + '#features-unwritten');
   }
   const page = path.split('/').find(Boolean) ?? '';
   const hash = location.hash.slice(1);
-  const chapter = /^\/guide\/(vol[23])\/([^/]+)$/.exec(path);
-  if (chapter?.[1] && chapter[2]) {
-    root.dataset['edition'] = chapter[1];
-    root.dataset['bootSection'] = chapter[2].replace(/^bw1-/, 'v3-ch-');
+  const chapter = /^\/guide\/(unwritten)\/([^/]+)$/.exec(path);
+  root.dataset['edition'] = 'unwritten';
+  if (chapter?.[2]) {
+    root.dataset['bootSection'] = chapter[2]
+      .replace(/^bw1-/, 'v3-ch-')
+      .replace(/^act3-/, 'v3-a3-')
+      .replace(/^kanto$/, 'v3-kanto-1')
+      .replace(/^kanto-/, 'v3-kanto-')
+      .replace(/^sinnoh$/, 'v3-sinnoh-1')
+      .replace(/^sinnoh-/, 'v3-sinnoh-');
   }
   if (path === '/tools/sync') {
     root.dataset['syncBoot'] = '1';
     try {
-      const profile = JSON.parse(localStorage.getItem('bb2_vol2_profile_v1') ?? 'null');
+      const profile = JSON.parse(localStorage.getItem('unwritten_profile_v1') ?? 'null');
       if (profile?.source === 'save' || profile?.source === 'livesync') {
         root.dataset['hasTrainer'] = '';
       }

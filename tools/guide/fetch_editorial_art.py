@@ -83,6 +83,16 @@ EDITORIAL_ART_MANIFEST: tuple[tuple[str, int], ...] = (
     ("scizor", 212),
     ("gengar", 94),
     ("kingdra", 230),
+    # Kanto & Sinnoh Chapter Key Art
+    ("starmie", 121),
+    ("alakazam", 65),
+    ("arcanine", 59),
+    ("cranidos", 408),
+    ("roserade", 407),
+    ("mawile", 303),
+    ("glalie", 362),
+    ("raichu", 26),
+    ("weavile", 461),
     # Legendaries, Mythicals, Ultra Beasts, Paradox & Special Forms (Gen 1-9)
     ("articuno", 144),
     ("zapdos", 145),
@@ -299,7 +309,7 @@ def download_png(art_id: int, timeout: float = 30.0) -> bytes:
     url = BASE_ARTWORK_URL.format(art_id=art_id)
     request = urllib.request.Request(
         url,
-        headers={"User-Agent": "boundless-vol-2-editorial-art-fetcher/1.0"},
+        headers={"User-Agent": "pokemon-unwritten-editorial-art-fetcher/1.0"},
     )
     last_error: Exception | None = None
     for _ in range(3):

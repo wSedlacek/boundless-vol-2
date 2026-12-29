@@ -8,6 +8,6 @@ Pure, freestanding C modules compiled into **both** the NDS ARM9 payload (`nds/M
 - `ow_interact.h` — Overworld encounter interaction rules.
 - `jukebox_catalog.h` — In-Game Jukebox tracks and categories.
 
-Vol. III compiles the same files through `compat/boundless-b2/`.
+Unwritten compiles the same files through `compat/boundless-b2/`.
 
 Keep NDS-only `.ai_vm` section attributes guarded with `#if defined(__arm__) && !defined(SDK_PORT_3DS)` so 3DS `devkitARM` builds place functions in standard `.text`.

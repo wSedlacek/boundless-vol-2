@@ -1,6 +1,6 @@
 # Tracked ROM hacks — full statistics & synthesis report
 
-Generated 2026-12-15 from `research/romhack_analysis.sqlite` (rebuilt via ingest scripts in this worktree), Boundless Vol. II `data/vol2/` specs, and documentary notes. Machine-readable twin: [tracked_hacks_stats.json](tracked_hacks_stats.json). Re-run: `PYTHONPATH=. python3 research/scripts/analyze_tracked_hacks.py`.
+Generated 2026-12-15 from `research/romhack_analysis.sqlite` (rebuilt via ingest scripts in this worktree), Boundless Vol. II `data/unwritten/base/` specs, and documentary notes. Machine-readable twin: [tracked_hacks_stats.json](tracked_hacks_stats.json). Re-run: `PYTHONPATH=. python3 research/scripts/analyze_tracked_hacks.py`.
 
 ## Executive summary
 

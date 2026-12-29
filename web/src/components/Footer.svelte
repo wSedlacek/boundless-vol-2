@@ -39,11 +39,7 @@
             <svg class="ui-ic" aria-hidden="true"><use href="#ic-brand" /></svg>
           </span>
           <div class="ft-brand-titles">
-            <span class="ft-kicker">
-              {appState.edition === 'vol3'
-                ? 'Pokémon Boundless Black & White 2 Vol. III'
-                : 'Pokémon Boundless Black 2 Vol. II'}
-            </span>
+            <span class="ft-kicker">Pokémon Unwritten</span>
             <strong class="ft-title">{t('footer.title')}</strong>
           </div>
         </div>
@@ -128,8 +124,8 @@
           {t('bug.title')}
         </Button>
         <Separator orientation="vertical" class="ft-sep h-3.5" />
-        <Link href="https://vol2.pokebw.dev" tone="muted" underline="hover" class="ft-domain text-xs">
-          vol2.pokebw.dev
+        <Link href="https://unwritten.pokebw.dev" tone="muted" underline="hover" class="ft-domain text-xs">
+          unwritten.pokebw.dev
         </Link>
       </div>
     </div>

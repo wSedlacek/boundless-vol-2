@@ -7,7 +7,7 @@ import type { AbilityRow, DexEntry, GuideMeta, ItemRow, MapMeta, MoveRow, TmRow,
 import type { TutorsDataset, WorldMapDataset } from './extras-data';
 import { cleanTrainerName, cleanTrainerRole } from './trainer-dossier';
 import { isLangPackLoaded, lookupInstantTranslation } from './i18n-content';
-import { buildVol3SearchRecords } from './vol3-lookup';
+import { buildUnwrittenSearchRecords } from './unwritten-lookup';
 
 export type SearchCategory = 'all' | 'pokemon' | 'move' | 'item' | 'ability' | 'trainer' | 'location' | 'section';
 
@@ -615,37 +615,65 @@ function buildStaticGuideEntries(
   });
   pushSection({
     uid: 'sec:features',
-    title: 'Vol. I, Vol. II, Vol. III & New 3DS Features',
-    subtitle: 'Compare the 16 badges of Vol. II with the 24 badges of the Vol. III trilogy',
+    title: 'Vol. I, Unwritten & New 3DS Features',
+    subtitle: 'Compare Base Boundless Black 2, Vol. I, Pokémon Unwritten (5 regions), and the New 3DS port',
     badge: 'Guide',
     badgeTone: 'sky',
     keywords:
-      'features why play johto campaign vol1 vol2 vol3 trilogy vol. iii vol. i vol. ii enhanced layer ui improvements qol portable pc dexnav battle scan nuzlocke difficulty easy normal challenge level cap mega evolve touch hex following pokemon ost instant ui quick save bag auto-sort themes hilbert hilda overworld encounters strategy pokedex livesync patcher 3ds cia widescreen 60fps stereo zl fast forward xbrz boundless black 2 magickappy foundation every feature',
+      'features why play johto kanto sinnoh campaign vol1 unwritten trilogy vol. i enhanced layer ui improvements qol portable pc dexnav battle scan nuzlocke difficulty easy normal challenge level cap mega evolve touch hex following pokemon ost instant ui quick save bag auto-sort themes hilbert hilda overworld encounters strategy pokedex livesync patcher 3ds cia widescreen 60fps stereo zl fast forward xbrz boundless black 2 magickappy foundation every feature',
     codes: ['features', 'whats new', 'changelog', 'qol', '3ds'],
     iconId: 'sparkle',
     boost: 23,
     action: { kind: 'view', view: 'features' },
   });
-  if (edition === 'vol3') {
+  if (edition === 'unwritten') {
     pushSection({
-      uid: 'sec:vol3',
-      title: 'Boundless Vol. 3: 3-Act Trilogy Walkthrough (Act 1 + Act 2 + Johto)',
-      subtitle: 'Hilbert’s journey, Rosa’s journey two years later, and their reunion in Johto',
-      badge: 'Vol. 3',
+      uid: 'sec:unwritten',
+      title: 'Pokémon Unwritten: Complete Walkthrough (Unova, Johto, Kanto & Sinnoh)',
+      subtitle: 'Act I Hilbert, Act II Rosa, Act III Johto, Connected Kanto, and Sinnoh Post Game',
+      badge: 'Unwritten',
       badgeTone: 'emerald',
       keywords:
-        'vol3 volume 3 trilogy bw1 black 1 hilbert hilda timeskip legacy vault pc boxes desert resort ancient key stone scolipite ecological succession route diffs burgh elesa clay skyla brycen drayden ghetsis reshiram 3ds exclusive',
-      codes: ['vol3', 'bw1', 'trilogy'],
+        'unwritten trilogy bw1 black 1 hilbert hilda timeskip pc boxes desert resort ancient key stone scolipite ecological succession route diffs burgh elesa clay skyla brycen drayden ghetsis reshiram kanto sinnoh 3ds exclusive',
+      codes: ['unwritten', 'bw1', 'trilogy'],
       iconId: 'sparkle',
       boost: 23,
       action: { kind: 'view', view: 'guide', anchor: 'v3-ch-1' },
     });
-    for (const v3 of buildVol3SearchRecords()) {
+    pushSection({
+      uid: 'sec:kanto',
+      title: 'Kanto · Eight Gyms & Cerulean Cave',
+      subtitle:
+        'Post Game Kanto: Brock, Misty, Lt. Surge, Erika, Janine, Sabrina, Blaine, Blue, 53 routes & 26 grottos',
+      badge: 'Post Game',
+      badgeTone: 'red',
+      keywords:
+        'kanto postgame pewter cerulean vermilion celadon fuchsia saffron seafoam viridian brock misty lt surge erika janine sabrina blaine blue mewtwo cerulean cave grottos',
+      codes: ['kanto', 'cerulean', 'blue'],
+      iconId: 'sparkle',
+      boost: 22,
+      action: { kind: 'view', view: 'guide', anchor: 'v3-kanto-1' },
+    });
+    pushSection({
+      uid: 'sec:sinnoh',
+      title: 'Sinnoh · Twinleaf to Battle Zone',
+      subtitle:
+        'Platinum Reforged in Unwritten: 8 Gyms, Distortion World, Cynthia, 5 Battle Frontier facilities & 18 legends',
+      badge: 'Post Game',
+      badgeTone: 'violet',
+      keywords:
+        'sinnoh platinum twinleaf oreburgh eterna hearthome veilstone pastoria canalave snowpoint sunyshore roark gardenia fantina maylene crasher wake byron candice volkner aaron bertha flint lucian cynthia cyrus distortion world giratina dialga palkia arceus battle frontier stark mountain heatran',
+      codes: ['sinnoh', 'platinum', 'cynthia', 'frontier'],
+      iconId: 'sparkle',
+      boost: 22,
+      action: { kind: 'view', view: 'guide', anchor: 'v3-sinnoh-1' },
+    });
+    for (const v3 of buildUnwrittenSearchRecords()) {
       pushSection({
         uid: v3.uid,
         title: v3.title,
         subtitle: v3.subtitle,
-        badge: 'Vol. 3',
+        badge: 'Unwritten',
         badgeTone: 'emerald',
         keywords: v3.keywords,
         codes: [...v3.codes],
@@ -657,7 +685,7 @@ function buildStaticGuideEntries(
   }
   pushSection({
     uid: 'sec:methodology',
-    title: 'Vol. II Methodology',
+    title: 'Pokémon Unwritten Methodology',
     subtitle: 'How routes prepare you for Gym battles, how teams are built and how we check for fair answers',
     badge: 'Guide',
     badgeTone: 'sky',
@@ -675,7 +703,7 @@ function buildStaticGuideEntries(
     badge: 'Guide',
     badgeTone: 'amber',
     keywords:
-      'credits attribution sources license fan project disclaimer nintendo pokemon ai claude openai gpt sol astra codex gemini neon grok qwen3 apple foundation models pokeapi heartfelt gold trinsic64 platinum reforged smoldice anvil griseous platinum logdog2325 sinnoh unbound skeli tanstack lucide playwright vitest magickappy b4ya b4yaa livesync live sync autosync auto sync profile living dex landeel community guide shiny hunt obs overlay move tutors zone explorer android ios ost definitive collection charizardmt deluxe edition jukebox dialogue 3ds boundless-vol-2 3ds_port pokebw2 ezequiel gabesud0 pokeplatinum unowncollectables frigate xbrz makerom bannertool pycgfx devkitpro pret cascade white drayano legacy buffel saft radical red research inspiration',
+      'credits attribution sources license fan project disclaimer nintendo pokemon ai claude openai gpt sol astra codex gemini neon grok qwen3 apple foundation models pokeapi heartfelt gold trinsic64 platinum reforged smoldice anvil griseous platinum logdog2325 sinnoh unbound skeli tanstack lucide playwright vitest magickappy b4ya b4yaa livesync live sync autosync auto sync profile living dex landeel community guide shiny hunt obs overlay move tutors zone explorer android ios ost definitive collection charizardmt deluxe edition jukebox dialogue 3ds pokemon-unwritten 3ds_port pokebw2 ezequiel gabesud0 pokeplatinum unowncollectables frigate xbrz makerom bannertool pycgfx devkitpro pret cascade white drayano legacy buffel saft radical red research inspiration',
     codes: ['credits', 'about'],
     iconId: 'ribbon',
     boost: 20,
@@ -848,7 +876,7 @@ function buildStaticGuideEntries(
     },
     'app-moves': {
       title: 'Appendix D  -  Complete Moves Directory',
-      subtitle: 'Filterable table of all moves with BP, Acc, PP, category & Vol. II changes',
+      subtitle: 'Filterable table of all moves with BP, Acc, PP, category & Unwritten changes',
       badge: 'Appendix D',
       keywords: 'moves directory table attack power accuracy pp status physical special',
       iconId: 'bolt',
@@ -1004,7 +1032,7 @@ export function buildUniversalSearchIndex(input: SearchBuildInput): Array<Search
   }
 
   // Build TM/HM location lookups from ITEMS_DB (and MAPS_META pins as fallback) so TM search results always show exact pickup/mart/gym sources.
-  const { items, locations } = campaignItems(input.itemsDb || {}, input.edition ?? 'vol2');
+  const { items, locations } = campaignItems(input.itemsDb || {}, input.edition ?? 'unwritten');
   function itemSources(key: string, row: ItemRow) {
     const base = Array.isArray(row[4]) ? row[4].map(String) : [];
     const pickups = locations.get(key);
@@ -1076,7 +1104,7 @@ export function buildUniversalSearchIndex(input: SearchBuildInput): Array<Search
   }
 
   // 1. Guide Sections & Companion Tools
-  entries.push(...buildStaticGuideEntries(input.edition ?? 'vol2', input.guideSections, input.refSections));
+  entries.push(...buildStaticGuideEntries(input.edition ?? 'unwritten', input.guideSections, input.refSections));
 
   // 2. Pokémon (DEX_IDX or DEX)
   for (const p of input.dexList || []) {
@@ -1165,7 +1193,7 @@ export function buildUniversalSearchIndex(input: SearchBuildInput): Array<Search
     const mid = Number(midStr);
     const [nm, tp, cat, bp, acc, pp, desc, rxNote, tmField] = mv;
     const tmCode = String(
-      tmField || (input.edition === 'vol3' && hiddenMachine(mid)) || moveToTm.get(mid) || '',
+      tmField || (input.edition === 'unwritten' && hiddenMachine(mid)) || moveToTm.get(mid) || '',
     ).trim();
     const tutor = moveToTutor.get(mid);
     const typeName = types[tp] || 'Normal';

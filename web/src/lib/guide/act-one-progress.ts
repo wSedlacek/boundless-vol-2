@@ -1,19 +1,24 @@
-import { bossAnchorId, staticAnchorId } from '../vol3-anchors';
+import { bossAnchorId, staticAnchorId } from '../unwritten-anchors';
 import {
-  VOL3_HILBERT_CHAPTERS,
-  cleanVol3DisplayName,
-  getVol3AreaTrainers,
-  getVol3LandmarkWorld,
-  getVol3SpeciesMeta,
-  getVol3BossEditorial,
-} from '../vol3-walkthrough';
-import type { Vol3PickupItem, Vol3HiddenItem, Vol3WorldTrainer, Vol3MapPin } from '../vol3-walkthrough';
+  UNWRITTEN_HILBERT_CHAPTERS,
+  cleanUnwrittenDisplayName,
+  getUnwrittenAreaTrainers,
+  getUnwrittenLandmarkWorld,
+  getUnwrittenSpeciesMeta,
+  getUnwrittenBossEditorial,
+} from '../unwritten-walkthrough';
+import type {
+  UnwrittenPickupItem,
+  UnwrittenHiddenItem,
+  UnwrittenWorldTrainer,
+  UnwrittenMapPin,
+} from '../unwritten-walkthrough';
 import type { TrackerCategoryKey } from './tracker';
 
 export function pickupKey(
   place: string,
-  item: Vol3PickupItem | Vol3HiddenItem,
-  group: readonly (Vol3PickupItem | Vol3HiddenItem)[],
+  item: UnwrittenPickupItem | UnwrittenHiddenItem,
+  group: readonly (UnwrittenPickupItem | UnwrittenHiddenItem)[],
 ) {
   const key = 'label' in item ? `v3it:${place}:${item.label}` : `v3hi:${place}:${item.name}`;
   const matching = group.filter((other) => other.itemKey === item.itemKey);
@@ -22,7 +27,7 @@ export function pickupKey(
 }
 
 const giftKeys = new Map(
-  VOL3_HILBERT_CHAPTERS.flatMap((ch) =>
+  UNWRITTEN_HILBERT_CHAPTERS.flatMap((ch) =>
     (ch.editorial.gifts ?? []).map(
       (gift) => [gift.id, gift.species.length > 1 ? `gift:choice:${gift.id}` : `ev:${gift.id}`] as const,
     ),
@@ -30,16 +35,16 @@ const giftKeys = new Map(
 );
 
 const staticKeys = new Map(
-  VOL3_HILBERT_CHAPTERS.flatMap((ch) =>
-    ch.statics.map(({ species }) => [staticAnchorId(species), `mon:${getVol3SpeciesMeta(species)?.i}`] as const),
+  UNWRITTEN_HILBERT_CHAPTERS.flatMap((ch) =>
+    ch.statics.map(({ species }) => [staticAnchorId(species), `mon:${getUnwrittenSpeciesMeta(species)?.i}`] as const),
   ),
 );
 
 export function actOnePinKey(
-  pin: Vol3MapPin,
+  pin: UnwrittenMapPin,
   place: string,
-  items: readonly Vol3PickupItem[],
-  hidden: readonly Vol3HiddenItem[],
+  items: readonly UnwrittenPickupItem[],
+  hidden: readonly UnwrittenHiddenItem[],
 ) {
   if (pin.k === 'gift' || pin.k === 'trade') {
     return giftKeys.get(pin.th ?? '');
@@ -62,9 +67,9 @@ export function actOneKeys() {
   const keys = new Map<string, TrackerCategoryKey>();
   function area(
     place: string,
-    items: readonly Vol3PickupItem[],
-    hidden: readonly Vol3HiddenItem[],
-    trainers: readonly Vol3WorldTrainer[],
+    items: readonly UnwrittenPickupItem[],
+    hidden: readonly UnwrittenHiddenItem[],
+    trainers: readonly UnwrittenWorldTrainer[],
   ) {
     for (const item of [...items, ...hidden]) {
       const key = pickupKey(place, item, 'label' in item ? items : hidden);
@@ -77,7 +82,7 @@ export function actOneKeys() {
       keys.set(`v3tr:${tr.tid}`, 'tr');
     }
   }
-  for (const ch of VOL3_HILBERT_CHAPTERS) {
+  for (const ch of UNWRITTEN_HILBERT_CHAPTERS) {
     for (const { machine } of ch.editorial.stages) {
       if (machine?.key.startsWith('hm')) {
         const key = 'v3hm:' + machine.key;
@@ -96,10 +101,10 @@ export function actOneKeys() {
       }
     }
     for (const route of ch.routes) {
-      area(cleanVol3DisplayName(route.name), route.items, route.hidden, getVol3AreaTrainers(route.name));
+      area(cleanUnwrittenDisplayName(route.name), route.items, route.hidden, getUnwrittenAreaTrainers(route.name));
     }
     for (const place of ch.editorial.landmarks) {
-      const world = getVol3LandmarkWorld(place.id);
+      const world = getUnwrittenLandmarkWorld(place.id);
       if (world) {
         area(place.name, world.items, world.hidden, world.trainers);
       }
@@ -109,11 +114,11 @@ export function actOneKeys() {
 }
 
 export function actOneBadges() {
-  return VOL3_HILBERT_CHAPTERS.flatMap((ch) =>
+  return UNWRITTEN_HILBERT_CHAPTERS.flatMap((ch) =>
     ch.mainBosses
       .filter((boss) => boss.id.startsWith('bw1_gym'))
       .map((boss) => {
-        const meta = getVol3BossEditorial(boss.id);
+        const meta = getUnwrittenBossEditorial(boss.id);
         if (!meta) {
           throw new Error(boss.id);
         }

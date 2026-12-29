@@ -32,7 +32,7 @@ def guide_notices(directory: Path) -> Iterator[str]:
 
 def write_notices(directory: Path, *, guide: bool = False) -> None:
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
-    repo = os.environ.get("GITHUB_REPOSITORY", "wSedlacek/boundless-vol-2")
+    repo = os.environ.get("GITHUB_REPOSITORY", "wSedlacek/pokemon-unwritten")
     source = os.environ.get("BOUNDLESS_SOURCE_URL") or f"https://github.com/{repo}/tree/{revision}"
     dirty = subprocess.check_output(
         ["git", "status", "--porcelain", "--ignore-submodules=untracked"], cwd=ROOT

@@ -1,4 +1,4 @@
-"""ROM-free unit tests for tools/vol3/hgss_to_bw2_map.py."""
+"""ROM-free unit tests for tools/unwritten/hgss_to_bw2_map.py."""
 from __future__ import annotations
 
 import math
@@ -12,9 +12,9 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tools.vol3 import apply_heartfelt_maps as applier  # noqa: E402
-from tools.vol3 import import_sinnoh_maps as sinnoh
-from tools.vol3 import hgss_to_bw2_map as conv  # noqa: E402
+from tools.unwritten import apply_heartfelt_maps as applier  # noqa: E402
+from tools.unwritten import import_sinnoh_maps as sinnoh
+from tools.unwritten import hgss_to_bw2_map as conv  # noqa: E402
 
 
 # ---------------------------------------------------------------------------

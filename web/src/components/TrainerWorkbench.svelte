@@ -185,7 +185,7 @@
     loading = true;
     try {
       const [data] = await Promise.all([
-        import('../../../data/vol2/trainers_routes.json'),
+        import('../../../data/unwritten/base/trainers_routes.json'),
         ensureCoreLoaded(),
         ensureDexLoaded(),
       ]);
@@ -463,7 +463,7 @@
     </Label>
     <Button variant="outline" size="sm" class="mt-2" onclick={() => restore(paste)}>Load JSON</Button>
     <p class="mt-2 text-xs text-muted-foreground">
-      Run tools/validate_vol2.py --check-route FILE to check learnsets and progression before submitting.
+      Run tools/unwritten/validate_base.py --check-route FILE to check learnsets and progression before submitting.
     </p>
   {/if}
   <p role="status" class="mt-2 text-xs text-muted-foreground">{status}</p>

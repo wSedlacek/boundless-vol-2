@@ -21,7 +21,7 @@ ROM_SPECIES_VANILLA_LAST = 649
 ROM_SPECIES_EXT_FIRST = 710
 ROM_SPECIES_EXT_LAST = 1085
 
-POKEDEX_ENTRIES = Path(__file__).resolve().parents[1] / 'data/vol2/pokedex_entries.json'
+POKEDEX_ENTRIES = Path(__file__).resolve().parents[1] / 'data/unwritten/base/pokedex_entries.json'
 
 
 class SpeciesIds:

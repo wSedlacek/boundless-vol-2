@@ -14,20 +14,20 @@ if str(ROOT) not in sys.path:
 
 from research.scripts.analyze_difficulty import (HAZARD_MOVES, OFFENSIVE_ITEMS, PIVOT_MOVES,
                                          PRIORITY_MOVES, SPEED_CTRL, SURVIVAL_ITEMS)
-from tools.vol2.vol2_lib import (_challenge_tier_params, _easy_tier_params, _normal_tier_params,
+from tools.unwritten.base_lib import (_challenge_tier_params, _easy_tier_params, _normal_tier_params,
                                    classify_trainer_tier)
-from tools.vol2.team_design import challenge_roster
-from tools.vol3.teams import campaign_trainers
+from tools.unwritten.team_design import challenge_roster
+from tools.unwritten.teams import campaign_trainers
 
 OUT = ROOT / 'research/snapshots/methodology_snapshot.json'
 
 
 def read(name):
-    return json.loads((ROOT / 'data/vol2' / (name + '.json')).read_text())
+    return json.loads((ROOT / 'data/unwritten/base' / (name + '.json')).read_text())
 
 
-def read_vol3(name):
-    return json.loads((ROOT / 'data/vol3' / (name + '.json')).read_text())
+def read_unwritten(name):
+    return json.loads((ROOT / 'data/unwritten' / (name + '.json')).read_text())
 
 
 def published(text, heading, size):
@@ -64,7 +64,7 @@ def metrics(teams, bosses):
 
 
 def vol2_species():
-    guide = (ROOT / 'docs/vol2/POKEMON_CHANGES.md').read_text().split('## 4. Complete Rebalanced')[1]
+    guide = (ROOT / 'docs/unwritten/reference/POKEMON_CHANGES.md').read_text().split('## 4. Complete Rebalanced')[1]
     for line in guide.splitlines():
         if '| Black 2 |' not in line or '(Form ' in line:
             continue
@@ -99,7 +99,7 @@ def extract_base(route_ids, boss_ids, vanilla):
     """Extract Layer 1 aggregates once. The web build and documentation checks need no ROM."""
     import ndspy.narc
     import ndspy.rom
-    from tools.vol2.vol2_lib import (BASE_ENHANCED_ROM, BB2Lookup, TYPES, _read_ls_pairs,
+    from tools.unwritten.base_lib import (BASE_ENHANCED_ROM, BB2Lookup, TYPES, _read_ls_pairs,
                                  personal_index_for, read_personal)
 
     path = ROOT / BASE_ENHANCED_ROM
@@ -149,10 +149,10 @@ def extract_base(route_ids, boss_ids, vanilla):
 
 
 def build(refresh_base=False):
-    source = (ROOT / 'docs/vol2/DIFFICULTY_ANATOMY.md').read_text()
+    source = (ROOT / 'docs/unwritten/reference/DIFFICULTY_ANATOMY.md').read_text()
     routes = published(source, '### A. "Route Tax"', 7)
     bosses = published(source, '### B. Milestone Action Economy', 7)
-    study = (ROOT / 'docs/vol2/VOL2_PHILOSOPHY.md').read_text().split('### Core Synthesis')[0]
+    study = (ROOT / 'docs/unwritten/reference/DESIGN_PHILOSOPHY.md').read_text().split('### Core Synthesis')[0]
     groups = []
     for line in study.splitlines():
         if line.startswith('| **'):
@@ -191,13 +191,13 @@ def build(refresh_base=False):
         routes.insert(0, dict(name=label, values=metrics([party(t) for t in active], False)))
         bosses.insert(0, dict(name=label, values=metrics(teams, True)))
 
-    # Vol. III trilogy metrics: 974 matched Act II/III route teams + all 76 trilogy milestones (14 Act I + 62 Act II/III).
+    # Unwritten trilogy metrics: 974 matched Act II/III route teams + all 76 trilogy milestones (14 Act I + 62 Act II/III).
     v3_trainers = campaign_trainers()
-    v3_bw1 = read_vol3('bw1_trainers')
-    v3_cur = read_vol3('curriculum')
-    v3_lc = read_vol3('level_curve')
-    v3_enc = read_vol3('bw1_encounters')
-    v3_johto = read_vol3('johto_trilogy_overlay')
+    v3_bw1 = read_unwritten('bw1_trainers')
+    v3_cur = read_unwritten('curriculum')
+    v3_lc = read_unwritten('level_curve')
+    v3_enc = read_unwritten('bw1_encounters')
+    v3_johto = read_unwritten('johto_trilogy_overlay')
     v3_bw1_by_id = {int(b['bw1_trainer_id']): b for b in v3_bw1['boss_overrides']}
     v3_act1_primary = [m['bw1_trainer_ids'][0] for m in v3_cur['milestones']]
 
@@ -220,7 +220,7 @@ def build(refresh_base=False):
         v3_act1_teams = [bw1_party(v3_bw1_by_id[tid], mode) for tid in v3_act1_primary]
         v3_act23_teams = [v3_party(v3_trainers[i], mode) for i in boss_ids[mode]]
         v3_bosses_62[mode] = metrics(v3_act23_teams, True)
-        label = 'Vol. III · ' + mode
+        label = 'Unwritten · ' + mode
         routes.insert(2 + offset, dict(name=label, values=metrics(v3_route_teams, False)))
         bosses.insert(2 + offset, dict(name=label, values=metrics(v3_act1_teams + v3_act23_teams, True)))
 
@@ -386,7 +386,7 @@ def build(refresh_base=False):
             losses.append(1 - math.prod(1 - p for k, p in rolls.items() if k != best))
         gym_floors.append(dict(name=gname, full=round(min(fulls) * 100, 1), afterLoss=round(min(losses) * 100, 1)))
 
-    # 5. Live Battle AI & Vol. III trilogy summary snapshots.
+    # 5. Live Battle AI & Unwritten trilogy summary snapshots.
     v2_all_mons = [m for t in trainers.values() for m in t['pokemon']]
     v3_act23_mons = [m for t in v3_trainers.values() for m in t['pokemon']]
     v3_bw1_mons = [p for b in v3_bw1['boss_overrides'] for p in b['roster']]
@@ -395,9 +395,9 @@ def build(refresh_base=False):
         vol2Pokemon=len(v2_all_mons),
         vol2FocusSash=sum(1 for m in v2_all_mons if m.get('item') == 'Focus Sash'),
         vol2Sturdy=sum(1 for m in v2_all_mons if m.get('ability') == 'Sturdy'),
-        vol3Trainers=len(v3_trainers) + len(v3_bw1['boss_overrides']),
-        vol3Pokemon=len(v3_act23_mons) + len(v3_bw1_mons),
-        vol3FocusSash=(sum(1 for m in v3_act23_mons if m.get('item') == 'Focus Sash')
+        unwrittenTrainers=len(v3_trainers) + len(v3_bw1['boss_overrides']),
+        unwrittenPokemon=len(v3_act23_mons) + len(v3_bw1_mons),
+        unwrittenFocusSash=(sum(1 for m in v3_act23_mons if m.get('item') == 'Focus Sash')
                        + sum(1 for p in v3_bw1_mons if p.get('item_name') == 'Focus Sash')),
     )
 
@@ -414,7 +414,7 @@ def build(refresh_base=False):
         sl = [m for t in rs for m in t['pokemon']]
         v3_regions.append(dict(name=reg_name, trainers=len(rs), slots=len(sl),
                                items=sum(1 for m in sl if m.get('item'))))
-    vol3_summary = dict(
+    unwritten_summary = dict(
         milestones=len(v3_cur['milestones']) + len(milestones),
         act1Milestones=len(v3_cur['milestones']),
         act23Milestones=len(milestones),
@@ -452,7 +452,7 @@ def build(refresh_base=False):
         ],
     )
 
-    return dict(vol1=enhanced, vol2=species_sample(base['species'], 'Vol. II & III', vol2_species()), vol3=vol3_summary,
+    return dict(vol1=enhanced, vol2=species_sample(base['species'], 'Vol. II & Unwritten', vol2_species()), unwritten=unwritten_summary,
                 aiCounts=ai_counts, routes=routes, bosses=bosses, groups=groups, gyms=gyms[::-1], seasons=seasons,
                 examples=examples, changes=changes, learn=counts, moves=len(moves), species=len(species['species']),
                 evolutions=len(species['evolutions']), locations=len(enc_locs),

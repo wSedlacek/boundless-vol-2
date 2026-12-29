@@ -3525,7 +3525,7 @@ index 11a0e511c7..523b300d51 100644
  static BOOL loadAllItemText(VM *vm, FieldScriptEnv *env, WordSetLoadFunction load);
  static BOOL loadAllPkmNameText(VM *vm, FieldScriptEnv *env, WordSetLoadFunction load);
 diff --git a/src/field/script/script_command_work.c b/src/field/script/script_command_work.c
-index f045c0cb61..0da8c19633 100644
+index f045c0cb61..635d37e606 100644
 --- a/src/field/script/script_command_work.c
 +++ b/src/field/script/script_command_work.c
 @@ -243,11 +243,37 @@ void InitListMenu(FieldScriptEnv *env, u16 x, u16 y, u16 cursor, u16 flags, u32
@@ -3603,7 +3603,7 @@ index f045c0cb61..0da8c19633 100644
 -    rows = count > 6 ? 6 : count;
 -    scrolls = count > 6 ? TRUE : FALSE;
 +#if defined(SDK_PORT_3DS)
-+    // Auto FF and Vol. III's trainer switch take this menu past six rows; eight still clear the message window.
++    // Auto FF and Unwritten's trainer switch take this menu past six rows; eight still clear the message window.
 +    if (ScriptWork_GetSCRID(FieldScriptEnv_GetScriptWork(env)) == BB2_SELECT_QUICK_MENU_SCRID && count <= 8) {
 +        request.maxShown = count;
 +    }

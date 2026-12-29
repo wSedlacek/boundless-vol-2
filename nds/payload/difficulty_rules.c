@@ -45,7 +45,7 @@ static uint32_t bb2_get_tr3d_count(void) {
     return (uint32_t)s_tr3d_count;
 }
 
-uint32_t bb2_is_vol2_layer(void) {
+uint32_t bb2_is_unwritten_base_layer(void) {
     return bb2_get_tr3d_count() > 0u;
 }
 
@@ -58,13 +58,13 @@ static uint32_t count_johto_badges(void* ev) {
 }
 
 // Vol. II Johto smooth +2 ladder: Chuck 66 -> Jasmine 68 -> Morty 70 -> Falkner 72 -> Bugsy 74 -> Pryce 76 -> Whitney 78 -> Clair & Radio Tower 80 -> Act III / Lance 90
-static const uint8_t kJohtoVol2Caps[9] = { 66u, 68u, 70u, 72u, 74u, 76u, 78u, 80u, 90u };
+static const uint8_t kJohtoBaseCaps[9] = { 66u, 68u, 70u, 72u, 74u, 76u, 78u, 80u, 90u };
 
 __attribute__((used))
 uint32_t c_hook_get_difficulty_level_cap(void) {
     uint32_t diff = bb2_get_difficulty_mode();
     if (diff == 0u) return 0u; // Easy Mode: level caps OFF
-    if (!bb2_is_vol2_layer()) {
+    if (!bb2_is_unwritten_base_layer()) {
         // Vol. I keeps Base Boundless Black 2 v1.1.0 level caps verbatim (no Johto cap override).
         return B2_GetActiveLevelCap();
     }
@@ -78,7 +78,7 @@ uint32_t c_hook_get_difficulty_level_cap(void) {
         if (B2_EventWork_CheckFlag(ev, 0x352Bu)) return 95u;
         uint32_t jb = count_johto_badges(ev);
         // Normal & Challenge share the exact same player cap (66..80, VR 87, Lance 90) so Challenge +4 enemy bonus levels stay above the cap!
-        uint32_t jcap = (uint32_t)kJohtoVol2Caps[jb];
+        uint32_t jcap = (uint32_t)kJohtoBaseCaps[jb];
         // Work 0x5182 >= 1 = Johto Victory Road Silver #3 (tr_1260, Ace Lv 88) defeated -> Indigo Plateau cap 90!
         if (jb >= 8u) {
             uint16_t* vr_done = B2_EventWork_GetWorkPtr(ev, 0x5182u);
@@ -107,7 +107,7 @@ uint32_t c_hook_clamp_battle_exp_edge(uint8_t* btlMon, uint32_t paramId, uint32_
     if (cap == 0u || cap >= 100u) {
         return level;
     }
-    uint32_t edge = bb2_is_vol2_layer();
+    uint32_t edge = bb2_is_unwritten_base_layer();
     if (level >= cap + edge) {
         return 100u;
     }
@@ -132,7 +132,7 @@ uint32_t c_hook_clamp_exp_at_level_edge(uint32_t species, uint32_t form, uint32_
     if (cap == 0u || cap >= 100u) {
         return targetExp;
     }
-    uint32_t edge = bb2_is_vol2_layer();
+    uint32_t edge = bb2_is_unwritten_base_layer();
     uint32_t capExp = B2_PML_UtilGetPkmLvExp(species, form, cap + edge) - edge;
     uint32_t curExp = *(uint32_t*)(pkm + 0x08u);
     uint32_t ceilExp = (curExp > capExp) ? curExp : capExp;
@@ -199,7 +199,7 @@ void c_hook_trainer_party_difficulty(uint32_t trainerId, void* pokeParty, uint32
         // Columns: { lo_tid, hi_tid, base_cap } for every Chapter 12 (Act II, 3..7 Johto Badges) trainer.
         // Excludes Act I (0..2 badges: Chuck/Jasmine/Morty/Olivine/Cianwood/Ecruteak/Silver #1/Lyra #1)
         // and Act III (8+ badges: Route 26/27/Dragon's Den 1187..1201, Lysandre 1235..1236, E4/Lance, VR/Mt. Silver).
-        // Shifting every slot by kJohtoVol2Caps[eff_jb] - base_cap preserves each Gym Leader's +1 Ace bonus in any order.
+        // Shifting every slot by kJohtoBaseCaps[eff_jb] - base_cap preserves each Gym Leader's +1 Ace bonus in any order.
         static const uint16_t kAct2Gyms[18][3] = {
             { 1002u, 1010u, 72u }, // Routes 32/34/35/36 Act II early trainers (excl. Act I Route 37 tr_1011/1013/1014/1074)
             { 1016u, 1016u, 74u }, // Route 46 Act II trainer
@@ -235,7 +235,7 @@ void c_hook_trainer_party_difficulty(uint32_t trainerId, void* pokeParty, uint32
                 if (jb >= 3u) {
                     // Clamp jb >= 8 to 7 (Cap 80) so skipped Act II trainers never snap back to delta=0 post-8th-badge.
                     uint32_t eff_jb = (jb > 7u) ? 7u : jb;
-                    j_lv_delta = (int32_t)kJohtoVol2Caps[eff_jb] - (int32_t)base_cap;
+                    j_lv_delta = (int32_t)kJohtoBaseCaps[eff_jb] - (int32_t)base_cap;
                 }
             }
         }

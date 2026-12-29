@@ -449,19 +449,19 @@ def resolve_build_variant(
     game: str | None = None,
 ) -> str:
     """Return canonical telemetry build.variant:
-    'black-2', 'white-2', 'bb2_vol1', 'bb2_vol2', or 'bb2_vol3'.
+    'black-2', 'white-2', 'bb2_vol1', 'bb2_vol1', or 'unwritten'.
     """
     tokens = " ".join(s.lower() for s in (content_version, compat_id, variant_id) if s)
-    if "vol3" in tokens:
-        return "bb2_vol3"
+    if "unwritten" in tokens:
+        return "unwritten"
     if "vol1" in tokens:
         return "bb2_vol1"
     if "vol2" in tokens:
-        return "bb2_vol2"
+        return "bb2_vol1"
     if compat_id is None and "boundless" not in tokens and "bb2" not in tokens:
         game_tokens = " ".join(s.lower() for s in (game, variant_id) if s)
         return "white-2" if "white" in game_tokens else "black-2"
-    return "bb2_vol2"
+    return "bb2_vol1"
 
 
 def stage_romfs(

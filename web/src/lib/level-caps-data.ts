@@ -1,5 +1,5 @@
 import type { GuideEdition } from './state.svelte';
-import type { Vol3SaveSummary } from './profile/save-parser';
+import type { UnwrittenSaveSummary } from './profile/save-parser';
 /**
  * Vol. II Edge EXP caps mirroring `src/difficulty_rules.c` (`kUnovaVol2`, `kJohtoVol2Caps`).
  * Easy has caps OFF; Normal/Challenge share the player cap (Lv 100 after Red).
@@ -8,7 +8,7 @@ export type CapDifficulty = 'easy' | 'normal' | 'challenge';
 
 export interface LevelCapRow {
   id: string;
-  region: 'Act 1 Unova' | 'Unova' | 'Johto' | 'Postgame';
+  region: 'Act 1 Unova' | 'Unova' | 'Johto' | 'Kanto' | 'Sinnoh' | 'Postgame';
   label: string;
   normal: number;
   challenge: number;
@@ -16,8 +16,8 @@ export interface LevelCapRow {
   challengeAce: number;
 }
 
-/** Vol. 3 Act I (BW1 Prologue) Edge EXP caps mirroring `vol3_campaign.c` (`kBw1BadgeCaps`). */
-export const VOL3_BW1_LEVEL_CAP_ROWS: ReadonlyArray<LevelCapRow> = [
+/** Unwritten Act I (BW1 Prologue) Edge EXP caps mirroring `unwritten_campaign.c` (`kBw1BadgeCaps`). */
+export const UNWRITTEN_BW1_LEVEL_CAP_ROWS: ReadonlyArray<LevelCapRow> = [
   {
     id: 'bw1-striaton',
     region: 'Act 1 Unova',
@@ -167,8 +167,8 @@ export const LEVEL_CAP_ROWS: ReadonlyArray<LevelCapRow> = [
   },
 ];
 
-/** Vol. 3 Act III (Fresh-Start Eastern Unova Prologue, Mainland-First Johto & Convergence) caps. */
-export const VOL3_ACT3_LEVEL_CAP_ROWS: ReadonlyArray<LevelCapRow> = [
+/** Unwritten Act III (Fresh-Start Eastern Unova Prologue, Mainland-First Johto & Convergence) caps. */
+export const UNWRITTEN_ACT3_LEVEL_CAP_ROWS: ReadonlyArray<LevelCapRow> = [
   {
     id: 'v3-prologue',
     region: 'Johto',
@@ -261,8 +261,8 @@ export const VOL3_ACT3_LEVEL_CAP_ROWS: ReadonlyArray<LevelCapRow> = [
   },
 ];
 
-/** Vol. 3 Post Game ladder across all three acts. */
-export const VOL3_POSTGAME_LEVEL_CAP_ROWS: ReadonlyArray<LevelCapRow> = [
+/** Unwritten Post Game ladder across all three acts. */
+export const UNWRITTEN_POSTGAME_LEVEL_CAP_ROWS: ReadonlyArray<LevelCapRow> = [
   {
     id: 'v3-pg-iris',
     region: 'Postgame',
@@ -310,6 +310,113 @@ export const VOL3_POSTGAME_LEVEL_CAP_ROWS: ReadonlyArray<LevelCapRow> = [
   },
 ];
 
+/** Connected Kanto Post Game Gym Leader caps. */
+export const UNWRITTEN_KANTO_LEVEL_CAP_ROWS: ReadonlyArray<LevelCapRow> = [
+  {
+    id: 'v3-kanto-7',
+    region: 'Kanto',
+    label: 'Kanto Gyms 1–7 (Brock to Blaine)',
+    normal: 67,
+    challenge: 67,
+    normalAce: 67,
+    challengeAce: 70,
+  },
+  {
+    id: 'v3-kanto-blue',
+    region: 'Kanto',
+    label: 'Viridian Gym Blue',
+    normal: 75,
+    challenge: 75,
+    normalAce: 75,
+    challengeAce: 78,
+  },
+];
+
+/** Sinnoh (Platinum Reforged) fresh 8-badge progression caps. */
+export const UNWRITTEN_SINNOH_LEVEL_CAP_ROWS: ReadonlyArray<LevelCapRow> = [
+  {
+    id: 'sn-roark',
+    region: 'Sinnoh',
+    label: 'Roark (Oreburgh)',
+    normal: 14,
+    challenge: 14,
+    normalAce: 14,
+    challengeAce: 15,
+  },
+  {
+    id: 'sn-gardenia',
+    region: 'Sinnoh',
+    label: 'Gardenia (Eterna)',
+    normal: 22,
+    challenge: 22,
+    normalAce: 22,
+    challengeAce: 23,
+  },
+  {
+    id: 'sn-fantina',
+    region: 'Sinnoh',
+    label: 'Fantina (Hearthome)',
+    normal: 26,
+    challenge: 26,
+    normalAce: 26,
+    challengeAce: 27,
+  },
+  {
+    id: 'sn-maylene',
+    region: 'Sinnoh',
+    label: 'Maylene (Veilstone)',
+    normal: 32,
+    challenge: 32,
+    normalAce: 32,
+    challengeAce: 33,
+  },
+  {
+    id: 'sn-wake',
+    region: 'Sinnoh',
+    label: 'Crasher Wake (Pastoria)',
+    normal: 37,
+    challenge: 37,
+    normalAce: 37,
+    challengeAce: 38,
+  },
+  {
+    id: 'sn-byron',
+    region: 'Sinnoh',
+    label: 'Byron (Canalave)',
+    normal: 41,
+    challenge: 41,
+    normalAce: 41,
+    challengeAce: 42,
+  },
+  {
+    id: 'sn-candice',
+    region: 'Sinnoh',
+    label: 'Candice (Snowpoint)',
+    normal: 44,
+    challenge: 44,
+    normalAce: 44,
+    challengeAce: 45,
+  },
+  {
+    id: 'sn-volkner',
+    region: 'Sinnoh',
+    label: 'Volkner (Sunyshore)',
+    normal: 50,
+    challenge: 50,
+    normalAce: 50,
+    challengeAce: 51,
+  },
+  {
+    id: 'sn-cynthia',
+    region: 'Sinnoh',
+    label: 'Sinnoh League & Cynthia',
+    normal: 62,
+    challenge: 62,
+    normalAce: 62,
+    challengeAce: 64,
+  },
+];
+
 export function capFor(row: LevelCapRow, diff: CapDifficulty): number | null {
   if (diff === 'easy') {
     return null;
@@ -319,27 +426,26 @@ export function capFor(row: LevelCapRow, diff: CapDifficulty): number | null {
 }
 
 /** Index of the active cap row given badge masks + league flags, or -1 once Red is beaten. */
-export const VOL3_ACT2_LEVEL_CAP_ROWS = LEVEL_CAP_ROWS.slice(0, 9);
+export const UNWRITTEN_ACT2_LEVEL_CAP_ROWS = LEVEL_CAP_ROWS.slice(0, 9);
 const trilogyCaps: ReadonlyArray<LevelCapRow> = [
-  ...VOL3_BW1_LEVEL_CAP_ROWS,
-  ...VOL3_ACT2_LEVEL_CAP_ROWS,
-  ...VOL3_ACT3_LEVEL_CAP_ROWS,
-  ...VOL3_POSTGAME_LEVEL_CAP_ROWS,
+  ...UNWRITTEN_BW1_LEVEL_CAP_ROWS,
+  ...UNWRITTEN_ACT2_LEVEL_CAP_ROWS,
+  ...UNWRITTEN_ACT3_LEVEL_CAP_ROWS,
+  ...UNWRITTEN_POSTGAME_LEVEL_CAP_ROWS,
+  ...UNWRITTEN_KANTO_LEVEL_CAP_ROWS,
+  ...UNWRITTEN_SINNOH_LEVEL_CAP_ROWS,
 ];
 
 export function campaignCaps(
-  edition: GuideEdition,
+  _edition: GuideEdition,
   save:
-    | Pick<Vol3SaveSummary, 'era' | 'bw1Completed' | 'bw1E4Cleared' | 'irisCleared' | 'campaignStage'>
+    | Pick<UnwrittenSaveSummary, 'era' | 'bw1Completed' | 'bw1E4Cleared' | 'irisCleared' | 'campaignStage'>
     | null
     | undefined,
   firstBadges: number,
   laterIndex: number,
   johtoBadges?: number,
 ) {
-  if (edition === 'vol2') {
-    return { rows: LEVEL_CAP_ROWS, index: laterIndex };
-  }
   if (laterIndex < 0) {
     return { rows: trilogyCaps, index: -1 };
   }
@@ -356,9 +462,9 @@ export function campaignCaps(
     const targetId = save.irisCleared || (stage !== undefined && stage >= 6) ? 'v3-pg-alder' : 'u-cheren';
     return { rows: trilogyCaps, index: trilogyCaps.findIndex((row) => row.id === targetId) };
   }
-  const act2Offset = VOL3_BW1_LEVEL_CAP_ROWS.length;
-  const act3Offset = act2Offset + VOL3_ACT2_LEVEL_CAP_ROWS.length;
-  // Mirror vol3_compute_act3_level_cap() when campaignStage is present on the save.
+  const act2Offset = UNWRITTEN_BW1_LEVEL_CAP_ROWS.length;
+  const act3Offset = act2Offset + UNWRITTEN_ACT2_LEVEL_CAP_ROWS.length;
+  // Mirror unwritten_compute_act3_level_cap() when campaignStage is present on the save.
   if (stage === 2) {
     return { rows: trilogyCaps, index: act3Offset };
   }
@@ -392,14 +498,14 @@ export function campaignCaps(
     const targetId = save?.irisCleared ? 'v3-pg-jvr' : 'v3-pg-iris';
     return { rows: trilogyCaps, index: trilogyCaps.findIndex((row) => row.id === targetId) };
   }
-  if (laterIndex < VOL3_ACT2_LEVEL_CAP_ROWS.length) {
+  if (laterIndex < UNWRITTEN_ACT2_LEVEL_CAP_ROWS.length) {
     return { rows: trilogyCaps, index: act2Offset + laterIndex };
   }
   if (laterIndex === 9) {
     return { rows: trilogyCaps, index: trilogyCaps.findIndex((row) => row.id === 'v3-pg-iris') };
   }
   if (laterIndex >= 10 && laterIndex <= 17) {
-    // Johto badge stages 0..7 map to Morty (1) .. Clair (8) inside VOL3_ACT3_LEVEL_CAP_ROWS
+    // Johto badge stages 0..7 map to Morty (1) .. Clair (8) inside UNWRITTEN_ACT3_LEVEL_CAP_ROWS
     return { rows: trilogyCaps, index: act3Offset + 1 + (laterIndex - 10) };
   }
   if (laterIndex === 18) {
@@ -524,7 +630,7 @@ export function trainerLevel(tid: number, level: number, delta: number, mode: Ca
   return Math.max(1, Math.min(100, scaled));
 }
 
-export function vol3AdjustedLevel(baseLevel: number, diff: CapDifficulty): number {
+export function unwrittenAdjustedLevel(baseLevel: number, diff: CapDifficulty): number {
   if (diff === 'easy') {
     return Math.max(5, baseLevel - 2);
   }

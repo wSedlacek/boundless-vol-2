@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unified environment health check for boundless-vol-2 (NDS + Native 3DS + Strategy Guide)."""
+"""Unified environment health check for pokemon-unwritten (NDS + Native 3DS + Strategy Guide)."""
 from __future__ import annotations
 
 import json
@@ -67,7 +67,7 @@ def main() -> int:
         mark = "OK  " if ok else ("WARN" if optional else "MISS")
         print(f"[{mark}] {label:26s} {detail}")
 
-    print("=== boundless-vol-2 doctor (NDS + 3DS + Web) ===")
+    print("=== pokemon-unwritten doctor (NDS + 3DS + Web) ===")
 
     # Proto toolchain pins (.prototools)
     proto_shims = (Path.home() / ".proto" / "shims", Path.home() / ".proto" / "bin")
@@ -161,7 +161,7 @@ def main() -> int:
     for label, rel in (
         ("Base BB2 ROM", "roms/boundless_black2.nds"),
         ("Layer 1 Vol. I ROM", "build/nds/bb2_vol1.nds"),
-        ("Layer 2 Vol. II ROM", "build/nds/bb2_vol2.nds"),
+        ("Layer 2 Vol. II ROM", "build/nds/unwritten_base.nds"),
     ):
         found_rom = next((base / rel for base in search_roots() if (base / rel).is_file()), None)
         if found_rom is not None:

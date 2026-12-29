@@ -46,7 +46,7 @@ CI uses proto to install Python, uv, Node.js and Bun from the root [tool pins](.
 ```sh
 proto install
 make setup check
-make 3ds-elf 3ds-debug 3ds-vol3-elf 3ds-vol3-debug resident
+make 3ds-elf 3ds-debug 3ds-unwritten-elf 3ds-unwritten-debug resident
 python3 tools/guide/export_web_data.py --unpack --web web
 (cd web && bun install --frozen-lockfile && bun run i18n:test && bun run i18n:check && bun run verify)
 make audit-contrast
@@ -65,8 +65,8 @@ patch bytes before uploading the tested guide. All four checks must pass before
 Run focused tests for the behavior you changed. CI handles full web checks and
 fresh release ELFs. Build debug targets locally for the affected replays.
 
-- For ROM changes, `make nds` builds and verifies both volumes. For Vol. II data,
-  also run `make validate-vol2` and `make verify-docs`.
-- For Vol. III campaign changes, run `make validate-vol3` and the relevant 3DS replay.
+- For ROM changes, `make nds` builds and verifies both volumes. For Unwritten data,
+  also run `make validate-unwritten-base` and `make verify-docs`.
+- For Unwritten campaign changes, run `make validate-unwritten` and the relevant 3DS replay.
 - For shared gameplay or UI changes, run `python3 tools/testbed.py run <scenario> --platform both`
   and inspect both contact sheets.

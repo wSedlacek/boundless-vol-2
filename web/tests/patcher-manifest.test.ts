@@ -21,7 +21,7 @@ describe('Public patcher releases', () => {
 
     for (const release of manifest.releases) {
       expect(typeof release.has3dBackgrounds).toBe('boolean');
-      expect(release.volume === 1 || release.volume === 2).toBe(true);
+      expect(release.volume).toBe(1);
       expect(release.expectedInputSha256).toBe(CLEAN_B2_SHA256);
       expect(release.expectedInputSize).toBe(CLEAN_B2_SIZE);
       expect(release.expectedInputGameCode).toBe('IREO');
@@ -32,19 +32,17 @@ describe('Public patcher releases', () => {
   test('selects builds with base backgrounds on both platforms', () => {
     const releases = manifest.releases.map((r) => ({ ...r, has3dBackgrounds: false }));
     for (const platform of ['nds-rom', '3ds-cia'] as const) {
-      for (const volume of [1, 2] as const) {
-        expect(resolvePatcherRelease(releases, platform, volume)).toMatchObject({ platform, volume });
-      }
+      expect(resolvePatcherRelease(releases, platform, 1)).toMatchObject({ platform, volume: 1 });
     }
   });
 
-  test('defaults to Vol. II CIA before and after loading the manifest', () => {
-    const expected = { source: 'hosted', platform: '3ds-cia', volume: 2 } as const;
+  test('defaults to Vol. I CIA before and after loading the manifest', () => {
+    const expected = { source: 'hosted', platform: '3ds-cia', volume: 1 } as const;
     expect(pickInitialFormState([])).toEqual(expected);
     expect(pickInitialFormState(manifest.releases)).toEqual(expected);
     const cached = manifest.releases.map((r) => ({ ...r, featured: r.platform === 'nds-rom' }));
     expect(pickInitialFormState(cached)).toEqual(expected);
-    expect(resolvePatcherRelease([], '3ds-cia', 2)).toBeNull();
+    expect(resolvePatcherRelease([], '3ds-cia', 1)).toBeNull();
   });
 
   test('falls back to the canonical Boundless Black 2 v1.1.0 companion patch when no release is published yet', () => {
@@ -85,23 +83,21 @@ describe('Public patcher releases', () => {
   });
 
   test('selects the requested volume and platform without falling back to another build', () => {
-    for (const volume of [1, 2] as const) {
-      for (const platform of ['nds-rom', '3ds-cia'] as const) {
-        const release = resolvePatcherRelease(manifest.releases, platform, volume);
-        expect(release?.outputFilename.endsWith(platform === 'nds-rom' ? '.nds' : '.cia')).toBe(true);
-        if (!release) {
-          throw new Error('Missing release');
-        }
-        expect(release.parts.length).toBeGreaterThan(0);
-        expect(release.parts.reduce((total, part) => total + part.size, 0)).toBe(release.patchSize);
-        expect(
-          resolvePatcherRelease(
-            manifest.releases.filter((r) => r !== release),
-            platform,
-            volume,
-          ),
-        ).toBeNull();
+    for (const platform of ['nds-rom', '3ds-cia'] as const) {
+      const release = resolvePatcherRelease(manifest.releases, platform, 1);
+      expect(release?.outputFilename.endsWith(platform === 'nds-rom' ? '.nds' : '.cia')).toBe(true);
+      if (!release) {
+        throw new Error('Missing release');
       }
+      expect(release.parts.length).toBeGreaterThan(0);
+      expect(release.parts.reduce((total, part) => total + part.size, 0)).toBe(release.patchSize);
+      expect(
+        resolvePatcherRelease(
+          manifest.releases.filter((r) => r !== release),
+          platform,
+          1,
+        ),
+      ).toBeNull();
     }
   });
 

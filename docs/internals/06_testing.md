@@ -6,7 +6,7 @@ Rules for verifying changes across NDS, New 3DS, and Web, and for deciding which
 
 - **Proof is not automatically a permanent test.** Every fix needs proof recorded in the PR's Verification section (a fast unit/host test, a unified testbed run + contact sheet, a Battle Lab trace, or a `make test-web` pass). Delete temporary repro scripts before committing unless they clear the keep bar below. Zero new tests is a valid outcome for narrow fixes.
 - **Keep bar.** Commit a new test or scenario only when **both** hold:
-  1. It catches a realistic regression that compilers (`clang`, `devkitARM`, `svelte-check`), `validate-vol2`, and existing suites miss.
+  1. It catches a realistic regression that compilers (`clang`, `devkitARM`, `svelte-check`), `validate-unwritten-base`, and existing suites miss.
   2. Players would hit it or it guards a high-consequence boundary (NDS ↔ 3DS parity, 1 MiB save integrity, public release cleanliness, upstream provenance, battle/render hang guards).
 - Extend existing suites (`tests/nds/`, `tests/port/`, `tests/replays/scenarios.json`, `web/tests/`) instead of creating one-off files per bug fix.
 
@@ -14,9 +14,9 @@ Rules for verifying changes across NDS, New 3DS, and Web, and for deciding which
 
 - `make import-check` — upstream import byte-exactness.
 - `make check-port-patches` — 3DS patch stacks apply in order and match `patch_stack.py export` (needs `make bootstrap`; part of `make test-3ds-host`).
-- `make ci-nds` — ARM5TE `-fsyntax-only` check on `nds/` + `shared/` and ROM-free NDS/Vol. II unit tests.
-- The suites run through [`tools/run_tests.py`](../../tools/run_tests.py), which gives each test its own process forked after the class fixtures load. Tests can't depend on order, and `setUpModule` doesn't run. The runner uses the workspace CPU budget. Set `BW2_MAX_JOBS` to limit workers per invocation or pass `-j` to override it. To run one test: `python3 tools/run_tests.py tests.nds.test_vol2_gates.TestVol2Gates.<name>`.
-- `make ci-3ds` — fast 3DS host tests (build guardrails, save ABI, release safety, the unified testbed and Vol. III's data, layout and save checks) + CIA recipe validation.
+- `make ci-nds` — ARM5TE `-fsyntax-only` check on `nds/` + `shared/` and ROM-free NDS/Unwritten base unit tests.
+- The suites run through [`tools/run_tests.py`](../../tools/run_tests.py), which gives each test its own process forked after the class fixtures load. Tests can't depend on order, and `setUpModule` doesn't run. The runner uses the workspace CPU budget. Set `BW2_MAX_JOBS` to limit workers per invocation or pass `-j` to override it. To run one test: `python3 tools/run_tests.py tests.nds.test_unwritten_gates.TestUnwrittenGates.<name>`.
+- `make ci-3ds` — fast 3DS host tests (build guardrails, save ABI, release safety, the unified testbed and Unwritten's data, layout and save checks) + CIA recipe validation.
 - `make test-3ds-host` — full 3DS host Python + C fixture suite (`tests/port/`) + `.pak` C/Python cross-check.
 - `make test-web` — `web/` typecheck, lint, formatting, Bun/Vitest tests, lib + production build.
 
@@ -51,29 +51,29 @@ Use `tools/testbed.py adhoc --platform 3ds --otel-verbose` with the usual save a
 
 Run `boundless-field-pacing` separately from `boundless-field-stereo`. Synchronous captures can stall presentation. The pacing scenario disables even the default end capture. Its `shadow_pacing` summary reports the worst window p95, longest interval, windows above 25 ms and dropped presents during normal-speed shadow rendering. The pacing check rejects dropped presentations across the entire replay, including startup and speed transitions. It also rejects normal-speed field intervals over 25 ms even when p95 stays in budget. The stereo scenario records both eyes and checks trunk and shadow motion against the Route 19 save. The shore scenario checks the waterline and open path at low sun.
 
-### Vol. III
+### Unwritten
 
-Vol. III runs on 3DS only. Build `make 3ds-vol3-debug` and the pak (`make 3ds-vol3-cia` stages it), then pass `--platform 3ds --target boundless-vol3-debug`. The harness pads a 1 MiB Boundless save to 2 MiB, but a save without Vol. III's campaign slot does not load. Start a new game, or use a save made in Vol. III.
+Unwritten runs on 3DS only. Build `make 3ds-unwritten-debug` and the pak (`make 3ds-unwritten-cia` stages it), then pass `--platform 3ds --target unwritten-debug`. The harness pads a 1 MiB Boundless save to 2 MiB, but a save without Unwritten's campaign slot does not load. Start a new game, or use a save made in Unwritten.
 
 #### Sinnoh field tests
 
-Sinnoh tests use the same staged Vol. III game as every other region. Local Vol. III packages require the pinned Platinum Reforged ROM in `roms/` or via `SINNOH_ROM`. The build supports the full Sinnoh campaign from Twinleaf through Cynthia and the Battle Zone, Platinum day/night/battle/Frontier BGM and Jukebox categories, 8-badge Sinnoh level caps, Sinnoh Badge Case page (L/R), Sinnoh Nuzlocke per-area tracking, cross-zone Dowsing MCHN, Sinnoh Fly map, Hearthome Super Contests, Pal Park Catching Show, Veilstone Game Corner, Battle Frontier, and all 18 Sinnoh legendaries (including Regieleki, Regidrago, Diancie, and Enamorus).
+Sinnoh tests use the same staged Unwritten game as every other region. Local Unwritten packages require the pinned Platinum Reforged ROM in `roms/` or via `SINNOH_ROM`. The build supports the full Sinnoh campaign from Twinleaf through Cynthia and the Battle Zone, Platinum day/night/battle/Frontier BGM and Jukebox categories, 8-badge Sinnoh level caps, Sinnoh Badge Case page (L/R), Sinnoh Nuzlocke per-area tracking, cross-zone Dowsing MCHN, Sinnoh Fly map, Hearthome Super Contests, Pal Park Catching Show, Veilstone Game Corner, Battle Frontier, and all 18 Sinnoh legendaries (including Regieleki, Regidrago, Diancie, and Enamorus).
 
 Use the local Platinum Reforged v0.8.2-beta ROM identified in [upstream.lock](../../upstream.lock). The optional [Anvil source](https://github.com/smoldice/platinum-reforged-anvil/tree/v0.8.2-beta) documents the Reforged inputs and patch format. It does not supply the field assets. To inspect the pinned reference, run `python3 tools/port/bootstrap.py --source platinum-reforged-anvil --shallow`.
 
 From the repository root with the project Python environment active and the shared save collection available, run
 
 ```sh
-make 3ds-vol3 3ds-vol3-debug
-python3 -m tools.vol3.sinnoh
-python3 tools/testbed.py adhoc --platform 3ds --target boundless-vol3-debug --hidden \
+make 3ds-unwritten 3ds-unwritten-debug
+python3 -m tools.unwritten.sinnoh
+python3 tools/testbed.py adhoc --platform 3ds --target unwritten-debug --hidden \
   --save build/sinnoh/region/home.sav --clock 2026-06-01-12-00 --crop top \
   --keys 'wait:60,shot:outside,UP:12,wait:225,shot:room,UP:45,wait:25,shot:tv,DOWN:100,wait:330,shot:back'
 ```
 
-Vol. III imports Sinnoh battle scenery from the supplied Reforged ROM. Check the mine in `roark.sav`, the garden in `gardenia.sav`, and the forest in `forest-pair.sav`. The default accelerated clock advances a game hour every 150 seconds. Compare `trainer.sav` with `--clock 2026-06-01-12-30`, `--clock 2026-06-01-12-44` and `--clock 2026-06-01-12-53` for day, evening and night. Scene assignments come from `tools/vol3/sinnoh_backgrounds.py`. They use the Reforged models, animation files and platforms with a Vol. III mapping of locations and times.
+Unwritten imports Sinnoh battle scenery from the supplied Reforged ROM. Check the mine in `roark.sav`, the garden in `gardenia.sav`, and the forest in `forest-pair.sav`. The default accelerated clock advances a game hour every 150 seconds. Compare `trainer.sav` with `--clock 2026-06-01-12-30`, `--clock 2026-06-01-12-44` and `--clock 2026-06-01-12-53` for day, evening and night. Scene assignments come from `tools/unwritten/sinnoh_backgrounds.py`. They use the Reforged models, animation files and platforms with an Unwritten mapping of locations and times.
 
-For a local build with the private Unova backgrounds, use `make 3ds-vol3 3ds-vol3-debug LOCAL_3D_BGS=1`. The Sinnoh helper only generates test saves.
+For a local build with the private Unova backgrounds, use `make 3ds-unwritten 3ds-unwritten-debug LOCAL_3D_BGS=1`. The Sinnoh helper only generates test saves.
 
 Check that the room stays framed as the player approaches the TV and that walking south returns to Twinleaf. For conversation tests, use `talk.sav` with `--keys 'wait:90,shot:before,A:8,wait:115,shot:opening,wait:80,shot:first,A:8,wait:120,shot:continuation,wait:120,shot:second,wait:100,shot:complete,B:8,wait:75,DOWN:35,wait:60,shot:walk'`. Use `twinleaf.sav` for the north exit to Route 201.
 
@@ -109,7 +109,7 @@ Walk east from `route207.sav` to choose a hand and from `coronet.sav` to meet Cy
 
 Walk east in `hearthome.sav` for Buneary. In `contest.sav`, watch Keira and Mom leave. The outfit and accessory use story flags. Speak to Fantina in `invitation.sav` and check the Gym battle in `fantina.sav`. Use `relic.sav` to test the pending TM65 reward. Walk east in `route209.sav` to challenge Barry. These saves isolate each scene and do not verify the route between scenes.
 
-In `fisherman.sav`, face south and accept the rod. Vol. III uses its single working Super Rod and the Reforged Super Rod encounter table. Walk north from `solaceon.sav` for Barry and from `psyduck.sav` for the roadblock. Check the gifts in `roost.sav` and `payback.sav`. For the two levels of Route 215, walk east from `underpass.sav` and south from `bridge-deck.sav`. The lower road must pass beneath the bridge without snapping the player onto the deck.
+In `fisherman.sav`, face south and accept the rod. Unwritten uses its single working Super Rod and the Reforged Super Rod encounter table. Walk north from `solaceon.sav` for Barry and from `psyduck.sav` for the roadblock. Check the gifts in `roost.sav` and `payback.sav`. For the two levels of Route 215, walk east from `underpass.sav` and south from `bridge-deck.sav`. The lower road must pass beneath the bridge without snapping the player onto the deck.
 
 In Veilstone, walk east in `warehouse.sav` before the Cobble Badge and north in `wake.sav` to meet Crasher Wake. Compare `maylene.sav` with the pending Drain Punch reward in `cobble.sav`. After the Gym, use `pokedex.sav` for the request for help and `tag.sav` for the battle. Walk north one tile and talk to the assistant. In `storage.sav`, check Looker’s explanation and the locked inner door. Check the HM02 pickup separately in `fly.sav` and the Sinnoh Town Map / Fly screen. Use `snowpoint-regis.sav`, `iron-diancie.sav`, and `sendoff-enamorus.sav` for the post-Cynthia Regieleki/Regidrago, Diancie, and Enamorus shrines.
 
@@ -133,9 +133,9 @@ On Mt. Coronet, check `coronetclimb.sav` facing north and `sideclimb.sav` facing
 
 Use `grass.sav` to walk east into Route 201 grass. On Route 202, `trainer.sav` starts one tile west of the first Youngster’s line of sight. Use `--keys "wait:90,shot:path,RIGHT:16,wait:175,shot:approach,wait:150,shot:intro"` to trigger the challenge without pressing A. After winning, crossing his sight line again should leave the player free to move. The first opposing Pokémon should be a level-6 Starly. The trainer uses the Reforged party across all three difficulties.
 
-For the [Griseous Platinum](https://github.com/logdog2325/AdamantDiamond-LustrousPearl) story audit, run `python3 tools/port/bootstrap.py --source griseous-platinum --shallow` and then `python3 -m tools.vol3.sinnoh_flow` after staging. The audit reads the pinned world and story files with Git and writes `build/vol3/story-checkpoints.json`. It checks static destinations and mapped scene hooks. An actor or trigger at the expected position does not prove its story conditions or outcome. Use replays to verify those.
+For the [Griseous Platinum](https://github.com/logdog2325/AdamantDiamond-LustrousPearl) story audit, run `python3 tools/port/bootstrap.py --source griseous-platinum --shallow` and then `python3 -m tools.unwritten.sinnoh_flow` after staging. The audit reads the pinned world and story files with Git and writes `build/unwritten/story-checkpoints.json`. It checks static destinations and mapped scene hooks. An actor or trigger at the expected position does not prove its story conditions or outcome. Use replays to verify those.
 
-The importer applies the Reforged matrix redirects before checking materials. It borrows from banks of the same kind when all copies agree after offset normalization. For terrain it also checks the area’s paired prop bank for a complete match. The importer records donor banks and unresolved materials in `build/vol3/maps.zip` under `manifest.json`. Check `narc_stats.sinnoh` in `build/vol3/vol3_pak_manifest.json` for disabled warps, the count of compiled conversations, and reasons for skipped objects.
+The importer applies the Reforged matrix redirects before checking materials. It borrows from banks of the same kind when all copies agree after offset normalization. For terrain it also checks the area’s paired prop bank for a complete match. The importer records donor banks and unresolved materials in `build/unwritten/maps.zip` under `manifest.json`. Check `narc_stats.sinnoh` in `build/unwritten/unwritten_pak_manifest.json` for disabled warps, the count of compiled conversations, and reasons for skipped objects.
 
 ### Parallel Battle Lab (`tools/nds/battle_lab.py`)
 

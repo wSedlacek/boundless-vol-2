@@ -16,7 +16,7 @@ export const DEFAULT_BB2_COMPANION_SPEC: PatchCompanionSpec = {
   downloadUrl: 'https://magickappy.github.io/boundless-black-2/download/',
   downloadLabel: 'Boundless Black 2 Download',
   description:
-    'Stage 1 applies your boundless-black-2-v1.1.0.xdelta onto clean Black 2 locally, then Stage 2 layers our Vol. I + Vol. II delta on top  -  zero Boundless Black 2 v1.1.0 assets redistributed.',
+    'Stage 1 applies your boundless-black-2-v1.1.0.xdelta onto clean Black 2 locally, then Stage 2 layers our Vol. I delta on top  -  zero Boundless Black 2 v1.1.0 assets redistributed.',
 };
 
 /**
@@ -38,7 +38,7 @@ export type OutputPlatform = 'nds-rom' | '3ds-cia';
 interface PatcherFormState {
   source: BuildSource;
   platform: OutputPlatform;
-  volume: 1 | 2;
+  volume: 1;
 }
 
 /**
@@ -47,7 +47,7 @@ interface PatcherFormState {
 export function resolvePatcherRelease(
   releases: ReadonlyArray<PatchReleaseEntry> | null | undefined,
   platform: OutputPlatform,
-  volume: 1 | 2,
+  volume: 1 = 1,
 ): PatchReleaseEntry | null {
   return releases?.find((r) => r.platform === platform && r.volume === volume) ?? null;
 }
@@ -56,13 +56,13 @@ export function resolvePatcherRelease(
  * Picks sensible initial form options from the loaded release manifest.
  */
 export function pickInitialFormState(releases: ReadonlyArray<PatchReleaseEntry> | null | undefined): PatcherFormState {
-  const available = releases?.filter((r) => r.volume === 1 || r.volume === 2);
+  const available = releases?.filter((r) => r.volume === 1);
   if (!available?.[0]) {
-    return { source: 'hosted', platform: '3ds-cia', volume: 2 };
+    return { source: 'hosted', platform: '3ds-cia', volume: 1 };
   }
 
   const preferred =
-    available.find((r) => r.platform === '3ds-cia' && r.volume === 2 && r.parts.length > 0) ||
+    available.find((r) => r.platform === '3ds-cia' && r.volume === 1 && r.parts.length > 0) ||
     available.find((r) => r.featured && r.parts.length > 0) ||
     available.find((r) => r.parts.length > 0) ||
     available.find((r) => r.featured) ||
@@ -71,6 +71,6 @@ export function pickInitialFormState(releases: ReadonlyArray<PatchReleaseEntry> 
   return {
     source: 'hosted',
     platform: preferred.platform,
-    volume: preferred.volume ?? 2,
+    volume: 1,
   };
 }

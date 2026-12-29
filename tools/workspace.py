@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unified workspace, ROM, cache, and worktree discovery helpers for boundless-vol-2.
+"""Unified workspace, ROM, cache, and worktree discovery helpers for pokemon-unwritten.
 
 Handles linked git worktrees sharing read-only caches (`build/upstream`,
 `build/cia-tools`, `build/save-collection`, `build/fmv-cache`,
@@ -80,7 +80,7 @@ def global_store_root() -> Path:
     override = os.environ.get("BW2_CACHE_DIR")
     if override:
         return Path(override).expanduser().resolve()
-    return (Path.home() / ".cache" / "boundless-vol-2").resolve()
+    return (Path.home() / ".cache" / "pokemon-unwritten").resolve()
 
 
 def global_store_dir(name: str, *, create: bool = True) -> Path:
@@ -365,7 +365,7 @@ def find_sinnoh_rom(explicit: str | Path | None = None) -> Path | None:
     return _find_vanilla_rom(None, "SINNOH_ROM", _SINNOH_FILENAMES)
 
 
-REFORGED_REQUIRED = "Vol. III requires Platinum Reforged v0.8.2-beta. Place it in roms/ or set SINNOH_ROM to its path."
+REFORGED_REQUIRED = "Unwritten requires Platinum Reforged v0.8.2-beta. Place it in roms/ or set SINNOH_ROM to its path."
 
 
 def find_boundless_black2(explicit: str | Path | None = None) -> Path | None:
@@ -430,9 +430,9 @@ def find_libretro_core() -> Path | None:
     return None
 
 
-def vol2_rom(*, local_3d_bgs: bool) -> Path:
+def unwritten_base_rom(*, local_3d_bgs: bool) -> Path:
     """Vol. II ROM built on the Vol. I ROM that carries the same 3D battle backgrounds."""
-    rel = "build/nds/bb2_vol2_3d.nds" if local_3d_bgs else "build/nds/bb2_vol2.nds"
+    rel = "build/nds/unwritten_base_3d.nds" if local_3d_bgs else "build/nds/unwritten_base.nds"
     for root in search_roots(ROOT):
         if (root / rel).is_file():
             return root / rel

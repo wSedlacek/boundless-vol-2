@@ -1,7 +1,7 @@
 <script lang="ts">
   import { profileChecks, setCompletionFilter, trainerExplorer } from '$lib/profile-controls.svelte';
   import { appState, TRK } from '$lib/state.svelte';
-  import { nuvemaStarter } from '$lib/vol3-starters';
+  import { nuvemaStarter } from '$lib/unwritten-starters';
   import { trainerDirectory, filterTrainers } from '$lib/profile/trainer-directory';
   import ProgressExplorer from '$lib/components/guide/ProgressExplorer.svelte';
   import ProgressList from '$lib/components/guide/ProgressList.svelte';

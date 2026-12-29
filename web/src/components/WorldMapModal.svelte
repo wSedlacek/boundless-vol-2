@@ -6,10 +6,15 @@
   import { staticUnlock } from '$lib/guide/static-unlock';
   import { actOneMapEncounters } from '$lib/guide/act-one-encounters';
   import MapAreaDetails from '$lib/components/guide/MapAreaDetails.svelte';
+  import RegionalAreaCard from '$lib/components/guide/RegionalAreaCard.svelte';
+  import { regionalAreasForNode, regionalMapRegion, regionalMapSpec } from '$lib/guide/regional-map';
+  import type { RegionalMapKey } from '$lib/guide/regional-map';
+  import { loadRegionalWorld, peekRegionalWorld } from '$lib/guide/regional-world';
+  import type { RegionalWorldDataset } from '$lib/guide/regional-world';
   import { trainerProgressEntry } from '$lib/guide/battle-records';
   import MapGuideLinks from '$lib/components/guide/MapGuideLinks.svelte';
   import * as Collapsible from '$lib/components/ui/collapsible';
-  import town from '$lib/vol3-town-map.json';
+  import town from '$lib/unwritten-town-map.json';
   import type { GuideMap } from '$lib/guide/act-map';
   import { actOneMapLinks, actOneRegion, actOneAreas } from '$lib/guide/act-one-map';
   import { actOneZoneProgress, mapWildSpecies } from '$lib/zone-progress';
@@ -83,7 +88,11 @@
   let peersList = $state.raw<ReadonlyArray<LivePeerSession>>(getLivePeersSnapshot());
   let modalRegion = $state<GuideMap>('unova');
   const selectedMap = $derived(isPage ? appState.mapRegion : modalRegion);
-  const bw1 = $derived(selectedMap === 'bw1' && appState.edition === 'vol3');
+  const bw1 = $derived(selectedMap === 'bw1' && appState.edition === 'unwritten');
+  const regionalKey = $derived<RegionalMapKey | null>(
+    appState.edition === 'unwritten' && (selectedMap === 'kanto' || selectedMap === 'sinnoh') ? selectedMap : null,
+  );
+  const isRegional = $derived(regionalKey !== null);
   const region = $derived<Region>(selectedMap === 'johto' ? 'johto' : 'unova');
   let selectedId = $state<string | null>(null);
   let hoveredId = $state<string | null>(null);
@@ -233,7 +242,7 @@
     mapBounds = mb;
     pfDataReady = true;
     const live = resolveLiveWorldMapNode(liveLoc.zoneId, liveLoc.zoneName, wm, PF_DATA.zones, MAPS_META);
-    if (!bw1 && live && !selectedId) {
+    if (!bw1 && !isRegional && live && !selectedId) {
       if (isPage) {
         appState.mapRegion = live.region;
       } else {
@@ -335,7 +344,7 @@
 
     const unsubLive = liveLocation.subscribe((loc) => {
       liveLoc = loc;
-      if (!open || bw1 || !loc.connected || !dataset) {
+      if (!open || bw1 || isRegional || !loc.connected || !dataset) {
         return;
       }
       const nextTarget = resolveLiveWorldMapNode(loc.zoneId, loc.zoneName, dataset, PF_DATA.zones, MAPS_META);
@@ -447,10 +456,18 @@
   const REGION_FRAME = { width: 1000, height: 656 } as const;
   const STAGE_AR = REGION_FRAME.width / REGION_FRAME.height;
 
-  const artKey = $derived(bw1 ? 'bw1' : region);
-  const firstAct = $derived(region === 'unova' && appState.edition === 'vol3' ? actOneMapLinks(bw1) : null);
+  const artKey = $derived<GuideMap>(regionalKey ?? (bw1 ? 'bw1' : region));
+  const firstAct = $derived(
+    !isRegional && region === 'unova' && appState.edition === 'unwritten' ? actOneMapLinks(bw1) : null,
+  );
   const areas = $derived(bw1 ? actOneAreas() : null);
-  let regData = $derived(areas && firstAct ? actOneRegion(firstAct, areas) : (dataset?.regions[region] ?? null));
+  let regData = $derived(
+    regionalKey
+      ? regionalMapRegion(regionalKey)
+      : areas && firstAct
+        ? actOneRegion(firstAct, areas)
+        : (dataset?.regions[region] ?? null),
+  );
   let frameSize = $derived(regData ?? REGION_FRAME);
   let frameAr = $derived(frameSize.width / frameSize.height);
 
@@ -494,6 +511,31 @@
   let nodeById = $derived(new Map(regData ? regData.nodes.map((n) => [n.id, n] as const) : []));
 
   let selectedNode = $derived((selectedId ? nodeById.get(selectedId) : null) ?? regData?.nodes[0] ?? null);
+  const regionalNodeAreas = $derived(
+    regionalKey && selectedNode ? regionalAreasForNode(regionalKey, selectedNode.id) : [],
+  );
+  let loadedRegionalWorld = $state.raw<Partial<Record<RegionalMapKey, RegionalWorldDataset>>>({});
+  const activeRegionalWorld = $derived(
+    regionalKey
+      ? (loadedRegionalWorld[regionalKey] ?? peekRegionalWorld(regionalKey === 'kanto' ? 'Kanto' : 'Sinnoh'))
+      : null,
+  );
+
+  function ensureRegionalWorld(key: RegionalMapKey) {
+    const regionName = key === 'kanto' ? 'Kanto' : 'Sinnoh';
+    if (loadedRegionalWorld[key] || peekRegionalWorld(regionName)) {
+      return;
+    }
+    let cancelled = false;
+    void loadRegionalWorld(regionName).then((ds) => {
+      if (!cancelled) {
+        loadedRegionalWorld = { ...loadedRegionalWorld, [key]: ds };
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }
   let activeNodeId = $derived(selectedNode?.id ?? null);
   let selStatics = $derived(activeNodeId ? (statics.get(activeNodeId) ?? []) : []);
   let hoveredNode = $derived(hoveredId ? nodeById.get(hoveredId) || null : null);
@@ -508,7 +550,7 @@
   let liveAtlasMapKey = $derived(
     liveLoc.zoneId !== null ? pickPrimaryAtlasMapKey(liveLoc.zoneId, liveLoc.pos, mapBounds, MAPS_META) : null,
   );
-  let liveOnThisRegion = $derived(Boolean(!bw1 && liveTarget && liveTarget.region === region));
+  let liveOnThisRegion = $derived(Boolean(!bw1 && !isRegional && liveTarget && liveTarget.region === region));
   let selectedIsLiveNode = $derived(Boolean(liveTarget && selectedNode && liveTarget.node.id === selectedNode.id));
 
   let resolvedPeers = $derived.by(() => {
@@ -540,7 +582,7 @@
     return items;
   });
 
-  let regionPeers = $derived(bw1 ? [] : resolvedPeers.filter((p) => p.region === region));
+  let regionPeers = $derived(bw1 || isRegional ? [] : resolvedPeers.filter((p) => p.region === region));
   let selectedNodePeers = $derived(
     selectedNode ? resolvedPeers.filter((p) => p.region === region && p.node.id === selectedNode.id) : [],
   );
@@ -776,7 +818,12 @@
 
   // Keep the current region interactive while the other region warms in the background.
   const prepareRegion = Effect.fn('WorldMap.prepareRegion')(function* (target: GuideMap) {
-    const rd = target === 'bw1' ? town : dataset?.regions[target];
+    const rd =
+      target === 'bw1'
+        ? town
+        : target === 'kanto' || target === 'sinnoh'
+          ? regionalMapSpec(target)
+          : dataset?.regions[target];
     if (!rd?.hit || !rd.overlay || regions[target]) {
       return;
     }
@@ -1136,7 +1183,7 @@
   // Only retain the two landing locations, not every visited drawer.
   const landingDetails = new WeakMap<WorldMapNode, Details>();
   let details = $state.raw<Details>();
-  const zoneLoading = $derived(!bw1 && details?.node !== selectedNode);
+  const zoneLoading = $derived(!bw1 && !isRegional && details?.node !== selectedNode);
   const zoneParts = $derived((!zoneLoading && details?.parts) || []);
 
   function zoneIdsFor(nd: WorldMapNode): Array<string> {
@@ -1419,7 +1466,9 @@
 
 <!-- Share one lossless image between the map and its blurred backdrop. Keep the native pixel grid at every zoom. -->
 {#snippet townArt(classes: string, target: Region = region)}
-  {#if bw1 && target === 'unova'}
+  {#if regionalKey && target === region}
+    <img src={BASE + regionalMapSpec(regionalKey).bg} class={classes} alt="" draggable="false" />
+  {:else if bw1 && target === 'unova'}
     <img src={BASE + town.bg} class={classes} alt="" draggable="false" />
   {:else if target === 'unova'}
     <enhanced:img
@@ -1455,7 +1504,7 @@
   {#if hitGrid && appState.mapPoint?.region === artKey && regData}
     <EffectTask task={selectFromContents} />
   {/if}
-  {#if selectedNode && !bw1}
+  {#if selectedNode && !bw1 && !isRegional}
     <EffectTask task={zoneTask} />
   {/if}
 {/if}
@@ -1476,30 +1525,30 @@
         ]}
         inert={preparing}
       >
-        <Tabs.Root class="contents" value={bw1 ? 'bw1' : region} onValueChange={(v) => switchRegion(v as GuideMap)}>
+        <Tabs.Root class="contents" value={artKey} onValueChange={(v) => switchRegion(v as GuideMap)}>
           <Tabs.List
             variant="guide"
             class="wm-reg-tabs inline-flex items-stretch gap-0 bg-transparent border-0 p-0 rounded-none"
             aria-label="Region"
           >
-            {#if appState.edition === 'vol3'}
+            {#if appState.edition === 'unwritten'}
               <Tabs.Trigger value="bw1" class={['wm-reg-btn', { active: bw1 }]}>
                 Act 1<span class="inline-block max-[820px]:hidden w-[5ch] text-center tabular-nums">
                   ({town.nodes.length})
                 </span>
               </Tabs.Trigger>
             {/if}
-            <Tabs.Trigger value="unova" class={[`wm-reg-btn`, { active: !bw1 && region === 'unova' }]}>
+            <Tabs.Trigger value="unova" class={[`wm-reg-btn`, { active: artKey === 'unova' }]}>
               {#if liveTarget?.region === 'unova'}
                 <span class={['wm-reg-live-dot', { 'is-live': liveIsConnected }]} aria-hidden="true"></span>
               {/if}
-              {appState.edition === 'vol3' ? 'Act 2' : 'Unova'}<span
+              {appState.edition === 'unwritten' ? 'Act 2' : 'Unova'}<span
                 class="inline-block max-[820px]:hidden w-[5ch] text-center tabular-nums"
               >
                 {#if dataset}({dataset.regions.unova.nodes.length}){/if}
               </span>
             </Tabs.Trigger>
-            <Tabs.Trigger value="johto" class={[`wm-reg-btn`, { active: region === 'johto' }]}>
+            <Tabs.Trigger value="johto" class={[`wm-reg-btn`, { active: artKey === 'johto' }]}>
               {#if liveTarget?.region === 'johto'}
                 <span class={['wm-reg-live-dot', { 'is-live': liveIsConnected }]} aria-hidden="true"></span>
               {/if}
@@ -1507,6 +1556,18 @@
                 {#if dataset}({dataset.regions.johto.nodes.length}){/if}
               </span>
             </Tabs.Trigger>
+            {#if appState.edition === 'unwritten'}
+              <Tabs.Trigger value="kanto" class={['wm-reg-btn', { active: artKey === 'kanto' }]}>
+                Kanto<span class="inline-block max-[820px]:hidden w-[5ch] text-center tabular-nums">
+                  ({regionalMapSpec('kanto').nodes.length})
+                </span>
+              </Tabs.Trigger>
+              <Tabs.Trigger value="sinnoh" class={['wm-reg-btn', { active: artKey === 'sinnoh' }]}>
+                Sinnoh<span class="inline-block max-[820px]:hidden w-[5ch] text-center tabular-nums">
+                  ({regionalMapSpec('sinnoh').nodes.length})
+                </span>
+              </Tabs.Trigger>
+            {/if}
           </Tabs.List>
         </Tabs.Root>
       </div>
@@ -1827,7 +1888,7 @@
                   </g>
                 {/each}
 
-                {#if !bw1 && liveTarget && liveTarget.region === region}
+                {#if !bw1 && !isRegional && liveTarget && liveTarget.region === region}
                   {@const lx = liveTarget.node.x}
                   {@const ly = liveTarget.node.y}
                   {@const tagBelow = ly < 58}
@@ -2110,7 +2171,25 @@
               <MapGuideLinks links={bossLinks} jump={jumpToZone} />
             {/if}
           {/if}
-          {#if bw1 && !showStops && !searchingChapters && pr.total}
+          {#if regionalKey}
+            <div class="p-3" {@attach () => ensureRegionalWorld(regionalKey)}>
+              {#if regionalNodeAreas.length}
+                {#each regionalNodeAreas as area, idx (area.name)}
+                  <RegionalAreaCard
+                    {area}
+                    region={regionalKey === 'kanto' ? 'Kanto' : 'Sinnoh'}
+                    anchorId={`wm-reg-${area.name.toLowerCase().replaceAll(/[^a-z0-9]+/gu, '-')}`}
+                    folioNum={String(idx + 1).padStart(2, '0')}
+                    world={activeRegionalWorld}
+                  />
+                {/each}
+              {:else}
+                <Empty.Root class="wm-tab-empty">
+                  Select Jump to Guide above to open this chapter’s bosses, landmarks, and walkthrough steps.
+                </Empty.Root>
+              {/if}
+            </div>
+          {:else if bw1 && !showStops && !searchingChapters && pr.total}
             <MapAreaDetails areas={selectedAreas} tab={activeTab} location={selectedNode.name} {reuse} />
           {:else if bw1}
             {@const results = query.trim() ? firstActMatches : firstActLinks}

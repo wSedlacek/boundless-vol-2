@@ -7,7 +7,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 VIR8_SRC = ROOT / "compat/boundless-b2/src/bb2_vir8_audio.c"
 VIR8_INC = ROOT / "compat/boundless-b2/src"
-VOL2_ROM = ROOT / "build/nds/bb2_vol2.nds"
+UNWRITTEN_BASE_ROM = ROOT / "build/nds/unwritten_base.nds"
 
 
 HARNESS_C = r"""
@@ -225,9 +225,9 @@ class Vir8AudioTests(unittest.TestCase):
             )
 
             sample_files: list[str] = []
-            if VOL2_ROM.is_file():
-                sample_files = [str(p) for p in _extract_sample_vir8_blobs(VOL2_ROM, tmp)]
-                self.assertEqual(len(sample_files), 4, "Expected VIR8 tracks in Vol. II ROM SDAT")
+            if UNWRITTEN_BASE_ROM.is_file():
+                sample_files = [str(p) for p in _extract_sample_vir8_blobs(UNWRITTEN_BASE_ROM, tmp)]
+                self.assertEqual(len(sample_files), 4, "Expected VIR8 tracks in Unwritten base ROM SDAT")
 
             res = subprocess.run([str(bin_path), *sample_files], check=True, text=True, capture_output=True)
             self.assertIn(f"vir8_audio: ok (files={len(sample_files)})", res.stdout)

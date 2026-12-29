@@ -2,7 +2,7 @@ import { guideWindow } from './guide/guide-window';
 import { STORAGE_KEYS, readStored, writeStored } from './storage';
 import { downloadBytes, downloadUrl } from './download';
 import { profileButton } from './components/ui/button/profile-button';
-import { nuvemaStarter } from './vol3-starters';
+import { nuvemaStarter } from './unwritten-starters';
 import { selectHtml } from './components/ui/native-select/control';
 import { progressCard } from './components/guide/progress';
 import { badgeCaseHtml, badgeProgress, campaignBadgeMasks } from './components/guide/badges';
@@ -560,7 +560,7 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
     }
     const { rows: capTable, index: capIdx } = campaignCaps(
       appState.edition,
-      PF.vol3,
+      PF.unwritten,
       badges.first.earned,
       laterIndex,
       johtoBadgeCount,
@@ -673,7 +673,7 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
       }
     }
     planner.story = {
-      milestones: campaignStory(milestoneCtx, appState.edition, badges.first.slots, PF.vol3, ctx.TRK),
+      milestones: campaignStory(milestoneCtx, appState.edition, badges.first.slots, PF.unwritten, ctx.TRK),
       schoolDone,
       shadowWins,
       rematchDone,
@@ -1321,7 +1321,7 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
     const { layout, dir } = readObsLayout();
 
     const payload = {
-      tr: PF.trainer || 'Vol. II Trainer',
+      tr: PF.trainer || 'Unwritten Trainer',
       dex: caught.size,
       ub: Number(PF.unovaBadgeMask || 0),
       jb: Number(PF.johtoBadgeMask || 0),
@@ -1545,10 +1545,10 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
 
     g.fillStyle = '#fbbf24';
     g.font = 'bold 14px system-ui';
-    g.fillText('POKÉMON BOUNDLESS BLACK 2 VOL. II · TRAINER CARD', 34, 44);
+    g.fillText('POKÉMON UNWRITTEN · TRAINER CARD', 34, 44);
     g.fillStyle = '#f8fafc';
     g.font = '900 34px system-ui';
-    g.fillText(shareShowName ? PF.trainer || 'Vol. II Trainer' : 'Boundless Trainer', 34, 88);
+    g.fillText(shareShowName ? PF.trainer || 'Unwritten Trainer' : 'Unwritten Trainer', 34, 88);
 
     const badges = badgeProgress(appState.edition, ctx.TRK, campaignBadgeMasks(PF));
     const curDiff = (PF.difficulty || document.documentElement.dataset['diff'] || 'normal').toUpperCase();
@@ -1650,7 +1650,7 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
     g.fillStyle = '#64748b';
     g.font = '12px system-ui';
     g.fillText(
-      'Generated locally by Boundless Black 2 Vol. II Official Strategy Guide · Zero data uploaded',
+      'Generated locally by Pokémon Unwritten Official Strategy Guide · Zero data uploaded',
       34,
       c.height - 26,
     );

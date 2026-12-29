@@ -17,8 +17,7 @@
 
   const baseCount = FEATURE_GROUPS.find((g) => g.id === 'base')?.entries.length ?? 0;
   const vol1Count = FEATURE_GROUPS.find((g) => g.id === 'vol1')?.entries.length ?? 0;
-  const vol2Count = FEATURE_GROUPS.find((g) => g.id === 'vol2')?.entries.length ?? 0;
-  const vol3Count = FEATURE_GROUPS.find((g) => g.id === 'vol3')?.entries.length ?? 0;
+  const unwrittenCount = FEATURE_GROUPS.find((g) => g.id === 'unwritten')?.entries.length ?? 0;
   const n3dsCount = FEATURE_GROUPS.find((g) => g.id === '3ds')?.entries.length ?? 0;
 
   const stackLayers = [
@@ -28,7 +27,7 @@
       anchor: 'features-base',
       name: 'Base Boundless Black 2',
       version: 'v1.1.0 · magickappy',
-      summary: '1,025 Gens 1–9 Pokémon · 758 moves · TM01–194 · Johto',
+      summary: '1,025 Gens 1–9 Pokémon, 758 moves, TM01–194, Mega Evolution, and Johto',
       tone: 'amber',
     },
     {
@@ -36,27 +35,18 @@
       id: 'vol1',
       anchor: 'features-vol1',
       name: 'Vol. I',
-      version: 'Engine · QoL · Audio · Modes',
-      summary: 'Strategy Dex · Battle HUD · Temperaments · OST V26 · Nuzlocke (vanilla moves & balance)',
+      version: 'Engine · UI · Audio · Modes',
+      summary: 'Battle HUD, Strategy Dex, Wild Temperaments, OST V26, Jukebox, and opt-in Nuzlocke',
       tone: 'sky',
     },
     {
       step: '03',
-      id: 'vol2',
-      anchor: 'features-vol2',
-      name: 'Vol. II (Optional)',
-      version: '16 badges · 3 difficulty modes',
+      id: 'unwritten',
+      anchor: 'features-unwritten',
+      name: 'Pokémon Unwritten',
+      version: '32 Badges · 5 Regions · New 3DS',
       summary:
-        'Gym Leaders build their teams around a strategy. Defeat a Leader who uses Mega Evolution to earn the same stone for your own Pokémon.',
-      tone: 'emerald',
-    },
-    {
-      step: '04',
-      id: 'vol3',
-      anchor: 'features-vol3',
-      name: 'Vol. III',
-      version: '24 Badges · New 3DS Exclusive',
-      summary: 'Choose who goes first, then finish both stories to open the way to Johto.',
+        'Unova (Acts I & II), Johto, Connected Kanto, and Sinnoh with 3 difficulty modes, 822 moves, and a full rebalance',
       tone: 'teal',
     },
   ] as const;
@@ -120,22 +110,21 @@
     <CoverStat href="#features-vol1" onjump={() => onJump('features-vol1')} value={vol1Count}>
       Vol. I features
     </CoverStat>
-    <CoverStat href="#features-vol2" onjump={() => onJump('features-vol2')} value={vol2Count}>
-      Vol. II overhauls
-    </CoverStat>
-    <CoverStat href="#features-vol3" onjump={() => onJump('features-vol3')} value={vol3Count}>
-      Vol. III Trilogy
+    <CoverStat href="#features-unwritten" onjump={() => onJump('features-unwritten')} value={unwrittenCount}>
+      Unwritten features
     </CoverStat>
     <CoverStat href="#features-3ds" onjump={() => onJump('features-3ds')} value={n3dsCount}>New 3DS upgrades</CoverStat>
-    <CoverStat href="#features-badges" onjump={() => onJump('features-badges')} value="16">Vol. II · Badges</CoverStat>
+    <CoverStat href="#features-badges" onjump={() => onJump('features-badges')} value="32">
+      Unwritten · Badges
+    </CoverStat>
   {/snippet}
   {#snippet aside()}
     <aside class="stack-diagram" aria-label={FEATURES_BASE_NOTE.stackAria}>
       <div class="stack-diagram-head">
         <span class="font-mono text-[10px] font-bold tracking-[0.12em] uppercase text-muted-foreground">
-          Modular Layer Stack
+          How the Layers Stack
         </span>
-        <span class="font-mono text-[10px] text-muted-foreground">Click any layer</span>
+        <span class="font-mono text-[10px] text-muted-foreground">Jump to layer</span>
       </div>
 
       <div class="stack-grid">
@@ -155,9 +144,9 @@
         </ol>
 
         <button type="button" class="stack-3ds" onclick={() => onJump('features-3ds')}>
-          <span class="stack-3ds-kicker">Orthogonal Hardware Layer</span>
-          <span class="stack-3ds-title">Native New 3DS CIA</span>
-          <span class="stack-3ds-meta"> Vol. I · Vol. II · Vol. III · 400×240 · 60 FPS · Stereo 3D </span>
+          <span class="stack-3ds-kicker">Hardware Runtime · 04</span>
+          <span class="stack-3ds-title">Native New 3DS Port</span>
+          <span class="stack-3ds-meta">Runs Vol. I &amp; Unwritten · 400×240 · 60 FPS · Stereo 3D · LiveSync</span>
         </button>
       </div>
     </aside>
@@ -218,10 +207,6 @@
 
   .stack-card.tone-sky {
     border-left-color: var(--info-fg);
-  }
-
-  .stack-card.tone-emerald {
-    border-left-color: var(--success-fg);
   }
 
   .stack-card.tone-teal {

@@ -66,14 +66,14 @@
     "sample": "2f0caa5f35c5d8aafb6016a77e02cfbb9c28454f6a4bbfa51617cb2b0858a089"
   },
   "vol2": {
-    "name": "Vol. II & III · Gen I–V",
+    "name": "Vol. II & Unwritten · Gen I–V",
     "count": 597,
     "mean": 36.1,
     "median": 37,
     "retype": 30.0,
     "ability": 95.6
   },
-  "vol3": {
+  "unwritten": {
     "milestones": 76,
     "act1Milestones": 14,
     "act23Milestones": 62,
@@ -206,9 +206,9 @@
     "vol2Pokemon": 3153,
     "vol2FocusSash": 58,
     "vol2Sturdy": 77,
-    "vol3Trainers": 1187,
-    "vol3Pokemon": 3415,
-    "vol3FocusSash": 81
+    "unwrittenTrainers": 1187,
+    "unwrittenPokemon": 3415,
+    "unwrittenFocusSash": 81
   },
   "routes": [
     {
@@ -236,7 +236,7 @@
       ]
     },
     {
-      "name": "Vol. III · Normal",
+      "name": "Unwritten · Normal",
       "values": [
         974,
         2.57,
@@ -248,7 +248,7 @@
       ]
     },
     {
-      "name": "Vol. III · Challenge",
+      "name": "Unwritten · Challenge",
       "values": [
         974,
         2.57,
@@ -418,7 +418,7 @@
       ]
     },
     {
-      "name": "Vol. III · Normal",
+      "name": "Unwritten · Normal",
       "values": [
         4.8,
         93.9,
@@ -430,7 +430,7 @@
       ]
     },
     {
-      "name": "Vol. III · Challenge",
+      "name": "Unwritten · Challenge",
       "values": [
         5.1,
         96.1,

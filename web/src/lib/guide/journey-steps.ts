@@ -3,7 +3,7 @@ import { META } from '../assets';
 import type { GuideEdition } from '../state.svelte';
 import { ACT_ONE_CHAPTERS, ACT_ONE_STORY_CHAPTERS } from '../act-one-index';
 import { ACT_THREE_CHAPTERS } from '../act-three-index';
-import { VOL3_SINNOH_CHAPTER } from '../vol3-sinnoh';
+import { KANTO_CHAPTER_META, SINNOH_CHAPTER_META } from '../regional-index';
 interface ParsedMilestone {
   className: string;
   sec: string;
@@ -64,23 +64,24 @@ function parseJourneyBar(html: string): ParsedMilestone[] {
 
 const milestones = parseJourneyBar(META.topbarHtml);
 
-const VOL3_POSTGAME_ORDER: ReadonlyArray<string> = [
+const UNWRITTEN_POSTGAME_ORDER: ReadonlyArray<string> = [
   'boss-shauntal',
   'unova-backtracking',
   'ch-10',
   'v3-ch-9',
   'ch-13',
   'boss-red',
+  ...KANTO_CHAPTER_META.map((c) => c.id),
+  ...SINNOH_CHAPTER_META.map((c) => c.id),
 ];
 
-const VOL3_LEVEL_OVERRIDES: Readonly<Record<string, string>> = {
+const UNWRITTEN_LEVEL_OVERRIDES: Readonly<Record<string, string>> = {
   'ch-9': 'Cap 57',
   'boss-shauntal': 'Cap 67',
   'ch-10': 'Cap 67',
   'v3-ch-9': 'Cap 75',
   'ch-13': 'Cap 82/86',
   'boss-red': 'Cap 95',
-  'v3-sinnoh': 'Cap 14–62',
 };
 
 export function journeySteps(edition: GuideEdition): ParsedMilestone[] {
@@ -98,7 +99,7 @@ export function journeySteps(edition: GuideEdition): ParsedMilestone[] {
         },
       ]
     : [];
-  const trilogy = edition === 'vol3';
+  const trilogy = edition === 'unwritten';
   const actOneSteps: ParsedMilestone[] = trilogy
     ? ACT_ONE_CHAPTERS.map((chapter) => ({
         sec: chapter.id,
@@ -141,36 +142,56 @@ export function journeySteps(edition: GuideEdition): ParsedMilestone[] {
       label: chapter.shortLabel,
       level: chapter.capLabel,
     }));
-    const sinnohStep: ParsedMilestone = {
-      sec: VOL3_SINNOH_CHAPTER.id,
+    const kantoSteps: ParsedMilestone[] = KANTO_CHAPTER_META.map((chapter) => ({
+      sec: chapter.id,
       className: 'j-step',
       fallbackSec: undefined,
       boss: undefined,
-      color: VOL3_SINNOH_CHAPTER.accent,
-      title: VOL3_SINNOH_CHAPTER.title,
-      tip: VOL3_SINNOH_CHAPTER.title,
-      label: VOL3_SINNOH_CHAPTER.shortLabel,
-      level: 'Cap 14–62',
-    };
+      color: chapter.accent,
+      title: chapter.title,
+      tip: chapter.title,
+      label: chapter.shortLabel,
+      level: chapter.capLabel.replace('Cap Lv ', 'Cap '),
+    }));
+    const sinnohSteps: ParsedMilestone[] = SINNOH_CHAPTER_META.map((chapter) => ({
+      sec: chapter.id,
+      className: 'j-step',
+      fallbackSec: undefined,
+      boss: undefined,
+      color: chapter.accent,
+      title: chapter.title,
+      tip: chapter.title,
+      label: chapter.shortLabel,
+      level: chapter.capLabel.replace('Cap Lv ', 'Cap '),
+    }));
     const postgameById = new Map(
-      [...baseSteps.filter((step) => isPostgame(step.sec)), ...act1Postgame].map((step) => [step.sec, step]),
+      [...baseSteps.filter((step) => isPostgame(step.sec)), ...act1Postgame, ...kantoSteps, ...sinnohSteps].map(
+        (step) => [step.sec, step],
+      ),
     );
-    const unifiedPostgame = VOL3_POSTGAME_ORDER.flatMap((id) => {
+    const unifiedPostgame = UNWRITTEN_POSTGAME_ORDER.flatMap((id) => {
       const step = postgameById.get(id);
       return step ? [step] : [];
     });
-    ordered = [...act1Story, ...act2Story, ...act3Story, sinnohStep, ...unifiedPostgame];
+    ordered = [...act1Story, ...act2Story, ...act3Story, ...unifiedPostgame];
   } else {
     ordered = baseSteps;
   }
   const chapters = ordered.map((step) => {
     const id = step.sec;
-    const level = (trilogy ? VOL3_LEVEL_OVERRIDES[id] : undefined) ?? step.level ?? '';
+    const level = (trilogy ? UNWRITTEN_LEVEL_OVERRIDES[id] : undefined) ?? step.level ?? '';
     if (!chapterName(id, trilogy)) {
       return { ...step, level };
     }
     const title = chapterCaption(id, trilogy, level);
-    const split = trilogy && (id === 'v3-ch-1' || id === 'ch-1' || id === 'v3-a3-1' || id === 'boss-shauntal');
+    const split =
+      trilogy &&
+      (id === 'v3-ch-1' ||
+        id === 'ch-1' ||
+        id === 'v3-a3-1' ||
+        id === 'boss-shauntal' ||
+        id === 'v3-kanto-1' ||
+        id === 'v3-sinnoh-1');
     return { ...step, level, title, tip: title, className: split ? step.className + ' j-reg-split' : step.className };
   });
   return [...first, ...chapters];

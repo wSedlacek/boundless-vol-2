@@ -17,7 +17,7 @@ NOT_PATCH_INPUTS = (b".agents/", b".github/", b"docs/", b"relay/", b"tests/", b"
 
 
 def is_patch_input(path: bytes) -> bool:
-    # Vol. III packs its trainer parties from the guide's JSON.
+    # Unwritten packs its trainer parties from the guide's JSON.
     return not path.startswith(NOT_PATCH_INPUTS) or path.startswith(b"web/src/lib/") and path.endswith(b".json")
 
 
@@ -77,7 +77,7 @@ def write_json(path: Path, value: dict) -> None:
     temporary.replace(path)
 
 
-def stage(manifest: dict, chunks: Path, source: str, vol3_digest: str) -> None:
+def stage(manifest: dict, chunks: Path, source: str, unwritten_digest: str) -> None:
     if clean_source() != source:
         raise ValueError("Source changed during the release build")
     standard = PATCHER / "standard"
@@ -97,15 +97,15 @@ def stage(manifest: dict, chunks: Path, source: str, vol3_digest: str) -> None:
     write_json(RECEIPT, {
         "sourceSha256": source,
         "manifestSha256": hashlib.sha256(path.read_bytes()).hexdigest(),
-        "localVol3PatchSha256": vol3_digest,
+        "localUnwrittenPatchSha256": unwritten_digest,
     })
 
 
 def verify_release(patcher: Path) -> None:
     receipt = json.loads(RECEIPT.read_bytes())
     raw = (patcher / "manifest.json").read_bytes()
-    if not re.fullmatch(r"[a-f0-9]{64}", receipt.get("localVol3PatchSha256", "")):
-        raise ValueError("Missing local Vol. III patch digest")
+    if not re.fullmatch(r"[a-f0-9]{64}", receipt.get("localUnwrittenPatchSha256", "")):
+        raise ValueError("Missing local Unwritten patch digest")
     if receipt.get("sourceSha256") != source_hash() or receipt.get("manifestSha256") != hashlib.sha256(raw).hexdigest():
         raise ValueError("Stale Pages release. Rebuild with make release-pages on the merged source")
     names = verify_bundle(patcher, json.loads(raw))

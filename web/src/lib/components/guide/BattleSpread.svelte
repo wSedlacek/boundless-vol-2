@@ -4,12 +4,12 @@
   import { ensureCoreLoaded } from '$lib/data';
   import { linkifyRewardItemsInDom } from '$lib/guide/editorial';
   import { syncRivalStarterV2 } from '$lib/guide/editorial-rivals';
-  import { NUVEMA_STARTER, nuvemaStarter, rivalBranches, starterRosterIndex } from '$lib/vol3-starters';
+  import { NUVEMA_STARTER, nuvemaStarter, rivalBranches, starterRosterIndex } from '$lib/unwritten-starters';
   import SegmentedControl from '$lib/components/layout/SegmentedControl.svelte';
   import { appState } from '$lib/state.svelte';
-  import { mountBattle, rosterLabel } from '$lib/vol3-battles';
-  import { cleanVol3DisplayName } from '$lib/vol3-walkthrough';
-  import type { ChapterBoss } from '$lib/vol3-battles';
+  import { mountBattle, rosterLabel } from '$lib/unwritten-battles';
+  import { cleanUnwrittenDisplayName } from '$lib/unwritten-walkthrough';
+  import type { ChapterBoss } from '$lib/unwritten-battles';
   import { whenNearby } from '$lib/guide/nearby';
   import { _syncTrkRoot } from '$lib/guide/engine-tracker';
   import { guideWindow } from '$lib/guide/guide-window';
@@ -72,7 +72,7 @@
 >
   {#if 'rosters' in boss && !variants && boss.rosters.length > 1}
     <SegmentedControl
-      label={cleanVol3DisplayName(boss.name)}
+      label={cleanUnwrittenDisplayName(boss.name)}
       options={boss.rosters.map((roster) => rosterLabel(roster.trainerName))}
       bind:selected
     />

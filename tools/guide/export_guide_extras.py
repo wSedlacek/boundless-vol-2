@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Extract Vol. II-exact Move Tutors, Battle Facilities, Wild Held Items & World Map datasets.
 
-Reads directly from the compiled Layer 2 Vol. II ROM (`build/nds/bb2_vol2.nds`) and
+Reads directly from the compiled Layer 2 Vol. II ROM (`build/nds/unwritten_base.nds`) and
 the unpacked guide data in `web/public/data/`, writing compact JSON files into
 `web/public/extras/` (which is preserved across `make guide-pages` and `make guide`).
 """
@@ -25,7 +25,7 @@ import ndspy.narc
 import ndspy.rom
 from tools.guide.build_johto_town_map import export_johto, pin_region
 from tools.species_ids import SpeciesIds
-from tools.vol2.vol2_lib import BB2Lookup, decode_gen5_text, norm_key
+from tools.unwritten.base_lib import BB2Lookup, decode_gen5_text, norm_key
 
 # Exact BW2 60 Shard Tutor bit positions, move IDs, shard colors, and costs (verified vs a/0/1/6)
 SHARD_TUTORS = [
@@ -897,7 +897,7 @@ def build_facilities_json(rom: ndspy.rom.NintendoDSRom, lut: BB2Lookup, dex: lis
 
 def evolution_item_hints():
     """Prefer documented Vol. II pickups and stock over the legacy location hints."""
-    data = REPO / "data" / "vol2"
+    data = REPO / "data" / "unwritten" / "base"
     sources = defaultdict(list)
     for item in json.loads((data / "economy_items.json").read_text())["items"]:
         if item.get("split") is not None and item.get("zone"):
@@ -1453,14 +1453,14 @@ def build_map_bounds_json(rom_path: Path, core: dict) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--rom", default=str(REPO / "build" / "nds" / "bb2_vol2.nds"))
+    ap.add_argument("--rom", default=str(REPO / "build" / "nds" / "unwritten_base.nds"))
     ap.add_argument("--out", default=str(REPO / "web" / "public" / "extras"))
     ap.add_argument("--only-map-bounds", action="store_true")
     args = ap.parse_args()
 
     rom_path = Path(args.rom)
     if not rom_path.exists():
-        alt = REPO / "build" / "nds" / "bb2_vol2.nds"
+        alt = REPO / "build" / "nds" / "unwritten_base.nds"
         if alt.exists():
             rom_path = alt
         else:

@@ -170,10 +170,8 @@ function inlineBootShellPlugin(): Plugin {
 
       const meta = JSON.parse(fs.readFileSync(metaPath, 'utf8'));
       const {
-        vol2,
-        vol3,
+        unwritten,
         actOneArt,
-        selectorHtml,
         mobileNavHtml,
         introBody,
         patcherHtml,
@@ -193,7 +191,7 @@ function inlineBootShellPlugin(): Plugin {
         inlineBootScript('header'),
         inlineBootScript('page'),
       ]);
-      const shell = `<div id="ssr-shell"><template id="boot-header-vol2">${vol2.header}</template><template id="boot-header-vol3">${vol3.header}</template><template id="boot-mobile-nav">${mobileNavHtml}</template>${header}<template id="boot-page"><div class="page-shell"><template id="boot-patcher"><div class="patch-boot">${patcherHtml}</div></template><div id="view-guide"><template id="boot-cover-vol2">${vol2.cover}</template><template id="boot-cover-vol3">${vol3.cover}</template>${selectorHtml}<div class="guide-intro">${introBody}</div></div>${syncShell}${footerHtml}</div></template>${page}</div>`;
+      const shell = `<div id="ssr-shell"><template id="boot-header-unwritten">${unwritten.header}</template><template id="boot-mobile-nav">${mobileNavHtml}</template>${header}<template id="boot-page"><div class="page-shell"><template id="boot-patcher"><div class="patch-boot">${patcherHtml}</div></template><div id="view-guide"><template id="boot-cover-unwritten">${unwritten.cover}</template><div class="guide-intro">${introBody}</div></div>${syncShell}${footerHtml}</div></template>${page}</div>`;
 
       // Only the requested chapter enters the DOM. Build the exact same unified
       // Obsidian V2 chapter card used on live mount so SSR reveal has 0.00px delta.
@@ -240,8 +238,8 @@ function spaFallbackPlugin(): Plugin {
       stampBuiltServiceWorker(distDir);
       const meta = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'src/generated/meta.json'), 'utf8'));
       const chapters = meta.guideSections
-        .filter(({ id }: { id: string }) => /^ch-\d+$/u.test(id))
-        .map(({ id }: { id: string }) => `/guide/vol2/${id}`);
+        .filter(({ id }: { id: string }) => /^ch-\d+$/u.test(id) && id !== 'ch-11' && id !== 'ch-12')
+        .map(({ id }: { id: string }) => `/guide/unwritten/${id}`);
       const pages = ['/', '/dex', '/map', '/patcher', '/features', '/methodology', '/credits', '/report-bug'];
       const urls = [
         ...pages,
@@ -249,7 +247,7 @@ function spaFallbackPlugin(): Plugin {
         ...REF_PAGES.map((p) => pathForRefPage(p.id)),
         ...chapters,
       ];
-      const entries = urls.map((url) => `  <url><loc>https://vol2.pokebw.dev${url}</loc></url>`).join('\n');
+      const entries = urls.map((url) => `  <url><loc>https://unwritten.pokebw.dev${url}</loc></url>`).join('\n');
       fs.writeFileSync(
         path.join(distDir, 'sitemap.xml'),
         `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</urlset>\n`,
@@ -589,8 +587,8 @@ export default defineConfig({
                   return 'guide-data';
                 }
 
-                if (id.endsWith('/vol3-data.json')) {
-                  return 'vol3-data';
+                if (id.endsWith('/unwritten-data.json')) {
+                  return 'unwritten-data';
                 }
 
                 if (id.endsWith('/living-dex.ts')) {
@@ -612,18 +610,18 @@ export default defineConfig({
                   return 'livesync';
                 }
 
-                if (id.endsWith('/vol3-trainers.json')) {
-                  return 'vol3-trainers';
+                if (id.endsWith('/unwritten-trainers.json')) {
+                  return 'unwritten-trainers';
                 }
 
                 if (
                   id.endsWith('/bw1_gifts.json') ||
-                  id.endsWith('/vol3-editorial.ts') ||
-                  id.endsWith('/vol3-guide-data.ts') ||
-                  id.endsWith('/vol3-lookup.ts') ||
-                  id.endsWith('/vol3-walkthrough.ts')
+                  id.endsWith('/unwritten-editorial.ts') ||
+                  id.endsWith('/unwritten-guide-data.ts') ||
+                  id.endsWith('/unwritten-lookup.ts') ||
+                  id.endsWith('/unwritten-walkthrough.ts')
                 ) {
-                  return 'vol3-editorial';
+                  return 'unwritten-editorial';
                 }
 
                 if (id.endsWith('/editorial-art-contours.ts')) {

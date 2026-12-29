@@ -1,7 +1,7 @@
 ---
 name: upstream-sync
 description: >-
-  Check for and pull upstream updates across BOTH tracks of the boundless-vol-2
+  Check for and pull upstream updates across BOTH tracks of the pokemon-unwritten
   monorepo: (1) Native 3DS port repositories pinned in upstream.lock (ezequiel,
   pokebw2, platinum), re-importing upstream files and rebasing patches/port/ and
   patches/pokebw2/; and (2) NDS ROM-hack patch upstreams tracked in
@@ -57,7 +57,7 @@ This updates all three NDS submodules (`bb2-patch-collection`, `bb2-ost-patch`, 
    - Update `COL_XDELTA_PATH` in `tools/nds/patch_features.py` (and `path` / `version` in `patches/nds/manifest.json`).
 3. If Collection's `AL[6]` size, `ArenaLo`, Heap 1 size, or hooks shifted, `tools/nds/build_patch.py` fails fast with an assertion printing the new values:
    - Update `COL_AL6_*`, `COL_ARENALO_ORIG`, `COL_VIEW_CORE_PTR`, `COL_WILD_BATTLE_HOOK`, `NUZ_*`, and `NDS_HEAP1_COL_SIZE` in `tools/nds/patch_features.py` (and `B2_COL_*` in `nds/include/bw2_addrs.h` if `s_view_core` / `s_overlay` moved).
-   - If `COL_AL6_ADDR + COL_AL6_SIZE + COL_AL6_BSS_SIZE` grew past `PAYLOAD_ADDR`, shift `PAYLOAD_ADDR` (and `.bss` / `.text` assertions) in `nds/payload/linker.ld`, `nds/overlays/vol2_abilities.ld`, and `tools/nds/patch_features.py`, plus `OW_NEW_AL6_BASE`, `OW_NEW_AL7_BASE`, `OW_NEW_BSS_BASE`, and `DEF_MOVES_BASE`, keeping `ArenaLo + 0x6000 + NDS_HEAP1_NEW_SIZE <= 0x023DE000`.
+   - If `COL_AL6_ADDR + COL_AL6_SIZE + COL_AL6_BSS_SIZE` grew past `PAYLOAD_ADDR`, shift `PAYLOAD_ADDR` (and `.bss` / `.text` assertions) in `nds/payload/linker.ld`, `nds/overlays/unwritten_abilities.ld`, and `tools/nds/patch_features.py`, plus `OW_NEW_AL6_BASE`, `OW_NEW_AL7_BASE`, `OW_NEW_BSS_BASE`, and `DEF_MOVES_BASE`, keeping `ArenaLo + 0x6000 + NDS_HEAP1_NEW_SIZE <= 0x023DE000`.
    - Check for new features that overlap or interact with Vol. I hooks in `tools/nds/patch_features.py` and `tools/nds/verify_rom.py`.
 
 #### B. Complete OST Patch (`bb2-ost-patch` submodule)
@@ -86,7 +86,7 @@ This updates all three NDS submodules (`bb2-patch-collection`, `bb2-ost-patch`, 
 ```sh
 PYTHONPATH=. python3 tools/nds/update_patches.py --update-manifest
 make check-patches
-make nds             # builds & verifies Vol. I + Vol. II + emits build/handoff.json
+make nds             # builds & verifies Vol. I + Unwritten base ROM + emits build/handoff.json
 make ci-nds          # C syntax checks + NDS unit tests
 make test-nds        # headless melonDS verification (see headless-nds-testing skill)
 make 3ds-cia  # syncs refreshed NDS ROM into 3DS CIA/RomFS (or make 3ds)
@@ -175,7 +175,7 @@ Run all gates matching what you updated (run **all** of them when pulling both t
    ```
 3. **NDS ROM build & verification (if NDS touched):**
    ```sh
-   make nds             # Vol. I + Vol. II + verify-vol2 + handoff.json
+   make nds             # Vol. I + Unwritten base + verify-unwritten-base + handoff.json
    ```
 4. **3DS builds (if 3DS touched):** Build the debug target needed for the replay. Confirm the full ELF matrix passes in CI.
 5. **Emulator & parity verification:**

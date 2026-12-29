@@ -886,7 +886,7 @@
             </Label>
           </div>
           <div class="pf-muted text-xs!" id="uc-cs-msg">
-            Supports 1 MiB and 2 MiB saves. Your first upload creates your Sync Key.
+            Supports 2 MiB Pokémon Unwritten saves. Your first upload creates your Sync Key.
           </div>
         </div>
         <div id="uc-cs-list" class="uc-cs-list">
@@ -1556,7 +1556,7 @@
             <CheckChip id="calc-helpinghand" bind:checked={profileChecks['calc-helpinghand']} onChange={runManualCalc}>
               Helping Hand
             </CheckChip>
-            {#if appState.edition === 'vol3'}
+            {#if appState.edition === 'unwritten'}
               <CheckChip id="calc-amps" bind:checked={profileChecks['calc-amps']} onChange={runManualCalc}>
                 Virbank sound boost (preview) ×1.2
               </CheckChip>

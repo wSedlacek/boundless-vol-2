@@ -68,9 +68,9 @@ class FollowerHealRecallScriptTest(unittest.TestCase):
             + struct.pack("<H", 0x0005),
         )
 
-    def test_vol3_act1_pokecenter_recalls_and_restores_follower(self):
+    def test_unwritten_act1_pokecenter_recalls_and_restores_follower(self):
         from tools.workspace import find_vanilla_black1
-        from tools.vol3.build_vol3_pak import fast_pokecenter_script
+        from tools.unwritten.build_unwritten_pak import fast_pokecenter_script
         import ndspy.narc
         import ndspy.rom
 

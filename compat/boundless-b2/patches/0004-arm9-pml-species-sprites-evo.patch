@@ -776,7 +776,7 @@ index 7be74952f8..0a0ce77bb0 100644
      PokemonParty_SetParam(pkm, PKM_PARAM_STATUS, 0);
      for (i = 0; i < 4; i++) {
 diff --git a/src/pml/pml_pokemon_tool.c b/src/pml/pml_pokemon_tool.c
-index 90e0d94ea5..dec9d4e273 100644
+index 90e0d94ea5..68ab6e7f57 100644
 --- a/src/pml/pml_pokemon_tool.c
 +++ b/src/pml/pml_pokemon_tool.c
 @@ -1,5 +1,6 @@
@@ -1139,7 +1139,7 @@ index 90e0d94ea5..dec9d4e273 100644
 +            }
 +        }
 +        if (capLv != 0) {
-+            u32 capExp = (capLv >= MAX_LEVEL) ? maxExp : bb2_is_vol2()
++            u32 capExp = (capLv >= MAX_LEVEL) ? maxExp : bb2_is_unwritten_base()
 +                ? (PML_UtilGetPkmLvExp(blockA->species, blockB->form, (u16)(capLv + 1u)) - 1u)
 +                : PML_UtilGetPkmLvExp(blockA->species, blockB->form, (u16)capLv);
 +            u32 effMax = (blockA->exp >= capExp) ? blockA->exp : capExp;

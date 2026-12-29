@@ -12,21 +12,22 @@
   import { Button } from '$lib/components/ui/button';
   import { Link } from '$lib/components/ui-extras/link/index.js';
   import { onMount } from 'svelte';
-  import { FEATURE_GROUPS, FEATURES_START_NOTE, LAYER_MATRIX_ROWS } from '../lib/features-data';
+  import { FEATURE_GROUPS, FEATURES_START_NOTE, LAYER_OVERVIEW_CARDS } from '../lib/features-data';
   import type { CreditKind, FeatureEntry } from '../lib/features-data';
   import { getLang } from '../lib/i18n';
 
   const lang = $derived(getLang());
-  let activeAnchor = $state<string>('features-compare');
-  const comparisonLayers = ['Base BB2', 'Vol. I', 'Vol. II', 'Vol. III', 'New 3DS'] as const;
-  let comparisonLayer = $state('Vol. II');
-  let vol1Filter = $state<string>('all');
+  let activeAnchor = $state<string>('features-overview');
+  let layerFilters = $state<Record<string, string>>({
+    vol1: 'all',
+    unwritten: 'all',
+  });
 
   const NAV_SECTIONS = [
     {
-      anchor: 'features-compare',
-      label: 'Layer Comparison',
-      icon: 'icon-[lucide--table-2]',
+      anchor: 'features-overview',
+      label: 'Layer Overview',
+      icon: 'icon-[lucide--layers]',
       group: 'Overview',
       count: 0,
     },
@@ -50,6 +51,10 @@
     extended: 'bg-[var(--info-fg)]',
     inspired: 'bg-[var(--violet-fg)]',
   };
+
+  const layerEntryCount: Record<string, number> = Object.fromEntries(
+    FEATURE_GROUPS.map((g) => [g.id, g.entries.length]),
+  );
 
   // Zero-orphan magazine layout planner per category:
   // - Odd media count -> 1 full-width lead editorial spread + remaining media in balanced 2-up showcase
@@ -92,6 +97,10 @@
 
   function openCredit(creditId: string) {
     followGuideLink(`credits-entry-${creditId}`);
+  }
+
+  function setLayerFilter(layerId: string, categoryId: string) {
+    layerFilters = { ...layerFilters, [layerId]: categoryId };
   }
 
   onMount(() => {
@@ -216,7 +225,7 @@
 <article
   id="vol-features"
   class="feat-page flex w-full flex-col text-[14px] leading-[1.6] text-muted-foreground"
-  aria-label="Boundless Black 2 Features by Layer"
+  aria-label="Pokémon Unwritten Features by Layer"
   data-lang={lang}
 >
   <FeaturesHeader onJump={jumpToGroup} onNavigate={followGuideLink} />
@@ -250,7 +259,7 @@
           </button>
           <button type="button" class="feat-rail-link" onclick={() => followGuideLink('vol-methodology')}>
             <span class="icon-[lucide--book-open]" aria-hidden="true"></span>
-            <span class="feat-rail-lbl">Vol. II Methodology</span>
+            <span class="feat-rail-lbl">Design Methodology</span>
           </button>
         </div>
 
@@ -270,84 +279,92 @@
 
       <!-- Main Editorial Chapters -->
       <div class="feat-chapters min-w-0 flex flex-col">
-        <!-- Chapter 01: Layer Comparison Matrix & Save Notice -->
-        <section id="features-compare" class="feat-chapter" aria-labelledby="feat-compare-heading">
+        <!-- Chapter 01: Per-Layer Architecture Overview (one dedicated band per layer) -->
+        <section id="features-overview" class="feat-chapter" aria-labelledby="feat-overview-heading">
           <div class="feat-chapter-head">
             <div class="font-mono text-[10px] font-bold tracking-[0.14em] uppercase text-[var(--milestone-fg)]">
-              Base BB2 · Vol. I · Vol. II · Vol. III · New 3DS
+              Base BB2 · Vol. I · Unwritten · New 3DS
             </div>
-            <h2 id="feat-compare-heading" class="feat-chapter-title">What each layer changes</h2>
+            <h2 id="feat-overview-heading" class="feat-chapter-title">What each layer adds</h2>
+            <p class="m-0 text-[13.5px] leading-relaxed text-muted-foreground max-w-[74ch] text-pretty">
+              Each layer changes a different part of the game. Play Vol. I for Base Boundless Black 2 with modern engine
+              and UI upgrades, or play Pokémon Unwritten on New 3DS for the five-region campaign (Unova, Johto, Kanto,
+              and Sinnoh) and full balance overhaul.
+            </p>
           </div>
 
-          <div class="rounded-[8px] border border-border bg-[var(--card)] overflow-hidden">
-            <div class="matrix-controls" role="group" aria-labelledby="feat-compare-heading">
-              {#each comparisonLayers as layer (layer)}
-                <button
-                  type="button"
-                  aria-pressed={comparisonLayer === layer}
-                  onclick={() => (comparisonLayer = layer)}
+          <ol class="m-0 p-0 list-none flex flex-col gap-3.5" aria-label="Feature layers overview">
+            {#each LAYER_OVERVIEW_CARDS as card (card.id)}
+              <li
+                class={`feat-layer feat-overview-band tone-${card.tone} rounded-[8px] border border-border border-l-[3px] border-l-[var(--feat-accent)] bg-[var(--card)] overflow-hidden`}
+                data-overview-layer={card.id}
+              >
+                <header
+                  class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border bg-[var(--background)]/55 px-4 py-3 sm:px-5"
                 >
-                  {layer}
-                </button>
-              {/each}
-            </div>
-            <div class="overflow-x-auto">
-              <table class="feat-matrix w-full border-collapse text-left text-xs" data-layer={comparisonLayer}>
-                <thead>
-                  <tr class="border-b border-border bg-[var(--background)]/80">
-                    <th
-                      class="px-3.5 py-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground w-[140px]"
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span
+                      class="inline-grid place-items-center min-w-[26px] h-[22px] px-1.5 rounded-[4px] border border-border bg-[var(--surface-elevated)] font-mono text-[10.5px] font-extrabold text-[var(--feat-accent)] tabular-nums shrink-0"
                     >
-                      Area
-                    </th>
-                    <th
-                      class="px-3.5 py-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--milestone-fg)]"
-                    >
-                      Base BB2 v1.1.0
-                    </th>
-                    <th
-                      class="px-3.5 py-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--info-fg)]"
-                    >
-                      + Vol. I
-                    </th>
-                    <th
-                      class="px-3.5 py-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--success-fg)]"
-                    >
-                      + Vol. II
-                    </th>
-                    <th
-                      class="px-3.5 py-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--teal-fg)]"
-                    >
-                      Vol. III
-                    </th>
-                    <th
-                      class="px-3.5 py-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--violet-fg)]"
-                    >
-                      New 3DS Port
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {#each LAYER_MATRIX_ROWS as row (row.area)}
-                    <tr class="border-b border-border/75 last:border-b-0 hover:bg-[var(--surface-elevated)]/40">
-                      <th scope="row" class="px-3.5 py-2.5 font-semibold text-foreground align-top whitespace-nowrap">
-                        {row.area}
-                      </th>
-                      <td class="px-3.5 py-2.5 text-muted-foreground align-top leading-snug">{row.base}</td>
-                      <td class="px-3.5 py-2.5 text-foreground/90 align-top leading-snug">{row.vol1}</td>
-                      <td
-                        class="px-3.5 py-2.5 text-foreground align-top leading-snug bg-[color-mix(in_srgb,var(--success-fg)_5%,transparent)]"
+                      {card.step}
+                    </span>
+                    <div class="min-w-0">
+                      <h3
+                        class="m-0 font-display text-[16px] sm:text-[17px] font-extrabold text-foreground leading-snug tracking-tight"
                       >
-                        {row.vol2}
-                      </td>
-                      <td class="px-3.5 py-2.5 text-foreground/90 align-top leading-snug">{row.vol3}</td>
-                      <td class="px-3.5 py-2.5 text-muted-foreground align-top leading-snug">{row.n3ds}</td>
-                    </tr>
-                  {/each}
-                </tbody>
-              </table>
-            </div>
-          </div>
+                        {card.name}
+                      </h3>
+                      <div class="font-mono text-[10.5px] text-muted-foreground leading-snug">
+                        {card.role}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span
+                      class="inline-flex items-center h-6 px-2 rounded-[4px] border border-border/90 bg-[var(--background)] font-mono text-[10px] font-semibold text-foreground/90 whitespace-nowrap"
+                    >
+                      {card.platforms}
+                    </span>
+                    <span
+                      class="inline-flex items-center h-6 px-2 rounded-[4px] border border-border/80 bg-[var(--surface-elevated)] font-mono text-[10px] text-muted-foreground whitespace-nowrap"
+                    >
+                      {card.saveSpec}
+                    </span>
+                    <button
+                      type="button"
+                      class="group inline-flex items-center gap-1 h-6 px-2 rounded-[4px] border border-transparent bg-transparent font-mono text-[10.5px] font-semibold text-[var(--feat-accent)] hover:bg-[var(--surface-elevated)] transition-colors cursor-pointer whitespace-nowrap"
+                      onclick={() => jumpToGroup(card.anchor)}
+                    >
+                      <span>{layerEntryCount[card.id] ?? 0} features</span>
+                      <span
+                        aria-hidden="true"
+                        class="icon-[lucide--arrow-down] size-3 transition-transform group-hover:translate-y-0.5"
+                      ></span>
+                    </button>
+                  </div>
+                </header>
+
+                <div class="px-4 py-3.5 sm:px-5 sm:py-4 flex flex-col gap-3">
+                  <p class="m-0 text-[13.5px] font-medium leading-snug text-foreground/95 max-w-[78ch] text-pretty">
+                    {card.summary}
+                  </p>
+                  <ul class="m-0 p-0 list-none grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2.5">
+                    {#each card.points as point (point.label)}
+                      <li class="flex items-start gap-2.5 text-[12.5px] leading-relaxed text-muted-foreground">
+                        <span aria-hidden="true" class="mt-[7px] size-1.5 rounded-full bg-[var(--feat-accent)] shrink-0"
+                        ></span>
+                        <span class="min-w-0 text-pretty">
+                          <strong class="font-semibold text-foreground">{point.label}:</strong>
+                          {point.detail}
+                        </span>
+                      </li>
+                    {/each}
+                  </ul>
+                </div>
+              </li>
+            {/each}
+          </ol>
 
           <article
             id="features-start"
@@ -378,7 +395,8 @@
               class="feat-project-bar flex items-center justify-between gap-3 flex-wrap border-t border-border bg-[var(--background)]/45 px-4 py-2.5"
             >
               <span class="font-mono text-[10.5px] text-muted-foreground">
-                Save format: <strong class="text-foreground">1 MiB boundless-1m</strong> across DS, melonDS &amp; New 3DS
+                Save format: <strong class="text-foreground">2 MiB Pokémon Unwritten</strong> on New 3DS (Vol. I uses 1 MiB
+                boundless-1m)
               </span>
               <div class="flex flex-wrap items-center gap-2">
                 <Button
@@ -413,11 +431,13 @@
           <FeaturesCharts />
         </section>
 
-        <!-- Chapters 02–06: Base, Vol. I, Vol. II, Vol. III, New 3DS (Open Magazine Spreads) -->
+        <!-- Chapters 02–05: Base, Vol. I, Pokémon Unwritten, New 3DS -->
         {#each FEATURE_GROUPS as group (group.id)}
+          {@const currentFilter = layerFilters[group.id] ?? 'all'}
+          {@const hasFilter = group.id === 'vol1' || group.id === 'unwritten'}
           {@const visibleCategories =
-            group.id === 'vol1' && vol1Filter !== 'all'
-              ? group.categories.filter((c) => c.id === vol1Filter)
+            hasFilter && currentFilter !== 'all'
+              ? group.categories.filter((c) => c.id === currentFilter)
               : group.categories}
           <section
             id={group.anchor}
@@ -459,18 +479,18 @@
                 </div>
               {/if}
 
-              {#if group.id === 'vol1'}
+              {#if hasFilter}
                 <div
                   class="flex flex-wrap items-center gap-1.5 pt-1"
                   role="tablist"
-                  aria-label="Filter Vol. I feature categories"
+                  aria-label={`Filter ${group.shortTitle} feature categories`}
                 >
                   <button
                     type="button"
                     role="tab"
-                    aria-selected={vol1Filter === 'all'}
-                    class={['feat-filter-pill', { 'is-active': vol1Filter === 'all' }]}
-                    onclick={() => (vol1Filter = 'all')}
+                    aria-selected={currentFilter === 'all'}
+                    class={['feat-filter-pill', { 'is-active': currentFilter === 'all' }]}
+                    onclick={() => setLayerFilter(group.id, 'all')}
                   >
                     All ({group.entries.length})
                   </button>
@@ -478,9 +498,9 @@
                     <button
                       type="button"
                       role="tab"
-                      aria-selected={vol1Filter === cat.id}
-                      class={['feat-filter-pill', { 'is-active': vol1Filter === cat.id }]}
-                      onclick={() => (vol1Filter = cat.id)}
+                      aria-selected={currentFilter === cat.id}
+                      class={['feat-filter-pill', { 'is-active': currentFilter === cat.id }]}
+                      onclick={() => setLayerFilter(group.id, cat.id)}
                     >
                       <span class={`${cat.icon} size-3`} aria-hidden="true"></span>
                       <span>{cat.label}</span>
@@ -519,11 +539,11 @@
                     </span>
                   </header>
 
-                  {#if category.id === 'vol2-battles-guide'}
+                  {#if category.id === 'unwritten-battles-guide'}
                     <div id="features-driftveil" class="grid gap-3 scroll-mt-[calc(var(--topbar-h)+60px)]">
                       <ClayBattle />
                     </div>
-                  {:else if category.id === 'vol2-ecology-economy'}
+                  {:else if category.id === 'unwritten-ecology-economy'}
                     <WaterStoneExample />
                   {/if}
                   <!-- 1. Optional Full-Width Editorial Lead Spread (for odd media count) -->
@@ -662,10 +682,10 @@
                 followGuideLink('vol-methodology');
               }}
             >
-              Vol. II Methodology
+              Design Methodology
             </Link>
             page, browse the
-            <Link href={`${REPOSITORY_URL}/tree/main/docs/vol2`} external>docs/vol2</Link>
+            <Link href={`${REPOSITORY_URL}/tree/main/docs/unwritten`} external>docs/unwritten</Link>
             player hub, or view every upstream author and open-source dependency on the
             <Link
               href="/credits"
@@ -685,51 +705,6 @@
 </article>
 
 <style>
-  .matrix-controls {
-    display: none;
-  }
-  @media (max-width: 900px) {
-    .matrix-controls {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 3px;
-      padding: 5px;
-      background: var(--background);
-    }
-    .matrix-controls button {
-      cursor: pointer;
-      padding: 10px 2px;
-      min-height: 42px;
-      border: 0;
-      border-radius: 6px;
-      background: transparent;
-      font: inherit;
-      font-size: 12px;
-      font-weight: 650;
-      color: var(--muted-foreground);
-    }
-    .matrix-controls button[aria-pressed='true'] {
-      background: var(--card);
-      color: var(--foreground);
-      box-shadow: inset 0 0 0 1px var(--border);
-    }
-    .feat-matrix tr > :first-child {
-      width: 32%;
-      white-space: normal;
-      padding-inline: 10px;
-    }
-    .feat-matrix tr > :not(:first-child) {
-      display: none;
-    }
-    .feat-matrix[data-layer='Base BB2'] tr > :nth-child(2),
-    .feat-matrix[data-layer='Vol. I'] tr > :nth-child(3),
-    .feat-matrix[data-layer='Vol. II'] tr > :nth-child(4),
-    .feat-matrix[data-layer='Vol. III'] tr > :nth-child(5),
-    .feat-matrix[data-layer='New 3DS'] tr > :nth-child(6) {
-      display: table-cell;
-    }
-  }
-
   .feat-book {
     display: grid;
     grid-template-columns: 204px minmax(0, 1fr);
@@ -877,6 +852,12 @@
     background: color-mix(in oklch, var(--feat-accent, var(--primary)) 10%, var(--surface-elevated));
     color: var(--feat-accent, var(--milestone-fg));
   }
+  .feat-overview-band {
+    transition: border-color 140ms ease;
+  }
+  .feat-overview-band:hover {
+    border-color: color-mix(in oklch, var(--feat-accent, var(--primary)) 45%, var(--border));
+  }
   .feat-visual-card {
     transition: border-color 140ms ease;
   }
@@ -907,8 +888,8 @@
     color: var(--foreground);
   }
   .feat-filter-pill.is-active {
-    background: color-mix(in oklch, var(--info-fg) 14%, var(--surface-elevated));
-    border-color: color-mix(in oklch, var(--info-fg) 55%, var(--border));
+    background: color-mix(in oklch, var(--feat-accent, var(--info-fg)) 14%, var(--surface-elevated));
+    border-color: color-mix(in oklch, var(--feat-accent, var(--info-fg)) 55%, var(--border));
     color: var(--foreground);
   }
   @media (max-width: 1179px) {

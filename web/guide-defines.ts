@@ -45,7 +45,7 @@ function encounterIndex(read: JsonReader) {
       indexCards(file, Array.isArray(blocks) ? blocks : [blocks.shell, ...blocks.blocks]);
     }
   }
-  const gifts = 'src/lib/vol3-gifts.json';
+  const gifts = 'src/lib/unwritten-gifts.json';
   indexCards(gifts, Object.values(read(gifts)));
   return { cards: Object.fromEntries(cards), moves: Object.fromEntries(moves) };
 }

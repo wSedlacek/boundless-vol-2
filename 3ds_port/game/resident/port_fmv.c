@@ -900,7 +900,7 @@ void NitroPort_TitleHdUnload(void)
     }
 }
 
-/* Triple-buffered dynamic RGBA8 cutscene overlays (Vol. III fracture / FX): 400x240 upper, 320x240 lower, and a
+/* Triple-buffered dynamic RGBA8 cutscene overlays (Unwritten fracture / FX): 400x240 upper, 320x240 lower, and a
  * 400x504 strip the game can slide across both screens. */
 typedef struct {
     u32 bytes; /* 512 texels a row */

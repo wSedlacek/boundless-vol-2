@@ -95,7 +95,7 @@
     {#if data?.anchor}<DirectoryLink class="mb-2 rounded-md border border-border" data-guide-jump={data.anchor}>
         {data.name}
       </DirectoryLink>{/if}
-    {#if Number(gym) === (snapshot.edition === 'vol3' ? 8 : 0)}<p class="my-2">
+    {#if Number(gym) === (snapshot.edition === 'unwritten' ? 8 : 0)}<p class="my-2">
         {openingAdvice(snapshot.team, spent).join(' ')}
       </p>{/if}
     <div data-options>

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""BW2 Battle Action Sequencer & Shared-AI Fast-Forward Driver for boundless-vol-2.
+"""BW2 Battle Action Sequencer & Shared-AI Fast-Forward Driver for pokemon-unwritten.
 
 Provides:
   1. Exact BW2 battle bottom-screen touch & button sequence generators
@@ -21,7 +21,7 @@ Examples:
 
   # Auto-drive a live battle from a savestate using the shared foe AI policy
   .venv/bin/python3 tools/nds/battle_driver.py run \\
-      --rom build/nds/bb2_vol2.nds --state path/to/battle.savestate --strategy ai
+      --rom build/nds/unwritten_base.nds --state path/to/battle.savestate --strategy ai
 """
 from __future__ import annotations
 
