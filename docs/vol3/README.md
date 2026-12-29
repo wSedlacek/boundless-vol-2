@@ -4,6 +4,8 @@ Vol. III joins Pokémon Black, Vol. II and Johto in one 24-badge campaign. It ru
 
 See the [Sinnoh menu TODO](sinnoh-menu-todo.md) for unavailable services and remaining interface work.
 
+See the [Style Case guide](style-case.md) for outfit controls and reward locations by act.
+
 ## The campaign
 
 | Act | Player | Story |
