@@ -1627,7 +1627,10 @@ def merge_nitro_tex_set(
 
         if len(target.palettes) >= 255:
             raise ValueError("Merged TEX0 exceeded 255-palette Nitro dictionary limit")
-        padded = target.palette_data + (b"\x00" * (-len(target.palette_data) % 8))
+        # TEX0 offsets count 8-byte units, but GX PLTT_BASE discards the low
+        # bit for every format except four-color palettes.
+        alignment = 8 if s_flag & 1 else 16
+        padded = target.palette_data + (b"\x00" * (-len(target.palette_data) % alignment))
         if len(padded) + len(colors) > (0xFFFF << 3):
             raise ValueError("Merged TEX0 exceeded 512 KB palette address space")
         new_off = len(padded)
