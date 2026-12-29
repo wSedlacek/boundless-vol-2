@@ -358,11 +358,14 @@ def find_vanilla_white1(explicit: str | Path | None = None) -> Path | None:
 
 
 def find_sinnoh_rom(explicit: str | Path | None = None) -> Path | None:
-    if explicit and str(explicit).strip().lower() == "none":
-        return None
-    if os.environ.get("SINNOH_ROM", "").strip().lower() == "none":
-        return None
-    return _find_vanilla_rom(explicit, "SINNOH_ROM", _SINNOH_FILENAMES)
+    source = explicit or os.environ.get("SINNOH_ROM")
+    if source:
+        path = Path(source).expanduser()
+        return path if path.is_file() else None
+    return _find_vanilla_rom(None, "SINNOH_ROM", _SINNOH_FILENAMES)
+
+
+REFORGED_REQUIRED = "Vol. III requires Platinum Reforged v0.8.1-beta. Place it in roms/ or set SINNOH_ROM to its path."
 
 
 def find_boundless_black2(explicit: str | Path | None = None) -> Path | None:
@@ -462,6 +465,8 @@ def main() -> int:
     rom = finders[sys.argv[1]]()
     if rom:
         print(rom)
+    elif sys.argv[1] == "sinnoh":
+        print(REFORGED_REQUIRED, file=sys.stderr)
     return 0 if rom else 1
 
 

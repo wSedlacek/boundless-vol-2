@@ -43,7 +43,7 @@ In Johto, talk to the extra trainers on Routes 32, 34, 35 and 38–45, in Ice Pa
 
 Talk to trainers on Kanto’s routes, in caves, at the Fighting Dojo and in Gyms to start an optional battle. You can challenge them again. Upstairs attendants at Pokémon Centers can open your PC. Celadon Department Store and the shop at Mt. Moon carry the same supplies as Poké Marts.
 
-**Jukebox** in Options lets you choose music from all acts. Use L/R to jump between categories and Left/Right to preview tracks. HG, GB, and Sinnoh categories contain the regular and retro arrangements from Heartfelt Gold and the Platinum Reforged soundtrack when included in your build. Confirm to keep your selection. Press Y to restore area music with your current GB Sounds setting.
+**Jukebox** in Options lets you choose music from all acts. Use L/R to jump between categories and Left/Right to preview tracks. HG, GB, and Sinnoh categories contain the regular and retro arrangements from Heartfelt Gold and the Platinum Reforged soundtrack. Confirm to keep your selection. Press Y to restore area music with your current GB Sounds setting.
 
 **GB Sounds** is a postgame Key Item. After defeating all eight Kanto Gym Leaders, talk to the sound designer on 3F of Celadon Condos. Use GB Sounds in the Key Items pocket to switch between the regular soundtrack and retro arrangements. Your choice is saved. Tracks without a retro version keep playing normally.
 
@@ -51,7 +51,7 @@ Easy, Normal, Challenge and the optional Nuzlocke rules work as they do in Vol. 
 
 ### Optional Act III quest in Sinnoh
 
-With Platinum Reforged installed, visit the Sinjoh Ruins via the Ruins of Alph. Leave room in your Boxes for your party and remove held Mail. Try to enter the ruins. Giratina’s shadow rises from the snow and lunges at you. You wake up in bed in Twinleaf Town, where Mom and Barry already know you. Choosing a starter on Route 201 puts your old team in storage.
+Visit the Sinjoh Ruins via the Ruins of Alph. Leave room in your Boxes for your party and remove held Mail. Try to enter the ruins. Giratina’s shadow rises from the snow and lunges at you. You wake up in bed in Twinleaf Town, where Mom and Barry already know you. Choosing a starter on Route 201 puts your old team in storage.
 
 **You can only go home after defeating or catching Giratina.** Leave the Distortion World through Sendoff Spring, then climb back to Spear Pillar. The portal returns you to the left of the Sinjoh Ruins path and fills empty party slots from your old team. The rest stay in your Boxes. From then on, both sides share your party and Boxes, and you can cross either way without beating the Sinnoh League.
 
@@ -61,15 +61,23 @@ With Platinum Reforged installed, visit the Sinjoh Ruins via the Ruins of Alph. 
 - Its save is `sdmc:/3ds/pokebw-3ds/boundless-vol3/save.sav`, 2 MiB. A Vol. I or II save does not load in Vol. III, and DS hardware and melonDS cannot open a Vol. III save.
 - The web patcher lists Vol. III as coming soon. Until then, build it from your own cartridge dumps.
 
+## Regional sources
+
+- [Heartfelt Gold](https://github.com/Trinsic64/Heartfelt-Gold) by Trinsic64 provides the Johto map overlay, connected Kanto and regional music.
+- [Platinum Reforged](https://github.com/smoldice/platinum-reforged-anvil) by smoldice provides Sinnoh maps, music and [battle backgrounds](reforged-battle-backgrounds.md) through the local ROM. Anvil documents the patch format.
+- [Griseous Platinum](https://github.com/logdog2325/AdamantDiamond-LustrousPearl) by logdog2325 guided the Sinnoh conversion. The [story audit](../../tools/vol3/sinnoh_flow.py) checks destinations and event locations against its world and story data.
+
+The [upstream lock](../../upstream.lock) records both Platinum revisions and the Reforged ROM checksum.
+
 ## Building
 
-You need the [normal setup](../operations/00_development.md) plus a clean Pokémon Black (USA, Europe) in `roms/`.
+The same CIA includes both eras of Unova, Johto, Kanto and Sinnoh. Complete the [normal setup](../operations/00_development.md), place a clean Pokémon Black (USA, Europe) in `roms/` and run `python3 tools/port/bootstrap.py --source griseous-platinum --shallow` for the story checks.
 
 For the Johto overlay, place the Heartfelt Gold v1.0.15 `Maps` directory at `roms/heartfelt-gold/Maps` in the main checkout. The packer also recognizes `build/upstream/heartfelt-gold/Maps`. Check `narc_stats.heartfelt_johto_maps` in the pack manifest to confirm the overlay was applied.
 
-For connected Kanto, keep Heartfelt Gold v1.0.15 at `roms/heartfelt_gold_v1.0.15.nds` in the main checkout. Linked worktrees share this copy, and it survives `make clean`. The packer also accepts `build/kanto_reference/heartfelt.nds` and `build/johto_reference/heartfelt_gold_v1.0.15.nds`. The packer reads the expanded map headers, terrain, events and soundtrack directly from that ROM. Kanto uses each map’s assigned theme. Keep it local. Check for `kanto_region` in the pack manifest. Without this ROM, the gate guide offers direct Gym travel only.
+For connected Kanto, keep Heartfelt Gold v1.0.15 at `roms/heartfelt_gold_v1.0.15.nds` in the main checkout. Linked worktrees share this copy, and it survives `make clean`. The packer also accepts `build/kanto_reference/heartfelt.nds` and `build/johto_reference/heartfelt_gold_v1.0.15.nds`. The packer reads the expanded map headers, terrain, events and soundtrack directly from that ROM. Kanto uses each map’s assigned theme. Keep it local. Check for `kanto_region` in the pack manifest.
 
-For the optional Act III Sinnoh quest, place the pinned Platinum Reforged v0.8.1-beta ROM (`roms/Platinum Reforged (v0.8.1-beta).nds`) in `roms/` or pass `SINNOH_ROM=/path/to/rom.nds` (pass `SINNOH_ROM=none` to omit it). The packer imports maps, battle backgrounds, Platinum day/night/battle/Frontier BGM, Sinnoh Badge Case art, and cross-zone hidden item data directly from that ROM at build time.
+Local Vol. III packages require Platinum Reforged v0.8.1-beta. Place it at `roms/Platinum Reforged (v0.8.1-beta).nds` or pass `SINNOH_ROM=/path/to/rom.nds`. The packer imports maps, battle backgrounds, Platinum day/night/battle/Frontier BGM, Sinnoh Badge Case art, and cross-zone hidden item data directly from that ROM at build time.
 
 ```sh
 make 3ds-vol3            # Vol. I + II ROMs, then the Vol. III pak, ELF and CIA

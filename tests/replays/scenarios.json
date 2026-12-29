@@ -497,7 +497,7 @@
       "description": "Snowpoint Temple B5F post-Cynthia Regieleki and Regidrago twin shrines.",
       "platforms": ["3ds"],
       "save": "build/sinnoh/region/snowpoint-regis.sav",
-      "target": "sinnoh-debug",
+      "target": "boundless-vol3-debug",
       "tags": ["vol3", "sinnoh", "legends"],
       "crop": "top",
       "cols": 3,

@@ -2883,12 +2883,11 @@ u16 vol3_story_execute_action_ex(GameSystem *gsys, u16 action, bool *out_chained
         return 0;
     }
     if (action == 0x1E4 && gameData && vol3_in_sinnoh(gameData)) {
-        /* File 238 follows the 64 Habitat List pages. Pick uniformly from
-         * local species the player has actually seen. */
-        u32 bytes = GFL_ArcSystemGetDataLength(ARCID_POKEDEX_HABITAT, 238);
+        /* Pick uniformly from local species the player has seen. */
+        u32 bytes = GFL_ArcSystemGetDataLength(ARCID_POKEDEX_HABITAT, VOL3_SINNOH_NEWS_FILE);
         u16 candidates[256];
         if (!bytes || bytes > sizeof(candidates) || bytes % 2) return 0;
-        GFL_ArcSystemRead(candidates, ARCID_POKEDEX_HABITAT, 238);
+        GFL_ArcSystemRead(candidates, ARCID_POKEDEX_HABITAT, VOL3_SINNOH_NEWS_FILE);
         PokemonDexSave *dex = GameData_GetPokedex(gameData);
         unsigned count = 0;
         for (unsigned i = 0; i < bytes / sizeof(u16); i++) {

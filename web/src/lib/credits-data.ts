@@ -300,7 +300,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
     kicker: 'Native Hardware · New 3DS',
     title: 'Native New 3DS Builds',
     intro:
-      'Every native New 3DS engine upstream, decompilation project, CIA/3D-banner builder, upscaler, embedded C library, and recursive dependency powering standalone Pokémon Black 2, White 2, and Boundless Black 2 Vol. I & Vol. II 3DS builds (GPL-3.0).',
+      'These projects support the native New 3DS builds of Pokémon Black 2, White 2 and all three volumes of Boundless Black 2.',
     iconId: 'gamepad',
     tone: 'sky',
     entries: [
@@ -375,6 +375,35 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
               'fuddlesworth (pokebw2), GabeSud0 (pokeplatinum-3ds), pret, ntrtwl (NitroSDK ARM7 sound driver), devkitPro, Zenju (xBRZ), Sean Barrett (stb_image), Kaeru WFC (default community WFC DNS)',
           },
         ],
+      },
+      {
+        id: 'platinum-reforged-anvil',
+        name: 'Platinum Reforged',
+        author: 'smoldice',
+        version: 'v0.8.1-beta',
+        role: 'Vol. III · Sinnoh maps and battle backgrounds',
+        details:
+          'Local Vol. III builds import Sinnoh maps, music and battle backgrounds from your Platinum Reforged ROM. Selected battles in Johto, Kanto and Unova also use these backgrounds.',
+        url: 'https://github.com/smoldice/platinum-reforged-anvil',
+        urlLabel: 'Platinum Reforged · Anvil',
+        secondaryUrl: `${REPOSITORY_URL}/blob/main/docs/vol3/reforged-battle-backgrounds.md`,
+        secondaryUrlLabel: 'Battle backgrounds',
+        tags: ['Sinnoh', 'Vol. III', 'Anvil'],
+      },
+      {
+        id: 'griseous-platinum',
+        name: 'Griseous Platinum',
+        author: 'logdog2325',
+        version: '1.1.1',
+        license: 'MIT',
+        role: 'Vol. III · Sinnoh story checks',
+        details:
+          'Griseous Platinum helped us adapt Sinnoh to the Black 2 engine. We use its map and story data to check where doors lead and where story events begin.',
+        url: 'https://github.com/logdog2325/AdamantDiamond-LustrousPearl',
+        urlLabel: 'Griseous Platinum',
+        secondaryUrl: `${REPOSITORY_URL}/blob/main/tools/vol3/sinnoh_flow.py`,
+        secondaryUrlLabel: 'Sinnoh story checks',
+        tags: ['Sinnoh', 'Vol. III', 'Adamant Diamond', 'Lustrous Pearl'],
       },
       {
         id: 'pokeplatinum-3ds',

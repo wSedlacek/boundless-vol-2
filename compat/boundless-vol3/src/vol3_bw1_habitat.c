@@ -28,7 +28,7 @@ _Static_assert(VOL3_BW1_HABITAT_FLAG + VOL3_HABITAT_MAX_PLACES <= VOL3_BW1_NUZLO
 typedef struct {
     u16 zone;
     u8 file;
-    u8 bw2File;
+    u8 visitIndex;
     u8 slot;
     u8 padding[3];
 } Vol3HabitatRecord;
@@ -54,7 +54,7 @@ bool vol3_habitat_sinnoh(void)
 
 static void vol3_habitat_load(bool johto)
 {
-    u16 table = sSinnoh ? 173 : VOL3_BW1_HABITAT_TABLE_FILE + johto;
+    u16 table = sSinnoh ? VOL3_SINNOH_HABITAT_TABLE_FILE : VOL3_BW1_HABITAT_TABLE_FILE + johto;
     sHabitat.placeCount = sHabitat.zoneCount = 0;
     sHabitat.johto = johto;
     sHabitat.sinnoh = sSinnoh;
@@ -70,7 +70,7 @@ static void vol3_habitat_load(bool johto)
     u16 zones = (u16)(header[6] | (header[7] << 8));
     u32 recordsSize = places * sizeof(Vol3HabitatRecord);
     if (header[0] != 'V' || header[1] != '3' || header[2] != 'H' || header[3] != 'B' ||
-        places > (sSinnoh ? VOL3_HABITAT_MAX_PLACES : johto ? 57 : 51) || zones > VOL3_HABITAT_MAX_ZONES ||
+        places > (sSinnoh ? VOL3_HABITAT_MAX_PLACES : 54) || zones > VOL3_HABITAT_MAX_ZONES ||
         size < sizeof(header) + recordsSize + zones * 4u) {
         return;
     }
@@ -78,10 +78,15 @@ static void vol3_habitat_load(bool johto)
         Vol3HabitatRecord rec;
         GFL_ArcSystemReadRange(&rec, ARCID_POKEDEX_HABITAT, table,
                                sizeof(header) + i * sizeof(rec), sizeof(rec));
-        sHabitat.entries[i].flag = sSinnoh ? VOL3_SINNOH_HABITAT_FLAG + i : (u16)(VOL3_BW1_FLAG_BASE + (johto ? 0 : VOL3_BW1_HABITAT_FLAG) + i);
+        // Extra Act I pages use spare stamps but share their dungeon's original visit and Nuzlocke flags.
+        u16 visit = sSinnoh || johto ? i : rec.visitIndex;
+        if (visit > i || (!sSinnoh && !johto && visit >= 50)) return;
+        u16 stamp = sSinnoh ? 178 + i : johto ? 121 + i : i < 51 ? 70 + i : 175 + i - 51;
+        if (rec.slot != stamp) return;
+        sHabitat.entries[i].flag = sSinnoh ? VOL3_SINNOH_HABITAT_FLAG + i
+            : (u16)(VOL3_BW1_FLAG_BASE + (johto ? 0 : VOL3_BW1_HABITAT_FLAG) + visit);
         sHabitat.entries[i].zone = rec.zone;
         sHabitat.entries[i].file = rec.file;
-        if (rec.slot != (sSinnoh ? 178 : johto ? 121 : 70) + i) return;
         sHabitat.slot[i] = rec.slot;
     }
     GFL_ArcSystemReadRange(sHabitat.zones, ARCID_POKEDEX_HABITAT, table,
@@ -214,7 +219,7 @@ bool vol3_bw1_nuzlocke_area_flag(u16 zone, u16 *outFlag)
         return false;
     }
     int index = vol3_habitat_active() ? vol3_habitat_index_for_zone(zone) : -1;
-    *outFlag = index < 0 ? 0u : (u16)(VOL3_BW1_FLAG_BASE + VOL3_BW1_NUZLOCKE_FLAG + index);
+    *outFlag = index < 0 ? 0u : (u16)(sHabitat.entries[index].flag - VOL3_BW1_HABITAT_FLAG + VOL3_BW1_NUZLOCKE_FLAG);
     return true;
 }
 

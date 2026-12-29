@@ -11,8 +11,8 @@ Relocates and appends all 427 BW1 zones, 282 areas, 255 matrices, 649 map chunks
 282 texture sets, 116 prop bundles + textures, 764 OW models + actor configs,
 428 zone entity tables, 899 field scripts, 472 story text banks, 616 trainers,
 and 112 wild encounter tables into Vol. 2's NitroFS at deterministic base indices
-from `vol3_layout.py`, then emits `build/vol3/boundless-vol3-nitrofs-1.pak` plus
-`build/vol3/vol3_pak_manifest.json` (and optional BW1 global script table header).
+from `vol3_layout.py`. Local builds append Platinum Reforged and its battle
+backgrounds and write the pak and manifest under `build/vol3/`.
 """
 from __future__ import annotations
 
@@ -20,6 +20,7 @@ import argparse
 from collections import Counter
 import hashlib
 import json
+import os
 import re
 import struct
 import sys
@@ -124,7 +125,7 @@ from tools.vol3.vol3_layout import (  # noqa: E402
     VOL3_WEAVILE_OBJ_CODE,
     WEAVILE_OW_TEX_ID,
 )
-from tools.workspace import battle_bg_mode, find_vanilla_black2, find_vanilla_white1, find_vanilla_white2, search_roots, sha1_file, vol2_rom  # noqa: E402
+from tools.workspace import REFORGED_REQUIRED, battle_bg_mode, find_sinnoh_rom, find_vanilla_black2, find_vanilla_white1, find_vanilla_white2, search_roots, sha1_file, vol2_rom  # noqa: E402
 
 ZONE_STRUCT = struct.Struct("<BBHHHHH4HHHHHHHHHiii")
 AREA_STRUCT = struct.Struct("<HHBBBBBB")
@@ -639,7 +640,7 @@ BW1_ONLY_HABITAT_ICONS = {
     74: 3,  # Guidance Chamber
 }
 BW1_HABITAT_MAX_SPECIES = 30
-BW1_HABITAT_ENTRY = struct.Struct("<HBBB3x")  # zone, file, bw2 file (0xFF if none), save slot
+BW1_HABITAT_ENTRY = struct.Struct("<HBBB3x")  # zone, file, visit flag index, stamp slot
 
 
 BW1_XTRANS_SCRIPT_FILE = 63     # BW1 a/1/3/1: faces + backgrounds are [0..62], call k's script is file 62+k
@@ -790,6 +791,7 @@ def build_bw1_habitats(n296: list[bytes], zd_b1: bytes, enc_out: list[bytes]) ->
     tables; a place with more species than a habitat page holds is split by zone.
     """
     from tools.vol2.vol2_lib import HABITAT_ENC_MAP, build_habitat_file
+    from tools.vol3.habitats import EXTRA_PAGES, PAST_STAMPS
 
     if len(n296) != VOL3_BW1_HABITAT_TABLE_FILE:
         raise ValueError(f"a/2/9/6 has {len(n296)} files; expected {VOL3_BW1_HABITAT_TABLE_FILE} before Act I habitats")
@@ -809,6 +811,8 @@ def build_bw1_habitats(n296: list[bytes], zd_b1: bytes, enc_out: list[bytes]) ->
     entries = bytearray()
     zones = bytearray()
     files = list(n296) + [b""] * 7
+    pages = []
+    overflow = []
     for pid, zone_encs in sorted(places.items()):
         bw2_file = bw2_by_place.get(pid)
         if bw2_file is not None:
@@ -825,20 +829,23 @@ def build_bw1_habitats(n296: list[bytes], zd_b1: bytes, enc_out: list[bytes]) ->
                 areas.append([])
             areas[-1].append(zone_enc)
         for area in areas:
-            blob, count = habitat(area, icon)
-            if count > BW1_HABITAT_MAX_SPECIES:
-                raise ValueError(f"BW1 area {area[0][0]} has {count} habitat species (max {BW1_HABITAT_MAX_SPECIES})")
-            slot = 70 + len(entries) // BW1_HABITAT_ENTRY.size
-            if slot >= 121:
-                raise ValueError("Act I habitat stamp capacity exceeded")
-            file_id = len(files)
-            if file_id > 0xFF:
-                raise ValueError("Act I habitat files exceed the u8 file id")
-            files.append(blob)
-            rep_zone = area[0][0]
-            entries.extend(BW1_HABITAT_ENTRY.pack(rep_zone, file_id, 0xFF, slot))
-            for zone, _enc in area:
-                zones.extend(struct.pack("<HH", zone, rep_zone))
+            owner = len(pages)
+            for group in EXTRA_PAGES.values():
+                extra = [pair for pair in area if pair[0] - VOL3_BW1_ZONE_BASE in group]
+                if extra:
+                    overflow.append((extra, icon, owner))
+                    area = [pair for pair in area if pair not in extra]
+            pages.append((area, icon, owner))
+    for (area, icon, owner), slot in zip(pages + overflow, PAST_STAMPS, strict=True):
+        blob, count = habitat(area, icon)
+        if count > BW1_HABITAT_MAX_SPECIES:
+            raise ValueError(f"BW1 area {area[0][0]} has {count} habitat species (max {BW1_HABITAT_MAX_SPECIES})")
+        file_id = len(files)
+        files.append(blob)
+        rep_zone = area[0][0]
+        entries.extend(BW1_HABITAT_ENTRY.pack(rep_zone, file_id, owner, slot))
+        for zone, _enc in area:
+            zones.extend(struct.pack("<HH", zone, rep_zone))
     n_areas = len(entries) // BW1_HABITAT_ENTRY.size
     files[VOL3_BW1_HABITAT_TABLE_FILE] = (
         b"V3HB" + struct.pack("<HH", n_areas, len(zones) // 4) + bytes(entries) + bytes(zones)
@@ -1252,18 +1259,20 @@ def build_vol3_pak(
     out_dir: Path,
     *,
     local_3d_bgs: bool,
-    sinnoh_debug: bool = False,
     sinnoh_rom: Path | None = None,
 ) -> dict:
     from tools.vol3.validate_vol3_trilogy import validate_all
+    if os.environ.get("PUBLIC_RELEASE") == "1":
+        if sinnoh_rom or local_3d_bgs:
+            raise ValueError("Public packages cannot include local assets")
+    elif sinnoh_rom is None:
+        raise ValueError(REFORGED_REQUIRED)
     if errors := validate_all():
         raise ValueError("Trilogy validation failed: " + "; ".join(errors))
     if sinnoh_rom is not None:
-        from tools.vol3.import_sinnoh_maps import LOCAL_DIR, import_maps
+        from tools.vol3.import_sinnoh_maps import import_maps
 
-        if sinnoh_debug or out_dir.resolve() != LOCAL_DIR / "pak":
-            raise ValueError("Local Reforged imports require the private Vol. III pak directory")
-        import_maps(sinnoh_rom, LOCAL_DIR / "maps.zip")
+        import_maps(sinnoh_rom, out_dir / "maps.zip")
     t0 = time.monotonic()
     out_dir.mkdir(parents=True, exist_ok=True)
 
@@ -1297,6 +1306,8 @@ def build_vol3_pak(
         f"+{(len(merged_sdat) - len(bw2_sdat)) / (1024 * 1024):.2f} MiB)"
     )
     path = kanto_region.sources()
+    if sinnoh_rom is not None and path is None:
+        raise FileNotFoundError("Vol. III requires Heartfelt Gold v1.0.15 for connected Kanto")
     region_source = kanto_region.Reference(path) if path else None
     regional_tracks = []
     if region_source:
@@ -1908,7 +1919,7 @@ def build_vol3_pak(
         raise ValueError("unexpected capture demo text banks")
     for old_id, (words, flag) in enumerate(demo_b1):
         demo_v2.append((rekey_gen5_words(words, old_id, len(demo_v2)), flag))
-    if sinnoh_debug or sinnoh_rom is not None:
+    if sinnoh_rom is not None:
         demo_v2.append(encode_gen5_ascii("Dawn used a Poké Ball!", len(demo_v2)))
     sys_txt_v2[23] = pack_gen5_text_bank(demo_v2)
 
@@ -2249,8 +2260,9 @@ def build_vol3_pak(
     (out_dir / "vol3_bw1_heights.bin").write_bytes(heights_blob)
     (out_dir / "vol3_bw1_hidden_items.bin").write_bytes(extract_bw1_hidden_items(bw1, raw_scr_b1))
 
-    # Opt-in Heartfelt-Gold retiled Johto map slice (gracefully skipped when upstream cache is absent).
     stats["heartfelt_johto_maps"] = apply_heartfelt_johto_maps(vol2)
+    if sinnoh_rom is not None and not stats["heartfelt_johto_maps"]["applied"]:
+        raise FileNotFoundError("Vol. III requires the Heartfelt Gold Johto Maps directory")
 
     if region_source:
         stats["kanto_region"] = kanto_region.Region(vol2, region_source, place_ids, regional_bgm).build(kanto_rows)
@@ -2263,14 +2275,9 @@ def build_vol3_pak(
     stats["a/0/1/2"]["actors_on_floor"] = check_actor_floors(
         original_entities, final_entities, load_narc(vol2, "a/0/1/2")[0],
         load_narc(vol2, "a/0/0/9"), load_narc(vol2, "a/0/0/8"), townmap_data)
-    if sinnoh_debug:
-        from tools.vol3.sinnoh import DEBUG_DIR, add_sinnoh
-        if out_dir.resolve() != DEBUG_DIR / "pak":
-            raise ValueError("Sinnoh is restricted to the isolated debug pak")
-        stats["sinnoh_debug"] = add_sinnoh(vol2)
-    elif sinnoh_rom is not None:
+    if sinnoh_rom is not None:
         from tools.vol3.sinnoh import add_sinnoh
-        stats["sinnoh"] = add_sinnoh(vol2, LOCAL_DIR / "maps.zip")
+        stats["sinnoh"] = add_sinnoh(vol2, out_dir / "maps.zip")
 
     stats["a/0/1/2"]["total"] = len(load_narc(vol2, "a/0/1/2")[0]) // ZONE_STRUCT.size
     stats["a/0/1/2"]["bytes"] = len(vol2.getFileByName("a/0/1/2"))
@@ -2295,9 +2302,7 @@ def build_vol3_pak(
     with tmp_pak.open("wb") as fp:
         pak_size = write_pak_v2(fp, pak_files, build_id=VOL3_PAK_BUILD_ID, rom_sha1=vol2_sha1, path_by_id=path_by_id)
     tmp_pak.replace(pak_path)
-    if sinnoh_rom is not None:
-        from tools.workspace import sha256_file
-        stats["sinnoh"]["pak_sha256"] = sha256_file(pak_path)
+    from tools.workspace import sha256_file
 
     # Emit exact matching RomFS manifest.json and rom_sha1.txt for 3ds_port/pak validation
     romfs_manifest = {
@@ -2319,6 +2324,7 @@ def build_vol3_pak(
         "bw1_sha1": bw1_sha1,
         "pak_path": str(pak_path),
         "pak_size_bytes": pak_size,
+        "pak_sha256": sha256_file(pak_path),
         "pak_size_mib": round(pak_size / (1024 * 1024), 2),
         "nitrofs_file_count": len(pak_files),
         "narc_stats": stats,
@@ -2495,12 +2501,15 @@ def main() -> int:
     parser.add_argument("--sinnoh-rom", type=Path, help="Import a local, pinned Platinum Reforged ROM")
     args = parser.parse_args()
 
+    if os.environ.get("PUBLIC_RELEASE") == "1":
+        if args.sinnoh_rom or args.local_3d_bgs or not args.out_dir:
+            parser.error("Public builds require a clean, explicit release output directory")
+    else:
+        args.sinnoh_rom = find_sinnoh_rom(args.sinnoh_rom)
+        if not args.sinnoh_rom:
+            parser.error(REFORGED_REQUIRED)
     bw1_rom = args.bw1_rom or find_bw1_rom()
-    default_dir = ROOT / "build" / "vol3"
-    if args.sinnoh_rom is not None:
-        from tools.vol3.import_sinnoh_maps import LOCAL_DIR
-        default_dir = LOCAL_DIR / "pak"
-    build_vol3_pak(vol2_rom(local_3d_bgs=args.local_3d_bgs), bw1_rom, args.out_dir or default_dir,
+    build_vol3_pak(vol2_rom(local_3d_bgs=args.local_3d_bgs), bw1_rom, args.out_dir or ROOT / "build/vol3",
                    local_3d_bgs=args.local_3d_bgs, sinnoh_rom=args.sinnoh_rom)
     return 0
 

@@ -41,14 +41,8 @@ CIA_OUT := build/cia-variants/boundless-b2-vol1$(CIA_3D)/bb2_vol1$(ROM_3D).cia
 else
 CIA_OUT := build/cia-variants/boundless-b2$(CIA_3D)/bb2_vol2$(ROM_3D).cia
 endif
-VOL3_CIA := build/cia-variants/boundless-vol3/bb2_vol3$(ROM_3D).cia
-SINNOH_ROM ?= $(shell $(PYTHON) tools/workspace.py sinnoh 2>/dev/null)
-ifneq ($(filter-out none,$(strip $(SINNOH_ROM))),)
 export SINNOH_ROM
-VOL3_REGION_PAK := --sinnoh-rom "$$SINNOH_ROM"
-VOL3_REGION_CIA := --sinnoh
-VOL3_CIA := build/sinnoh/vol3/stage/bb2_vol3$(ROM_3D).cia
-endif
+VOL3_CIA := build/cia-variants/boundless-vol3/bb2_vol3$(ROM_3D).cia
 NSA_HOST ?= 10.0.0.46:8080
 
 BG_FLAG    := $(if $(CIA_3D),--local-3d-bgs)
@@ -234,10 +228,14 @@ repackage: ## Repackage a staged CIA (VARIANT=boundless|black2|white2|DIR)
 	$(PYTHON) tools/port/build_cia.py --repackage $(VARIANT)
 
 # Vol. III's pak builds on the Vol. II ROM, which builds on the Vol. I ROM that picks the 3D backgrounds.
-3ds-vol3: nds 3ds-vol3-cia ## Build Vol. III end to end
+3ds-vol3: check-reforged nds 3ds-vol3-cia ## Build Vol. III end to end
 
-3ds-vol3-pak: ## Pack the Vol. II and Black ROMs for Vol. III
-	$(PYTHON) tools/vol3/build_vol3_pak.py $(BG_FLAG) $(VOL3_REGION_PAK)
+.PHONY: check-reforged
+check-reforged:
+	@$(PYTHON) tools/workspace.py sinnoh >/dev/null
+
+3ds-vol3-pak: check-reforged ## Pack Vol. II, Black and Platinum Reforged for Vol. III
+	$(PYTHON) tools/vol3/build_vol3_pak.py $(BG_FLAG)
 
 3ds-vol3-elf: ## Build the Vol. III ELF only
 	$(BUILD_ELF) --compat boundless-vol3 $(BG_FLAG)
@@ -246,7 +244,7 @@ repackage: ## Repackage a staged CIA (VARIANT=boundless|black2|white2|DIR)
 	$(BUILD_ELF) --compat boundless-vol3 --debug $(BG_FLAG)
 
 3ds-vol3-cia: 3ds-vol3-pak 3ds-vol3-elf ## Build the Vol. III pak, ELF and CIA
-	$(PYTHON) tools/vol3/build_vol3_cia.py $(BG_FLAG) $(VOL3_REGION_CIA)
+	$(PYTHON) tools/vol3/build_vol3_cia.py $(BG_FLAG)
 
 install-3ds-vol3: 3ds-vol3 ## Build Vol. III and install over Wi-Fi (NSA)
 	$(NSA_INSTALL) "$(VOL3_CIA)" --host "$(NSA_HOST)"

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Stage and package the 3DS-exclusive Boundless Vol. 3 standalone CIA.
 
-Reuses the Vol. 3 dual-ROM `.pak` (`build/vol3/black2-nitrofs-1.pak`), the
+Reuses the Vol. 3 multi-region `.pak` (`build/vol3/`), the
 compiled Vol. 3 resident ELF (`build/project/black2-boundless-vol3/resident/`),
 and the Boundless autoload tables (`boundless_al{4,6,8}.bin`, `boundless_ost_wild.bin`)
 of the Vol. 2 ROM the pak was built from, to emit `build/cia-variants/boundless-vol3/bb2_vol3.cia`
@@ -117,20 +117,15 @@ def main() -> int:
     parser.add_argument("--pak", type=Path)
     parser.add_argument("--output-dir", type=Path)
     parser.add_argument("--debug", action="store_true")
-    parser.add_argument("--sinnoh", action="store_true", help="Package the private Reforged build")
     parser.add_argument("--local-3d-bgs", action="store_true")
     parser.add_argument("--stage-only", action="store_true", help="Stage RomFS + recipe without invoking makerom")
     args = parser.parse_args()
 
-    if args.sinnoh:
-        from tools.vol3.import_sinnoh_maps import LOCAL_DIR
-        if args.debug or args.pak or args.output_dir:
-            parser.error("--sinnoh uses dedicated local pak and CIA paths with the release ELF")
-        args.pak = LOCAL_DIR / "pak" / f"{VOL3_PAK_BUILD_ID}.pak"
-        args.output_dir = LOCAL_DIR / "stage"
-    else:
-        args.pak = args.pak or ROOT / "build" / "vol3" / f"{VOL3_PAK_BUILD_ID}.pak"
-        args.output_dir = args.output_dir or ROOT / "build" / "cia-variants" / VOL3_COMPAT_ID
+    public = os.environ.get("PUBLIC_RELEASE") == "1"
+    if public and (not args.pak or not args.output_dir or args.debug or args.local_3d_bgs):
+        parser.error("Public packaging requires clean release inputs and explicit output paths")
+    args.pak = args.pak or ROOT / "build/vol3" / f"{VOL3_PAK_BUILD_ID}.pak"
+    args.output_dir = args.output_dir or ROOT / "build/cia-variants" / VOL3_COMPAT_ID
 
     if not args.pak.is_file():
         raise FileNotFoundError(f"Missing Vol. 3 .pak: {args.pak} (run `make 3ds-vol3-pak` first)")
@@ -143,17 +138,17 @@ def main() -> int:
     # Vol. I owns the 3D battle backgrounds; the pak (via Vol. 2) and the ELF must agree on which set.
     want_mode = "local" if args.local_3d_bgs else "native"
     pak_meta = json.loads((args.pak.parent / "vol3_pak_manifest.json").read_text(encoding="utf-8"))
-    sinnoh_debug = "sinnoh_debug" in pak_meta.get("narc_stats", {})
-    if args.sinnoh != ("sinnoh" in pak_meta["narc_stats"]):
-        raise ValueError("Sinnoh and standard Vol. III packages cannot be interchanged")
-    if args.sinnoh:
-        if sha256_file(args.pak) != pak_meta["narc_stats"]["sinnoh"]["pak_sha256"]:
-            raise ValueError("Sinnoh pak does not match its build manifest")
+    if sha256_file(args.pak) != pak_meta["pak_sha256"]:
+        raise ValueError("Vol. III pak does not match its build manifest")
+    stats = pak_meta["narc_stats"]
+    if public:
+        if "sinnoh" in stats:
+            raise ValueError("Public release inputs cannot include local Reforged resources")
+    else:
+        if not (stats.get("sinnoh") and stats.get("kanto_region") and stats.get("heartfelt_johto_maps", {}).get("applied")):
+            raise ValueError("Incomplete Vol. III regions. Rebuild with make 3ds-vol3-pak")
         if sha1_file(Path(pak_meta["bw1_rom"])) != pak_meta["bw1_sha1"]:
-            raise ValueError("Black ROM changed after packing Sinnoh")
-    if sinnoh_debug:
-        if not (args.debug and args.stage_only and args.output_dir.resolve() == ROOT / "build/sinnoh/region/stage"):
-            raise ValueError("Sinnoh field tests require the isolated debug stage")
+            raise ValueError("Black ROM changed after packing Vol. III")
     elf_report = json.loads((elf_path.parent / "report.json").read_text(encoding="utf-8"))
     if pak_meta.get("battle_bg_mode") != want_mode or bool(elf_report.get("local_3d_bgs")) != args.local_3d_bgs:
         raise RuntimeError(
@@ -168,12 +163,12 @@ def main() -> int:
     cia_dir = args.output_dir.resolve()
     cia_dir.mkdir(parents=True, exist_ok=True)
     romfs_dir = stage_vol3_romfs(args.pak.resolve(), vol2_rom, cia_dir, bw1_rom=bw1_rom)
-    if sinnoh_debug or args.sinnoh:
+    if not public:
         from tools.vol3.sinnoh_defog import stage_machine
-        stage_machine(romfs_dir / "boundless_al8.bin")
-    if args.sinnoh:
         from tools.vol3.sinnoh_flow import verify_package
-        verify_package(args.pak.parent, romfs_dir, LOCAL_DIR / "maps.zip", "sinnoh")
+
+        stage_machine(romfs_dir / "boundless_al8.bin")
+        griseous_commit = verify_package(args.pak.parent, romfs_dir)
 
     meta = {
         "schema": 1,
@@ -186,10 +181,12 @@ def main() -> int:
         "elf_sha256": sha256_file(elf_path),
         "pak": str(args.pak.resolve()),
         "pak_size_bytes": args.pak.stat().st_size,
+        "pak_sha256": pak_meta["pak_sha256"],
+        "battle_bg_mode": want_mode,
         "romfs_dir": str(romfs_dir),
     }
-    if args.sinnoh:
-        meta["sinnoh"] = pak_meta["narc_stats"]["sinnoh"]
+    if not public:
+        meta["sinnoh"] = {**pak_meta["narc_stats"]["sinnoh"], "griseous_commit": griseous_commit}
     (cia_dir / "vol3_stage.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
     print(f"[vol3-cia] Staged Vol. 3 RomFS at {romfs_dir} (ELF={elf_path.name})")
 
@@ -197,8 +194,7 @@ def main() -> int:
     # whose banner/icon may predate the current title art.
     build_cia.OUT = cia_dir
     build_cia.HOME_ART = cia_dir / "home-menu-art"
-    # The isolated testbed uses a single stage name for both background sets.
-    cia_stem = "bb2_vol3_3d" if args.local_3d_bgs and not sinnoh_debug else "bb2_vol3"
+    cia_stem = "bb2_vol3_3d" if args.local_3d_bgs else "bb2_vol3"
     identity = {
         "game_id": "black2",
         "variant_id": VOL3_COMPAT_ID,
@@ -243,6 +239,7 @@ def main() -> int:
         cwd=cia_dir,
         check=True,
     )
+    build_cia.verify_embedded_file(cia_out, args.pak)
     print(f"[vol3-cia] Built standalone CIA: {cia_out} ({cia_out.stat().st_size / 1024 / 1024:.1f} MiB)")
     return 0
 

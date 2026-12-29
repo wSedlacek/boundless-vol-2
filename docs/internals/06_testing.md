@@ -57,24 +57,23 @@ Vol. III runs on 3DS only. Build `make 3ds-vol3-debug` and the pak (`make 3ds-vo
 
 #### Sinnoh field tests
 
-The isolated `sinnoh-debug` target appends Sinnoh after Black's zones (and `make 3ds-vol3` auto-includes Sinnoh when the pinned Platinum Reforged ROM is placed in `roms/` or passed via `SINNOH_ROM`). The build supports the full Sinnoh campaign from Twinleaf through Cynthia and the Battle Zone, Platinum day/night/battle/Frontier BGM and Jukebox categories, 8-badge Sinnoh level caps, Sinnoh Badge Case page (L/R), Sinnoh Nuzlocke per-area tracking, cross-zone Dowsing MCHN, Sinnoh Fly map, Hearthome Super Contests, Pal Park Catching Show, Veilstone Game Corner, Battle Frontier, and all 18 Sinnoh legendaries (including Regieleki, Regidrago, Diancie, and Enamorus).
+Sinnoh tests use the same staged Vol. III game as every other region. Local Vol. III packages require the pinned Platinum Reforged ROM in `roms/` or via `SINNOH_ROM`. The build supports the full Sinnoh campaign from Twinleaf through Cynthia and the Battle Zone, Platinum day/night/battle/Frontier BGM and Jukebox categories, 8-badge Sinnoh level caps, Sinnoh Badge Case page (L/R), Sinnoh Nuzlocke per-area tracking, cross-zone Dowsing MCHN, Sinnoh Fly map, Hearthome Super Contests, Pal Park Catching Show, Veilstone Game Corner, Battle Frontier, and all 18 Sinnoh legendaries (including Regieleki, Regidrago, Diancie, and Enamorus).
 
 Use the local Platinum Reforged v0.8.1-beta ROM identified in [upstream.lock](../../upstream.lock). The optional [Anvil source](https://github.com/smoldice/platinum-reforged-anvil/tree/v0.8.1-beta) documents the Reforged inputs and patch format. It does not supply the field assets. To inspect the pinned reference, run `python3 tools/port/bootstrap.py --source platinum-reforged-anvil --shallow`.
 
 From the repository root with the project Python environment active and the shared save collection available, run
 
 ```sh
-make nds 3ds-vol3-debug
-python3 -m tools.vol3.import_sinnoh_maps "/path/to/Platinum Reforged (v0.8.1-beta).nds"
+make 3ds-vol3 3ds-vol3-debug
 python3 -m tools.vol3.sinnoh
-python3 tools/testbed.py adhoc --platform 3ds --target sinnoh-debug --hidden \
+python3 tools/testbed.py adhoc --platform 3ds --target boundless-vol3-debug --hidden \
   --save build/sinnoh/region/home.sav --clock 2026-06-01-12-00 --crop top \
   --keys 'wait:60,shot:outside,UP:12,wait:225,shot:room,UP:45,wait:25,shot:tv,DOWN:100,wait:330,shot:back'
 ```
 
-Both builds import Sinnoh battle scenery from the supplied Reforged ROM. Check the mine in `roark.sav`, the garden in `gardenia.sav`, and the forest in `forest-pair.sav`. The default accelerated clock advances a game hour every 150 seconds. Compare `trainer.sav` with `--clock 2026-06-01-12-30`, `--clock 2026-06-01-12-44` and `--clock 2026-06-01-12-53` for day, evening and night. Scene assignments come from `tools/vol3/sinnoh_backgrounds.py`. They use the Reforged models, animation files and platforms with a Vol. III mapping of locations and times.
+Vol. III imports Sinnoh battle scenery from the supplied Reforged ROM. Check the mine in `roark.sav`, the garden in `gardenia.sav`, and the forest in `forest-pair.sav`. The default accelerated clock advances a game hour every 150 seconds. Compare `trainer.sav` with `--clock 2026-06-01-12-30`, `--clock 2026-06-01-12-44` and `--clock 2026-06-01-12-53` for day, evening and night. Scene assignments come from `tools/vol3/sinnoh_backgrounds.py`. They use the Reforged models, animation files and platforms with a Vol. III mapping of locations and times.
 
-For a local build with the private Unova backgrounds, use `make nds 3ds-vol3-debug LOCAL_3D_BGS=1` and stage with `python3 -m tools.vol3.sinnoh --local-3d-bgs`. Restage after rebuilding the Vol. III debug ELF.
+For a local build with the private Unova backgrounds, use `make 3ds-vol3 3ds-vol3-debug LOCAL_3D_BGS=1`. The Sinnoh helper only generates test saves.
 
 Check that the room stays framed as the player approaches the TV and that walking south returns to Twinleaf. For conversation tests, use `talk.sav` with `--keys 'wait:90,shot:before,A:8,wait:115,shot:opening,wait:80,shot:first,A:8,wait:120,shot:continuation,wait:120,shot:second,wait:100,shot:complete,B:8,wait:75,DOWN:35,wait:60,shot:walk'`. Use `twinleaf.sav` for the north exit to Route 201.
 
@@ -134,9 +133,9 @@ On Mt. Coronet, check `coronetclimb.sav` facing north and `sideclimb.sav` facing
 
 Use `grass.sav` to walk east into Route 201 grass. On Route 202, `trainer.sav` starts one tile west of the first Youngster’s line of sight. Use `--keys "wait:90,shot:path,RIGHT:16,wait:175,shot:approach,wait:150,shot:intro"` to trigger the challenge without pressing A. After winning, crossing his sight line again should leave the player free to move. The first opposing Pokémon should be a level-6 Starly. The trainer uses the Reforged party across all three difficulties.
 
-For the optional [Griseous Platinum](https://github.com/logdog2325/AdamantDiamond-LustrousPearl) story audit, run `python3 tools/port/bootstrap.py --source griseous-platinum --shallow` and then `python3 -m tools.vol3.sinnoh_flow` after staging. The audit reads the pinned world and story files with Git and writes `build/sinnoh/region/story-checkpoints.json`. It checks static destinations and mapped scene hooks. An actor or trigger at the expected position does not prove its story conditions or outcome. Use replays to verify those.
+For the [Griseous Platinum](https://github.com/logdog2325/AdamantDiamond-LustrousPearl) story audit, run `python3 tools/port/bootstrap.py --source griseous-platinum --shallow` and then `python3 -m tools.vol3.sinnoh_flow` after staging. The audit reads the pinned world and story files with Git and writes `build/vol3/story-checkpoints.json`. It checks static destinations and mapped scene hooks. An actor or trigger at the expected position does not prove its story conditions or outcome. Use replays to verify those.
 
-The importer applies the Reforged matrix redirects before checking materials. It borrows from banks of the same kind when all copies agree after offset normalization. For terrain it also checks the area’s paired prop bank for a complete match. The importer records donor banks and unresolved materials in `build/sinnoh/maps.zip` under `manifest.json`. Check `narc_stats.sinnoh_debug` in `build/sinnoh/region/pak/vol3_pak_manifest.json` for disabled warps, the count of compiled conversations, and reasons for skipped objects.
+The importer applies the Reforged matrix redirects before checking materials. It borrows from banks of the same kind when all copies agree after offset normalization. For terrain it also checks the area’s paired prop bank for a complete match. The importer records donor banks and unresolved materials in `build/vol3/maps.zip` under `manifest.json`. Check `narc_stats.sinnoh` in `build/vol3/vol3_pak_manifest.json` for disabled warps, the count of compiled conversations, and reasons for skipped objects.
 
 ### Parallel Battle Lab (`tools/nds/battle_lab.py`)
 
