@@ -219,51 +219,51 @@ u16 vol3_remap_bw1_bgm_if_needed(u16 bgmId)
     if (!vol3_is_bw1_era()) {
         return bgmId;
     }
-    /* Exact BW1 -> Vol. 3 SDAT BGM ID remaps (27 BW1-only tracks imported at 3003..3029). */
+    /* Exact BW1 -> Vol. 3 SDAT BGM ID remaps (27 BW1-only tracks imported at 3020..3046). */
     switch (bgmId) {
-    case 0x0406u: return 3003u;   /* SEQ_BGM_C_05 (BW1 Driftveil City) */
-    case 0x0427u: return 3004u;   /* SEQ_BGM_GYM_C05 */
-    case 0x042Fu: return 3005u;   /* SEQ_BGM_PALACE2 */
+    case 0x0406u: return 3020u;   /* SEQ_BGM_C_05 (BW1 Driftveil City) */
+    case 0x0427u: return 3021u;   /* SEQ_BGM_GYM_C05 */
+    case 0x042Fu: return 3022u;   /* SEQ_BGM_PALACE2 */
     case 0x0430u: return 0x042Fu; /* SEQ_BGM_UNITED_NATIONS */
     case 0x0431u: return 0x0430u; /* SEQ_BGM_POKEMON_LEAGUE */
     case 0x0432u: return 0x0431u; /* SEQ_BGM_POKEMON_LEAGUE2 */
-    case 0x0433u: return 3006u;   /* SEQ_BGM_N_CASTLE_BRIDGE */
-    case 0x0434u: return 3007u;   /* SEQ_BGM_N_CASTLE */
+    case 0x0433u: return 3023u;   /* SEQ_BGM_N_CASTLE_BRIDGE */
+    case 0x0434u: return 3024u;   /* SEQ_BGM_N_CASTLE */
     case 0x0435u: return 0x0433u; /* SEQ_BGM_D_01 */
     case 0x0436u: return 0x0434u; /* SEQ_BGM_D_02 */
     case 0x0437u: return 0x0435u; /* SEQ_BGM_D_03 */
     case 0x0438u: return 0x0436u; /* SEQ_BGM_D_04 */
     case 0x0439u: return 0x0437u; /* SEQ_BGM_D_05 */
     case 0x043Au: return 0x0438u; /* SEQ_BGM_D_06 */
-    case 0x043Bu: return 3008u;   /* SEQ_BGM_D_07 */
+    case 0x043Bu: return 3025u;   /* SEQ_BGM_D_07 */
     case 0x043Cu: return 0x0439u; /* SEQ_BGM_D_CHAMPROAD */
-    case 0x043Du: return 3009u;   /* SEQ_BGM_E_TSURETEKE1 */
-    case 0x043Fu: return 3010u;   /* SEQ_BGM_E_RIVAL (BW1 Cheren) */
-    case 0x0440u: return 3011u;   /* SEQ_BGM_E_SUPPORT (BW1 Bianca) */
+    case 0x043Du: return 3026u;   /* SEQ_BGM_E_TSURETEKE1 */
+    case 0x043Fu: return 3027u;   /* SEQ_BGM_E_RIVAL (BW1 Cheren) */
+    case 0x0440u: return 3028u;   /* SEQ_BGM_E_SUPPORT (BW1 Bianca) */
     case 0x0443u: return 0x04F2u; /* SEQ_BGM_E_PLASMA */
-    case 0x0444u: return 3012u;   /* SEQ_BGM_E_N */
+    case 0x0444u: return 3029u;   /* SEQ_BGM_E_N */
     case 0x0445u: return 0x0444u; /* SEQ_BGM_E_SAGE */
-    case 0x0446u: return 3013u;   /* SEQ_BGM_E_G_CIS */
-    case 0x0447u: return 3014u;   /* SEQ_BGM_E_GL_UNION */
+    case 0x0446u: return 3030u;   /* SEQ_BGM_E_G_CIS */
+    case 0x0447u: return 3031u;   /* SEQ_BGM_E_GL_UNION */
     case 0x0448u: return 0x0446u; /* SEQ_BGM_E_INISHIE */
     case 0x0449u: return 0x0447u; /* SEQ_BGM_E_EMOTION */
-    case 0x044Au: return 3015u;   /* SEQ_BGM_E_TROUBLE */
-    case 0x044Bu: return 3016u;   /* SEQ_BGM_E_LAST */
-    case 0x044Cu: return 3017u;   /* SEQ_BGM_E_HANDSOME */
-    case 0x044Eu: return 3018u;   /* SEQ_BGM_E_OPENING */
-    case 0x0450u: return 3019u;   /* SEQ_BGM_E_N_CASTLE */
+    case 0x044Au: return 3032u;   /* SEQ_BGM_E_TROUBLE */
+    case 0x044Bu: return 3033u;   /* SEQ_BGM_E_LAST */
+    case 0x044Cu: return 3034u;   /* SEQ_BGM_E_HANDSOME */
+    case 0x044Eu: return 3035u;   /* SEQ_BGM_E_OPENING */
+    case 0x0450u: return 3036u;   /* SEQ_BGM_E_N_CASTLE */
     case 0x0451u: return 0x048Eu; /* SEQ_BGM_E_LEGEND_BORN_B */
     case 0x0452u: return 0x048Fu; /* SEQ_BGM_E_LEGEND_BORN_W */
-    case 0x0467u: return 3020u;   /* SEQ_BGM_EYE_PLASMA */
-    case 0x046Eu: return 3021u;   /* SEQ_BGM_VS_PLASMA */
-    case 0x0471u: return 3022u;   /* SEQ_BGM_VS_N */
-    case 0x0472u: return 3023u;   /* SEQ_BGM_VS_N_2 (Final N Battle) */
-    case 0x0473u: return 3024u;   /* SEQ_BGM_VS_G_CIS (BW1 Ghetsis!) */
-    case 0x0489u: return 3025u;   /* SEQ_BGM_E_FRIEND (Cheren & Bianca) */
-    case 0x048Au: return 3026u;   /* SEQ_BGM_E_SOUND_DESIGNER */
-    case 0x048Eu: return 3027u;   /* SEQ_BGM_E_LEGEND_COME_B */
-    case 0x048Fu: return 3028u;   /* SEQ_BGM_E_LEGEND_COME_W */
-    case 0x0492u: return 3029u;   /* SEQ_BGM_N_ROOM */
+    case 0x0467u: return 3037u;   /* SEQ_BGM_EYE_PLASMA */
+    case 0x046Eu: return 3038u;   /* SEQ_BGM_VS_PLASMA */
+    case 0x0471u: return 3039u;   /* SEQ_BGM_VS_N */
+    case 0x0472u: return 3040u;   /* SEQ_BGM_VS_N_2 (Final N Battle) */
+    case 0x0473u: return 3041u;   /* SEQ_BGM_VS_G_CIS (BW1 Ghetsis!) */
+    case 0x0489u: return 3042u;   /* SEQ_BGM_E_FRIEND (Cheren & Bianca) */
+    case 0x048Au: return 3043u;   /* SEQ_BGM_E_SOUND_DESIGNER */
+    case 0x048Eu: return 3044u;   /* SEQ_BGM_E_LEGEND_COME_B */
+    case 0x048Fu: return 3045u;   /* SEQ_BGM_E_LEGEND_COME_W */
+    case 0x0492u: return 3046u;   /* SEQ_BGM_N_ROOM */
     default: return bgmId;
     }
 }

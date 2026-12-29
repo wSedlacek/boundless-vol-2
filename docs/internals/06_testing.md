@@ -59,7 +59,7 @@ Vol. III runs on 3DS only. Build `make 3ds-vol3-debug` and the pak (`make 3ds-vo
 
 Sinnoh tests use the same staged Vol. III game as every other region. Local Vol. III packages require the pinned Platinum Reforged ROM in `roms/` or via `SINNOH_ROM`. The build supports the full Sinnoh campaign from Twinleaf through Cynthia and the Battle Zone, Platinum day/night/battle/Frontier BGM and Jukebox categories, 8-badge Sinnoh level caps, Sinnoh Badge Case page (L/R), Sinnoh Nuzlocke per-area tracking, cross-zone Dowsing MCHN, Sinnoh Fly map, Hearthome Super Contests, Pal Park Catching Show, Veilstone Game Corner, Battle Frontier, and all 18 Sinnoh legendaries (including Regieleki, Regidrago, Diancie, and Enamorus).
 
-Use the local Platinum Reforged v0.8.1-beta ROM identified in [upstream.lock](../../upstream.lock). The optional [Anvil source](https://github.com/smoldice/platinum-reforged-anvil/tree/v0.8.1-beta) documents the Reforged inputs and patch format. It does not supply the field assets. To inspect the pinned reference, run `python3 tools/port/bootstrap.py --source platinum-reforged-anvil --shallow`.
+Use the local Platinum Reforged v0.8.2-beta ROM identified in [upstream.lock](../../upstream.lock). The optional [Anvil source](https://github.com/smoldice/platinum-reforged-anvil/tree/v0.8.2-beta) documents the Reforged inputs and patch format. It does not supply the field assets. To inspect the pinned reference, run `python3 tools/port/bootstrap.py --source platinum-reforged-anvil --shallow`.
 
 From the repository root with the project Python environment active and the shared save collection available, run
 

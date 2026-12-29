@@ -75,16 +75,16 @@
     {
       "id": "bb2_ost_patch",
       "name": "Boundless Black 2 Complete OST Patch (Trainers & Legendaries)",
-      "version": "2026-12-22 (v1.1.0, Gladion + Johto + PWT 33 + Multi)",
+      "version": "2026-12-28 (v1.1.0, VIR8 + Paldea/Galar + PWT 89 + Multi)",
       "author": "teezgo",
       "tracking": "submodule",
       "upstream_url": "https://github.com/teezgo/Boundless-Black-2-OST-Patch-Trainers-Legendary",
       "pages_url": "https://teezgo.github.io/Boundless-Black-2-OST-Patch-Trainers-Legendary/",
       "submodule_path": "patches/nds/upstream/bb2-ost-patch",
-      "pinned_commit": "0c1d6cccd584e2b42f5134f91ff7e579432754e0",
+      "pinned_commit": "ccf14fb829ec17b48f3ce222b5c4f2c095b6cc86",
       "path": "patches/nds/upstream/bb2-ost-patch/index.html",
       "format": "html-embedded-json",
-      "sha256": "ecc2cd5f54ceae29378846b91e392b0df4045360198c77b36eb06c9fb1a4abbd"
+      "sha256": "d4f4653717e12895cd682e631c71645b2c9f073e7213797e4400c28f1b6dd446"
     },
     {
       "id": "bb2_definitive_edition",

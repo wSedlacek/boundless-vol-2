@@ -81,7 +81,7 @@ For the Johto overlay, place the Heartfelt Gold v1.0.15 `Maps` directory at `rom
 
 For connected Kanto, keep Heartfelt Gold v1.0.15 at `roms/heartfelt_gold_v1.0.15.nds` in the main checkout. Linked worktrees share this copy, and it survives `make clean`. The packer also accepts `build/kanto_reference/heartfelt.nds` and `build/johto_reference/heartfelt_gold_v1.0.15.nds`. The packer reads the expanded map headers, terrain, events and soundtrack directly from that ROM. Kanto uses each map’s assigned theme. Keep it local. Check for `kanto_region` in the pack manifest.
 
-Local Vol. III packages require Platinum Reforged v0.8.1-beta. Place it at `roms/Platinum Reforged (v0.8.1-beta).nds` or pass `SINNOH_ROM=/path/to/rom.nds`. The packer imports maps, battle backgrounds, Platinum day/night/battle/Frontier BGM, Sinnoh Badge Case art, and cross-zone hidden item data directly from that ROM at build time.
+Local Vol. III packages require Platinum Reforged v0.8.2-beta. Place it at `roms/Platinum Reforged (v0.8.2-beta).nds` or pass `SINNOH_ROM=/path/to/rom.nds`. The packer imports maps, battle backgrounds, Platinum day/night/battle/Frontier BGM, Sinnoh Badge Case art, and cross-zone hidden item data directly from that ROM at build time.
 
 ```sh
 make 3ds-vol3            # Vol. I + II ROMs, then the Vol. III pak, ELF and CIA

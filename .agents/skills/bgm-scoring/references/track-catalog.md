@@ -1,21 +1,21 @@
 # Vol. III Verified BGM Track Catalog
 
-Curated track IDs verified against `boundless_black2.nds`, Pokémon Black (`3003..3029`), Heartfelt Gold (`3030..3208`), and Pokémon Platinum (`3351..3569`, see `compat/boundless-vol3/src/vol3_jukebox.h` and `shared/jukebox_catalog.h`).
+Curated track IDs verified against `boundless_black2.nds`, Pokémon Black (`3020..3046`), Heartfelt Gold (`3047..3225`), and Pokémon Platinum (`3368..3586`, see `compat/boundless-vol3/src/vol3_jukebox.h` and `shared/jukebox_catalog.h`).
 
 ---
 
-## Tier 1 — Always Available in Every Vol. III Build (`0..3029`)
+## Tier 1 — Always Available in Every Vol. III Build (`0..3046`)
 
 ### Character Motifs
 | ID | SDAT Symbol | Character / Role | Notes |
 | ---: | --- | --- | --- |
-| `1087` | `SEQ_BGM_E_CHEREN` | Cheren (BW2) | Steady, grounded; BW1 version is `3010` |
-| `1088` | `SEQ_BGM_E_BERU` | Bianca (BW2) | Warm, upbeat; BW1 version is `3011` |
+| `1087` | `SEQ_BGM_E_CHEREN` | Cheren (BW2) | Steady, grounded; BW1 version is `3027` |
+| `1088` | `SEQ_BGM_E_BERU` | Bianca (BW2) | Warm, upbeat; BW1 version is `3028` |
 | `1091` | `SEQ_BGM_E_N_SWAN` | N (BW2, without Hilbert) | Contemplative, older N |
-| `3012` | `SEQ_BGM_E_N` | N + Hilbert (BW1) | Reserve for N and Hilbert sharing a scene |
-| `3029` | `SEQ_BGM_N_ROOM` | N's Room (BW1) | Intimate, haunting; quieter alternative to `1091`/`3012` |
+| `3029` | `SEQ_BGM_E_N` | N + Hilbert (BW1) | Reserve for N and Hilbert sharing a scene |
+| `3046` | `SEQ_BGM_N_ROOM` | N's Room (BW1) | Intimate, haunting; quieter alternative to `1091`/`3029` |
 | `1092` / `1240` | `SEQ_BGM_E_SAGE` / `SEQ_BGM_E_7_SAGE` | Seven Sages / Old Plasma | Measured ideological exposition |
-| `1093` | `SEQ_BGM_E_NEW_G_CIS` | Ghetsis (BW2) | Ghetsis in person only; BW1 version is `3013` |
+| `1093` | `SEQ_BGM_E_NEW_G_CIS` | Ghetsis (BW2) | Ghetsis in person only; BW1 version is `3030` |
 | `1101` | `SEQ_BGM_E_CHAMPION` | Champion / Iris / Alder | Confident leadership & mentorship |
 | `1160` | `SEQ_BGM_E_SHIRONA` | Cynthia | Calm authority |
 | `1237` | `SEQ_BGM_E_HUE` | Hugh | Fierce personal drive |
@@ -23,29 +23,29 @@ Curated track IDs verified against `boundless_black2.nds`, Pokémon Black (`3003
 | `1239` | `SEQ_BGM_DARK_TRINITY` | Shadow Triad | Sudden stealth appearance / abduction |
 | `2432` | `SEQ_MUSIC_EUSINE` | Eusine | Eccentric investigator / Johto lore |
 | `2477` | `SEQ_MUSIC_SILVER_MEETS` | Silver (antagonistic) | Use for hostile Johto clashes only; do not reuse after his turn |
-| `3017` | `SEQ_BGM_E_HANDSOME` | Looker / Investigation | Tracking clues, stakeouts, infiltration |
-| `3025` | `SEQ_BGM_E_FRIEND` | Friends (Cheren & Bianca) | Warm reunion / quiet camaraderie |
+| `3034` | `SEQ_BGM_E_HANDSOME` | Looker / Investigation | Tracking clues, stakeouts, infiltration |
+| `3042` | `SEQ_BGM_E_FRIEND` | Friends (Cheren & Bianca) | Warm reunion / quiet camaraderie |
 
 ### Villain Tension, Ambush & Crisis
 | ID | SDAT Symbol | Best Used For | Avoid Using For |
 | ---: | --- | --- | --- |
-| `3015` | `SEQ_BGM_E_TROUBLE` | **Full-length crisis / ambush / siege escalation** (great replacement for `2460` spam!) | Quiet talks |
+| `3032` | `SEQ_BGM_E_TROUBLE` | **Full-length crisis / ambush / siege escalation** (great replacement for `2460` spam!) | Quiet talks |
 | `1266` | `SEQ_BGM_E_PLASMA` | Neo Team Plasma operations & confrontations | Team Rocket scenes |
 | `2461` | `SEQ_MUSIC_ROCKET_HIDEOUT` | Giovanni in person & Silph/Rocket HQ core | Stretching across 4+ consecutive zones |
 | `1235` / `1236` | `SEQ_BGM_SW_DEMO_AJITO_SHIP` / `FRIGATE` | Industrial stronghold / Power Plant / raid build-up | Quiet towns |
-| `3019` | `SEQ_BGM_E_N_CASTLE` | High-stakes castle / portal / climax rise | Routine patrols |
+| `3036` | `SEQ_BGM_E_N_CASTLE` | High-stakes castle / portal / climax rise | Routine patrols |
 | `2460` | `SEQ_MUSIC_ROCKET_EYE` | **Brief eye-contact sting ONLY** | Multi-beat cutscenes or post-battle dialogue |
-| `1127` / `3020` | `SEQ_BGM_EYE_NEO_PLASMA` / `EYE_PLASMA` | **Brief Plasma eye-contact sting ONLY** | Multi-beat cutscenes |
+| `1127` / `3037` | `SEQ_BGM_EYE_NEO_PLASMA` / `EYE_PLASMA` | **Brief Plasma eye-contact sting ONLY** | Multi-beat cutscenes |
 
 ### Emotional, Farewell & Rallying Beats
 | ID | SDAT Symbol | Best Used For | Budget |
 | ---: | --- | --- | --- |
 | `1095` | `SEQ_BGM_E_EMOTION` | Peak act goodbye / major sacrifice | **Max 1 per act** |
-| `3016` | `SEQ_BGM_E_LAST` | BW1 Farewell / bittersweet parting / carrying on | Great alternative to `1095` |
+| `3033` | `SEQ_BGM_E_LAST` | BW1 Farewell / bittersweet parting / carrying on | Great alternative to `1095` |
 | `1242` | `SEQ_BGM_E_EPILOGUE` | Quiet aftermath / resolution / coming home | Epilogue & denouement beats |
 | `1103` | `SEQ_BGM_E_KANRANSYA` | Quiet two-person reflection | Intimate talks |
-| `3014` | `SEQ_BGM_E_GL_UNION` | **Gym Leaders uniting / Kanto waking up / rallying allies** | Heroic turnarounds |
-| `3006` | `SEQ_BGM_N_CASTLE_BRIDGE` | Solemn resolve / walking toward a final confrontation | Pre-climax marches |
+| `3031` | `SEQ_BGM_E_GL_UNION` | **Gym Leaders uniting / Kanto waking up / rallying allies** | Heroic turnarounds |
+| `3023` | `SEQ_BGM_N_CASTLE_BRIDGE` | Solemn resolve / walking toward a final confrontation | Pre-climax marches |
 | `1001` | `SEQ_BGM_SILENCE_FIELD` | Power-down, shock, held breath before reveal | **Max 1 per scene** (2 in rituals) |
 
 ### Mystery, Time Travel, Frozen Unova & Sacred Places
@@ -75,37 +75,37 @@ Curated track IDs verified against `boundless_black2.nds`, Pokémon Black (`3003
 
 ---
 
-## Tier 2 — Heartfelt Gold Tracks (`3030..3208`, Optional ROM)
+## Tier 2 — Heartfelt Gold Tracks (`3047..3225`, Optional ROM)
 
 Only use when Heartfelt Gold audio is guaranteed (`connected=True`), or pair with a Tier 1 fallback:
 
 | ID | SDAT Symbol | Name / Best Use |
 | ---: | --- | --- |
-| `3115` | `SEQ_GS_E_RIVAL2` | **Silver Returns** — calmer post-redemption Silver (Elm's Lab / Tohjo) |
-| `3120` | `SEQ_GS_SENKYO` | **Radio Takeover** — occupied Radio Tower / Rocket Kanto stronghold |
-| `3121` | `SEQ_GS_E_LINEAR` | **Magnet Train** — Saffron ↔ Goldenrod train sequence |
-| `3191` | `SEQ_GS_E_HOUOU` | **Ho-Oh Appears** — Bell Tower Roof summon / relighting cutscene |
-| `3189` / `3190` | `SEQ_GS_E_MAIKO_MAI` / `MAIKO_THEME` | Kimono Girls dance & theme |
-| `3091` | `SEQ_GS_GYM` | Authentic HGSS Gym interior (Kanto Gyms) |
-| `3092` | `SEQ_GS_UTSUGI_RABO` | Elm's Lab interior |
-| `3131` / `3132` | `SEQ_GS_E_MINAKI` / `IBUKI` | Eusine / Clair event cues |
-| `3194` | `SEQ_GS_D_SHINTO` | Sinjoh Ruins (HG arrangement) |
+| `3132` | `SEQ_GS_E_RIVAL2` | **Silver Returns** — calmer post-redemption Silver (Elm's Lab / Tohjo) |
+| `3137` | `SEQ_GS_SENKYO` | **Radio Takeover** — occupied Radio Tower / Rocket Kanto stronghold |
+| `3138` | `SEQ_GS_E_LINEAR` | **Magnet Train** — Saffron ↔ Goldenrod train sequence |
+| `3208` | `SEQ_GS_E_HOUOU` | **Ho-Oh Appears** — Bell Tower Roof summon / relighting cutscene |
+| `3206` / `3207` | `SEQ_GS_E_MAIKO_MAI` / `MAIKO_THEME` | Kimono Girls dance & theme |
+| `3108` | `SEQ_GS_GYM` | Authentic HGSS Gym interior (Kanto Gyms) |
+| `3109` | `SEQ_GS_UTSUGI_RABO` | Elm's Lab interior |
+| `3148` / `3149` | `SEQ_GS_E_MINAKI` / `IBUKI` | Eusine / Clair event cues |
+| `3211` | `SEQ_GS_D_SHINTO` | Sinjoh Ruins (HG arrangement) |
 
 ---
 
-## Tier 3 — Platinum / Sinnoh Tracks (`3351..3569`, `sinnoh*.py`)
+## Tier 3 — Platinum / Sinnoh Tracks (`3368..3586`, `sinnoh*.py`)
 
 Runtime check: `sinnoh_audio_ready()` in `compat/boundless-vol3/src/vol3_campaign.c`.
 
 | ID | Name | Best Use in Sinnoh Cutscenes |
 | ---: | --- | --- |
-| `3547` | Looker's Theme | Looker investigations (Jubilife, Veilstone, Stark Mountain) |
-| `3414` | Galactic HQ | Team Galactic confrontation / HQ scenes |
-| `3417` | Lake Trio | Uxie / Mesprit / Azelf lake events |
-| `3418` / `3419` | Coronet Peak / Spear Pillar | Mt. Coronet climax & Cyrus summit |
-| `3537` | Distortion World | Giratina / Distortion World events |
-| `3427` | Old Chateau | Spooky / Rotom / Darkrai beats |
-| `3435` | Rowan's Lab | Professor Rowan briefings |
-| `3471` | Rival Barry (battle) | Barry battle (auto-mapped by class `103` in `vol3_campaign.c`) |
-| `3467` / `3481` / `3470` | Cyrus / Commander / Galactic (battle) | Auto-mapped by class in `vol3_campaign.c` |
-| `3469` | Cynthia (battle) | Auto-mapped by class `215` in `vol3_campaign.c` |
+| `3564` | Looker's Theme | Looker investigations (Jubilife, Veilstone, Stark Mountain) |
+| `3431` | Galactic HQ | Team Galactic confrontation / HQ scenes |
+| `3434` | Lake Trio | Uxie / Mesprit / Azelf lake events |
+| `3435` / `3436` | Coronet Peak / Spear Pillar | Mt. Coronet climax & Cyrus summit |
+| `3554` | Distortion World | Giratina / Distortion World events |
+| `3444` | Old Chateau | Spooky / Rotom / Darkrai beats |
+| `3452` | Rowan's Lab | Professor Rowan briefings |
+| `3488` | Rival Barry (battle) | Barry battle (auto-mapped by class `103` in `vol3_campaign.c`) |
+| `3484` / `3498` / `3487` | Cyrus / Commander / Galactic (battle) | Auto-mapped by class in `vol3_campaign.c` |
+| `3486` | Cynthia (battle) | Auto-mapped by class `215` in `vol3_campaign.c` |

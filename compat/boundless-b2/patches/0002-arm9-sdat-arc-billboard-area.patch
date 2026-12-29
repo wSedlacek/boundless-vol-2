@@ -15,6 +15,37 @@ index 4f1673f9c1..6dd44bf3f2 100644
  // Loads sound sequences ahead of time, and frees them
  u32 GFL_SoundBGMStack_Preload(const u32 *seqs, u32 count);
  void GFL_SoundBGMStack_Unload(u32 handle);
+diff --git a/lib/nnsys/src/snd/snd_arc_loader.c b/lib/nnsys/src/snd/snd_arc_loader.c
+index 21ee323403..2b78932bd3 100644
+--- a/lib/nnsys/src/snd/snd_arc_loader.c
++++ b/lib/nnsys/src/snd/snd_arc_loader.c
+@@ -294,6 +294,12 @@ static void *LoadWaveArc(u32 fileId, NNSSndHeapHandle heap, BOOL bSetAddr) {
+     if (waveArc == NULL) {
+         waveArc = NNSi_SndArcLoadFile(fileId, WaveArcDisposeCallback, bSetAddr ? (u32)NNS_SndArcGetCurrent() : 0,
+                                       fileId, heap);
++#if defined(SDK_PORT_3DS)
++        if (waveArc != NULL) {
++            extern void bb2_vir8_sanitize_loaded_swar(void *wave_arc, u32 size);
++            bb2_vir8_sanitize_loaded_swar(waveArc, NNS_SndArcGetFileSize(fileId));
++        }
++#endif
+         if (bSetAddr && waveArc != NULL) {
+             NNS_SndArcSetFileAddress(fileId, waveArc);
+         }
+@@ -301,6 +307,13 @@ static void *LoadWaveArc(u32 fileId, NNSSndHeapHandle heap, BOOL bSetAddr) {
+     return waveArc;
+ }
+ 
++#if defined(SDK_PORT_3DS)
++NNSSndStrm *bb2_vir8_get_strm_storage(void) {
++    static NNSSndStrm sVir8Strm;
++    return &sVir8Strm;
++}
++#endif
++
+ // Loads a wave archive's head and two tables: the waves' addresses, all NULL, then their offsets in the file
+ static void *LoadWaveArcTable(u32 fileId, NNSSndHeapHandle heap, BOOL bSetAddr) {
+     SNDWaveArc *waveArc = (SNDWaveArc *)NNS_SndArcGetFileAddress(fileId);
 diff --git a/src/gfl/archive/archive_arc_tool.c b/src/gfl/archive/archive_arc_tool.c
 index d137f1d940..69663c1688 100644
 --- a/src/gfl/archive/archive_arc_tool.c
@@ -578,15 +609,16 @@ index 1401f24b8e..183f9720bc 100644
          GFL_HeapCreateRoot(sExtraHeapMemory, EXTRA_HEAP_SIZE, 9);
      } else {
 diff --git a/src/system/game/game_main.c b/src/system/game/game_main.c
-index dffce5d420..9a3e15987b 100644
+index dffce5d420..7f658d3c7f 100644
 --- a/src/system/game/game_main.c
 +++ b/src/system/game/game_main.c
-@@ -28,6 +28,166 @@
+@@ -28,6 +28,199 @@
  #include "system/ui/ui_print_system.h"
  #include "system/ui/ui_text_speed.h"
  #include "system/ui/ui_wipe.h"
 +#include "bb2_pml.h"
 +#include "bb2_jukebox.h"
++#include "bb2_vir8_audio.h"
 +
 +static void bb2_getResourceIDFunction(u32 species, u32 form, u32 *waveArc) {
 +    u32 customArc = 0;
@@ -617,6 +649,7 @@ index dffce5d420..9a3e15987b 100644
 +#define BB2_BGM_STRM_CHANNELS 2
 +
 +#define BB2_BGM_STRM_STACK_MAX 4
++#define BB2_BGM_VIR8_BASE 0x10000
 +
 +static NNSSndStrmHandle sBb2BgmStrmHandle;
 +static BOOL sBb2BgmStrmInit = FALSE;
@@ -642,7 +675,15 @@ index dffce5d420..9a3e15987b 100644
 +}
 +
 +static void bb2_stopStreamedBgm(BOOL saveForResume) {
-+    if (sBb2BgmActiveStrm >= 0) {
++    if (sBb2BgmActiveStrm >= BB2_BGM_VIR8_BASE) {
++        u32 frame = bb2_vir8_player_stop();
++        if (saveForResume && sBb2BgmActiveDepth >= 0 && sBb2BgmActiveDepth < BB2_BGM_STRM_STACK_MAX) {
++            sBb2BgmPausedStrm[sBb2BgmActiveDepth] = sBb2BgmActiveStrm;
++            sBb2BgmPausedPosMs[sBb2BgmActiveDepth] = frame;
++        }
++        sBb2BgmActiveStrm = -1;
++        sBb2BgmActiveDepth = -1;
++    } else if (sBb2BgmActiveStrm >= 0) {
 +        if (saveForResume && sBb2BgmStrmHandle.player != NULL &&
 +            sBb2BgmActiveDepth >= 0 && sBb2BgmActiveDepth < BB2_BGM_STRM_STACK_MAX) {
 +            sBb2BgmPausedStrm[sBb2BgmActiveDepth] = sBb2BgmActiveStrm;
@@ -654,8 +695,17 @@ index dffce5d420..9a3e15987b 100644
 +    }
 +}
 +
-+static BOOL bb2_startStreamedBgm(s16 strmNo, u32 offsetMs) {
-+    const NNSSndArcStrmInfo *info = NNS_SndArcGetStrmInfo(strmNo);
++static BOOL bb2_startStreamedBgm(s32 strmId, u32 resumePos) {
++    if (strmId >= BB2_BGM_VIR8_BASE) {
++        return bb2_vir8_player_start((u32)(strmId - BB2_BGM_VIR8_BASE), resumePos) ? TRUE : FALSE;
++    }
++    if (!sBb2BgmStrmInit) {
++        // (no heap: the buffer is sBb2BgmStrmBuffer)
++        NNS_SndArcStrmInit(15, NNS_SND_HEAP_INVALID_HANDLE);
++        NNS_SndStrmHandleInit(&sBb2BgmStrmHandle);
++        sBb2BgmStrmInit = TRUE;
++    }
++    const NNSSndArcStrmInfo *info = NNS_SndArcGetStrmInfo((int)strmId);
 +
 +    if (info == NULL) {
 +        return FALSE;
@@ -664,13 +714,15 @@ index dffce5d420..9a3e15987b 100644
 +    if (!NNS_SndArcStrmSetPlayerBuffer(info->playerNo, sBb2BgmStrmBuffer, sizeof(sBb2BgmStrmBuffer))) {
 +        return FALSE;
 +    }
-+    return NNS_SndArcStrmStart(&sBb2BgmStrmHandle, (int)strmNo, offsetMs);
++    return NNS_SndArcStrmStart(&sBb2BgmStrmHandle, (int)strmId, resumePos);
 +}
 +
 +static void bb2_updateStreamedBgm(void) {
 +    u32 seqNo;
++    u32 activeSeq = 0;
 +    s32 depth;
 +    s16 strmNo = -1;
++    s32 targetId = -1;
 +
 +    if (GFL_SoundStreamCheckInit()) {
 +        bb2_stopStreamedBgm(FALSE);
@@ -684,17 +736,25 @@ index dffce5d420..9a3e15987b 100644
 +        s32 jbDepth = (jbTrack != 0) ? GFL_SoundBGMStack_FindSeq(jbTrack) : -1;
 +        if (jbDepth >= 0 && !GFL_SoundBGMStack_HasMeAbove(jbDepth)) {
 +            seqNo = jbTrack;
++            activeSeq = seqNo;
 +            depth = jbDepth;
 +            strmNo = bb2_bgm_seq_to_stream(seqNo);
 +        } else {
 +            seqNo = GFL_SoundGetLastResourceID();
 +            if (seqNo != 0 && NNS_SndPlayerCountPlayingSeqBySeqNo((int)seqNo) != 0) {
++                activeSeq = seqNo;
 +                strmNo = bb2_bgm_seq_to_stream(seqNo);
 +            }
 +        }
 +    }
 +
-+    if (strmNo < 0) {
++    if (strmNo >= 0) {
++        targetId = (s32)strmNo;
++    } else if (activeSeq != 0 && bb2_vir8_is_seq(activeSeq)) {
++        targetId = BB2_BGM_VIR8_BASE + (s32)activeSeq;
++    }
++
++    if (targetId < 0) {
 +        if (sBb2BgmActiveStrm >= 0 && depth > sBb2BgmActiveDepth) {
 +            // A fanfare/ME (e.g. SEQ_ME_LVUP) was pushed above this streamed BGM: save its offset to resume on pop
 +            bb2_stopStreamedBgm(TRUE);
@@ -706,35 +766,34 @@ index dffce5d420..9a3e15987b 100644
 +        return;
 +    }
 +
-+    if (!sBb2BgmStrmInit) {
-+        // (no heap: the buffer is sBb2BgmStrmBuffer)
-+        NNS_SndArcStrmInit(15, NNS_SND_HEAP_INVALID_HANDLE);
-+        NNS_SndStrmHandleInit(&sBb2BgmStrmHandle);
-+        sBb2BgmStrmInit = TRUE;
-+    }
 +    // Stopped by something else (the title's stream setting the player up, a read that failed): started again
-+    if (sBb2BgmActiveStrm >= 0 && sBb2BgmStrmHandle.player == NULL) {
++    if (sBb2BgmActiveStrm >= BB2_BGM_VIR8_BASE) {
++        if (!bb2_vir8_player_is_active()) {
++            sBb2BgmActiveStrm = -1;
++            sBb2BgmActiveDepth = -1;
++        }
++    } else if (sBb2BgmActiveStrm >= 0 && sBb2BgmStrmHandle.player == NULL) {
 +        sBb2BgmActiveStrm = -1;
 +        sBb2BgmActiveDepth = -1;
 +    }
-+    if (sBb2BgmFailedStrm != (s32)strmNo) {
++    if (sBb2BgmFailedStrm != targetId) {
 +        sBb2BgmFailedStrm = -1;
 +    }
-+    if (sBb2BgmActiveStrm != (s32)strmNo && sBb2BgmFailedStrm < 0) {
++    if (sBb2BgmActiveStrm != targetId && sBb2BgmFailedStrm < 0) {
 +        BOOL pushed = sBb2BgmActiveStrm >= 0 && depth > sBb2BgmActiveDepth;
-+        u32 resumeMs = 0;
++        u32 resumePos = 0;
 +
 +        if (!pushed && depth >= 0 && depth < BB2_BGM_STRM_STACK_MAX &&
-+            sBb2BgmPausedStrm[depth] == (s32)strmNo) {
-+            resumeMs = sBb2BgmPausedPosMs[depth];
++            sBb2BgmPausedStrm[depth] == targetId) {
++            resumePos = sBb2BgmPausedPosMs[depth];
 +        }
 +        bb2_clearPausedStreamedBgmFrom(depth);
 +        bb2_stopStreamedBgm(pushed);
-+        if (bb2_startStreamedBgm(strmNo, resumeMs)) {
-+            sBb2BgmActiveStrm = (s32)strmNo;
++        if (bb2_startStreamedBgm(targetId, resumePos)) {
++            sBb2BgmActiveStrm = targetId;
 +            sBb2BgmActiveDepth = depth;
 +        } else {
-+            sBb2BgmFailedStrm = (s32)strmNo;
++            sBb2BgmFailedStrm = targetId;
 +        }
 +    }
 +    if (sBb2BgmActiveStrm >= 0) {
@@ -742,13 +801,18 @@ index dffce5d420..9a3e15987b 100644
 +        if (volHandle == NULL) {
 +            volHandle = GFL_SoundBGMGetHandle();
 +        }
-+        NNS_SndArcStrmSetVolume(&sBb2BgmStrmHandle, NNS_SndPlayerGetCurrentVolume(volHandle));
++        int vol = NNS_SndPlayerGetCurrentVolume(volHandle);
++        if (sBb2BgmActiveStrm >= BB2_BGM_VIR8_BASE) {
++            bb2_vir8_player_set_volume(vol);
++        } else {
++            NNS_SndArcStrmSetVolume(&sBb2BgmStrmHandle, vol);
++        }
 +    }
 +}
  
  // The game's main file: the main loop, the game's setup and its per-frame updates. The file name is a guess, as the
  // ROM does not embed it. Names from swan (https://github.com/ds-pokemon-hacking/swan, GPL-3.0), except those of the
-@@ -165,7 +325,7 @@ static void GameInit(void) {
+@@ -165,7 +358,7 @@ static void GameInit(void) {
      PML_SpeciesNamesResidentInit(0);
      PML_PersonalInit(0);
      GFL_SoundInit();
@@ -757,7 +821,7 @@ index dffce5d420..9a3e15987b 100644
      setMonoSound(&getTrainerDataBlkAddress(SaveControl_GetInstance())->config);
      initKeyBlk();
      GameBeaconSystem_Create(1);
-@@ -177,6 +337,7 @@ static void GameUpdate(void) {
+@@ -177,6 +370,7 @@ static void GameUpdate(void) {
      GFL_WipeMain();
      GFL_NetErrorUpdate();
      GFL_SoundUpdate();

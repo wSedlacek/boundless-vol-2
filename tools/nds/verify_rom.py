@@ -2,6 +2,7 @@
 """Exhaustive structural, code, AI script, Overworld Encounters, OST, Collection r29.1 (incl. built-in Nuzlocke, Static Re-roll), Definitive v1.1.0.5 moves, and asset integrity verification."""
 import os
 import argparse
+import base64
 import hashlib
 import struct
 import sys
@@ -189,6 +190,10 @@ def main():
     for arm9_addr, _, new_b, desc in hooks['arm9_bytes']:
         arm9_off = arm9_addr - 0x02004000
         assert a9_enh[arm9_off : arm9_off + len(new_b)] == new_b, f'ARM9 byte patch @ {arm9_addr:#x} ({desc}) mismatch!'
+    for main_addr, _, new_b64 in ost_c['core'].get('main') or []:
+        new_b = base64.b64decode(new_b64)
+        arm9_off = main_addr - 0x02004000
+        assert a9_enh[arm9_off : arm9_off + len(new_b)] == new_b, f'ARM9 OST hook @ {main_addr:#x} mismatch!'
 
     with open('build/nds/payload.bin', 'rb') as f:
         payload_buf = bytearray(f.read())
@@ -296,7 +301,7 @@ def main():
     assert len(al9_data) + al9_bss <= JUKEBOX_MAX_SIZE
     assert bytes(al9_data) == bytes(exp_jb), 'Autoload segment 9 (Jukebox Engine) mismatch!'
 
-    assert al4_addr + len(al4_data) == 0x02222164
+    assert al4_addr + len(al4_data) == 0x02222464
     assert al6_addr == COL_AL6_ADDR and len(al6_data) == COL_AL6_SIZE
     assert al7_addr == PAYLOAD_ADDR and al7_addr + len(al7_data) == OW_NEW_BSS_BASE and al7_bss == OW_BSS_SIZE
     exp_payload = bytearray(payload_bin)

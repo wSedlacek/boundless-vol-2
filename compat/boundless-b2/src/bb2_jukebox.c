@@ -76,10 +76,10 @@ bool bb2_jukebox_is_gameplay_active(void) {
 
 bool bb2_jukebox_is_overridable_seq(uint16_t seq_id) {
 #ifdef VOL3_JUKEBOX_H
-    if (seq_id >= 3003u) {
-        return seq_id <= 3029u || (seq_id >= 3037u && seq_id <= 3209u) ||
-               (seq_id >= 3216u && seq_id <= 3349u) ||
-               (seq_id >= 3351u && seq_id <= 3569u);
+    if (seq_id >= 3020u) {
+        return seq_id <= 3046u || (seq_id >= 3054u && seq_id <= 3226u) ||
+               (seq_id >= 3233u && seq_id <= 3366u) ||
+               (seq_id >= 3368u && seq_id <= 3586u);
     }
 #endif
     return bb2_jukebox_is_overridable_bgm(seq_id) != 0;
@@ -155,7 +155,7 @@ bool bb2_jukebox_filter_field_request(int *cmd, uint32_t *bgm, uint16_t *fade_ou
 #ifdef VOL3_JUKEBOX_H
 static bool vol3_has_hg_audio(void) {
 #if defined(SDK_PORT_3DS)
-    const NNSSndArcSeqInfo *info = NNS_SndArcGetCurrent() ? NNS_SndArcGetSeqInfo(3349) : NULL;
+    const NNSSndArcSeqInfo *info = NNS_SndArcGetCurrent() ? NNS_SndArcGetSeqInfo(3366) : NULL;
     return info != NULL && info->param.volume != 0u;
 #else
     return true;
@@ -164,7 +164,7 @@ static bool vol3_has_hg_audio(void) {
 
 static bool vol3_has_sinnoh_audio(void) {
 #if defined(SDK_PORT_3DS)
-    const NNSSndArcSeqInfo *info = NNS_SndArcGetCurrent() ? NNS_SndArcGetSeqInfo(3551) : NULL;
+    const NNSSndArcSeqInfo *info = NNS_SndArcGetCurrent() ? NNS_SndArcGetSeqInfo(3568) : NULL;
     return info != NULL && info->param.volume != 0u;
 #else
     return true;

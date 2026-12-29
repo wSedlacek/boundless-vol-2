@@ -10,7 +10,7 @@ description: >-
 
 # Building & Verifying `boundless-vol-2`
 
-`boundless-vol-2` builds a modular ROM hack on top of Pokémon Black 2 (`v1.1.0`) — with the opt-in Nuzlocke Challenge built directly into Vol. I — and emits **`build/handoff.json`** — the formal build contract consumed by the native 3DS port for zero-manual-edit 3DS CIA packaging. Vol. III is New 3DS only. Local packages require the Vol. II ROM, clean Pokémon Black, Heartfelt Gold and its maps, the Griseous Platinum story reference and Platinum Reforged v0.8.1-beta (in `roms/` or via `SINNOH_ROM`) including its battle backgrounds.
+`boundless-vol-2` builds a modular ROM hack on top of Pokémon Black 2 (`v1.1.0`) — with the opt-in Nuzlocke Challenge built directly into Vol. I — and emits **`build/handoff.json`** — the formal build contract consumed by the native 3DS port for zero-manual-edit 3DS CIA packaging. Vol. III is New 3DS only. Local packages require the Vol. II ROM, clean Pokémon Black, Heartfelt Gold and its maps, the Griseous Platinum story reference and Platinum Reforged v0.8.2-beta (in `roms/` or via `SINNOH_ROM`) including its battle backgrounds.
 
 ## Quick Health Check
 

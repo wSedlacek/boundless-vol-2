@@ -71,6 +71,32 @@ static int sLastStartStrm = -1;
 static u32 sLastStartOffsetMs = 0;
 static int sStopCalls = 0;
 
+static BOOL sVir8Active = FALSE;
+static u32 sMockVir8Frame = 0;
+static int sVir8StartCalls = 0;
+static u32 sLastVir8Seq = 0;
+static u32 sLastVir8StartFrame = 0;
+static int sVir8StopCalls = 0;
+static int sLastVir8Vol = -1;
+
+static BOOL bb2_vir8_is_seq(u32 seqNo) {
+    return seqNo == 2974u || seqNo == 3003u;
+}
+static BOOL bb2_vir8_player_start(u32 seqNo, u32 resumeFrame) {
+    sVir8StartCalls++;
+    sLastVir8Seq = seqNo;
+    sLastVir8StartFrame = resumeFrame;
+    sVir8Active = TRUE;
+    return TRUE;
+}
+static u32 bb2_vir8_player_stop(void) {
+    sVir8StopCalls++;
+    sVir8Active = FALSE;
+    return sMockVir8Frame;
+}
+static void bb2_vir8_player_set_volume(int vol) { sLastVir8Vol = vol; }
+static BOOL bb2_vir8_player_is_active(void) { return sVir8Active; }
+
 static BOOL GFL_SoundStreamCheckInit(void) { return sStreamInit; }
 static s32 GFL_SoundBGMStack_GetDepth(void) { return sDepth; }
 static u32 GFL_SoundGetLastResourceID(void) { return sSeqNo; }
@@ -198,7 +224,32 @@ int main(void) {
     bb2_updateStreamedBgm();
     assert(sStartCalls == 9 && sLastStartStrm == 12 && sLastStartOffsetMs == 18500u);
 
-    printf("streamed_bgm_resume: all 8 scenarios passed\n");
+    /* 9. VIR8 custom OST track starts, pauses across ME fanfare saving frame, resumes at saved frame, and updates volume. */
+    sMockJbTrack = 0; sMockJbDepth = -1; sMockJbMeAbove = FALSE;
+    sDepth = 0; sSeqNo = 2974u; sPlayingCount = 1; sMockVir8Frame = 0; sMockVol = 96;
+    bb2_updateStreamedBgm();
+    assert(sVir8StartCalls == 1 && sLastVir8Seq == 2974u && sLastVir8StartFrame == 0u && sLastVir8Vol == 96);
+
+    sMockVir8Frame = 420u;
+    sDepth = 1; sSeqNo = 0x515u; sPlayingCount = 1;
+    bb2_updateStreamedBgm();
+    assert(sVir8StopCalls == 1 && !sVir8Active);
+
+    sMockVol = 127;
+    sDepth = 0; sSeqNo = 2974u; sPlayingCount = 1;
+    bb2_updateStreamedBgm();
+    assert(sVir8StartCalls == 2 && sLastVir8Seq == 2974u && sLastVir8StartFrame == 420u && sLastVir8Vol == 127);
+
+    /* Stopping to normal non-VIR8 BGM at depth 0 stops VIR8 and clears saved resume frame. */
+    sMockVir8Frame = 999u;
+    sDepth = 0; sSeqNo = 0x410u; sPlayingCount = 1;
+    bb2_updateStreamedBgm();
+    assert(sVir8StopCalls == 2 && !sVir8Active);
+    sDepth = 0; sSeqNo = 2974u; sPlayingCount = 1;
+    bb2_updateStreamedBgm();
+    assert(sVir8StartCalls == 3 && sLastVir8Seq == 2974u && sLastVir8StartFrame == 0u);
+
+    printf("streamed_bgm_resume: all 9 scenarios passed\n");
     return 0;
 }
 """
@@ -217,7 +268,7 @@ class StreamedBgmResumeTests(unittest.TestCase):
                 check=True,
             )
             res = subprocess.run([str(bin_path)], check=True, text=True, capture_output=True)
-            self.assertIn("all 8 scenarios passed", res.stdout)
+            self.assertIn("all 9 scenarios passed", res.stdout)
 
 
 if __name__ == "__main__":

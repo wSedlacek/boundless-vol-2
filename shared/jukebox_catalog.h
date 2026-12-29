@@ -15,7 +15,7 @@
 
 #define BB2_JUKEBOX_TRACK_COUNT  242u
 #define BB2_JUKEBOX_CAT_COUNT    11u
-#define BB2_JUKEBOX_MAX_BGM_ID   0x0BBAu
+#define BB2_JUKEBOX_MAX_BGM_ID   0x0BCBu
 #define BB2_JUKEBOX_RGNV_WORK    0x51FFu
 #define BB2_JUKEBOX_RGNV_OFF     0x01FEu
 #define BB2_JUKEBOX_NDS_RAM_ADDR      0x0220C0DAu
@@ -25,7 +25,7 @@
 static inline int bb2_jukebox_is_overridable_bgm(uint16_t seq_id) {
     int in_range = (seq_id >= 0x03E7u && seq_id <= 0x0513u) ||
                    (seq_id >= 0x0970u && seq_id <= 0x09B9u) ||
-                   (seq_id >= 0x0B94u && seq_id <= 0x0BBAu);
+                   (seq_id >= 0x0B94u && seq_id <= 0x0BCBu);
     if (!in_range) return 0;
     if (seq_id == 0x03EBu || seq_id == 0x03ECu || seq_id == 0x03EFu ||
         seq_id == 0x03F8u || seq_id == 0x0493u) {
@@ -43,7 +43,7 @@ static inline int bb2_jukebox_should_remember_field_bgm(uint32_t cmd, uint16_t b
 static inline int bb2_jukebox_is_selectable_bgm(uint16_t seq_id) {
     int in_range = (seq_id >= 0x03E7u && seq_id <= 0x050Cu) ||
                    (seq_id >= 0x0970u && seq_id <= 0x09B9u) ||
-                   (seq_id >= 0x0B94u && seq_id <= 0x0BBAu);
+                   (seq_id >= 0x0B94u && seq_id <= 0x0BCBu);
     if (!in_range) return 0;
     if (seq_id == 0x03ECu || seq_id == 0x0493u ||
         seq_id == 0x050Au || seq_id == 0x050Bu) {
@@ -98,8 +98,8 @@ static const uint16_t kBb2JukeboxNameOffs[BB2_JUKEBOX_TRACK_COUNT] = {
     2600u, 2616u, 2630u, 2641u, 2651u, 2662u, 2676u, 2689u, 2700u, 2714u, 2728u, 2741u,
     2755u, 2770u, 2779u, 2788u, 2797u, 2806u, 2815u, 2824u, 2833u, 2847u, 2859u, 2874u,
     2887u, 2900u, 2912u, 2930u, 2942u, 2963u, 2977u, 2995u, 3012u, 3033u, 3053u, 3072u,
-    3090u, 3107u, 3118u, 3134u, 3150u, 3161u, 3174u, 3190u, 3211u, 3231u, 3248u, 3264u,
-    3283u, 3297u,
+    3090u, 3107u, 3118u, 3134u, 3150u, 3161u, 3174u, 3190u, 3208u, 3228u, 3249u, 3265u,
+    3284u, 3298u,
 };
 
 static const char kBb2JukeboxNamePool[] =
@@ -338,9 +338,9 @@ static const char kBb2JukeboxNamePool[] =
     "Team Skull\0"
     "Guzma Battle\0"
     "Necrozma Battle\0"
-    "Let's Go Gym Leaders\0"
+    "ORAS Rival Battle\0"
     "Hoenn Legend Battle\0"
-    "Ruby Gym Leaders\0"
+    "Eusine Battle (HGSS)\0"
     "XY Rival Battle\0"
     "XY Champion Battle\0"
     "XY PSS Battle\0"

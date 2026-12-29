@@ -97,10 +97,10 @@ void vol3_roamers_move(GameData *game, u16 zone);
 void vol3_roamers_battle_end(GameData *game, BattleSetup *setup);
 void vol3_campaign_note_trainer_battle(const BattleSetup *setup);
 enum {
-    VOL3_HG_OFFSET = 3030 - 1004,
+    VOL3_HG_OFFSET = 3047 - 1004,
     VOL3_HG_CYCLING = VOL3_HG_OFFSET + 1013,
     VOL3_HG_SURF = VOL3_HG_OFFSET + 1014,
-    VOL3_PT_BASE = 3351,
+    VOL3_PT_BASE = 3368,
     VOL3_PT_OFFSET = VOL3_PT_BASE - 1004,
     VOL3_PT_END = VOL3_PT_BASE + 219 - 1,
     VOL3_PT_SURF = VOL3_PT_OFFSET + 1151,

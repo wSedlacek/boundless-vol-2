@@ -1082,17 +1082,17 @@ index b3dfa67297..8e1018767d 100644
      return respawnLocation;
  }
 diff --git a/src/system/game/game_main.c b/src/system/game/game_main.c
-index 9a3e15987b..e29ca2ed37 100644
+index 7f658d3c7f..46b52d63ed 100644
 --- a/src/system/game/game_main.c
 +++ b/src/system/game/game_main.c
-@@ -128,7 +128,9 @@ static void bb2_updateStreamedBgm(void) {
-         if (jbDepth >= 0 && !GFL_SoundBGMStack_HasMeAbove(jbDepth)) {
+@@ -150,7 +150,9 @@ static void bb2_updateStreamedBgm(void) {
              seqNo = jbTrack;
+             activeSeq = seqNo;
              depth = jbDepth;
 -            strmNo = bb2_bgm_seq_to_stream(seqNo);
-+            // Two unused OST sequence slots carry the standalone title and Warp Ride streams
++            // Two unused silent sequence slots carry the standalone title and Warp Ride streams
 +            // only during jukebox playback. Ordinary game requests keep the original lookup.
-+            strmNo = seqNo == 2974 ? 0 : seqNo == 2975 ? 4 : bb2_bgm_seq_to_stream(seqNo);
++            strmNo = seqNo == 1005 ? 0 : seqNo == 1006 ? 4 : bb2_bgm_seq_to_stream(seqNo);
          } else {
              seqNo = GFL_SoundGetLastResourceID();
              if (seqNo != 0 && NNS_SndPlayerCountPlayingSeqBySeqNo((int)seqNo) != 0) {

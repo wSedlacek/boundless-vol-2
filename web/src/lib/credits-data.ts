@@ -157,15 +157,15 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         id: 'bb2-ost-patch',
         name: 'BB2 Complete OST Patch',
         author: 'teezgo',
-        version: 'V26',
+        version: '2026-12-28',
         role: 'Custom Battle & Boss Themes',
         details:
-          'Integrates 54+ custom battle themes for trainers, legendaries, mythicals, Johto, Gladion, and PWT bouts (with -9 STRM support) via compacted swan_sound_data.sdat, PWT music table (a/2/4/7), AL[4] lookup tables, and OV 36 track selection.',
+          'Integrates 54 custom VIR8 battle themes for trainers, legendaries, mythicals, Paldea/Galar, Johto, Gladion, and 89 PWT bouts via swan_sound_data.sdat, PWT music table (a/2/4/7), AL[4] lookup tables, and OV 36 track selection.',
         url: 'https://github.com/teezgo/Boundless-Black-2-OST-Patch-Trainers-Legendary',
         urlLabel: 'GitHub',
         secondaryUrl: 'https://teezgo.github.io/Boundless-Black-2-OST-Patch-Trainers-Legendary/',
         secondaryUrlLabel: 'OST Gallery',
-        tags: ['Audio', 'SDAT', 'V26 Themes'],
+        tags: ['Audio', 'SDAT', 'VIR8 Themes'],
       },
       {
         id: 'bb2-transitions-v28',
@@ -380,7 +380,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         id: 'platinum-reforged-anvil',
         name: 'Platinum Reforged',
         author: 'smoldice',
-        version: 'v0.8.1-beta',
+        version: 'v0.8.2-beta',
         role: 'Vol. III · Sinnoh maps and battle backgrounds',
         details:
           'Local Vol. III builds import Sinnoh maps, music and battle backgrounds from your Platinum Reforged ROM. Selected battles in Johto, Kanto and Unova also use these backgrounds.',

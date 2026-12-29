@@ -43,7 +43,7 @@ Curated, SDAT-verified track IDs grouped by mood, faction, and build tier live i
 
 ### Battle & regional BGM overrides (`compat/boundless-vol3/src/vol3_campaign.c`)
 - **Act III reused trainer slots:** Reused trainer IDs inherit Team Flare's battle music unless explicitly mapped in `VOL3_ACT3_BATTLE_BGM[]`. Always check that every cutscene trainer ID has the right battle song (e.g., Rocket, Silver, Neo Plasma, Kimono Girls `1288`, Kanto Leader/Champion) and victory song.
-- **BW1 Era (`vol3_is_bw1_era()`):** `vol3_remap_bw1_bgm_if_needed()` automatically remaps BW1 script sequence IDs to the 27 BW1-only tracks imported at `3003..3029`.
+- **BW1 Era (`vol3_is_bw1_era()`):** `vol3_remap_bw1_bgm_if_needed()` automatically remaps BW1 script sequence IDs to the 27 BW1-only tracks imported at `3020..3046`.
 - **GB Sounds & Jukebox:** Postgame GB Sounds (`vol3_music()`) maps Johto/HG tracks automatically when active; the in-game Jukebox (`compat/boundless-b2/src/bb2_jukebox.c`) respects player overrides on overridable tracks. Do not bypass `GFL_SoundBGMPlay` or hardcode raw hardware audio calls in story scripts.
 
 ## SDAT Availability Tiers (Fail-Closed Track Selection)
@@ -52,11 +52,11 @@ Vol. III merges multiple NDS sound archives into `swan_sound_data.sdat` (`tools/
 
 | Tier | Sequence IDs | Source | When Present | Safe to Use In |
 | --- | --- | --- | --- | --- |
-| **Tier 1 (Always safe)** | `1000..1290`, `2417..2489`, `2972..3002`, `3003..3029` | Base BB2/BW2 + OST + 27 merged BW1-only tracks | **Every** Vol. III build | Any Act I/II/III cutscene, zone, or battle |
-| **Tier 2 (Optional HG)** | `3030..3350` | Heartfelt Gold (`gs_sound_data.sdat`, incl. GB Sounds) | Only when Heartfelt Gold ROM is supplied (zero-volume sentinels otherwise) | Only `connected=True` / HG-only paths, OR pick a Tier 1 fallback when HG is absent |
-| **Tier 3 (Sinnoh / Pt)** | `3351..3569` | Pokémon Platinum (`pl_sound_data.sdat`) | Whenever Platinum ROM is merged (`sinnoh_audio_ready()`) | `tools/vol3/sinnoh*.py` zones, cutscenes, and `vol3_campaign.c` Sinnoh hooks |
+| **Tier 1 (Always safe)** | `1000..1296`, `2417..2489`, `2964..3019`, `3020..3046` | Base BB2/BW2 + OST + 27 merged BW1-only tracks | **Every** Vol. III build | Any Act I/II/III cutscene, zone, or battle |
+| **Tier 2 (Optional HG)** | `3047..3367` | Heartfelt Gold (`gs_sound_data.sdat`, incl. GB Sounds) | Only when Heartfelt Gold ROM is supplied (zero-volume sentinels otherwise) | Only `connected=True` / HG-only paths, OR pick a Tier 1 fallback when HG is absent |
+| **Tier 3 (Sinnoh / Pt)** | `3368..3586` | Pokémon Platinum (`pl_sound_data.sdat`) | Whenever Platinum ROM is merged (`sinnoh_audio_ready()`) | `tools/vol3/sinnoh*.py` zones, cutscenes, and `vol3_campaign.c` Sinnoh hooks |
 
-Never hardcode a Tier 2 (`3030..3350`) track unconditionally in a shared Johto/Kanto script that also builds without Heartfelt Gold—unless you pass a flag/fallback to a Tier 1 track.
+Never hardcode a Tier 2 (`3047..3367`) track unconditionally in a shared Johto/Kanto script that also builds without Heartfelt Gold—unless you pass a flag/fallback to a Tier 1 track.
 
 ## Audit & Verification Workflow
 

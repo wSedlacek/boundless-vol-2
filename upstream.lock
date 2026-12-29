@@ -107,10 +107,10 @@
     },
     "platinum-reforged-anvil": {
       "url": "https://github.com/smoldice/platinum-reforged-anvil.git",
-      "commit": "d8c02c632270d2a152c0d4db17a3d9a245e251b8",
-      "tag": "v0.8.1-beta",
+      "commit": "ec284761f02492461321276122b46fcad804cbe9",
+      "tag": "v0.8.2-beta",
       "optional": true,
-      "rom_sha256": "dd22cc4875e000b901aedc56ebe07dd2f09af13b88ef91804e878d25194783eb",
+      "rom_sha256": "abfe9cdaa324661b92c15ef94c519efc6c7196b18ddbd0d63819569c0eaa7841",
       "name": "Platinum Reforged",
       "author": "smoldice",
       "role": "Anvil documents the patch format. Local Vol. III builds import Sinnoh maps, battle backgrounds and music from the pinned Platinum Reforged ROM.",

@@ -1916,6 +1916,9 @@ def load_ost_patch_data() -> dict:
     m_res = re.search(r'\bresources="([^"]+)"', html)
     assert m_res, f'Could not locate resources="..." in {OST_HTML_PATH}'
     resources = zlib.decompress(base64.b64decode(m_res.group(1)))
+    if cfg.get('payload'):
+        res_sha = hashlib.sha256(resources).hexdigest()
+        assert res_sha == cfg['payload'], f'OST resources SHA-256 mismatch: {res_sha} != {cfg["payload"]}'
 
     core = next((c for c in cfg['cores'] if c.get('version') == '1.1.0'), None)
     assert core is not None, f'Missing v1.1.0 core recipe in {OST_HTML_PATH}'
@@ -1956,7 +1959,7 @@ def build_ost_al4(al4_clean: bytes, ost_c: dict) -> bytes:
 
 
 def build_ost_pwt(ost_c: dict, orig_pwt: bytes | None = None) -> bytes:
-    """Build verified a/2/4/7 (PWT music table) applying all 33 OST tournament edits."""
+    """Build verified a/2/4/7 (PWT music table) applying all OST tournament edits."""
     ref = ost_c['pwt_ref']
     out = bytearray(ref if orig_pwt is None else orig_pwt)
     assert len(out) == len(ref) == 3500 and out[:60] == ref[:60], 'Unrecognized PWT table header'
@@ -1964,7 +1967,7 @@ def build_ost_pwt(ost_c: dict, orig_pwt: bytes | None = None) -> bytes:
         p = 60 + j * 16
         assert out[p + 2 : p + 6] == ref[p + 2 : p + 6], f'PWT participant order mismatch at {j}'
     edits = ost_c['bank']['edit']
-    assert len(edits) == 33, f'Unexpected PWT edit count: {len(edits)}'
+    assert len(edits) == 89, f'Unexpected PWT edit count: {len(edits)}'
     for tid, before, after in edits:
         p = 70 + tid * 16
         got = struct.unpack_from('<H', out, p)[0]
@@ -2233,13 +2236,32 @@ def patch_arm9(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
         a9_col[arm9_off : arm9_off + len(new_b)] = new_b
         print(f'  Patched ARM9 @ {arm9_addr:#010x}: {desc}')
 
-    # Merge OST's AL[4] diff (in-place bytes + 0x670 appended bytes) onto Collection's AL[4] with 0-conflict check!
+    # Apply OST ARM9 static hooks (VIR8 audio streaming hooks in 2026-12-28 OST) with 0-conflict check
+    ost_core = ost_c['core']
+    for probe_addr, probe_sha, probe_len in ost_core.get('mainProbes') or []:
+        poff = probe_addr - base_ram
+        got = hashlib.sha256(a9_clean[poff : poff + probe_len]).hexdigest()
+        assert got == probe_sha, f'OST ARM9 probe mismatch at {probe_addr:#010x}: {got} != {probe_sha}'
+    ost_main_patches = ost_core.get('main') or []
+    for main_addr, old_b64, new_b64 in ost_main_patches:
+        old_b = base64.b64decode(old_b64)
+        new_b = base64.b64decode(new_b64)
+        assert len(old_b) == len(new_b)
+        moff = main_addr - base_ram
+        assert bytes(a9_col[moff : moff + len(old_b)]) == old_b, (
+            f'ARM9 OST hook conflict at {main_addr:#010x}: expected {old_b.hex()}, got {bytes(a9_col[moff:moff+len(old_b)]).hex()}'
+        )
+        a9_col[moff : moff + len(new_b)] = new_b
+    if ost_main_patches:
+        print(f'  Merged OST into ARM9 static: {len(ost_main_patches)} VIR8 hooks (0 conflicts)')
+
+    # Merge OST's AL[4] diff (in-place bytes + 0x970 appended bytes) onto Collection's AL[4] with 0-conflict check!
     al4_addr = segs_col[4][0]
     assert al4_addr == 0x021FD080 == segs_clean[4][0] == segs_def[4][0]
     al4_clean = segs_clean[4][1]
     al4_ost   = build_ost_al4(bytes(al4_clean), ost_c)
     al4_col   = segs_col[4][1]
-    assert len(al4_clean) == len(al4_col) == 0x24A74 and len(al4_ost) == 0x250E4
+    assert len(al4_clean) == len(al4_col) == 0x24A74 and len(al4_ost) == 0x253E4
     ost_in_place = 0
     for i in range(len(al4_clean)):
         if al4_ost[i] != al4_clean[i]:
@@ -2247,8 +2269,8 @@ def patch_arm9(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
             al4_col[i] = al4_ost[i]
             ost_in_place += 1
     al4_col.extend(al4_ost[len(al4_clean):])
-    assert len(al4_col) == 0x250E4 and al4_addr + len(al4_col) == 0x02222164
-    print(f'  Merged OST into AL[4]: {ost_in_place} in-place bytes + {len(al4_ost)-len(al4_clean):#x} B tail -> end 0x02222164 (0 conflicts)')
+    assert len(al4_col) == 0x253E4 and al4_addr + len(al4_col) == 0x02222464
+    print(f'  Merged OST into AL[4]: {ost_in_place} in-place bytes + {len(al4_ost)-len(al4_clean):#x} B tail -> end 0x02222464 (0 conflicts)')
 
     # Vol. I keeps AL[4] and AL[5] (ITCM) free of Definitive move/TM hooks (relegated to Vol. II).
     assert segs_col[5][0] == 0x01FF93A0 == segs_clean[5][0] and len(segs_col[5][1]) == 0x6C28
@@ -2998,7 +3020,7 @@ def main():
     assert pwt_fid == 594
     ost_pwt = build_ost_pwt(ost_c, bytes(rom_bb.files[pwt_fid]))
     rom_bb.files[pwt_fid] = ost_pwt
-    print(f'  Patched a/2/4/7 (PWT music table, fid {pwt_fid}): {len(ost_pwt)} B (33 PWT edits, verified)')
+    print(f'  Patched a/2/4/7 (PWT music table, fid {pwt_fid}): {len(ost_pwt)} B ({len(ost_c["bank"]["edit"])} PWT edits, verified)')
 
     # OST compacted swan_sound_data.sdat (fid 346)
     sdat_fid = rom_bb.filenames.idOf('swan_sound_data.sdat')
