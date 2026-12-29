@@ -45,10 +45,10 @@ make build GAME=unwritten FORMAT=cia
 # Full public validation + round-trip .xdelta patches + handoff.json (refuses LOCAL_3D_BGS=1)
 make release
 
-# Prepare a Pages release from clean committed source. Commit the receipt and patcher bundle together.
+# Prepare a Pages release from clean committed source. Use the release-pages skill to publish the GitHub Release.
 make release-pages
 
-# Rebuild Vol. I and II NDS and CIA patches. Unwritten needs clean Black and stays local.
+# Rebuild Vol. I NDS and CIA patches. Unwritten needs clean Black and stays local.
 make release-web BASE_URL=https://your-cdn.example.com
 make release-web-local        # also replaces chunks in web/public/patcher/releases/ for `make serve-pages`
 ```

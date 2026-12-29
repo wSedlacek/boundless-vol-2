@@ -792,7 +792,8 @@ def main() -> int:
 
     if args.pages:
         pages_release.stage(manifest, parts_dir, source, unwritten_digest)
-        print("Review and commit .github/pages-release.json and web/public/patcher together.")
+        pages_release.package()
+        print(f"Prepared {pages_release.ARCHIVE} for GitHub Releases.")
         return 0
 
     web_manifest.parent.mkdir(parents=True, exist_ok=True)

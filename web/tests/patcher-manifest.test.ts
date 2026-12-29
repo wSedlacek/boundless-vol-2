@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { PatchManifest, PatchReleaseEntry } from '../src/lib/patcher-types';
 import {
@@ -11,9 +11,31 @@ import {
   resolvePatcherRelease,
 } from '../src/lib/patcher-form';
 
-const manifest = JSON.parse(
-  readFileSync(join(import.meta.dirname, '../public/patcher/manifest.json'), 'utf8'),
-) as PatchManifest;
+const file = join(import.meta.dirname, '../public/patcher/manifest.json');
+const manifest: PatchManifest = existsSync(file)
+  ? JSON.parse(readFileSync(file, 'utf8'))
+  : {
+      schemaVersion: 1,
+      updatedAt: 'test',
+      releases: (['nds-rom', '3ds-cia'] as const).map((platform) => ({
+        id: platform,
+        title: 'Test',
+        subtitle: '',
+        version: 'test',
+        platform,
+        volume: 1,
+        companionPatch: DEFAULT_BB2_COMPANION_SPEC,
+        outputFilename: platform === 'nds-rom' ? 'test.nds' : 'test.cia',
+        outputSize: 1,
+        outputSha256: '',
+        expectedInputTitle: 'Test',
+        expectedInputGameCode: 'IREO',
+        expectedInputSize: CLEAN_B2_SIZE,
+        expectedInputSha256: CLEAN_B2_SHA256,
+        patchSize: 1,
+        parts: [{ url: '/test', size: 1, sha256: '' }],
+      })),
+    };
 
 describe('Public patcher releases', () => {
   test('requires a clean Black 2 source and Stage-1 chain', () => {

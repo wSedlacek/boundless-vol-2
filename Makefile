@@ -328,7 +328,7 @@ test-banner: ## HOME Menu banner tests, plus Azahar when one is staged
 	$(if $(BANNER),$(PYTHON) tools/port/banner3d/harness.py --bnr $(BANNER) --azahar-probe,@echo "No staged banner: unit tests only")
 
 ##@ Strategy Guide
-.PHONY: guide guide-maps guide-pages serve-pages web-dev test-web audit-contrast release-pages release-web release-web-local \
+.PHONY: guide guide-maps guide-pages serve-pages web-dev test-web audit-contrast release-pages publish-pages release-web release-web-local \
 	need-unwritten-base-rom research-charts research-stats
 .PHONY: guide-data
 WEB_MODULES := web/node_modules
@@ -386,6 +386,10 @@ WEB_RELEASE := env -u BOUNDLESS_LOCAL_EXTENSION -u BOUNDLESS_LOCAL_3D_BGS -u LOC
 release-pages: ## Prepare the Pages patch bundle and receipt
 	$(public_only)
 	$(WEB_RELEASE) --pages --alpha --chunk-mb 16
+
+publish-pages: ## Publish the verified GitHub Release and trigger Pages (TAG=v...)
+	$(public_only)
+	$(PYTHON) tools/pages_release.py publish "$$TAG"
 
 release-web: ## Build website deltas (BASE_URL= RELEASE_FLAGS=)
 	$(public_only)

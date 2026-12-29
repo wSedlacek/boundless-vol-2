@@ -44,6 +44,6 @@ contributors may have different terms. This review does not relicense their work
 
 ## Evidence and limits
 
-This review covered the tracked tree, source headers, provenance files, direct package metadata, patch inputs and selected upstream licensing records. It does not certify authorship, review private agreements, clear every asset or inspect every transitive dependency and deployed artifact. The tracked [patcher manifest](../../web/public/patcher/manifest.json) has no releases at this revision.
+This review covered the tracked tree, source headers, provenance files, direct package metadata, patch inputs and selected upstream licensing records. It does not certify authorship, review private agreements, clear every asset or inspect every transitive dependency and deployed artifact. Review the patcher archive on each GitHub Release separately.
 
 For the U.S. legal framework see [GPLv3 §§1, 4–6, 10 and 14](https://gcc.gnu.org/onlinedocs/libstdc%2B%2B/manual/appendix_gpl.html), [GitHub's guidance on unlicensed public repositories](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository), and the U.S. Copyright Office on [preexisting material](https://www.copyright.gov/eco/help-limitation.html) and [musical works and recordings](https://www.copyright.gov/music-modernization/sound-recordings-vs-musical-works.pdf). This is engineering guidance for legal review.

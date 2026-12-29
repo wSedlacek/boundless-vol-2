@@ -131,20 +131,17 @@ make test-web       # svelte-check, TypeScript, lint, format, Bun/Vitest tests, 
 
 ### Publish the guide and browser patches together
 
-Ordinary merges and manual CI runs test the guide without publishing it. To release, start from a clean branch based on current `main` on a machine with the ROMs and both build toolchains. Commit all source changes first, including any regenerated guide snapshot under `data/guide/`.
+Publishing a GitHub Release triggers Pages. Start at the clean tip of `origin/main` with both toolchains, private ROM inputs and an authenticated GitHub CLI. Merge any regenerated guide snapshot first. Allow `v*` tags in the repository’s `github-pages` environment deployment rules. Use a maintainer session because events created with the workflow’s default `GITHUB_TOKEN` do not start another release workflow.
 
 ```sh
 make release-pages
-git add -A -- .github/pages-release.json web/public/patcher/manifest.json web/public/patcher/standard
-git diff --cached --stat
-git commit -m "chore(release): publish the guide and browser patches together"
+make guide-pages
+python3 tools/pages_release.py
 ```
 
-Review the release commit and merge it to `main`. Keep it last on the branch. CI builds the guide from the committed snapshot, checks the release against the merged source and verifies every patch in `web/dist`. Once all four checks pass, Pages publishes that single artifact. A failed check leaves the live site unchanged. Retry transient failures by rerunning the original push workflow.
+Review the [publication checks](#checks-before-publication) and follow the [release skill](../../.agents/skills/release-pages/SKILL.md) to preview the merged PR changelog. Set `TAG` to a new version starting with `v`. To publish, run `make publish-pages TAG="$TAG"`. This creates a GitHub Release at the tested commit with GitHub-generated notes, the two desktop xdeltas, `licenses.txt` and `patcher.zip`. Keep all generated outputs out of Git.
 
-The generated `.github/pages-release.json` records hashes of the patch manifest and of every tracked file that can reach a patch. A squash merge preserves the source hash. Changes limited to the paths in `NOT_PATCH_INPUTS` in [`tools/pages_release.py`](../../tools/pages_release.py), such as `docs/`, `tests/` and most of `web/`, leave a finished release valid. The JSON in `web/src/lib/` still counts, because Unwritten is built from it. If any other change lands first, update the branch and rerun `make release-pages` from a clean checkout. Never edit the receipt by hand. The build runs the `make release` steps locally, side by side with the CIA builds and website patches. Desktop xdeltas stay under `build/release/`. Pages serves the browser-compatible xdelta3 patches. Keep ROMs, CIAs and private build inputs local.
-
-The patcher bundles Vol. I NDS and CIA deltas under `web/public/patcher/standard/`. Each filename is the SHA-256 of the compressed chunk. These files are fetched only when patching. Every full web release rebuilds the public Vol. I patches from the same NDS handoff.
+Release CI downloads that tag’s archive before building the guide. It checks the receipt against the commit, source tree and manifest, verifies every Vol. I NDS and CIA chunk and assembled patch, then checks the built site again. Pages serves the chunks at their existing same-origin URLs after all four checks pass. Ordinary pushes and manual runs only test. If CI fails, the GitHub Release is already public and the previous site stays live. Check the release and deployment separately.
 
 Unwritten is exclusive to New 3DS. Full web releases also require clean Pokémon Black (USA, Europe) in `roms/` for the dual-era build. The release tool builds and verifies the Unwritten CIA delta locally using the stage-one Boundless Black 2 ROM followed by clean Black as its source. The delta stays under `build/release/unwritten/`. While the patcher shows “Coming soon”, only its SHA-256 goes in the release receipt. CI checks for that record and rejects Unwritten in the public bundle. It cannot independently verify private bytes.
 
@@ -156,7 +153,7 @@ These commands do not trigger Pages deployment. Public releases **never** use lo
 # Public NDS ROM + round-trip-verified desktop .xdelta patches + handoff.json
 make release
 
-# Rebuild, round-trip verify, and replace all four public website deltas (New 3DS .cia + NDS .nds)
+# Rebuild, round-trip verify, and replace both public website deltas (New 3DS .cia + NDS .nds)
 # and update web/public/patcher/manifest.json:
 make release-web BASE_URL=https://your-cdn.example.com
 

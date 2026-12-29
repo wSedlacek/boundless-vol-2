@@ -17,11 +17,9 @@ They split navigation by viewport (320/869 and 390/1440). Locally, run
 `cd web && bun run audit:navigation` after building to exercise all widths, or
 set `NAVIGATION_SHARD=1` or `2` to reproduce a single runner.
 
-CI skips the base xdelta and submodules. The native jobs and the first navigation
-shard also skip the binary patch chunks. The Pages build and content scans keep
-the chunks. New commits cancel older runs on the same PR, but never runs on
-`main`, so a later merge cannot stop a release from deploying. The same checks
-run on pushes to main, merge queue entries and manual runs.
+CI skips the base xdelta and submodules. Only release runs download patch chunks.
+New commits cancel older runs on the same PR. Releases have separate concurrency
+groups from pushes, manual runs and merge queue entries.
 
 - Ruff checks Python with the rules in [ruff.toml](../../ruff.toml).
 - `tools/content_safety.py` (also run in `content-safety.yml`) rejects tracked ROMs, CIAs, saves, extracted ROM binaries, `patches/local/` files, oversized blobs, and exposed secrets.
@@ -54,11 +52,12 @@ make audit-contrast
 
 ## Deployment and ROM verification
 
-Only a push to `main` with a new local release receipt and patch manifest can
-publish. Follow the [release procedure](../../docs/operations/00_development.md#publish-the-guide-and-browser-patches-together)
-on a machine with the ROMs. CI verifies the merged source, manifest and bundled
-patch bytes before uploading the tested guide. All four checks must pass before
-`pages.yml` deploys it. Manual CI runs only test. Keep ROMs and saves local.
+Only a published GitHub Release with a `v*` tag triggers deployment. Follow the
+[release procedure](../../docs/operations/00_development.md#publish-the-guide-and-browser-patches-together)
+on a machine with the ROMs. Both web jobs restore the tagged release’s
+`patcher.zip` before building. CI verifies the tagged source, manifest and
+bundled patch bytes before uploading the tested guide. All four checks must
+pass before `pages.yml` deploys it. Keep ROMs and saves local.
 
 ## Local verification before merge
 

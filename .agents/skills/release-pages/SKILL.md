@@ -5,13 +5,13 @@ description: Prepare, verify, or publish a synchronized Boundless Black 2 Strate
 
 # Release the guide and patches together
 
-Read the [release runbook](../../../docs/operations/00_development.md#publish-the-guide-and-browser-patches-together), including the checks before publication. Work from the repository root. A release commit reaching `main` can deploy to production. Respect the requested scope for preparing, opening a PR, merging and publishing.
+Read the [release runbook](../../../docs/operations/00_development.md#publish-the-guide-and-browser-patches-together), including the checks before publication. Work from the repository root. Publishing a GitHub Release triggers the production Pages workflow. Respect the requested scope for preparing, opening a PR, merging and publishing.
 
 ## Prepare locally
 
-1. Fetch `origin/main`, check `git status --short --branch`, and start from current committed source. Preserve unrelated changes. If the guide snapshot needs regeneration, finish and commit that work first. CI uses the tracked snapshot.
+1. Fetch `origin/main`, check `git status --short --branch`, and start at the current tip of `origin/main`. Preserve unrelated changes. If the guide snapshot needs regeneration, finish and commit that work first. CI uses the tracked snapshot.
 2. Check the local NDS and New 3DS toolchains and ROM discovery with `make doctor`. Include clean Pokémon Black for Unwritten as well as the Black 2 and Boundless inputs. Clear local overrides. Never upload ROMs or private build inputs.
-3. Run `make release-pages`. It runs the desktop release, builds Vol. I and II NDS and CIA patches and a 3DS-only Unwritten patch, then round-trip verifies them. Keep Unwritten under `build/release/unwritten/` while it is marked “Coming soon”. Only its digest belongs in the receipt. A failed build blocks the release.
+3. Run `make release-pages`. It runs the desktop release, builds Vol. I NDS and CIA patches and a 3DS-only Unwritten patch, then round-trip verifies them. Keep Unwritten under `build/release/unwritten/` while it is marked “Coming soon”. Only its digest belongs in the receipt. A failed build blocks the release.
 
 ### macOS toolchain check
 
@@ -24,26 +24,28 @@ ARM_LD="$llvm_dir/ld.lld" ARM_OBJCOPY="$llvm_dir/llvm-objcopy" LLVM_NM="$llvm_di
 
 ## Verify the candidate
 
-Run the following on the same source revision before committing release outputs.
+Run these checks on the same revision. Check that the archive contains only the receipt, manifest and hashed Vol. I chunks for NDS and New 3DS. Keep generated files out of Git. If the receipt is stale, rebuild from the intended clean revision.
 
 ```sh
 make guide-pages
 python3 tools/pages_release.py
+unzip -l build/release/patcher.zip
 git status --short
 ```
 
-The verifier reads `web/dist/patcher`. Check that all four public entries belong to this build and that Unwritten is absent. If a prior local preview left extra files, isolate those outputs and rebuild the guide. Never hand-edit the manifest, hashes or receipt to pass verification.
+## Generate the changelog from merged PRs
 
-For a release commit, stage only the generated paths below. Inspect additions and deletions. Keep the receipt and manifest in the same final commit even if some regenerated chunks are byte-identical.
+Choose a fresh release tag starting with `v` and set `TAG` in the shell. Preview GitHub’s generated notes for this exact commit. Use the same repository and account as the publication command.
 
 ```sh
-git add -A -- .github/pages-release.json web/public/patcher/manifest.json web/public/patcher/standard
-git diff --cached --stat
-git diff --cached -- .github/pages-release.json web/public/patcher/manifest.json
+gh api repos/{owner}/{repo}/releases/generate-notes \
+  -f tag_name="$TAG" -f target_commitish="$(git rev-parse HEAD)" --jq .body
 ```
+
+Compare the linked merged PRs with the changes since the previous published release. For the first release, review the available history. Check that player-facing fixes, save compatibility and installation changes are clear. Include a short summary with PR links in the handoff. Investigate missing PRs or an unexpected comparison base before publishing. For preparation only, stop here.
 
 ## Publish and confirm
 
-Follow the repository PR and verification rules. If `python3 tools/pages_release.py` reports a stale release on the updated branch, rebuild from clean source. Otherwise the change cannot reach a patch, so only repeat verification. The source hash survives a squash merge that preserves file contents.
+For an authorized publication, run `make publish-pages TAG="$TAG"` with an authenticated maintainer GitHub CLI session. It creates the GitHub Release at the verified commit with generated PR notes, both desktop xdeltas, licenses and `patcher.zip`. Never upload the entire build directory. If upload fails, inspect any draft and tag before retrying.
 
-For an authorized publication, verify the push workflow on `main` deployed the tested artifact. Manual CI runs cannot deploy. Compare the live [manifest](https://unwritten.pokebw.dev/patcher/manifest.json) SHA-256 with `manifestSha256` in the merged receipt. Report the deployed revision and verification result. If the live digest differs, inspect the deployment before claiming success. Retry a transient failure through the original push run only if the release is still current.
+Check the published assets and changelog. Follow the release-triggered CI run through all four gates and Pages deployment. Compare the live [manifest](https://unwritten.pokebw.dev/patcher/manifest.json) SHA-256 with `manifestSha256` in `build/release/pages-release.json`. Report the release URL, tag, revision and deployment result. Retry transient failures through the original run only while that release is current. A push or manual CI run cannot deploy.

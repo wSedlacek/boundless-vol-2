@@ -117,11 +117,15 @@ function guideOrder(read: JsonReader) {
   return { folios, trainers: collectTrainerGuideOrder(sections, trainers, meta.trTidToKey || {}) };
 }
 
+const manifestFile = path.resolve(import.meta.dirname, 'public/patcher/manifest.json');
+const emptyManifest = JSON.stringify({ schemaVersion: 1, updatedAt: '', releases: [] });
+
 // The release list ships in the patcher bundle, so its first paint needs no request.
-export function patchManifestDefine(): Record<'__PATCH_MANIFEST__', string> {
-  const file = path.resolve(import.meta.dirname, 'public/patcher/manifest.json');
+export function patchManifestDefine(fallback = emptyManifest): Record<'__PATCH_MANIFEST__', string> {
   return {
-    __PATCH_MANIFEST__: fs.existsSync(file) ? JSON.stringify(JSON.parse(fs.readFileSync(file, 'utf8'))) : 'null',
+    __PATCH_MANIFEST__: fs.existsSync(manifestFile)
+      ? JSON.stringify(JSON.parse(fs.readFileSync(manifestFile, 'utf8')))
+      : fallback,
   };
 }
 
@@ -130,6 +134,21 @@ export function patchManifestDefine(): Record<'__PATCH_MANIFEST__', string> {
 export function guideDefinesPlugin(): Plugin {
   return {
     name: 'bb2-guide-defines',
+    generateBundle() {
+      if (!fs.existsSync(manifestFile)) {
+        this.emitFile({ type: 'asset', fileName: 'patcher/manifest.json', source: emptyManifest });
+      }
+    },
+    configureServer(server) {
+      server.middlewares.use('/patcher/manifest.json', (_req, res, next) => {
+        if (fs.existsSync(manifestFile)) {
+          next();
+          return;
+        }
+        res.setHeader('Content-Type', 'application/json');
+        res.end(emptyManifest);
+      });
+    },
     config(_cfg, { command, mode }) {
       if ((command !== 'serve' && command !== 'build') || mode === 'test') {
         return undefined;
@@ -146,7 +165,7 @@ export function guideDefinesPlugin(): Plugin {
       const order = guideOrder(readJson);
       return {
         define: {
-          ...patchManifestDefine(),
+          ...patchManifestDefine(command === 'serve' ? 'null' : emptyManifest),
           __GUIDE_MAPS__: JSON.stringify(guideArt.maps),
           __GUIDE_ORDER__: JSON.stringify(guideArt.order),
           __GUIDE_SPRITES__: JSON.stringify(guideArt.sprites),
