@@ -42,7 +42,18 @@ def _validate(data):
     return data
 
 
-def celebi_idle() -> bytes:
+def _validate_rig(data: bytes) -> bytes:
+    # One joint per vertex, then a 3x4 transform per joint per pose and the mesh normalization.
+    if (
+        len(data) != 4 + 2879 + 38 * 38 * 48 + 16
+        or struct.unpack_from("<I", data)[0] != 38
+        or max(data[4 : 4 + 2879]) >= 38
+    ):
+        raise ValueError("Unexpected Celebi banner rig layout")
+    return data
+
+
+def celebi_assets() -> tuple[bytes, bytes]:
     cache = CONVERTER.parents[2] / "build" / "vol3-title"
     cache.mkdir(parents=True, exist_ok=True)
     key = hashlib.sha256(CONVERTER.read_bytes() + SPICA.encode())
@@ -56,8 +67,9 @@ def celebi_idle() -> bytes:
             key.update(data)
             (folder / name).write_bytes(unlz11(data))
         result = cache / (key.hexdigest() + ".bin")
-        if result.is_file():
-            return _validate(result.read_bytes())
+        rig = result.with_suffix(".rig")
+        if result.is_file() and rig.is_file():
+            return _validate(result.read_bytes()), _validate_rig(rig.read_bytes())
         if not all(shutil.which(tool) for tool in ("mono", "mcs", "csc")):
             raise RuntimeError("Mono with csc and mcs is needed to import Y Legacy title assets")
         source = Path(os.environ.get("SPICA_SOURCE", cache / "spica")).resolve()
@@ -82,5 +94,11 @@ def celebi_idle() -> bytes:
         subprocess.run(["mono", "convert.exe"], cwd=folder, check=True)
         output = folder / "celebi.bin"
         data = _validate(output.read_bytes())
+        motion = _validate_rig((folder / "rig.bin").read_bytes())
+        (folder / "rig.bin").replace(rig)
         output.replace(result)
-        return data
+        return data, motion
+
+
+def celebi_idle() -> bytes:
+    return celebi_assets()[0]

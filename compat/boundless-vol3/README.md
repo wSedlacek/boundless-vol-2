@@ -29,6 +29,8 @@ Put new behavior in `src/vol3_*.c` and keep a patch to the hook that calls it. T
 
 ### Local title assets
 
-Rebuild the Vol. III pack after changing title scenes. Gold and Platinum import their original model and animation from local US cartridges. Set `BW2_ROM_DIR` to your NDS library directory to find the original White, HeartGold and Platinum titles together. You can also set `HEARTGOLD_ROM` and `PLATINUM_ROM` individually. The standalone ending uses Celebi from the decrypted Pokémon Y Legacy image in `~/ROMs` or `Y_LEGACY_ROM`.
+Rebuild the Vol. III pack after changing title scenes. Gold and Platinum import their original model and animation from local US cartridges. Set `BW2_ROM_DIR` to your NDS library directory to find the original White, HeartGold and Platinum titles together. You can also set `HEARTGOLD_ROM` and `PLATINUM_ROM` individually. The standalone ending and HOME Menu banner use Celebi from the decrypted Pokémon Y Legacy image in `~/ROMs` or `Y_LEGACY_ROM`.
+
+CIA packaging also needs Rust and Cargo to play the [HOME Menu music](../../tools/port/banner3d/README.md) from Black. For an offline build, run `cargo fetch --locked --manifest-path tools/vol3/banner-audio/Cargo.toml` while connected.
 
 The first Y Legacy conversion uses Mono (`csc`, `mcs`, `mono`) and fetches a pinned SPICA checkout into the ignored build directory. For offline builds, set `SPICA_SOURCE` to a clean checkout at the revision in [celebi.py](../../tools/vol3/celebi.py). The importer verifies the source members and caches the converted idle locally. Keep extracted assets out of source control.

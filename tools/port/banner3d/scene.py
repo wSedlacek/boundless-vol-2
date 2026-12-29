@@ -132,7 +132,7 @@ def half(w, h, rgba, div):
     return nw, nh, out
 
 
-def build(tag, nsbmd, nsbca, art, out, key_step=KEY_STEP, title_art=None, backdrop_art=None, emblem=None):
+def build(tag, nsbmd, nsbca, art, out, key_step=KEY_STEP, title_art=None, backdrop_art=None, emblem=None, *, celebi=None):
     """The scene for Kyurem tag ('black' or 'white') from its model and
     animation (bytes), the art in art (with optional custom title_art or
     backdrop_art PNG), written to out, a keyframe every key_step frames of
@@ -216,9 +216,11 @@ def build(tag, nsbmd, nsbca, art, out, key_step=KEY_STEP, title_art=None, backdr
         samplers.append({"input": t_acc, "output": acc(values, kind, minmax=False), "interpolation": "LINEAR"})
         channels.append({"sampler": len(samplers) - 1, "target": {"node": nd, "path": path}})
 
-    stacked = emblem == "boundless" and tag == "black"
-    tracks = legacy_motion.load() if stacked else None
-    if stacked:
+    stacked = celebi is not None or (emblem == "boundless" and tag == "black")
+    tracks = legacy_motion.load() if stacked and celebi is None else None
+    if celebi is not None:
+        placement = (9.25, (0.0, 2.15, 0.0), -7.0, 43.0)
+    elif stacked:
         # Keep the wings below the top bar and the claws just behind the wordmark.
         placement = (14.7, (0.35, 1.95, 0.0), 3.0, -44.0)
     elif emblem:
@@ -226,7 +228,13 @@ def build(tag, nsbmd, nsbca, art, out, key_step=KEY_STEP, title_art=None, backdr
     else:
         placement = (KYUREM_MAX_SPAN, KYUREM_POS, KYUREM_PITCH, KYUREM_YAW)
     for width, pos, pitch_d, yaw_d in (placement,):
-        model, inst, tris, keys, frames, images = build_model(nsbmd, nsbca, key_step, wingbeat=stacked, tracks=tracks)
+        if celebi is not None:
+            model, inst, tris, frames, images = celebi
+            times = [i * 2.5 / (len(frames)-1) for i in range(len(frames))]
+        else:
+            model, inst, tris, keys, frames, images = build_model(nsbmd, nsbca, key_step, wingbeat=stacked, tracks=tracks)
+            duration = 5.0 if tracks else LOOP_SECONDS
+            times = [(k - LOOP_FIRST) * duration / (LOOP_LAST - LOOP_FIRST) for k in keys]
         mats = model["materials"]
         world = lambda v: linalg.point(inst[v[0]], v[1])
         pts = [world(v) for _, t in tris for v in t]
@@ -255,7 +263,7 @@ def build(tag, nsbmd, nsbca, art, out, key_step=KEY_STEP, title_art=None, backdr
         pics = {}
         for i, m in enumerate(mats):
             if m["texture"]:
-                pics[i] = half(*images[m["texture"]], TEX_DIV)
+                pics[i] = half(*images[m["texture"]], 1 if celebi is not None else TEX_DIV)
             else:
                 col = bytes(int(255 * c) for c in m["diffuse"]) + b"\xff"
                 pics[i] = (8, 8, bytearray(col * 64))
@@ -341,8 +349,7 @@ def build(tag, nsbmd, nsbca, art, out, key_step=KEY_STEP, title_art=None, backdr
             node(center, name=f"{tag}part{gi}", mesh=len(gl["meshes"]) - 1, skin=len(gl["skins"]) - 1)
 
         # the joints' animation over the loop (its keys at their own times; to_cgfx.py loops each curve)
-        duration = 5.0 if tracks else LOOP_SECONDS
-        t_acc = acc([(k - LOOP_FIRST) * duration / (LOOP_LAST - LOOP_FIRST) for k in keys], "SCALAR")
+        t_acc = acc(times, "SCALAR")
         for i, jn in enumerate(jnodes):
             trs = [linalg.decompose(fr[i]) for fr in frames]
             first = trs[0]
