@@ -1,7 +1,7 @@
 // Run against a fresh build with bun scripts/milestone-pages.ts.
 import assert from 'node:assert/strict';
 import { chromium, webkit } from 'playwright-core';
-import { withBrowser, withPreviewServer } from './lib/preview-browser.ts';
+import { jumpToChapter, withBrowser, withPreviewServer } from './lib/preview-browser.ts';
 
 await withPreviewServer(async (url) => {
   for (const engine of [webkit, chromium]) {
@@ -38,18 +38,22 @@ await withPreviewServer(async (url) => {
         const chapters = page.locator('#view-guide > .chapter:visible');
         const active = async (id: string) => {
           await page.waitForSelector('#view-guide[data-milestone="' + id + '"]');
-          await page.waitForSelector('.j-step.current[data-sec="' + id + '"]');
           await page.waitForSelector('#' + id);
           assert.equal(await chapters.count(), id === 'view-guide' || id === 'toc' ? 0 : 1);
         };
         await active('view-guide');
-        const ids = await page
-          .locator('.j-step')
-          .evaluateAll((steps) => steps.map((step) => step.getAttribute('data-sec') ?? ''));
-        assert.equal(ids.length, 18);
-        const firstId = ids[0];
-        const secondId = ids[1];
-        assert.ok(firstId && secondId);
+        const firstId = 'view-guide';
+        const secondId = 'toc';
+        const ids = [
+          ...Array.from({ length: 9 }, (_, i) => 'ch-' + (i + 1)),
+          'boss-shauntal',
+          'unova-backtracking',
+          'ch-10',
+          'ch-11',
+          'ch-12',
+          'ch-13',
+          'boss-red',
+        ];
         await page.locator('.guide-pager a').last().click();
         await active(secondId);
         await page.goBack();
@@ -72,8 +76,12 @@ await withPreviewServer(async (url) => {
           }
           sample();
         });
-        for (const id of ids.slice(2)) {
-          await page.locator('.j-step[data-sec="' + id + '"]').click();
+        for (const id of ids) {
+          if (id.startsWith('ch-')) {
+            await jumpToChapter(page, id);
+          } else {
+            await page.locator('.guide-pager a').last().click();
+          }
           await active(id);
           if (id === 'ch-4') {
             await page.waitForFunction(
@@ -96,7 +104,7 @@ await withPreviewServer(async (url) => {
         await active('ch-13');
         // The Walkthrough tab restores the saved page. The brand always
         // returns to Intro, even when the previous page was Chapter 7.
-        await page.locator('.j-step[data-sec="ch-7"]').click();
+        await jumpToChapter(page, 'ch-7');
         await active('ch-7');
         await page.waitForFunction(() => location.pathname === '/guide/vol2/ch-7');
         await page.locator('#tb-tools-btn').click();
@@ -107,25 +115,7 @@ await withPreviewServer(async (url) => {
         await page.locator('#tb-tools-pop [data-tool=patcher]').click();
         await page.locator('.topbar-brand').click();
         await active('view-guide');
-        const progress = async () =>
-          page.evaluate(() => {
-            const fill = document.querySelector('#journey-fill');
-            const parent = fill?.parentElement;
-            if (!fill || !parent) {
-              throw new Error('Missing journey fill');
-            }
-            return fill.getBoundingClientRect().width / parent.getBoundingClientRect().width;
-          });
-        assert.equal(await progress(), 0);
-        assert.equal(await page.locator('.j-step.passed').count(), 0);
-        await page.evaluate(() => {
-          window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' });
-        });
-        await page.waitForFunction(
-          () => (document.querySelector('#journey-fill')?.getBoundingClientRect().width ?? 0) > 0,
-        );
-        assert.ok((await progress()) < 0.1, 'Intro progress passed Start');
-        await active('view-guide');
+        assert.equal(await page.locator('#journey-bar').count(), 0);
         await page.setViewportSize({ width: 390, height: 844 });
         for (const [id, path] of [
           ['boss-red', 'boss-red'],
@@ -152,11 +142,13 @@ await withPreviewServer(async (url) => {
         await page.goto(new URL('/guide/vol3/toc', url).href);
         await active('toc');
         await page.reload();
-        await footer('/', '/guide/vol3/bw1-1', '/guide/vol3/ch-1');
+        await footer('/', '/guide/vol3/bw1-1');
+        await page.locator('#toc a[href="/guide/vol3/ch-1"]').first().waitFor();
         await page.locator('#tb-edition-switch button').first().click();
         await footer('/', '/guide/vol2/ch-1');
         await page.locator('#tb-edition-switch button').last().click();
-        await footer('/', '/guide/vol3/bw1-1', '/guide/vol3/ch-1');
+        await footer('/', '/guide/vol3/bw1-1');
+        await page.locator('#toc a[href="/guide/vol3/ch-1"]').first().waitFor();
         await page.goto(new URL('/guide/vol3/bw1-5', url).href);
         await active('v3-ch-5');
         await page.reload();

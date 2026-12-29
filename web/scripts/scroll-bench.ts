@@ -1,6 +1,6 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { chromium, webkit } from 'playwright-core';
-import { withPreviewBrowser } from './lib/preview-browser.ts';
+import { jumpToChapter, selectZoneChapter, withPreviewBrowser } from './lib/preview-browser.ts';
 
 if (process.env['CI']) {
   throw new Error('Scroll benchmarks are local only');
@@ -10,7 +10,7 @@ const kinds = process.env['JUMP_PAIR']
   ? ['forward', 'backward']
   : process.env['MILESTONE_ONLY']
     ? ['distant']
-    : ['milestone', 'distant', 'track', 'wheel'];
+    : ['milestone', 'distant', 'wheel'];
 const height = Number(process.env['HEIGHT'] || (process.env['JUMP_PAIR'] ? 1613 : 900));
 const runs = Number(process.env['RUNS'] || 3);
 const widths = (process.env['WIDTHS'] || (process.env['JUMP_PAIR'] ? '1280' : '390,1440')).split(',').map(Number);
@@ -52,40 +52,15 @@ interface ScrollRow extends ScrollSample {
 // Observe from the actual input event. Do not discard layout shifts attributed to recent input.
 function arm(kind: string): { x: number; y: number; delta: number } {
   const destination = kind === 'backward' ? 5 : kind === 'forward' ? 8 : kind === 'distant' ? 9 : 2;
-  const barEl = document.getElementById('journey-bar');
-  const destDot = document.querySelector('.j-step[data-sec="ch-' + destination + '"] .j-dot');
+  const jump = document.querySelector('.zi-jump-ch, .zi-fs-chapters-band > button');
   const target = document.getElementById('ch-' + destination);
   const header = document.getElementById('site-header');
-  if (!barEl || !destDot || !target || !header) {
-    throw new Error('Missing scroll benchmark elements');
+  if (!target || !header || (!jump && kind !== 'wheel')) {
+    throw new Error('Missing chapter or Zone Index control');
   }
-  const bar = barEl.getBoundingClientRect();
-  const destRect = destDot.getBoundingClientRect();
-  let x = destRect.left + destRect.width / 2;
-  if (kind === 'track') {
-    const d2 = document.querySelector('.j-step[data-sec="ch-2"] .j-dot');
-    const d3 = document.querySelector('.j-step[data-sec="ch-3"] .j-dot');
-    if (!d2 || !d3) {
-      throw new Error('Missing track chapter dots');
-    }
-    const r2 = d2.getBoundingClientRect();
-    const r3 = d3.getBoundingClientRect();
-    x = (r2.left + r2.width / 2 + (r3.left + r3.width / 2)) / 2;
-  }
-  let y = destRect.top + destRect.height / 2;
-  if (kind === 'track') {
-    for (let offset = 0; offset < bar.height; offset++) {
-      const hit = document.elementFromPoint(x, y);
-      if (hit?.closest('#journey-bar') && !hit.closest('.j-step')) {
-        break;
-      }
-      y = bar.top + offset + 0.5;
-    }
-    const hit = document.elementFromPoint(x, y);
-    if (!hit?.closest('#journey-bar') || hit.closest('.j-step')) {
-      throw new Error('No free track at ' + x);
-    }
-  }
+  const rect = (jump ?? header).getBoundingClientRect();
+  const x = rect.left + rect.width / 2;
+  const y = rect.top + rect.height / 2;
   const shifts: LayoutShiftEntry[] = [];
   const observer = new PerformanceObserver((list) => shifts.push(...(list.getEntries() as LayoutShiftEntry[])));
   if (PerformanceObserver.supportedEntryTypes.includes('layout-shift')) {
@@ -258,22 +233,18 @@ try {
             });
             await page.waitForTimeout(500);
             if (kind === 'wheel' && (await page.locator('#view-guide[data-milestone]').count())) {
-              await page.locator('.j-step[data-sec="ch-2"]').click();
+              await jumpToChapter(page, 'ch-2');
               await page.waitForFunction(() => location.pathname === '/guide/vol2/ch-2' && scrollY > 0);
             }
             if (kind === 'backward') {
-              await page.locator('.j-step[data-sec="ch-8"]').click();
+              await jumpToChapter(page, 'ch-8');
               await page.waitForFunction(() => location.pathname === '/guide/vol2/ch-8' && scrollY > 0);
               await page.waitForTimeout(700);
             }
-            if (['distant', 'forward', 'backward'].includes(kind)) {
-              const chapter = kind === 'distant' ? 9 : kind === 'forward' ? 8 : 5;
-              await page.locator(`.j-step[data-sec="ch-${chapter}"]`).evaluate((el: HTMLElement) => {
-                const bar = document.getElementById('journey-bar');
-                if (bar) {
-                  bar.scrollLeft = el.offsetLeft - bar.clientWidth / 2;
-                }
-              });
+            if (kind !== 'wheel') {
+              const chapter = kind === 'distant' ? 9 : kind === 'forward' ? 8 : kind === 'backward' ? 5 : 2;
+              const jump = await selectZoneChapter(page, 'ch-' + chapter);
+              await jump.hover();
             }
             const { x, y, delta } = await page.evaluate(arm, kind);
             if (kind === 'wheel') {

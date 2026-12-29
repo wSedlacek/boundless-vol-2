@@ -15,14 +15,12 @@ const darkDialogGlass = glassSurfaces.map((selector) => `html[data-theme="dark"]
 export default [
   [
     ':root',
-    '[--page-bg:#f4f3ef] [--background:#fcfcfa] [--paper:#fcfcfa] [--card:#ffffff] [--popover:#ffffff] [--surface-elevated:#f4f4f5] [--bg-soft:#f4f4f5] [--secondary:#e4e4e7] [--secondary-foreground:#18181b] [--border:#e4e4e7] [--line:#e4e4e7] [--input:#e4e4e7] [--foreground:#09090b] [--ink:#09090b] [--body-ink:#27272a] [--muted:#52525b] [--muted-foreground:#52525b] [--primary:#fbbf24] [--primary-foreground:#09090b] [--primary-text:var(--milestone-fg)] [--accent:#0284c7] [--accent-foreground:#ffffff] [--destructive:#be123c] [--destructive-foreground:#ffffff] [--backdrop:rgb(9_9_11_/_62%)] [--gold:#d97706] [--crimson:#be123c] [--navy:#09090b] [--hdr-fade:#09090b] [--radius:10px] [--success-bg:#ecfdf5] [--success-border:#10b981] [--success-fg:#065f46] [--warning-bg:#fffbeb] [--warning-border:#d97706] [--warning-fg:#92400e] [--info-bg:#f0f9ff] [--info-border:#0284c7] [--info-fg:#075985] [--violet-bg:#f5f3ff] [--violet-border:#7c3aed] [--violet-fg:#5b21b6] [--teal-bg:#f0fdfa] [--teal-border:#0d9488] [--teal-fg:#115e59] [--milestone-bg:#fffbeb] [--milestone-border:#d97706] [--milestone-fg:#92400e] [--legendary-bg:#f5f3ff] [--legendary-border:#7c3aed] [--legendary-fg:#5b21b6] [--nav-h:48px] [--qx-h:40px] [--journey-h:0px] [--topbar-h:88px] [--hdr-offset:100px] [--scroll-bot-pad:52px]',
+    '[--page-bg:#f4f3ef] [--background:#fcfcfa] [--paper:#fcfcfa] [--card:#ffffff] [--popover:#ffffff] [--surface-elevated:#f4f4f5] [--bg-soft:#f4f4f5] [--secondary:#e4e4e7] [--secondary-foreground:#18181b] [--border:#e4e4e7] [--line:#e4e4e7] [--input:#e4e4e7] [--foreground:#09090b] [--ink:#09090b] [--body-ink:#27272a] [--muted:#52525b] [--muted-foreground:#52525b] [--primary:#fbbf24] [--primary-foreground:#09090b] [--primary-text:var(--milestone-fg)] [--accent:#0284c7] [--accent-foreground:#ffffff] [--destructive:#be123c] [--destructive-foreground:#ffffff] [--backdrop:rgb(9_9_11_/_62%)] [--gold:#d97706] [--crimson:#be123c] [--navy:#09090b] [--hdr-fade:#09090b] [--radius:10px] [--success-bg:#ecfdf5] [--success-border:#10b981] [--success-fg:#065f46] [--warning-bg:#fffbeb] [--warning-border:#d97706] [--warning-fg:#92400e] [--info-bg:#f0f9ff] [--info-border:#0284c7] [--info-fg:#075985] [--violet-bg:#f5f3ff] [--violet-border:#7c3aed] [--violet-fg:#5b21b6] [--teal-bg:#f0fdfa] [--teal-border:#0d9488] [--teal-fg:#115e59] [--milestone-bg:#fffbeb] [--milestone-border:#d97706] [--milestone-fg:#92400e] [--legendary-bg:#f5f3ff] [--legendary-border:#7c3aed] [--legendary-fg:#5b21b6] [--nav-h:48px] [--qx-h:40px] [--topbar-h:88px] [--hdr-offset:100px] [--scroll-bot-pad:52px]',
   ],
   ['html, html[data-theme="light"]', 'scheme-light'],
 
   ['*', 'box-border'],
   // Nested links only know the exact fill after their chapter has been measured.
-  ['html[data-pending-progress]:is([data-ssr-hash],[data-boot-hash]) #journey-fill', 'invisible'],
-  ['html[data-ssr-hash] .j-dot', 'transition-none!'],
   ['html.no-trans, html.no-trans *', 'transition-none!'],
   [
     'html',
@@ -51,7 +49,6 @@ export default [
   ['html[data-ssr-hash="1"]:not([data-header-measured]) #chapter-loading', 'hidden!'],
   ['#chapter-loading.page-shell', 'max-w-[1260px] p-0 bottom-0 overflow-hidden'],
   ['#chapter-loading .chapter', 'pt-0 border-0'],
-  ['html[data-boot-hash="1"] .journey-track, #ssr-shell .journey-track.is-ready', 'opacity-100 transition-none'],
   ['#app', 'flex-[1_0_auto] flex flex-col min-h-[100dvh] w-full'],
   // Skip link: clipped until keyboard focus (never a visible amber pill under the header).
   [
@@ -165,7 +162,7 @@ export default [
     'min-w-0',
   ],
 
-  ['html:not([data-view="guide"])', '[--journey-h:0px] [--topbar-h:88px] [--hdr-offset:100px]'],
+  ['html:not([data-view="guide"])', '[--topbar-h:88px] [--hdr-offset:100px]'],
 
   [
     '[id], .milestone-page, #vol-profile, #vol-patcher, #vol-credits, #vol-features, .sd-card, .gift-page, .ref-parity-card, .pf-card',
@@ -185,7 +182,6 @@ export default [
   // Keep image geometry without painting a second placeholder over the card or map preview.
   ['img.img-shimmer', 'bg-transparent text-transparent'],
   // Both the boot shell and the live header keep these nodes mounted for progress updates.
-  ['html:not([data-view="guide"]) :is( #journey-dock)', 'hidden!'],
   [
     'html[data-view="guide"] #view-ref, html[data-view="guide"] #view-dex, html[data-view="guide"] #view-profile, html[data-view="guide"] #view-patcher, html[data-view="guide"] #view-credits, html[data-view="guide"] #view-features',
     'hidden!',
@@ -229,7 +225,7 @@ export default [
   // Reference pages are one-per-route: a hidden section (and its loading skeleton) must never render, even though .lazy-sec / .appendix give sections an explicit display that would override [hidden]
   ['#view-ref > section[hidden], #view-ref .ref-extra-sec[hidden]', 'hidden!'],
 
-  // World Map page (/map): only visible in its own view; hides every other view + the journey dock
+  // World Map page (/map): only visible in its own view; hides every other view
   ['html:not([data-view="map"]) #view-map', 'hidden!'],
   [
     'html[data-view="map"] :is(#view-guide, #view-ref, #view-dex, #view-profile, #view-patcher, #view-methodology, #view-credits, #view-features)',
@@ -398,87 +394,6 @@ export default [
   ['html[data-diff="challenge"] .tb-diff-btn', 'border-[#ef4444] text-[#b91c1c] bg-[#fef2f2]'],
   ['.tb-dd-btn:hover', '[filter:brightness(0.97)]'],
 
-  // Inline Row 2 Walkthrough Journey Micro-Bar (0px added header height; total masthead = 88px)
-  [
-    '.journey-dock',
-    'relative z-4 w-full h-0 min-h-0 p-0 border-0 overflow-visible pointer-events-none overscroll-none',
-  ],
-  [
-    '.journey-sc',
-    'absolute left-0 right-0 bottom-0 h-10 w-full max-w-[1472px] my-0 mx-auto px-4 flex items-center justify-end overflow-visible pointer-events-none',
-  ],
-  [
-    '.journey-bar',
-    'relative overflow-visible select-none cursor-pointer touch-manipulation pointer-events-auto mr-[154px]',
-  ],
-  ['.journey-bar::-webkit-scrollbar', 'hidden'],
-  ['.journey-inner', '[--j-dot-size:6px] [--j-track-h:2px] relative flex items-center justify-between gap-0 h-7 px-1'],
-  [
-    '.journey-track',
-    'absolute left-2 right-2 top-[50%] [transform:translateY(-50%)] h-[var(--j-track-h)] bg-zinc-300/70 rounded-full pointer-events-none overflow-hidden opacity-0 [transition:opacity_.14s_ease]',
-  ],
-  ['.journey-track.is-ready', 'opacity-100'],
-  [
-    '.journey-fill',
-    'h-full w-full rounded-full [background:linear-gradient(90deg,_#d97706_0%,_#f59e0b_55%,_#fbbf24_100%)] [transform-origin:left_center] [transform:scaleX(0)]',
-  ],
-  [
-    '@media (prefers-reduced-motion: reduce)',
-    [
-      ['.journey-track', 'transition-none'],
-      ['.journey-fill', '[transition:none]'],
-    ],
-  ],
-  [
-    '.j-step',
-    'relative z-2 flex items-center justify-center no-underline text-zinc-500 cursor-pointer w-3.5 h-6 rounded-md [transition:color_.15s,_background-color_.15s]',
-  ],
-  [
-    '.j-dot',
-    'w-[var(--j-dot-size)] h-[var(--j-dot-size)] rounded-[50%] mt-0 bg-card [border:1.5px_solid_var(--color-zinc-400)] shrink-0 transition-none',
-  ],
-  ['.j-lbl', 'hidden'],
-  ['.j-step.passed .j-dot', 'bg-amber-500 border-amber-600'],
-  ['.j-step.passed .j-lbl', 'text-zinc-700'],
-  ['.j-step.cleared .j-dot', 'border-emerald-500 [box-shadow:0_0_0_2px_rgba(16,185,129,.25)]'],
-  ['.j-step.cleared.passed .j-dot', 'bg-emerald-500 border-emerald-600'],
-  [
-    '.j-step.current .j-dot',
-    'bg-amber-500 border-white [transform:scale(1.38)] [box-shadow:0_0_0_2px_rgba(245,158,11,.36),_0_0_6px_rgba(217,119,6,.55)]',
-  ],
-  ['.j-step.current .j-lbl', 'text-amber-700'],
-  ['.j-step:hover .j-dot', '[transform:scale(1.35)] border-amber-600'],
-  ['.j-step:hover .j-lbl', 'text-zinc-950'],
-  // Keyboard / press: soft rounded wash (skip the global 3px square outline on dense track chips).
-  ['.j-step:focus-visible', 'outline-none! [outline-offset:0]! [box-shadow:none]! bg-zinc-500/12'],
-  [
-    'html[data-theme="dark"] .j-step:focus-visible, .site-header .j-step:focus-visible',
-    'outline-none! [outline-offset:0]! [box-shadow:none]! bg-white/10',
-  ],
-  [
-    '.j-step.j-reg-split::before',
-    "[content:''] absolute left-[-1px] top-[50%] [transform:translateY(-50%)] h-2.5 w-px bg-zinc-400/60 pointer-events-none",
-  ],
-  [
-    '@media (max-width: 960px)',
-    [
-      ['.journey-dock', 'p-0'],
-      ['.journey-sc', 'max-w-none w-full m-0 px-0'],
-      ['.journey-bar', 'mr-0 w-full'],
-      ['.journey-inner', 'w-full h-1 p-0'],
-      ['.j-step', 'hidden'],
-      ['.journey-track', 'left-0! right-0! w-full! top-auto! bottom-0! [transform:none]! rounded-none h-[2.5px]'],
-      ['.j-tip', 'hidden!'],
-    ],
-  ],
-  [
-    '.j-tip',
-    'hidden absolute top-[calc(100%_+_7px)] left-[50%] [transform:translateX(-50%)] bg-popover text-foreground [border:1px_solid_var(--border)] rounded-[5px] py-1 px-2 text-[10px] font-bold whitespace-nowrap w-[max-content] max-w-[min(260px,80vw)] overflow-hidden text-ellipsis [box-shadow:0_8px_22px_rgba(9,9,11,.16)] pointer-events-none z-90',
-  ],
-  ['.j-tip b', 'text-amber-700'],
-  ['.j-step:nth-of-type(-n+3) .j-tip', 'left-0 right-auto [transform:none]'],
-  ['.j-step:nth-last-of-type(-n+4) .j-tip', 'left-auto right-0 [transform:none]'],
-  ['.j-step:hover .j-tip, .j-step:focus-visible .j-tip', 'block'],
   ['@media (max-width: 1260px)', [['.topbar-now', 'hidden']]],
   [
     '@media (max-width: 1080px) and (min-width: 761px)',
@@ -519,7 +434,6 @@ export default [
     [
       ['.topbar-brand-full', 'hidden'],
       ['.tb-link-hide-sm', 'hidden'],
-      ['.j-lbl', 'text-[9px]'],
     ],
   ],
   ['.tb-prof-btn', 'relative w-7.5 min-w-7.5 h-7.5 p-0 gap-0'],

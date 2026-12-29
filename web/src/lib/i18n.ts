@@ -1332,11 +1332,11 @@ export const DICT: Record<string, Record<GuideLang, string>> = {
     ja: 'プレイするエディションを選択',
   },
   'edition.sub': {
-    en: 'Switch between Vol. II (Unova & Johto) and Vol. III (full Act 1 + Act 2 + Johto trilogy). The walkthrough, journey bar, route tables, bosses, and Pokédex update automatically.',
-    fr: 'Basculez entre Vol. II (Unys & Johto) et Vol. III (trilogie complète Acte 1 + Acte 2 + Johto). Le guide, la barre de progression, les routes, les boss et le Pokédex s’adaptent automatiquement.',
-    it: 'Passa tra Vol. II (Unima & Johto) e Vol. III (trilogia completa Atto 1 + Atto 2 + Johto). Guida, barra di avanzamento, percorsi, boss e Pokédex si aggiornano automaticamente.',
-    es: 'Cambia entre Vol. II (Teselia & Johto) y Vol. III (trilogía completa Acto 1 + Acto 2 + Johto). La guía, la barra de progreso, las rutas, los jefes y la Pokédex se actualizan automáticamente.',
-    ja: 'Vol. II（イッシュ＆ジョウト）と Vol. III（第1幕＋第2幕＋ジョウト完全三部作）を切り替えます。攻略チャート、進行バー、出現テーブル、ボス、図鑑が自動で切り替わります。',
+    en: 'Switch between Vol. II (Unova & Johto) and Vol. III (full Act 1 + Act 2 + Johto trilogy). The walkthrough, route tables, bosses, and Pokédex update automatically.',
+    fr: 'Basculez entre Vol. II (Unys & Johto) et Vol. III (trilogie complète Acte 1 + Acte 2 + Johto). Le guide, les routes, les boss et le Pokédex s’adaptent automatiquement.',
+    it: 'Passa tra Vol. II (Unima & Johto) e Vol. III (trilogia completa Atto 1 + Atto 2 + Johto). Guida, percorsi, boss e Pokédex si aggiornano automaticamente.',
+    es: 'Cambia entre Vol. II (Teselia & Johto) y Vol. III (trilogía completa Acto 1 + Acto 2 + Johto). La guía, las rutas, los jefes y la Pokédex se actualizan automáticamente.',
+    ja: 'Vol. II（イッシュ＆ジョウト）と Vol. III（第1幕＋第2幕＋ジョウト完全三部作）を切り替えます。攻略チャート、出現テーブル、ボス、図鑑が自動で切り替わります。',
   },
   'edition.syncNote': {
     en: 'Syncs with header switcher & save imports · Change anytime',

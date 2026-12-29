@@ -247,7 +247,6 @@ export const motion = [
         '.badge-obtain-bar.is-earned .bo-art-slot, [data-chosen] .pform-choice.active .pform-pill, .qx-nav .active > .ui-ic, .qx-nav .active > .tb-ico-svg, .tb-link.active .tb-ico-svg',
         '[animation:guide-confirm_220ms_ease-out]',
       ],
-      ['.j-step.cleared .j-dot', '[animation:guide-glow_480ms_ease-out]'],
 
       //  -  -  Micro-interactions (transform only; never moves the hit box via layout)  -  -
       [

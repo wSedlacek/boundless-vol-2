@@ -392,11 +392,6 @@ export function getRibbonHeight(): number {
   return qx ? Math.floor(qx.getBoundingClientRect().height) : 0;
 }
 
-export function getJourneyHeight(): number {
-  const jd = document.querySelector('#journey-dock');
-  return jd ? Math.floor(jd.getBoundingClientRect().height) : 0;
-}
-
 export function getScrollBottomPad(): number {
   const lsBar = document.querySelector<HTMLElement>('#ls-live-bar');
   const hasBar = Boolean(lsBar && !lsBar.hidden && lsBar.getBoundingClientRect().height > 0);
@@ -966,7 +961,7 @@ export function getTopbarHeight(): number {
       return h;
     }
   }
-  return getNavBarHeight() + getRibbonHeight() + getJourneyHeight();
+  return getNavBarHeight() + getRibbonHeight();
 }
 
 export function routeGateTooltipHtml(currentZid: number | string, gateZid: number | string, heading?: string): string {

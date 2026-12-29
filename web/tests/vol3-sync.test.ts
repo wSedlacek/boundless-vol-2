@@ -224,7 +224,7 @@ describe('Vol. III 100% LiveSync & Save-Sync Integration', () => {
     const fog = bp.leagues[2]?.slots.find((s) => s.boss === 'morty');
     expect(fog?.earned).toBe(true);
 
-    // Every Act III journey step has a boss slug so LiveSync lights up the Journey Bar
+    // Every Act III journey step has a boss slug for LiveSync
     const steps = journeySteps('vol3');
     const act3Steps = steps.filter((s) => s.sec.startsWith('v3-a3-'));
     expect(act3Steps.length).toBe(10);

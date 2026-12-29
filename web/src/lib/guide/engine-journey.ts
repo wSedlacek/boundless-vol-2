@@ -2,7 +2,8 @@ import { t } from '../i18n';
 import { createGuidePages } from '../guide-pages';
 import { scrollBehavior } from '../guide-motion';
 import { prefetch } from '../tasks';
-import { isElement, isHtmlElement, isNode } from '../dom-guards';
+import { journeySteps } from './journey-steps';
+import { isElement, isHtmlElement } from '../dom-guards';
 import type { ViewId } from '../types';
 import { ensureSpritePackLoaded, ensureMapLqipLoaded } from '../assets';
 import {
@@ -16,7 +17,6 @@ import {
   fetchSectionChunk,
   fetchBlockPack,
   prefetchBlockPack,
-  prefetchSectionChunk,
 } from '../data';
 import { ensureTutorsLoaded, ensureWildHeldLoaded } from '../extras-data';
 import { appState, setGuideEdition } from '../state.svelte';
@@ -154,16 +154,10 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
     journeyBindings = new AbortController();
     const { signal } = journeyBindings;
     ctx.scroll.syncHeaderOffsetVar();
-    const fill = document.querySelector('#journey-fill');
     const nowTxt = document.querySelector('#hdr-now-txt');
     const nowDot = document.querySelector('#hdr-now-dot');
     const typesLink = document.querySelector('#tb-types-link');
     const refBtn = document.querySelector('#tb-ref-btn');
-    // Scope the live collection to the track so scrolling never rescans mounted chapters.
-    const jBar = document.getElementById('journey-bar');
-    const stepNodes = jBar?.getElementsByClassName('j-step');
-    const liveSteps = (): HTMLElement[] => Array.from(stepNodes ?? []).filter(isHtmlElement);
-    let steps = liveSteps();
     const guide = document.getElementById('view-guide');
     if (guide) {
       const route = currentRoute();
@@ -182,35 +176,9 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
       }
     }
 
-    if (steps.length === 0 || !isHtmlElement(fill)) {
-      return;
-    }
-
-    const fillEl = fill;
-    let stepTargets: Array<{ title: string; color: string }> = [];
-
-    const rebuildStepTargets = (): void => {
-      steps = liveSteps();
-      stepTargets = steps.map((el) => ({
-        title: el.dataset['title'] || '',
-        color: el.dataset['color'] || '#fbbf24',
-      }));
-    };
-    rebuildStepTargets();
-
+    const steps = journeySteps(appState.edition);
     let raf = 0;
-    let resizeTimer = 0;
-    let isResizing = false;
-    let lastStep = -1;
     let lastDotColor = '';
-    let cachedDocH = -1;
-    let cachedWinW = -1;
-
-    let cachedTrackLeft = 16;
-    let cachedTrackW = 1;
-    let cachedHasSpan = false;
-    let cachedCenters: number[] = [];
-
     function setNowDotColor(color: string): void {
       if (!isHtmlElement(nowDot) || color === lastDotColor) {
         return;
@@ -220,160 +188,7 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
       nowDot.style.boxShadow = `0 0 8px ${color}`;
     }
 
-    function measure(force: boolean): void {
-      const docH = document.documentElement.scrollHeight || document.body.scrollHeight || 0;
-      const winW = window.innerWidth || 0;
-      if (stepNodes?.length !== steps.length || steps.some((el, i) => el !== stepNodes[i])) {
-        rebuildStepTargets();
-        lastStep = -1;
-        force = true;
-      }
-      if (
-        !force &&
-        cachedCenters.length === stepTargets.length &&
-        (isResizing || (docH === cachedDocH && winW === cachedWinW))
-      ) {
-        return;
-      }
-      cachedDocH = docH;
-      cachedWinW = winW;
-      const track = fillEl.parentElement;
-      if (track && steps.length > 1) {
-        // Phase 1: pure layout reads before writing track styles.
-        cachedCenters = steps.map((st) => st.offsetLeft + st.offsetWidth / 2);
-        const firstC = cachedCenters[0] ?? 0;
-        const lastC = cachedCenters.at(-1) ?? 0;
-        const hasSpan = lastC > firstC;
-        const nextLeft = hasSpan ? firstC : track.offsetLeft;
-        const nextW = hasSpan ? lastC - firstC : Math.max(1, track.offsetWidth);
-        // Phase 2: pure DOM writes.
-        if (hasSpan) {
-          track.style.left = `${firstC.toFixed(1)}px`;
-          track.style.right = 'auto';
-          track.style.width = `${(lastC - firstC).toFixed(1)}px`;
-        }
-        cachedTrackLeft = nextLeft;
-        cachedTrackW = nextW;
-        cachedHasSpan = hasSpan;
-        // Reveal only after left/width are set so the CSS fallback does not flash a shorter track.
-        track.classList.add('is-ready');
-      }
-    }
-
-    const seek = (x: number): void => {
-      measure(false);
-      const closest = cachedCenters.reduce(
-        (best, center, i) => (Math.abs(center - x) < Math.abs((cachedCenters[best] ?? 0) - x) ? i : best),
-        0,
-      );
-      const secTarget = steps[closest]?.dataset['sec'];
-      if (secTarget) {
-        ctx.scroll.scrollToAnchor(secTarget, { milestone: true, behavior: 'instant', updateHash: true });
-      }
-    };
-    const warmMilestone = (event: Event): void => {
-      const step = isElement(event.target) ? event.target.closest('.j-step') : null;
-      const { relatedTarget: related, pointerType } = event as Partial<PointerEvent>;
-      if (
-        !isHtmlElement(step) ||
-        (isNode(related) && step.contains(related)) ||
-        pointerType === 'touch' ||
-        appState.view !== 'guide' ||
-        ctx.nav.connection?.saveData
-      ) {
-        return;
-      }
-      const chunk = document.getElementById(step.dataset['sec'] ?? '')?.dataset['chunk'];
-      if (chunk) {
-        prefetchSectionChunk(chunk);
-      }
-    };
-
-    (function bindTrackClicks(): void {
-      const bar = document.querySelector('#journey-bar');
-      const inner = document.querySelector('#journey-inner') || bar;
-      if (!bar || !inner) {
-        return;
-      }
-
-      // Viewport→content: getBoundingClientRect already reflects bar.scrollLeft.
-      const contentX = (clientX: number): number => clientX - inner.getBoundingClientRect().left;
-      bar.addEventListener('pointerover', warmMilestone, { signal });
-      bar.addEventListener('focusin', warmMilestone, { signal });
-      bar.addEventListener('pointerdown', warmMilestone, { signal });
-      // A native touch pan cancels the pointer. A mouse drag can still produce
-      // a click on the common ancestor of its endpoints. Ignore that click.
-      let press: { x: number; y: number } | null = null;
-      bar.addEventListener(
-        'pointerdown',
-        (event) => {
-          const pe = event as PointerEvent;
-          if (pe.isPrimary) {
-            press = { x: pe.clientX, y: pe.clientY };
-          }
-        },
-        { passive: true, signal },
-      );
-      bar.addEventListener(
-        'pointercancel',
-        () => {
-          press = null;
-        },
-        { passive: true, signal },
-      );
-      // Milestone chips: native hash scroll ignores sticky offset / lazy settle and leaves the
-      // fill parked on the previous step ("just before 3"). Route through ctx.scroll.scrollToAnchor instead.
-      bar.addEventListener(
-        'click',
-        (event) => {
-          const e = event as MouseEvent;
-          if (appState.view !== 'guide') {
-            return;
-          }
-          const start = press;
-          press = null;
-          if (e.detail && (!start || Math.hypot(e.clientX - start.x, e.clientY - start.y) > 8)) {
-            e.preventDefault();
-            e.stopPropagation();
-            return;
-          }
-          const step = isElement(e.target) ? e.target.closest?.('.j-step') : null;
-          // The padded milestone buttons touch at tablet widths. Keep the line between dots seekable.
-          const dot = step?.querySelector('.j-dot')?.getBoundingClientRect();
-          const betweenDots =
-            e.detail &&
-            dot &&
-            Math.abs(e.clientY - dot.top - dot.height / 2) <= 2 &&
-            (e.clientX < dot.left || e.clientX > dot.right);
-          if (!isHtmlElement(step) || betweenDots) {
-            if (e.detail) {
-              e.preventDefault();
-              e.stopPropagation();
-              seek(contentX(e.clientX));
-            }
-            return;
-          }
-          const raw = step.getAttribute('href') || '';
-          const id = (step.dataset['sec'] || raw.replace(/^#/, '') || '').trim();
-          if (!id) {
-            return;
-          }
-          e.preventDefault();
-          e.stopPropagation();
-          if (typeof ctx.scroll.scrollToAnchor === 'function') {
-            ctx.scroll.scrollToAnchor(id, {
-              milestone: true,
-              behavior: scrollBehavior(),
-              centerIfSmall: false,
-              updateHash: true,
-            });
-          }
-        },
-        { signal },
-      );
-    })();
-
-    function update(forceMeasure: boolean, instantScroll: boolean): void {
+    function update(): void {
       raf = 0;
       if (sstate.isBootHydrating || signal.aborted) {
         return;
@@ -389,77 +204,7 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
         lastDotColor = '';
         return;
       }
-      measure(Boolean(forceMeasure));
-      const n = steps.length;
-      const curIdx = pages.index;
-      const maxScrollY = Math.max(
-        1,
-        (document.documentElement.scrollHeight || document.body.scrollHeight || 0) - (window.innerHeight || 900),
-      );
-      const prog = curIdx + (curIdx < n - 1 ? Math.min(1, Math.max(0, sy / maxScrollY)) : 0);
-
-      let fillRatio: number;
-      if (cachedHasSpan && cachedCenters.length === n && cachedTrackW > 1 && n > 1) {
-        const i0 = Math.max(0, Math.min(n - 1, Math.floor(prog)));
-        const i1 = Math.min(n - 1, i0 + 1);
-        const f = prog - i0;
-        const c0 = cachedCenters[i0] ?? 0;
-        const c1 = cachedCenters[i1] ?? c0;
-        const px = Math.max(0, Math.min(cachedTrackW, c0 + (c1 - c0) * f - cachedTrackLeft));
-        fillRatio = px / cachedTrackW;
-      } else {
-        fillRatio = n > 1 ? Math.max(0, Math.min(1, prog / (n - 1))) : 0;
-      }
-      if (isHtmlElement(fill)) {
-        if (cachedHasSpan) {
-          // The dock is hidden in other views. Use the painted width on Safari
-          // so returning to Intro cannot reuse a previously scaled fill layer.
-          fill.style.transform = 'none';
-          fill.style.width = (fillRatio * 100).toFixed(2) + '%';
-        } else {
-          fill.style.width = '';
-          fill.style.transform = `scaleX(${fillRatio.toFixed(4)})`;
-        }
-      }
-
-      const current = stepTargets[curIdx];
-      const curStepEl = steps[curIdx];
-      const stepChanged = lastStep !== curIdx;
-      if (stepChanged) {
-        lastStep = curIdx;
-        steps.forEach((step, index) => {
-          if (index === curIdx) {
-            step.setAttribute('aria-current', 'step');
-          } else {
-            step.removeAttribute('aria-current');
-          }
-          step.classList.toggle('current', index === curIdx);
-          step.classList.toggle('passed', index < curIdx);
-        });
-      }
-      // Preserve manual horizontal scrolling across hydration and layout refreshes.
-      if (
-        stepChanged &&
-        jBar &&
-        curStepEl &&
-        !jBar.querySelector('.j-step:focus-visible') &&
-        jBar.scrollWidth > jBar.clientWidth + 4
-      ) {
-        const targetLeft = Math.min(
-          jBar.scrollWidth - jBar.clientWidth,
-          Math.max(0, curStepEl.offsetLeft - jBar.clientWidth / 2 + curStepEl.offsetWidth / 2),
-        );
-        if (Math.abs(jBar.scrollLeft - targetLeft) > 36) {
-          if (instantScroll || sstate.isFastScrolling) {
-            jBar.scrollLeft = targetLeft;
-          } else {
-            jBar.scrollTo({ left: targetLeft, behavior: scrollBehavior() });
-          }
-          if (typeof ctx.modalShell.updateOneScrollEdge === 'function') {
-            ctx.modalShell.updateOneScrollEdge(jBar);
-          }
-        }
-      }
+      const current = steps[pages.index];
       // One page = one highlighted ctx.nav item: scrolling the Walkthrough never lights Reference / Types
       if (typesLink) {
         typesLink.classList.remove('active');
@@ -469,86 +214,23 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
       }
       if (current && nowTxt) {
         if (nowTxt.textContent !== current.title) {
-          nowTxt.textContent = current.title;
+          nowTxt.textContent = current.title ?? '';
         }
-        setNowDotColor(current.color);
+        setNowDotColor(current.color || '#fbbf24');
       }
     }
     function sched(): void {
       if (!raf) {
-        raf = requestAnimationFrame(() => {
-          update(false, false);
-        });
+        raf = requestAnimationFrame(update);
       }
     }
-    ctx.win._refreshJourneyBar = (instant?: boolean, resetSelection = false): void => {
-      if (resetSelection) {
-        lastStep = -1;
-      }
-      lastDotColor = '';
-      update(true, Boolean(instant));
-    };
+    ctx.win._refreshJourneyBar = update;
     window.addEventListener('scroll', sched, { passive: true, signal });
-    window.addEventListener(
-      'resize',
-      () => {
-        isResizing = true;
-        sched();
-        if (resizeTimer) {
-          clearTimeout(resizeTimer);
-        }
-        resizeTimer = window.setTimeout(() => {
-          resizeTimer = 0;
-          isResizing = false;
-          if (signal.aborted) {
-            return;
-          }
-          if (raf) {
-            cancelAnimationFrame(raf);
-            raf = 0;
-          }
-          raf = requestAnimationFrame(() => {
-            update(true, false);
-          });
-        }, 100);
-      },
-      { passive: true, signal },
-    );
-    signal.addEventListener(
-      'abort',
-      () => {
-        if (resizeTimer) {
-          clearTimeout(resizeTimer);
-          resizeTimer = 0;
-        }
-        if (raf) {
-          cancelAnimationFrame(raf);
-          raf = 0;
-        }
-      },
-      { once: true },
-    );
-    window.addEventListener(
-      'load',
-      () => {
-        if (!sstate.isBootHydrating) {
-          update(true, false);
-        }
-      },
-      { passive: true, signal },
-    );
-    window.addEventListener(
-      'hashchange',
-      () => {
-        setTimeout(() => {
-          update(false, false);
-        }, 60);
-      },
-      { passive: true, signal },
-    );
-    if (!sstate.isBootHydrating) {
-      update(true, true);
-    }
+    window.addEventListener('resize', sched, { passive: true, signal });
+    window.addEventListener('load', sched, { signal });
+    window.addEventListener('hashchange', sched, { signal });
+    signal.addEventListener('abort', () => cancelAnimationFrame(raf), { once: true });
+    update();
   }
 
   let _savedGuideScrollY = 0;
@@ -724,16 +406,6 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
     }
     sstate.scrollDir = 0;
     // Commit visibility, header dimensions, and scroll in one task before the next paint.
-    if (sstate.guidePages && prev !== 'guide' && next === 'guide') {
-      const fill = document.getElementById('journey-fill');
-      if (fill) {
-        fill.style.width = '0%';
-      }
-      for (const step of document.querySelectorAll('#journey-bar .j-step.current, #journey-bar .j-step.passed')) {
-        step.classList.remove('current', 'passed');
-        step.removeAttribute('aria-current');
-      }
-    }
     document.documentElement.dataset['view'] = next;
     appState.view = next;
     vGuide.hidden = next !== 'guide';

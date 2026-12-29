@@ -84,46 +84,7 @@ if (isDeepGuideBoot) {
   }, 30_000);
 }
 
-// Save only a visible, aligned destination. A stale hash after manual
-// scrolling must not give a different chapter's progress to the next load.
-function rememberJourneyFill() {
-  const anchor = document.getElementById(location.hash.slice(1));
-  const section = document.querySelector<HTMLElement>('#journey-bar .j-step.current')?.dataset['sec'];
-  if (!anchor || !section || document.documentElement.dataset['bootHash']) {
-    return;
-  }
-  const header = document.getElementById('site-header');
-  const fill = document.getElementById('journey-fill');
-  const width = fill?.parentElement?.getBoundingClientRect().width;
-  if (
-    !header ||
-    !fill ||
-    !width ||
-    Math.abs(anchor.getBoundingClientRect().top - header.getBoundingClientRect().bottom) > 48
-  ) {
-    return;
-  }
-  try {
-    sessionStorage.setItem(
-      'bb2:journey',
-      JSON.stringify({
-        hash: location.hash,
-        width: innerWidth,
-        section,
-        fill: fill.getBoundingClientRect().width / width,
-      }),
-    );
-  } catch {
-    // Storage may be disabled. The chapter marker still comes from the index.
-  }
-}
-window.addEventListener('pagehide', rememberJourneyFill);
-import.meta.hot?.dispose(() => window.removeEventListener('pagehide', rememberJourneyFill));
-
 function start(appRoot: Element) {
-  const bootTrack = appRoot.querySelector<HTMLElement>('.journey-track.is-ready')?.style.cssText;
-  const bootFill = appRoot.querySelector<HTMLElement>('#journey-fill')?.style.transform;
-  const bootScroll = appRoot.querySelector('#journey-bar')?.scrollLeft;
   // Carry a slow LiveSync boot through the SSR handoff without replaying the delay.
   const syncReveal = appRoot.querySelector('.sync-loading-body')?.getAnimations()[0]?.currentTime;
   appRoot.textContent = '';
@@ -133,29 +94,6 @@ function start(appRoot: Element) {
 
   delete document.documentElement.dataset['ssrHash'];
   delete document.documentElement.dataset['headerMeasured'];
-
-  // Keep the measured endpoints through the shell handoff, before the first scroll event.
-  if (bootTrack && isDeepGuideBoot) {
-    document.addEventListener(
-      'guide:header-mounted',
-      () => {
-        const track = appRoot.querySelector<HTMLElement>('.journey-track');
-        const bar = appRoot.querySelector('#journey-bar');
-        if (track) {
-          track.style.cssText = bootTrack;
-          track.classList.add('is-ready');
-        }
-        const fill = appRoot.querySelector<HTMLElement>('#journey-fill');
-        if (fill && bootFill) {
-          fill.style.transform = bootFill;
-        }
-        if (bar && bootScroll) {
-          bar.scrollLeft = bootScroll;
-        }
-      },
-      { once: true },
-    );
-  }
 
   mount(App, {
     target: appRoot,

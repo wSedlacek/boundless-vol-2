@@ -257,7 +257,7 @@ html[data-theme='dark'] #site-header .wm-vol-btn.is-vol3.active {
   }
 }
 
-/* Unified 1440px Architectural Masthead Grid (Row 1 + Row 2 + Journey Rail) */
+/* Unified 1440px Architectural Masthead Grid (Row 1 + Row 2) */
 #site-header .topbar-row1 {
   max-width: 1440px;
   width: 100%;
@@ -538,180 +538,6 @@ html[data-theme='dark'] #site-header .qx-nav > .tb-dd > .tb-link.active .tb-ico-
 #site-header .zone-index-pill:hover {
   border-color: color-mix(in oklch, var(--primary) 60%, var(--border));
   background: var(--card);
-}
-
-/* True 2-Row Masthead (88px total): collapse #journey-dock to 0px extra height and dock inline in Row 2 */
-#site-header #journey-dock {
-  position: relative;
-  height: 0 !important;
-  min-height: 0 !important;
-  padding: 0 !important;
-  border: 0 !important;
-  overflow: visible !important;
-  pointer-events: none;
-  z-index: 4;
-}
-#site-header #journey-sc {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 40px;
-  width: 100%;
-  max-width: 1472px;
-  box-sizing: border-box;
-  margin: 0 auto;
-  padding: 0 16px;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-  pointer-events: none;
-  overflow: visible;
-}
-.journey-ch-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 24px;
-  padding: 0 8px;
-  border-radius: 5px;
-  border: 1px solid var(--border);
-  background: color-mix(in srgb, var(--surface-elevated) 88%, transparent);
-  color: var(--foreground);
-  font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-  cursor: pointer;
-  pointer-events: auto;
-  transition:
-    border-color 140ms ease,
-    background-color 140ms ease;
-}
-.journey-ch-chip:hover {
-  border-color: color-mix(in oklch, var(--primary) 65%, var(--border));
-  background: var(--card);
-}
-.journey-ch-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  background: var(--gold, var(--color-amber-600));
-  flex-shrink: 0;
-}
-html[data-theme='dark'] .journey-ch-dot {
-  background: var(--primary, var(--color-amber-400));
-  box-shadow: 0 0 6px rgba(251, 191, 36, 0.55);
-}
-#site-header #journey-bar {
-  margin-right: 148px;
-  padding: 0;
-  pointer-events: auto;
-  overflow: visible;
-}
-#site-header #journey-inner {
-  height: 28px;
-  min-width: 0;
-  padding: 0 2px;
-  align-items: center;
-  gap: 0;
-}
-#site-header .journey-track {
-  top: 50%;
-  transform: translateY(-50%);
-  height: 2px;
-  background: color-mix(in srgb, var(--border) 90%, var(--muted-foreground));
-}
-html[data-theme='dark'] #site-header .journey-track {
-  background: var(--color-zinc-800);
-}
-#site-header .j-step {
-  width: 14px;
-  min-width: 14px;
-  height: 24px;
-  padding: 0;
-  gap: 0;
-  justify-content: center;
-}
-html[data-edition='vol3'] #site-header .j-step {
-  width: 11px;
-  min-width: 11px;
-}
-#site-header .j-dot {
-  width: 6px;
-  height: 6px;
-  border-width: 1.5px;
-}
-#site-header .j-lbl {
-  display: none;
-}
-#site-header .j-tip {
-  top: calc(100% + 10px);
-  white-space: nowrap !important;
-  width: max-content !important;
-  max-width: min(420px, 80vw) !important;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  text-wrap: nowrap !important;
-  padding: 5px 9px;
-  border-radius: var(--radius-control, 6px);
-  background: var(--popover) !important;
-  color: var(--popover-foreground) !important;
-  border: 1px solid var(--border) !important;
-  box-shadow: var(--shadow-popover) !important;
-  font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 10px;
-  font-weight: 700;
-  line-height: 1.3;
-  letter-spacing: 0.01em;
-}
-#site-header .j-step:nth-of-type(-n + 3) .j-tip {
-  left: 0;
-  right: auto;
-  transform: none;
-}
-#site-header .j-step:nth-last-of-type(-n + 4) .j-tip {
-  left: auto;
-  right: 0;
-  transform: none;
-}
-
-@media (max-width: 1200px) and (min-width: 761px) {
-  #site-header .j-step {
-    width: 12px;
-    min-width: 12px;
-  }
-  html[data-edition='vol3'] #site-header .j-step {
-    width: 9px;
-    min-width: 9px;
-  }
-}
-
-@media (max-width: 1080px) and (min-width: 761px) {
-  .journey-ch-chip {
-    display: none;
-  }
-  #site-header #journey-sc {
-    padding: 0 12px;
-  }
-  #site-header #journey-inner {
-    padding: 0 2px !important;
-  }
-  html[data-edition='vol3'] #site-header .j-step {
-    flex: 0 0 8px;
-    width: 8px;
-    min-width: 8px;
-  }
-}
-
-@media (max-width: 900px) and (min-width: 761px) {
-  html[data-edition='vol3'] #site-header .j-step {
-    flex: 0 0 7px;
-    width: 7px;
-    min-width: 7px;
-  }
 }
 
 .tb-mob-ch-btn {
@@ -3292,7 +3118,7 @@ html[data-theme='dark'] #view-guide .map-hdr b {
     color: var(--foreground) !important;
   }
 
-  /* Live Chapter Frontispiece Transit Track (mirrors global #journey-bar in real time) */
+  /* Live Chapter Frontispiece Transit Track */
   .v2-stop:not(:last-child)::before {
     content: '';
     position: absolute;

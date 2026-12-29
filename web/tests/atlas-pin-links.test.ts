@@ -28,21 +28,6 @@ describe('atlas pin ↔ legend link parity', () => {
     expect(resolveGrottoAnchor('G1', 'zone-445', 0)).toBe('grotto-0');
   });
 
-  test('journey milestone clicks route through scrollToAnchor (not bare hash)', () => {
-    const src = readGuideEngineSource();
-    const block = src.slice(
-      src.indexOf('function initJourneyScrollSpy'),
-      src.indexOf("document.addEventListener('guide:header-mounted'"),
-    );
-    expect(block).toContain("closest?.('.j-step')");
-    expect(block).toContain('scrollToAnchor(id');
-    expect(block).not.toContain('pinnedStepIdx');
-    expect(block).toContain('seek(contentX(e.clientX))');
-    expect(block).not.toContain('setPointerCapture');
-    expect(block).not.toContain("'pointermove'");
-    expect(src).not.toContain('_journeyScrubbing');
-  });
-
   test('connection / warp jumps close the World Map before scrolling the guide', () => {
     const src = readGuideEngineSource();
     const scrollFn = src.slice(src.indexOf('function scrollToMapTarget'), src.indexOf('function scrollToMapZone'));

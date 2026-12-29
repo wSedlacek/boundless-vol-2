@@ -64,7 +64,6 @@ import {
   _isEditableTarget,
   _pageMaxScrollY,
   getDiffMult,
-  getJourneyHeight,
   getNavBarHeight,
   getRibbonHeight,
   getScrollBottomPad,
@@ -118,8 +117,6 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
     if (typeof ctx.win._refreshJourneyBar === 'function') {
       ctx.win._refreshJourneyBar(true);
     }
-    delete document.documentElement.dataset['pendingProgress'];
-    delete document.documentElement.dataset['bootFill'];
     delete document.documentElement.dataset['bootSection'];
     // Start hold timers on the first painted frame after reveal so slow initial
     // layout/paint never consumes the hold window before Frame 0 lands.
@@ -497,7 +494,6 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
   }
   let _lastNavH = -1;
   let _lastQxH = -1;
-  let _lastJourneyH = -1;
 
   let _lastBotPad = -1;
   let _hdrOffsetRaf = 0;
@@ -508,10 +504,9 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
     }
     const navH = getNavBarHeight();
     const qxH = getRibbonHeight();
-    const journeyH = getJourneyHeight();
     const hdrEl = document.querySelector('#site-header');
     const hdrH = hdrEl ? Math.floor(hdrEl.getBoundingClientRect().height) : 0;
-    const tbH = hdrH > 0 ? hdrH : navH + qxH + journeyH;
+    const tbH = hdrH > 0 ? hdrH : navH + qxH;
     const botPad = getScrollBottomPad();
     if (navH !== _lastNavH) {
       _lastNavH = navH;
@@ -520,10 +515,6 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
     if (qxH !== _lastQxH) {
       _lastQxH = qxH;
       document.documentElement.style.setProperty('--qx-h', `${qxH}px`);
-    }
-    if (journeyH !== _lastJourneyH) {
-      _lastJourneyH = journeyH;
-      document.documentElement.style.setProperty('--journey-h', `${journeyH}px`);
     }
     if (tbH !== state.lastTopbarH) {
       state.lastTopbarH = tbH;
@@ -556,15 +547,11 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
     const shEl = document.getElementById('site-header');
     const tbEl = document.getElementById('guide-topbar') || document.querySelector('.topbar');
     const qxEl = document.querySelector('.qx-ribbon');
-    const jdEl = document.getElementById('journey-dock');
     if (shEl) {
       _hdrObserver.observe(shEl);
     }
     if (qxEl) {
       _hdrObserver.observe(qxEl);
-    }
-    if (jdEl) {
-      _hdrObserver.observe(jdEl);
     }
     if (tbEl) {
       _hdrObserver.observe(tbEl);

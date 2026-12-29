@@ -583,8 +583,7 @@ html[data-diff='challenge'] .route-standard {
     gap: 6px;
   }
 
-  .site-header .qx-ribbon,
-  .site-header #journey-dock {
+  .site-header .qx-ribbon {
     display: none !important;
   }
 

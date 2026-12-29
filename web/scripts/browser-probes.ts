@@ -232,7 +232,7 @@ export const auditMapMotion = async (zone: string): Promise<void> => {
 };
 
 // Poll from before the click so even a single frame of estimated content fails.
-export const auditTrackLanding = ({ from, to }: { readonly from: string; readonly to: string }): boolean => {
+export const auditChapterLanding = ({ from, to }: { readonly from: string; readonly to: string }): boolean => {
   const hit = document.elementFromPoint(innerWidth / 2, innerHeight * 0.39);
   const state = document.body.dataset;
   if (!state['arrivedAt'] && hit?.closest(`#${from}`)) {
@@ -285,7 +285,7 @@ export const auditPageSwitch = async (view: string): Promise<void> => {
     ) {
       throw new Error(`Incorrect first frame for ${view}`);
     }
-    if (home && !document.querySelector('.j-step.current[data-sec="view-guide"]')) {
+    if (home && !document.querySelector('#view-guide[data-milestone="view-guide"]')) {
       throw new Error('The cover retained the previous chapter');
     }
     if (!home && root.querySelector('.patch-skel') && !initial && performance.now() - start < 3000) {

@@ -109,3 +109,14 @@ export async function withPreviewBrowser<T>(
     previewOptions,
   );
 }
+
+export async function selectZoneChapter(page: Page, id: string) {
+  await page.locator('#tb-zone-index-btn:visible, #tb-mob-ch-btn:visible').click();
+  await page.locator(`.zi-ch-tab[data-chapter="${id}"]`).click();
+  return page.locator('.zi-jump-ch, .zi-fs-chapters-band > button');
+}
+
+export async function jumpToChapter(page: Page, id: string) {
+  const jump = await selectZoneChapter(page, id);
+  await jump.click();
+}
