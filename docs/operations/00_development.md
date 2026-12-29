@@ -2,15 +2,21 @@
 
 ## First checkout
 
-The [quick start](../../README.md#quick-start) clones the three patch submodules in parallel and fetches historical file contents on demand. Guide development and ROM-free CI can skip submodules.
-
-To check out the pinned patches in an existing clone or new worktree, run
+Guide development and ROM-free CI can skip submodules. For a fresh checkout, follow the [quick start](../../README.md#quick-start) or run this in a new worktree.
 
 ```sh
-git submodule update --init --recursive --jobs 3 --filter=blob:none
+git submodule update --init --jobs 3 --depth 1 --filter=blob:none
 ```
 
-New submodules default to shallow history. Existing full histories stay intact. For full offline submodule history, replace `--filter=blob:none` with `--no-recommend-shallow` on first initialization. `make update-upstream` fetches missing commit history before merging.
+The shallow setting in `.gitmodules` covers the initial clone. When the pinned commit is behind the branch tip, Git can fetch its entire history in a second request. Explicit `--depth 1` limits that request too. The blob filter skips the tip’s files when only the pin is needed. For full offline history on first initialization, replace both `--depth 1` and `--filter=blob:none` with `--no-recommend-shallow`. `make update-upstream` fetches missing history before merging.
+
+### Speed up repeated worktree creation
+
+Once all three patches are checked out at their pins, run `tools/cache_patch_submodules.sh --install` from the repository root. It caches one snapshot per pin under the common Git directory and installs a repository-local `post-checkout` hook. It refuses to replace a different hook.
+
+New linked worktrees that run the hook check out matching pins locally, even for guide work. Existing checkouts and branch switches are untouched. Uncached pins use the normal submodule command above. Rerun the installer after initializing new pins. To disable caching, remove the installed `hooks/post-checkout` copy and `patch-cache/` under `git rev-parse --git-common-dir`. Existing worktrees keep their own objects.
+
+### Install the toolchain
 
 Install [proto](https://moonrepo.dev/proto) (for the pinned Python, `uv`, Node.js, and Bun versions in `.prototools`), LLVM (`clang`, `ld.lld`, `llvm-objcopy`, `llvm-nm`), `xdelta3`, and devkitPro/devkitARM (for native 3DS builds). From the repository root:
 
