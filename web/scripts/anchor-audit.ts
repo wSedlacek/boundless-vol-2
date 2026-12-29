@@ -101,15 +101,15 @@ export async function auditAnchors(page: Page): Promise<void> {
     { times: 1 },
   );
   for (const path of [
-    '/guide/vol2/ch-9',
+    '/guide/unwritten/ch-9',
     'reload',
-    '/guide/vol2/ch-4#zone-326',
-    '/guide/vol2/ch-4#boss-elesa',
+    '/guide/unwritten/ch-4#zone-326',
+    '/guide/unwritten/ch-4#boss-elesa',
     'reload',
   ]) {
     // Split both a chapter reload and a cold nested landing before the
     // header initialization script. Neither may paint the default marker.
-    if ((path === 'reload' && page.url().endsWith('/ch-9')) || path === '/guide/vol2/ch-4#boss-elesa') {
+    if ((path === 'reload' && page.url().endsWith('/ch-9')) || path === '/guide/unwritten/ch-4#boss-elesa') {
       await page.setExtraHTTPHeaders({ 'x-audit-split-header': '1' });
       try {
         if (path === 'reload') {
@@ -124,7 +124,7 @@ export async function auditAnchors(page: Page): Promise<void> {
     } else if (path === 'reload') {
       await page.reload();
     } else {
-      if (path !== '/guide/vol2/ch-9') {
+      if (path !== '/guide/unwritten/ch-9') {
         await page.goto('about:blank');
       }
       await page.goto(path);

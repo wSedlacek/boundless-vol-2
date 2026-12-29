@@ -7,7 +7,7 @@ export const trainerGridSelector =
 const MOSAIC_ROW_UNIT = 4;
 const MOSAIC_ROW_GAP = 12;
 
-function attachTrainerMosaic(grid: HTMLElement): () => void {
+export function attachTrainerMosaic(grid: HTMLElement): () => void {
   if (typeof window === 'undefined' || typeof ResizeObserver === 'undefined') {
     return () => {};
   }
@@ -89,7 +89,7 @@ function attachTrainerMosaic(grid: HTMLElement): () => void {
     }
   });
 
-  schedule();
+  layout();
 
   return () => {
     disposed = true;

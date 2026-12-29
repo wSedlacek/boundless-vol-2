@@ -1,7 +1,6 @@
 import LocationHeading from '../components/guide/LocationHeading.svelte';
 import { atlasStampLabel, resolveFolioIndex, resolveRegionLabel } from '../components/guide/atlas-frame';
 import { releaseRosters } from './editorial-bosses';
-import { chapterAct, isPostgame } from './chapter-names';
 import RouteParty from '../components/guide/RouteParty.svelte';
 import {
   coreReady,
@@ -186,7 +185,7 @@ export function attachGuideSections(section: HTMLElement, trilogy: boolean) {
   const selector =
     [heading, atlasSelector, eventSelector, objectives, stageSelector, gift, routeParty].join(',') +
     (trilogy
-      ? `,.v2-ch-plate,.ch-bento > .mart-box,.ch-bento > .item-box,.wt-sec-card > div,.area-card[id^="enc-card-"] > .area-hdr > .area-title,.gym-lead-note,[data-item-link="swampertite"],[data-item-link="bellecostume"],${unwrittenHiddenSelector}`
+      ? `,.ch-bento > .mart-box,.ch-bento > .item-box,.wt-sec-card > div,.area-card[id^="enc-card-"] > .area-hdr > .area-title,.gym-lead-note,[data-item-link="swampertite"],[data-item-link="bellecostume"],${unwrittenHiddenSelector}`
       : '') +
     ',.enc-method,.enc-defer-bar:not([data-return-link])';
   function attachBlock(host: HTMLElement) {
@@ -361,89 +360,6 @@ export function attachGuideSections(section: HTMLElement, trilogy: boolean) {
           );
         })
         .catch(window.reportError.bind(window));
-      return;
-    }
-    if (host.matches('.v2-ch-plate')) {
-      const kicker = host.querySelector('.v2-ch-kicker');
-      const spine = host.querySelector('.v2-num-meta');
-      const titleEl = host.querySelector('.v2-ch-title');
-      const lead = host.querySelector('.lead-prose');
-      const cap = host.querySelector('.v2-ch-cap-tag');
-      const chapter = Number(section.id.slice(3));
-      if (!kicker || !spine || !chapter) {
-        return;
-      }
-      const original = kicker.textContent;
-      const volume = spine.textContent;
-      const oldTitle = titleEl?.innerHTML;
-      const oldLead = lead?.innerHTML;
-      const oldCap = cap?.textContent;
-      const act = isPostgame(section.id) ? 'POST GAME' : 'ACT ' + chapterAct(section.id);
-      const region = chapter >= 11 ? 'JOHTO' : 'UNOVA';
-      const detail = original
-        .replace(/^CHAPTER\s+\d+\s*·?\s*/iu, '')
-        .replace(/\s*·\s*JOHTO ACT I{1,3}$/iu, '')
-        .replace(/JOHTO · JOHTO APEX$/iu, 'JOHTO · APEX')
-        .replace(/GIANT CHASM & LEAGUE/iu, 'GIANT CHASM');
-      kicker.textContent = [act, 'CH. ' + String(chapter).padStart(2, '0'), detail].filter(Boolean).join(' · ');
-      spine.textContent = region + ' · ' + act;
-      const hiddenStops: Array<{ el: HTMLElement; prev: HTMLElement['hidden'] }> = [];
-      if (chapter === 9) {
-        for (const stop of host.querySelectorAll<HTMLElement>(
-          'a[href="#zone-475"],a[href="#zone-573"],a[href="#boss-iris"]',
-        )) {
-          hiddenStops.push({ el: stop, prev: stop.hidden });
-          stop.hidden = true;
-        }
-      }
-      const unwrittenPlateOverrides: Readonly<
-        Record<number, { title?: string; cap: string; lead: string; spine?: string }>
-      > = {
-        9: {
-          title: 'Giant Chasm <em>&amp; the Fracture</em>',
-          cap: 'CAP 57',
-          lead: 'Board the Plasma Frigate, face Black or White Kyurem inside Giant Chasm, and battle Ghetsis at Cap 57. Mid-battle, Ghetsis’s cane triggers the Pokédex Owner-ID Fracture, temporarily locking Rosa’s Act II party and PC boxes away (kept safe until you return here later) and launching Act III in Aspertia City. Victory Road and Champion Iris unlock in Post Game after the Convergence.',
-        },
-        10: {
-          cap: 'POST GAME · CAP 67',
-          lead: 'Press B at each of N’s three prompts to start again with only Lv 5 Celebi. With Celebi in your party, use Time Travel to return to Rosa’s Unova. Clear Champion Iris (Cap 67), explore N’s Castle and Dragonspiral Tower, and sweep Unova’s eastern routes, legendaries, and League rematches.',
-        },
-        13: {
-          cap: 'POST GAME · CAP 82 / 86 / 95',
-          lead: 'Indigo Plateau and Mt. Silver open as the Act III Post Game summit after the three-act story concludes. Climb Johto Victory Road (Cap 82), defeat the Indigo Elite Four and Champion Lance (Cap 86), then ascend Mt. Silver to challenge Red at Cap 95.',
-        },
-      };
-      const override = unwrittenPlateOverrides[chapter];
-      if (override) {
-        if (override.spine) {
-          spine.textContent = override.spine;
-        }
-        if (override.title && titleEl) {
-          titleEl.innerHTML = override.title;
-        }
-        if (lead) {
-          lead.textContent = override.lead;
-        }
-        if (cap) {
-          cap.textContent = override.cap;
-        }
-      }
-      mounted.set(host, () => {
-        kicker.textContent = original;
-        spine.textContent = volume;
-        if (titleEl && oldTitle !== undefined) {
-          titleEl.innerHTML = oldTitle;
-        }
-        if (lead && oldLead !== undefined) {
-          lead.innerHTML = oldLead;
-        }
-        if (cap && oldCap !== undefined) {
-          cap.textContent = oldCap;
-        }
-        for (const { el, prev } of hiddenStops) {
-          el.hidden = prev;
-        }
-      });
       return;
     }
     if (trilogy && section.id === 'ch-9' && host.matches('.ch-bento > .mart-box')) {

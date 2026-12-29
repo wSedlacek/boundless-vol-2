@@ -1,4 +1,4 @@
-import { chapterName } from './chapter-names';
+import { chapterAct, chapterName, isPostgame } from './chapter-names';
 import { chapterBadges } from '../components/guide/badge-art';
 import type { GymBadgeMeta } from '../types';
 import { gymBadges } from '../../generated/meta.json';
@@ -141,17 +141,14 @@ const CHAPTER_EDITORIAL_META: Readonly<Record<string, ChapterEditorialMeta>> = {
     ],
   },
   'ch-9': {
-    volumeLabel: 'UNOVA · CLIMAX',
-    kickerRegion: 'GIANT CHASM & LEAGUE',
+    volumeLabel: 'UNOVA · ACT II',
+    kickerRegion: 'GIANT CHASM',
     artSlug: 'kyurem-black',
     artAlt: 'Official artwork of Black Kyurem',
     stops: [
       { href: '#boss-colress', code: 'FRIGATE', label: '★ Colress', isBoss: true },
       { href: '#zone-232', code: '02', label: 'Giant Chasm' },
       { href: '#boss-ghetsis', code: 'CRATER', label: '★ Ghetsis', isBoss: true },
-      { href: '#zone-475', code: '04', label: 'Route 23' },
-      { href: '#zone-573', code: '05', label: 'Victory Rd' },
-      { href: '#boss-iris', code: 'CHAMP', label: '★ Iris', isBoss: true },
     ],
   },
   'ch-10': {
@@ -277,6 +274,21 @@ function normalizeKickerText(rawKicker: string, chNum: string, regionLabel: stri
   return deduped.length > 0 ? deduped.join(' · ') : `CHAPTER ${chNum} · ${regionLabel}`;
 }
 
+const UNWRITTEN_PLATE_OVERRIDES: Readonly<Record<string, { cap: string; lead: string }>> = {
+  'ch-9': {
+    cap: 'CAP 57',
+    lead: 'Board the Plasma Frigate, face Black or White Kyurem inside Giant Chasm, and battle Ghetsis at Cap 57. Mid-battle, Ghetsis’s cane triggers the Pokédex Owner-ID Fracture, temporarily locking Rosa’s Act II party and PC boxes away (kept safe until you return here later) and launching Act III in Aspertia City. Victory Road and Champion Iris unlock in Post Game after the Convergence.',
+  },
+  'ch-10': {
+    cap: 'POST GAME · CAP 67',
+    lead: 'Press B at each of N’s three prompts to start again with only Lv 5 Celebi. With Celebi in your party, use Time Travel to return to Rosa’s Unova. Clear Champion Iris (Cap 67), explore N’s Castle and Dragonspiral Tower, and sweep Unova’s eastern routes, legendaries, and League rematches.',
+  },
+  'ch-13': {
+    cap: 'POST GAME · CAP 82 / 86 / 95',
+    lead: 'Indigo Plateau and Mt. Silver open as the Act III Post Game summit after the three-act story concludes. Climb Johto Victory Road (Cap 82), defeat the Indigo Elite Four and Champion Lance (Cap 86), then ascend Mt. Silver to challenge Red at Cap 95.',
+  },
+};
+
 /**
  * Pure SSR + client HTML builder for the unified Obsidian V2 Chapter Card
  * (`<header class="ch-banner v2-ch-plate ed-grain">`). Used in both Vite SSR
@@ -293,17 +305,28 @@ export function buildUnifiedChapterCardHtml(
   const chNum = (chMatch?.[1] ?? '0').padStart(2, '0');
   const chInt = Number.parseInt(chMatch?.[1] ?? '0', 10);
   const meta = CHAPTER_EDITORIAL_META[secId];
-  const volumeLabel = meta?.volumeLabel ?? (chInt >= 11 ? 'JOHTO · VOL II' : 'UNOVA · VOL I');
-  const regionLabel = meta?.kickerRegion ?? (chInt >= 11 ? 'JOHTO' : 'UNOVA');
+  const act = isPostgame(secId) ? 'POST GAME' : `ACT ${chapterAct(secId)}`;
+  const region = chInt >= 11 ? 'JOHTO' : 'UNOVA';
+  const volumeLabel = `${region} · ${act}`;
+  const regionLabel = meta?.kickerRegion ?? region;
   const eagerArt = opts?.eagerArt ?? true;
 
   const textBanner = bannerHtml.replace(/<span\b[^>]*\bch-kicker-badges\b[^>]*>[\s\S]*?<\/span>/i, '');
   const rawKicker = /<(?:span|div)\b[^>]*\bch-kicker\b[^>]*>([\s\S]*?)<\/(?:span|div)>/i.exec(textBanner)?.[1] ?? '';
-  const kickerText = normalizeKickerText(decodeHtmlText(rawKicker), chNum, regionLabel);
+  const baseKicker = normalizeKickerText(decodeHtmlText(rawKicker), chNum, regionLabel);
+  const detail = baseKicker
+    .replace(/^CHAPTER\s+\d+\s*·?\s*/iu, '')
+    .replace(/\s*·\s*JOHTO ACT I{1,3}$/iu, '')
+    .replace(/JOHTO · JOHTO APEX$/iu, 'JOHTO · APEX')
+    .replace(/GIANT CHASM & LEAGUE/iu, 'GIANT CHASM');
+  const kickerText = [act, `CH. ${chNum}`, detail].filter(Boolean).join(' · ');
 
-  const capRaw = decodeHtmlText(/<span\b[^>]*\bch-cap-pill\b[^>]*>([\s\S]*?)<\/span>/i.exec(bannerHtml)?.[1] ?? '')
-    .replaceAll(/[\u2192\u279c]/gu, '\u2013')
-    .toUpperCase();
+  const override = UNWRITTEN_PLATE_OVERRIDES[secId];
+  const capRaw =
+    override?.cap ??
+    decodeHtmlText(/<span\b[^>]*\bch-cap-pill\b[^>]*>([\s\S]*?)<\/span>/i.exec(bannerHtml)?.[1] ?? '')
+      .replaceAll(/[\u2192\u279c]/gu, '\u2013')
+      .toUpperCase();
 
   const rawTitle = decodeHtmlText(/<h2\b[^>]*>([\s\S]*?)<\/h2>/i.exec(bannerHtml)?.[1] ?? '');
   const rawSub = decodeHtmlText(/<div\b[^>]*\bch-sub\b[^>]*>([\s\S]*?)<\/div>/i.exec(bannerHtml)?.[1] ?? '')
@@ -311,7 +334,7 @@ export function buildUnifiedChapterCardHtml(
     .replaceAll(/\s+/g, ' ')
     .trim();
 
-  const titleText = chapterName(secId) || rawTitle || rawSub || `Chapter ${chNum} Briefing`;
+  const titleText = chapterName(secId, true) || rawTitle || rawSub || `Chapter ${chNum} Briefing`;
   const subText = rawSub && rawSub !== titleText ? rawSub : '';
 
   return renderChapterPlate({
@@ -324,7 +347,7 @@ export function buildUnifiedChapterCardHtml(
     capRaw,
     titleText,
     subText,
-    leadHtml,
+    leadHtml: override ? escHtml(override.lead) : leadHtml,
     artSlug: meta?.artSlug ?? '',
     artAlt: meta?.artAlt ?? '',
     stops: meta?.stops ?? opts?.fallbackStops ?? [],

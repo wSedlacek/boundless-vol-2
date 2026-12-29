@@ -232,10 +232,10 @@ async function auditEarlyTaps(page: Page): Promise<void> {
     await page.goto('/', { waitUntil: 'commit' });
     await page.locator('#ssr-shell button[data-diff-card="challenge"]').dispatchEvent('click');
     await page.locator('#ssr-shell .cover-actions a[href="/patcher"]').dispatchEvent('click');
-    await page.locator('#ssr-shell .cover-actions a[data-guide-page="ch-1"]').dispatchEvent('click');
+    await page.locator('#ssr-shell .cover-actions a[data-guide-page="v3-ch-1"]').dispatchEvent('click');
     boot.resolve();
-    await page.waitForURL('**/ch-1');
-    await page.locator('#ch-1:not(.lazy-sec)').waitFor();
+    await page.waitForURL('**/bw1-1');
+    await page.locator('#v3-ch-1:not(.lazy-sec)').waitFor();
     assert.equal(await page.locator('html').getAttribute('data-diff'), 'challenge');
     assert.equal(documents, 1);
   } finally {
