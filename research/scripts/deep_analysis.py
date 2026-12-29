@@ -29,7 +29,6 @@ ACE_SETUP = {
     'Shell Smash', 'Coil', 'Shift Gear', 'Agility', 'Work Up', 'Belly Drum', 'Curse',
     'Hone Claws', 'Power-Up Punch', 'Flame Charge', 'Growth', 'Geomancy',
 }
-STAB_OR_COVERAGE_FILLER = {'Protect', 'Detect', 'Substitute', 'Recover', 'Roost', 'Synthesis', 'Slack Off', 'Rest'}
 
 
 def main():

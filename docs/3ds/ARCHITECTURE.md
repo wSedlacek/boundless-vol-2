@@ -352,7 +352,7 @@ Makefile                 make bootstrap | make resident | make 3ds-elf | make ga
   common.mk              Shared devkitARM GCC and host compiler flags
   game/
     resident/            Default resident PICA200 pipeline (main_3ds.c, port_compose_pica.c, port_gx3d_pica.c, port_fmv.c)
-    app/                 Start-up, OSD and ROM picker; the rest is an unbuilt upstream import
+    app/                 Start-up, OSD and ROM picker
     cia/                 Standalone CIA RSF templates, title metadata, icon/banner helpers
     forwarder/           Optional .3dsx HOME Menu forwarder
   nitro/                 Byte-checked DS hardware layer, N7_* ARM7 sound driver, DS-exact 2D drawer, 3D geometry engine

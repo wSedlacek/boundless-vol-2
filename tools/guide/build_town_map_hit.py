@@ -121,7 +121,6 @@ FILL_COLORS = {
     "square": {(0, 132, 66)},
 }
 RING_R = {"city": 6.4, "small": 4.4}  # outer ring radius from the fill centroid (measured)
-SQUARE_FRAME = {(148, 198, 33), (74, 165, 49)}
 ROUTE_DIST = 3.2  # px from the traced polyline that still belongs to the route
 HIT_RADIUS = 5  # touch-friendly dilation around every feature (native px)
 SQUARE_ZONE = 2  # landmark squares / small circles win taps this far beyond their art, even over a route

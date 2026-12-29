@@ -55,10 +55,6 @@ def inverse(m):
     return [row[n:] for row in a]
 
 
-def solve(m, v):
-    return apply(inverse(m), v)
-
-
 def diag(values):
     n = len(values)
     return [[values[i] if i == j else 0.0 for j in range(n)] for i in range(n)]

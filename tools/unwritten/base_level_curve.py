@@ -95,13 +95,6 @@ class ExpModel:
             return self.growth_total(species, 100, form)
         return self.growth_total(species, cap + 1, form) - 1
 
-    def add_exp(self, species: str, exp: int, gain: int, cap: int, form: int = 0) -> tuple[int, int]:
-        if cap < 100:
-            exp = min(exp + gain, self.edge_exp(species, cap, form))
-        else:
-            exp += gain
-        return exp, self.level_from_exp(species, exp, cap, form)
-
     def level_from_exp(self, species: str, exp: int, cap: int, form: int = 0) -> int:
         return bisect_right(self._curve(species, form), exp, 2, max(2, min(cap, 100) + 1)) - 1
 
@@ -138,14 +131,6 @@ def window_key_of(trainer: dict, policy: dict) -> str | None:
             return '8b'
         return '8a'
     return str(split)
-
-
-def window_of(trainer: dict, policy: dict) -> int | None:
-    override = policy.get('access_splits', {}).get(str(trainer['id']))
-    if override is not None:
-        return int(override)
-    split = trainer.get('split')
-    return None if split is None else int(split)
 
 
 def ace_of(trainer: dict) -> int:

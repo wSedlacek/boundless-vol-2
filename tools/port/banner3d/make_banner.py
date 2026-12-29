@@ -19,7 +19,6 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-import io
 import json
 import os
 import struct
@@ -89,19 +88,6 @@ def kyurem_from_archive(archive: bytes, tag: str):
     if nsbmd[:4] != b"BMD0" or nsbca[:4] != b"BCA0":
         raise ValueError("the title screen's archive doesn't hold Kyurem where expected")
     return tag, nsbmd, nsbca, (model_id, anim_id)
-
-
-def kyurem_from_rom(rom_bytes: bytes, which: str | None = None):
-    """(tag, model, animation) of the ROM's version's Kyurem (or which)."""
-    import rom
-
-    game = rom.game(rom_bytes)
-    if game is None:
-        raise ValueError("this isn't a Pokemon Black 2 or White 2 ROM")
-    tag = which or ("black" if game == "black2" else "white")
-    archive = rom.file(rom_bytes, TITLE_ARCHIVE)
-    tag, nsbmd, nsbca, _members = kyurem_from_archive(archive, tag)
-    return tag, nsbmd, nsbca
 
 
 def make_bnr_from_archive(
@@ -271,55 +257,6 @@ def make_bnr_from_archive(
     if y_scene is not None:
         meta["y_scene_sha256"] = y_banner.SCENE_SHA256
     return tag, banner_bytes, meta
-
-
-def make_bnr(
-    rom_bytes: bytes,
-    which: str | None = None,
-    keep: str | None = None,
-    chime_path: str | os.PathLike | None = None,
-    title_art: str | os.PathLike | None = None,
-    no_chime: bool = False,
-):
-    """The .bnr's bytes (and the CGFX's size), matching upstream make_bnr()."""
-    import rom
-    import title_audio
-
-    game = rom.game(rom_bytes)
-    if game is None:
-        raise ValueError("this isn't a Pokemon Black 2 or White 2 ROM")
-    tag = which or ("black" if game == "black2" else "white")
-    archive = rom.file(rom_bytes, TITLE_ARCHIVE)
-    logo_archive = None
-    if title_art is None:
-        try:
-            logo_archive = rom.file(rom_bytes, TITLE_LOGO_ARCHIVE)
-        except ValueError:
-            logo_archive = None
-    chime_samples = None
-    chime_rate = None
-    if chime_path is None and not no_chime:
-        try:
-            stream = io.BytesIO(rom_bytes)
-            sdat_off, sdat_sz = rom.file_span(stream, title_audio.TITLE_SDAT_PATH)
-            chime_samples, chime_rate = title_audio.extract_title_chime_stereo_from_sdat_stream(
-                stream, sdat_off, sdat_sz
-            )
-        except ValueError:
-            chime_samples, chime_rate = None, None
-    tag, banner_bytes, meta = make_bnr_from_archive(
-        archive,
-        tag,
-        chime_path=chime_path,
-        chime_samples=chime_samples,
-        chime_rate=chime_rate,
-        chime_source="rom-sdat" if chime_samples is not None else None,
-        keep=keep,
-        source_kind="rom",
-        title_art=title_art,
-        title_logo_archive=logo_archive,
-    )
-    return tag, banner_bytes, meta["cgfx_bytes"]
 
 
 def main():

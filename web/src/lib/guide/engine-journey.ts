@@ -115,11 +115,6 @@ export function closeAllTopMenus(exceptId?: string): void {
   });
 }
 
-export function toggleRefMenu(ev?: Event): void {
-  ev?.stopPropagation();
-  appState.refOpen = !appState.refOpen;
-}
-
 export function createJourneyController(ctx: GuideEngineContext): JourneyController {
   const sstate = ctx.scrollState;
   function toggleTopMenu(wrapId: string, ev?: Event): void {

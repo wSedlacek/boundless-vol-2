@@ -10,7 +10,6 @@ import type {
   UnwrittenAct3Stage,
   UnwrittenAct3TimelineItem,
 } from './unwritten-act3';
-import type { ActThreeStop } from './act-three-index';
 
 export interface SinnohBossSummary {
   readonly order: number;
@@ -1312,15 +1311,3 @@ export const SINNOH_CHAPTER_BY_ID: ReadonlyMap<string, UnwrittenAct3ChapterSpec>
 );
 
 indexRegionalBlocks(UNWRITTEN_SINNOH_CHAPTERS);
-
-export const SINNOH_CHAPTER_STOPS: ReadonlyArray<ActThreeStop> = UNWRITTEN_SINNOH_CHAPTERS.flatMap((ch) =>
-  ch.items.flatMap((item): ActThreeStop[] => {
-    if (item.kind === 'boss') {
-      return [{ id: item.meta.anchorId, label: item.meta.displayName, isBoss: true }];
-    }
-    if (item.kind === 'stage') {
-      return [{ id: item.id, label: item.stage.location, isBoss: false }];
-    }
-    return [];
-  }),
-);

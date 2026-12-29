@@ -389,25 +389,6 @@ static inline uint32_t bb2_jukebox_track_category(uint32_t idx) {
     return 0u;
 }
 
-static inline char bb2_jukebox_ascii_lower(char c) {
-    return (c >= 'A' && c <= 'Z') ? (char)(c + 32) : c;
-}
-
-/* Case-insensitive substring search (empty query matches everything). */
-static inline int bb2_jukebox_name_matches(const char *name, const char *query) {
-    if (!query || query[0] == '\0') return 1;
-    for (const char *p = name; *p != '\0'; ++p) {
-        const char *a = p;
-        const char *b = query;
-        while (*a != '\0' && *b != '\0' && bb2_jukebox_ascii_lower(*a) == bb2_jukebox_ascii_lower(*b)) {
-            ++a;
-            ++b;
-        }
-        if (*b == '\0') return 1;
-    }
-    return 0;
-}
-
 #else
 
 static inline uint16_t bb2_jukebox_sanitize_id(uint16_t raw_id) {

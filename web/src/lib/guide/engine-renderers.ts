@@ -6,7 +6,6 @@ import { getScaledMon } from './trainer-scaling';
 export { getScaledMon } from './trainer-scaling';
 import { battleMon, battleTrainer } from './battle-records';
 import { normalizeKey } from '../text-utils';
-import { scrollBehavior } from '../guide-motion';
 import { clearCachedShellAndReload } from '../lazy-recovery';
 import { resolveRouteGate, resolveRouteGatePin } from '../route-gates';
 import { warpAngle, warpLabel } from '../warp-label';
@@ -694,16 +693,6 @@ export function _resetModalScroll(gm: Element | null, gmBody: Element | null, ta
       });
     }
   }
-}
-
-export function scrollFormBar(btn: Element | null | undefined, dir: number): void {
-  const bar = btn?.closest('.dex-form-bar');
-  const trk = bar?.querySelector('.dex-form-track');
-  if (!trk) {
-    return;
-  }
-  const step = Math.max(160, Math.round(trk.clientWidth * 0.65));
-  trk.scrollBy({ left: dir * step, behavior: scrollBehavior() });
 }
 
 export function _setScrollEdgeAttr(node: Element | null | undefined, k: string, on: boolean): void {

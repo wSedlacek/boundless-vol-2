@@ -4304,7 +4304,7 @@ class _GuideBuilder:
         for _le_c in self.legend_entries:
             _leg_sf_counts[(int(_le_c['rom_species']), int(_le_c['fm']))] += 1
         self.legend_rows = []
-        for leg_i, le in enumerate(self.legend_entries):
+        for le in self.legend_entries:
             personal_index_l = personal_index_for(self.n016_rx, le['rom_species'], le['fm'])
             pr_l = read_personal(bytes(self.n016_rx.files[personal_index_l])) if personal_index_l < len(self.n016_rx.files) else read_personal(bytes(self.n016_rx.files[le['rom_species']]))
             t_html = self.type_badge_img(TYPES[pr_l['type1']]) + ('' if pr_l['type1'] == pr_l['type2'] else ' ' + self.type_badge_img(TYPES[pr_l['type2']]))
@@ -7827,152 +7827,151 @@ class _GuideBuilder:
         )
 
     def _build_gift_parts(self, g: dict) -> dict:
-        if True:
-            rom_species, fm = g['rom_species'], g['form']
-            shiny = bool(g.get('shiny'))
-            evo_rom_species, efm = g.get('evo_rom_species', rom_species), g.get('evo_fm', fm)
-            nm = self.lut.species_names[rom_species]
-            personal_index = personal_index_for(self.n016_rx, rom_species, fm)
-            pr = read_personal(bytes(self.n016_rx.files[personal_index]))
-            pb = read_personal(bytes(self.n016_bs.files[personal_index])) if personal_index < len(self.n016_bs.files) else pr
-            t_html = self.type_badge_img(TYPES[pr['type1']]) + ('' if pr['type1'] == pr['type2'] else ' ' + self.type_badge_img(TYPES[pr['type2']]))
-            abs_list = [self.lut.ability_names[pr[k]] if pr[k] < len(self.lut.ability_names) else '' for k in ('ability1', 'ability2', 'ability_hidden')]
-            def _ab_span(anm: str, is_ha: bool = False) -> str:
-                ak = html.escape(norm_key(anm))
-                if is_ha:
-                    return f' · <span class="clk-inline" data-ab-link="{ak}" style="color:#7c3aed;font-weight:700">HA: {html.escape(anm)}</span>'
-                return f'<b class="clk-inline" data-ab-link="{ak}">{html.escape(anm)}</b>'
-            ab_str = _ab_span(abs_list[0])
-            if abs_list[1] and abs_list[1] != abs_list[0] and abs_list[1] != '--':
-                ab_str += ' / ' + _ab_span(abs_list[1])
-            if abs_list[2] and abs_list[2] != '--':
-                ab_str += _ab_span(abs_list[2], True)
-            bst_d = pr['bst'] - pb['bst']
-            bst_str = f'{pb["bst"]} → <b>{pr["bst"]}</b> ({bst_d:+d})' if bst_d else f'<b>{pr["bst"]}</b>'
+        rom_species, fm = g['rom_species'], g['form']
+        shiny = bool(g.get('shiny'))
+        evo_rom_species, efm = g.get('evo_rom_species', rom_species), g.get('evo_fm', fm)
+        nm = self.lut.species_names[rom_species]
+        personal_index = personal_index_for(self.n016_rx, rom_species, fm)
+        pr = read_personal(bytes(self.n016_rx.files[personal_index]))
+        pb = read_personal(bytes(self.n016_bs.files[personal_index])) if personal_index < len(self.n016_bs.files) else pr
+        t_html = self.type_badge_img(TYPES[pr['type1']]) + ('' if pr['type1'] == pr['type2'] else ' ' + self.type_badge_img(TYPES[pr['type2']]))
+        abs_list = [self.lut.ability_names[pr[k]] if pr[k] < len(self.lut.ability_names) else '' for k in ('ability1', 'ability2', 'ability_hidden')]
+        def _ab_span(anm: str, is_ha: bool = False) -> str:
+            ak = html.escape(norm_key(anm))
+            if is_ha:
+                return f' · <span class="clk-inline" data-ab-link="{ak}" style="color:#7c3aed;font-weight:700">HA: {html.escape(anm)}</span>'
+            return f'<b class="clk-inline" data-ab-link="{ak}">{html.escape(anm)}</b>'
+        ab_str = _ab_span(abs_list[0])
+        if abs_list[1] and abs_list[1] != abs_list[0] and abs_list[1] != '--':
+            ab_str += ' / ' + _ab_span(abs_list[1])
+        if abs_list[2] and abs_list[2] != '--':
+            ab_str += _ab_span(abs_list[2], True)
+        bst_d = pr['bst'] - pb['bst']
+        bst_str = f'{pb["bst"]} → <b>{pr["bst"]}</b> ({bst_d:+d})' if bst_d else f'<b>{pr["bst"]}</b>'
 
-            # Build-time ROM safeguard: verify any cross-species evo_rom_species actually evolves in a/0/1/9!
-            if evo_rom_species != rom_species and personal_index < len(self.n019_rx.files):
-                _raw_ev = bytes(self.n019_rx.files[personal_index])
-                _has_rom_evo = any(
-                    struct.unpack_from('<HHH', _raw_ev, _off)[0] != 0
-                    for _off in range(0, len(_raw_ev) - 5, 6)
-                )
-                assert _has_rom_evo, (
-                    f"Gift spotlight {nm} (rom_species={rom_species}, form={fm}, personal_index={personal_index}) cannot evolve in ROM a/0/1/9, "
-                    f"but specifies evo_rom_species={evo_rom_species}!"
-                )
+        # Build-time ROM safeguard: verify any cross-species evo_rom_species actually evolves in a/0/1/9!
+        if evo_rom_species != rom_species and personal_index < len(self.n019_rx.files):
+            _raw_ev = bytes(self.n019_rx.files[personal_index])
+            _has_rom_evo = any(
+                struct.unpack_from('<HHH', _raw_ev, _off)[0] != 0
+                for _off in range(0, len(_raw_ev) - 5, 6)
+            )
+            assert _has_rom_evo, (
+                f"Gift spotlight {nm} (rom_species={rom_species}, form={fm}, personal_index={personal_index}) cannot evolve in ROM a/0/1/9, "
+                f"but specifies evo_rom_species={evo_rom_species}!"
+            )
 
-            evo_card, mega_note, has_mega = self._gift_evolutions(_ab_span, efm, evo_rom_species, fm, g, rom_species, shiny)
-            # Live compiled level-up learnset from a/0/1/8 (use final evo if gift is Lv 1/5/10 and evolves, else gift form)
-            ls_personal_index = personal_index_for(self.n016_rx, evo_rom_species, efm) if (evo_rom_species != rom_species and g['level'] <= 40) else personal_index
-            ls_owner = self._form_disp_name(evo_rom_species, self.lut.species_names[evo_rom_species], efm) if ls_personal_index != personal_index else self._form_disp_name(rom_species, nm, fm)
-            ls_rows = []
-            if ls_personal_index < len(self.n018_rx.files):
-                raw_ls = bytes(self.n018_rx.files[ls_personal_index])
-                base_mids = set()
-                if ls_personal_index < len(self.n018_bs.files):
-                    raw_bs = bytes(self.n018_bs.files[ls_personal_index])
-                    for off in range(0, len(raw_bs) - 3, 4):
-                        m_id, lv_m = struct.unpack_from('<HH', raw_bs, off)
-                        if m_id == 0xFFFF and lv_m == 0xFFFF: break
-                        base_mids.add(m_id)
-                for off in range(0, len(raw_ls) - 3, 4):
-                    m_id, lv_m = struct.unpack_from('<HH', raw_ls, off)
+        evo_card, mega_note, has_mega = self._gift_evolutions(_ab_span, efm, evo_rom_species, fm, g, rom_species, shiny)
+        # Live compiled level-up learnset from a/0/1/8 (use final evo if gift is Lv 1/5/10 and evolves, else gift form)
+        ls_personal_index = personal_index_for(self.n016_rx, evo_rom_species, efm) if (evo_rom_species != rom_species and g['level'] <= 40) else personal_index
+        ls_owner = self._form_disp_name(evo_rom_species, self.lut.species_names[evo_rom_species], efm) if ls_personal_index != personal_index else self._form_disp_name(rom_species, nm, fm)
+        ls_rows = []
+        if ls_personal_index < len(self.n018_rx.files):
+            raw_ls = bytes(self.n018_rx.files[ls_personal_index])
+            base_mids = set()
+            if ls_personal_index < len(self.n018_bs.files):
+                raw_bs = bytes(self.n018_bs.files[ls_personal_index])
+                for off in range(0, len(raw_bs) - 3, 4):
+                    m_id, lv_m = struct.unpack_from('<HH', raw_bs, off)
                     if m_id == 0xFFFF and lv_m == 0xFFFF: break
-                    if 0 < m_id < len(self.n021_rx.files) and m_id < len(self.lut.move_names):
-                        md = read_move(bytes(self.n021_rx.files[m_id]))
-                        lv_lbl = 'Evo' if lv_m == 0 else f'Lv {lv_m}'
-                        bp_s = _fmt_move_bp(md['power'], self.lut.move_names[m_id], md['category'])
-                        acc_s = f'{md["accuracy"]}%' if 1 <= md['accuracy'] <= 100 else '—'
-                        is_new = m_id not in base_mids
-                        star = '&nbsp;<span style="color:#d97706;font-weight:900">★</span>' if is_new else ''
-                        ls_rows.append(
-                            f'<tr class="clk-row {"ls-new" if is_new else ""}" data-move-link="{m_id}"><td><b>{lv_lbl}</b></td>'
-                            f'<td>{html.escape(self.lut.move_names[m_id])}{star}</td>'
-                            f'<td>{self.type_badge_img(TYPES[md["type"]], "t-img-sm")}</td>'
-                            f'<td>{self.cat_logo_img(md["category"], "cat-img-sm")}</td>'
-                            f'<td>{bp_s}</td><td>{acc_s}</td></tr>'
-                        )
+                    base_mids.add(m_id)
+            for off in range(0, len(raw_ls) - 3, 4):
+                m_id, lv_m = struct.unpack_from('<HH', raw_ls, off)
+                if m_id == 0xFFFF and lv_m == 0xFFFF: break
+                if 0 < m_id < len(self.n021_rx.files) and m_id < len(self.lut.move_names):
+                    md = read_move(bytes(self.n021_rx.files[m_id]))
+                    lv_lbl = 'Evo' if lv_m == 0 else f'Lv {lv_m}'
+                    bp_s = _fmt_move_bp(md['power'], self.lut.move_names[m_id], md['category'])
+                    acc_s = f'{md["accuracy"]}%' if 1 <= md['accuracy'] <= 100 else '—'
+                    is_new = m_id not in base_mids
+                    star = '&nbsp;<span style="color:#d97706;font-weight:900">★</span>' if is_new else ''
+                    ls_rows.append(
+                        f'<tr class="clk-row {"ls-new" if is_new else ""}" data-move-link="{m_id}"><td><b>{lv_lbl}</b></td>'
+                        f'<td>{html.escape(self.lut.move_names[m_id])}{star}</td>'
+                        f'<td>{self.type_badge_img(TYPES[md["type"]], "t-img-sm")}</td>'
+                        f'<td>{self.cat_logo_img(md["category"], "cat-img-sm")}</td>'
+                        f'<td>{bp_s}</td><td>{acc_s}</td></tr>'
+                    )
 
-            lv_badge = 'Egg · Lv 1' if g['level'] == 1 and rom_species == 490 else f'Lv {g["level"]}'
-            g_trk = g.get('track') or f'gift:{rom_species}_{fm}_{norm_key(g["badge"])}'
-            also_keys = [key for key in (f'mon:{personal_index}',) if key != g_trk]
-            if rom_species == 443 and 'Dratini' in g.get('headline', ''):
-                also_keys.append(f'mon:{personal_index_for(self.n016_rx, 147, 0)}')
-            evo_nm_short = self._form_disp_name(evo_rom_species, self.lut.species_names[evo_rom_species], efm)
-            epr_short = read_personal(bytes(self.n016_rx.files[personal_index_for(self.n016_rx, evo_rom_species, efm)]))
-            evo_t_sm = self.type_badge_img(TYPES[epr_short['type1']], 't-img-sm') + (
-                '' if epr_short['type1'] == epr_short['type2'] else ' ' + self.type_badge_img(TYPES[epr_short['type2']], 't-img-sm')
+        lv_badge = 'Egg · Lv 1' if g['level'] == 1 and rom_species == 490 else f'Lv {g["level"]}'
+        g_trk = g.get('track') or f'gift:{rom_species}_{fm}_{norm_key(g["badge"])}'
+        also_keys = [key for key in (f'mon:{personal_index}',) if key != g_trk]
+        if rom_species == 443 and 'Dratini' in g.get('headline', ''):
+            also_keys.append(f'mon:{personal_index_for(self.n016_rx, 147, 0)}')
+        evo_nm_short = self._form_disp_name(evo_rom_species, self.lut.species_names[evo_rom_species], efm)
+        epr_short = read_personal(bytes(self.n016_rx.files[personal_index_for(self.n016_rx, evo_rom_species, efm)]))
+        evo_t_sm = self.type_badge_img(TYPES[epr_short['type1']], 't-img-sm') + (
+            '' if epr_short['type1'] == epr_short['type2'] else ' ' + self.type_badge_img(TYPES[epr_short['type2']], 't-img-sm')
+        )
+        has_evo = bool(evo_card or mega_note)
+        if g.get('auto'):
+            # Generated encounters have facts, but no authored strategy.
+            tips_inline = ''.join(
+                f'<p class="gp-tips-sum">{html.escape(fact)}</p>'
+                for fact in (g['availability'], g['nature']) if fact
             )
-            has_evo = bool(evo_card or mega_note)
-            if g.get('auto'):
-                # Generated encounters have facts, but no authored strategy.
-                tips_inline = ''.join(
-                    f'<p class="gp-tips-sum">{html.escape(fact)}</p>'
-                    for fact in (g['availability'], g['nature']) if fact
-                )
-                tips_footer = ''
-            elif has_evo:
-                tips_inline = ''
-                tips_footer = (
-                    f'<div class="gp-tips gp-tips-wide">'
-                    f'<div class="gp-subhdr"><span class="gp-subhdr-t">🧠 Build &amp; Strategy Tips</span></div>'
-                    f'<p class="gp-tips-sum">{self._fmt_prose(g["summary"])}</p>'
-                    f'<div class="gp-tip-grid">'
-                    f'<div class="gp-tip-col"><span class="gp-tip-lbl">Recommended Nature</span><p>{self._fmt_prose(g["nature"])}</p></div>'
-                    f'<div class="gp-tip-col"><span class="gp-tip-lbl">Ability &amp; Item Synergy</span><p>{self._fmt_prose(g["ability_tip"])}</p></div>'
-                    f'<div class="gp-tip-col"><span class="gp-tip-lbl">Key Upcoming Matchups</span><p>{self._fmt_prose(g["matchups"])}</p></div>'
-                    f'</div></div>'
-                )
-            else:
-                tips_inline = (
-                    f'<div class="gp-tips">'
-                    f'<div class="gp-subhdr"><span class="gp-subhdr-t">🧠 Build &amp; Strategy Tips</span></div>'
-                    f'<p class="gp-tips-sum">{self._fmt_prose(g["summary"])}</p>'
-                    f'<ul class="gp-tip-ul">'
-                    f'<li><b>Recommended Nature:</b> {self._fmt_prose(g["nature"])}</li>'
-                    f'<li><b>Ability &amp; Item Synergy:</b> {self._fmt_prose(g["ability_tip"])}</li>'
-                    f'<li><b>Key Upcoming Matchups:</b> {self._fmt_prose(g["matchups"])}</li>'
-                    f'</ul></div>'
-                )
-                tips_footer = ''
-            grid_html = (
-                f'<div class="gp-grid">'
-                f'<div class="gp-col-left">'
-                f'<div class="gp-hero clk-card" data-dex="{personal_index}">'
-                f'{self.mon_img_tag(nm, fm, "", "gp-hero-spr", self._form_disp_name(rom_species, nm, fm), shiny=shiny)}'
-                f'<div style="flex:1">'
-                f'<div class="gp-hero-nm">{html.escape(self._form_disp_name(rom_species, nm, fm))} <span class="gp-lv-pill">Lv {g["level"]}</span></div>'
-                f'<div style="margin:4px 0">{t_html}</div>'
-                f'<div class="gp-ab-line" style="margin-bottom:4px">{ab_str}</div>'
-                f'<div class="gp-bst-line">Base Stats · BST {bst_str}</div>'
+            tips_footer = ''
+        elif has_evo:
+            tips_inline = ''
+            tips_footer = (
+                f'<div class="gp-tips gp-tips-wide">'
+                f'<div class="gp-subhdr"><span class="gp-subhdr-t">🧠 Build &amp; Strategy Tips</span></div>'
+                f'<p class="gp-tips-sum">{self._fmt_prose(g["summary"])}</p>'
+                f'<div class="gp-tip-grid">'
+                f'<div class="gp-tip-col"><span class="gp-tip-lbl">Recommended Nature</span><p>{self._fmt_prose(g["nature"])}</p></div>'
+                f'<div class="gp-tip-col"><span class="gp-tip-lbl">Ability &amp; Item Synergy</span><p>{self._fmt_prose(g["ability_tip"])}</p></div>'
+                f'<div class="gp-tip-col"><span class="gp-tip-lbl">Key Upcoming Matchups</span><p>{self._fmt_prose(g["matchups"])}</p></div>'
                 f'</div></div>'
-                f'<div class="gp-sbox">{self._stat_bars_html(pr, pb)}</div>'
-                f'{evo_card}'
-                f'{mega_note}'
-                f'{tips_inline}'
-                f'</div>'
-                f'<div class="gp-col-right">'
-                f'<div class="gp-subhdr" title="Level-Up Moveset — {html.escape(ls_owner)} ({len(ls_rows)} Moves · ★ = New Move)">'
-                f'<span class="gp-subhdr-t">📖 Moveset — {html.escape(ls_owner)}</span>'
-                f'<span class="gp-subhdr-meta">{len(ls_rows)} · ★ New</span></div>'
-                f'<div class="gp-ls-shell"><div class="gp-ls-frame">'
-                f'<div class="ls-head-bar"><table class="ls-tbl ls-head-tbl"><thead><tr><th>Lv</th><th>Move</th><th>Type</th><th>Cat</th><th>BP</th><th>Acc</th></tr></thead></table></div>'
-                f'<div class="sc-shell sc-shell-flush gp-ls-sc"><div class="gp-ls-wrap sc-mask-y"><table class="ls-tbl">'
-                f'<tbody>{"".join(ls_rows)}</tbody></table></div></div></div></div>'
-                f'</div>'
-                f'{tips_footer}'
-                f'</div>'
             )
-            return {
-                'rom_species': rom_species, 'fm': fm, 'personal_index': personal_index, 'nm': nm,
-                'disp': self._form_disp_name(rom_species, nm, fm),
-                'evo_disp': evo_nm_short, 'evo_t_sm': evo_t_sm,
-                'has_mega': has_mega, 'level': g['level'],
-                'lv_badge': lv_badge, 'g_trk': g_trk,
-                'also_str': ','.join(also_keys), 'grid_html': grid_html,
-                'g': g,
-            }
+        else:
+            tips_inline = (
+                f'<div class="gp-tips">'
+                f'<div class="gp-subhdr"><span class="gp-subhdr-t">🧠 Build &amp; Strategy Tips</span></div>'
+                f'<p class="gp-tips-sum">{self._fmt_prose(g["summary"])}</p>'
+                f'<ul class="gp-tip-ul">'
+                f'<li><b>Recommended Nature:</b> {self._fmt_prose(g["nature"])}</li>'
+                f'<li><b>Ability &amp; Item Synergy:</b> {self._fmt_prose(g["ability_tip"])}</li>'
+                f'<li><b>Key Upcoming Matchups:</b> {self._fmt_prose(g["matchups"])}</li>'
+                f'</ul></div>'
+            )
+            tips_footer = ''
+        grid_html = (
+            f'<div class="gp-grid">'
+            f'<div class="gp-col-left">'
+            f'<div class="gp-hero clk-card" data-dex="{personal_index}">'
+            f'{self.mon_img_tag(nm, fm, "", "gp-hero-spr", self._form_disp_name(rom_species, nm, fm), shiny=shiny)}'
+            f'<div style="flex:1">'
+            f'<div class="gp-hero-nm">{html.escape(self._form_disp_name(rom_species, nm, fm))} <span class="gp-lv-pill">Lv {g["level"]}</span></div>'
+            f'<div style="margin:4px 0">{t_html}</div>'
+            f'<div class="gp-ab-line" style="margin-bottom:4px">{ab_str}</div>'
+            f'<div class="gp-bst-line">Base Stats · BST {bst_str}</div>'
+            f'</div></div>'
+            f'<div class="gp-sbox">{self._stat_bars_html(pr, pb)}</div>'
+            f'{evo_card}'
+            f'{mega_note}'
+            f'{tips_inline}'
+            f'</div>'
+            f'<div class="gp-col-right">'
+            f'<div class="gp-subhdr" title="Level-Up Moveset — {html.escape(ls_owner)} ({len(ls_rows)} Moves · ★ = New Move)">'
+            f'<span class="gp-subhdr-t">📖 Moveset — {html.escape(ls_owner)}</span>'
+            f'<span class="gp-subhdr-meta">{len(ls_rows)} · ★ New</span></div>'
+            f'<div class="gp-ls-shell"><div class="gp-ls-frame">'
+            f'<div class="ls-head-bar"><table class="ls-tbl ls-head-tbl"><thead><tr><th>Lv</th><th>Move</th><th>Type</th><th>Cat</th><th>BP</th><th>Acc</th></tr></thead></table></div>'
+            f'<div class="sc-shell sc-shell-flush gp-ls-sc"><div class="gp-ls-wrap sc-mask-y"><table class="ls-tbl">'
+            f'<tbody>{"".join(ls_rows)}</tbody></table></div></div></div></div>'
+            f'</div>'
+            f'{tips_footer}'
+            f'</div>'
+        )
+        return {
+            'rom_species': rom_species, 'fm': fm, 'personal_index': personal_index, 'nm': nm,
+            'disp': self._form_disp_name(rom_species, nm, fm),
+            'evo_disp': evo_nm_short, 'evo_t_sm': evo_t_sm,
+            'has_mega': has_mega, 'level': g['level'],
+            'lv_badge': lv_badge, 'g_trk': g_trk,
+            'also_str': ','.join(also_keys), 'grid_html': grid_html,
+            'g': g,
+        }
 
     def _gift_evolutions(self, _ab_span, efm, evo_rom_species, fm, g, rom_species, shiny):
         # Final Evolution, Branched Evolution & Switchable Form Preview Card (live compiled ROM stats!)
@@ -8804,21 +8803,6 @@ class _GuideBuilder:
         if not t_objs:
             return ''
 
-        def _short_trainer_cap(t_rec: dict) -> str:
-            _tid_c = int(t_rec['id'])
-            raw_p = (self.rom_tr_nms[_tid_c] if _tid_c < len(self.rom_tr_nms) else '').strip()
-            raw_p = re.sub(r'[⑭⑮♂♀⒆⒇]+', '', raw_p).strip()
-            if raw_p and raw_p not in ('-', '---', '???'):
-                # Collapse accidental duplicate words like "Wattson Wattson"
-                parts = raw_p.split()
-                if len(parts) == 2 and parts[0].lower() == parts[1].lower():
-                    return parts[0]
-                return raw_p
-            s = re.sub(r'\s*\([^)]*\)\s*$', '', str(t_rec.get('name') or f'Trainer #{_tid_c}')).strip()
-            s = re.sub(r'[⑭⑮♂♀⒆⒇]+', '', s).strip()
-            parts = s.split()
-            return parts[-1] if parts else s
-
         # Collect up to 4 canonical opponent portraits for the mini-boss hero box
         # (collapsing starter/same-character variants while keeping distinct teammates like Kimono Girls/Battle Co)
         seen_mb_keys: set[str] = set()
@@ -9161,13 +9145,6 @@ class _GuideBuilder:
             parts.append(f'<div class="atlas-stack">{post_maps_html}</div>')
         parts.extend(self._weave_story_beats(pg_stages, pg_dossiers, pg_encs, pg_gifts, tips=pg_tips, events=pg_events, unattached_gifts_first=False))
         return f'<div class="ch-tail-beats">{"".join(parts)}</div>'
-
-    def render_route_trainers_panel(self, chapter_id: str, trainers: list[dict], title: str) -> str:
-        if not trainers:
-            return ''
-        trainers_sorted = sorted(trainers, key=lambda t: (max(p['level'] for p in t['pokemon']), int(t['id'])))
-        _panel_loc = f'{self._cur_ch_ctx["lbl"]} · Sub-Area / Interior' if self._cur_ch_ctx.get('lbl') else title
-        return self.render_trainer_panel(chapter_id, title, trainers_sorted, _panel_loc)
 
     def render_trainer_panel(self, chapter_id: str, title: str, trainers: list[dict], location: str, *, interior=False) -> str:
         prefix = '' if interior else '📋 '

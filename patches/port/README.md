@@ -29,8 +29,7 @@ belongs to exactly one feature patch.
    geometry and lifecycle tracking, periodic BG extension, touch coordinate mapping, and zero-ROM-pixel built-in Unova
    habitat map wideart.
 6. **`0006-single-edition-app-start.patch`** (`port/game/app/start.c`) — Opens only the pack of the edition the program was
-   built for. The resident program links `start`, `port_osd` and `port_rompick` from `port/game/app/`; the rest of that
-   directory is an unbuilt upstream import.
+   built for. The resident program imports only `start`, `port_osd`, `port_rompick` and their headers from `port/game/app/`.
 7. **`0007-resident-capture-and-lifecycle.patch`** (`port/game/resident/{capture_arith,capture_contract,vram_owner,soft_reset_shutdown}.[ch]`,
    `resident_bw2.h`, `nitro_port_lowermenu.h`, `gx3d_passthrough.v.pica`) — GPU display capture arithmetic & ownership
    contracts, VRAM owner tracker, 7-subsystem soft-reset shutdown contract, BW2 bridge header, and PICA200 vertex shader.
