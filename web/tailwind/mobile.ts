@@ -462,7 +462,7 @@ export default [
       ],
       [
         '.ls-tbl:not(.ls-tbl-mvs) th:nth-child(7), .ls-tbl:not(.ls-tbl-mvs) td:nth-child(7)',
-        'w-[26px]! min-w-[26px]! pr-[5px] text-right tabular-nums overflow-visible text-clip',
+        'w-[38px]! min-w-[38px]! pr-[17px] text-right tabular-nums overflow-visible text-clip',
       ],
       [
         '.ls-tbl.ls-tbl-mvs th:nth-child(2), .ls-tbl.ls-tbl-mvs td:nth-child(2)',
@@ -482,7 +482,7 @@ export default [
       ],
       [
         '.ls-tbl.ls-tbl-mvs th:nth-child(6), .ls-tbl.ls-tbl-mvs td:nth-child(6)',
-        'w-[26px]! min-w-[26px]! pr-[5px] text-right tabular-nums overflow-visible text-clip',
+        'w-[38px]! min-w-[38px]! pr-[17px] text-right tabular-nums overflow-visible text-clip',
       ],
 
       // Appendix A (#tm-tbl) & Appendix D (#mv-tbl) -> Clean Zero-Scroll Mobile Cards

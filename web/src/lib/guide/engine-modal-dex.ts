@@ -773,14 +773,12 @@ export function createModalDexController(ctx: GuideEngineContext): Omit<ModalDex
       lsList
         .map((x) => {
           const lvNum = x[0] ?? 0;
-          let lv = `Lv&nbsp;${lvNum}`;
-          if (lvNum === 0) {
-            lv = 'Evo';
-          } else if (lvNum === 1) {
-            lv = 'Lv&nbsp;1';
-          }
           const old = x[3];
-          const source = old === undefined ? lv : `${old ? `Lv&nbsp;${old}` : 'Evo'} ${bstArrowHtml} ${lv}`;
+          const lv = lvNum ? `Lv&nbsp;${lvNum}` : 'Evo';
+          const source =
+            old === undefined
+              ? lv
+              : `${old || 'Evo'}<span class="sr-only"> &rarr; </span>${bstArrowHtml}${lvNum || 'Evo'}`;
           const label = x[2] || old !== undefined ? `<strong class="text-primary">${source}</strong>` : source;
           return _fmtMoveRow(label, x[1] ?? 0, x[2]);
         })
