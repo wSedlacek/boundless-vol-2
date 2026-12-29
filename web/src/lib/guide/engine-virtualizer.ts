@@ -1288,7 +1288,6 @@ export function createVirtualizerController(ctx: GuideEngineContext): Virtualize
       htmlStr.includes('Ultra Space') ||
       htmlStr.includes('Galarian Moltres') ||
       htmlStr.includes('Iron Leaves') ||
-      htmlStr.includes('Boundless Black 2 Vol. II') ||
       htmlStr.includes('zone-427') ||
       htmlStr.includes('Johto Ferry') ||
       htmlStr.includes('post-Champ Unova rematches') ||

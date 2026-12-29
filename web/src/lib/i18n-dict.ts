@@ -532,12 +532,6 @@ export const PHRASE_DICT: Record<string, LangRow> = {
     es: 'ROM verificada · añade el parche BB2',
     ja: 'ROM検証済 · BB2パッチを追加',
   },
-  'level 1 · main vol. ii (no 3d backgrounds)': {
-    fr: 'Niveau 1 · Unwritten principal (Sans fonds 3D)',
-    it: 'Livello 1 · Unwritten principale (Senza sfondi 3D)',
-    es: 'Nivel 1 · Unwritten principal (Sin fondos 3D)',
-    ja: 'レベル1 · メインUnwritten (3D背景なし)',
-  },
   'level 2 · full build + 3d backgrounds': {
     fr: 'Niveau 2 · Version complète + Fonds 3D',
     it: 'Livello 2 · Build completa + Sfondi 3D',
@@ -624,24 +618,12 @@ export const PHRASE_DICT: Record<string, LangRow> = {
     es: 'Parche BB2 v1.1.0',
     ja: 'BB2 v1.1.0 パッチ',
   },
-  '+ vol. ii delta': {
-    fr: '+ Delta Unwritten',
-    it: '+ Delta Unwritten',
-    es: '+ Delta Unwritten',
-    ja: '+ Unwritten差分',
-  },
   'no-3d build': { fr: 'Build sans 3D', it: 'Build senza 3D', es: 'Build sin 3D', ja: '3Dなしビルド' },
   '3-way merge delta': {
     fr: 'Delta fusion 3 voies',
     it: 'Delta merge 3 vie',
     es: 'Delta fusión 3 vías',
     ja: '3ウェイ統合差分',
-  },
-  'full vol. ii + 3d bgs': {
-    fr: 'Unwritten complet + Fonds 3D',
-    it: 'Unwritten completo + Sfondi 3D',
-    es: 'Unwritten completo + Fondos 3D',
-    ja: '完全版Unwritten + 3D背景',
   },
   'use custom local patch →': {
     fr: 'Utiliser un patch local →',

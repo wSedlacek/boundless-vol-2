@@ -1,6 +1,6 @@
 """Trainer Profile, 3DS C-Gear LiveSync, Save File Reader, Team Coverage, 40-Box PC Inspector,
 Gen 5 Damage Calculator, Shiny Hunt Tracker, Companion Tools & Reference Parity module
-for the Boundless Black 2 Vol. II Official Strategy Guide.
+for the Pokémon Unwritten Official Strategy Guide.
 """
 from __future__ import annotations
 
@@ -290,7 +290,7 @@ def build_profile_datasets(
     # 4. Ability ID -> Name list
     pf_abilities = [(nm or '').strip() for nm in lut.ability_names]
 
-    # 5. Wild Held Items Reference Table (compiled live from a/0/1/6 + Vol. II wild encounters!)
+    # 5. Wild Held Items Reference Table (compiled live from a/0/1/6 + Unwritten wild encounters!)
     wh_by_item: dict[int, list[tuple[int, int, str, int, list[tuple[str, str]]]]] = defaultdict(list)
     for r in dex_json_records:
         if r['f'] != 0 or r['m']:
@@ -351,7 +351,7 @@ def build_profile_datasets(
     wild_held_html = (
         f'<div class="ref-parity-card" id="app-wild-held">'
         f'<div class="rp-hdr"><div><h3>🎒 Farmable Wild Held Items ({len(wh_rows_html)} Items)</h3>'
-        f'<p>Compiled directly from Vol. II wild encounters &amp; species drop slots. Lead with <b>Compound Eyes</b> (raises 50%→60%, 5%→20%) + <b>Thief</b> / <b>Covet</b> / <b>Frisk</b>.</p></div>'
+        f'<p>Compiled directly from Unwritten wild encounters &amp; species drop slots. Lead with <b>Compound Eyes</b> (raises 50%→60%, 5%→20%) + <b>Thief</b> / <b>Covet</b> / <b>Frisk</b>.</p></div>'
         f'<input type="search" class="rp-search" placeholder="Filter item or Pokémon..." oninput="filterWildHeld(this.value)"></div>'
         f'<div class="tbl-scroll"><table class="data-tbl wh-tbl"><thead><tr><th>Item</th><th>Wild Holders, Drop Rate &amp; Sample Routes</th></tr></thead>'
         f'<tbody id="wh-tbody">{"".join(wh_rows_html)}</tbody></table></div></div>'

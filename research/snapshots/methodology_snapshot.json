@@ -66,7 +66,7 @@
     "sample": "2f0caa5f35c5d8aafb6016a77e02cfbb9c28454f6a4bbfa51617cb2b0858a089"
   },
   "vol2": {
-    "name": "Vol. II & Unwritten · Gen I–V",
+    "name": "Unwritten · Gen I–V",
     "count": 597,
     "mean": 36.1,
     "median": 37,
@@ -212,7 +212,7 @@
   },
   "routes": [
     {
-      "name": "Vol. II · Normal",
+      "name": "Unwritten base · Normal",
       "values": [
         974,
         2.57,
@@ -224,7 +224,7 @@
       ]
     },
     {
-      "name": "Vol. II · Challenge",
+      "name": "Unwritten base · Challenge",
       "values": [
         974,
         2.57,
@@ -394,7 +394,7 @@
   ],
   "bosses": [
     {
-      "name": "Vol. II · Normal",
+      "name": "Unwritten base · Normal",
       "values": [
         4.8,
         97.3,
@@ -406,7 +406,7 @@
       ]
     },
     {
-      "name": "Vol. II · Challenge",
+      "name": "Unwritten base · Challenge",
       "values": [
         4.9,
         98.4,

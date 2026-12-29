@@ -18,7 +18,7 @@
       order: [0, 1, 4, 5, 2, 3, 6],
       columns: ['Party size', 'Held item', 'Priority', 'Pivot', 'Offense', 'Survival', 'Speed control'],
 
-      note: 'Each of Unwritten’s 62 milestones contributes one primary party, using its Challenge version when present. Unwritten spans all 76 trilogy milestones (14 in Act I plus 62 across Acts II & III). A partner, follow-up or alternate starter team gets no extra vote. The other studies count their own milestone records.',
+      note: 'Each of the 62 milestones in the Unwritten base contributes one primary party, using its Challenge version when present. Unwritten spans all 76 trilogy milestones (14 in Act I plus 62 across Acts II & III). A partner, follow-up or alternate starter team gets no extra vote. The other studies count their own milestone records.',
     },
   ] as const;
   let panel = $state(0);
@@ -66,9 +66,10 @@
   <p class="max-w-3xl">
     We compared 21 ROM hacks across eight generations to see which games put their longest fights on routes and which
     saved them for major opponents. On Challenge, the average route team falls from <span>{data.vol1.routes[1]}</span>
-    Pokémon in Base to <span>{data.routes[1]!.values[1]}</span> in Pokémon Unwritten. At major battles, the share of
-    opposing Pokémon holding an item rises from
-    <span>{data.vol1.modes.Challenge.bosses[1]}</span>% to <span>{data.bosses[1]!.values[1]}</span>% in Unwritten and
+    Pokémon in Boundless Black 2 to <span>{data.routes[1]!.values[1]}</span> in the Unwritten base. At major battles,
+    the share of opposing Pokémon holding an item rises from
+    <span>{data.vol1.modes.Challenge.bosses[1]}</span>% to <span>{data.bosses[1]!.values[1]}</span>% in the Unwritten
+    base and
     <span>{data.bosses[3]!.values[1]}</span>% across Unwritten’s <span>{data.unwritten.milestones}</span> trilogy
     milestones, while Unwritten also raises route held-item coverage to <span>{data.routes[3]!.values[2]}</span>%
     without inflating route party size.
@@ -157,7 +158,7 @@
           {@const values = row.sets[panel]}
           <tr
             class={[
-              row.name.startsWith('Vol. II ·') || (row.name.startsWith('Unwritten ·') && 'ours'),
+              (row.name.startsWith('Unwritten base ·') || row.name.startsWith('Unwritten ·')) && 'ours',
               row.name.startsWith('Unwritten ·') && 'unwritten',
               row.name.startsWith('Boundless Black 2 ·') && 'baseline',
             ]}

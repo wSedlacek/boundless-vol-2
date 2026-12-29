@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the Ultimate Boundless Black 2 Vol. II Official Two-Volume Strategy Guide.
+"""Build the Ultimate Pokémon Unwritten Official Two-Volume Strategy Guide.
 
 Volume 1: Deluxe Walkthrough & Reference Manual
   - Collector's Cover + Print-Style Table of Contents + Interactive In-Game Unova Map (a/0/8/4)
@@ -23,7 +23,7 @@ Volume 1: Deluxe Walkthrough & Reference Manual
 Volume 2: National Pokédex Companion (All 1,062+ Playable Species & Alternate Forms)
   - Real in-game Gen 1-5 96x96 battle sprites decoded directly from a/0/0/4 (+ crisp Gen 6-9/Form art)
   - Live search by Name / Type / Ability / Move / Catch Zone + quick filters
-  - Expandable full datasheet for every Pokémon: Base->Vol. II stats & bars, retypes, abilities,
+  - Expandable full datasheet for every Pokémon: Base->Unwritten stats & bars, retypes, abilities,
     complete compiled Evolution Chain (a/0/1/9), exact Wild & Grotto catch locations across all
     seasons, COMPLETE compiled level-up learnset (a/0/1/8), and COMPLETE TM01-TM125 compatibility
     (a/0/1/6 + a/0/2/5[1535] TML1).
@@ -1815,7 +1815,7 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
         except Exception:
             return 0
 
-    print('[3/6] Loading Vol. II JSON datasets & compiling TM/Learnset/Evolution tables...')
+    print('[3/6] Loading Unwritten JSON datasets & compiling TM/Learnset/Evolution tables...')
     enc_all = json.load(open(REPO / 'data/unwritten/base/encounters.json'))['locations']
     from tools.guide.campaign_facts import specialist_note, wild_grass
     meltan_area, meltan_hint, meltan_level = wild_grass(enc_all, 'Meltan')
@@ -11569,7 +11569,7 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
     topbar_html = f'''<nav class="topbar" id="guide-topbar">
   <div class="topbar-row1">
     <div class="topbar-left">
-      <a href="/" class="topbar-brand" title="Back to Top of Strategy Guide">📘 <span>BB2 Vol. II</span><span class="topbar-brand-full"> · Strategy Guide</span></a>
+      <a href="/" class="topbar-brand" title="Back to Top of Strategy Guide">📘 <span>Unwritten</span><span class="topbar-brand-full"> · Strategy Guide</span></a>
       <span class="topbar-now" id="hdr-now" title="Current Section in Guide">
         <span class="topbar-now-dot" id="hdr-now-dot"></span>
         <span class="topbar-now-txt" id="hdr-now-txt">Map &amp; Contents</span>
@@ -11690,7 +11690,7 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
     min_counters = min(len(battle['intended_solutions']) for battle in curr_cfg)
     view_guide_inner = f'''<header class="cover">
   <div class="cover-badge">Collector’s Edition · Unova &amp; Johto</div>
-  <h1>Pokémon Boundless Black&nbsp;2&nbsp;Vol.&nbsp;II<br>Complete Official Strategy Guide</h1>
+  <h1>Pokémon Unwritten<br>Complete Official Strategy Guide</h1>
   <p class="cover-sub">
     Volume 1 Unova &amp; Johto Walkthrough and Volume 2 National Pokédex Companion, with an interactive Unova Region
     Map, 3D route and dungeon maps marking items and events, all 219 wild encounter tables across all 4 seasons,
@@ -11831,7 +11831,7 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
   <div class="sec-eyebrow">New-Player Quick Start · Controls, Menus &amp; Custom Features</div>
   <h2>Controls, Quick Menus, Bag &amp; In-Game Options</h2>
   <p class="ctl-lead">
-    Boundless Black 2 Vol. II keeps standard Nintendo DS controls and adds several built-in quality-of-life shortcuts. Here is what each button and menu setting does from the start of your save; major Key Items are covered in the chapters where you receive them.
+    Pokémon Unwritten keeps standard Nintendo DS controls and adds several built-in quality-of-life shortcuts. Here is what each button and menu setting does from the start of your save; major Key Items are covered in the chapters where you receive them.
   </p>
 
   <div class="ctl-grid">
@@ -11900,7 +11900,7 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
         <div class="opt-row"><span class="opt-name">Button Mode</span><span class="opt-desc"><b>Normal</b> or <b>L=A</b> (lets the left shoulder button act as <b>A</b>).</span></div>
       </div>
       <div class="opt-col opt-col-rx">
-        <div class="opt-col-ttl">Boundless Vol. II Upgrades</div>
+        <div class="opt-col-ttl">Unwritten Upgrades</div>
         <div class="opt-row"><span class="opt-name">INSTANT UI <span class="opt-badge opt-badge-hot">QoL</span></span><span class="opt-desc">Makes dialogue text and HP/EXP bars update immediately across menus and battles.</span></div>
         <div class="opt-row"><span class="opt-name">FAST BATTLES <span class="opt-badge opt-badge-hot">QoL</span></span><span class="opt-desc">Runs battle animations at <b>2X</b> speed while overworld movement stays at normal speed.</span></div>
         <div class="opt-row"><span class="opt-name">3D BACKDROPS</span><span class="opt-desc">Uses enhanced battle backgrounds when installed. Otherwise, battles use the standard 2D arenas.</span></div>
@@ -11933,7 +11933,7 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
     </div>
   </div>
   <p style="font-size:13px;color:#475569;margin:0">
-    Every Technical Machine, Hidden Grotto, PokéMart and shop inventory, move, static Legendary and gift, in-game trade, Mega Stone, key item, secret, battle venue, wild held item, shiny rate, and Nature in Boundless Black 2 Vol. II, extracted directly from the ROM.
+    Every Technical Machine, Hidden Grotto, PokéMart and shop inventory, move, static Legendary and gift, in-game trade, Mega Stone, key item, secret, battle venue, wild held item, shiny rate, and Nature in Pokémon Unwritten, extracted directly from the ROM.
   </p>
   <nav class="ref-jump-bar" id="ref-jump-bar" aria-label="Jump to Appendix">
     <a class="ref-jump-pill" href="/ref/app-tms" data-ref-sec="app-tms">💿 TM01–TM199</a>
@@ -12001,7 +12001,7 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
   <h2 style="margin:0 0 10px;font-size:22px;font-weight:900">Complete Moves Directory ({len(move_rows)} Moves)</h2>
   <template class="sec-tpl">
   <p style="font-size:13px;color:#475569;margin:0 0 12px">
-    Every playable move in Boundless Black 2 Vol. II with its type, category, power, accuracy, PP, and in-game description. Click any row to inspect which Pokémon learn the move.
+    Every playable move in Pokémon Unwritten with its type, category, power, accuracy, PP, and in-game description. Click any row to inspect which Pokémon learn the move.
   </p>
   {reference_filters("moves", "Filter moves by name, type, category, or effect (e.g. Rock Slide, Fairy, Drain)...", {
       "all": f"All ({len(move_rows)})",

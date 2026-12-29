@@ -187,7 +187,7 @@ def build(refresh_base=False):
             return t['pokemon']
         teams = [party(trainers[i]) for i in boss_ids[mode]]
         gyms.append(dict(mode=mode, sizes=[len(team) for team in teams[:8]]))
-        label = 'Vol. II · ' + mode
+        label = 'Unwritten base · ' + mode
         routes.insert(0, dict(name=label, values=metrics([party(t) for t in active], False)))
         bosses.insert(0, dict(name=label, values=metrics(teams, True)))
 
@@ -452,7 +452,7 @@ def build(refresh_base=False):
         ],
     )
 
-    return dict(vol1=enhanced, vol2=species_sample(base['species'], 'Vol. II & Unwritten', vol2_species()), unwritten=unwritten_summary,
+    return dict(vol1=enhanced, vol2=species_sample(base['species'], 'Unwritten', vol2_species()), unwritten=unwritten_summary,
                 aiCounts=ai_counts, routes=routes, bosses=bosses, groups=groups, gyms=gyms[::-1], seasons=seasons,
                 examples=examples, changes=changes, learn=counts, moves=len(moves), species=len(species['species']),
                 evolutions=len(species['evolutions']), locations=len(enc_locs),
