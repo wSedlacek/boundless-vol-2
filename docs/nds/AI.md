@@ -1,6 +1,6 @@
 # Boundless Enemy AI
 
-How Vol. I (and Vol. II, which shares Vol. I AI) chooses moves and switches.
+Vol. I and Pokémon Unwritten share move and switch policy. The [3DS implementation](../../compat/boundless-b2/src/bb2_battle_ai.c) executes native C and uses the [shared strategy rules](../../shared/battle_ai_strategy.h). The overlay addresses below apply to NDS only.
 Sources: `nds/payload/battle_ai.c`, `shared/battle_ai_policy.c`, native scripts `a/1/6/9`,
 feature registry in `tools/nds/patch_features.py` (`battle_ai`).
 
@@ -26,15 +26,15 @@ when a move is wasted, which bench mon looks best after hazards). Tracked builds
 keep `a/1/6/9` native; they do not ship foreign AI bytecode.
 
 **Not this system:** Battle Scan (player UI), trainer team data / TR3D, bag and
-Set-mode difficulty rules, or Vol. II ability modernization.
+Set-mode difficulty rules, or Unwritten base ability modernization.
 
 ## Fourteen battle AI laws
 
-These rules apply to the shared Vol. I and Vol. II hooks. They are separate
-from the Vol. II content laws. The [host scenarios](../../tests/native/battle_ai_strategy.c)
+These rules apply to the shared Vol. I and Unwritten base hooks. They are separate
+from the Unwritten base content laws. The [host scenarios](../../tests/native/battle_ai_strategy.c)
 exercise the same C decisions as the ROM with controlled engine responses.
 [Policy tests](../../tests/nds/test_battle_ai_policy.py) run under `make ci-nds`.
-`make nds` also verifies both compiled ROMs.
+`make nds` verifies Vol. I. Run `make unwritten-base verify-unwritten-base` afterward for the internal base.
 
 | Law | Contract | Regression example or check |
 | --- | --- | --- |
@@ -103,8 +103,8 @@ ones. Creating an AI client already calls into OV 170, so the switch hooks
 only from OV 170 opcodes) can live there. `Hook_AI_InitIllusionDisguise` cannot:
 the battle server calls it in WiFi battles too. It stays resident with the battle
 memory that `battle_info.c` resets. Put new AI code in `.ai_vm`; it does not
-count against the `AL[7]` payload slot. ArenaLo and Heap 1 keep their addresses. Vol. II ability handlers
-occupy the final 1,024 bytes of the payload slot starting at `0x0223F580`.
+count against the `AL[7]` payload slot. ArenaLo and Heap 1 keep their addresses. Unwritten base ability handlers
+have a separate [1 KiB slot](../../nds/overlays/unwritten_abilities.ld) immediately after the permanent payload.
 
 ## Damage forecasting (`Hook_AI_CalcDamage`)
 

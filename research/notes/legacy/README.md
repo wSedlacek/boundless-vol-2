@@ -6,7 +6,7 @@
 
 ---
 
-> For non-Legacy ROM hack research, creator callouts, battle AI design notes, Boundless structural audits, and active Vol. II documentation, see the [Research Suite index](../../README.md).
+> For non-Legacy ROM hack research, creator callouts, battle AI design notes, Boundless structural audits, and active Unwritten base documentation, see the [Research Suite index](../../README.md).
 
 ## Navigation — Per-Project Exhaustive Catalogs
 
@@ -16,7 +16,7 @@
 | 2 | **Pokémon Yellow Legacy** & **Stadium Legacy** | Gen 1 (GB / N64) | 2024-05-04 *(Stadium: 2025-08-07)* | 750+ team hrs, 6 mos, 100+ test saves | [YELLOW_AND_STADIUM_LEGACY.md](YELLOW_AND_STADIUM_LEGACY.md) |
 | 3 | **Pokémon Emerald Legacy** | Gen 3 (GBA) | 2024-12-12 | 5,000+ team hrs, ~1.5 yrs | [EMERALD_LEGACY.md](EMERALD_LEGACY.md) |
 | 4 | **Pokémon X & Y Legacy** | Gen 6 (3DS) | 2026-11-26 | 10,000+ team hrs, ~1.5 yrs *(groundbreaking 3DS binary RE)* | [XY_LEGACY.md](XY_LEGACY.md) |
-| — | **Vol. II vs. Legacy Design Comparison** | Cross-Series | — | Direct comparison against shipped Boundless Black 2 Vol. I + Vol. II & open takeaways | [UNWRITTEN_VS_LEGACY_COMPARISON.md](UNWRITTEN_VS_LEGACY_COMPARISON.md) |
+| — | **Unwritten base vs. Legacy Design Comparison** | Cross-Series | — | Direct comparison against shipped Boundless Black 2 Vol. I + Unwritten base & open takeaways | [UNWRITTEN_VS_LEGACY_COMPARISON.md](UNWRITTEN_VS_LEGACY_COMPARISON.md) |
 
 ---
 
@@ -115,7 +115,7 @@
 
 ---
 
-## 3. Recurring Legacy Playbook (Key Takeaways for Boundless Black 2 Vol. II)
+## 3. Recurring Legacy Playbook (Key Takeaways for Pokémon Unwritten base)
 
 Cross-referencing this qualitative creator catalog against our quantitative database (`research/romhack_analysis.sqlite`) and [DESIGN_PHILOSOPHY.md](../../../docs/unwritten/reference/DESIGN_PHILOSOPHY.md):
 

@@ -697,7 +697,7 @@
   </div>
 
   <DividedGrid class="md:grid-cols-3">
-    {#each [['Teach', 'Preceding Gym and route trainers are locked in code to preview key mechanics. Before Cheren, Litleo demonstrates Work Up and Buneary previews Fake Out while the stakes are low.'], ['Equip', 'At the Normal cap of 13, Rookidee already learns Taunt at level 11, Mareep brings Thunder Wave and Growl, Wooloo learns Double Kick at 13, Purrloin learns Snarl at 11 and Machop brings Karate Chop.'], ['Test', 'Do you stop Work Up, soften the hit or pressure immediately? On Challenge, Aipom’s Fake Out chips your lead and Lillipup’s Retaliate punishes finishing Stufful with the wrong teammate.']] as step, index (step[0])}
+    {#each [['Teach', 'Preceding Gym and route trainers are locked in code to preview key mechanics. Before Cheren, Litleo demonstrates Work Up and Buneary previews Fake Out while the stakes are low.'], ['Equip', 'At the Normal cap of 13, Rookidee already learns Taunt at level 11, Mareep brings Thunder Wave and Growl, Wooloo learns Double Kick at 13, Purrloin learns Snarl at 11 and Machop brings Karate Chop.'], ['Test', story('cherenTest')]] as step, index (step[0])}
       <div class="bg-card p-4 text-[13.5px] leading-relaxed text-muted-foreground sm:p-5">
         <div class="pb-1.5 font-mono text-[10px] font-bold tracking-[0.12em] uppercase text-milestone-fg tabular-nums">
           {String(index + 1).padStart(2, '0')}
@@ -727,7 +727,7 @@
         <p
           class="border-t border-border bg-[var(--surface-elevated)]/65 p-4 text-[13.5px] leading-relaxed text-muted-foreground"
         >
-          {fight.takeaway}
+          {story(fight.takeaway)}
         </p>
       </div>
     {/each}

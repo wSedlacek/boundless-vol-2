@@ -1,6 +1,6 @@
 # Anatomy of Battle Difficulty: Radical Red, Run & Bun, and the Full ROM-Hack Spectrum
 
-> Quantitative & mechanical dissection of **what actually makes Pokémon battles difficult**, backed by `research/scripts/analyze_difficulty.py` across **21 ROM hacks** (`15,576` trainers, `3,213` milestones, `47,204` Pokémon) in **`research/romhack_analysis.sqlite`**, including **Pokémon Run & Bun** (`dekzeh/calc`: `365` trainers, `1,624` Pokémon) and **Radical Red 4.1 Normal vs. Hardcore**.
+> The tables use selected difficulty modes from `analyze_difficulty.py`. “Route” includes all non-milestone trainer rows. Coverage counts recognized attacking types on Pokémon with listed moves. BST and move types use the shared Definitive and Radical Red lookups. See the [current sample and methods](../../../research/notes/other_hacks/TRACKED_HACKS_FULL_REPORT.md).
 
 ---
 
@@ -13,7 +13,7 @@
 | **Renegade Platinum** (Norm) | 905 | `2.45` | `18.1%` | `91.2%` | `14.5%` | `2.9%` | `0.8%` |
 | **BB2 Redux 1.4** (Norm) | 658 | `3.03` | `18.9%` | `69.8%` | `14.4%` | `2.5%` | `1.0%` |
 | **Sterling Silver** (Norm) | 598 | `2.61` | `12.0%` | `97.2%` | `18.9%` | `6.0%` | `1.1%` |
-| **Cascade White 2** (Norm) | 691 | `2.72` | `38.3%` | `57.0%` | `8.0%` | `3.8%` | `1.1%` |
+| **Cascade White 2** (Norm) | 756 | `2.69` | `37.3%` | `56.0%` | `8.3%` | `3.6%` | `1.0%` |
 | **Radical Red 4.1** (Norm) | 381 | `2.91` | `39.5%` | `91.4%` | `15.6%` | `8.7%` | `3.3%` |
 | **Radical Red 4.1** (Hard) | 381 | `3.11` | `47.3%` | `92.2%` | `16.4%` | `10.4%` | `3.8%` |
 | **Emerald Kaizo** (Norm) | 322 | `3.16` | `82.0%` | `86.1%` | `21.4%` | `2.2%` | `1.3%` |
@@ -22,14 +22,14 @@
 ### B. Milestone Action Economy, Survival Denial & Power Density
 | Hack (Mode) | Avg Mons | Item % | Offensive Item % | **Survival/Denial Item %** | Priority % | Pivot % | Speed Ctrl % | Attacking Types / Mon | Early BST (Lv1–25) | Mid BST (26–45) | Late BST (46–65) | End BST (66+) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **X & Y Legacy** | `3.0` | `35.9%` | `5.1%` | `12.3%` | `15.7%` | `3.2%` | `8.5%` | `2.75` | `335` | `443` | `486` | `504` |
+| **X & Y Legacy** | `3.0` | `35.9%` | `5.1%` | `12.3%` | `15.7%` | `3.2%` | `8.5%` | `2.74` | `335` | `443` | `486` | `504` |
 | **Renegade Platinum** | `3.6` | `63.2%` | `28.1%` | `23.2%` | `22.0%` | `4.1%` | `7.6%` | `2.77` | `326` | `439` | `467` | `511` |
 | **BB2 Redux 1.4** | `4.1` | `73.8%` | `16.2%` | **`38.5%`** | `23.2%` | `7.5%` | `12.4%` | `2.98` | `353` | `469` | `493` | `519` |
-| **Cascade White 2** | `3.4` | `51.7%` | `11.4%` | `20.0%` | `12.8%` | `3.1%` | `4.3%` | **`3.17`** | `364` | `441` | `470` | `514` |
+| **Cascade White 2** | `4.7` | `66.2%` | `16.5%` | `27.4%` | `13.5%` | `4.1%` | `5.3%` | **`3.21`** | `334` | `476` | `502` | `515` |
 | **Sterling Silver** | `4.7` | `64.4%` | `11.8%` | `29.6%` | `21.3%` | `12.9%` | `11.3%` | `2.92` | `383` | `472` | `500` | `534` |
-| **Radical Red** (Norm) | `5.1` | `96.2%` | `11.4%` | **`37.8%`** | **`25.4%`** | **`18.3%`** | `8.1%` | `2.83` | `326` | `470` | `506` | `523` |
-| **Radical Red** (Hard) | `5.4` | `98.2%` | `12.4%` | `32.8%` | `20.2%` | `15.7%` | `8.4%` | `2.86` | `347` | `477` | `521` | `532` |
-| **Run & Bun** (Hard) | `5.4` | **`100.0%`** | `11.0%` | **`38.6%`** | `19.3%` | `2.8%` | `11.8%` | `2.84` | **`457`** | **`495`** | `517` | **`554`** |
+| **Radical Red** (Norm) | `5.1` | `96.2%` | `11.4%` | **`37.8%`** | **`25.4%`** | **`18.3%`** | `8.1%` | `2.81` | `326` | `470` | `506` | `523` |
+| **Radical Red** (Hard) | `5.4` | `98.2%` | `12.4%` | `32.8%` | `20.2%` | `15.7%` | `8.4%` | `2.85` | `347` | `477` | `521` | `532` |
+| **Run & Bun** (Hard) | `5.4` | **`100.0%`** | `11.0%` | **`38.6%`** | `19.3%` | `2.8%` | `11.8%` | `2.83` | **`457`** | **`495`** | `517` | **`554`** |
 
 ---
 
@@ -46,7 +46,7 @@ Hard hacks prevent the player from trading 1-for-1 on their own terms:
 - **Speed Control & Priority Traps:** `20–25%` of boss mons carry priority (`Fake Out`, `First Impression`, `Sucker Punch`, `Ice Shard`, `Aqua Jet`, `Mach Punch`, `Extreme Speed`) or speed disruption (`Icy Wind`, `Electroweb`, `Rock Tomb`, `Tailwind`, `Trick Room`, `Unburden`, `Weather Rush`). You cannot outspeed your way out of every fight.
 
 ### Lever 3: Anti-Switch-In Coverage ("No Free Safe Switch-Ins")
-Every elite difficulty hack averages **`2.83–3.17` distinct attacking types per boss Pokémon** (with `Cascade White 2` highest at `3.17`!).
+Cascade White 2 has the highest observed average in the table at **3.21 recognized attacking types** per milestone Pokémon with recorded moves.
 - **How it works:** Instead of 4 same-type moves, a Water boss carries `Scald + Ice Beam + Hidden Power Grass + Focus Blast`; an Electric boss (`Run & Bun Wattson`) carries `Magnezone (HP Grass)` + `Lanturn (Scald + Ice Beam)` + `Rotom-Fan (Levitate + Air Slash + Will-O-Wisp)` + `Zeraora @ Shuca Berry (Close Combat + Grass Knot)` + `Eelektross (Levitate + Aqua Tail + Drain Punch)`!
 - **Result:** Switching a Ground-type into an Electric gym is no longer an automatic win — every switch-in has to be earned by scouting the specific slot's coverage!
 
@@ -64,7 +64,7 @@ Compare **Run & Bun + Radical Red Normal** against **Radical Red Hardcore**:
   - **In-Team Anti-Cheese Counters (Run & Bun):** Instead of *banning* the player from using `Intimidate`, status, or setup, dekzeh puts **`Defiant`** (`Bisharp`, route `Primeape`), **`Lum Berry`** (even on route trainers!), **`Knock Off`** (strips player `Eviolite`/`Leftovers`), **`Clear Smog`/`Haze`/`Encore`**, and **`Focus Sash`** on opponents — so player tools still work, *you just have to sequence them intelligently*.
 - **Asymmetrical Rule Bans (Radical Red Hardcore — Polarizing!):**
   - Hardcore jumps Brock (`4 → 6` mons, `Sand Stream + Sand Rush` at Badge 1), Misty (`4 → 6`, `Drizzle + Swift Swim` at Badge 2), Sabrina (`Tapu Fini + Glastrier + Magearna @ Z-Move + Iron Hands`), Blaine (`Sandy Shocks + Great Tusk + Walking Wake + Ho-Oh @ Flyinium Z`, `avgBST 577`), **bans** player setup moves, `Protect`, weather/terrain abilities, `Light Clay`, `Weakness Policy`, and `Air Balloon`, and gives bosses **permanent un-removable weather/terrain/Tailwind/Trick Room**.
-  - **Verdict for our Vol. II:** Adopt the **chess-puzzle rigor** of `Radical Red Normal` & `Run & Bun`, and **REJECT** asymmetric Hardcore bans and legendary spam on standard Gym Leaders. Both sides should obey the exact same rules of Pokémon!
+  - **Verdict for our Unwritten base:** Adopt the **chess-puzzle rigor** of `Radical Red Normal` & `Run & Bun`, and **REJECT** asymmetric Hardcore bans and legendary spam on standard Gym Leaders. Both sides should obey the exact same rules of Pokémon!
 
 ### Lever 6. Readable battle decisions
 
@@ -77,7 +77,7 @@ Battle Scan exposes the opposing moves and abilities. Easy predictions use revea
 
 ---
 
-## 3. Fair vs. Unfair Difficulty Matrix (Enforceable Policy for BB2 Vol. II)
+## 3. Fair vs. Unfair Difficulty Matrix (Enforceable Policy for the Unwritten base)
 
 | Dimension | **ADOPT (Fair Chess Difficulty)** | **REJECT (Artificial / Unfun Difficulty)** |
 |---|---|---|
@@ -90,9 +90,9 @@ Battle Scan exposes the opposing moves and abilities. Easy predictions use revea
 
 ---
 
-## 4. Exact Easy / Normal / Challenge Difficulty Knobs for Boundless Black 2 Vol. II
+## 4. Exact Easy / Normal / Challenge Difficulty Knobs for Pokémon Unwritten base
 
-Using the 7 levers above, every milestone & split in our Vol. II scales along **five clean, measurable knobs** (no unfair hacks or asymmetric bans):
+Using the 7 levers above, every milestone & split in our Unwritten base scales along **five clean, measurable knobs** (no unfair hacks or asymmetric bans):
 
 | Knob | **Easy Mode** *(Classic Rules)* | **Normal Mode** *(Legacy + Drayano + Cascade Core)* | **Challenge Mode** *(Run & Bun / RR-Normal Chess)* |
 |---|---|---|---|
@@ -121,23 +121,23 @@ Using the 7 levers above, every milestone & split in our Vol. II scales along **
 | **Boundless Black 2** (Base) | 57 | **Lv 27** (Burgh, Gym 3 — `Mega Scizor`!) | `2%` | **`74%`** | `1` |
 
 ### B. Boundless Black 2's Built-In Form Sandbox (Already In-Engine!)
-Audited directly from `bb2_official_docs.html`:
+The [Boundless reference](https://magickappy.github.io/boundless-black-2/docs/) lists these forms.
 - **`98` Mega & Primal Forms** — including **37 Legends Z-A / Gen 6–9 custom Megas** (`Mega Excadrill` [`Piercing Drill`], `Mega Eelektross` [`Eelevate`], `Mega Chandelure`, `Mega Emboar`, `Mega Scolipede`, `Mega Scrafty`, `Mega Dragalge`, `Mega Drampa`, `Mega Starmie` [`Huge Power`], `Mega Froslass` [`Snow Warning`], `Mega Malamar` [`Contrary`], `Mega Meganium` [`Mega Sol`], `Mega Feraligatr` [`Dragonize`], `Mega Dragonite`, `Mega Clefable` [`Magic Bounce`], `Mega Raichu X/Y`, `Mega Chesnaught/Delphox/Greninja`, etc.).
-- **`31` Gigantamax-as-Mega Forms** (`119` Mega Stones total!) — converting Dynamax's broken 3-turn 2× HP mechanic into permanent, balanced `+100 BST` Mega Evolutions with bespoke abilities (`G-Max Blastoise` [`Drizzle`], `G-Max Venusaur` [`Canopy`], `G-Max Orbeetle` [`Psychic Surge`], `G-Max Hatterene` [`Misty Surge`], `G-Max Sandaconda` [`Quicksand`], `G-Max Coalossal` [`Boiler`], `G-Max Toxtricity` [`Stun Shock`], `G-Max Garbodor` [`Toxic Chain`], `G-Max Corviknight` [`Stamina`], `G-Max Grimmsnarl` [`Fur Coat`], `G-Max Alcremie` [`Regenerator`], `G-Max Kingler` [`Tough Claws`], `G-Max Lapras` [`Liquid Voice`], `G-Max Duraludon` [`Dragon's Maw`], `G-Max Pikachu` [`Electric Surge`]).
+- **`31` Gigantamax-as-Mega Forms** — converting Dynamax's broken 3-turn 2× HP mechanic into permanent, balanced `+100 BST` Mega Evolutions with bespoke abilities (`G-Max Blastoise` [`Drizzle`], `G-Max Venusaur` [`Canopy`], `G-Max Orbeetle` [`Psychic Surge`], `G-Max Hatterene` [`Misty Surge`], `G-Max Sandaconda` [`Quicksand`], `G-Max Coalossal` [`Boiler`], `G-Max Toxtricity` [`Stun Shock`], `G-Max Garbodor` [`Toxic Chain`], `G-Max Corviknight` [`Stamina`], `G-Max Grimmsnarl` [`Fur Coat`], `G-Max Alcremie` [`Regenerator`], `G-Max Kingler` [`Tough Claws`], `G-Max Lapras` [`Liquid Voice`], `G-Max Duraludon` [`Dragon's Maw`], `G-Max Pikachu` [`Electric Surge`]).
 - **`58` Regional Forms** (`18` Alolan, `20` Galarian, `16` Hisuian, `4` Paldean).
 
-### C. Design Rules for Megas, G-Max-as-Mega & Regional Forms in BB2 Vol. II
+### C. Design Rules for Megas, G-Max-as-Mega & Regional Forms in the Unwritten base
 1. **Iconic Mega Exam at Burgh (`tr_154` / `tr_766`) → Symmetric Mega Play from Badge 3 Onward:**
    - **Locked Design Invariant:** **Burgh (`tr_154` Normal/Easy & `tr_766` Challenge) ALWAYS fields his signature `Mega Scizor` (`Scizor @ Scizorite`)** as Castelia City's iconic Mid-Early Mega Exam — directly honoring Boundless Black 2's flagship "defeat Burgh → earn `Scizorite` + Mega Ring" payoff!
-   - **Teach → Equip → Test Support Around Mega Scizor:** Rather than weakening Burgh's identity, Vol. II builds a complete 6-line counterplay curriculum before Castelia Gym (`Growlithe` + Castelia Sewers `Fire Stone`, `Fletchinder`, `Golbat`, `Boldore`/`Drilbur` Rapid Spin, Poison/Fire Neutralizing Gas `Koffing`, plus Castelia `Heavy-Duty Boots`, Sewers `Safety Goggles`, and Castelia Gym Harlequin Anders's `Scyther` priority preview) alongside a detailed Gym Guide briefing (`a/0/0/3` bank `35:6`).
+   - **Teach → Equip → Test Support Around Mega Scizor:** Rather than weakening Burgh's identity, Unwritten base builds a complete 6-line counterplay curriculum before Castelia Gym (`Growlithe` + Castelia Sewers `Fire Stone`, `Fletchinder`, `Golbat`, `Boldore`/`Drilbur` Rapid Spin, Poison/Fire Neutralizing Gas `Koffing`, plus Castelia `Heavy-Duty Boots`, Sewers `Safety Goggles`, and Castelia Gym Harlequin Anders's `Scyther` priority preview) alongside a detailed Gym Guide briefing (`a/0/0/3` bank `35:6`).
    - **Symmetric Mega Escalation (Badge 4+):** Right after earning the Mega Ring & `Scizorite` from Burgh, **Elesa (Gym 4, `Mega Eelektross`, 620 BST)** kicks off full symmetric Mega vs. Mega battles through Clay (`Mega Excadrill`), Skyla (`Mega Altaria`), Drayden (`Mega Drampa`), Marlon (`Mega Starmie`), the Elite Four, Champion Iris (`Mega Salamence`), and Johto!
-2. **Canonical "Defeat Boss → Earn Their Mega Stone" Loop & Unblocked Progression (`Law 6c` / `Law 6d`):**
-   - Vol. II enforces 100% Mega-Boss → Mega-Stone reward parity (`Burgh → Scizorite`, `Valerie → Mawilite`, `Elesa → Eelektrossite`, `Clay → Excadrite`, `Skyla → Altarianite`, `Drayden → Drampanite`, `Marlon → Starminite`, `Colress → Metagrossite`, `Hugh → Scraftinite`, `Ghetsis → Malamarite`), removes PWT BP locks on Mega Stones via exploration and story progression, and ensures every story-accessible Mega Stone (`45/45` across Splits 0–8) has its evolutionary line obtainable at or before that split while distributing early underdog Mega/G-Max stones across Splits 3–5.
+2. **Canonical "Defeat Boss → Earn Their Mega Stone" Loop & Unblocked Progression (`Law 8a` / `Law 8b`):**
+   - Unwritten base enforces 100% Mega-Boss → Mega-Stone reward parity (`Burgh → Scizorite`, `Valerie → Mawilite`, `Elesa → Eelektrossite`, `Clay → Excadrite`, `Skyla → Altarianite`, `Drayden → Drampanite`, `Marlon → Starminite`, `Colress → Metagrossite`, `Hugh → Scraftinite`, `Ghetsis → Malamarite`), removes PWT BP locks on Mega Stones via exploration and story progression, and ensures every story-accessible Mega Stone (`45/45` across Splits 0–8) has its evolutionary line obtainable at or before that split while distributing early underdog Mega/G-Max stones across Splits 3–5.
 3. **Ace Closer by Default (`~75%`), Field-Setter Lead Strategically (`~15–20%`):**
    - Place Megas in the **Ace slot** for dramatic boss climaxes (`Mega Eelektross`, `Mega Excadrill`, `Mega Altaria`, `Mega Drampa`, `Mega Starmie`, `Mega Chandelure`).
    - Place Megas in the **Lead slot** strictly when the Mega sets the fight's core field/weather/terrain (`Mega Charizard Y` Drought, `Mega Abomasnow` / `Mega Froslass` Snow Warning, `G-Max Blastoise` Drizzle, `G-Max Orbeetle` Psychic Surge, `G-Max Sandaconda` Quicksand, `G-Max Pikachu` / `Mega Raichu X` Electric Surge).
 4. **Use G-Max-as-Mega & Regional Forms to Spotlight Underdogs and Plug Type Holes:**
    - Follow `Radical Red` & `Inclement Emerald`: give mid/weak species (`Butterfree`, `Kingler`, `Garbodor`, `Orbeetle`, `Sandaconda`, `Coalossal`, `Centiskorch`, `Alcremie`, `Copperajah`) their G-Max-as-Mega stones early enough in the story to matter!
    - Place **Regional Forms** (`Alolan`, `Galarian`, `Hisuian`, `Paldean`) both in ecologically fitting routes (e.g., `Galarian Weezing` in Virbank Complex, `Hisuian Zoroark` in Strange House, `Alolan Sandshrew/Vulpix` in Giant Chasm/Ice Path) and as thematic Gym hole-pluggers (`Alolan Muk`, `Alolan Marowak`, `Galarian Slowking`, `Hisuian Goodra`, `Hisuian Avalugg`).
-5. **Avoid Z-Move One-Shot Spam:** Keep our Vol. II centered on **Mega + G-Max-as-Mega + Regional Forms** (like `X&Y Legacy`, `Inclement Emerald`, and `Run & Bun`) rather than Radical Red Hardcore's 39 Z-Move bosses, keeping damage ranges readable and fair.
+5. **Avoid Z-Move One-Shot Spam:** Keep our Unwritten base centered on **Mega + G-Max-as-Mega + Regional Forms** (like `X&Y Legacy`, `Inclement Emerald`, and `Run & Bun`) rather than Radical Red Hardcore's 39 Z-Move bosses, keeping damage ranges readable and fair.
 

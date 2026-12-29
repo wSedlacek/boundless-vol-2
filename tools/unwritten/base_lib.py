@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-Shared binary codec & lookup library for Layer 2: Boundless Black 2 Vol. II.
+Binary codecs and lookups for the Unwritten base.
 
-Reads and writes BB2 v1.1.0 + Layer 1 Vol. I NARCs cleanly (all 29 Vol. II NARCs):
+Selected NitroFS archives read and written by the compiler include
   - a/0/1/6 : Personal data (stats, types, 16-bit BB2 extended abilities, forms)
   - a/0/1/8 : Level-up learnsets
   - a/0/1/9 : Evolution tables (7 x 6-byte entries = 42 B)
@@ -45,7 +45,56 @@ BANNED_MOVES = {
     'double team', 'minimize', 'acupressure', 'sheer cold', 'fissure', 'horn drill', 'guillotine',
 }
 
-# Vol. II Unova badge level caps (synced with nds/payload/difficulty_rules.c kUnovaVol2; shared Normal & Challenge)
+# Complete Story Mega Stone Pre-Obtainability Table (stone_name, species_name, unlock_split)
+STORY_MEGA_STONES = [
+    ('Scizorite',       'Scizor',      3),
+    ('Manectite',       'Manectric',   3),
+    ('Pyroarite',       'Pyroar',      3),
+    ('Mawilite',        'Mawile',      3),
+    ('Garbodorite G',   'Garbodor',    3),
+    ('Butterfreeite G', 'Butterfree',  3),
+    ('Beedrillite',     'Beedrill',    3),
+    ('Clefablite',      'Clefable',    3),
+    ('Pikachunite G',   'Pikachu',     3),
+    ('Garchompite',     'Garchomp',    3),
+    ('Eelektrossite',   'Eelektross',  4),
+    ('Skarmorite',      'Skarmory',    4),
+    ('Meowsticite',     'Meowstic',    4),
+    ('Chesnaughtite',   'Chesnaught',  4),
+    ('Delphoxite',      'Delphox',     4),
+    ('Greninjite',      'Greninja',    4),
+    ('Kangaskhanite',   'Kangaskhan',  5),
+    ('Slowbronite',     'Slowbro',     5),
+    ('Medichamite',     'Medicham',    5),
+    ('Victreebelite',   'Victreebel',  5),
+    ('Absolite',        'Absol',       5),
+    ('Altarianite',     'Altaria',     6),
+    ('Pinsirite',       'Pinsir',      6),
+    ('Alakazite',       'Alakazam',    6),
+    ('Audinite',        'Audino',      6),
+    ('Gyaradosite',     'Gyarados',    6),
+    ('Barbaracite',     'Barbaracle',  6),
+    ('Abomasite',       'Abomasnow',   6),
+    ('Glalitite',       'Glalie',      6),
+    ('Froslassite',     'Froslass',    6),
+    ('Kinglerite G',    'Kingler',     6),
+    ('Golisopite',      'Golisopod',   6),
+    ('Tatsugirinite',   'Tatsugiri',   6),
+    ('Copperajite G',   'Copperajah',  6),
+    ('Orbeetlite G',    'Orbeetle',    6),
+    ('Grimmsnarlite G', 'Grimmsnarl',  6),
+    ('Duraludonite G',  'Duraludon',   6),
+    ('Falinksite',      'Falinks',     6),
+    ('Cinderacite G',   'Cinderace',   6),
+    ('Rillaboomite G',  'Rillaboom',   6),
+    ('Inteleonite G',   'Inteleon',    6),
+    ('Drampanite',      'Drampa',      7),
+    ('Sharpedonite',    'Sharpedo',    7),
+    ('Laprasite G',     'Lapras',      7),
+    ('Dragoninite',     'Dragonite',   8),
+]
+
+# Unwritten base Unova badge level caps (synced with nds/payload/difficulty_rules.c kUnovaVol2; shared Normal & Challenge)
 UNOVA_BADGE_CAPS = [13, 18, 24, 30, 35, 41, 47, 52, 62]
 
 # Major capped bosses whose Ace sits +1 level above the player's shared Edge EXP level cap.

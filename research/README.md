@@ -4,24 +4,31 @@ This directory contains the isolated SQLite database builder, cross-generation a
 
 Generated artifacts (`research/romhack_analysis.sqlite` and cached upstream downloads in `research/sources/`) are gitignored; all schema, ingestion, analysis scripts, snapshots, and documentary notes are version-controlled for reproducibility.
 
+## Reading the results
+
+Treat dated peer comparisons as records of the cited builds. An imported team shows which moves a trainer carries. It cannot establish a choice probability or prove that a player could obtain a counter before a fight.
+
+The [preparation windows](notes/audits/BOUNDLESS_PREP_WINDOWS.md) and [encounter audit](notes/audits/CAMPAIGN_AUDIT.md) describe [base data](../data/unwritten/base/). For actual act progression use [the campaign](../docs/unwritten/README.md). See [regeneration and checks](../docs/README.md#maintaining-the-references) before changing a report.
+
 ## Directory Map
 
 | Path | Contents |
 | --- | --- |
-| [`notes/legacy/`](notes/legacy/README.md) | Exhaustive creator-intent catalogs from official Pokémon Legacy release scripts (Crystal, Yellow/Stadium, Emerald, X & Y) plus the [Vol. II vs. Legacy comparison](notes/legacy/UNWRITTEN_VS_LEGACY_COMPARISON.md) |
-| [`notes/other_hacks/`](notes/other_hacks/TRACKED_HACKS_FULL_REPORT.md) | Documentary reviews, statistics, charts, and prep-window learnings for Pokémon Unbound, Heartfelt Gold, and the broader 21-hack tracked corpus |
+| [`notes/legacy/`](notes/legacy/README.md) | Exhaustive creator-intent catalogs from official Pokémon Legacy release scripts (Crystal, Yellow/Stadium, Emerald, X & Y) plus the [Unwritten base vs. Legacy comparison](notes/legacy/UNWRITTEN_VS_LEGACY_COMPARISON.md) |
+| [`notes/other_hacks/`](notes/other_hacks/TRACKED_HACKS_FULL_REPORT.md) | Documentary reviews, statistics, charts, and prep-window learnings for Pokémon Unbound, Heartfelt Gold, and the full comparison sample |
 | [`notes/creator_callouts/`](notes/creator_callouts/README.md) | Creator-priority synthesis and source callout files across Unbound, Heartfelt Gold, Legacy, Radical Red, and peer difficulty hacks |
-| [`notes/battle_ai_design/`](notes/battle_ai_design/README.md) | Cross-hack enemy battle & switch AI design synthesis and per-hack notes (X & Y Legacy, Cascade White / Boundless, Unbound, Radical Red, Run & Bun, Elite Redux, Yellow Legacy) |
-| [`notes/audits/`](notes/audits/BOUNDLESS_PREP_WINDOWS.md) | Structural Boundless Vol. II audits (62-milestone prep windows, campaign first-encounter odds, Mega/mart timing, learnsets/evos/trades, late Unova & Johto EXP, EV tooling) |
+| [`notes/battle_ai_design/`](notes/battle_ai_design/README.md) | Cross-hack enemy battle & switch AI design synthesis and per-hack notes (X & Y Legacy, Cascade White, Unbound, Radical Red, Run & Bun, Elite Redux, Yellow Legacy) |
+| [`notes/audits/`](notes/audits/BOUNDLESS_PREP_WINDOWS.md) | Structural Unwritten base audits (62-milestone prep windows, campaign first-encounter odds, Mega/mart timing, learnsets/evos/trades, late Unova & Johto EXP, EV tooling) |
 | `scripts/` | SQLite DDL ([`schema.sql`](scripts/schema.sql)), pinned source lockfile ([`comparison_sources.lock.json`](scripts/comparison_sources.lock.json)), importers (`ingest_*.py`), and analyzers (`analyze*.py`, `generate_prep_windows.py`, etc.) |
 | `snapshots/` | Versioned reference JSON baselines (`campaign_snapshot.json`, `methodology_*.json`, `vanilla_base_baseline.json`, `pokedex_entries_db.json`) |
 
 ## Coverage (Including Unbound and Heartfelt Gold)
 
-- **Vanilla Base Games (6):** Vanilla Pokémon Black 2 (full NDS ROM extraction: 673 species/forms, 559 moves, 9,949 learnsets, 3,980 encounter slots, 813 trainers), Vanilla Platinum (NDS ROM), plus Official Gen 6 (X/Y/ORAS), Gen 7 (Sun/Moon/USUM), Gen 8 (Sword/Shield/PLA), and Gen 9 (Scarlet/Violet) species/forms/move baselines — plus `pokedex_entries` (17,108 official entries across 38 games from GB Red through Scarlet/Violet).
-- **Sandbox Baseline:** Historical SQLite snapshot `bb2_v10_definitive` (Boundless Black 2 `v1.0.10` + Definitive Moves; the active ROM pipeline targets Boundless Black 2 `v1.1.0` + Definitive `v1.1.0.5`).
-- **Official Pokédex Entries Corpus:** `research/scripts/extract_pokedex_entries.py` & `research/snapshots/pokedex_entries_db.json` — multi-gen official Pokédex entries (Sun/Moon through Legends: Z-A) powering `tools/unwritten/curate_pokedex_entries.py` and the `1,308` curated ROM / `1,372` Strategy Guide entries in `data/unwritten/base/pokedex_entries.json`.
-- **Official Modern Competitive Reference (1):** Pokémon Champions (2026) (`pokemon_champions` — 428 species/Megas, 25,905 movepools, 60 move changes, 443 Smogon + 23 official WCS 2026 rental sets).
+The [generated comparison](notes/other_hacks/TRACKED_HACKS_FULL_REPORT.md) separates 22 peer projects from seven reference datasets. The reference datasets are Black 2, four PokeAPI generation groups (6–9), Definitive Edition and Pokémon Champions. Platinum is optional and was absent from this rebuild.
+
+- **Sandbox baseline.** The historical SQLite key `bb2_v10_definitive` now identifies the hash-verified Boundless Black 2 v1.1.0 + Definitive Edition v1.1.0.5 comparison ROM. Use the version field for provenance.
+- **Pokédex.** The rebuild imports the [published snapshot](snapshots/pokedex_entries_db.json), including separate Mega and regional sections. Its 17,964 records across 39 game keys include the Boundless source. The snapshot's original metadata predates form curation.
+- **Pokémon Champions.** The current sample contains 428 species/forms, 25,905 learnset rows, 60 move changes, 451 competitive sets and 23 rental sets.
 - **Legacy Series (4):** Yellow Legacy, Crystal Legacy, Emerald Legacy, X & Y Legacy.
 - **Drayano (6):** FireRed Omega, Sacred Gold / Storm Silver, Blaze Black 1, Blaze Black 2 Redux 1.4, Renegade Platinum, Rising Ruby / Sinking Sapphire.
 - **Buffel Saft (3):** Eternal X / Wilting Y, Photonic Sun / Prismatic Moon, Inclement Emerald.
@@ -33,7 +40,6 @@ Generated artifacts (`research/romhack_analysis.sqlite` and cached upstream down
 ```sh
 PYTHONPATH=. python3 research/scripts/ingest_unbound_heartfelt.py
 PYTHONPATH=. python3 research/scripts/analyze_unbound_heartfelt.py
-# or: make research-charts   (UH HTML/JSON/MD) · make research-stats (tracked_hacks_stats.json)
 PYTHONPATH=. python3 -m unittest tests/nds/test_unbound_heartfelt.py
 ```
 
@@ -65,7 +71,7 @@ These four tables are UH-specific evidence stores. Cross-hack queries still use 
 
 Unbound's eight documented Gym windows are retained as raw `badge_cap` records and applied to matching Gym rows in `trainers.level_cap`; capped EXP must be enabled for those values to constrain play. The shared `design_notes` table also contains the key trainer, route and reward findings, explicitly labeled `research_analysis` rather than creator intent.
 
-**Lockfile coverage:** [`scripts/comparison_sources.lock.json`](scripts/comparison_sources.lock.json) pins UH downloads, **dekzeh/calc** `gen8.js` → `sources/run_and_bun/gen8_sets.js`, and Legacy clone SHAs under `sources/Pokemon_*_Legacy/` when present.
+[Comparison sources](scripts/comparison_sources.lock.json) pin Unbound and Heartfelt Gold. [Supplementary caches](scripts/source_caches.lock.json) cover Legacy, Run & Bun, Champions, PokeAPI, Boundless documentation, Radical Red and the normalized Dynamic-Calc exports. Some upstream URLs track moving branches. The checksums detect changes.
 
 **Analyzer tests:** `PYTHONPATH=. python3 -m unittest tests/nds/test_analyze_tracked_hacks.py` (loads committed JSON; runs `main()` only if `romhack_analysis.sqlite` exists).
 
@@ -73,53 +79,33 @@ Unbound regular rosters expand to four difficulty modes; count distinct `trainer
 
 The generated [statistics and case studies](notes/other_hacks/UNBOUND_HEARTFELT_STATS.md) include team-size/item coverage, cap windows, land encounter pools, specific trainer teams and item evidence. [JSON statistics](notes/other_hacks/unbound_heartfelt_stats.json) and a [cap chart](notes/other_hacks/unbound_heartfelt_caps.html) are generated alongside it. These are documentary analyses; they do not establish actual reachability or playtest quality.
 
-## Cross-hack tracked statistics
-
-After Unbound/Heartfelt (and ideally Radical Red + Dynamic-Calc + XY Legacy) are ingested:
-
-```sh
-PYTHONPATH=. python3 research/scripts/analyze_tracked_hacks.py
-```
-
-This writes [tracked_hacks_stats.json](notes/other_hacks/tracked_hacks_stats.json) and feeds the [full synthesis report](notes/other_hacks/TRACKED_HACKS_FULL_REPORT.md) (coverage matrix, milestone synergy %, BST summaries, Boundless Vol. II from `data/unwritten/base/`). Qualitative prep-window notes with citations: [PREP_WINDOW_LEARNINGS.md](notes/other_hacks/PREP_WINDOW_LEARNINGS.md). Battle AI design (XY Legacy first): [notes/battle_ai_design/README.md](notes/battle_ai_design/README.md). Creator/player callouts: [notes/creator_callouts/README.md](notes/creator_callouts/README.md). Legacy series catalogs: [notes/legacy/README.md](notes/legacy/README.md).
-
-Yellow/Crystal/Emerald Legacy and Run & Bun need local source caches not present in every worktree; Elite Redux / Emerald Imperium / Cascade White 2 remain callouts-only until ingest paths exist.
-
 ## Rebuilding & Running Analyses
 
-Keep ROMs in the ignored `roms/` directory or set `BW2_ROM_DIR` to an external library. Vanilla ROM lookup supports both flat directories and platform folders (`GB`, `GBC`, `GBA`, `NDS`).
+Run from the repository root in the project virtual environment. Provide clean Black 2 and White 2 inputs, the Boundless base and a local `roms/cascade_white.nds`. The [build instructions](../docs/operations/00_development.md) cover the base inputs. No ROMs are downloaded.
 
-```bash
-# 1. Initialize schema (14 tables, 3 views)
-PYTHONPATH=. python3 research/scripts/init_db.py
+```sh
+make rom
+.venv/bin/python -m research.scripts.rebuild
+.venv/bin/python -m research.scripts.analyze_tracked_hacks
+.venv/bin/python -m research.scripts.analyze_unbound_heartfelt
+.venv/bin/python tools/guide/methodology_data.py
+.venv/bin/python -m unittest tests.nds.test_analyze_tracked_hacks tests.nds.test_unbound_heartfelt
+```
 
-# 2. Ingest datasets (NDS ROM scripts require the repo venv with ndspy)
-PYTHONPATH=. .venv/bin/python3 research/scripts/ingest_base_games.py
-PYTHONPATH=. .venv/bin/python3 research/scripts/ingest_nds_roms.py
-PYTHONPATH=. python3 research/scripts/ingest_legacy.py
-PYTHONPATH=. python3 research/scripts/ingest_xy_legacy.py
-PYTHONPATH=. python3 research/scripts/ingest_dynamic_calc.py
-PYTHONPATH=. python3 research/scripts/ingest_radical_red.py
-PYTHONPATH=. python3 research/scripts/ingest_run_and_bun.py
-PYTHONPATH=. python3 research/scripts/ingest_unbound_heartfelt.py
-PYTHONPATH=. .venv/bin/python3 research/scripts/ingest_movepools.py
-PYTHONPATH=. .venv/bin/python3 research/scripts/ingest_tm_availability.py
-PYTHONPATH=. python3 research/scripts/ingest_design_notes.py
-PYTHONPATH=. .venv/bin/python3 research/scripts/ingest_champions.py
+[Rebuild](scripts/rebuild.py) fetches missing data, verifies pinned caches and runs the importers in dependency order. It stages SQLite in a temporary directory and replaces the local database after integrity, foreign key and dataset checks. The base-game importer also regenerates [the vanilla baseline](snapshots/vanilla_base_baseline.json). Review any change to that file. A checksum mismatch requires review of the upstream revision and the matching lock entry.
 
-# 3. Run analytical reports
-PYTHONPATH=. python3 research/scripts/analyze.py
-PYTHONPATH=. python3 research/scripts/deep_analysis.py
-PYTHONPATH=. python3 research/scripts/analyze_movepools.py
-PYTHONPATH=. python3 research/scripts/synergy_and_story_study.py
-PYTHONPATH=. python3 research/scripts/johto_routes_ecology_study.py
-PYTHONPATH=. python3 research/scripts/analyze_difficulty.py
-PYTHONPATH=. python3 research/scripts/analyze_forms_and_megas.py
-PYTHONPATH=. python3 research/scripts/analyze_aces.py
-PYTHONPATH=. python3 research/scripts/analyze_champions.py
-PYTHONPATH=. python3 research/scripts/analyze_unbound_heartfelt.py
-PYTHONPATH=. python3 research/scripts/analyze_tracked_hacks.py
+The [cross-hack analyzer](scripts/analyze_tracked_hacks.py) generates both [the comparison](notes/other_hacks/TRACKED_HACKS_FULL_REPORT.md) and [its JSON](notes/other_hacks/tracked_hacks_stats.json). It refuses to drop previously published projects when run against a partial database. The JSON retains the historical key `boundless_vol2` for the [Unwritten base](../data/unwritten/base/).
 
-# 4. (Optional) Re-download all official Pokémon Legacy release video scripts into research/sources/
-PYTHONPATH=. python3 research/scripts/fetch_legacy_release_scripts.py
+To inspect individual metrics, run the relevant module against the rebuilt database.
+
+```sh
+.venv/bin/python -m research.scripts.deep_analysis
+.venv/bin/python -m research.scripts.analyze_difficulty
+.venv/bin/python -m research.scripts.synergy_and_story_study
+.venv/bin/python -m research.scripts.johto_routes_ecology_study
+.venv/bin/python -m research.scripts.analyze_movepools
+.venv/bin/python -m research.scripts.analyze_forms_and_megas
+.venv/bin/python -m research.scripts.analyze_aces
+.venv/bin/python -m research.scripts.audit_trainer_rng
+.venv/bin/python -m research.scripts.analyze_champions
 ```

@@ -1,6 +1,6 @@
 # At-cap team strength expectations
 
-Structural reference generated from `tools/unwritten/base_preparation.py` **incoming caps** and [boundless_prep_windows.json](../../../research/notes/audits/boundless_prep_windows.json) **ace levels/species**. For the full Edge EXP cap ladder and prep-window checklist, see [LEVEL_CAPS_AND_PREP.md](LEVEL_CAPS_AND_PREP.md).
+Selected base milestones from `tools/unwritten/base_preparation.py` **incoming caps** and [boundless_prep_windows.json](../../../research/notes/audits/boundless_prep_windows.json) **ace levels/species**. For the full Edge EXP cap ladder and prep-window checklist, see [LEVEL_CAPS_AND_PREP.md](LEVEL_CAPS_AND_PREP.md).
 
 ## How to read the table
 
@@ -8,7 +8,7 @@ Structural reference generated from `tools/unwritten/base_preparation.py` **inco
 | --- | --- |
 | Cap (N) | Normal Edge EXP ceiling entering the fight. The curriculum lists a separate training target. |
 | Cap (C) | Challenge shares the exact same Edge EXP player ceiling as Normal (`13→62` Unova, `66→95` Johto/Red) so native `+1..+4` enemy bonus levels stay active above you ([FEATURE_CATALOG.md](../../nds/FEATURE_CATALOG.md)) |
-| Ace Lv (N) | Normal boss Ace sits `+1` above your Edge cap (`14→53`, `58`, `63`, Johto `67→81`, Red `96`; Challenge Aces reach `14→56`, `66`, Johto `71→85`, Red `100`) |
+| Ace Lv (N) | Highest stored level in the Normal roster. It can differ from the incoming player cap and the suggested training target. |
 | Player expectation | Documentary guide text — Edge design assumes **player ace ≈ cap** |
 
 ## Unova gyms & League
@@ -16,18 +16,19 @@ Structural reference generated from `tools/unwritten/base_preparation.py` **inco
 | Milestone | Cap (N) | Cap (C) | Ace Lv (N) | Ace species (N) | Player expectation |
 | --- | ---: | ---: | ---: | --- | --- |
 | Cheren | 13 | 13 | 14 | Lillipup | 3–4 mons; first STAB; Set / no bag |
-| Roxie | 18 | 18 | 19 | Whirlipede | Poison answers; Lum line arrives Castelia specialty band |
+| Roxie | 18 | 18 | 19 | Whirlipede | Bring a Poison answer. Castelia stocks Lum Berries later. |
 | Burgh | 24 | 24 | 25 | Leavanny | Sticky Web / Mega Scizor awareness; mid-evo carries OK |
 | Elesa | 30 | 30 | 31 | Zebstrika | Pivot answers; Ground / thick skins |
 | Clay | 35 | 35 | 36 | Excadrill | Sand answers; fuller team of 5–6 |
 | Skyla | 41 | 41 | 42 | Swanna | Tailwind HO answers; evolved Electric/Rock/Steel |
 | Drayden | 47 | 47 | 48 | Haxorus | Ice / Fairy / Dragon checks at full evo |
 | Marlon | 52 | 52 | 53 | Jellicent | Rain / Water pressure; team of 6 |
-| Colress / Ghetsis | 57 | 57 | 58 | Hydreigon | Post-Gym 8 Plasma climax |
+| Colress | 57 | 57 | 58 | Klinklang | Giant Chasm |
+| Ghetsis | 57 | 57 | 58 | Hydreigon | Giant Chasm |
 | Unova E4 | 62 | 62 | 61 | — | Suggested training target of Lv 60 |
 | Champion Iris | 62 | 62 | 63 | Haxorus | Full coverage; Rare Candy available |
 
-## Johto Act I anchors
+## Opening Johto battles in the base data
 
 | Milestone | Cap (N) | Ace Lv (N) | Ace species (N) | Player expectation |
 | --- | ---: | ---: | --- | --- |

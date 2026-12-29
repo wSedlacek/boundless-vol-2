@@ -1,4 +1,4 @@
-"""Read-only supplement to make audit-vol2 audit-items verify-vol2. Run from repo root."""
+"""Check the compiled internal base against the reports produced by make audit-design."""
 import hashlib
 import json
 import re
@@ -119,7 +119,7 @@ def facility_context(narc, lut, personal):
 
 def main():
     path = Path('build/nds/unwritten_base.nds')
-    report = json.loads(Path('build/nds/base_balance.json').read_text())
+    report = json.loads(Path('build/nds/unwritten_balance.json').read_text())
     laws, policy = report['laws'], report['policy']
     rom = NintendoDSRom.fromFile(str(path))
     lut = BB2Lookup(rom)
@@ -155,7 +155,7 @@ def main():
         if len(header) >= 20 and header[3]:
             sources[int.from_bytes(header[18:20], 'little')].add(f'trainer {tid} victory reward')
     inventory, errors = audit_items(lut.item_names, sources, spec('item_obtainability'))
-    if errors or inventory != json.loads(Path('build/nds/base_items.json').read_text()):
+    if errors or inventory != json.loads(Path('build/nds/unwritten_items.json').read_text()):
         raise ValueError(f'Compiled item sources differ from the inventory. {errors}')
     grass = [x for x in laws['10e'] if 'aligned_pct' in x and not x['source'].startswith('enc_218/')]
     splits = {f"enc_{x['enc_id']}": x.get('split') for x in locations}

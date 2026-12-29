@@ -20,7 +20,7 @@ All automated 3DS emulator verification runs through **`tools/testbed.py --platf
 - **NEVER** commit `.sav` files, ROMs, or anything under `build/`.
 - Debug builds are required for `replay/` controls (`shots.txt`, `input-script.txt`, `options.txt`, `remaster.txt`):
   ```sh
-  make 3ds-debug        # Vol. I/II
+  make 3ds-debug        # Vol. I
   make 3ds-unwritten-debug   # Unwritten (also needs the staged pak: make 3ds-unwritten-cia)
   # or: python3 tools/port/build_sdk.py --compat boundless-b2 --debug
   # or vanilla:
@@ -29,7 +29,7 @@ All automated 3DS emulator verification runs through **`tools/testbed.py --platf
 
 ## Save Collection Management
 
-Saves live under ignored `build/save-collection/` indexed by `catalog.json` (automatically shared across linked git worktrees and auto-discovered by the NDS harness for NDS testing). Vanilla saves are `512 KiB`, Boundless Vol. I/II saves are `1 MiB` and Unwritten saves are `2 MiB`. Unwritten only loads a save made in Unwritten.
+Saves live under ignored `build/save-collection/` indexed by `catalog.json` (automatically shared across linked git worktrees and auto-discovered by the NDS harness for NDS testing). Vanilla saves are `512 KiB`, Boundless Vol. I saves are `1 MiB` and Unwritten saves are `2 MiB`. Unwritten only loads a save made in Unwritten.
 
 ```sh
 # List cataloged saves

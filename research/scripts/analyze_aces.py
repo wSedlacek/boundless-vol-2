@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Empirical analysis of Signature Pokemon (Milestone Aces) across 21 ROM hacks in
+Empirical analysis of Signature Pokemon (Milestone Aces) across selected projects in
 research/romhack_analysis.sqlite:
   1. Ace Spotlight Metrics by School: Level Delta, BST Delta vs teammates, Item %,
      Mega %, Setup %, Survival/Anti-Counter Item %.

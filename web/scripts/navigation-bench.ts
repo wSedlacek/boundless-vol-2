@@ -7,7 +7,12 @@ if (process.env['CI']) {
 }
 const widths = (process.env['WIDTHS'] || '390,1440').split(',').map(Number);
 const paths = process.argv.slice(2);
-const destinations = [...routes, '/guide/vol2/ch-9', '/guide/vol2/ch-4#zone-326', '/guide/vol2/ch-4#boss-elesa'];
+const destinations = [
+  ...routes,
+  '/guide/unwritten/ch-9',
+  '/guide/unwritten/ch-4#zone-326',
+  '/guide/unwritten/ch-4#boss-elesa',
+];
 const targets = paths.length ? paths : destinations;
 if (widths.some((w) => !Number.isInteger(w) || w < 1) || targets.some((path) => !destinations.includes(path))) {
   throw new Error('Expected viewport widths and guide route paths');

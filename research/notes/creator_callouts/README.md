@@ -35,8 +35,8 @@ Related: prep-window citations [PREP_WINDOW_LEARNINGS.md](../other_hacks/PREP_WI
 
 ### Boundless takeaways (grounded)
 
-- If Vol. II offers an extreme tier, Skeli’s Insane labeling (*“inherently unfun”*) plus a **fair alternative facility** (Frontier Demo analogue) is an explicit creator pattern ([FAQ](https://www.pokecommunity.com/threads/pok%C3%A9mon-unbound-completed.382178/)).
-- Community pain on **clustering EV/breeding tools** before first EV-critical bosses mirrors cited Unbound vs RR comparisons—relevant if Vol. II expects mid-game EV relevance ([candid review](https://www.reddit.com/r/PokemonROMhacks/comments/q2a3ia/a_candid_review_of_pokemon_unbound/)).
+- If Unwritten base offers an extreme tier, Skeli’s Insane labeling (*“inherently unfun”*) plus a **fair alternative facility** (Frontier Demo analogue) is an explicit creator pattern ([FAQ](https://www.pokecommunity.com/threads/pok%C3%A9mon-unbound-completed.382178/)).
+- Community pain on **clustering EV/breeding tools** before first EV-critical bosses mirrors cited Unbound vs RR comparisons—relevant if Unwritten base expects mid-game EV relevance ([candid review](https://www.reddit.com/r/PokemonROMhacks/comments/q2a3ia/a_candid_review_of_pokemon_unbound/)).
 - **Mission Log**-style in-game discoverability is a cited substitute for external spreadsheets ([FAQ](https://www.pokecommunity.com/threads/pok%C3%A9mon-unbound-completed.382178/)).
 
 ---
@@ -85,7 +85,7 @@ Related: prep-window citations [PREP_WINDOW_LEARNINGS.md](../other_hacks/PREP_WI
 ### Boundless takeaways (grounded)
 
 - **Optional Hard as player contract** without editing enemy tables is a stated Legacy doctrine ([FAQ megathread](https://www.reddit.com/r/PokemonLegacy/comments/1jxr7ne/faqmegathread_pok%C3%A9mon_legacy_faqs_and_resources/))—useful contrast to RR/Unbound trainer-buff tiers.
-- Player praise for caps **without** enemy level bumps supports documenting Vol. II cap modes as fairness tools when trainer data stays fixed ([drygnfyre](https://www.reddit.com/r/PokemonLegacy/comments/1mkhb2i/is_crystalemerald_legacy_worth_it/)).
+- Player praise for caps **without** enemy level bumps supports documenting Unwritten base cap modes as fairness tools when trainer data stays fixed ([drygnfyre](https://www.reddit.com/r/PokemonLegacy/comments/1mkhb2i/is_crystalemerald_legacy_worth_it/)).
 
 ---
 
@@ -125,7 +125,7 @@ Related: prep-window citations [PREP_WINDOW_LEARNINGS.md](../other_hacks/PREP_WI
 
 ### Boundless takeaways (grounded)
 
-- **Identity-rich bosses without caps** is a documented alternative pacing model ([Project Pokémon RP](https://projectpokemon.org/home/forums/topic/52294-pok%C3%A9mon-renegade-platinum/))—parallels enhancement-layer Vol. II goals in cited comparison notes.
+- **Identity-rich bosses without caps** is a documented alternative pacing model ([Project Pokémon RP](https://projectpokemon.org/home/forums/topic/52294-pok%C3%A9mon-renegade-platinum/))—parallels enhancement-layer Unwritten base goals in cited comparison notes.
 
 ---
 
@@ -260,5 +260,5 @@ Related: prep-window citations [PREP_WINDOW_LEARNINGS.md](../other_hacks/PREP_WI
 - [Pokémon Heartfelt Gold catalog](../other_hacks/HEARTFELT_GOLD.md)
 - [Unbound and Heartfelt statistics](../other_hacks/UNBOUND_HEARTFELT_STATS.md)
 - [Pokémon Legacy series catalog](../legacy/README.md)
-- [Vol. II Design Decision Log](../../../docs/unwritten/reference/DESIGN_DECISION_LOG.md)
-- [Vol. II Philosophy](../../../docs/unwritten/reference/DESIGN_PHILOSOPHY.md)
+- [Unwritten base Design Decision Log](../../../docs/unwritten/reference/DESIGN_DECISION_LOG.md)
+- [Unwritten base Philosophy](../../../docs/unwritten/reference/DESIGN_PHILOSOPHY.md)

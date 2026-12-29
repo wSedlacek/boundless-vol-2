@@ -1,8 +1,8 @@
-# Boundless Black 2 Vol. II — Move, Level-Up Learnset & TM Compatibility Changes
+# Pokémon Unwritten base — Move, Level-Up Learnset & TM Compatibility Changes
 
 > Auto-generated from `data/unwritten/base/balance_moves.json` (301 moves) and `data/unwritten/base/balance_learnsets.json` (920 custom level-up learnsets, 435 TM01–TM95 compatibility additions, 200 TML1 TM96–TM199 compatibility additions, 171 retyped breedable egg-move lines in `a/1/2/4`).
 > **Technician Note (`<= 60 BP`):** Because `Aerial Ace` is buffed to **70 BP** and `Pounce` to **65 BP**, both moves intentionally rise above Technician's `<= 60 BP` threshold—so Burgh's `Mega Scizor` receives Technician boosts strictly on `Bullet Punch` and `Dual Wingbeat`.
-> **Egg Moves & Breeding (`a/1/2/4`):** All **171** Vol. II-retyped breedable families receive matching STAB egg moves in `a/1/2/4`; mid-game **`Ditto` (`5%`)** is catchable in Split 5 **Chargestone Cave B2F (`enc_22`)**, while BW2's Route 3 Day Care unlocks in the Postgame.
+> **Egg Moves & Breeding (`a/1/2/4`):** All **171** retyped breedable families receive matching STAB egg moves in `a/1/2/4`; mid-game **`Ditto` (`5%`)** is catchable in Split 5 **Chargestone Cave B2F (`enc_22`)**, while BW2's Route 3 Day Care unlocks in the Postgame.
 
 ## 1. Move Buffs & Modernizations (252)
 
@@ -640,8 +640,8 @@
 | **Numel** | Lv 4 Flame Wheel, Lv 12 Mud Shot, Lv 54 Heat Wave | — |  |
 | **Camerupt** | Lv 4 Flame Wheel, Lv 12 Mud Shot, Lv 58 Heat Wave | — |  |
 | **Torkoal** | Lv 36 Weather Ball, Lv 40 Body Press, Lv 44 Earth Power, Lv 58 Eruption, Lv 58 Overheat, ~~Protect~~ *(removed)* | — |  |
-| **Spoink** | Lv 16 AncientPower, Lv 42 Meteor Beam | — | Native STAB moves for 3-pillar Vol. II retype |
-| **Grumpig** | Lv 16 AncientPower, Lv 46 Meteor Beam | — | Native STAB moves for 3-pillar Vol. II retype |
+| **Spoink** | Lv 16 AncientPower, Lv 42 Meteor Beam | — | Native STAB moves for 3-pillar Unwritten base retype |
+| **Grumpig** | Lv 16 AncientPower, Lv 46 Meteor Beam | — | Native STAB moves for 3-pillar Unwritten base retype |
 | **Spinda** | Lv 28 Hyper Voice, Lv 42 Crush Claw, Lv 58 Close Combat | — |  |
 | **Trapinch** | Lv 29 Earthquake, Lv 31 First Impression, Lv 38 U-turn | — | Delayed-evo reward: learns signature/core STAB earlier than evolution |
 | **Vibrava** | Lv 10 Dig, Lv 31 First Impression, Lv 38 U-turn, Lv 54 Draco Meteor | Lv 22 Screech |  |
@@ -668,7 +668,7 @@
 | **Milotic** | Lv 10 Disarming Voice, Lv 16 Draining Kiss, Lv 36 Flip Turn, Lv 40 Moonblast, Lv 40 Scald, Lv 42 Calm Mind, Lv 58 Alluring Voice | Lv 21 Captivate, Lv 34 Attract, Lv 37 Safeguard |  |
 | **Castform** | Lv 10 Swift, Lv 20 Uproar, Lv 45 Hyper Voice | — |  |
 | **Kecleon** | Lv 37 Crush Claw, Lv 46 Foul Play, Lv 58 Outrage | Lv 37 Substitute |  |
-| **Shuppet** | Lv 24 Take Down, Lv 58 Poltergeist | — | Native STAB moves for 3-pillar Vol. II retype |
+| **Shuppet** | Lv 24 Take Down, Lv 58 Poltergeist | — | Native STAB moves for 3-pillar Unwritten base retype |
 | **Banette** | Lv 24 Take Down, Lv 35 Shadow Claw, Lv 52 Crush Claw, Lv 62 Poltergeist | — |  |
 | **Dusclops** | Lv 24 Power-Up Punch, Lv 54 Ice Hammer | — |  |
 | **Tropius** | Lv 34 Giga Drain, Lv 44 Leaf Blade, Lv 48 Energy Ball, Lv 58 Hurricane | Lv 6 Sweet Scent, Lv 40 Bestow |  |

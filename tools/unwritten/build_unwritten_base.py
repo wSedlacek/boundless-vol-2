@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
-Layer 2 Compiler: Boundless Black 2 Optional Vol. II Patch.
+Build the internal Pokémon Unwritten base from Vol. I.
 
 Compiles curated data/unwritten/base/*.json onto Layer 1 Vol. I
-(roms/boundless_black2_vol1.nds) after passing the full 23-Law Doctrine
+(build/nds/bb2_vol1.nds) after passing the full 23-Law Doctrine
 Validator (tools/unwritten/validate_base.py), writes build/nds/unwritten_base.nds,
 and preserves exact TWL/DSi relocation + header CRC16.
 
-Modifies 30 data NARCs and installs the Vol. II-only ability rules in reserved
+Modifies 30 data NARCs and installs the Unwritten-only ability rules in reserved
 ARM9 space with OV 167 hooks. Layer 1 Vol. I retains native abilities.
 """
 from __future__ import annotations
@@ -52,7 +52,7 @@ from tools.unwritten.base_definitive_moves import (
 
 
 def build_unwritten_base(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = UNWRITTEN_BASE_ROM_OUT):
-    print(f'=== Step 1: Load Vol. I ROM ({base_rom_path}) & install Vol. II Definitive Moves base ===')
+    print(f'=== Step 1: Load Vol. I ROM ({base_rom_path}) & install Unwritten base Definitive Moves base ===')
     rom = ndspy.rom.NintendoDSRom.fromFile(base_rom_path)
     rom_clean, rom_def = load_clean_and_definitive_roms()
     apply_definitive_moves_narcs(rom, rom_clean=rom_clean, rom_def=rom_def)
@@ -445,7 +445,7 @@ def build_unwritten_base(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: s
         rom.files[fid_fac] = n_fac.save()
     print(f'  Sanitized Battle Facilities ({len(BATTLE_FACILITY_NARCS)} NARCs): {fac_items_tot} item + {fac_moves_tot} move substitutions')
 
-    # Step 7e: Patch Egg Moves (a/1/2/4) for Vol. II-retyped lines
+    # Step 7e: Patch Egg Moves (a/1/2/4) for Unwritten base-retyped lines
     egg_adds = ls_cfg.get('egg_move_additions', [])
     if egg_adds:
         fid_124 = rom.filenames.idOf('a/1/2/4')
@@ -462,7 +462,7 @@ def build_unwritten_base(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: s
     print(f'  Patched a/0/1/2 Challenge offsets: {n_z012} Unova postgame zones normalized +5 -> +4')
 
     # Step 8: Save ROM with exact Vol. I TWL/DSi region & header CRC16 preservation
-    print(f'=== Step 8: Save Vol. II ROM to {out_rom_path} ===')
+    print(f'=== Step 8: Save Unwritten base ROM to {out_rom_path} ===')
     os.makedirs(os.path.dirname(out_rom_path), exist_ok=True)
     rom.pad200 = bytes(rom.pad200[:0x3E00])
     install_ability_rules(rom)
@@ -493,7 +493,7 @@ def build_unwritten_base(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: s
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Compile Layer 2 Boundless Black 2 Vol. II ROM')
+    parser = argparse.ArgumentParser(description='Compile the internal Unwritten base ROM')
     parser.add_argument('--base', default=BASE_ENHANCED_ROM)
     parser.add_argument('--out', default=UNWRITTEN_BASE_ROM_OUT)
     args = parser.parse_args()

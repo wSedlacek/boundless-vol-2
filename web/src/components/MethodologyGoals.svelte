@@ -68,12 +68,7 @@
     </p>
 
     <div class="hidden sm:block">
-      <svg
-        viewBox="0 0 880 194"
-        class="h-auto w-full"
-        role="img"
-        aria-label="Closed loop from 21-hack empirical research to 23 Unwritten laws and 14 AI laws, compiled ROM across 29 archives, 30,000-run simulations and 50+ multi-model audits, and the 1:1 Strategy Guide with honesty gates feeding back into the laws."
-      >
+      <svg viewBox="0 0 880 194" class="h-auto w-full" role="img" aria-label={story('reviewCycle')}>
         <defs>
           <marker id="meth-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
             <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--muted-foreground)" />
@@ -243,7 +238,6 @@
   }
   .example h3,
   .reading h3 {
-    font-size: 14px;
     margin: 0 0 6px;
   }
   .example p,
@@ -305,7 +299,7 @@
   }
   .principles h3 {
     grid-column: 1/-1;
-    font: 750 1.125rem/1.25 var(--font-display);
+    font-family: var(--font-display);
     margin: 6px 0 3px;
   }
   .principles a {

@@ -1,4 +1,11 @@
 {
+  "sample": {
+    "trainers": 17163,
+    "milestones": 3331,
+    "encounters": 19427,
+    "learnsets": 493803,
+    "projects": 22
+  },
   "vol1": {
     "rom_sha256": "6dcc749e85edb11fad2674ffcca4e0d1c58b6860d71b550e869cc726cd09ce49",
     "routes": [
@@ -310,13 +317,13 @@
     {
       "name": "Cascade White 2 · Normal",
       "values": [
-        691.0,
-        2.72,
-        38.3,
-        57.0,
-        8.0,
-        3.8,
-        1.1
+        756.0,
+        2.69,
+        37.3,
+        56.0,
+        8.3,
+        3.6,
+        1.0
       ]
     },
     {
@@ -456,13 +463,13 @@
     {
       "name": "Cascade White 2",
       "values": [
-        3.4,
-        51.7,
-        11.4,
-        20.0,
-        12.8,
-        3.1,
-        4.3
+        4.7,
+        66.2,
+        16.5,
+        27.4,
+        13.5,
+        4.1,
+        5.3
       ]
     },
     {
@@ -541,7 +548,7 @@
     },
     {
       "name": "Tactical / Modern",
-      "battles": 645,
+      "battles": 617,
       "mean": 38.9,
       "median": 30,
       "retype": 37.2,

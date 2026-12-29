@@ -5,6 +5,6 @@
 - **[`nds/overlays/`](overlays/):** Zero-permanent-RAM overlay extensions (`ov140_options`, `pokedex_strategy`, `dexnav_app`, `dexnav_panel`, Layer 2 `unwritten_abilities`).
 - **[`nds/include/`](include/):** Shared NDS headers (`bw2_addrs.h`, `dexnav_common.h`, `dexnav_egg_table.h`, `mega_dex_table.h`, `ow_temperament.h`).
 
-These sources build Vol. I and Vol. II. Unwritten is New 3DS only and packs the finished Vol. II ROM.
+These sources build Vol. I for Nintendo DS. The New 3DS campaign also packs an internal ROM built with `make rom unwritten-base`.
 
 For the full memory map and hook table, see [`docs/nds/ARCHITECTURE.md`](../docs/nds/ARCHITECTURE.md).

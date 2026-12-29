@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Compare Pokémon Champions (2026) data against Boundless Black 2 & Vol. II.
+"""Compare Pokémon Champions (2026) data against Boundless Black 2 & Unwritten base.
 
 Queries research/romhack_analysis.sqlite (hack='pokemon_champions' vs 'bb2_v10_definitive')
 and data/unwritten/base/ to surface:
-  1. Official Champions move balance tweaks vs BB2 & Vol. II balance_moves.json
+  1. Official Champions move balance tweaks vs BB2 & Unwritten base balance_moves.json
   2. Champions new/adjusted abilities & Mega Evolutions
   3. High-signal competitive movesets (OU / BSS / VGC 2026 / Official Rentals)
      whose moves exist in BB2 but are missing from the species' BB2 movepool!
@@ -44,7 +44,7 @@ def main() -> None:
     }
 
     print('=' * 78)
-    print('1. OFFICIAL POKÉMON CHAMPIONS MOVE BALANCE CHANGES vs BB2 & VOL. II')
+    print('1. OFFICIAL POKÉMON CHAMPIONS MOVE BALANCE CHANGES vs BB2 & UNWRITTEN BASE')
     print('=' * 78)
     rows = cur.execute(
         """SELECT move_name, power_old, power_new, accuracy_old, accuracy_new,
@@ -62,7 +62,7 @@ def main() -> None:
             diffs.append(f'PP {ppo}->{ppn}')
         if prn is not None and pro != prn:
             diffs.append(f'Prio {pro}->{prn}')
-        in_vol2 = ' [IN VOL. II]' if norm(name) in vol2_moves else ''
+        in_vol2 = ' [IN UNWRITTEN BASE]' if norm(name) in vol2_moves else ''
         diff_str = ', '.join(diffs) if diffs else eff[:75]
         print(f'  {name:22s}: {diff_str}{in_vol2}')
 
@@ -143,7 +143,7 @@ def main() -> None:
                 missing_move_counts[bb2_all_moves[mk]] += 1
 
     print(f'  Analyzed {len(set_rows)} Champions competitive & rental sets.')
-    print(f'  Unique (Species, Move) staple combos missing from BB2+Vol. II full pool (while move exists in BB2): {len(missing_in_bb2_pool)}')
+    print(f'  Unique (Species, Move) staple combos missing from BB2+Unwritten base full pool (while move exists in BB2): {len(missing_in_bb2_pool)}')
     print('\n  Top missing staple moves across Champions competitive sets (move EXISTS in BB2):')
     for mv, cnt in missing_move_counts.most_common(25):
         sps = sorted({sp for (sp, m) in missing_in_bb2_pool if m == mv})

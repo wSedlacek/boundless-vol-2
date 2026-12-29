@@ -1,10 +1,10 @@
-# Law 9a · Player item obtainability
+# Law 12a · Player item obtainability
 
 Every named item ID needs at least one way for the player to acquire it in
-single-player Vol. II, including postgame. One-time rewards qualify. Law 9 and
+the single-player base game, including postgame. One-time rewards qualify. Law 12 and
 the progression checks still govern timing, price and repeatability.
 
-Run `make audit-items` to write the inventory to `build/base_items.json`.
+Run `make audit-items` to write the inventory to `build/nds/unwritten_items.json`.
 Both this command and `make validate-unwritten-base` fail if a named ID lacks a
 source, including newly named records. The [exception list](../../../data/unwritten/base/item_obtainability.json)
 requires an exact ID, matching name and reason. Remove the exception if
@@ -12,7 +12,7 @@ an item gains a source. There is no allowance for unresolved findings.
 
 ## What counts
 
-The validator reads simulated Vol. II marts from the guide's active shop
+The validator reads simulated Unwritten base marts from the guide's active shop
 directory, the ARM9 BP inventory, field pickups referenced by map objects,
 NPC, story and trainer victory rewards, common and rare held items on active wild forms,
 grotto items, trades and scripted gifts. Selected prize menus and cutscenes

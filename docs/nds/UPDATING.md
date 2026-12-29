@@ -2,7 +2,7 @@
 
 > **Player Save Compatibility Notice:**
 > - **Vol. I:** Existing Base / Vol. I saves remain forward-compatible across updates.
-> - **Vol. II (Optional — New Save Required):** Start a **new save file** when adopting Vol. II. Because Gen 5 saves store each caught Pokémon's raw ability ID (rather than slot index), continuing a mid-playthrough Base or Vol. I save on Vol. II leaves existing Pokémon with pre-Vol. II abilities and mismatched retyped movesets.
+> - **Unwritten** uses a separate 2 MiB save on New 3DS. The internal base ROM is a build input. Keep Vol. I saves with Vol. I.
 
 This repository tracks every upstream NDS patch in `patches/nds/upstream/` and pins versions, commits, and SHA-256 hashes in [`patches/nds/manifest.json`](../../patches/nds/manifest.json).
 
@@ -19,10 +19,10 @@ Upstream: `https://github.com/mymicrowaveisdry-web/boundless-black2-patch-collec
    make update-upstream
    ```
 2. Check the printed list of available `BoundlessCollection-v*-all-in-one.xdelta` files. If the revision bumped (e.g. `r30.1` → `r31`):
-   - Update `COL_XDELTA_PATH` in `tools/nds/build_patch.py`.
+   - Update `COL_XDELTA_PATH` in [the registry](../../tools/nds/patch_features.py).
    - If Collection's `AL[6]` size, `ArenaLo`, or wild-battle hook moved, `tools/nds/build_patch.py` will fail fast with an assertion printing the new values:
      - Update the Collection memory-map constants and `AL[6]` hook addresses in `tools/nds/patch_features.py` (and `B2_COL_*` in `nds/include/bw2_addrs.h` if `s_view_core` / `s_overlay` shifted).
-     - If `COL_AL6_ADDR + COL_AL6_SIZE + COL_AL6_BSS_SIZE` grew past `PAYLOAD_ADDR` (`0x02236780`), shift `PAYLOAD_ADDR` (in `nds/payload/linker.ld` and `tools/nds/patch_features.py`), `OW_NEW_AL6_BASE`, `OW_NEW_AL7_BASE`, `OW_NEW_BSS_BASE`, and `DEF_MOVES_BASE` upward accordingly (keeping `ArenaLo + 0x6000 + NDS_HEAP1_NEW_SIZE <= 0x023DE000`).
+     - If Collection grows, compare the end of its BSS with `PAYLOAD_ADDR`. Review the [linker limits and neighboring sections](ARCHITECTURE.md#1-arm9-memory-ownership) together before relocating anything. Recheck the heap budget in DS mode.
 3. Rebuild & verify:
    ```bash
    make nds
@@ -50,7 +50,7 @@ Upstream: `https://github.com/teezgo/Boundless-Black-2-OST-Patch-Trainers-Legend
    make nds
    ```
 3. What `tools/nds/build_patch.py` automatically checks for you:
-   - SHA-256 of OST's `v11` ARM9, `OV 36`, `a/2/4/7`, and compacted `swan_sound_data.sdat`.
+   - Hash of the embedded OST resources against the upstream recipe. Check the pinned revision in [the manifest](../../patches/nds/manifest.json).
    - Zero-conflict byte merge onto Collection's `AL[4]` and `OV 36`.
    - `AL[4]` length & end address (Overworld Encounters live in `AL[7]`, so OST `AL[4]` tail growth no longer collides with OW).
    - Whether the compacted SDAT pushed packed NTR past `TWL_NEW_BASE` (`0x1F800000`).
@@ -83,7 +83,7 @@ Upstream: `https://github.com/magickappy/boundless-black-2` (`download/boundless
 ## 4. Updating Overworld Encounters (`.bps`)
 
 1. Replace `patches/nds/upstream/BoundlessBlack2-v1.0.9-OverworldEncounters.bps` with the newer `.bps`.
-2. Apply the `.bps` to its target BB2 ROM using `flips` (or a Python BPS applier), extract the raw `AL[6]` and `AL[7]` segments from its decompressed ARM9 autoload table into `patches/nds/ow_encounters_al6.bin` and `patches/nds/ow_encounters_al7.bin`, and update `OW_OLD_*` / `OW_AL*_SIZE` / `Hook_OW_*` offsets in `tools/nds/build_patch.py`.
+2. Apply the `.bps` to its target BB2 ROM using `flips` (or a Python BPS applier), extract the raw `AL[6]` and `AL[7]` segments from its decompressed ARM9 autoload table into `patches/nds/ow_encounters_al6.bin` and `patches/nds/ow_encounters_al7.bin`, and update `OW_OLD_*` / `OW_AL*_SIZE` / `Hook_OW_*` offsets in `tools/nds/patch_features.py`.
 3. Run `make nds`, `make test-nds`, refresh `patches/nds/manifest.json`, and commit.
 
 ---
@@ -96,10 +96,12 @@ Upstream: `https://github.com/rep0mancer/boundless-black-2-graf-keks-definitive-
    ```bash
    make update-upstream
    ```
-2. If a newer `assets/definitive-v1.1.0.X.bps` appeared, update `DEF_BPS_PATH` and `DEF_EXPECTED_ROM_SHA256` (from Definitive Edition's `README.md`) in `tools/nds/build_patch.py`.
-3. Rebuild & verify:
-   ```bash
-   make nds
+2. Check the upstream version and hash against `DEF_BPS_PATH` and `DEF_EXPECTED_ROM_SHA256` in [the registry](../../tools/nds/patch_features.py). Review [the move importer](../../tools/unwritten/base_definitive_moves.py) for relocated handlers, references and archive changes.
+3. Build both layers. Vol. I reserves the move slot. The Unwritten base populates it.
+
+   ```sh
+   make nds unwritten-base verify-unwritten-base
+   make verify-docs
    ```
-   - `tools/nds/build_patch.py` extracts only the move/TM handlers (`OV 167` 19 remapped BLs, `AL[4]` 14 remapped ptrs, `AL[5]` 5 ptrs + 2 BLs, and the 6 blobs relocated into `AL[8]` with `DEF_MOVES_BSS_SIZE` trailing BSS) and move/TM NARCs, asserting zero byte conflicts and zero references into Definitive's non-move features (3D backdrops, stylist, EV/IV editor, overworld catching). If a new Definitive release moves or expands any move blob or adds new `OV 167` BLs, update `DEF_MOVE_BLOBS`, `DEF_MOVES_TOTAL_SIZE` / `DEF_MOVES_BSS_SIZE`, and the expected relocation counts in `tools/nds/build_patch.py`.
+
 4. Refresh `patches/nds/manifest.json` (`--update-manifest`) and commit.

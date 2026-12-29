@@ -15,7 +15,7 @@ from tools.unwritten.base_preparation import capture_moves
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('rom', help='Compiled Vol. II ROM for this revision')
+    parser.add_argument('rom', help='Compiled Unwritten base ROM for this revision')
     args = parser.parse_args()
     rom = NintendoDSRom.fromFile(args.rom)
     lut = BB2Lookup(rom)

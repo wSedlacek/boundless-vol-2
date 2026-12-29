@@ -16,7 +16,7 @@ All Unwritten balance, species, learnsets, evolutions, encounters, grottos, mart
 
 ```sh
 # Validate data/unwritten/base/*.json against the Unwritten doctrine
-make validate-unwritten-base
+make rom validate-unwritten-base
 
 # After an intentional planner change, regenerate and review the snapshot and audit.
 # Keep the reviewed floors independent of generation. See docs/unwritten/reference/DESIGN_PHILOSOPHY.md.
@@ -29,14 +29,14 @@ make test-unwritten
 make unwritten-base verify-unwritten-base handoff
 
 # Regenerate player-facing Markdown guides in docs/unwritten/reference/ and verify docs
-PYTHONPATH=. uv run --quiet --no-project --python "$(proto -r text bin python)" --with-requirements requirements.txt python tools/unwritten/generate_base_docs.py
+make refresh-docs
 # After rebuilding the ROM and guide, verify all forms and milestone windows.
 make verify-docs audit-progression
 ```
 
 ### Unwritten trilogy (`data/unwritten/`)
 
-Act I has its own specs. Acts II and III overlay Unwritten, so check Unwritten after a Unwritten balance change too. See [docs/unwritten](../../../docs/unwritten/README.md) and its [doctrine](../../../docs/unwritten/DOCTRINE.md).
+Act I has its own specs. Acts II and III overlay the base, so validate the trilogy after base balance changes. See [docs/unwritten](../../../docs/unwritten/README.md) and its [doctrine](../../../docs/unwritten/DOCTRINE.md).
 
 ```sh
 # ROM-free rules, also compared with the tables in compat/unwritten/src/

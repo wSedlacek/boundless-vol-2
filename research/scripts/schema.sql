@@ -1,7 +1,7 @@
 -- SQLite schema for isolated Pokemon ROM-hack balance, encounter, and trainer analysis
 -- Supports Legacy series, Cascade White 2, BB2 Redux, Radical Red, Inclement Emerald,
 -- Emerald Imperium, Unbound, Elite Redux, Run & Bun, Renegade Platinum, Vintage White,
--- and our own Boundless Black 2 v1.0.10 + Definitive Moves sandbox baseline.
+-- and the Boundless Black 2 Definitive Edition comparison build.
 
 PRAGMA foreign_keys = ON;
 

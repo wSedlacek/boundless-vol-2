@@ -1,29 +1,29 @@
 # Team Design Case Studies: Synergies, Storytelling & Foreshadowing
 
-> Companion evidence handbook to [DESIGN_PHILOSOPHY.md](DESIGN_PHILOSOPHY.md). Every team, move, item, and progression arc below was mined directly from **`research/romhack_analysis.sqlite`** (`3,213` milestones across 21 hacks) via `research/scripts/synergy_and_story_study.py`.
+> The roster examples come from the imported teams. The explanations of themes and possible tactics are interpretations. The school table uses the groups defined in `synergy_and_story_study.py`. See the [current sample and methods](../../../research/notes/other_hacks/TRACKED_HACKS_FULL_REPORT.md).
 
 ---
 
 ## 1. Synergy Prevalence Across the Four Creator Schools
 
-How often milestone bosses actually deploy cohesive mechanical engines rather than plain "goodstuffs":
+The table counts roster combinations in the sample. It does not measure how often a trainer executes a strategy.
 
 | Synergy Pattern | Legacy Team | Drayano | Buffel Saft | Tactical / Modern |
 |---|---:|---:|---:|---:|
-| **Weather Engine** (Setter + Abuser/Move) | `10.1%` | `10.9%` | **`20.5%`** | `10.1%` |
-| **Hazards** (SR / Spikes / T-Spikes / Web) | `4.0%` | `10.1%` | `18.9%` | **`21.2%`** |
-| **Anti-Weakness Core** (Resist Berries + Immunities) | `2.4%` | `9.1%` | `13.1%` | **`18.6%`** |
-| **Focus Sash Lead / Setup** | `2.7%` | `6.8%` | `6.1%` | **`14.6%`** |
-| **Pivot Chains** (`≥2` U-turn/Volt Switch/etc.) | `2.0%` | `2.6%` | `6.1%` | **`11.3%`** |
-| **Orb + Status Ability** (Flame/Toxic Orb + Guts/Flare Boost) | `0.7%` | `5.8%` | **`11.1%`** | `10.1%` |
-| **White Herb Stat-Drop Combo** | `3.9%` | `6.8%` | **`8.2%`** | `5.5%` |
-| **Screens + Setup / Light Clay** | `5.8%` | **`7.6%`** | `3.7%` | `5.3%` |
-| **Doubles Support Synergy** | **`4.2%`** | `1.0%` | `0.0%` | `1.2%` |
-| **Trick Room** | `1.2%` | `2.3%` | **`3.3%`** | `1.6%` |
-| **Baton Pass** | `2.3%` | **`2.9%`** | `0.8%` | `0.7%` |
+| **Weather Engine** (Setter + Abuser/Move) | `10.1%` | `10.9%` | **`20.5%`** | `10.9%` |
+| **Hazards** (SR / Spikes / T-Spikes / Web) | `4.0%` | `10.1%` | `18.9%` | **`22.9%`** |
+| **Anti-Weakness Core** (Resist Berries + Immunities) | `2.4%` | `9.1%` | `13.1%` | **`19.9%`** |
+| **Focus Sash Lead / Setup** | `2.7%` | `6.8%` | `6.1%` | **`15.7%`** |
+| **Pivot Chains** (`≥2` U-turn/Volt Switch/etc.) | `2.0%` | `2.6%` | `6.1%` | **`12.1%`** |
+| **Orb + Status Ability** (Flame/Toxic Orb + Guts/Flare Boost) | `0.7%` | `5.8%` | **`11.1%`** | `10.9%` |
+| **White Herb Stat-Drop Combo** | `3.9%` | `6.8%` | **`8.2%`** | `5.9%` |
+| **Screens + Setup / Light Clay** | `5.8%` | **`7.6%`** | `3.7%` | `5.8%` |
+| **Doubles Support Synergy** | **`4.2%`** | `1.0%` | `0.0%` | `1.1%` |
+| **Trick Room** | `1.2%` | `2.3%` | **`3.3%`** | `1.7%` |
+| **Baton Pass** | `2.3%` | **`2.9%`** | `0.8%` | `0.8%` |
 | **Status Payoff (`Hex` / `Venoshock` / `Barb Barrage`)** | `2.2%` | `1.9%` | **`2.5%`** | `2.0%` |
 
-**Takeaway:** Great hacks do **not** spam every gimmick on every boss. Each major synergy appears on **1–2 memorable milestone bosses per playthrough** so each fight feels distinct and teachable.
+The frequency of a roster pattern does not tell us how often a player encounters it in one playthrough.
 
 ---
 
@@ -38,7 +38,7 @@ How often milestone bosses actually deploy cohesive mechanical engines rather th
 - `5. Mightyena Lv22 @ Poison Gem` — `Beat Up, Pursuit, Poison Fang` *(punk hound)*
 - `6. Whirlipede Lv23 @ Eviolite` — `Twineedle, Barb Barrage, Rollout` *(Barb Barrage doubles on poison!)*
 
-**Why it's brilliant:** Qwilfish sets `Toxic Spikes` and triggers `Red Card` when hit, dragging in a teammate onto the poison so `Venoshock`, `Hex`, `Infernal Parade`, and `Barb Barrage` all fire at double power. Every slot doubles as a band/concert prop.
+**Possible sequence.** If Qwilfish lays Toxic Spikes before Red Card activates, a susceptible replacement can enter poisoned. That creates an opening for Venoshock or Hex. The attack order matters here.
 **Multiple intended solutions:** Grounded Poison-type absorbs Toxic Spikes on switch-in; Steel-types wall Poison + resist Normal/Bug; `Taunt`/`Rapid Spin` stops hazards; `Pecha Berry` / `Guts` turns poison into an advantage.
 
 ---
@@ -71,12 +71,12 @@ How often milestone bosses actually deploy cohesive mechanical engines rather th
 
 ---
 
-### Engine D — Doubles Pledge & Partner Synergy (`Cascade White 2` — Elesa & Burgh)
+### Engine D — Doubles Pledge & Partner Synergy (`Cascade White 2` — Elesa)
 **`Cascade White 2` — Elesa (Double Battle):**
 - Lead pair: `Plusle Lv40 @ Focus Sash` (`Fire Pledge, Grass Pledge, Hyper Voice, Dazzling Gleam`) + `Minun Lv40 @ Assault Vest` (`Water Pledge, Fake Out, Glaciate, Psychic Noise`)
 - Backline: `Glaceon @ Electric Gem` (`Light Screen`), `Milotic @ Wacan Berry` (`Follow Me, Scald, Draining Kiss`), `Lopunny @ Chople Berry` (`Retaliate`), `Zebstrika`.
 
-**Why it's brilliant:** Plusle & Minun are literal cheering-squad partners executing Pledge combos + `Fake Out` disruption, followed by `Milotic`'s `Follow Me` redirection protecting frail sweepers.
+**Possible sequence.** Plusle and Minun can combine Pledge moves. Minun can also use Fake Out instead. Milotic carries Follow Me for redirection.
 **Multiple intended solutions:** `Protect` to scout `Fake Out`; spread moves (`Earthquake`, `Rock Slide`, `Surf`, `Discharge`) ignore `Follow Me`; fast double-targeting the Pledge setter on Turn 1.
 
 ---
@@ -153,7 +153,7 @@ Directly from **`X & Y Legacy`** (`research/scripts/synergy_and_story_study.py`)
 
 ---
 
-## 5. Design-Pattern Translation for Boundless Black 2 Vol. II (Unova Splits 0–8)
+## 5. Design-Pattern Translation for Pokémon Unwritten base (Unova Splits 0–8)
 
 This summary maps each Unova milestone's character identity and tactical exam to its design pattern and Tier 1–2 counterplay pillars. For exact shipped boss rosters, held items, and move sets across Normal and Challenge, see [MILESTONES_AND_BOSSES.md](MILESTONES_AND_BOSSES.md).
 
@@ -188,8 +188,8 @@ Mined via `research/scripts/johto_routes_ecology_study.py`:
 | **Johto E4 + Lance** | 5–6m Lv 48–56 | 6m Lv 52–55 | 6m Lv 67–69 | 6m Lv 94–99 |
 | **Red (Mt. Silver)** | 6m Lv 75–93 | 6m Lv 88–94 | 6m Lv 71 | 6m Lv 101–103 |
 
-### Key Johto Insights for Boundless Black 2 Vol. II
-1. **Fix BB2's Mid-Johto Level Inversion (Olivine-First + Dynamic Act II Scaling):** In Base BB2, `Bugsy (88–89)` and `Whitney (89–92)` sit **8–10 levels higher** than `Morty (82–84)`, `Chuck (80–82)`, and `Jasmine (81–83)`! Vol. II embraces Boundless's Olivine-first boat arrival with linear Act I (`Chuck 66 → Jasmine 68 → Morty 70`), dynamically badge-scaled open Act II (`Falkner/Bugsy/Whitney/Pryce/Clair` at `72 → 74 → 76 → 78 → 80` via `Hook_TrainerParty_Difficulty` in `nds/payload/difficulty_rules.c`), and linear Act III (`Victory Road 87 → Indigo Plateau E4/Lance 87–90 → Red 93–95`).
+### Key Johto Insights for Pokémon Unwritten base
+1. **Fix BB2's Mid-Johto Level Inversion (Olivine-First + Dynamic Act II Scaling):** In Base BB2, `Bugsy (88–89)` and `Whitney (89–92)` sit **8–10 levels higher** than `Morty (82–84)`, `Chuck (80–82)`, and `Jasmine (81–83)`! Unwritten base embraces Boundless's Olivine-first boat arrival with linear Act I (`Chuck 66 → Jasmine 68 → Morty 70`), dynamically badge-scaled open Act II (`Falkner/Bugsy/Whitney/Pryce/Clair` at `72 → 74 → 76 → 78 → 80` via `Hook_TrainerParty_Difficulty` in `nds/payload/difficulty_rules.c`), and linear Act III (`Victory Road 87 → Indigo Plateau E4/Lance 87–90 → Red 93–95`).
 2. **Adopt Crystal Legacy & Sterling Silver's Signature Johto Identities:**
    - **Jasmine (Rain-Shielded Steel or Gravity + Hazards):** `Crystal Legacy` pairs `Skarmory` (Spikes) + `Corsola` (Rain Dance) + `Magneton` (Thunder) + `Scizor` + `Steelix` — using Rain to cut her Steel team's Fire weakness in half! `Sterling Silver` runs `Gravity` (`Metagross`/`Bronzong`) + `Spikes`/`Stealth Rock` + `Roar` (`Empoleon`/`Steelix`).
    - **Morty (Anti-Dark Pivot Ghost Core):** `Sterling Silver` leads `Unburden Drifblim` (`U-turn`) + `Rotom-Heat` (`Volt Switch`) + `Flash Fire Ninetales` + `Magic Guard Hypno` + `Gengar`.
@@ -208,10 +208,10 @@ Rather than generic filler, each regular trainer class in `Cascade White 2` owns
 - **`Harlequin` (avg 3.3m):** Chaos/trickery (`Smeargle`, `Mime Jr.`, `Electrode` with `Fake Out`, `Natural Gift`, `Signal Beam`).
 - **`Hiker` (avg 2.6m):** Sturdy Rock/Ground multi-hit & recoil specialists (`Boldore`, `Crustle`, `Probopass`, `Golem` with `Loaded Dice`, `White Herb`, `Power Herb`, `Rock Blast`, `Bone Rush`).
 
-### Wild Encounter BST Envelope Audit (Base BB2 Leaks Fixed by Vol. II Law 8a)
-Comparing Base `bb2_v10_definitive` wild encounter BSTs per Unova split (`research/scripts/johto_routes_ecology_study.py`) against Vol. II's shipped split caps and Law 8a ceilings:
+### Wild encounter strength in the research sample
+Comparing Base `bb2_v10_definitive` wild encounter BSTs per Unova split (`research/scripts/johto_routes_ecology_study.py`) against Unwritten base's shipped split caps and Law 8a ceilings:
 
-| Unova Split | Vol. II Cap | Base BB2 Wild Avg / Med / Max BST | Base BB2 Early Stat-Stick Leaks Re-Gated in Vol. II | Shipped Vol. II Wild BST Ceiling |
+| Unova Split | Unwritten base Cap | Base BB2 Wild Avg / Med / Max BST | Base BB2 Early Stat-Stick Leaks Re-Gated in Unwritten base | Shipped Unwritten base Wild BST Ceiling |
 |---|---:|---|---|---|
 | **Split 0** (Pre-Cheren) | 13 | `296 / 280 / 490` | **`Miltank (490)`** in Floccesy Ranch | **`≤ 410`** (utility/early forms only) |
 | **Split 1** (Pre-Roxie) | 18 | `313 / 320 / 365` | *(Clean! Virbank Complex max was `Magby 365`)* | **`≤ 425`** |
@@ -227,19 +227,14 @@ Comparing Base `bb2_v10_definitive` wild encounter BSTs per Unova split (`resear
 
 ## 8. Designing FOR Our Enemy AI Policy & Ability Research
 
-Vol. I uses **Boundless-owned AI policy hooks** on native Boundless/BW2 scripts
-(`nds/payload/battle_ai.c`, `shared/battle_ai_policy.c`), not imported third-party AI bytecode. Vol. II teams are
-designed around what that policy actually does: difficulty-gated move
-knowledge, hazard-aware reserves, absorber/immunity penalties, and modern
-deterministic damage forecasts. Comparative study of Cascade White 2’s public AI
-notes informed several of those goals; the implementation is independent.
+Use the [scoring rules](../../nds/AI.md#strategy-scoring-in-basic-ai) to select teams for testing. The hooks evaluate pivot safety, setup, immediate knockouts and friendly fire. A positive score does not guarantee a move. Treat deliberate ally targeting, item activation and multi-turn sequences below as hypotheses until a battle trace confirms them.
 
 ### Synergies Worth Designing Around
 1. **Setup & Unaware awareness:** Prefer setup lines that make sense when the AI
-   refuses to stack into an opposing **Unaware** wall, and sponsor `Baton Pass`
+   discounts boosts ignored by **Unaware**, and sponsor `Baton Pass`
    when the bench can cash it in.
 2. **Usable pivots:** `Volt Switch` / `U-turn` / `Flip Turn` / `Parting Shot` only
-   when the pivot still has PP and is not walled; otherwise hard-switch.
+   when the pivot still has PP and is not walled; a blocked pivot allows the AI to consider a direct switch.
 3. **Two-turn nukes:** `Power Herb` + charge moves as intentional KO windows;
    weather/`Power Herb` as the fair enable, not surprise input reading.
 4. **Priority & Pursuit pressure:** Turn-1 `Fake Out` / `First Impression`, slower
@@ -250,9 +245,9 @@ notes informed several of those goals; the implementation is independent.
    `Weakness Policy` / `Justified` procs, and supportive ally status
    (`Gastro Acid`, `Skill Swap`, `Entrainment`, `Swagger`/`Flatter` with Lum/Persim).
 
-### Ability Modernization Research (Vol. II-only engine rules)
+### Ability Modernization Research (Unwritten-only engine rules)
 Comparative ability research (including Cascade White 2’s public ability notes)
-informed Boundless tuning choices now rebuilt as **Vol. II-only** handlers (`nds/overlays/unwritten_abilities.c`):
+informed Boundless tuning choices now rebuilt as **Unwritten-only** handlers (`nds/overlays/unwritten_abilities.c`):
 Iron Fist `1.3x`, Regenerator `1/4`, pinch Overgrow/Blaze/Torrent/Swarm,
 Heatproof burn immunity, shared-type Rivalry, status-allowed Truant, Heavy/Light
 Metal Def/Spe tradeoffs, Pickup recycle, Run Away anti-trap, and Harvest Herb
@@ -279,7 +274,7 @@ Empirical audit across `2,323` milestone bosses (`≥3` mons) in `research/romha
 ### The Five Rules of an Unforgettable Signature Pokémon
 1. **Preserve Iconic Canonical Aces — Elevate, Don't Replace:**
    - `Cascade White 2` preserves 100% of Unova's canonical aces (`Herdier`, `Whirlipede`, `Leavanny`, `Zebstrika`, `Excadrill`, `Swanna`, `Haxorus`, `Jellicent`, `Hydreigon`, `Iris's Haxorus`). Base BB2 displaced `Leavanny`, `Zebstrika`, and `Swanna` with Megas, flattening `BSTDelta` to `-1.7`.
-   - **Rule:** If the canonical Ace has a Mega (`Clay -> Mega Excadrill`, `Roxie rematch -> Mega Scolipede`, `Shauntal -> Mega Chandelure`, `Jasmine -> Mega Steelix`), Mega-evolve the canonical Ace. If it does **not**, **elevate the canonical Ace** via our Vol. II species buffs + signature item and place any supporting Mega (like Burgh's `Mega Scizor`, Elesa's `Mega Eelektross`, or Skyla's `Mega Altaria`) in a supporting slot so both the canonical Ace and the Mega-Stone reward showcase shine.
+   - **Rule:** If the canonical Ace has a Mega (`Clay -> Mega Excadrill`, `Roxie rematch -> Mega Scolipede`, `Shauntal -> Mega Chandelure`, `Jasmine -> Mega Steelix`), Mega-evolve the canonical Ace. If it does **not**, **elevate the canonical Ace** via our Unwritten base species buffs + signature item and place any supporting Mega (like Burgh's `Mega Scizor`, Elesa's `Mega Eelektross`, or Skyla's `Mega Altaria`) in a supporting slot so both the canonical Ace and the Mega-Stone reward showcase shine.
 2. **Level & Power Spotlight (`+1` Level, `+15–30` BST Over Teammates):**
    - Gives the Ace a tangible threshold advantage matching `Legacy` (`+28.1` BST) and `Drayano` (`+1.16` Lv) so the final phase of the fight feels like a real crescendo.
 3. **One Anti-Counter Twist (No Free 1-Turn Delete):**

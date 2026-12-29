@@ -1,4 +1,4 @@
-"""Encounter-level Vol. II contracts shared by the simulator and guide."""
+"""Encounter-level Unwritten base contracts shared by the simulator and guide."""
 import struct
 from collections import Counter
 from itertools import combinations

@@ -64,8 +64,8 @@ pass before `pages.yml` deploys it. Keep ROMs and saves local.
 Run focused tests for the behavior you changed. CI handles full web checks and
 fresh release ELFs. Build debug targets locally for the affected replays.
 
-- For ROM changes, `make nds` builds and verifies both volumes. For Unwritten data,
-  also run `make validate-unwritten-base` and `make verify-docs`.
+- For ROM changes, `make nds` builds and verifies Vol. I. For the internal base,
+  follow with `make unwritten-base verify-unwritten-base validate-unwritten-base verify-docs`.
 - For Unwritten campaign changes, run `make validate-unwritten` and the relevant 3DS replay.
 - For shared gameplay or UI changes, run `python3 tools/testbed.py run <scenario> --platform both`
   and inspect both contact sheets.

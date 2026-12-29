@@ -1,15 +1,13 @@
-# Boundless Black 2 Vol. II — Player Reference Hub
+# Pokémon Unwritten base reference
 
 **Since when is Drilbur that fast?** In Driftveil Gym, Worker Pasqual’s Baltoy whips up a sandstorm. Suddenly his Drilbur has twice the Speed. When Clay sends out Hippowdon and the sand starts blowing again, you’ve got a decision to make. Clear the weather with Rain Dance, save Aqua Jet for Excadrill or predict a switch to Seismitoad and go for Giga Drain? [Explore other ways to beat each Leader](MILESTONES_AND_BOSSES.md).
 
-**Vol. II** (`build/release/boundless-black-2-v1.1.0-vol1.xdelta`) builds on **Vol. I**, including its optional Nuzlocke rules. Across 16 badges, look for hints in the teams you face, check [shops and field rewards](ITEMS_AND_MARTS.md) and build a plan around your favorite catches. On Normal and Challenge, the level cap rises from 62 at Iris to 95 at Red. Five Johto Gyms scale with your badges so you can choose their order. Easy leaves you free to level up without a cap.
+These tables describe the **Unwritten base** used to build the New Nintendo 3DS campaign. They cover the original Unova and Johto progression used for balance checks. [Pokémon Unwritten](../README.md) gives each act its own teams and [level curve](../../../data/unwritten/level_curve.json). In particular, Act III starts at low levels. Use the [Strategy Guide](https://unwritten.pokebw.dev/) for the campaign you play.
 
-On New 3DS, [Unwritten](../README.md) places this story in a 24-badge trilogy that begins with the events of Pokémon Black.
-
-> **Starting a New Save (Required):** Always start a **fresh save file** for Vol. II. Gen 5 saves store each caught Pokémon's ability ID directly, so loading a pre-Vol. II save leaves older party Pokémon with outdated abilities and movesets.
+> **Starting a New Save (Required)** — Unwritten uses a separate 2 MiB save. Keep your 1 MiB Boundless Black 2 Vol. I save with Vol. I.
 
 ## Difficulty Modes & Built-In QoL
-Choose your difficulty when starting a **New Game** (locked to that save; Memory Link is always active on all volumes):
+Choose your difficulty when starting a **New Game**. The tables below describe the base rules.
 
 | Mode | Level Caps | Battle Rules | Enemy Scaling |
 |---|---|---|---|
@@ -20,20 +18,22 @@ Choose your difficulty when starting a **New Game** (locked to that save; Memory
 Detailed mode rules, Edge EXP vs. soft/hard caps & prep checklist: **[LEVEL_CAPS_AND_PREP.md](LEVEL_CAPS_AND_PREP.md)** · at-cap expectations: [AT_CAP_TEAM_STRENGTH.md](AT_CAP_TEAM_STRENGTH.md) · Battle AI FAQ: [BATTLE_AI_PLAYER_FAQ.md](BATTLE_AI_PLAYER_FAQ.md).
 
 - **Save-Tied Difficulty:** Difficulty is set on New Game and tied to the save file—changing difficulty requires starting a New Game, and starting a New Game without saving never alters an existing saved game's difficulty.
-- **Built-In QoL Controls:** Hold **L/R** in battle for **Battle Scan**, and press **SELECT** in the overworld for **Portable PC / Change Season / Auto Run**.
+- **Built-In QoL Controls:** Hold **L or R** while opening Party in battle for **Battle Scan**, and press **SELECT** in the overworld for **Portable PC / Change Season / Auto Run**.
 
 ## Progression, Level Caps & Field Unlocks
+
+The Challenge column includes the enemy level adjustment. For example, Red’s highest stored Challenge level is 95. The local bonus raises it to 99 while the player cap stays at 95.
 
 | Stage | Shared Player Cap | Normal Ace | Challenge Ace | Key Unlocks & Notes |
 |---|---:|---:|---:|---|
 | **Unova Gyms 1–8** | `13 → 52` | `14 → 53` | `14 → 56` | **Cut** (Split 1), **Strength** (Split 3), **Surf & Fly** (Split 5, Route 6), **Waterfall** (Split 8, Victory Road); Castelia/Driftveil Mints, Power Items, EV Berries, Vitamins & Rare Candy |
-| **Giant Chasm Climax** | `57` | `58` | `62` | Colress & Ghetsis (`Ace Lv 58` Normal / `Lv 62` Challenge) |
+| **Giant Chasm Climax** | `57` | `58` | `61` | Colress & Ghetsis (`Ace Lv 58` Normal / `Lv 61` Challenge) |
 | **Unova League** | `62` | `63` | `66` | Elite Four (`Ace 61 / 64`), Champion Iris (`Ace 63 / 66`) & Tier 5 League Mart (unlimited Evo Stones, `₽1,200 Ether`, `₽1,200 Rare Candy`) |
-| **Unova Postgame & Johto Act I** | `66 → 70` | `67 → 71` | `71 → 75` | **Super Rod** from Looker in Nuvema Town (`Lv 50–58` Unova fishing revisits); Chuck (`67`), Jasmine (`69`), Morty (`71`) |
-| **Johto Act II (Open Order) & Black Tower** | `72 → 80` | `73 → 81` | `77 → 85` | Tackle **Falkner, Bugsy, Pryce, Whitney & Clair** in any order—Gyms, Route 44 & Silver #2 scale dynamically to your Johto Badge count (`72→80`, preserving `+1` Ace bonus). Optional **Black Tower Areas 4–10 (`Lv 67–80`) & Benga (`80`)** clamp cleanly to your live Johto cap, while Crasher Wake awaits on Route 18 at fixed `Lv 70–72`. |
-| **Johto Act III & Victory Road** | `87` | `88` | `92` | Kimono Girls, Bell Tower, AZ, Act III legendaries (`Lv 87`), and Johto Victory Road (`Silver #3 Ace 88 / 92`) |
-| **Indigo Plateau** | `90` | `91` | `95` | Unlocks after defeating Silver #3 at the Victory Road exit; Johto E4 (`Ace 89–90 / 93–94`) & Champion Lance (`Ace 91 / 95`) |
-| **Mt. Silver & Post-Red** | `95 → 100` | `96` | `100` | Trainer Red (`Ace 96` Normal / `100` Challenge vs Cap `95`); beating Red lifts the cap to `100` |
+| **Unova postgame and early Johto** | `66 → 70` | `67 → 71` | `70 → 74` | **Super Rod** from Looker in Nuvema Town (`Lv 50–58` Unova fishing revisits); Chuck (`67`), Jasmine (`69`), Morty (`71`) |
+| **Johto (Open Order) & Black Tower** | `72 → 80` | `73 → 81` | `76 → 84` | Tackle **Falkner, Bugsy, Pryce, Whitney & Clair** in any order—Gyms, Route 44 & Silver #2 scale dynamically to your Johto Badge count (`72→80`, preserving `+1` Ace bonus). Optional **Black Tower Areas 4–10 (`Lv 67–80`) & Benga (`80`)** clamp cleanly to your live Johto cap, while Crasher Wake awaits on Route 18 at fixed `Lv 70–72`. |
+| **Late Johto & Victory Road** | `87` | `88` | `91` | Kimono Girls, Bell Tower, AZ, late Johto legendaries (`Lv 87`), and Johto Victory Road (`Silver #3 Ace 88 / 91`) |
+| **Indigo Plateau** | `90` | `91` | `94` | Unlocks after defeating Silver #3 at the Victory Road exit; Johto E4 (`Ace 89–90 / 92–93`) & Champion Lance (`Ace 91 / 94`) |
+| **Mt. Silver & Post-Red** | `95 → 100` | `96` | `99` | Trainer Red (`Ace 96` Normal / `99` Challenge vs Cap `95`); beating Red lifts the cap to `100` |
 
 ## What's Inside Pokémon Unwritten (Base Balance & Data)
 - **Pokémon & Evolutions:** **1080** rebalanced species and forms (**208** audited base retypes, **15** outlier trims, smoothed catch rates including `Beldum` `3 → 45`, **49** evolution adjustments, and **1,308** curated Mega & Regional Pokédex entries in `a/0/0/2`).

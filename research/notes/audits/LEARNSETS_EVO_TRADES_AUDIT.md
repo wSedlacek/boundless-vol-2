@@ -1,21 +1,21 @@
 # Species prep — learnsets, evos, trades, signatures
 
-Research date: 2026-12-15. Structural scan of Vol. II JSON (documentary depth, not per-species playtest).
+Research date: 2026-12-15. Structural scan of Unwritten base JSON (documentary depth, not per-species playtest).
 
 ## Signature governance
 
 | Asset | Count | File |
 | --- | ---: | --- |
-| Signature moves | **140** (`sacred` 45 / `canonical` 24 / `archetype` 71) | `data/unwritten/base/signature_moves.json` |
+| Signature moves | **146** (`sacred` 48 / `canonical` 28 / `archetype` 70) | `data/unwritten/base/signature_moves.json` |
 | Signature abilities | **154** (`sacred` 59 / `canonical` 74 / `archetype` 21) | `data/unwritten/base/signature_abilities.json` |
 
-Doctrine: Law 8u / 8v in [DESIGN_PHILOSOPHY.md](../../../docs/unwritten/reference/DESIGN_PHILOSOPHY.md) — Fun Factory with rejection gates; validator blocks unauthorized leaks across learnsets & trainers.
+Doctrine: Laws 7a and 7b in [DESIGN_PHILOSOPHY.md](../../../docs/unwritten/reference/DESIGN_PHILOSOPHY.md) — Fun Factory with rejection gates; validator blocks unauthorized leaks across learnsets & trainers.
 
 **Prep payoff ask:** archetype signatures (Sticky Web, Shell Smash, Quiver Dance, …) should land **at or before** the gym that teaches the exam — verify via the prep-window TM/learnset inventory ([PREP_WINDOW_MEGA_AND_MART_AUDIT.md](PREP_WINDOW_MEGA_AND_MART_AUDIT.md)) when filling per-gym sheets.
 
 ## Evolution timing
 
-`balance_species.json` → `evolutions` (**32** smoothed lines). Examples:
+`balance_species.json` → `evolutions` (**49** evolution adjustments). Examples:
 
 | Line | Change (from notes) | Prep intent |
 | --- | --- | --- |
@@ -30,9 +30,9 @@ Full list in `balance_species.json` `evolutions[]`. Player-facing: [POKEMON_CHAN
 
 ## Learnsets before BST
 
-Vol. II doctrine prioritizes **learnset / ability / evo timing** ahead of raw BST nudges (Legacy playbook echoed in [Legacy Series Catalog](../legacy/README.md) goals). Evidence of shipment:
+Unwritten base doctrine prioritizes **learnset / ability / evo timing** ahead of raw BST nudges (Legacy playbook echoed in [Legacy Series Catalog](../legacy/README.md) goals). The base checks cover the following decisions.
 
-- Custom learnsets across the dex; Law 8x “0 broken kits” on FE National Dex species ([FEATURE_CATALOG.md](../../../docs/nds/FEATURE_CATALOG.md)).
+- Custom learnsets across the dex; Law 6b checks fully evolved species for viable moves and abilities ([FEATURE_CATALOG.md](../../../docs/nds/FEATURE_CATALOG.md)).
 - Weak Unova/Johto lines should get **early STAB / coverage** under incoming caps — use [BOUNDLESS_PREP_WINDOWS.md](BOUNDLESS_PREP_WINDOWS.md) intended solutions as the checklist, not BST tables alone.
 
 ## In-game trades as type tools
@@ -41,7 +41,7 @@ Vol. II doctrine prioritizes **learnset / ability / evo timing** ahead of raw BS
 
 | Split | Trades (count) | Example drought tools |
 | ---: | ---: | --- |
-| 3 | 2 | Route 4 Cottonee ↔ Petilil **+ Sun Stone** (Grass/Fairy into Burgh/Elesa band) |
+| 3 | 2 | Route 4 Cottonee ↔ Petilil **+ Sun Stone** (Grass/Fairy after Burgh) |
 | 5 | 1 | (see JSON — midgame specialty) |
 | 7 | 1 | Late Unova |
 | 9 | 31 | Postgame / Xtransceiver bulk |
@@ -54,7 +54,7 @@ Curriculum already signposts engines (Cheren Work Up TM identity, Burgh Mega Sci
 
 ## Wild BST / encounter pacing
 
-For each Black 2 table with active ordinary grass or cave walking, take the first season, weight each of the 12 slots by its encounter rate, then average the resulting BSTs equally across tables. Use the compiled form's Vol. II stats. The level gap below uses the highest available level in each table and the Normal badge cap. These are split assignments in [the encounter guide](../../../docs/unwritten/reference/WILD_ENCOUNTERS.md), not proof of access before a particular story event.
+For each Black 2 table with active ordinary grass or cave walking, take the first season, weight each of the 12 slots by its encounter rate, then average the resulting BSTs equally across tables. Use the compiled form's Unwritten base stats. The level gap below uses the highest available level in each table and the Normal badge cap. These are split assignments in [the encounter guide](../../../docs/unwritten/reference/WILD_ENCOUNTERS.md), not proof of access before a particular story event.
 
 | Split | Normal cap | Tables | Mean BST | Peak BST / ceiling | Table maxima | Levels below cap |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -65,9 +65,9 @@ Reversal Mountain tops out at 39–40, while Village Bridge and Abundant Shrine 
 
 ## Seasonal habitats and boss preparation
 
-[Unbound's Route 8 and Heartfelt Gold's early recruits](../other_hacks/UNBOUND_HEARTFELT_STATS.md#implications-for-boundless) informed two decisions. Keep alternatives alongside a seasonal group, and check when a recruit can actually evolve. The encounter rates here come from Vol. II.
+[Unbound's Route 8 and Heartfelt Gold's early recruits](../other_hacks/UNBOUND_HEARTFELT_STATS.md#implications-for-boundless) informed two decisions. Keep alternatives alongside a seasonal group, and check when a recruit can actually evolve. The encounter rates here come from Unwritten base.
 
-Running the new Law 8n check on the unchanged `de29740` data found **40 violations in 17 tables**. Each species/form counts once per active method and season, even when repeated slots increase its odds. To reproduce, run the current validator with that revision's `encounters.json` and filter for `[Law 8n Climate]`.
+Running the climate check on the unchanged `de29740` data found **40 violations in 17 tables**. Each species/form counts once per active method and season, even when repeated slots increase its odds. To reproduce, run the current validator with that revision's `encounters.json` and filter for `[Law 10a Climate]`.
 
 | Original tables | Findings | Change |
 | --- | ---: | --- |

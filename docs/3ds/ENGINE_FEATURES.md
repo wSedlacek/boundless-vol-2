@@ -1,6 +1,6 @@
 # Engine-level features
 
-Engine-level 3DS features implemented beyond canonical DS presentation. Black 2, White 2, Boundless Black 2 Vol. I/II,
+Engine-level 3DS features implemented beyond canonical DS presentation. Black 2, White 2, Boundless Black 2 Vol. I,
 and Pokémon Unwritten all share them. Every feature obeys the enhancement policy in
 [ARCHITECTURE.md](ARCHITECTURE.md) §2.4: it changes how the game is **run or shown**, never game logic, rules, data,
 or cartridge-compatible saves. The canonical DS `256×192` path remains intact for capture and reference checks.

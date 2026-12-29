@@ -21,8 +21,8 @@ Synthesized from [`unbound.md`](../creator_callouts/unbound.md) only. Not a play
 
 ## Boundless contrast (in-repo context)
 
-- Boundless targets **symmetric Set + no bag** and deterministic **Boundless forecast/switch AI** with **Battle Scan** ([BATTLE_AI_PLAYER_FAQ.md](../../../docs/unwritten/reference/BATTLE_AI_PLAYER_FAQ.md)).
-- Unbound lesson: **label unfair tiers honestly** and **publish AI trigger rules** to reduce myth-spread — relevant if Vol. II ever documents boss-specific AI quirks.
+- Boundless forces Set and blocks the player’s bag in trainer fights on Normal and Challenge. Easy allows Shift and bag use. Some switches use random rolls. See the [player FAQ](../../../docs/unwritten/reference/BATTLE_AI_PLAYER_FAQ.md).
+- Unbound lesson: **label unfair tiers honestly** and **publish AI trigger rules** to reduce myth-spread — relevant if Unwritten base ever documents boss-specific AI quirks.
 
 ## Gaps
 

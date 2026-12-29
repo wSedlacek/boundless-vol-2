@@ -1,17 +1,13 @@
 # Feature and Acceptance Status
 
-Authoritative snapshot of the project's current state against [ARCHITECTURE.md](ARCHITECTURE.md) and
-[ENGINE_FEATURES.md](ENGINE_FEATURES.md).
+Use this as a checklist for [the engine](ARCHITECTURE.md) and [its features](ENGINE_FEATURES.md). Historical observations below describe the builds tested at the time. Check the current build and its logs before claiming a verification result.
 
-## Build & Verification Snapshot
+## Build inputs and checks
 
-- **Upstream pins (`upstream.lock`):**
-  - `pokebw2`: `0d9be105b563c48dbff260a1e8d2e127f91ae35b`
-  - `ezequiel` (hardware/nitro/pak/builder): `1e285ca10a81d74bcd520bf4caa7ab6b0eb7c3c7` (`v0.7.0`; cheats & lower replacement menu excluded)
-  - `platinum` (resident PICA200 pipeline): `ff08704cd8846757711245c0378b173c72373b41`
-- **Patch stacks:** `patches/pokebw2/` and `patches/port/`, then `compat/boundless-b2/` for Vol. I and II, then
+- [Pinned revisions](../../upstream.lock) identify each upstream checkout.
+- **Patch stacks:** `patches/pokebw2/` and `patches/port/`, then `compat/boundless-b2/` for Vol. I and Unwritten, then
   `compat/unwritten/` for Unwritten. See [03_3ds-port-and-patches.md](../internals/03_3ds-port-and-patches.md).
-- **Automated checks passing:**
+- **Automated checks:**
   - `make import-check`: imported upstream files verified byte-for-byte.
   - `make check-port-patches`: every stack applies in order and matches its canonical export.
   - `make test-3ds-host`: host unit and contract tests (`tests/port/`), the pak cross-check and CIA recipe validation.
@@ -19,15 +15,15 @@ Authoritative snapshot of the project's current state against [ARCHITECTURE.md](
   - Headless melonDS (`build/melonref/melonref`) cartridge save parity verified (`layout: cartridge`, `bad_blocks: []`,
     boots 3DS-written Black 2 save natively into Route 19).
   - Clean resident builds compile without warnings, which CI enforces, for **Black 2** (`build/project/black2/resident/black2-resident.3dsx`),
-    **White 2** (`build/project/white2/resident/white2-resident.3dsx`), **Boundless Black 2 Vol. I/II**
+    **White 2** (`build/project/white2/resident/white2-resident.3dsx`), **Boundless Black 2 Vol. I**
     (`build/project/black2-boundless-b2/resident/black2-resident.3dsx`) and **Unwritten**
     (`build/project/black2-unwritten/resident/black2-resident.3dsx`) with zero unresolved required symbols.
   - Standalone animated 3D-banner CIAs build and install cleanly in Azahar:
     - Black 2: `build/cia/pokebw2.cia` (`TitleId=000400000B2D5100`, Black Kyurem 3D banner, `sdmc:/3ds/pokebw-3ds/black2-dev`)
     - White 2: `build/cia-white2/pokew2.cia` (`TitleId=000400000B2D5200`, White Kyurem 3D banner, `sdmc:/3ds/pokebw-3ds/white2-dev`)
-    - Boundless Black 2 Vol. I/II: `build/cia-variants/boundless-b2/bb2_vol1.cia`
+    - Boundless Black 2 Vol. I: `build/cia-variants/boundless-b2/bb2_vol1.cia`
       (`TitleId=000400000B2D6100`, `CTR-H-BB2C`, Black Kyurem 3D banner, `sdmc:/3ds/pokebw-3ds/boundless-b2`, 1 MiB save)
-    - Boundless Black Unwritten: `build/cia-variants/unwritten/unwritten.cia`
+    - Pokémon Unwritten: `build/cia-variants/unwritten/unwritten.cia`
       (`TitleId=000400000F930000`, `CTR-P-BBV3`, Black Kyurem 3D banner, `sdmc:/3ds/pokebw-3ds/unwritten`, 2 MiB save)
 
 ## Active Default Configuration (`settings.bin` + `save.sav`)
@@ -58,12 +54,12 @@ Authoritative snapshot of the project's current state against [ARCHITECTURE.md](
 | **Overworld & Battle rendering** | Locked `59.8 fps` (`p50=16.71 ms / max=16.88–18.11 ms`, `0.0 ms` draw wait) across overworld, Summary, X/Y menus, and 4-Pokémon Double Battles (2×2 SSAA in battle with 60 fps step-down, dynamic `>=128×128` battle sprites at crisp 1× `GPU_NEAREST` `RGBA5551` with 1-pass opaque decode and multi-frame cache cap 8, in-flight texture retirement with zero `settle()` stalls, atomic `NitroPort_TexVramGen` bypass, `NitroPort_TexLoadBegin/End` VRAM guard eliminating 1-frame overworld texture flashes, and 2-VBlank `MultiCellSprite` battle load with round-robin slot allocation & `GX_TEXFMT_NONE` fallback). Exact `-1/W` depth + DS 24-bit W `FOG_TABLE` conversion on fogged W-buffer scenes and DS-accurate 64-bit integer zero-dot face culling for degenerate quads (`port/0004`) eliminate floor-through-stairs, Castelia Sewers walkway holes, and shadow-through-floor bleed. Alpha-checked transparent battle text banner (`port/0009`), solid opaque white battle text over translucent boxes (`NitroPort_OverScaled`), exact `/100` xBRZ round-corner blending (`port/0003`), and zero grass-ring/sprite seams. | Final physical New 3DS XL hardware check. |
 | **HD 2D UI, Menus, Speech Bubbles & Prerenders** | Authentic ROM glyphs via `filter_2d 4` (4 px dirty strips, `overNonZeroMask` O(1) skip, 15-frame static settle gate, `<0.6 ms` `Double2x` fast path), widescreen-synced BG mosaic (`DrawTextBg` mosaic for faithful Summary page transitions), `MOSAIC`-aware `BgDirtyLines` + behind-3D `recordSecond` + Summary (`ov207`) `1x` MCSS sprites & `plttOnly` throttle + 1-frame Engine B stagger, eased 60 Hz 10-frame open / 8-frame close X and Y Menus (`pokebw2/0005`), 4-bank rotating Summary sprite slots (`pokebw2/0008`), exact `11×9` `KeyCursor` clip (`port/0003`), top-right `WmIcon` (`allowWide`) beside the PICA200 FPS counter badge, smooth C-Gear concentric rings, 480×800 anti-aliased GPU route banners, border-behind-white 480×800 rounded/spiky/bumpy speech bubbles with seamless tails, 60 fps GPU circular/column wipes (`FillRange` + `draw_circle_mask` fixes), uniform 1:1 `400×240` Opening FMV cinema crop (`port/0009`, `pokebw2/0011`), always-on Quick Save (`pokebw2/0010`), and scrollable in-game **Options** screen (`SPRITES: SMOOTH / CRISP`, `FPS COUNTER`, `UI THEME`, `COLOR THEME`). | Final physical New 3DS XL hardware check. |
 | **Widescreen UI coverage** | 109 production layout tables validated (`tools/port/check_wide_layout.py`); 26-screen live Azahar visual sweep (Black 2 + White 2) verified across Title, Opening FMV, Start Menu, Overworld/Banners, X-Menu/Y-Menu, Bag, Party, Summary (all tabs), PC Storage, Poké Mart Shop, Pokédex (Cover/List/Detail/Habitat/Diplomas), Trainer Card, Town Map, Options, Xtransceiver, Name Input, Gender Select, Hall of Fame, Battle (Single & Double), Battle Subway Map, Link Battle Intro, C-Gear, and Beacon Details. | Final physical New 3DS XL hardware check. |
-| **Packaging & ROM-hack pipeline** | Standalone Black 2, White 2, data-only ROM hacks, and native compat-package code hacks build cleanly as animated 3D-banner CIAs with full SHA-256 provenance, auto-packed patched NitroFS, read-only `romfs:/save_dir.txt` + `romfs:/rom_sha1.txt` pinning (`port/0008`), and 512 MiB+ banner support (`tools/port/home_menu_art.py`). **Isolated native compatibility package `compat/boundless-b2/`** (`9` zero-overlap feature patches + `54` modular C sources/headers under `compat/boundless-b2/src/`, zero impact on stock Black 2/White 2) supports **Pokémon Boundless Black 2 v1.1.0 Vol. I + Vol. II & Collection r30.1** end-to-end (`TitleId=000400000B2D6100`, 1 MiB SHA-256 save with `ext_save`, 1,547 species / 40 boxes / extended bag & dex, relocated `AL[8]` TM96–TM199 + HM07, 60-slot Bag `CellActorUnit`, wild overworld encounters with transient `0xE000` actor save exclusion, same-frame synced following Pokémon, Gen 6–9 + Fairy battle mechanics, 11 deterministic ability modernizations, native Boundless battle backgrounds, Boundless AI overhaul with hazard survivability & variable-BP checks, `TR3D` 3-tier trainer overrides + Act II Johto dynamic scaling + Black Tower boss cap clamp, OST V26 music & In-Game Jukebox, Battle Info rounded 9×9 slash type icons & move effectiveness pills, Post-Capture Full-Party Swap, Bag Auto-Sort, Quick Save, Hidden Grotto 100% 256-step respawn, Static Re-roll, Fly to 15 Landmarks, Poké Ball Changer, Mega/Primal/Ultra/G-Max Pokédex entries & 240px description box, White 2 Intro Trainer Skin Picker, opt-in Nuzlocke Challenge auto-resolved across r27/r29.1/r30.1 `AL[6]`, Party Move Relearner, and native SCN1 Module 4 Summary screen). Unrecognized code-injection hacks still fail closed cleanly under `--analyze-only` with full executable-diff JSON reports. | Final physical New 3DS XL hardware check. |
+| **Packaging & ROM-hack pipeline** | Standalone Black 2, White 2, data-only ROM hacks, and native compat-package code hacks build cleanly as animated 3D-banner CIAs with full SHA-256 provenance, auto-packed patched NitroFS, read-only `romfs:/save_dir.txt` + `romfs:/rom_sha1.txt` pinning (`port/0008`), and 512 MiB+ banner support (`tools/port/home_menu_art.py`). **Isolated native compatibility package `compat/boundless-b2/`** (`9` zero-overlap feature patches + `54` modular C sources/headers under `compat/boundless-b2/src/`, zero impact on stock Black 2/White 2) supports **Pokémon Boundless Black 2 v1.1.0 Vol. I + Unwritten base & Collection r31** end-to-end (`TitleId=000400000B2D6100`, 1 MiB SHA-256 save with `ext_save`, 1,547 species / 40 boxes / extended bag & dex, relocated `AL[8]` TM96–TM199 + HM07, 60-slot Bag `CellActorUnit`, wild overworld encounters with transient `0xE000` actor save exclusion, same-frame synced following Pokémon, Gen 6–9 + Fairy battle mechanics, 11 deterministic ability modernizations, native Boundless battle backgrounds, Boundless AI overhaul with hazard survivability & variable-BP checks, `TR3D` 3-tier trainer overrides + Act II Johto dynamic scaling + Black Tower boss cap clamp, OST V26 music & In-Game Jukebox, Battle Info rounded 9×9 slash type icons & move effectiveness pills, Post-Capture Full-Party Swap, Bag Auto-Sort, Quick Save, Hidden Grotto 100% 256-step respawn, Static Re-roll, Fly to 15 Landmarks, Poké Ball Changer, Mega/Primal/Ultra/G-Max Pokédex entries & 240px description box, White 2 Intro Trainer Skin Picker, opt-in Nuzlocke Challenge auto-resolved across r27/r29.1/r31 `AL[6]`, Party Move Relearner, and native SCN1 Module 4 Summary screen). Unrecognized code-injection hacks still fail closed cleanly under `--analyze-only` with full executable-diff JSON reports. | Final physical New 3DS XL hardware check. |
 
 ## NDS and Unwritten Parity
 
-No Vol. I or Vol. II feature is tracked as waiting for a 3DS port. New work follows the
-[parity contract](../internals/01_nds-3ds-parity.md). Unwritten is New 3DS only and inherits both volumes.
+Shared gameplay follows the
+[parity contract](../internals/01_nds-3ds-parity.md). Unwritten is New 3DS only and uses the shared Vol. I engine and the internal base data.
 
 ## Physical New 3DS XL Hardware Validation Checklist
 

@@ -194,7 +194,7 @@ def audit(volume=None):
         base = {t['id']: t for region in ('unova', 'johto', 'routes')
                 for t in json.loads((DATA / 'unwritten' / 'base' / f'trainers_{region}.json').read_text())['trainers']
                 if t['role'] != 'unused_placeholder'}
-        check('Vol. II', base, VOLUME_II)
+        check('Unwritten base', base, VOLUME_II)
     if volume in (None, 'unwritten'):
         from tools.unwritten.teams import campaign_trainers
 

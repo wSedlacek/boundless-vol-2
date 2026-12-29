@@ -24,7 +24,7 @@ make doctor
 ### Fast Dev Iteration (`~13–18 seconds`, skips slow `-9` xdelta compression)
 
 ```sh
-# Compile nds/payload/*.c -> build Vol. I -> build Unwritten base ROM -> verify -> emit build/handoff.json
+# Compile nds/payload/*.c -> build Vol. I -> verify -> emit build/handoff.json
 make nds
 
 # Full end-to-end 3DS build (NDS ROM + incremental 3DS resident ELF + 3DS CIA)
@@ -74,4 +74,4 @@ make check-patches     # Verify tracked upstream patches & submodules match patc
 
 - **Never commit** `.nds` ROMs, `.sav` files, `output/*.xdelta`, `build/handoff.json`, or anything under `build/`, `roms/`, or `patches/local/`.
 - Always run `make verify` (or `make nds` / `make verify-unwritten-base`) after modifying ARM9 payloads (`nds/`, `shared/`), `tools/nds/patch_features.py`, or `tools/nds/build_patch.py`.
-- Always rebuild ROMs (`make nds`) **before** running headless NDS tests so `build/nds/unwritten_base.nds` includes your latest payload changes, and before `make 3ds-unwritten-cia` so Unwritten's pak does.
+- Run `make nds` before Vol. I replays. Run `make unwritten-base verify-unwritten-base` afterward for checks against the internal base or before packaging with `make 3ds-unwritten-cia`.

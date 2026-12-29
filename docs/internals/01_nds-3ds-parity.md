@@ -6,7 +6,7 @@ Boundless Black 2 Vol. I and the Unwritten base ROM share one engine on both Nin
 
 The native New 3DS port **reads** Boundless data assets from the patched NDS ROM (NitroFS NARCs, Unwritten base data, `AL[4]`, `AL[6]`, `AL[8]`, OST audio), but it does **not** execute NDS ARM9 machine code (`AL[7]` or `nds/overlays/`). Every C gameplay, battle, AI, overworld, save, and UI hook in `nds/` runs on 3DS only through its native C implementation in `compat/boundless-b2/` or shared headers in `shared/`.
 
-- **Data-only changes** (`data/unwritten/base/*.json` compiled into Unwritten base NARCs): flow to 3DS automatically when rebuilding NDS + `make 3ds`, **only if** no new engine hook or ID table in C is needed.
+- **Data-only changes** (`data/unwritten/base/*.json` compiled into Unwritten base NARCs): flow to 3DS automatically when rebuilding the base and the Unwritten package with `make 3ds-unwritten`, **only if** no new engine hook or ID table in C is needed.
 - **Any code change** (`nds/payload/*.c`, `nds/overlays/*.c`, `nds/include/*.h`, `tools/nds/patch_features.py`, or `compat/boundless-b2/`): MUST ship on **both** NDS and 3DS in the same PR.
 
 ## Mandatory same-PR parity
@@ -21,7 +21,7 @@ Leaving a platform out requires an explicit reason in the PR's **Surfaces** sect
 
 - **NDS-only:** ARM5TE assembly trampolines, BLZ/overlay relocation, `tools/nds/build_patch.py` ROM injection mechanics, 35 KB Vol. I payload packing, or melonDS-specific testbed plumbing.
 - **3DS-only:** Widescreen (`400×240` / `320×240`) layout, stereoscopic 3D, pre-xBRZ `texcache.bin`, 60 FPS HD intro FMVs, CIA packaging / 3D Kyurem banner, 3DS `settings.bin` hardware options, LiveSync networking, or Azahar/Core-0 threading & GPU capture fixes.
-- **Unwritten content:** The trilogy campaign in `compat/unwritten/` and `data/unwritten/` exists only on New 3DS. The exemption covers its own story, Act I data and save slots. A rule Unwritten shares with Vol. I or II belongs in `compat/boundless-b2/` or `shared/` and needs the NDS side.
+- **Unwritten content:** The trilogy campaign in `compat/unwritten/` and `data/unwritten/` exists only on New 3DS. The exemption covers its own story, Act I data and save slots. A rule Unwritten shares with Vol. I or the internal base belongs in `compat/boundless-b2/` or `shared/` and needs the NDS side.
 - **Missing feature:** A bug fix to a feature that the other platform genuinely does not have (name the feature and entry point). A *new* gameplay or player-facing feature never uses this reason.
 
 A reason excuses only the platform-bound piece; the rest of the change still ships on both platforms.

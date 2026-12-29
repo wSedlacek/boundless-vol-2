@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
-"""Cross-hack inventory + milestone composition stats for the research DB + Boundless Vol. II specs."""
+"""Cross-hack inventory + milestone composition stats for the research DB + Unwritten base specs."""
 
 from __future__ import annotations
 
 import json
 import re
 import sqlite3
+from contextlib import closing
+from datetime import date
 from collections import Counter, defaultdict
 from pathlib import Path
+from statistics import median
 
 from research.scripts.init_db import DEFAULT_DB_PATH
 from research.scripts.synergy_and_story_study import (
@@ -187,7 +190,7 @@ def analyze_hack(conn: sqlite3.Connection, slug: str) -> dict | None:
         ).most_common(),
         "species_bst": {
             "with_bst": len(bsts),
-            "median": sorted(bsts)[len(bsts) // 2] if bsts else None,
+            "median": median(bsts) if bsts else None,
             "mean": round(sum(bsts) / len(bsts), 1) if bsts else None,
             "diff_pairs": len(deltas),
             "mean_bst_delta": round(sum(deltas) / len(deltas), 1) if deltas else None,
@@ -284,7 +287,7 @@ def analyze_boundless_vol2() -> dict:
     n = len(sizes) or 1
     return {
         "slug": "boundless_vol2",
-        "name": "Boundless Black 2 Layer 2 Vol. II",
+        "name": "Pokémon Unwritten base",
         "version": "source specs",
         "base_game": "Black 2",
         "category": "boundless",
@@ -309,7 +312,7 @@ def analyze_boundless_vol2() -> dict:
         "caps": {
             "unova_normal": [13, 18, 24, 30, 35, 41, 47, 52],
             "unova_late": [57, 62],
-            "johto_normal": [66, 68, 70, 72, 74, 76, 78, 80, 90],
+            "johto_normal": [66, 68, 70, 72, 74, 76, 78, 80, 87, 90],
             "source": "nds/payload/difficulty_rules.c",
         },
         "milestone_composition": {
@@ -330,16 +333,84 @@ def analyze_boundless_vol2() -> dict:
     }
 
 
+PEER_CATEGORIES = {"difficulty", "enhancement", "legacy"}
+
+
+def render_report(payload):
+    peers = {k: v for k, v in payload["db_hacks"].items() if v["category"] in PEER_CATEGORIES}
+    base = payload["boundless_vol2"]
+    lines = [
+        "# Cross-hack roster comparison",
+        "",
+        f"Generated {payload['generated']} from [the research database](../../README.md#rebuilding--running-analyses) "
+        "and [Unwritten base specs](../../../data/unwritten/base/). "
+        "The [JSON export](tracked_hacks_stats.json) also includes the vanilla, Definitive Edition and Champions reference datasets.",
+        "",
+        "## Coverage matrix",
+        "",
+        f"Across {len(peers)} projects the import contains "
+        + ", ".join(f"{sum(p['counts'][key] for p in peers.values()):,} {label}" for key, label in (
+            ("trainers", "trainer rows"), ("milestones", "milestone rows"),
+            ("trainer_pokemon", "party slots"), ("encounters", "encounter slots")))
+        + ". Counts include rematches and difficulty variants. Empty encounter columns reflect missing source data.",
+        "",
+        "| Project | Version | Trainers | Milestones | Species rows | Encounter slots |",
+        "| --- | --- | ---: | ---: | ---: | ---: |",
+    ]
+    for h in peers.values():
+        c = h["counts"]
+        lines.append(f"| {h['name']} | {h['version'] or 'Unspecified'} | {c['trainers']} | "
+                     f"{c['milestones']} | {c['species_rows']} | {c['encounters'] or '—'} |")
+    c = base["counts"]
+    lines.extend([
+        f"| {base['name']} | Normal specs | {c['trainers']} | {c['milestones']} | "
+        f"{c['balance_species']} | {c['encounter_slots']} |",
+        "",
+        "## Milestone composition (synergy classifier)",
+        "",
+        "The [classifier](../../scripts/synergy_and_story_study.py) checks nonempty milestone parties. "
+        "Held, setup and pivot percentages count Pokémon. Six-member teams, hazards and synergy tags count parties. "
+        "A tag identifies a possible combination. Missing moves or items reduce detection.",
+        "",
+        "| Project | Teams | Avg size | Six % | Held % | Setup % | Pivot % | Hazard % | Tagged % |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ])
+    for h in [*peers.values(), base]:
+        mc = h["milestone_composition"]
+        if mc:
+            lines.append(f"| {h['name']} | {mc['n']} | {mc['avg_team']} | {mc['six_pct']} | {mc['held_pct']} | "
+                         f"{mc['setup_mon_pct']} | {mc['pivot_mon_pct']} | {mc['hazard_team_pct']} | {mc['synergy_team_pct']} |")
+    lines.extend([
+        "",
+        "## Interpreting the results",
+        "",
+        "- [Cascade White 2](../battle_ai_design/cascade_white.md) uses local White 2 party data. "
+        "The milestone filter includes Leaders and named opponents and excludes ordinary Plasma grunts. "
+        "Roster data cannot verify AI decisions, cap enforcement or reachability.",
+        "- Unbound expands regular battles across modes. See [source-level counts](UNBOUND_HEARTFELT_STATS.md).",
+        "- The Unwritten row covers Normal trainer specs before [campaign changes](../../../docs/unwritten/README.md). "
+        "Its boss roles and the [62 preparation windows](../audits/BOUNDLESS_PREP_WINDOWS.md) select different sets of battles.",
+        "- [Creator notes](../creator_callouts/README.md) cover projects without imported teams, including Elite Redux and Emerald Imperium.",
+        "",
+    ])
+    return "\n".join(lines)
+
+
 def main() -> None:
-    conn = sqlite3.connect(DEFAULT_DB_PATH)
-    conn.row_factory = sqlite3.Row
-    slugs = [r[0] for r in conn.execute("SELECT slug FROM hacks ORDER BY slug")]
-    db_hacks = {slug: analyze_hack(conn, slug) for slug in slugs}
+    db = Path(DEFAULT_DB_PATH)
+    if not db.is_file() or not db.stat().st_size:
+        raise SystemExit(f"Missing research data in {db}. See research/README.md for imports.")
+    with closing(sqlite3.connect(db.resolve().as_uri() + "?mode=ro", uri=True)) as conn:
+        conn.row_factory = sqlite3.Row
+        slugs = [r[0] for r in conn.execute("SELECT slug FROM hacks ORDER BY slug")]
+        if not slugs:
+            raise SystemExit(f"No hacks imported into {db}. Keeping the existing export.")
+        db_hacks = {slug: analyze_hack(conn, slug) for slug in slugs}
     payload = {
-        "generated": "2026-12-15",
+        "generated": date.today().isoformat(),
         "db_path": str(DEFAULT_DB_PATH),
         "db_hacks": db_hacks,
-        "datapoints": build_datapoints_section(db_hacks),
+        "datapoints": build_datapoints_section({k: v for k, v in db_hacks.items() if v["category"] in PEER_CATEGORIES}),
         "boundless_vol2": analyze_boundless_vol2(),
         "documentary_only": {
             k: v
@@ -353,13 +424,13 @@ def main() -> None:
                     "note": "Ingest requires research/sources/run_and_bun/gen8_sets.js"
                 },
                 "elite_redux": {
-                    "note": "Creator callouts only — see CREATOR_AND_PLAYER_CALLOUTS.md"
+                    "note": "Creator callouts only — see research/notes/creator_callouts/README.md"
                 },
                 "emerald_imperium": {
-                    "note": "Creator callouts only — see CREATOR_AND_PLAYER_CALLOUTS.md"
+                    "note": "Creator callouts only — see research/notes/creator_callouts/README.md"
                 },
                 "cascade_white_2": {
-                    "note": "Thin public creator docs — see CREATOR_AND_PLAYER_CALLOUTS.md"
+                    "note": "Thin public creator docs — see research/notes/creator_callouts/README.md"
                 },
             }.items()
             if k not in db_hacks
@@ -369,10 +440,16 @@ def main() -> None:
             "Dynamic-Calc imports often lack encounter tables (encounters=0 is expected).",
             "Unbound trainer rows expand shared regular battles across difficulty modes.",
             "Heartfelt/Unbound species_rows are configured definitions; bst_old often NULL.",
-            "Yellow/Crystal/Emerald Legacy and Run & Bun require local research/sources caches (gitignored clones/downloads).",
+            "Leaderboards include difficulty, enhancement and legacy projects only.",
         ],
     }
+    if OUT_JSON.is_file():
+        missing = set(json.loads(OUT_JSON.read_text())["db_hacks"]) - db_hacks.keys()
+        if missing:
+            raise SystemExit(f"Refusing to drop datasets from report: {sorted(missing)}")
     OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
+    report = render_report(payload)
+    OUT_JSON.with_name("TRACKED_HACKS_FULL_REPORT.md").write_text(report, encoding="utf-8")
     OUT_JSON.write_text(json.dumps(payload, indent=2) + "\n")
     print(f"Wrote {OUT_JSON} ({len(payload['db_hacks'])} DB hacks + boundless_vol2)")
 
