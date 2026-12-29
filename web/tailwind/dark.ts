@@ -31,7 +31,6 @@ export default [
   ['html[data-theme="dark"] .page-shell', 'bg-background [box-shadow:none]'],
   ['html[data-theme="dark"] .site-header::before', '[background:color-mix(in_srgb,_var(--card)_95%,_transparent)]'],
   ['html[data-theme="dark"] .topbar', 'text-zinc-50 [border-bottom-color:var(--border)] [box-shadow:none]'],
-  ['html[data-theme="dark"] .journey-dock', '[border-bottom-color:var(--border)]'],
   ['html[data-theme="dark"] .topbar-brand', 'text-amber-400'],
   ['html[data-theme="dark"] .topbar-brand:hover', 'text-amber-200'],
   ['html[data-theme="dark"] .topbar-brand:active', 'text-amber-100 opacity-90'],
@@ -139,30 +138,6 @@ export default [
   ['html[data-theme="dark"] .tb-opt-main small', 'text-zinc-400'],
   ['html[data-theme="dark"] .tb-opt-chk', 'text-amber-400'],
 
-  ['html[data-theme="dark"] .journey-track', 'bg-zinc-800'],
-  [
-    'html[data-theme="dark"] .journey-fill',
-    '[background:linear-gradient(90deg,_#f59e0b_0%,_#fbbf24_55%,_#fef08a_100%)]',
-  ],
-  ['html[data-theme="dark"] .j-step', 'text-zinc-400'],
-  ['html[data-theme="dark"] .j-dot', 'bg-[var(--card)] border-zinc-600'],
-  ['html[data-theme="dark"] .j-step.passed .j-dot', 'bg-amber-400 border-amber-200'],
-  ['html[data-theme="dark"] .j-step.passed .j-lbl', 'text-zinc-300'],
-  ['html[data-theme="dark"] .j-step.cleared .j-dot', 'border-emerald-400 [box-shadow:0_0_0_2px_rgba(16,185,129,.35)]'],
-  ['html[data-theme="dark"] .j-step.cleared.passed .j-dot', 'bg-emerald-500 border-emerald-200'],
-  [
-    'html[data-theme="dark"] .j-step.current .j-dot',
-    'bg-amber-400 border-white [box-shadow:0_0_0_2.5px_rgba(251,191,36,.36),_0_0_8px_rgba(251,191,36,.72)]',
-  ],
-  ['html[data-theme="dark"] .j-step.current .j-lbl', 'text-amber-400'],
-  ['html[data-theme="dark"] .j-step:hover .j-dot', 'border-amber-200'],
-  ['html[data-theme="dark"] .j-step:hover .j-lbl', 'text-zinc-50'],
-  ['html[data-theme="dark"] .j-step.j-reg-split::before', 'bg-zinc-700'],
-  [
-    'html[data-theme="dark"] .j-tip',
-    'bg-popover text-popover-foreground border-border [box-shadow:var(--shadow-popover)]',
-  ],
-  ['html[data-theme="dark"] .j-tip b', 'text-foreground font-bold'],
   [
     'html[data-theme="dark"] .cover',
     '[background:radial-gradient(circle_at_80%_18%,_rgba(251,191,36,.18)_0%,_transparent_40%),_radial-gradient(circle_at_80%_18%,_#181511_0%,_#09090b_54%,_#050507_100%)] [border-bottom-color:var(--color-amber-500)]',

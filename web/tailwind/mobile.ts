@@ -55,11 +55,8 @@ export default [
   [
     '@media (max-width: 760px)',
     [
-      [':root', '[--nav-h:52px] [--qx-h:0px] [--journey-h:0px] [--topbar-h:52px] [--hdr-offset:64px]'],
-      [
-        'html:not([data-view="guide"])',
-        '[--nav-h:52px] [--qx-h:0px] [--journey-h:0px] [--topbar-h:52px] [--hdr-offset:64px]',
-      ],
+      [':root', '[--nav-h:52px] [--qx-h:0px] [--topbar-h:52px] [--hdr-offset:64px]'],
+      ['html:not([data-view="guide"])', '[--nav-h:52px] [--qx-h:0px] [--topbar-h:52px] [--hdr-offset:64px]'],
       [
         'body',
         'bg-background [--guide-nav-space:calc(56px_+_env(safe-area-inset-bottom))] pb-[var(--guide-nav-space)]',
@@ -92,9 +89,8 @@ export default [
       ['.topbar-row1 .tb-search-btn', 'hidden!'],
       ['.tb-search-wide, .tb-search-txt, .tb-search-short, .tb-search-kbd', 'hidden'],
 
-      // Single-row mobile header: hide Row 2 ribbon & 17-dot horizontal journey scrollbar (replaced by Chapter/Zone sheet)
+      // Mobile keeps the Zone Index in the masthead.
       ['.qx-ribbon', 'hidden!'],
-      ['#journey-dock', 'hidden!'],
 
       // Generous >=40x40px mobile header touch targets (Run Mode, Progress, Menu)
       ['.tracker-btn', 'h-10 min-h-10 min-w-[54px] py-0 px-2.5 rounded-[6px] text-[12px] font-extrabold gap-1'],
@@ -655,7 +651,7 @@ export default [
   ],
 
   // Touch Devices: Suppress Sticky Hover Popovers
-  ['@media (hover: none)', [['.map-pin:hover .pin-lbl, .j-step:hover .j-tip', 'hidden']]],
+  ['@media (hover: none)', [['.map-pin:hover .pin-lbl', 'hidden']]],
 
   // Mobile Bottom Navigation (Guide · Dex · Search · Map · Tools)  -  overflow & Reference live in the top bar menu
   [
@@ -695,7 +691,7 @@ export default [
     '@media print',
     [
       [
-        '.site-header, .mob-bnav, .btt-btn, .pwa-fab-stack, #ls-live-bar, .filter-bar, .guide-pager, .atlas-layer-btn, .qx-ribbon, #journey-dock, .tb-pop, .qx-mob-pop, .qx-team-pop, .map-layer-pop',
+        '.site-header, .mob-bnav, .btt-btn, .pwa-fab-stack, #ls-live-bar, .filter-bar, .guide-pager, .atlas-layer-btn, .qx-ribbon, .tb-pop, .qx-mob-pop, .qx-team-pop, .map-layer-pop',
         'hidden!',
       ],
       [

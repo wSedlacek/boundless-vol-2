@@ -24,7 +24,7 @@ test('production interactions', { timeout: 120_000 }, async ({ bench }) => {
           );
           await run('load guide', async () => {
             await page.goto('/', { waitUntil: 'domcontentloaded' });
-            await page.locator('#journey-fill').waitFor({ state: 'attached' });
+            await page.locator('#tb-zone-index-btn').waitFor({ state: 'attached' });
             await page.waitForFunction(
               () => 'setGuideView' in window && document.querySelector('.cover')?.getBoundingClientRect().height,
             );

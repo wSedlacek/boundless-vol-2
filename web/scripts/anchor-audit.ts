@@ -8,10 +8,6 @@ function watchLanding(): void {
   const issues = new Set<string>();
   let first: { left: number; top: number; time: number } | undefined;
   let preview: DOMRect | undefined;
-  let markerX: number | undefined;
-  const navEntry = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
-  const reload = navEntry?.type === 'reload';
-  let initialFill: number | undefined;
   const sample = () => {
     const guide = document.getElementById('view-guide');
     const header = document.getElementById('site-header');
@@ -25,26 +21,8 @@ function watchLanding(): void {
           issues.add('skeleton resized block ' + (slot.dataset['vb'] ?? ''));
         }
       }
-      const step = header.querySelector<HTMLElement>('.j-step.current');
-      if (step?.dataset['sec'] !== 'ch-4') {
+      if (guide?.dataset['milestone'] && guide.dataset['milestone'] !== 'ch-4') {
         issues.add('wrong chapter for Elesa');
-      }
-      const x = step?.querySelector('.j-dot')?.getBoundingClientRect().left;
-      if (x !== undefined) {
-        markerX ??= x;
-        if (Math.abs(markerX - x) > 1) {
-          issues.add('journey marker moved');
-        }
-      }
-      const line = header.querySelector('#journey-fill');
-      if (line && getComputedStyle(line).visibility === 'visible') {
-        const fill = line.getBoundingClientRect().width;
-        initialFill ??= fill;
-        if (Math.abs(initialFill - fill) > 1) {
-          issues.add('journey fill moved');
-        }
-      } else if (reload || !loading) {
-        issues.add('missing journey fill');
       }
     }
     if (loading && header && id === 'ch-9') {
@@ -108,7 +86,6 @@ function watchLanding(): void {
 }
 
 export async function auditAnchors(page: Page): Promise<void> {
-  await auditJourneyJump(page);
   await page.goto('about:blank');
   await page.addInitScript(watchLanding);
   // Exceed the old 1.5s and 1.8s forced reveals. Reload the same URL with a
@@ -161,68 +138,5 @@ export async function auditAnchors(page: Page): Promise<void> {
     if (issues.length) {
       throw new Error((page.viewportSize()?.width ?? 0) + 'px ' + path + ' ' + issues.join(', '));
     }
-  }
-}
-
-// Sample both sides of the jump, including the frames while a distant chapter
-// is being prepared. A settled screenshot misses stale dots and premature fills.
-async function auditJourneyJump(page: Page): Promise<void> {
-  await page.goto('/');
-  await page.waitForFunction(
-    () => typeof (window as Window & { _refreshJourneyBar?: unknown })._refreshJourneyBar === 'function',
-  );
-  const issues = await page.evaluate(async () => {
-    const errors = new Set<string>();
-    const fill = document.querySelector('#journey-fill');
-    const intro = document.querySelector<HTMLElement>('.j-step[data-sec="view-guide"]');
-    const chapter = document.querySelector<HTMLElement>('.j-step[data-sec="ch-9"]');
-    const journeyInner = document.querySelector('.journey-inner');
-    if (!fill || !intro || !chapter || !journeyInner) {
-      throw new Error('Missing journey bar elements');
-    }
-    for (const target of [chapter, intro]) {
-      target.click();
-      const deadline = performance.now() + 10_000;
-      while (true) {
-        await new Promise<number>(requestAnimationFrame);
-        // Chapters are separate routes, so the landed page decides the milestone.
-        // The clicked milestone may light up while the next page is still loading.
-        const current = document.querySelector('.j-step.current');
-        const expected = location.pathname.endsWith('/ch-9') ? chapter : intro;
-        if (current !== expected && current !== target) {
-          errors.add('wrong milestone at ' + location.pathname);
-        }
-        const dotEl = (current === target ? target : expected).querySelector('.j-dot');
-        if (!dotEl) {
-          throw new Error('Missing journey dot');
-        }
-        const dot = dotEl.getBoundingClientRect();
-        if (Math.abs(fill.getBoundingClientRect().right - dot.left - dot.width / 2) > 1) {
-          errors.add('fill out of sync at ' + location.pathname);
-        }
-        if (
-          journeyInner.getAnimations({ subtree: true }).some((a) => {
-            if (!('transitionProperty' in a)) {
-              return false;
-            }
-            const effect = a.effect as KeyframeEffect | null;
-            const effectTarget = effect?.target;
-            return Boolean(effectTarget && 'matches' in effectTarget && effectTarget.matches('.j-dot'));
-          })
-        ) {
-          errors.add('dot still transitioning after jump');
-        }
-        if (target === expected && current === target) {
-          break;
-        }
-        if (performance.now() > deadline) {
-          throw new Error('journey jump timed out');
-        }
-      }
-    }
-    return [...errors];
-  });
-  if (issues.length) {
-    throw new Error((page.viewportSize()?.width ?? 0) + 'px ' + issues.join(', '));
   }
 }

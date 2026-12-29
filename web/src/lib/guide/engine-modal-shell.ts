@@ -477,7 +477,7 @@ export function createModalShellController(ctx: GuideEngineContext): ModalShellC
   }
 
   const _SCROLL_EDGE_SEL =
-    '.evo-scroll, .dex-form-track, .dex-mv-tabs, .gm-list-scroll, .trm-team-scroll, .ls-wrap, .gp-ls-wrap, .gm-loc-list, .gm-tr-list, .tm-bag, .rt-grid, .tbl-scroll, .tc-wrap, .pano-track, .atlas-key:not(.rs-body .atlas-key), .journey-bar, .dex-chip-rail, .pf-subtabs, .uc-subtabs';
+    '.evo-scroll, .dex-form-track, .dex-mv-tabs, .gm-list-scroll, .trm-team-scroll, .ls-wrap, .gp-ls-wrap, .gm-loc-list, .gm-tr-list, .tm-bag, .rt-grid, .tbl-scroll, .tc-wrap, .pano-track, .atlas-key:not(.rs-body .atlas-key), .dex-chip-rail, .pf-subtabs, .uc-subtabs';
   const _scrollAxisCache = new WeakMap<Element, { canY: boolean; canX: boolean }>();
 
   function _readScrollEdge(el: HTMLElement | null | undefined): ScrollEdgeSnap | null {

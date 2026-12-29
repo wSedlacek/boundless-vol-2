@@ -1,13 +1,12 @@
 <script lang="ts">
   import { guideWindow } from '$lib/guide/guide-window';
   import BrandEmblem from '$lib/components/layout/BrandEmblem.svelte';
-  import { chapterPath } from '$lib/chapter-path';
+  import { activeActChapter } from '$lib/guide-pages';
   import TopbarShortcut from '$lib/components/layout/TopbarShortcut.svelte';
   import CloseButton from '$lib/components/ui/button/close-button.svelte';
   import EditionSwitch from '$lib/components/layout/EditionSwitch.svelte';
   import UiIcon from '$lib/components/layout/UiIcon.svelte';
   import { MediaQuery } from 'svelte/reactivity';
-  import { Toolbar } from 'bits-ui';
   import { Button } from '$lib/components/ui/button';
   import { Kbd } from '$lib/components/ui/kbd';
   import * as Popover from '$lib/components/ui/popover';
@@ -18,7 +17,7 @@
   import { getTrainerArtUrl, resolveTrainerArtSlug } from '$lib/editorial-art';
   import type { GuideNavigator } from '$lib/guide/engine-context';
   import { preloadLangPacks, t } from '../lib/i18n';
-  import { appState, setGuideEdition, TRK } from '../lib/state.svelte';
+  import { appState, setGuideEdition } from '../lib/state.svelte';
   import type { GuideEdition } from '../lib/state.svelte';
   import { applyPwaUpdate, promptPwaInstall } from '../lib/pwa';
   import { ACT_ONE_CHAPTERS } from '../lib/act-one-index';
@@ -26,15 +25,6 @@
 
   import { journeySteps } from '../lib/guide/journey-steps';
   const activeMilestones = $derived(journeySteps(appState.edition));
-
-  const bootSection = typeof document === 'undefined' ? undefined : document.documentElement.dataset['bootSection'];
-  const bootIndex = $derived(
-    Math.max(
-      0,
-      activeMilestones.findIndex((step) => step.sec === bootSection),
-    ),
-  );
-  const bootFill = $derived(bootIndex / Math.max(1, activeMilestones.length - 1));
 
   const isMac =
     typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '');
@@ -176,19 +166,6 @@
     }
   });
 
-  function detectActiveChapter(): string {
-    const curDot = document.querySelector<HTMLElement>('#journey-bar .j-step.current');
-    const curSec = curDot?.dataset['sec'] || curDot?.dataset['fallbackSec'];
-    if (curSec && activeChapterList.some((c) => c.id === curSec)) {
-      return curSec;
-    }
-    const active = document.querySelector<HTMLElement>('#view-guide > .chapter[data-page-active]');
-    if (active?.id && activeChapterList.some((c) => c.id === active.id)) {
-      return active.id;
-    }
-    return activeChapterId || activeChapterList[0]?.id || 'ch-1';
-  }
-
   async function ensureZoneIndexData() {
     if (actChapter || zoneIndexLoading || (idMapData && coreDataLoaded)) {
       return;
@@ -215,9 +192,7 @@
     guideWindow().closeAllTopMenus?.();
     zoneAnchorSelector = nextAnchor;
     if (next) {
-      const detected = detectActiveChapter();
-      activeChapterId = detected;
-      selectedChapterId = detected;
+      selectedChapterId = activeChapterId;
       void ensureZoneIndexData();
     }
     zoneIndexOpen = next;
@@ -290,24 +265,15 @@
     document.dispatchEvent(new Event('guide:header-mounted'));
     document.addEventListener('guide:toggle-zone-index', onToggleZoneEvent);
 
-    // Track the live current chapter dot in #journey-bar so mobile Ch. XX chip stays in sync.
-    const jBar = document.querySelector('#journey-bar');
-    let observer: MutationObserver | null = null;
-    if (jBar) {
-      const syncChapter = () => {
-        const cur = detectActiveChapter();
-        if (cur !== activeChapterId) {
-          activeChapterId = cur;
-        }
-      };
-      observer = new MutationObserver(syncChapter);
-      observer.observe(jBar, { subtree: true, attributes: true, attributeFilter: ['class'] });
-      syncChapter();
-    }
+    const unsubscribe = activeActChapter.subscribe((id) => {
+      if (activeChapterList.some((chapter) => chapter.id === id)) {
+        activeChapterId = id;
+      }
+    });
 
     return () => {
       document.removeEventListener('guide:toggle-zone-index', onToggleZoneEvent);
-      observer?.disconnect();
+      unsubscribe();
     };
   });
 
@@ -351,6 +317,7 @@
       <button
         type="button"
         role="tab"
+        data-chapter={ch.id}
         aria-selected={selectedChapterId === ch.id}
         class={['zi-ch-tab', { active: selectedChapterId === ch.id }]}
         title={ch.title}
@@ -429,7 +396,7 @@
 
         <EditionSwitch onSelect={selectEdition} />
 
-        <!-- Mobile-only Chapter & Zone Index trigger (replaces 17-dot horizontal scrollbar below 760px) -->
+        <!-- Mobile-only Chapter & Zone Index trigger -->
         <button
           type="button"
           id="tb-mob-ch-btn"
@@ -543,61 +510,6 @@
     </div>
   </nav>
   <TopbarExtras />
-  {#if activeMilestones.length}
-    <div class="journey-dock" id="journey-dock">
-      <div class="sc-shell sc-shell-flush journey-sc" id="journey-sc">
-        <button
-          type="button"
-          class="journey-ch-chip"
-          title="Jump to top of current chapter"
-          onclick={(e) => {
-            e.stopPropagation();
-            jumpToAnchor(activeChapterId);
-          }}
-        >
-          <span class="journey-ch-dot" aria-hidden="true"></span>
-          <span class="journey-ch-num">{formatChapterChip(activeChapterId)}</span>
-        </button>
-        <Toolbar.Root class="journey-bar" id="journey-bar" aria-label="Walkthrough chapters" loop={false}>
-          <div class="journey-inner" id="journey-inner">
-            <div class={['journey-track', { 'is-ready': Boolean(bootSection) }]}>
-              <div
-                class="journey-fill"
-                id="journey-fill"
-                style:transform={bootSection ? `scaleX(${bootFill})` : undefined}
-              ></div>
-            </div>
-            {#each activeMilestones as step, index (step.sec)}
-              <Toolbar.Link
-                href={chapterPath(step.sec, appState.edition)}
-                data-guide-page={step.sec}
-                class={[
-                  step.className.replace(/\bcurrent\b/gu, ''),
-                  {
-                    current: index === bootIndex,
-                    passed: index < bootIndex,
-                    cleared: step.boss && TRK['boss:' + step.boss],
-                  },
-                ]}
-                draggable={false}
-                data-fallback-sec={step.fallbackSec}
-                data-sec={step.sec}
-                data-boss={step.boss}
-                data-color={step.color}
-                data-title={step.title}
-                aria-label={step.title}
-              >
-                <span class="j-dot"></span><span class="j-lbl">{step.label}</span>
-                <span class="j-tip" aria-hidden="true">
-                  {step.tip.replaceAll(/\s*(?:\u2192|\u2190|->)\s*/gu, ' · ')}
-                </span>
-              </Toolbar.Link>
-            {/each}
-          </div>
-        </Toolbar.Root>
-      </div>
-    </div>
-  {/if}
 </header>
 
 <!-- Shared Chapter & Zone Index: Anchored Popover on Desktop, Full-Screen Menu on Mobile -->
@@ -708,7 +620,7 @@
 {/if}
 
 <style>
-  /* Masthead, 2-row inline journey dock, wordmark & #tracker-btn rules live in
+  /* Masthead, wordmark & #tracker-btn rules live in
      src/styles/editorial-shell.css (imported by theme.css) so SSR first paint matches 1:1 (0 CLS). */
   :global(.zone-index-pop) {
     width: min(94vw, 440px);

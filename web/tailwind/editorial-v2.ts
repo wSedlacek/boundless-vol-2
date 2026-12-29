@@ -2499,30 +2499,6 @@ export default [
   ['.v2-tier-hi', 'bg-success-border'],
   ['.v2-tier-god', 'bg-accent'],
 
-  // Keep inline Row 2 Journey Bar dots and track synced on narrow desktop / tablet (761px..1020px),
-  // overriding legacy base-topbar @media (max-width: 960px) inside the same Tailwind cascade layer.
-  [
-    '@media (max-width: 1080px) and (min-width: 761px)',
-    [
-      ['#site-header #journey-sc', 'max-w-[1472px]! px-3! h-10! flex! items-center! justify-end!'],
-      ['#site-header #journey-bar', 'mr-[144px]! w-auto! h-auto! pointer-events-auto!'],
-      ['#site-header #journey-inner', 'w-auto! h-7! py-0! px-0.5!'],
-      ['#site-header .j-step', 'flex! flex-[0_0_10px]! w-2.5! min-w-2.5!'],
-      [
-        '#site-header .journey-track',
-        'left-[7px]! right-[7px]! w-auto! top-[50%]! bottom-auto! [transform:translateY(-50%)]! h-0.5! rounded-full!',
-      ],
-    ],
-  ],
-  [
-    '@media (max-width: 900px) and (min-width: 761px)',
-    [
-      ['#site-header #journey-bar', 'mr-[114px]!'],
-      ['#site-header .j-step', 'flex-[0_0_9px]! w-[9px]! min-w-[9px]!'],
-      ['#site-header .journey-track', 'left-[6.5px]! right-[6.5px]!'],
-    ],
-  ],
-
   // Final-cascade WCAG AA contrast guarantees across Light and Dark themes
 
   ['html[data-theme="dark"] :is( .cred-roster-row dt)', 'text-zinc-400!'],

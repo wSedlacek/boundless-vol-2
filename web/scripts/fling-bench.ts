@@ -4,7 +4,7 @@ import type { Browser } from 'playwright-core';
 import { chromium, webkit } from 'playwright-core';
 import type { FrameBounds, FrameInspection } from './fling-coverage.ts';
 import { diagnosticCss, height as sampleHeight, inspectFrame, stride, width as sampleWidth } from './fling-coverage.ts';
-import { withBrowser, withPreviewServer } from './lib/preview-browser.ts';
+import { jumpToChapter, withBrowser, withPreviewServer } from './lib/preview-browser.ts';
 
 if (process.env['CI']) {
   throw new Error('Fling benchmarks are local only');
@@ -150,9 +150,9 @@ async function checkReversal(browser: Browser, url: string): Promise<void> {
     await page.mouse.move(6, 720);
     const initial = await page.evaluate(() => scrollY);
     if (await page.locator('#view-guide[data-milestone]').count()) {
-      await page.locator('.j-step[data-sec="ch-11"]').click();
+      await jumpToChapter(page, 'ch-11');
       await requested;
-      await page.locator('.j-step[data-sec="ch-5"]').click();
+      await jumpToChapter(page, 'ch-5');
       const completed = page.waitForResponse(chapterUrl);
       gate.resolve();
       await (await completed).finished();
@@ -251,7 +251,7 @@ try {
             );
             const paged = Boolean(await page.locator('#view-guide[data-milestone]').count());
             if (paged && scrub) {
-              await page.locator('.j-step[data-sec="ch-10"]').click();
+              await jumpToChapter(page, 'ch-10');
               await page.waitForSelector('#ch-10:not(.lazy-sec)');
             }
             if (paged && ordinary) {
@@ -419,7 +419,7 @@ try {
               ];
               for (const [id, offset] of burstTargets) {
                 if (paged) {
-                  await page.locator('.j-step[data-sec="' + id + '"]').click();
+                  await jumpToChapter(page, id);
                   await page.waitForFunction((targetId: string) => location.pathname === '/guide/vol2/' + targetId, id);
                 }
                 const distance = await page.evaluate(

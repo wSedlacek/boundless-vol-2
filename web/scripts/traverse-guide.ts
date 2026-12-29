@@ -1,7 +1,7 @@
 // Measure callback delivery and live DOM coverage separately from the video
 // benchmark. The recorder samples at 25 Hz, too slowly to measure 120 Hz.
 import { chromium, webkit } from 'playwright-core';
-import { withBrowser, withPreviewServer } from './lib/preview-browser.ts';
+import { jumpToChapter, withBrowser, withPreviewServer } from './lib/preview-browser.ts';
 
 if (process.env['CI']) {
   throw new Error('Guide traversal is a local benchmark');
@@ -18,7 +18,7 @@ await withPreviewServer(async (baseURL) => {
           () => typeof (window as Window & { hydrateSection?: unknown }).hydrateSection === 'function',
         );
         if (await page.locator('#view-guide[data-milestone]').count()) {
-          await page.locator('.j-step[data-sec="ch-10"]').click();
+          await jumpToChapter(page, 'ch-10');
           await page.waitForSelector('#ch-10:not(.lazy-sec)');
         }
         await page.waitForTimeout(1100);

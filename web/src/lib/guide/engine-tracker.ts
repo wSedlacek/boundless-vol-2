@@ -348,13 +348,6 @@ export function createTrackerController(ctx: GuideEngineContext): TrackerControl
     if (!isHtmlElement(btn)) {
       return;
     }
-    document.querySelectorAll('.j-step[data-boss]').forEach((el) => {
-      if (isHtmlElement(el)) {
-        const key = 'boss:' + (el.dataset['boss'] || '');
-        const alias = VOL3_BOSS_KEY_ALIASES.get(key);
-        el.classList.toggle('cleared', Boolean(TRK[key] || (alias && TRK[alias])));
-      }
-    });
     syncBadgeBars();
     if (!dexIdxReady) {
       const saved = getSavedTrkPct();

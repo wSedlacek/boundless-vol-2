@@ -60,7 +60,7 @@ Seven of 21 CPU workloads reached 10×. The largest gain comes from avoiding a r
 
 ### Chromium interactions
 
-Times are in milliseconds per batch. Both widths use a 900px-high viewport on the same desktop computer. External requests and service workers are blocked. Guide load measures repeated navigation through the cover, track and font readiness. Scrolling moves down and back over 12 animation frames, so 200 ms is the expected duration at 60 Hz. Search measures two successive input changes through visible matching results with the dialog open. These measurements include automation overhead and exclude physical mobile hardware, first-time asset downloads and background memory pressure.
+Times are in milliseconds per batch. Both widths use a 900px-high viewport on the same desktop computer. External requests and service workers are blocked. Guide load measures repeated navigation through the cover, Zone Index and font readiness. Scrolling moves down and back over 12 animation frames, so 200 ms is the expected duration at 60 Hz. Search measures two successive input changes through visible matching results with the dialog open. These measurements include automation overhead and exclude physical mobile hardware, first-time asset downloads and background memory pressure.
 
 | Workload                           | Before (ms) | After (ms) | Speedup |
 | ---------------------------------- | ----------: | ---------: | ------: |
@@ -77,7 +77,7 @@ Run `bun run bench:scroll` in `web/` with Playwright Chromium installed. To reus
 
 Safari uses one page per milestone. Run `bun run build && bun scripts/milestone-pages.ts` to verify every page, history, and cold links in WebKit and continuous layout in Chromium. In WebKit the wheel test starts on chapter 2, burst gestures follow milestone clicks, and the scrub and traversal tests use chapter 10, the longest page. The delayed chapter test reverses the page selection while the request is pending.
 
-Each run clicks the second milestone after Intro, jumps from Castelia (chapter 3) to Giant Chasm (chapter 9), clicks the bare track halfway to the next marker, and sends four rapid wheel events from the top. The wheel distance uses the initial chapter position plus 4,400px to allow for expanding estimates. The test requires the destination chapter to reach the viewport with visible blocks mounted, skeletons gone and images loaded. It observes another 600ms for late changes.
+Each run uses the Zone Index to open chapter 2 from Intro, jumps from Castelia (chapter 3) to Giant Chasm (chapter 9), and sends four rapid wheel events from the top. The wheel distance uses the initial chapter position plus 4,400px to allow for expanding estimates. The test requires the destination chapter to reach the viewport with visible blocks mounted, skeletons gone and images loaded. It observes another 600ms for late changes.
 
 The console shows medians. `reports/scroll.json` preserves individual runs, including the longest animation-frame interval, counts above 33.3ms and 50ms, time from first input to movement and readiness, time remaining after final input and final observed scroll, landing drift and raw layout shifts including recent input. Frame gaps measure main-thread stalls and can include observer work. They do not directly count dropped compositor frames. Readiness is a DOM measurement, so it can precede actual presentation.
 

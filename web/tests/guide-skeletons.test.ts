@@ -310,20 +310,15 @@ describe('fast-scroll compositor safety', () => {
     expect(viteCfg).toContain('/src/lib/ssr-boot-shell.ts');
     expect(ssrBootTs).toContain('render(Topbar)');
 
-    // .site-header is fixed; .topbar, .qx-ribbon, and .journey-dock are NOT sticky
+    // .site-header is fixed; .topbar and .qx-ribbon are NOT sticky
     const siteHdrBlock = /^\.site-header .+$/m.exec(baseCss)?.[0] ?? '';
 
     expect(siteHdrBlock).toContain('fixed');
     expect(siteHdrBlock).not.toContain('transform:');
 
-    const journeyBlock = /^\.journey-dock .+$/m.exec(baseCss)?.[0] ?? '';
-
-    expect(journeyBlock).toContain('relative');
-    expect(journeyBlock).not.toContain('sticky');
     const glass = /^\.site-header::before .+$/m.exec(baseCss)?.[0] ?? '';
     expect(glass).toContain('backdrop-filter:blur');
     expect(glass).toContain('pointer-events-none');
-    expect(journeyBlock).not.toContain('backdrop-filter');
     expect(/^\.topbar .+$/m.exec(baseCss)?.[0]).not.toContain('backdrop-filter');
 
     const qxBlock = /^\.qx-ribbon .+$/m.exec(enhCss)?.[0] ?? '';
@@ -339,7 +334,7 @@ describe('fast-scroll compositor safety', () => {
 
     // Stable scrollbar gutter prevents the ~8–15px page-shell jump when overflow appears.
     expect(baseCss).toContain('[scrollbar-gutter:stable]');
-    expect(baseCss).toContain('.journey-track.is-ready');
+    expect(topbarSvelte).not.toContain('journey-track');
   });
 
   test('direction-aware hydration defers strictly-above DOM mutations and preserves boot images', async () => {
@@ -393,9 +388,8 @@ describe('fast-scroll compositor safety', () => {
     expect(topbarExtras).not.toContain('<div class="qx-run">');
     expect(bootHeaderScript).toContain('getBoundingClientRect().height');
 
-    // SSR & Frame-0 boot-sync must pre-highlight hash-targeted Journey Bar steps
-    expect(bootHeaderScript).toContain("step.dataset['sec'] === target");
-    expect(bootHeader).toContain('step.sec === bootSection');
+    expect(bootHeader).toContain("document.documentElement.dataset['bootSection']");
+    expect(bootHeader).toContain('activeActChapter.subscribe');
     expect(bootHead).toContain("dataset['bootSection'] = chapter");
 
     // Deep-link boot must keep views hidden across SSR -> Svelte mount until target chunk hydrates & scrolls
@@ -405,7 +399,7 @@ describe('fast-scroll compositor safety', () => {
     expect(mainTs).toContain('prefetchSectionChunk(directSec.chunkUrl)');
     expect(engineJs).toContain('function _finishBootHashReveal()');
     expect(engineJs).toMatch(/if \(state\.isAnchorScrolling \|\| state\.isBootHydrating\) \{\s*return;\s*\}/u);
-    expect(engineJs).toMatch(/if \(!sstate\.isBootHydrating\) \{\s*update\(true, true\);\s*\}/u);
+    expect(engineJs).toContain('if (sstate.isBootHydrating || signal.aborted)');
 
     // TopbarExtras must initialize lang & cached summary synchronously (no post-mount pop-in)
     expect(topbarExtras).toContain('const lang = $derived(getLang());');

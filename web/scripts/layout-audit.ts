@@ -10,7 +10,7 @@ import {
   auditMapHeader,
   auditMapMotion,
   auditPageSwitch,
-  auditTrackLanding,
+  auditChapterLanding,
   auditWorldMapEntrance,
   labelOffset,
   mapConnectorError,
@@ -34,7 +34,7 @@ import {
   auditTutorDirectory,
   auditTutorWidth,
 } from './directory-audit.ts';
-import { doubleRaf, newCleanPage, withBrowser, withPreviewBrowser } from './lib/preview-browser.ts';
+import { selectZoneChapter, doubleRaf, newCleanPage, withBrowser, withPreviewBrowser } from './lib/preview-browser.ts';
 
 async function runAudit(browser: Browser, baseURL: string): Promise<void> {
   let delayedChunk = false;
@@ -51,17 +51,13 @@ async function runAudit(browser: Browser, baseURL: string): Promise<void> {
     await delay(475);
     await route.continue();
   });
-  const trackHops: ReadonlyArray<readonly [string, string, string]> = [
-    ['ch-7', 'ch-2', 'ch-3'],
-    ['ch-2', 'ch-9', 'boss-shauntal'],
-  ];
-  for (const [from, to, next] of trackHops) {
-    const first = await journey.locator(`.j-step[data-sec="${to}"] .j-dot`).boundingBox();
-    const second = await journey.locator(`.j-step[data-sec="${next}"] .j-dot`).boundingBox();
-    assert.ok(first && second);
-    const landing = journey.waitForFunction(auditTrackLanding, { from, to });
-    await journey.mouse.click(first.x + first.width / 2 + (second.x - first.x) * 0.53, first.y + first.height / 2);
-    await landing;
+  for (const [from, to] of [
+    ['ch-7', 'ch-2'],
+    ['ch-2', 'ch-9'],
+  ] as const) {
+    const jump = await selectZoneChapter(journey, to);
+    await jump.click();
+    await journey.waitForFunction(auditChapterLanding, { from, to });
   }
   assert.ok(delayedChunk, 'Expected a cold chapter request');
   for (const mode of ['no-preference', 'reduce'] as const) {
@@ -82,7 +78,7 @@ async function runAudit(browser: Browser, baseURL: string): Promise<void> {
     await journey.locator('.wm-modal:not(.wm-page)').waitFor({ state: 'detached' });
   }
   await journey.close();
-  console.log('Cold journey track landing passed');
+  console.log('Cold Zone Index landing passed');
 
   // Start outside the guide so we also exercise the first return to its shared header.
   for (const width of [390, 1280]) {
@@ -137,13 +133,9 @@ async function runAudit(browser: Browser, baseURL: string): Promise<void> {
         }, view);
       }
       await page.waitForFunction((next: string) => document.documentElement.dataset['view'] === next, view);
-      // Completion is global. The desktop journey rail sits inside a zero-height dock.
+      // Completion is global.
       assert.ok(await page.locator('#tracker-btn').isVisible(), `${width}px ${view} tracker`);
-      assert.equal(
-        await page.locator('#journey-bar .j-step').first().isVisible(),
-        width > 760 && view === 'guide',
-        `${width}px ${view} journey`,
-      );
+      assert.equal(await page.locator('#journey-bar').count(), 0);
     }
     await page.locator('#tracker-btn').click();
     await page.locator('.guide-modal.is-open').waitFor();
@@ -224,7 +216,7 @@ async function runAudit(browser: Browser, baseURL: string): Promise<void> {
       const surface = getComputedStyle(header, '::before');
       return {
         blur: surface.backdropFilter,
-        rows: [...header.querySelectorAll('.topbar, .qx-ribbon, .journey-dock')].flatMap((row) =>
+        rows: [...header.querySelectorAll('.topbar, .qx-ribbon')].flatMap((row) =>
           row.getClientRects().length ? [getComputedStyle(row).backdropFilter] : [],
         ),
       };
@@ -261,24 +253,7 @@ async function runAudit(browser: Browser, baseURL: string): Promise<void> {
     if (width <= 760) {
       await page.locator('#tb-mob-ch-btn').waitFor();
     } else {
-      const spacing = await page.locator('#journey-sc').evaluate((dock) => {
-        const step = dock.querySelector('.j-step.current');
-        const dotEl = step?.querySelector('.j-dot');
-        const lineEl = dock.querySelector('.journey-track');
-        if (!step || !dotEl || !lineEl) {
-          throw new Error('Missing journey dock elements');
-        }
-        const chip = step.getBoundingClientRect();
-        const dot = dotEl.getBoundingClientRect();
-        const line = lineEl.getBoundingClientRect();
-        return {
-          above: chip.top - dock.getBoundingClientRect().top,
-          below: dock.getBoundingClientRect().bottom - chip.bottom - 1,
-          drift: Math.abs(dot.top + dot.height / 2 - line.top - line.height / 2),
-        };
-      });
-      assert.ok(spacing.above >= 4 && spacing.below >= 3, `${width}px journey chip touches divider`);
-      assert.ok(spacing.drift < 0.5, `${width}px journey rail does not bisect dots`);
+      await page.locator('#tb-zone-index-btn').waitFor();
     }
     const overflow = await page
       .locator('.diff-card, .cover > *, .topbar-left')
@@ -827,15 +802,11 @@ async function auditControls(browser: Browser, baseURL: string): Promise<void> {
   assert.equal(await page.locator('.us-clear-btn:focus').count(), 1);
   await page.keyboard.press('Escape');
   await page.locator('#tb-search-btn:focus').waitFor();
-  assert.equal(await page.locator('.j-step[tabindex="0"]').count(), 1);
-  await page.locator('.j-step').first().press('ArrowRight');
-  await page.locator('.j-step[data-sec="toc"]:focus').waitFor();
-  await page.keyboard.press('ArrowRight');
-  await page.keyboard.press('Enter');
-  await page.locator('#ch-1:focus').waitFor();
-  await page.locator('.j-step.current[data-sec="ch-1"][aria-current=step]').waitFor();
-  assert.ok(await page.locator('#journey-fill').evaluate((el) => el.getBoundingClientRect().width > 0));
-  await page.locator('#journey-bar').hover();
+  await page.locator('#tb-zone-index-btn').press('Enter');
+  await page.locator('.zi-ch-tab[data-chapter="ch-1"]').press('Enter');
+  await page.locator('.zi-jump-ch').press('Enter');
+  await page.locator('#ch-1[data-page-active]').waitFor();
+  await page.locator('#tb-zone-index-btn').hover();
   const beforeWheel = await page.evaluate(() => scrollY);
   await page.mouse.wheel(0, 600);
   await page.waitForFunction((start: number) => scrollY > start, beforeWheel);
@@ -861,7 +832,7 @@ async function auditControls(browser: Browser, baseURL: string): Promise<void> {
   await page.keyboard.press('Escape');
   await page.locator('.dex-card [aria-haspopup=dialog]:focus').waitFor();
   await page.locator('#tb-guide-tab').click();
-  await page.locator('.j-step').first().click();
+  await page.locator('.topbar-brand').click();
   await page.locator('.cover a[data-guide-page="ch-1"]').click();
   await page.waitForFunction(() => (document.querySelector('#ch-1')?.textContent?.length ?? 0) > 1000);
   await page.waitForFunction(auditFastScroll, 170, { timeout: 20_000 });
