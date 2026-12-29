@@ -1,0 +1,48 @@
+{
+  "scene_id": "S1-05",
+  "title": "N's Castle Climax: Chosen Dragon & Vault #1 Sealed",
+  "act": "act1",
+  "era": "bw1",
+  "zone_id": 278,
+  "scene_mode": "modify",
+  "summary": "Canonical BW1 climax (Cap 58) with Reshiram/Zekrom assigned dynamically by 0x41F0 (1=Truth: Hilbert Reshiram / N Zekrom; 2=Ideals: Hilbert Zekrom / N Reshiram). C runtime seals Hilbert's PC/party into Vault #1 on Act I completion and plays the credits and THE END before the title screen.",
+  "modification_plan": {
+    "narrative_purpose": "Wire dynamic Reshiram/Zekrom assignment from Act I 0x41F0 and seal Vault #1 on Act I completion without altering BW1 N's Castle dialogue.",
+    "scope": "hook_only",
+    "anchor_description": "Native 3DS hooks in unwritten_dragon_branch.c and unwritten_campaign.c around N's Castle dragon awakening and post-Ghetsis credits.",
+    "preserved_elements": [
+      "All canonical BW1 N's Castle dialogue, battles, and credits sequence"
+    ]
+  },
+  "director_plan": {
+    "backdrop_summary": "N's Castle Throne Room (BW1 zone 278). Canonical blocking untouched.",
+    "actors": {}
+  },
+  "beats": [
+    {
+      "kind": "action",
+      "description": "Assign Reshiram/Zekrom dynamically from Act I work 0x41F0 and seal Vault #1 upon Act I completion."
+    }
+  ],
+  "dramatic_turn": "Winning settles the battle. It costs Hilbert the chance to ask N to stay.",
+  "character_updates": {
+    "hilbert": "N left on his dragon. I still have the Pokédex with the nick in the corner.",
+    "n": "Hilbert proved me wrong about his Pokémon. I left him to put things right alone.",
+    "ghetsis": "N failed me. The Trainer he trusted got in my way."
+  },
+  "character_state": {
+    "n": {
+      "objective": "Find out what life outside the castle is like.",
+      "relationships": {
+        "ghetsis": "He used me. I believed every word.",
+        "hilbert": "His Pokémon stayed because they wanted to. I left him to clean up what we did."
+      }
+    },
+    "hilbert": {
+      "objective": "Look for the other accounts of the dragon.",
+      "relationships": {
+        "n": "I wish he had stayed."
+      }
+    }
+  }
+}

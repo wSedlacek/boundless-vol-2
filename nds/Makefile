@@ -4,7 +4,7 @@
 NDS_BUILD  := build/nds
 NDS_CCACHE := $(if $(filter 1,$(NO_CCACHE)),,$(shell command -v ccache 2>/dev/null))
 ifneq ($(NDS_CCACHE),)
-NDS_CCACHE_ENV := CCACHE_DIR="$(or $(BW2_CACHE_DIR),$(HOME)/.cache/boundless-vol-2)/ccache" CCACHE_BASEDIR="$(CURDIR)" CCACHE_NOHASHDIR=1
+NDS_CCACHE_ENV := CCACHE_DIR="$(or $(BW2_CACHE_DIR),$(HOME)/.cache/pokemon-unwritten)/ccache" CCACHE_BASEDIR="$(CURDIR)" CCACHE_NOHASHDIR=1
 NDS_CC := $(NDS_CCACHE_ENV) $(NDS_CCACHE) $(ARM_CC)
 else
 NDS_CC := $(ARM_CC)
@@ -31,9 +31,9 @@ nds_objs = $(patsubst %,$(NDS_BUILD)/%.o,$(1))
 PAYLOAD_OBJS := $(EXTRA_PAYLOAD_OBJS) $(call nds_objs,trampolines battle_scan party_rename difficulty_rules \
 	overworld_qol quick_save bag_autosort ui_themes mega_pokedex stability_fixes battle_ai_policy battle_ai \
 	battle_info capture_swap bw1_trainers item_restore hm_field gym_fields trainer_rematch)
-VOL2_ABILITY_OBJS := $(call nds_objs,vol2_abilities vol2_abilities_native)
+UNWRITTEN_ABILITY_OBJS := $(call nds_objs,unwritten_abilities unwritten_abilities_native)
 
-$(PAYLOAD_OBJS) $(VOL2_ABILITY_OBJS): NDS_OPT := -Oz -flto
+$(PAYLOAD_OBJS) $(UNWRITTEN_ABILITY_OBJS): NDS_OPT := -Oz -flto
 
 $(NDS_BUILD)/%.o: %.c
 	@mkdir -p $(@D)
@@ -57,13 +57,13 @@ $(eval $(call nds_link,pokedex_ext,nds/overlays/pokedex_linker.ld,$(call nds_obj
 $(eval $(call nds_link,dexnav_app,nds/overlays/dexnav_app.ld,$(call nds_objs,dexnav_app),-e dxnv_init))
 $(eval $(call nds_link,dexnav_panel,nds/overlays/dexnav_panel.ld,$(call nds_objs,dexnav_panel),-e dxnp_init))
 $(eval $(call nds_link,jukebox_engine,nds/jukebox/jukebox_linker.ld,$(call nds_objs,jukebox_trampolines jukebox_engine)))
-$(eval $(call nds_link,vol2_abilities,nds/overlays/vol2_abilities.ld,$(VOL2_ABILITY_OBJS)))
+$(eval $(call nds_link,unwritten_abilities,nds/overlays/unwritten_abilities.ld,$(UNWRITTEN_ABILITY_OBJS)))
 
 $(NDS_BUILD)/%.bin: $(NDS_BUILD)/%.elf
 	$(ARM_OBJCOPY) -O binary $< $@
 	@ls -lh $@
 
-.PHONY: force-payload-link payload vol2-abilities
+.PHONY: force-payload-link payload unwritten-abilities
 force-payload-link:
 
 # Always relinked: the marker records which local extension this payload was built for.
@@ -76,4 +76,4 @@ $(NDS_BUILD)/payload.bin: $(NDS_BUILD)/payload.elf
 	@ls -lh $@
 
 payload: $(patsubst %,$(NDS_BUILD)/%.bin,payload ov140_ext pokedex_ext dexnav_app dexnav_panel jukebox_engine)
-vol2-abilities: $(NDS_BUILD)/vol2_abilities.bin
+unwritten-abilities: $(NDS_BUILD)/unwritten_abilities.bin

@@ -1,9 +1,9 @@
 const SHELL_VERSION = 'dev-shell';
 const CONTENT_VERSION = 'dev-content';
-const CACHE_NAME = `bb2-vol2-guide-${SHELL_VERSION}`;
-const DATA_CACHE_NAME = `bb2-vol2-guide-data-${CONTENT_VERSION}`;
-const ASSET_CACHE_NAME = `bb2-vol2-guide-assets-${CONTENT_VERSION}`;
-const ART_CACHE_NAME = `bb2-vol2-guide-art-${CONTENT_VERSION}`;
+const CACHE_NAME = `unwritten-guide-${SHELL_VERSION}`;
+const DATA_CACHE_NAME = `unwritten-guide-data-${CONTENT_VERSION}`;
+const ASSET_CACHE_NAME = `unwritten-guide-assets-${CONTENT_VERSION}`;
+const ART_CACHE_NAME = `unwritten-guide-art-${CONTENT_VERSION}`;
 const ACTIVE_CACHES = new Set([CACHE_NAME, DATA_CACHE_NAME, ASSET_CACHE_NAME, ART_CACHE_NAME]);
 const MAX_DATA_ENTRIES = 160;
 const MAX_ASSET_ENTRIES = 800;

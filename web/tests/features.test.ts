@@ -11,7 +11,7 @@ import {
   ALL_MEDIA_PLACEHOLDERS,
   FEATURE_GROUPS,
   FEATURES_START_NOTE,
-  LAYER_MATRIX_ROWS,
+  LAYER_OVERVIEW_CARDS,
   MOVE_EXPANSION_STEPS,
 } from '../src/lib/features-data';
 import { FEATURES_BASE_NOTE } from '../src/lib/features-note';
@@ -24,22 +24,22 @@ const featureNamesForLayer = (layer: string) =>
   ALL_FEATURES_FLAT.filter((entry) => entry.layer === layer).map((entry) => entry.name);
 
 describe('Features page completeness', () => {
-  it('lists all three volumes between Base BB2 and New 3DS', () => {
-    expect(FEATURE_GROUPS.map((g) => g.id)).toEqual(['base', 'vol1', 'vol2', 'vol3', '3ds']);
+  it('lists Vol. I and Unwritten layers between Base BB2 and New 3DS', () => {
+    expect(FEATURE_GROUPS.map((g) => g.id)).toEqual(['base', 'vol1', 'unwritten', '3ds']);
     expect(FEATURE_GROUPS[0]?.anchor).toBe('features-base');
     expect(FEATURE_GROUPS[1]?.anchor).toBe('features-vol1');
-    expect(FEATURE_GROUPS[2]?.anchor).toBe('features-vol2');
-    expect(FEATURE_GROUPS[3]?.anchor).toBe('features-vol3');
-    expect(FEATURE_GROUPS[4]?.anchor).toBe('features-3ds');
-    const trilogy = FEATURE_GROUPS.find((group) => group.id === 'vol3');
+    expect(FEATURE_GROUPS[2]?.anchor).toBe('features-unwritten');
+    expect(FEATURE_GROUPS[3]?.anchor).toBe('features-3ds');
+    const trilogy = FEATURE_GROUPS.find((group) => group.id === 'unwritten');
     expect(trilogy?.saveNote).toContain('2 MiB');
     expect(pathForGuideLink(trilogy?.entries.find((entry) => entry.guideHref)?.guideHref ?? '')).toBe(
-      '/guide/vol3/bw1-1',
+      '/guide/unwritten/bw1-1',
     );
-    expect(LAYER_MATRIX_ROWS.every((row) => row.vol3.length > 0)).toBe(true);
-    expect(parseLocation({ pathname: '/vol3', hash: '', search: '' })).toEqual({
+    expect(LAYER_OVERVIEW_CARDS.map((card) => card.id)).toEqual(['base', 'vol1', 'unwritten', '3ds']);
+    expect(LAYER_OVERVIEW_CARDS.every((card) => card.summary.length > 20 && card.points.length >= 3)).toBe(true);
+    expect(parseLocation({ pathname: '/unwritten', hash: '', search: '' })).toEqual({
       view: 'features',
-      anchor: 'features-vol3',
+      anchor: 'features-unwritten',
     });
 
     for (const g of FEATURE_GROUPS) {
@@ -105,8 +105,7 @@ describe('Features page completeness', () => {
     expect(FEATURES_BASE_NOTE.stack.map((step) => step.name)).toEqual([
       'Boundless Black 2',
       'Vol. I',
-      'Vol. II',
-      'Vol. III',
+      'Unwritten',
       'New 3DS',
     ]);
 
@@ -123,7 +122,7 @@ describe('Features page completeness', () => {
   it('tracks accurate ROM-verified move/TM counts, valid credit links, and unique media placeholders', () => {
     expect(MOVE_EXPANSION_STEPS.map((s) => s.moves)).toEqual([559, 758, 758, 822]);
     expect(MOVE_EXPANSION_STEPS.map((s) => s.tms)).toEqual([95, 194, 194, 199]);
-    expect(LAYER_MATRIX_ROWS.length).toBeGreaterThanOrEqual(6);
+    expect(LAYER_OVERVIEW_CARDS).toHaveLength(4);
 
     const creditIds = new Set(ALL_CREDITS_FLAT.map((c) => c.id));
     for (const entry of ALL_FEATURES_FLAT) {
@@ -169,9 +168,9 @@ describe('Features page completeness', () => {
     }
 
     expect(vol1).not.toContain('63 Extra Moves & TM195–TM199');
-    expect(featureNamesForLayer('vol2')).toContain('63 Extra Moves & TM195–TM199');
+    expect(featureNamesForLayer('unwritten')).toContain('63 Extra Moves & TM195–TM199');
     expect(vol1).not.toContain('Interactive Strategy Guide & 1,372-Entry Pokédex');
-    expect(featureNamesForLayer('vol2')).toContain('Interactive Strategy Guide & 1,372-Entry Pokédex');
+    expect(featureNamesForLayer('unwritten')).toContain('Interactive Strategy Guide & 1,372-Entry Pokédex');
     expect(ALL_FEATURES_FLAT.find((entry) => entry.id === 'guide-pwa')?.guideHref).toBe('view-guide');
   });
 
@@ -234,8 +233,8 @@ describe('Features page completeness', () => {
 
     const topbarExtras = fs.readFileSync(path.join(WEB_ROOT, 'src/components/TopbarExtras.svelte'), 'utf8');
 
-    expect(topbarExtras).not.toContain("view: 'vol3'");
-    expect(layoutSvelte).not.toContain('id="view-vol3"');
+    expect(topbarExtras).not.toContain("view: 'unwritten'");
+    expect(layoutSvelte).not.toContain('id="view-unwritten"');
     expect(topbarExtras).not.toContain('id="tb-features-btn"');
     expect(guideEngine).not.toContain('tb-features-btn');
     expect(bootHead).toMatch(/PAGES = new Set\(\[.*'features'/);

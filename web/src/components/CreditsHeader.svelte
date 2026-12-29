@@ -29,8 +29,8 @@
   {#snippet kicker()}{t('credits.kicker')}{/snippet}
   {#snippet title()}{t('credits.title')}{/snippet}
   {#snippet lead()}
-    Everyone whose work makes Boundless Black 2 Vol. I &amp; Vol. II possible - upstream ROM patches, base-hack artists,
-    the native 3DS stack, B4Ya’s Boundless Black 2 Community Guide (<a
+    Everyone whose work makes Pokémon Unwritten and Boundless Black 2 Vol. I possible - upstream ROM patches, base-hack
+    artists, the native 3DS stack, B4Ya’s Boundless Black 2 Community Guide (<a
       class="cred-inline-link text-sky-700 dark:text-sky-400 font-semibold underline [text-decoration-thickness:1px] [text-underline-offset:2px] [word-break:break-word]"
       href="https://b4yaa.github.io/boundless-black-2/"
       target="_blank"

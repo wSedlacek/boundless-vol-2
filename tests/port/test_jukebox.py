@@ -127,7 +127,7 @@ int main(void) {
 """
         self._run_catalog(harness)
 
-    def test_vol3_soundtrack(self) -> None:
+    def test_unwritten_soundtrack(self) -> None:
         self._run_catalog(r"""
 #include <assert.h>
 #include <stdio.h>
@@ -186,9 +186,9 @@ int main(void) {
     assert(slot == 0 && bb2_jukebox_decide_zone_bgm(3272) == 3272);
     puts("jukebox-host-ok");
 }
-""", vol3=True)
+""", unwritten=True)
 
-    def _run_catalog(self, harness: str, *, vol3: bool = False) -> None:
+    def _run_catalog(self, harness: str, *, unwritten: bool = False) -> None:
         with tempfile.TemporaryDirectory(prefix="bb2-jukebox-test-") as td:
             td_path = Path(td)
             stub_hdr = td_path / "bb2_ext_save.h"
@@ -213,7 +213,7 @@ int main(void) {
                     f"-I{td_path}",
                     f"-I{REPO_ROOT / 'shared'}",
                     f"-I{REPO_ROOT / 'compat' / 'boundless-b2' / 'src'}",
-                    *([f"-I{REPO_ROOT / 'compat' / 'boundless-vol3' / 'src'}"] if vol3 else []),
+                    *([f"-I{REPO_ROOT / 'compat' / 'unwritten' / 'src'}"] if unwritten else []),
                     str(harness_c),
                     str(REPO_ROOT / "compat" / "boundless-b2" / "src" / "bb2_jukebox.c"),
                     "-o",

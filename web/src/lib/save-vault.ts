@@ -1,4 +1,3 @@
-import { VOL3_SAVE_SIZE } from './profile/save-format';
 import { Clock, Context, Data, Effect } from 'effect';
 
 export interface Snapshot {
@@ -26,7 +25,7 @@ export const VaultStorage = Context.Reference<() => IDBFactory>('guide/VaultStor
 const open = Effect.flatMap(VaultStorage, (storage) =>
   Effect.callback<IDBDatabase, VaultFailure>((resume, signal) => {
     try {
-      const request = storage().open('bb2_vol2_save_backups_v1', 2);
+      const request = storage().open('pokemon_unwritten_save_backups_v1', 2);
       request.onupgradeneeded = () => {
         if (!request.result.objectStoreNames.contains(storeName)) {
           request.result.createObjectStore(storeName, { keyPath: 'id', autoIncrement: true });
@@ -119,14 +118,14 @@ export const listSnapshots = transaction('readonly', (store) => {
     if (!entry) {
       return;
     }
-    const { id, ts, label, trainer, badges, badgeTotal, tid, owner, caught, pinned, data } = entry.value as Snapshot;
+    const { id, ts, label, trainer, badges, badgeTotal, tid, owner, caught, pinned } = entry.value as Snapshot;
     rows.push({
       id,
       ts,
       label,
       trainer,
       badges,
-      badgeTotal: badgeTotal ?? (data.byteLength === VOL3_SAVE_SIZE ? 24 : 16),
+      badgeTotal: badgeTotal ?? 24,
       tid,
       owner,
       caught,

@@ -1,0 +1,705 @@
+{
+  "routes": [
+    {
+      "area": "BW1 Victory Road Lower Caverns",
+      "aces": {
+        "244": 48,
+        "251": 48
+      }
+    },
+    {
+      "area": "BW1 Victory Road Mid Terraces",
+      "aces": {
+        "245": 49,
+        "246": 50
+      }
+    },
+    {
+      "area": "BW1 Victory Road Summit",
+      "aces": {
+        "247": 51,
+        "250": 52
+      }
+    },
+    {
+      "area": "BW1 Victory Road Upper Cliffs",
+      "aces": {
+        "249": 50,
+        "248": 50
+      }
+    },
+    {
+      "area": "Celestial Tower 2F-3F",
+      "aces": {
+        "152": 36,
+        "120": 35,
+        "138": 35,
+        "190": 35,
+        "139": 36,
+        "121": 36,
+        "118": 36,
+        "263": 37,
+        "119": 37
+      }
+    },
+    {
+      "area": "Celestial Tower 4F-5F",
+      "aces": {
+        "264": 36,
+        "269": 37
+      }
+    },
+    {
+      "area": "Chargestone Cave 1F",
+      "aces": {
+        "194": 33,
+        "117": 34,
+        "115": 34,
+        "240": 34,
+        "104": 34,
+        "105": 35
+      }
+    },
+    {
+      "area": "Chargestone Cave B1F",
+      "aces": {
+        "150": 36,
+        "298": 34,
+        "611": 34,
+        "310": 35,
+        "300": 35,
+        "301": 35,
+        "299": 35,
+        "311": 35
+      }
+    },
+    {
+      "area": "Chargestone Cave B2F",
+      "aces": {
+        "100": 35,
+        "101": 36
+      }
+    },
+    {
+      "area": "Cold Storage",
+      "aces": {
+        "140": 29,
+        "77": 29,
+        "141": 29
+      }
+    },
+    {
+      "area": "Desert Resort Inner",
+      "aces": {
+        "613": 26,
+        "233": 25,
+        "239": 26,
+        "234": 26,
+        "550": 26,
+        "236": 26,
+        "238": 26,
+        "237": 26,
+        "235": 27,
+        "549": 27
+      }
+    },
+    {
+      "area": "Dragonspiral Tower Exterior",
+      "aces": {
+        "102": 41,
+        "106": 43
+      }
+    },
+    {
+      "area": "Dragonspiral Tower Interior",
+      "aces": {
+        "302": 42,
+        "312": 43,
+        "303": 44,
+        "304": 44,
+        "612": 44
+      }
+    },
+    {
+      "area": "Dreamyard",
+      "aces": {
+        "7": 10,
+        "8": 12
+      }
+    },
+    {
+      "area": "Moor of Icirrus",
+      "aces": {
+        "582": 42,
+        "584": 42,
+        "585": 42,
+        "583": 44
+      }
+    },
+    {
+      "area": "Pinwheel Forest Inner",
+      "aces": {
+        "34": 20,
+        "32": 21,
+        "31": 21,
+        "33": 21,
+        "30": 21,
+        "29": 22,
+        "26": 22,
+        "27": 22,
+        "28": 22
+      }
+    },
+    {
+      "area": "Pinwheel Forest Outer",
+      "aces": {
+        "546": 17,
+        "501": 16,
+        "145": 16,
+        "502": 17,
+        "144": 17,
+        "111": 18,
+        "160": 18
+      }
+    },
+    {
+      "area": "Relic Castle Mid Halls",
+      "aces": {
+        "226": 42,
+        "222": 43,
+        "224": 43,
+        "227": 43,
+        "225": 44,
+        "223": 44
+      }
+    },
+    {
+      "area": "Route 10",
+      "aces": {
+        "193": 46,
+        "158": 47,
+        "103": 47,
+        "178": 48,
+        "99": 48,
+        "109": 48,
+        "179": 48
+      }
+    },
+    {
+      "area": "Route 16",
+      "aces": {
+        "408": 27,
+        "409": 27,
+        "438": 28,
+        "442": 28,
+        "443": 28,
+        "412": 29
+      }
+    },
+    {
+      "area": "Route 2",
+      "aces": {
+        "1": 7,
+        "2": 7,
+        "85": 7
+      }
+    },
+    {
+      "area": "Route 3",
+      "aces": {
+        "20": 14,
+        "14": 15,
+        "16": 15,
+        "17": 15,
+        "15": 15,
+        "84": 16,
+        "292": 16,
+        "3": 17,
+        "4": 17
+      }
+    },
+    {
+      "area": "Route 4",
+      "aces": {
+        "42": 23,
+        "291": 24,
+        "505": 24,
+        "41": 24,
+        "40": 24,
+        "35": 24,
+        "156": 25,
+        "153": 25,
+        "290": 25,
+        "36": 25,
+        "39": 25,
+        "37": 25
+      }
+    },
+    {
+      "area": "Route 5",
+      "aces": {
+        "50": 28,
+        "47": 29,
+        "48": 29,
+        "49": 30,
+        "45": 30,
+        "44": 30
+      }
+    },
+    {
+      "area": "Route 6",
+      "aces": {
+        "161": 32,
+        "162": 33,
+        "258": 34,
+        "182": 34,
+        "257": 34,
+        "186": 34,
+        "112": 34
+      }
+    },
+    {
+      "area": "Route 7",
+      "aces": {
+        "504": 35,
+        "143": 35,
+        "187": 35,
+        "142": 35,
+        "503": 35,
+        "183": 36,
+        "155": 36,
+        "154": 36,
+        "607": 36,
+        "606": 36
+      }
+    },
+    {
+      "area": "Route 8",
+      "aces": {
+        "148": 43,
+        "184": 43,
+        "163": 43,
+        "164": 43,
+        "188": 44
+      }
+    },
+    {
+      "area": "Route 9",
+      "aces": {
+        "180": 44,
+        "135": 44,
+        "134": 45,
+        "157": 45,
+        "181": 45
+      }
+    },
+    {
+      "area": "Twist Mountain Lower Mines",
+      "aces": {
+        "123": 39,
+        "110": 41
+      }
+    },
+    {
+      "area": "Twist Mountain Upper",
+      "aces": {
+        "151": 39,
+        "242": 38,
+        "122": 38,
+        "241": 39,
+        "195": 39,
+        "243": 39,
+        "38": 39,
+        "518": 39,
+        "124": 39,
+        "519": 39,
+        "159": 40
+      }
+    },
+    {
+      "area": "uw-lm-striaton-gym",
+      "aces": {
+        "10": 12,
+        "9": 13
+      }
+    },
+    {
+      "area": "uw-lm-nacrene-gym",
+      "aces": {
+        "87": 18,
+        "86": 19,
+        "88": 19
+      }
+    },
+    {
+      "area": "uw-lm-castelia-gym",
+      "aces": {
+        "196": 22,
+        "199": 22,
+        "198": 22,
+        "200": 23
+      }
+    },
+    {
+      "area": "uw-lm-liberty-garden",
+      "aces": {
+        "554": 21,
+        "556": 21,
+        "553": 22,
+        "555": 22
+      }
+    },
+    {
+      "area": "uw-lm-nimbasa-gym",
+      "aces": {
+        "68": 27,
+        "67": 27,
+        "66": 28,
+        "69": 28
+      }
+    },
+    {
+      "area": "uw-lm-cold-freezer",
+      "aces": {
+        "75": 30,
+        "74": 30,
+        "76": 30,
+        "72": 30,
+        "73": 31
+      }
+    },
+    {
+      "area": "uw-lm-driftveil-gym",
+      "aces": {
+        "168": 31,
+        "201": 32,
+        "202": 32,
+        "203": 33,
+        "95": 33
+      }
+    },
+    {
+      "area": "uw-lm-mistralton-gym",
+      "aces": {
+        "127": 37,
+        "125": 37,
+        "70": 37,
+        "128": 38,
+        "71": 38
+      }
+    },
+    {
+      "area": "uw-lm-icirrus-gym",
+      "aces": {
+        "215": 41,
+        "214": 41,
+        "213": 41,
+        "217": 41,
+        "216": 42,
+        "212": 42
+      }
+    },
+    {
+      "area": "uw-lm-opelucid-gym",
+      "aces": {
+        "272": 45,
+        "267": 45,
+        "271": 45,
+        "266": 46,
+        "275": 46,
+        "265": 46,
+        "270": 46
+      }
+    }
+  ],
+  "lineups": {
+    "2": ["Nickit"],
+    "4": ["Noibat"],
+    "7": ["Patrat", "Sentret", "Lillipup"],
+    "8": ["Skitty", "Purrloin"],
+    "14": ["Lillipup", "Drowzee"],
+    "18": ["Purrloin", "Glameow"],
+    "20": ["Patrat", "Yamper", "Pidove"],
+    "31": ["Fletchling", "Purrloin"],
+    "32": ["Sewaddle", "Nymble"],
+    "33": ["Venipede", "Mankey"],
+    "34": ["Woobat", "Hoothoot", "Zubat"],
+    "35": ["Geodude", "Timburr"],
+    "37": ["Machop"],
+    "39": ["Electrike"],
+    "41": ["Finneon", "Basculin"],
+    "42": ["Magikarp", "Goldeen", "Barboach", "Basculin"],
+    "44": ["Quagsire"],
+    "45": ["Espurr"],
+    "46": ["Kricketune", "Blitzle"],
+    "47": ["Oricorio", "Darumaka"],
+    "48": ["Mime Jr.", "Whirlipede"],
+    "52": ["Woobat", "Baltoy"],
+    "67": ["Flaaffy", "Blitzle"],
+    "68": ["Pachirisu", "Emolga"],
+    "75": ["Machop", "Timburr", "Vanillite"],
+    "77": ["Snover", "Timburr"],
+    "84": ["Starly", "Roggenrola"],
+    "87": ["Lillipup", "Rockruff", "Growlithe"],
+    "100": ["Gothita", "Wingull", "Lilligant"],
+    "101": ["Drilbur", "Luxio"],
+    "102": ["Snorunt", "Leavanny", "Darmanitan"],
+    "103": ["Fraxure", "Lanturn", "Accelgor"],
+    "104": ["Cottonee", "Tirtouga"],
+    "106": ["Froslass", "Galvantula"],
+    "117": ["Magnemite"],
+    "118": ["Yamask", "Shuppet"],
+    "120": ["Elgyem", "Duskull", "Sigilyph"],
+    "121": ["Litwick", "Noctowl"],
+    "122": ["Boldore", "Onix", "Lairon"],
+    "123": ["Gurdurr", "Graveler"],
+    "125": ["Tranquill", "Staravia"],
+    "134": ["Primeape"],
+    "135": ["Sandaconda", "Garbodor"],
+    "138": ["Dedenne", "Herdier"],
+    "139": ["Misdreavus"],
+    "140": ["Joltik", "Spheal"],
+    "141": ["Whirlipede", "Snom"],
+    "142": ["Dwebble", "Gogoat"],
+    "143": ["Palpitoad", "Shelmet", "Ariados"],
+    "144": ["Weedle", "Lillipup"],
+    "145": ["Tympole", "Poliwag", "Lotad"],
+    "146": ["Staraptor", "Linoone", "Fearow"],
+    "147": ["Galvantula", "Raticate", "Venomoth"],
+    "148": ["Carvanha", "Basculin"],
+    "149": ["Lanturn", "Gorebyss", "Huntail", "Lumineon"],
+    "150": ["Dottler"],
+    "152": ["Gothita", "Chimecho"],
+    "153": ["Rufflet"],
+    "157": ["Scraggy", "Pancham"],
+    "158": ["Scrafty", "Hitmonchan"],
+    "160": ["Makuhita"],
+    "161": ["Tympole", "Marill", "Ducklett", "Lombre"],
+    "162": ["Vanillite", "Dewpider"],
+    "163": ["Frillish", "Pelipper"],
+    "166": ["Remoraid", "Chinchou", "Basculin"],
+    "168": ["Sandile", "Drilbur", "Palpitoad"],
+    "172": ["Darumaka", "Litleo"],
+    "173": ["Zebstrika", "Manectric"],
+    "174": ["Scolipede", "Scyther"],
+    "175": ["Ducklett", "Pelipper"],
+    "178": ["Beartic", "Gastrodon", "Escavalier"],
+    "179": ["Cacturne", "Alomomola", "Cryogonal"],
+    "180": ["Krokorok", "Toxicroak"],
+    "182": ["Minccino", "Togedemaru"],
+    "183": ["Solosis", "Gible"],
+    "184": ["Cubchoo", "Palpitoad", "Carnivine"],
+    "186": ["Emolga", "Ponyta"],
+    "187": ["Swadloon", "Simipour", "Staravia"],
+    "190": ["Deerling", "Gothorita"],
+    "193": ["Gurdurr", "Rhydon"],
+    "194": ["Boldore", "Magneton"],
+    "195": ["Woobat", "Pupitar"],
+    "204": ["Patrat", "Zigzagoon"],
+    "211": ["Arcanine", "Noctowl", "Houndoom"],
+    "214": ["Vanillish", "Sneasel"],
+    "215": ["Cubchoo", "Machoke", "Cryogonal"],
+    "221": ["Watchog", "Krokorok", "Golbat"],
+    "222": ["Scraggy", "Fearow"],
+    "224": ["Watchog", "Scrafty"],
+    "226": ["Liepard", "Trubbish", "Skuntank"],
+    "227": ["Weezing", "Liepard"],
+    "233": ["Yamask", "Drowzee"],
+    "234": ["Solosis", "Natu"],
+    "236": ["Vullaby"],
+    "237": ["Trapinch"],
+    "238": ["Sandshrew"],
+    "240": ["Voltorb"],
+    "241": ["Nosepass", "Excadrill"],
+    "242": ["Golbat", "Boldore", "Gurdurr"],
+    "243": ["Boldore", "Machoke"],
+    "244": ["Whimsicott", "Luxray"],
+    "246": ["Stoutland", "Drapion"],
+    "247": ["Magnezone", "Seismitoad", "Darmanitan"],
+    "248": ["Scrafty", "Hawlucha", "Conkeldurr"],
+    "249": ["Gothitelle", "Leavanny"],
+    "250": ["Gigalith", "Rotom"],
+    "251": ["Beheeyem", "Salazzle", "Lilligant"],
+    "253": ["Gurdurr", "Lucario"],
+    "254": ["Machamp", "Throh"],
+    "255": ["Drilbur", "Graveler"],
+    "256": ["Carbink"],
+    "257": ["Skiddo"],
+    "264": ["Drifblim", "Gothorita"],
+    "271": ["Fraxure", "Gabite"],
+    "275": ["Shelgon", "Fraxure"],
+    "291": ["Roggenrola", "Timburr", "Aron"],
+    "292": ["Rattata", "Purrloin"],
+    "297": ["Patrat", "Zubat", "Sandile"],
+    "298": ["Sandile", "Watchog", "Croagunk"],
+    "300": ["Watchog", "Pawniard"],
+    "301": ["Sandile", "Mightyena"],
+    "302": ["Raticate", "Krokorok", "Scraggy"],
+    "303": ["Mightyena"],
+    "304": ["Croagunk"],
+    "310": ["Stunky", "Liepard"],
+    "311": ["Murkrow"],
+    "312": ["Liepard", "Sableye"],
+    "339": ["Darmanitan", "Pyroar"],
+    "340": ["Darmanitan", "Arcanine"],
+    "341": ["Zebstrika", "Boltund"],
+    "345": ["Liepard", "Absol"],
+    "347": ["Swanna", "Cramorant"],
+    "348": ["Swanna", "Pelipper"],
+    "373": ["Golduck", "Slowbro"],
+    "378": ["Audino", "Clefable"],
+    "380": ["Bellossom", "Sunflora", "Cherrim"],
+    "381": ["Garbodor", "Weezing"],
+    "388": ["Excadrill", "Dugtrio"],
+    "389": ["Floatzel", "Basculin", "Lanturn", "Mantine"],
+    "391": ["Mr. Mime", "Ludicolo"],
+    "398": ["Aggron", "Rhydon", "Golem"],
+    "408": ["Whirlipede", "Cyclizar"],
+    "409": ["Wattrel", "Liepard"],
+    "413": ["Tentacruel", "Simipour"],
+    "419": ["Hypno", "Musharna", "Malamar"],
+    "422": ["Sigilyph", "Xatu", "Banette"],
+    "424": ["Bronzong", "Metang", "Beheeyem", "Reuniclus"],
+    "427": ["Beedrill", "Butterfree", "Vivillon"],
+    "431": ["Crawdaunt", "Sharpedo", "Gastrodon", "Whiscash"],
+    "432": ["Qwilfish", "Basculin"],
+    "433": ["Cloyster", "Qwilfish", "Tentacruel"],
+    "438": ["Charjabug"],
+    "443": ["Sandygast"],
+    "444": ["Gallade", "Medicham", "Hitmontop"],
+    "445": ["Scraggy", "Hariyama"],
+    "446": ["Masquerain", "Lumineon", "Seaking"],
+    "447": ["Ducklett", "Jellicent"],
+    "448": ["Swoobat", "Noivern"],
+    "450": ["Barraskewda", "Simisage", "Darmanitan"],
+    "460": ["Golem", "Crustle"],
+    "503": ["Emolga", "Xatu"],
+    "504": ["Tynamo", "Ducklett", "Fletchinder"],
+    "505": ["Tympole", "Surskit"],
+    "518": ["Vanillish", "Kirlia", "Duosion"],
+    "519": ["Krokorok", "Marshtomp", "Klang"],
+    "526": ["Magneton", "Klang"],
+    "531": ["Swoobat", "Ninetales"],
+    "532": ["Cinccino", "Rapidash"],
+    "533": ["Frillish", "Corsola"],
+    "549": ["Wingull"],
+    "552": ["Sandile", "Poochyena"],
+    "568": ["Wailord", "Lapras"],
+    "574": ["Wormadam", "Tangrowth", "Sawsbuck"],
+    "575": ["Butterfree", "Ariados", "Forretress", "Masquerain", "Scolipede"],
+    "576": ["Yanmega", "Ledian", "Ninjask"],
+    "579": ["Crobat", "Mightyena", "Dodrio", "Probopass", "Magcargo", "Manectric"],
+    "580": ["Amoonguss", "Arbok", "Muk", "Seviper"],
+    "581": ["Kingdra", "Sunflora", "Rapidash"],
+    "582": ["Emolga", "Roselia", "Alomomola"],
+    "584": ["Quagsire", "Stunfisk"],
+    "585": ["Frillish", "Lumineon"],
+    "597": ["Liepard", "Drapion", "Garbodor"],
+    "606": ["Liepard", "Golbat", "Raticate"],
+    "607": ["Persian", "Swoobat", "Watchog"],
+    "611": ["Trubbish", "Koffing", "Grimer"],
+    "612": ["Houndoom"]
+  },
+  "guests": {
+    "1340": [
+      {
+        "species": "Spinda",
+        "level": 7,
+        "ability": "Own Tempo",
+        "moves": [
+          "Copycat",
+          "Tackle",
+          "Fake Tears",
+          "Encore"
+        ]
+      },
+      {
+        "species": "Pansage",
+        "level": 8,
+        "ability": "Tough Claws",
+        "moves": [
+          "Lick",
+          "Scratch",
+          "Leer",
+          "Play Nice"
+        ]
+      }
+    ],
+    "1341": [
+      {
+        "species": "Swirlix",
+        "level": 26,
+        "ability": "Sweet Veil",
+        "moves": [
+          "Draining Kiss",
+          "Fake Tears",
+          "Light Screen",
+          "Protect"
+        ]
+      },
+      {
+        "species": "Sylveon",
+        "level": 27,
+        "item": "Sitrus Berry",
+        "ability": "Pixilate",
+        "moves": [
+          "Draining Kiss",
+          "Swift",
+          "Psyshock",
+          "Shadow Ball"
+        ]
+      }
+    ],
+    "1342": [
+      {
+        "species": "Dedenne",
+        "level": 32,
+        "ability": "Volt Absorb",
+        "moves": [
+          "Thunderbolt",
+          "Dazzling Gleam",
+          "Signal Beam",
+          "Thunder Wave"
+        ]
+      },
+      {
+        "species": "Heliolisk",
+        "level": 35,
+        "item": "Sitrus Berry",
+        "ability": "Dry Skin",
+        "moves": [
+          "Thunderbolt",
+          "Surf",
+          "Hyper Voice",
+          "Volt Switch"
+        ]
+      }
+    ],
+    "1343": [
+      {
+        "species": "Lucario",
+        "level": 37,
+        "ability": "Justified",
+        "moves": [
+          "Force Palm",
+          "Metal Claw",
+          "Quick Attack",
+          "Swords Dance"
+        ],
+        "item": "Black Belt"
+      },
+      {
+        "species": "Hawlucha",
+        "level": 38,
+        "item": "Sitrus Berry",
+        "ability": "Unburden",
+        "moves": [
+          "Close Combat",
+          "Acrobatics",
+          "Poison Jab",
+          "Stone Edge"
+        ]
+      }
+    ]
+  }
+}

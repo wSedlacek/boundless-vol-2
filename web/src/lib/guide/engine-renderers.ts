@@ -46,7 +46,7 @@ import {
   getIdMapSync,
 } from '../data';
 import { getWildHeldSync } from '../extras-data';
-import { isVol3WalkthroughAnchor } from '../router';
+import { isUnwrittenWalkthroughAnchor } from '../router';
 import { resolveRefPageId } from '../page-routes';
 import {
   getFormatMeta,
@@ -908,7 +908,7 @@ export function viewForAnchor(id: string | null | undefined): ViewId {
   if (id.startsWith('features-')) {
     return 'features';
   }
-  if (isVol3WalkthroughAnchor(id)) {
+  if (isUnwrittenWalkthroughAnchor(id)) {
     return 'guide';
   }
   if (resolveRefPageId(id, getIdMapSync())) {

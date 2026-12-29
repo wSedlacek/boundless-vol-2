@@ -491,7 +491,7 @@ def _decode_livesync_bin(buf: bytes) -> dict:
             fb = take_bytes(take('<H'))
             bwc = take('<H')
             bw = {take('<H'): take('<H') for _ in range(bwc)}
-            out['vol3'] = {
+            out['unwritten'] = {
                 'version': v3v, 'generation': v3g, 'era': 'bw1' if v3e == 1 else 'bw2',
                 'bw1Started': bool(v3b & 1), 'bw1Completed': bool(v3b & 2),
                 'irisCleared': bool(v3b & 4), 'campaignStage': v3cs, 'ideologyChoice': v3ic,
@@ -785,39 +785,39 @@ int main(void)
     assert(NitroLiveSync_WriteSnapshotBin(buf_write, &b, 2, 0xDEADBEEFu, &snap) == 0);
     print_buf_hex("SNAP", &b);
 
-    /* 4b2. Snapshot with Vol. III trilogy payload */
-    snap.hasVol3 = 1;
-    snap.vol3Version = 3;
-    snap.vol3Generation = 42;
-    snap.vol3Era = 0;
-    snap.vol3Bw1Started = 1;
-    snap.vol3Bw1Completed = 1;
-    snap.vol3CampaignStage = 3;
-    snap.vol3IdeologyChoice = 1;
-    snap.vol3IrisCleared = 0;
-    snap.vol3Bw1BadgeMask = 0xFF;
-    snap.vol3Bw1Starter = 2;
-    snap.vol3Bw1MegaRingClaimed = 1;
-    snap.vol3Bw1LibertyPassClaimed = 1;
-    snap.vol3Bw1E4Cleared = 1;
-    snap.vol3Bw1MegaStoneCount = 2;
-    snap.vol3Bw1MegaStones[0] = 698;
-    snap.vol3Bw1MegaStones[1] = 665;
-    strcpy(snap.vol3Bw1PlayerName, "Hilbert");
-    snap.vol3MemoryLinkActive = 1;
-    snap.vol3VaultUnlocked = 0;
-    snap.vol3VaultMonCount = 24;
-    snap.vol3VaultClaimedCount = 0;
-    snap.vol3Act2FractureVaultActive = 1;
-    snap.vol3DexSnapshotFlags = 0x0B;
-    snap.vol3CaughtStatics = 0x0000000200000005ULL;
-    snap.vol3Bw1FlagsLen = 4;
-    snap.vol3Bw1Flags[0] = 0x03;
-    snap.vol3Bw1WorksCount = 2;
-    snap.vol3Bw1Works[0] = 0x0001;
-    snap.vol3Bw1Works[1] = 0x002A;
+    /* 4b2. Snapshot with Unwritten trilogy payload */
+    snap.hasUnwritten = 1;
+    snap.unwrittenVersion = 3;
+    snap.unwrittenGeneration = 42;
+    snap.unwrittenEra = 0;
+    snap.unwrittenBw1Started = 1;
+    snap.unwrittenBw1Completed = 1;
+    snap.unwrittenCampaignStage = 3;
+    snap.unwrittenIdeologyChoice = 1;
+    snap.unwrittenIrisCleared = 0;
+    snap.unwrittenBw1BadgeMask = 0xFF;
+    snap.unwrittenBw1Starter = 2;
+    snap.unwrittenBw1MegaRingClaimed = 1;
+    snap.unwrittenBw1LibertyPassClaimed = 1;
+    snap.unwrittenBw1E4Cleared = 1;
+    snap.unwrittenBw1MegaStoneCount = 2;
+    snap.unwrittenBw1MegaStones[0] = 698;
+    snap.unwrittenBw1MegaStones[1] = 665;
+    strcpy(snap.unwrittenBw1PlayerName, "Hilbert");
+    snap.unwrittenMemoryLinkActive = 1;
+    snap.unwrittenVaultUnlocked = 0;
+    snap.unwrittenVaultMonCount = 24;
+    snap.unwrittenVaultClaimedCount = 0;
+    snap.unwrittenAct2FractureVaultActive = 1;
+    snap.unwrittenDexSnapshotFlags = 0x0B;
+    snap.unwrittenCaughtStatics = 0x0000000200000005ULL;
+    snap.unwrittenBw1FlagsLen = 4;
+    snap.unwrittenBw1Flags[0] = 0x03;
+    snap.unwrittenBw1WorksCount = 2;
+    snap.unwrittenBw1Works[0] = 0x0001;
+    snap.unwrittenBw1Works[1] = 0x002A;
     assert(NitroLiveSync_WriteSnapshotBin(buf_write, &b, 20, 0xDEADBEEFu, &snap) == 0);
-    print_buf_hex("SNAP_VOL3", &b);
+    print_buf_hex("SNAP_UNWRITTEN", &b);
 
     /* 4c. Compact battle_start + delta battle_update */
     NitroLiveSyncBattleInfo bStart, bNext;
@@ -1332,9 +1332,9 @@ int main(void)
 
         snap = parsed['SNAP']
         self.assertEqual(snap['ownedSummary']['shinies'][0]['gender'], 1)
-        self.assertNotIn('vol3', snap)
+        self.assertNotIn('unwritten', snap)
 
-        v3 = parsed['SNAP_VOL3']['vol3']
+        v3 = parsed['SNAP_UNWRITTEN']['unwritten']
         self.assertEqual(v3['version'], 3)
         self.assertEqual(v3['generation'], 42)
         self.assertEqual(v3['era'], 'bw2')

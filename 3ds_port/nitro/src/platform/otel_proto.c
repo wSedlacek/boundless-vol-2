@@ -605,7 +605,7 @@ const char *NitroOtel_CanonicalBuildVariant(const char *buildVar, const char *va
     char lower[48];
     if (buildVar != NULL && buildVar[0] != '\0') {
         fold_lower(buildVar, lower, sizeof(lower));
-        if (strstr(lower, "vol3") != NULL) return "bb2_vol3";
+        if (strstr(lower, "unwritten") != NULL) return "unwritten";
         if (strstr(lower, "vol1") != NULL) return "bb2_vol1";
         if (strstr(lower, "vol2") != NULL) return "bb2_vol2";
         if (strstr(lower, "white") != NULL) return "white-2";
@@ -614,7 +614,7 @@ const char *NitroOtel_CanonicalBuildVariant(const char *buildVar, const char *va
     }
     if (var != NULL && var[0] != '\0') {
         fold_lower(var, lower, sizeof(lower));
-        if (strstr(lower, "vol3") != NULL) return "bb2_vol3";
+        if (strstr(lower, "unwritten") != NULL) return "unwritten";
         if (strstr(lower, "vol1") != NULL) return "bb2_vol1";
         if (strstr(lower, "vol2") != NULL) return "bb2_vol2";
         if (strstr(lower, "white") != NULL) return "white-2";

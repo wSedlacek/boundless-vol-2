@@ -126,7 +126,7 @@ def export_johto(rom: ndspy.rom.NintendoDSRom, extras: Path, region: dict) -> No
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--rom", type=Path, default=REPO / "build/nds/bb2_vol2.nds")
+    parser.add_argument("--rom", type=Path, default=REPO / "build/nds/unwritten_base.nds")
     parser.add_argument("--extras", type=Path, default=EXTRAS)
     args = parser.parse_args()
     path = args.extras / "world_map.json"

@@ -4,8 +4,8 @@
   import { MON_IMG, BLANK_GIF } from '$lib/assets';
   import { upgradeEncounterContainerV2 } from '$lib/guide/editorial-routes';
   import { actOne } from '$lib/act-one';
-  import { VOL3_STARTER_NAMES } from '$lib/act-one-index';
-  import type { Vol3EncounterEntry } from '$lib/vol3-walkthrough';
+  import { UNWRITTEN_STARTER_NAMES } from '$lib/act-one-index';
+  import type { UnwrittenEncounterEntry } from '$lib/unwritten-walkthrough';
   let {
     id,
     entries,
@@ -14,7 +14,7 @@
     encounterId,
   }: {
     id?: string | undefined;
-    entries: readonly (Vol3EncounterEntry & { form?: { i: number; s: string; t: readonly string[] } })[];
+    entries: readonly (UnwrittenEncounterEntry & { form?: { i: number; s: string; t: readonly string[] } })[];
     label: string;
     prefix?: string;
     encounterId?: number | undefined;
@@ -34,9 +34,9 @@
   </div>
   <div class="enc-chips">
     {#each entries as entry (entry.form?.i ?? entry.species)}
-      {@const meta = entry.form ?? actOne()?.getVol3SpeciesMeta(entry.species)}
+      {@const meta = entry.form ?? actOne()?.getUnwrittenSpeciesMeta(entry.species)}
       {@const sprUrl = meta?.s ? MON_IMG[meta.s] || BLANK_GIF : BLANK_GIF}
-      {@const isStarter = VOL3_STARTER_NAMES.has(entry.species)}
+      {@const isStarter = UNWRITTEN_STARTER_NAMES.has(entry.species)}
       <div
         class={['enc-chip clk-link', { 'is-starter-chip': isStarter }]}
         data-dex={meta?.i ?? undefined}

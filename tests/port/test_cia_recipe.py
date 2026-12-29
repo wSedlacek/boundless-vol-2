@@ -846,10 +846,10 @@ class CiaRecipeTests(unittest.TestCase):
     def test_compat_recipe_and_staged_romfs_version_guards(self):
         # 1. Stale compat-package recipe (1.0.10) is rejected against compat/boundless-b2 (1.1.0)
         example = json.loads((ROOT / "compat" / "boundless-b2" / "recipe.example.json").read_text(encoding="utf-8"))
-        self.assertEqual(build_cia.verify_compat_recipe_version(example), "1.1.0-vol2")
+        self.assertEqual(build_cia.verify_compat_recipe_version(example), "1.1.0-vol1")
 
         vol1 = {**example, "content_version": "1.1.0-vol1"}
-        self.assertEqual(build_cia.verify_compat_recipe_version(vol1), "1.1.0-vol2")
+        self.assertEqual(build_cia.verify_compat_recipe_version(vol1), "1.1.0-vol1")
         with self.assertRaisesRegex(ValueError, "content_version"):
             build_cia.verify_compat_recipe_version({**example, "content_version": "1.0.10-vol1"})
 
@@ -886,7 +886,7 @@ class CiaRecipeTests(unittest.TestCase):
 
             # Mismatched compat_version.txt must be rejected
             (cia_dir / "report.json").write_text(
-                json.dumps({"recipe": {"content_version": "1.1.0-vol2"}}),
+                json.dumps({"recipe": {"content_version": "1.1.0-vol1"}}),
                 encoding="utf-8",
             )
             (romfs / "compat_version.txt").write_text("boundless-b2 1.0.10-vol2\n", encoding="utf-8")
@@ -894,15 +894,15 @@ class CiaRecipeTests(unittest.TestCase):
                 build_cia.verify_staged_compat_romfs(cia_dir, "boundless-b2")
 
             # Matching compat_version.txt + v1.1.0 AL4/AL6 succeeds
-            (romfs / "compat_version.txt").write_text("boundless-b2 1.1.0-vol2\n", encoding="utf-8")
-            self.assertEqual(build_cia.verify_staged_compat_romfs(cia_dir, "boundless-b2"), "1.1.0-vol2")
+            (romfs / "compat_version.txt").write_text("boundless-b2 1.1.0-vol1\n", encoding="utf-8")
+            self.assertEqual(build_cia.verify_staged_compat_romfs(cia_dir, "boundless-b2"), "1.1.0-vol1")
 
             (cia_dir / "report.json").write_text(json.dumps({"recipe": {"content_version": "1.1.0-vol1"}}))
-            self.assertEqual(build_cia.verify_staged_compat_romfs(cia_dir, "boundless-b2"), "1.1.0-vol2")
+            self.assertEqual(build_cia.verify_staged_compat_romfs(cia_dir, "boundless-b2"), "1.1.0-vol1")
 
             # Pre-stamp v1.1.0 staged RomFS (without compat_version.txt) also succeeds
             (romfs / "compat_version.txt").unlink()
-            self.assertEqual(build_cia.verify_staged_compat_romfs(cia_dir, "boundless-b2"), "1.1.0-vol2")
+            self.assertEqual(build_cia.verify_staged_compat_romfs(cia_dir, "boundless-b2"), "1.1.0-vol1")
 
         # 3. stage_romfs stamps compat_version.txt when compat_id + compat_version are provided
         with tempfile.TemporaryDirectory() as directory:
@@ -920,20 +920,20 @@ class CiaRecipeTests(unittest.TestCase):
                     manifest,
                     game="black2",
                     compat_id="boundless-b2",
-                    compat_version="1.1.0-vol2",
+                    compat_version="1.1.0-vol1",
                     build_variant="bb2_vol1",
                 )
                 self.assertEqual(
                     (staged / "compat_version.txt").read_text(encoding="utf-8"),
-                    "boundless-b2 1.1.0-vol2\n",
+                    "boundless-b2 1.1.0-vol1\n",
                 )
                 self.assertEqual(
                     (staged / "build_variant.txt").read_text(encoding="utf-8"),
                     "bb2_vol1\n",
                 )
         self.assertEqual(build_cia.resolve_build_variant(content_version="1.1.0-vol1", compat_id="boundless-b2"), "bb2_vol1")
-        self.assertEqual(build_cia.resolve_build_variant(content_version="1.1.0-vol2", compat_id="boundless-b2"), "bb2_vol2")
-        self.assertEqual(build_cia.resolve_build_variant(content_version="3.0.0-alpha1", compat_id="boundless-vol3"), "bb2_vol3")
+        self.assertEqual(build_cia.resolve_build_variant(content_version="1.1.0-vol1", compat_id="boundless-b2"), "bb2_vol1")
+        self.assertEqual(build_cia.resolve_build_variant(content_version="3.0.0-alpha1", compat_id="unwritten"), "unwritten")
         self.assertEqual(build_cia.resolve_build_variant(variant_id="black2", game="black2"), "black-2")
         self.assertEqual(build_cia.resolve_build_variant(variant_id="white2", game="white2"), "white-2")
 
@@ -978,7 +978,7 @@ class CiaRecipeTests(unittest.TestCase):
                 b"BB2AL4\0\0" + struct.pack("<II", 0x021FD080, 151780) + b"\x00" * 16
             )
             (romfs / "boundless_al6.bin").write_bytes(b"BB2AL6\0\0" + b"\x00" * 16)
-            (romfs / "compat_version.txt").write_text("boundless-b2 1.1.0-vol2\n", encoding="utf-8")
+            (romfs / "compat_version.txt").write_text("boundless-b2 1.1.0-vol1\n", encoding="utf-8")
             legacy_rsf = staged / "boundless-b2.rsf"
             legacy_rsf_text = RSF.read_text(encoding="utf-8")
             legacy_rsf.write_text(legacy_rsf_text, encoding="utf-8")
@@ -992,7 +992,7 @@ class CiaRecipeTests(unittest.TestCase):
                         "game_id": "black2",
                         "variant_id": "boundless-b2",
                         "compat_id": "boundless-b2",
-                        "compat_version": "1.1.0-vol2",
+                        "compat_version": "1.1.0-vol1",
                         "cia_filename": "boundless-b2.cia",
                         "banner_sha256": bnr_sha,
                         "banner": {

@@ -38,7 +38,7 @@ export function modalCount(title: string, count: number) {
 
 export function trainerJump(anchor: string, variant: 'map' | 'small' | 'default' = 'default') {
   const map = variant === 'map';
-  const section = map || /^(?:zone-|boss-|ch-|vol3-boss-)/u.test(anchor);
+  const section = map || /^(?:zone-|boss-|ch-|unwritten-boss-)/u.test(anchor);
   const style = map ? ' is-sec' : variant === 'small' ? ' is-sm' : '';
   const title = map ? 'View Route Map' : 'Jump to this trainer in the Walkthrough';
   return `<button type="button" class="gm-walk-btn${style}" data-trainer-anchor="${esc(anchor)}" onclick="event.stopPropagation();jumpToTrainerInGuide(this.dataset.trainerAnchor, ${section})" title="${title}"><svg class="ui-ic" aria-hidden="true"><use href="#ic-${map ? 'map' : 'target'}"/></svg><span>${map ? 'Route Map' : 'Walkthrough'}</span></button>`;

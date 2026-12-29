@@ -3,6 +3,7 @@ import { required } from '../src/lib/required';
 import { describe, expect, test } from 'bun:test';
 import fs from 'node:fs';
 import { casteliaSavePath } from './save-fixture';
+import { UNWRITTEN_SAVE_SIZE } from '../src/lib/profile/save-format';
 import {
   BB2_BLOCKS,
   BB2_RAW_SAVE_SIZE,
@@ -51,7 +52,7 @@ function addDexSlot(raw: Uint8Array) {
 }
 
 function makeSyntheticBb2Save(seedBoxes?: (buf: Uint8Array) => void): Uint8Array {
-  const buf = new Uint8Array(BB2_RAW_SAVE_SIZE);
+  const buf = new Uint8Array(UNWRITTEN_SAVE_SIZE);
   const dv = new DataView(buf.buffer);
   const base = 0;
 
@@ -71,10 +72,17 @@ function makeSyntheticBb2Save(seedBoxes?: (buf: Uint8Array) => void): Uint8Array
   dv.setUint32(base + 0x3_62_b8, 0x3_62_c4, true);
   dv.setUint32(base + 0x3_62_bc, 0x31_05_35_27, true);
   addDexSlot(buf);
+  const campaign = Buffer.from(buf.buffer, 0xf_c0_00, 8192);
+  campaign.write('UNWR');
+  campaign.writeUInt16LE(3, 4);
+  const digest = createHash('sha256').update(campaign.subarray(0, 2948)).digest();
+  campaign.set(digest, 2948);
+  const marker = createHash('sha256').update(slotHash(buf)).update(digest).digest().subarray(0, 16);
+  campaign.set(marker, 8176);
   return buf;
 }
 
-describe('Boundless Black 2 1 MiB Living Dex Organizer', () => {
+describe('Pokémon Unwritten 2 MiB Living Dex Organizer', () => {
   test('validates 90-block CRC16 layout and exports clean sorted copy', () => {
     const raw = makeSyntheticBb2Save();
 
@@ -136,7 +144,9 @@ describe('Boundless Black 2 1 MiB Living Dex Organizer', () => {
     expect(sorted.slice(slotBase + 52, slotBase + 84)).toEqual(new Uint8Array(mainHash(sorted)));
     expect(sorted.slice(slotBase + 84, slotBase + 116)).toEqual(new Uint8Array(slotHash(sorted)));
     expect(sorted.subarray(0x8_00_00, slotBase)).toEqual(raw.subarray(0x8_00_00, slotBase));
-    expect(sorted.subarray(slotBase + 128)).toEqual(raw.subarray(slotBase + 128));
+    expect(sorted.subarray(slotBase + 128, slotBase + 0x2_00_00)).toEqual(
+      raw.subarray(slotBase + 128, slotBase + 0x2_00_00),
+    );
   });
 
   test('rejects a damaged or uncommitted extension before exporting', () => {
@@ -163,12 +173,11 @@ describe('Boundless Black 2 1 MiB Living Dex Organizer', () => {
     [0x50_5a, 2656],
     [0x50_5b, 5072],
     [0x50_5c, 5168],
-  ])('Vol. III banks and vault survive Living Dex export (format %i, %i bytes)', (format, size) => {
-    const save = new Uint8Array(2 ** 21);
-    save.set(makeSyntheticBb2Save());
+  ])('Unwritten banks and vault survive Living Dex export (format %i, %i bytes)', (format, size) => {
+    const save = makeSyntheticBb2Save();
     save.fill(0x45, 0x0f_c0_00);
     const campaign = Buffer.from(save.buffer, 0xf_c0_00, 8192);
-    campaign.write('V3BW');
+    campaign.write('UNWR');
     campaign.writeUInt16LE(3, 4);
     campaign.writeUInt16LE(format, 566);
     const digest = createHash('sha256').update(campaign.subarray(0, 2948)).digest();
@@ -189,22 +198,14 @@ describe('Boundless Black 2 1 MiB Living Dex Organizer', () => {
     expected.set(marker(out), 8176);
     expect(out.slice(0x0f_c0_00)).toEqual(expected);
   });
-  test('preserves DeSmuME .dsv footer verbatim on export', () => {
-    const raw = makeSyntheticBb2Save();
+  test('rejects 1 MiB and DeSmuME .dsv saves', () => {
+    const raw1m = makeSyntheticBb2Save().subarray(0, BB2_RAW_SAVE_SIZE);
+    expect(() => detectActiveBb2Copy(raw1m)).toThrow(/2 MiB/i);
     const trailer = new TextEncoder().encode('|-DESMUME SAVE FILE-|');
-    const dsv = new Uint8Array(raw.length + trailer.length);
-    dsv.set(raw, 0);
-    dsv.set(trailer, raw.length);
-
-    const plan = planLivingDexSort(dsv, (sp) => sp);
-
-    expect(plan.hasDsvTrailer).toBe(true);
-
-    const exported = exportLivingDexSave(dsv, plan);
-
-    expect(exported.length).toBe(dsv.length);
-    expect(new TextDecoder().decode(exported.slice(BB2_RAW_SAVE_SIZE))).toBe('|-DESMUME SAVE FILE-|');
-    expect(validateBb2Copy(exported, 0).valid).toBe(true);
+    const dsv = new Uint8Array(raw1m.length + trailer.length);
+    dsv.set(raw1m, 0);
+    dsv.set(trailer, raw1m.length);
+    expect(() => detectActiveBb2Copy(dsv)).toThrow(/2 MiB/i);
   });
 
   if (fs.existsSync(casteliaSavePath)) {

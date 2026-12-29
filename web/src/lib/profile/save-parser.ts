@@ -1,5 +1,5 @@
 import { mainDigest, slotDigest } from './bank-digest';
-import { campaignSlots, matchesCampaign } from './vol3-binding';
+import { campaignSlots, matchesCampaign } from './unwritten-binding';
 import { Data, Effect } from 'effect';
 import type { BoxEntry } from '../box-utils';
 import { NATURE_LIST } from '../stat-math';
@@ -9,9 +9,9 @@ import { evaluateUnovaRematch, readCustomBoxNames, readHallOfFameCount, readShad
 import type { RematchStatus, ShadowSnapshot } from '../save-flags';
 import type { Difficulty, Starter } from '../types';
 
-import { RAW_SAVE_SIZE, VOL3_SAVE_SIZE, DESMUME_FOOTER_SIZE, DESMUME_FOOTER_MAGIC } from './save-format';
-export { RAW_SAVE_SIZE, VOL3_SAVE_SIZE, DESMUME_FOOTER_SIZE, DESMUME_FOOTER_MAGIC } from './save-format';
-export interface Vol3SaveSummary {
+import { UNWRITTEN_SAVE_SIZE } from './save-format';
+export { RAW_SAVE_SIZE, UNWRITTEN_SAVE_SIZE, DESMUME_FOOTER_SIZE, DESMUME_FOOTER_MAGIC } from './save-format';
+export interface UnwrittenSaveSummary {
   readonly version: number;
   readonly generation: number;
   readonly era: 'bw1' | 'bw2';
@@ -148,7 +148,7 @@ export interface SaveProgress {
   rematchStatus?: RematchStatus | null;
   schoolComplete?: boolean;
   memoryLink?: boolean;
-  vol3?: Vol3SaveSummary | null;
+  unwritten?: UnwrittenSaveSummary | null;
   caughtIds: Array<number>;
   seenIds: Array<number>;
   shinySpeciesIds: Array<number>;
@@ -249,7 +249,7 @@ export function trainerIdFromFlag(fid: number): number {
   if (fid >= 0x44_00 && fid <= 0x45_ff) {
     return fid - 0x40_18;
   }
-  // Vol. III isolated Act I (BW1) trainer defeat flags: 0x6000 + 0x05F0 + rawBw1Tid -> 1344 + rawBw1Tid.
+  // Unwritten isolated Act I (BW1) trainer defeat flags: 0x6000 + 0x05F0 + rawBw1Tid -> 1344 + rawBw1Tid.
   if (fid >= 0x65_f0 && fid < 0x65_f0 + 616) {
     return 1344 + (fid - 0x65_f0);
   }
@@ -260,24 +260,18 @@ export function stripDesmumeFooter(buf: ArrayBuffer | Uint8Array): Uint8Array | 
   const bytes = ArrayBuffer.isView(buf)
     ? new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength)
     : new Uint8Array(buf);
-  if (bytes.length === RAW_SAVE_SIZE || bytes.length === VOL3_SAVE_SIZE) {
+  if (bytes.length === UNWRITTEN_SAVE_SIZE) {
     return bytes;
-  }
-  if (
-    bytes.length === RAW_SAVE_SIZE + DESMUME_FOOTER_SIZE &&
-    readAscii(bytes, bytes.length - DESMUME_FOOTER_MAGIC.length, DESMUME_FOOTER_MAGIC.length) === DESMUME_FOOTER_MAGIC
-  ) {
-    return bytes.subarray(0, RAW_SAVE_SIZE);
   }
   return null;
 }
 
-function parseVol3Slot(
+function parseUnwrittenSlot(
   a: Uint8Array,
   v: DataView,
   slot: number,
-): { readonly summary: Vol3SaveSummary; readonly offset: number } | null {
-  if (a.length < VOL3_SAVE_SIZE) {
+): { readonly summary: UnwrittenSaveSummary; readonly offset: number } | null {
+  if (a.length < UNWRITTEN_SAVE_SIZE) {
     return null;
   }
   let bestOff = -1;
@@ -362,8 +356,8 @@ function parseVol3Slot(
   };
 }
 
-export function parseVol3Metadata(a: Uint8Array, v: DataView, slot: number): Vol3SaveSummary | null {
-  return parseVol3Slot(a, v, slot)?.summary ?? null;
+export function parseUnwrittenMetadata(a: Uint8Array, v: DataView, slot: number): UnwrittenSaveSummary | null {
+  return parseUnwrittenSlot(a, v, slot)?.summary ?? null;
 }
 
 export function decodePk5(
@@ -528,9 +522,7 @@ export function parseBb2Save(buf: ArrayBuffer | Uint8Array, options: SaveParseOp
   if (!a) {
     throw new SaveParseError({
       reason: 'size',
-      message:
-        options.saveSizeError ??
-        'Expected a 1 MiB (Vol. 2) or 2 MiB (Vol. 3) Boundless save file (.sav / .dsv / .srm).',
+      message: options.saveSizeError ?? 'Expected a 2 MiB Pokémon Unwritten save file (.sav / .srm).',
     });
   }
   const extNationalDex = options.extNationalDex;
@@ -548,7 +540,7 @@ export function parseBb2Save(buf: ArrayBuffer | Uint8Array, options: SaveParseOp
     if (length < 5 * 512 || length > 0x2_00_00 - 0x80) {
       continue;
     }
-    if (a.length === VOL3_SAVE_SIZE) {
+    if (a.length === UNWRITTEN_SAVE_SIZE) {
       const matchesBank = [0, 0xc_50_00].some(
         (base) => u32(base + 0x3_62_b4) === u32(o + 20) && mainDigest(a, base).every((b, i) => a[o + 52 + i] === b),
       );
@@ -596,7 +588,7 @@ export function parseBb2Save(buf: ArrayBuffer | Uint8Array, options: SaveParseOp
   slots.sort(
     (x, y) =>
       (y.seq - x.seq) | 0 ||
-      (a.length === VOL3_SAVE_SIZE
+      (a.length === UNWRITTEN_SAVE_SIZE
         ? Number(v.getBigUint64(y.offset + 28, true) - v.getBigUint64(x.offset + 28, true))
         : 0),
   );
@@ -964,16 +956,16 @@ export function parseBb2Save(buf: ArrayBuffer | Uint8Array, options: SaveParseOp
   const shadowPpUp = activeFlags.has(0x05_2b);
   const schoolComplete = activeFlags.has(0x30_90);
 
-  const vol3Slot = parseVol3Slot(a, v, slot.offset);
-  const vol3 = vol3Slot?.summary ?? null;
-  if (a.length === VOL3_SAVE_SIZE && !vol3) {
+  const unwrittenSlot = parseUnwrittenSlot(a, v, slot.offset);
+  const unwritten = unwrittenSlot?.summary ?? null;
+  if (a.length === UNWRITTEN_SAVE_SIZE && !unwritten) {
     throw new SaveParseError({
       reason: 'dex-block',
       message: options.dexBlockError ?? 'No matching campaign metadata.',
     });
   }
-  if (vol3Slot && vol3) {
-    const vOff = vol3Slot.offset;
+  if (unwrittenSlot && unwritten) {
+    const vOff = unwrittenSlot.offset;
     // Isolated Act I (BW1) flags (384B at +120 -> 0x6000..0x6BFF) & works (512*u16 at +504 -> 0x6000..0x61FF)
     for (let bit = 0; bit < 3072; bit++) {
       if ((a[vOff + 120 + (bit >>> 3)] ?? 0) & (1 << (bit & 7))) {
@@ -991,21 +983,21 @@ export function parseBb2Save(buf: ArrayBuffer | Uint8Array, options: SaveParseOp
         workVars[0x60_00 + wi] = wv;
       }
     }
-    if (vol3.campaignStage !== undefined && vol3.campaignStage > 0) {
-      workVars[0x51_f0] = vol3.campaignStage;
+    if (unwritten.campaignStage !== undefined && unwritten.campaignStage > 0) {
+      workVars[0x51_f0] = unwritten.campaignStage;
     }
-    if (vol3.ideologyChoice !== undefined && vol3.ideologyChoice > 0) {
-      workVars[0x51_f1] = vol3.ideologyChoice;
+    if (unwritten.ideologyChoice !== undefined && unwritten.ideologyChoice > 0) {
+      workVars[0x51_f1] = unwritten.ideologyChoice;
     }
-    for (const iid of vol3.bw1MegaStones ?? []) {
+    for (const iid of unwritten.bw1MegaStones ?? []) {
       ownedItems.add(iid);
       const ms = megaStones[String(iid)];
       if (ms) {
         formsSet.add(`${ms[0]}-${ms[1]}`);
       }
     }
-    // Act I vaulted Bag snapshot (V3BG at 0x132000, header 64B + raw BagSave payload)
-    if (a.length >= 0x13_30_00 && readAscii(a, 0x13_20_00, 4) === 'V3BG') {
+    // Act I vaulted Bag snapshot (UWBG at 0x132000, header 64B + raw BagSave payload)
+    if (a.length >= 0x13_30_00 && readAscii(a, 0x13_20_00, 4) === 'UWBG') {
       const bagSz = Math.min(0x9_ec, u32(0x13_20_08));
       const bo = 0x13_20_40;
       for (let off = 0; off + 4 <= bagSz; off += 4) {
@@ -1021,7 +1013,7 @@ export function parseBb2Save(buf: ArrayBuffer | Uint8Array, options: SaveParseOp
       }
     }
   }
-  const effectiveUnovaBadgeMask = vol3 && vol3.era === 'bw1' ? vol3.bw1BadgeMask : unovaBadgeMask;
+  const effectiveUnovaBadgeMask = unwritten && unwritten.era === 'bw1' ? unwritten.bw1BadgeMask : unovaBadgeMask;
 
   const parsed: ParsedSave = {
     source: 'save',
@@ -1033,8 +1025,8 @@ export function parseBb2Save(buf: ArrayBuffer | Uint8Array, options: SaveParseOp
     playSeconds,
     money,
     difficulty: null,
-    starter: vol3?.era === 'bw1' ? null : starter,
-    vol3,
+    starter: unwritten?.era === 'bw1' ? null : starter,
+    unwritten,
     zoneId,
     season: null,
     unovaBadgeMask: effectiveUnovaBadgeMask,
@@ -1063,8 +1055,8 @@ export function parseBb2Save(buf: ArrayBuffer | Uint8Array, options: SaveParseOp
     boxes,
     boxesTotal: 40,
   };
-  if (vol3) {
-    parsed.memoryLink = vol3.memoryLinkActive;
+  if (unwritten) {
+    parsed.memoryLink = unwritten.memoryLinkActive;
   }
   return parsed;
 }

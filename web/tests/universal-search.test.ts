@@ -657,12 +657,10 @@ test('enrichUniversalSearchIndex incrementally applies tutors and worldMap with 
   expect(queryUniversalSearch(enrichedBoth, 'whirl islands').items[0]?.entry.uid).toBe('loc:wm:whirl-islands');
 });
 
-test('trilogy walkthrough records only appear in Vol. III searches', () => {
+test('trilogy walkthrough records appear in Unwritten searches', () => {
   const input = makeSampleInput();
-  const trilogy = (edition: 'vol2' | 'vol3') =>
-    buildUniversalSearchIndex({ ...input, edition }).filter(
-      (entry) => entry.uid === 'sec:vol3' || entry.uid.startsWith('vol3:'),
-    );
-  expect(trilogy('vol2')).toHaveLength(0);
-  expect(trilogy('vol3').length).toBeGreaterThan(1);
+  const trilogy = buildUniversalSearchIndex({ ...input, edition: 'unwritten' }).filter(
+    (entry) => entry.uid === 'sec:unwritten' || entry.uid.startsWith('unwritten:'),
+  );
+  expect(trilogy.length).toBeGreaterThan(1);
 });

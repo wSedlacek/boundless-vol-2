@@ -57,8 +57,8 @@ uint8_t bb2_get_new_game_difficulty(void);
 void bb2_apply_new_game_difficulty(SaveControl *save);
 const u16 *bb2_default_memory_link_player_name(void);
 BOOL bb2_battle_check_event_flag(u16 flagId);
-u32 bb2_battle_get_post_unova_cap(bool is_vol2);
-void bb2_battle_apply_tr3d_scaling(u32 trainerId, PokemonParty *party, bool is_vol2);
+u32 bb2_battle_get_post_unova_cap(bool is_unwritten_base);
+void bb2_battle_apply_tr3d_scaling(u32 trainerId, PokemonParty *party, bool is_unwritten_base);
 
 /* 18x18 Fairy Type Chart + Delta Stream */
 #define BB2_AL4_TYPE_CHART 0x02210F6Au

@@ -9,7 +9,7 @@ import { binary, json } from './requests';
 import { normalizeKey, esc } from './text-utils';
 import { isElement, isTextNode } from './dom-guards';
 import rawMeta from '../generated/meta.json';
-import { VOL3_RETILED_MAP_KEYS } from './vol3-retiled-maps';
+import { UNWRITTEN_RETILED_MAP_KEYS } from './unwritten-retiled-maps';
 import abilitycapsule from '../assets/items/abilitycapsule.svg';
 import abilitypatch from '../assets/items/abilitypatch.svg';
 import assaultvest from '../assets/items/assaultvest.svg';
@@ -393,15 +393,17 @@ export function getSpriteNetworkUrl(grp: 'mon' | 'shiny' | 'tr' | 'items', key: 
   return s ? `${BASE}${grp}/${s}.webp` : '';
 }
 
-export function resolveMapAssetKey(k: string | number, edition?: 'vol2' | 'vol3'): string {
+export function resolveMapAssetKey(k: string | number, edition?: 'vol2' | 'unwritten'): string {
   const s = String(k || '');
   if (!s) {
     return '';
   }
   const activeEdition =
     edition ??
-    (typeof document !== 'undefined' && document.documentElement.dataset['edition'] === 'vol3' ? 'vol3' : 'vol2');
-  if (activeEdition === 'vol3' && VOL3_RETILED_MAP_KEYS.has(s)) {
+    (typeof document !== 'undefined' && document.documentElement.dataset['edition'] === 'unwritten'
+      ? 'unwritten'
+      : 'vol2');
+  if (activeEdition === 'unwritten' && UNWRITTEN_RETILED_MAP_KEYS.has(s)) {
     const retiled = `v3_${s}`;
     if (MAP_KEY_SET.has(retiled)) {
       return retiled;
@@ -410,7 +412,7 @@ export function resolveMapAssetKey(k: string | number, edition?: 'vol2' | 'vol3'
   return s;
 }
 
-export function getMapImg(k: string | number, edition?: 'vol2' | 'vol3'): string {
+export function getMapImg(k: string | number, edition?: 'vol2' | 'unwritten'): string {
   const assetKey = resolveMapAssetKey(k, edition);
 
   return MAP_KEY_SET.has(assetKey) ? `${BASE}maps/${assetKey}.webp` : '';
@@ -437,7 +439,7 @@ function _getMaxDecodedMaps(): number {
   return 20;
 }
 
-export function preloadMapImg(k: string | number, edition?: 'vol2' | 'vol3'): void {
+export function preloadMapImg(k: string | number, edition?: 'vol2' | 'unwritten'): void {
   const s = resolveMapAssetKey(k, edition);
 
   if (!s || !MAP_KEY_SET.has(s) || _preloadedMapKeys.has(s)) {

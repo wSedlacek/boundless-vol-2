@@ -5,7 +5,7 @@
   import { badgeArtClass } from '$lib/components/guide/badge-art';
   import { GYM_BADGES } from '$lib/assets';
   import TrainerTeamLink from '$lib/components/guide/TrainerTeamLink.svelte';
-  import { cheren, guideCopy as copy, regions, vol3Regions } from '$lib/methodology';
+  import { cheren, guideCopy as copy, regions, unwrittenRegions } from '$lib/methodology';
   import Asset from './MethodologyAsset.svelte';
   import TrainerTeamCards from './TrainerTeamCards.svelte';
   import data from '../../../research/snapshots/methodology_snapshot.json';
@@ -73,7 +73,7 @@
       class="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-[var(--surface-elevated)] px-4 py-2.5 sm:px-5"
     >
       <h3>How the six base stats changed for {data.editedBaseTotal} species</h3>
-      <div class="v2-stat-legend"><span>Before (Vanilla baseline)</span><span>After (Vol. II)</span></div>
+      <div class="v2-stat-legend"><span>Before (Vanilla baseline)</span><span>After (Unwritten)</span></div>
     </div>
     <div class="overflow-x-auto p-4 sm:p-5">
       <svg
@@ -192,7 +192,7 @@
             class="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-[var(--surface-elevated)] px-4 py-2.5"
           >
             <h3>{example.name} · Base stats</h3>
-            <div class="v2-stat-legend"><span>Black 2</span><span>Vol. II</span></div>
+            <div class="v2-stat-legend"><span>Black 2</span><span>Unwritten</span></div>
           </div>
           <div class="divide-y divide-border/60 px-4 py-1">
             {#each names as title, i (title)}
@@ -209,7 +209,7 @@
                     <span class="font-mono text-[11px] text-muted-foreground">{beforeVal}</span>
                   </div>
                   <div class="line">
-                    <span class="sr-only">Vol. II</span>
+                    <span class="sr-only">Unwritten</span>
                     <div class="rail">
                       <div class="gold" style:width={(100 * afterVal) / 150 + '%'}></div>
                     </div>
@@ -258,7 +258,7 @@
                     i === 0 ? 'text-muted-foreground' : 'text-milestone-fg',
                   ]}
                 >
-                  {i === 0 ? 'Black 2' : 'Vol. II'}
+                  {i === 0 ? 'Black 2' : 'Unwritten'}
                 </b>
                 <div class="flex flex-wrap gap-1.5 text-sm">
                   {#each version.types.split('/') as type (type)}
@@ -363,7 +363,7 @@
         viewBox="0 0 {wildW} {wildH}"
         class="h-auto w-full min-w-[560px]"
         role="img"
-        aria-label="Stepped wild land base stat total ceiling rising from 410 before Cheren to 555 before Marlon. Every Vol. II split maximum bar stays at or below the ceiling, while four plugged Base Boundless Black 2 leaks (Miltank 490, Excadrill 508, Goodra 600 and Metagross 600) extend above the line."
+        aria-label="Stepped wild land base stat total ceiling rising from 410 before Cheren to 555 before Marlon. Every Unwritten split maximum bar stays at or below the ceiling, while four plugged Base Boundless Black 2 leaks (Miltank 490, Excadrill 508, Goodra 600 and Metagross 600) extend above the line."
       >
         <text
           x={wildPadL - 8}
@@ -437,7 +437,7 @@
             </text>
           {/if}
 
-          <!-- Strongest legal Vol. II wild encounter bar (strictly <= ceiling) -->
+          <!-- Strongest legal Unwritten wild encounter bar (strictly <= ceiling) -->
           <rect
             x={bx}
             y={yMax}
@@ -449,7 +449,7 @@
             stroke-width="1.5"
           >
             <title>
-              Before {s.label}: strongest Vol. II wild is {s.maxSpecies} ({s.max} BST; Law 9a cap {s.ceiling})
+              Before {s.label}: strongest Unwritten wild is {s.maxSpecies} ({s.max} BST; Law 9a cap {s.ceiling})
             </title>
           </rect>
           <text
@@ -493,7 +493,7 @@
           <line x1="0" y1="-4" x2="18" y2="-4" stroke="var(--primary)" stroke-width="2.5" stroke-dasharray="5 3" />
           <text x="24" y="0" fill="var(--foreground)">Law 9a BST ceiling</text>
           <rect x="166" y="-10" width="12" height="11" rx="2" fill="#0ea5e929" stroke="#0ea5e9" stroke-width="1.5" />
-          <text x="184" y="0" fill="var(--foreground)">Strongest Vol. II wild Pokémon</text>
+          <text x="184" y="0" fill="var(--foreground)">Strongest Unwritten wild Pokémon</text>
           <rect
             x="398"
             y="-10"
@@ -637,7 +637,7 @@
       </div>
       <div class="p-4">
         <div class="legend mt-0!">
-          <span>Vol. II &amp; Act II · Normal</span><span>Vol. II &amp; Act II · Challenge</span><span class="base">
+          <span>Unwritten Act II · Normal</span><span>Unwritten Act II · Challenge</span><span class="base">
             Boundless Black 2 · Both modes
           </span>
         </div>
@@ -650,7 +650,7 @@
             <div class="sizes">
               {#each data.gyms as team, j (team.mode)}
                 <div class="line">
-                  <span class="sr-only">Vol. II and Vol. III Act II · {team.mode}</span>
+                  <span class="sr-only">Pokémon Unwritten Act II · {team.mode}</span>
                   <div class="rail">
                     <div class={[j === 1 && 'gold']} style:width={(100 * team.sizes[i]!) / 6 + '%'}></div>
                   </div>
@@ -669,18 +669,18 @@
         {/each}
         <div class="mt-4 border-t border-border pt-3">
           <div class="mb-2 flex flex-wrap items-baseline justify-between gap-2 text-xs">
-            <strong class="text-foreground">Vol. III · Act I (BW1) Gyms</strong>
+            <strong class="text-foreground">Unwritten · Act I (BW1) Gyms</strong>
             <span class="font-mono text-[11px] text-muted-foreground">Normal / Challenge party sizes</span>
           </div>
           <div class="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs tabular-nums sm:grid-cols-4">
-            {#each data.vol3.act1Gyms.leaders as leader, i (leader)}
+            {#each data.unwritten.act1Gyms.leaders as leader, i (leader)}
               <div
                 class="flex items-center justify-between gap-2 rounded-[4px] border border-border/70 bg-[var(--background)]/60 px-2 py-1"
               >
                 <span class="font-semibold text-foreground">{leader}</span>
                 <span class="font-mono text-[11px] text-muted-foreground">
-                  <b class="text-foreground">{data.vol3.act1Gyms.normal[i]}</b>/<b class="text-[var(--violet-fg)]">
-                    {data.vol3.act1Gyms.challenge[i]}
+                  <b class="text-foreground">{data.unwritten.act1Gyms.normal[i]}</b>/<b class="text-[var(--violet-fg)]">
+                    {data.unwritten.act1Gyms.challenge[i]}
                   </b>
                 </span>
               </div>
@@ -689,9 +689,9 @@
         </div>
       </div>
       <figcaption class="m-0! border-t border-border bg-[var(--background)]/55 px-4 py-2.5">
-        In Base, Burgh already has six Pokémon on both difficulties shown. In Vol. II and Vol. III Act II, the first
-        Leader with six is Elesa on Challenge and Marlon on Normal. Vol. III’s Act I (BW1) Gyms follow a parallel ramp
-        from 3 to 6 on Normal and 4 to 6 on Challenge.
+        In Base, Burgh already has six Pokémon on both difficulties shown. In Pokémon Unwritten Act II, the first Leader
+        with six is Elesa on Challenge and Marlon on Normal. Unwritten’s Act I (BW1) Gyms follow a parallel ramp from 3
+        to 6 on Normal and 4 to 6 on Challenge.
       </figcaption>
     </figure>
   </div>
@@ -719,8 +719,8 @@
           <TrainerTeamLink
             trainerId={fight.id}
             mode={fight.mode === 'Normal' ? 'normal' : 'challenge'}
-            title={`Vol. II · ${fight.mode}`}
-            label={'Open Cheren’s Vol. II ' + fight.mode + ' team'}
+            title={`Unwritten · ${fight.mode}`}
+            label={'Open Cheren’s Unwritten ' + fight.mode + ' team'}
           />
         </h4>
         <TrainerTeamCards trainerId={fight.id} mode={fight.mode === 'Normal' ? 'normal' : 'challenge'} />
@@ -737,7 +737,7 @@
     {#each regions as region (region.name)}
       <div class="bg-card px-4 py-3 text-sm tabular-nums">
         <div class="flex items-baseline justify-between gap-2">
-          <strong class="text-foreground">Vol. II · {region.name} routes</strong>
+          <strong class="text-foreground">Unwritten · {region.name} routes</strong>
           <span class="font-bold text-teal-700 dark:text-teal-400">
             {((100 * region.items) / region.slots).toFixed(1)}% held items (limit 15%)
           </span>
@@ -748,10 +748,10 @@
         </small>
       </div>
     {/each}
-    {#each vol3Regions as region (region.name)}
+    {#each unwrittenRegions as region (region.name)}
       <div class="bg-card px-4 py-3 text-sm tabular-nums">
         <div class="flex items-baseline justify-between gap-2">
-          <strong class="text-foreground">Vol. III · {region.name} routes</strong>
+          <strong class="text-foreground">Unwritten · {region.name} routes</strong>
           <span class="font-bold text-[var(--violet-fg)]">
             {((100 * region.items) / region.slots).toFixed(1)}% held items
           </span>

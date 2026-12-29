@@ -376,7 +376,7 @@ describe('Vol. II boss mechanics', () => {
   const eq = { id: 89, name: 'Earthquake', cat: 1, type: TYPE_ID.Ground, bp: 100 };
   const press = { id: 776, name: 'Body Press', cat: 1, type: TYPE_ID.Fighting, bp: 80 };
   it('keeps Jasmine’s Balloon through Mold Breaker and handles Sturdy after it pops', async () => {
-    const { trainers } = (await import('../../data/vol2/trainers_johto.json')).default;
+    const { trainers } = (await import('../../data/unwritten/base/trainers_johto.json')).default;
     const mon = trainers.find((t) => t.id === 1061)!.pokemon.find((p) => p.species === 'Magnezone')!;
     expect(mon.moves).toContain('Body Press');
     const side = makeSide({ lv: mon.level, ab: mon.ability, item: mapItemNameToCalcKey(mon.item) });

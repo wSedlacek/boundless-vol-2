@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""BW2 Map-Data Pathfinder & Button-Sequence Generator for boundless-vol-2.
+"""BW2 Map-Data Pathfinder & Button-Sequence Generator for pokemon-unwritten.
 
 Parses real Nintendo DS map matrices (`a/0/0/9`), map chunk collision/behavior
 grids (`a/0/0/8`), zone metadata (`a/0/1/2`), and static overworld events
@@ -11,11 +11,11 @@ and `HeadlessNDS` fast-forward execution.
 Examples:
   # Find a path in Aspertia City (zone 427) and print a --keys string
   .venv/bin/python3 tools/nds/map_pathfinder.py \\
-      --rom build/nds/bb2_vol2.nds --zone 427 --from 35,34 --to 14,12 --adjacent --ascii
+      --rom build/nds/unwritten_base.nds --zone 427 --from 35,34 --to 14,12 --adjacent --ascii
 
   # Start from a save file's current zone & coordinates
   .venv/bin/python3 tools/nds/map_pathfinder.py \\
-      --rom build/nds/bb2_vol2.nds --save build/save-collection/boundless-route19-starter.sav \\
+      --rom build/nds/unwritten_base.nds --save build/save-collection/boundless-route19-starter.sav \\
       --to 20,15 --run
 """
 from __future__ import annotations
@@ -35,7 +35,7 @@ for _p in (str(ROOT), str(ROOT / "tools"), str(ROOT / "tools" / "nds"), str(ROOT
 
 from tools.workspace import search_roots  # noqa: E402
 
-# Gen 5 tile behavior classifications (matching tools/vol2/vol2_lib.py)
+# Gen 5 tile behavior classifications (matching tools/unwritten/base_lib.py)
 WATER_BEHS = frozenset({0x10, 0x11, 0x12, 0x15, 0x17, 0x3D, 0x3E, 0x3F, 0x42, 0x43})
 SHORE_BEHS = frozenset({0x41, 0x44})
 WFALL_BEHS = frozenset({0x40, 0x13})
@@ -178,7 +178,7 @@ def _decode_gen5_text_table(raw: bytes) -> list[str]:
 def resolve_default_rom() -> Path:
     for base in search_roots(ROOT):
         for rel in (
-            "build/nds/bb2_vol2.nds",
+            "build/nds/unwritten_base.nds",
             "build/nds/bb2_vol1.nds",
             "roms/boundless_black2.nds",
             "roms/Pokémon Black 2 (USA, Europe).nds",

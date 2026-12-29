@@ -358,7 +358,7 @@ export interface GuideWindow extends Window {
   pfRenderAll?: () => void;
   jumpToGuideAnchor?: (anchorId: string) => void;
   scrollToAnchor?: (targetOrId: string | Element | null, opts?: ScrollAnchorOpts) => void;
-  scrollToMapTarget?: (targetId: string) => void;
+  scrollToMapTarget?: (targetId: string, pageId?: string) => void;
   selectNatureCell?: (td: HTMLElement, name: string, eff: string) => void;
   setProfileTab?: (tab: string) => void;
   syncBadgeBars?: () => void;
@@ -605,7 +605,7 @@ export interface AtlasController {
   hiModalPin: (idx: number | string, on: boolean) => void;
   scrollToMapTrainer: (zid: number | string, tid: number | string) => void;
   scrollToMapBattleEvent: (zid: number | string, pinIdx: number) => void;
-  scrollToMapTarget: (targetId: string) => void;
+  scrollToMapTarget: (targetId: string, pageId?: string) => void;
   scrollToMapZone: (tzid: number | string) => void;
   upgradeRouteGates: (root: GuideDomRoot | null | undefined) => void;
   upgradeEditorialSpreads: (root: GuideDomRoot | null | undefined) => void;

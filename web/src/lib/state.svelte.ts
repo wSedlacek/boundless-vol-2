@@ -1,31 +1,22 @@
-import { STORAGE_KEYS, readStored, removeStored, writeStored } from './storage';
+import { STORAGE_KEYS, readStored, writeStored } from './storage';
 import { toast } from 'svelte-sonner';
 import { walkthroughChapter, loadActOne } from './act-one';
 import { t } from './i18n';
 import type { Difficulty, Starter, ThemeMode } from './types';
-import { isVol3WalkthroughAnchor, currentRoute } from './router';
+import type { GuideMap } from './guide/act-map';
+import { currentRoute } from './router';
 import type { GuideRoute } from './router';
 
 const TRK_KEY = STORAGE_KEYS.tracker;
 const EDITION_KEY = STORAGE_KEYS.edition;
 
-export type GuideEdition = 'vol2' | 'vol3';
-export function trackerPctKey(edition: GuideEdition) {
-  return edition === 'vol3' ? STORAGE_KEYS.trackerPctVol3 : STORAGE_KEYS.trackerPctVol2;
+export type GuideEdition = 'unwritten';
+export function trackerPctKey(_edition: GuideEdition = 'unwritten') {
+  return STORAGE_KEYS.trackerPctUnwritten;
 }
 
-function loadEdition(route: GuideRoute): GuideEdition {
-  if (route.view === 'guide' && route.edition) {
-    return route.edition;
-  }
-  if (route.view === 'guide' && route.anchor && isVol3WalkthroughAnchor(route.anchor)) {
-    return 'vol3';
-  }
-  const saved = readStored(EDITION_KEY);
-  if (saved === 'vol3' || saved === 'vol2') {
-    return saved;
-  }
-  return 'vol2';
+function loadEdition(_route: GuideRoute): GuideEdition {
+  return 'unwritten';
 }
 
 function loadTrk(): Record<string, 1> {
@@ -55,7 +46,6 @@ export const TRK: Record<string, 1> = loadTrk();
 
 export function saveTrk(): void {
   writeStored(TRK_KEY, JSON.stringify(TRK));
-  removeStored(trackerPctKey(appState.edition === 'vol3' ? 'vol2' : 'vol3'));
 
   appState.trkVersion++;
 }
@@ -73,6 +63,9 @@ if (_docDataset) {
 }
 
 const initialGifts: Record<string, string> = {};
+function defaultMapRegion(): GuideMap {
+  return 'unova';
+}
 export const appState = $state({
   edition: _initialEdition,
   view: _boot.view,
@@ -97,7 +90,7 @@ export const appState = $state({
   mobTeamOpen: false,
   mobMoreOpen: false,
   /** Region the /map page should show (set by openWorldMapModal on mobile) */
-  mapRegion: 'unova',
+  mapRegion: defaultMapRegion(),
   mapPoint: null as { region: string; x: number; y: number } | null,
   /** Desktop World Map modal is open (highlights its menu item like a current page) */
   mapOpen: false,
@@ -123,10 +116,10 @@ export const appState = $state({
 
 let requestedEdition: GuideEdition | undefined;
 
-/** Vol. III needs its rosters and maps before any chapter can render, so a first switch waits for them. */
+/** Unwritten needs its rosters and maps before any chapter can render, so a first switch waits for them. */
 export function setGuideEdition(next: GuideEdition): Promise<void> {
   requestedEdition = next;
-  if (next === 'vol3' && !walkthroughChapter()) {
+  if (next === 'unwritten' && !walkthroughChapter()) {
     return loadActOne().then(
       () => {
         if (requestedEdition === next) {

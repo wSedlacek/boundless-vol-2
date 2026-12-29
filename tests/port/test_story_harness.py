@@ -38,7 +38,7 @@ from tools.story.story_bible import (  # noqa: E402
     load_timeline,
     validate_scene_payload,
 )
-from tools.vol3.story_scripts import build_entity_table, make_npc_record  # noqa: E402
+from tools.unwritten.story_scripts import build_entity_table, make_npc_record  # noqa: E402
 
 
 def _make_synthetic_wb_chunk(blocked_tiles: set[tuple[int, int]] | None = None) -> bytes:
@@ -157,7 +157,7 @@ class TestStoryBibleAndLedger(unittest.TestCase):
         for act in "123":
             numbers = [int(n[3:]) for n in letters if n[1] == act]
             self.assertEqual(numbers, list(range(1, len(numbers) + 1)))
-        guide = (ROOT / "web/src/lib/vol3-act3.ts").read_text(encoding="utf-8")
+        guide = (ROOT / "web/src/lib/unwritten-act3.ts").read_text(encoding="utf-8")
         codes = re.findall(r"code: '(S3-\w+)'", guide)
         self.assertEqual(codes, sorted(codes))
         self.assertLessEqual(set(codes), set(ids))

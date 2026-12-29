@@ -850,7 +850,7 @@ index 250579b790..c8005e4258 100644
  
  static const u16 sGenesectDrives[] = { ITEM_DOUSE_DRIVE, ITEM_SHOCK_DRIVE, ITEM_BURN_DRIVE, ITEM_CHILL_DRIVE };
 diff --git a/src/battle/client/client.c b/src/battle/client/client.c
-index 666c9f4af1..2cffecac8f 100644
+index 666c9f4af1..50740c3362 100644
 --- a/src/battle/client/client.c
 +++ b/src/battle/client/client.c
 @@ -1,5 +1,10 @@
@@ -987,7 +987,7 @@ index 666c9f4af1..2cffecac8f 100644
      if (CanMonUseHeldItem(client, mon) && GetBattleMonHeldItem(mon) == ITEM_SHED_SHELL) {
          return TRAP_NONE;
      }
-+    if (bb2_is_vol2() && GetBattleMonStat(mon, BATTLEMON_EFFECTIVE_ABILITY) == ABILITY_RUN_AWAY) {
++    if (bb2_is_unwritten_base() && GetBattleMonStat(mon, BATTLEMON_EFFECTIVE_ABILITY) == ABILITY_RUN_AWAY) {
 +        return TRAP_NONE;
 +    }
      result = IsMonTrapped(client, mon, trapMonId, trapAbility);
@@ -998,7 +998,7 @@ index 666c9f4af1..2cffecac8f 100644
                  return TRAP_NONE;
              }
 -            if (GetBattleMonStat(mon, BATTLEMON_EFFECTIVE_ABILITY) == ABILITY_RUN_AWAY) {
-+            if (bb2_is_vol2() && GetBattleMonStat(mon, BATTLEMON_EFFECTIVE_ABILITY) == ABILITY_RUN_AWAY) {
++            if (bb2_is_unwritten_base() && GetBattleMonStat(mon, BATTLEMON_EFFECTIVE_ABILITY) == ABILITY_RUN_AWAY) {
                  return TRAP_NONE;
              }
          }
@@ -1260,7 +1260,7 @@ index 3d5de36f6c..47c5c8d7de 100644
      return 31;
  }
 diff --git a/src/battle/handler/handler_ability_handlers.c b/src/battle/handler/handler_ability_handlers.c
-index f067b90bd2..499bc1663d 100644
+index f067b90bd2..12cbee066a 100644
 --- a/src/battle/handler/handler_ability_handlers.c
 +++ b/src/battle/handler/handler_ability_handlers.c
 @@ -1,4 +1,6 @@
@@ -1291,7 +1291,7 @@ index f067b90bd2..499bc1663d 100644
 +            /* Vol. II: 1.15x always-on STAB, 1.5x at <=1/3 HP */
 +            BattleEventVar_MulValue(BATTLE_EVAR_RATIO,
 +                                    GetBattleMonStat(mon, BATTLEMON_HP) <= threshold ? 6144 :
-+                                    (bb2_is_vol2() ? 4710 : 4096));
++                                    (bb2_is_unwritten_base() ? 4710 : 4096));
          }
      }
  }
@@ -1305,7 +1305,7 @@ index f067b90bd2..499bc1663d 100644
 -            if (attackerGender == defenderGender) {
 -                BattleEventVar_MulValue(BATTLE_EVAR_POWER_RATIO, FX32_CONST(1.25));
 -                return;
-+        if (bb2_is_vol2()) {
++        if (bb2_is_unwritten_base()) {
 +            if (PokemonTypePair_IsMatchEither(GetPokemonType(attacker), GetPokemonType(defender))) {
 +                BattleEventVar_MulValue(BATTLE_EVAR_POWER_RATIO, 5120);
 +            }
@@ -1392,19 +1392,19 @@ index f067b90bd2..499bc1663d 100644
  }
  
 +static void Vol2HandlerWaterVeil(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *data) {
-+    if (bb2_is_vol2()) HandlerWaterVeil(item, flow, monId, data);
++    if (bb2_is_unwritten_base()) HandlerWaterVeil(item, flow, monId, data);
 +}
 +
 +static void Vol2HandlerAddStatusFailedCommon(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *data) {
-+    if (bb2_is_vol2()) HandlerAddStatusFailedCommon(item, flow, monId, data);
++    if (bb2_is_unwritten_base()) HandlerAddStatusFailedCommon(item, flow, monId, data);
 +}
 +
 +static void Vol2HandlerWaterVeilCureStatus(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *data) {
-+    if (bb2_is_vol2()) HandlerWaterVeilCureStatus(item, flow, monId, data);
++    if (bb2_is_unwritten_base()) HandlerWaterVeilCureStatus(item, flow, monId, data);
 +}
 +
 +static void Vol2HandlerWaterVeilActionEnd(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *data) {
-+    if (bb2_is_vol2()) HandlerWaterVeilActionEnd(item, flow, monId, data);
++    if (bb2_is_unwritten_base()) HandlerWaterVeilActionEnd(item, flow, monId, data);
 +}
 +
  static const BattleEventHandlerEntry sHandlersHeatproof[] = {
@@ -1424,7 +1424,7 @@ index f067b90bd2..499bc1663d 100644
  void HandlerTruant(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *data) {
      if (BattleEventVar_GetValue(BATTLE_EVAR_MON) == monId) {
 +        u16 move = (u16)BattleEventVar_GetValue(BATTLE_EVAR_MOVE);
-+        BOOL isDmg = !bb2_is_vol2() || PML_MoveIsDamaging(move);
++        BOOL isDmg = !bb2_is_unwritten_base() || PML_MoveIsDamaging(move);
          if (data[0] != 0) {
 -            data[1] = BattleEventVar_RewriteValue(BATTLE_EVAR_FAIL_CAUSE, 0x13);
 +            if (isDmg) {
@@ -1494,7 +1494,7 @@ index f067b90bd2..499bc1663d 100644
 +    (void)data;
 +    if (BattleEventVar_GetValue(BATTLE_EVAR_MON) == monId) {
 +        BattleMon *mon = GetBattleMon(flow, monId);
-+        if (bb2_is_vol2() && !IsFainted(mon) && GetBattleMonHeldItem(mon) == 0) {
++        if (bb2_is_unwritten_base() && !IsFainted(mon) && GetBattleMonHeldItem(mon) == 0) {
 +            u16 used = GetConsumedItem(mon);
 +            if (used != 0) {
 +                BattleHandlerSetItemParam *param = BattleHandler_PushWork(flow, BATTLE_HANDLER_SET_ITEM, monId);
@@ -1604,7 +1604,7 @@ index f067b90bd2..499bc1663d 100644
          berry = GetConsumedItem(mon);
 -        if (berry != 0 && PML_ItemIsBerry(berry) && GetBattleMonHeldItem(mon) == 0) {
 +        /* Vol. II: Harvest also recycles White (214), Mental (219), Power (271) Herbs */
-+        if (berry != 0 && (PML_ItemIsBerry(berry) || (bb2_is_vol2() && (berry == 214 || berry == 219 || berry == 271))) &&
++        if (berry != 0 && (PML_ItemIsBerry(berry) || (bb2_is_unwritten_base() && (berry == 214 || berry == 219 || berry == 271))) &&
 +            GetBattleMonHeldItem(mon) == 0) {
              if (GetWeather(flow) == 1 || AbilityEvent_RollEffectChance(flow, 50)) {
                  param = BattleHandler_PushWork(flow, BATTLE_HANDLER_SET_ITEM, monId);
@@ -1615,27 +1615,27 @@ index f067b90bd2..499bc1663d 100644
  
 +static void HandlerHeavyMetalDef(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *data) {
 +    (void)item; (void)flow; (void)data;
-+    if (bb2_is_vol2() && BattleEventVar_GetValue(BATTLE_EVAR_DEFENDER) == monId &&
++    if (bb2_is_unwritten_base() && BattleEventVar_GetValue(BATTLE_EVAR_DEFENDER) == monId &&
 +        BattleEventVar_GetValue(BATTLE_EVAR_MOVE_CATEGORY) == 1) {
 +        BattleEventVar_MulValue(BATTLE_EVAR_RATIO, 5120); /* +25% Physical Defense */
 +    }
 +}
 +static void HandlerHeavyMetalSpe(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *data) {
 +    (void)item; (void)flow; (void)data;
-+    if (bb2_is_vol2() && BattleEventVar_GetValue(BATTLE_EVAR_MON) == monId) {
++    if (bb2_is_unwritten_base() && BattleEventVar_GetValue(BATTLE_EVAR_MON) == monId) {
 +        BattleEventVar_MulValue(BATTLE_EVAR_RATIO, 3277); /* -20% Speed */
 +    }
 +}
 +static void HandlerLightMetalDef(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *data) {
 +    (void)item; (void)flow; (void)data;
-+    if (bb2_is_vol2() && BattleEventVar_GetValue(BATTLE_EVAR_DEFENDER) == monId &&
++    if (bb2_is_unwritten_base() && BattleEventVar_GetValue(BATTLE_EVAR_DEFENDER) == monId &&
 +        BattleEventVar_GetValue(BATTLE_EVAR_MOVE_CATEGORY) == 1) {
 +        BattleEventVar_MulValue(BATTLE_EVAR_RATIO, 3277); /* -20% Physical Defense */
 +    }
 +}
 +static void HandlerLightMetalSpe(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *data) {
 +    (void)item; (void)flow; (void)data;
-+    if (bb2_is_vol2() && BattleEventVar_GetValue(BATTLE_EVAR_MON) == monId) {
++    if (bb2_is_unwritten_base() && BattleEventVar_GetValue(BATTLE_EVAR_MON) == monId) {
 +        BattleEventVar_MulValue(BATTLE_EVAR_RATIO, 5120); /* +25% Speed */
 +    }
 +}

@@ -42,11 +42,11 @@ from tools.workspace import resolve_shared_dir, resolve_upstream_dir  # noqa: E4
 
 SAVE_SIZE_VANILLA = 512 * 1024
 SAVE_SIZE_BOUNDLESS = 1024 * 1024
-SAVE_SIZE_VOL3 = 2 * SAVE_SIZE_BOUNDLESS
+SAVE_SIZE_UNWRITTEN = 2 * SAVE_SIZE_BOUNDLESS
 REPLAY_TARGET_BY_SIZE = {
     SAVE_SIZE_VANILLA: "black2-debug",
     SAVE_SIZE_BOUNDLESS: "boundless-b2-debug",
-    SAVE_SIZE_VOL3: "boundless-vol3-debug",
+    SAVE_SIZE_UNWRITTEN: "unwritten-debug",
 }
 
 # Boundless 1 MiB geometry (matches compat/boundless-b2/src/bb2_ext_save.h)
@@ -641,7 +641,7 @@ def _reseal_boundless_1m(buf: bytearray) -> dict:
             bytes(hdr) + bytes(buf[slot_base + BB2_DEXEXT_HEADER_SIZE : slot_base + BB2_DEXEXT_HEADER_SIZE + payload_size])
         ).digest()
         if len(buf) == 0x200000:
-            # Keep each V3BW commit bound to the same B2DEXEXT slot across conditioning.
+            # Keep each UNWR commit bound to the same B2DEXEXT slot across conditioning.
             old_slot = bytes(buf[slot_base + 84:slot_base + 116])
             for off in (0xFC000, 0xFE000):
                 digest = bytes(buf[off + 2948:off + 2980])
@@ -652,7 +652,7 @@ def _reseal_boundless_1m(buf: bytearray) -> dict:
                 digest_data = digest + buf[start:start + size]
                 if buf[marker:marker + 16] == hashlib.sha256(old_slot + digest_data).digest()[:16]:
                     if hashlib.sha256(buf[off:off + 2948]).digest() != digest:
-                        raise ValueError("Invalid Vol. III campaign digest")
+                        raise ValueError("Invalid Unwritten campaign digest")
                     buf[marker:marker + 16] = hashlib.sha256(slot_sha + digest_data).digest()[:16]
         hdr[0x54:0x74] = slot_sha
         buf[slot_base : slot_base + BB2_DEXEXT_HEADER_SIZE] = hdr
@@ -719,9 +719,9 @@ def merge_conditions(conditions: dict) -> dict:
 def apply_conditions(raw_save: bytes, conditions: dict) -> tuple[bytes, dict]:
     """Return `(patched_save_bytes, summary_report)` without mutating inputs."""
     size = len(raw_save)
-    if size not in (SAVE_SIZE_VANILLA, SAVE_SIZE_BOUNDLESS, SAVE_SIZE_VOL3):
+    if size not in (SAVE_SIZE_VANILLA, SAVE_SIZE_BOUNDLESS, SAVE_SIZE_UNWRITTEN):
         raise ValueError(f"Unsupported save size {size} (expected 512 KiB, 1 MiB, or 2 MiB)")
-    is_boundless = size in (SAVE_SIZE_BOUNDLESS, SAVE_SIZE_VOL3)
+    is_boundless = size in (SAVE_SIZE_BOUNDLESS, SAVE_SIZE_UNWRITTEN)
     cond = merge_conditions(conditions)
 
     buf = bytearray(raw_save)
@@ -903,7 +903,7 @@ def apply_conditions(raw_save: bytes, conditions: dict) -> tuple[bytes, dict]:
     settings_bin = settings_registry.encode_settings_bin(port_settings) if port_settings else None
     options_text = settings_registry.encode_options_text_overlay(port_settings) if port_settings else None
     summary = {
-        "schema": "boundless-vol3" if size == SAVE_SIZE_VOL3 else "boundless-1m" if is_boundless else "bw2-vanilla-512k",
+        "schema": "unwritten" if size == SAVE_SIZE_UNWRITTEN else "boundless-1m" if is_boundless else "bw2-vanilla-512k",
         "size_bytes": len(out_bytes),
         "sha256": hashlib.sha256(out_bytes).hexdigest(),
         "modified_blocks": sorted(modified_blocks),

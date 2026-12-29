@@ -3,7 +3,7 @@ import { STORAGE_KEYS } from '../storage';
 import { comboOption, positionComboList } from '../components/guide/profile-combobox';
 import { appState } from '../state.svelte';
 import { battleMon, campaignTrainers } from '../guide/battle-records';
-import { nuvemaStarter } from '../vol3-starters';
+import { nuvemaStarter } from '../unwritten-starters';
 import { trainerStages } from '../level-caps-data';
 import type { CapDifficulty } from '../level-caps-data';
 import { profileTabs } from '../profile-controls.svelte';

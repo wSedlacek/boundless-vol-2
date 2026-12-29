@@ -1,4 +1,4 @@
-export type GuideMap = 'bw1' | 'unova' | 'johto';
+export type GuideMap = 'bw1' | 'unova' | 'johto' | 'kanto' | 'sinnoh';
 
 // Pixel coordinates on the 256×168 Town Maps.
 export const positions: Record<string, [number, number]> = {
@@ -34,4 +34,20 @@ export const positions: Record<string, [number, number]> = {
   'v3-a3-8': [137, 59],
   'v3-a3-9': [173, 59],
   'v3-a3-10': [101, 59],
+  // Kanto (256×168 Town Map)
+  'v3-kanto-1': [155, 35],
+  'v3-kanto-2': [155, 103],
+  'v3-kanto-3': [122, 134],
+  'v3-kanto-4': [48, 85],
+  // Sinnoh (256×168 Platinum Town Map — aligned with towns.bin & cell(x, z))
+  'v3-sinnoh-1': [85, 130],
+  'v3-sinnoh-2': [91, 81],
+  'v3-sinnoh-3': [126, 116],
+  'v3-sinnoh-4': [175, 95],
+  'v3-sinnoh-5': [154, 144],
+  'v3-sinnoh-6': [32, 123],
+  'v3-sinnoh-7': [102, 11],
+  'v3-sinnoh-8': [109, 85],
+  'v3-sinnoh-9': [207, 85],
+  'v3-sinnoh-10': [186, 15],
 };

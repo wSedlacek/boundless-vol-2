@@ -1,0 +1,144 @@
+diff --git a/src/battle/battle_main.c b/src/battle/battle_main.c
+index 30cdc1619c..9434c36c5f 100644
+--- a/src/battle/battle_main.c
++++ b/src/battle/battle_main.c
+@@ -63,6 +63,7 @@
+ #include "system/ui/ui_text_speed.h"
+ #include "system/ui/ui_time_icon.h"
+ #include "text/system/name_input.h"
++#include "unwritten_castle.h"
+ 
+ // The name shown for a link opponent whose name is hidden: the other version's
+ #ifdef BLACK2
+@@ -2774,7 +2775,9 @@ void PokemonCon_StoreClientSrcPartyInOrder(BattlePokemonCon *pokemonCon, BattleM
+             if (firstMonId + i == GetMonID(mon)) {
+                 bb2_write_mon_to_src(mon, TRUE);
+                 /* End-of-battle sync only: do not reactivate the held slot mid-fight. */
+-                if (GetBattleMonHeldItem(mon) == 0 && GetConsumedItem(mon) != 0) {
++                if (unwritten_castle_carries_party(mainModule->setup)) {
++                    PokemonParty_SetParam(GetSrcData(mon), PKM_PARAM_ITEM, GetBattleMonHeldItem(mon));
++                } else if (GetBattleMonHeldItem(mon) == 0 && GetConsumedItem(mon) != 0) {
+                     PokemonParty_SetParam(GetSrcData(mon), PKM_PARAM_ITEM, GetConsumedItem(mon));
+                 }
+                 PokemonParty_AddPkm(mainModule->tempParty, GetSrcData(mon));
+@@ -3479,7 +3482,7 @@ void BattleMain_StorePartiesToSetup(BattleMainModule *mainModule) {
+     if (mainModule->setup->fieldSituation.recordPlay != 0 || GetStudioMode(mainModule) != BTL_STUDIO_MODE_NONE) {
+         return;
+     }
+-    if (mainModule->setup->battleType <= BTL_TYPE_TRAINER) {
++    if (mainModule->setup->battleType <= BTL_TYPE_TRAINER || unwritten_castle_carries_party(mainModule->setup)) {
+         PokemonCon_StoreClientSrcPartyInOrder(&mainModule->pokemonCons[1], mainModule, mainModule->playerClientId);
+         party = PokemonCon_GetSrcParty(&mainModule->pokemonCons[1], mainModule->playerClientId);
+         if (mainModule->setup->battleType == BTL_TYPE_TRAINER &&
+diff --git a/src/battle/facility/facility_tool.c b/src/battle/facility/facility_tool.c
+index 47c5c8d7de..d2cbf8d585 100644
+--- a/src/battle/facility/facility_tool.c
++++ b/src/battle/facility/facility_tool.c
+@@ -3,6 +3,9 @@
+ // Function names from swan (https://github.com/ds-pokemon-hacking/swan, GPL-3.0)
+ #include "types.h"
+ #include "battle/facility/facility_tool.h"
++#include "unwritten_factory.h"
++#include "unwritten_hall.h"
++#include "unwritten_arcade.h"
+ #include "constants/arc.h"
+ #include "constants/items.h"
+ #include "constants/obj_codes.h"
+@@ -42,7 +45,7 @@ typedef enum {
+ } SetupClient;
+ 
+ static void BattleSetup_SetTrialHouseParty(BattleSetup *setup, BSubwayTrainer *trainer, int client, u32 mode, int count,
+-                                           HeapID heapId);
++                                           u16 level, HeapID heapId);
+ static void BattleInst_SetSetupTrainer(u32 mode, u32 trainerId, const BSubwayTrainer *trainer, BattleSetupTrainer *dest,
+                                        u32 aiFlags, BOOL clearWords, BOOL copyWords);
+ static BattleSetup *BattleSetup_SetTrainerTrialHouse(GameSystem *gsys, u16 mode, BattleFieldStatus *status, BOOL record,
+@@ -119,7 +122,7 @@ static const struct {
+ };
+ 
+ static void BattleSetup_SetTrialHouseParty(BattleSetup *setup, BSubwayTrainer *trainer, int client, u32 mode, int count,
+-                                           HeapID heapId) {
++                                           u16 level, HeapID heapId) {
+     BattleSetupTrainer *dest = setup->trainers[client];
+     BOOL clearWords, copyWords;
+ 
+@@ -138,7 +141,7 @@ static void BattleSetup_SetTrialHouseParty(BattleSetup *setup, BSubwayTrainer *t
+         break;
+     }
+     BattleInst_SetSetupTrainer(mode, trainer->fileNo, trainer, dest, 0x87, clearWords, copyWords);
+-    LoadTrialHouseParty(trainer, setup->party[client], 50, count, heapId);
++    LoadTrialHouseParty(trainer, setup->party[client], level, count, heapId);
+ }
+ 
+ BattleSetup *SetupTrialHouseBattle(GameSystem *gsys, PokemonParty *party, u32 mode, BSubwayTrainer *trainers,
+@@ -151,15 +154,18 @@ BattleSetup *SetupTrialHouseBattle(GameSystem *gsys, PokemonParty *party, u32 mo
+     PlayerInfo *info = GetGameDataPlayerInfo(gameData);
+ 
+     setup->playerInfo[client] = info;
+-    RestrictPlayerParty(party, setup->party[client], count, 50, 4);
+-    BattleSetup_SetTrialHouseParty(setup, trainers, CLIENT_ENEMY, type, count, 4);
++    u16 hallLevel = unwritten_hall_enemy_level(gameData, party);
++    u16 level = hallLevel ? hallLevel : unwritten_factory_level(gameData, party);
++    RestrictPlayerParty(party, setup->party[client], count, hallLevel ? 0 : level, 4);
++    BattleSetup_SetTrialHouseParty(setup, trainers, CLIENT_ENEMY, type, count, level, 4);
+     if (setup->fieldSituation.multiMode != BATTLE_MULTI_MODE_NONE) {
+-        BattleSetup_SetTrialHouseParty(setup, &trainers[1], CLIENT_ENEMY_2, type, count, 4);
++        BattleSetup_SetTrialHouseParty(setup, &trainers[1], CLIENT_ENEMY_2, type, count, level, 4);
+     }
+     if (setup->fieldSituation.multiMode == BATTLE_MULTI_MODE_TRAINER_2V2) {
+-        BattleSetup_SetTrialHouseParty(setup, partner, CLIENT_PARTNER, type, count, 4);
++        BattleSetup_SetTrialHouseParty(setup, partner, CLIENT_PARTNER, type, count, level, 4);
+     }
+     BattleSetup_PostProcessTrialHouse(setup);
++    unwritten_arcade_setup(gameData, party, setup);
+     return setup;
+ }
+ 
+diff --git a/src/battle/server/server_flow.c b/src/battle/server/server_flow.c
+index e3f9e854d9..39edacf2ed 100644
+--- a/src/battle/server/server_flow.c
++++ b/src/battle/server/server_flow.c
+@@ -45,6 +45,7 @@
+ #include "pml/pml_pokemon_personal.h"
+ #include "system/net/net_comm_player_support.h"
+ #include "system/net/net_game_beacon.h"
++#include "unwritten_arcade.h"
+ 
+ s32 ConvertConditionCode(BattleMon *mon, s32 *condition);
+ 
+@@ -157,6 +158,7 @@ BOOL BattleServerFlow_StartBattle(BattleServerFlow *flow) {
+     queue->writePtr = 0;
+     result = FALSE;
+     queue->readPtr = 0;
++    unwritten_arcade_field(flow);
+     weather = GetFieldEffectData(flow->mainModule)->env.weather;
+     bb2_gym_field_on_start_weather(flow, &weather);
+     if (weather != 0 && ServerControl_ChangeWeather(flow, weather, 0xff)) {
+diff --git a/src/field/event/event_trial_house.c b/src/field/event/event_trial_house.c
+index 1e1286329c..096f6a0335 100644
+--- a/src/field/event/event_trial_house.c
++++ b/src/field/event/event_trial_house.c
+@@ -1,6 +1,7 @@
+ // The Trial House's events: picking the Pokémon to enter, the battle, its statistics and the results screen. Function
+ // names from swan; the file's name is descriptive
+ #include "types.h"
++#include "unwritten_castle.h"
+ #include "app/party_list/party_list.h"
+ #include "app/trial_house/trial_house_award.h"
+ #include "battle/facility/facility_event.h"
+@@ -133,6 +134,7 @@ GameEvent *CallTrialHouseBattle(GameSystem *gsys, TrialHouseWork *work) {
+     TrialHouseBattleType type = work->battleType;
+     BattleSetup *setup = SetupTrialHouseBattle(gsys, work->party, type, &work->trainer, NULL, work->capacity);
+ 
++    unwritten_castle_prepare(GSYS_GetGameData(gsys), work->party, setup);
+     return CreateTrialHouseBattleEvent(gsys, field, setup);
+ }
+ 
+@@ -160,6 +162,7 @@ void SyncTrialHouseWorkStatsFromBattle(TrialHouseWork *work, BattleSetup *setup)
+         totalHp += PokemonParty_GetParam(PokemonParty_GetPkm(party, i), PKM_PARAM_MAX_HP, NULL);
+     }
+     work->stats[10] += (u16)(setup->playerHp * 100 / totalHp);
++    unwritten_castle_finish(work->party, setup);
+ }
+ 
+ GameEvent *CallTrialHouseResults(GameSystem *gsys, u32 downloaded, u32 playJingle) {

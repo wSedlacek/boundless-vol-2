@@ -1,18 +1,22 @@
 <script lang="ts">
-  import { trainerAnchorId } from '$lib/vol3-anchors';
+  import { trainerAnchorId } from '$lib/unwritten-anchors';
   import RouteParty from './RouteParty.svelte';
   import ProgressPill from '$lib/components/guide/ProgressPill.svelte';
   import { appState } from '$lib/state.svelte';
-  import { act1TrainerId } from '$lib/vol3-walkthrough';
-  import { vol3AdjustedLevel } from '$lib/level-caps-data';
-  import type { Vol3WorldTrainer } from '$lib/vol3-walkthrough';
+  import { act1TrainerId } from '$lib/unwritten-walkthrough';
+  import { unwrittenAdjustedLevel } from '$lib/level-caps-data';
+  import type { UnwrittenWorldTrainer } from '$lib/unwritten-walkthrough';
   let {
     tr,
     code,
     anchorId,
     onhover,
-  }: { tr: Vol3WorldTrainer; code: string; anchorId: string; onhover?: ((code: string | null) => void) | undefined } =
-    $props();
+  }: {
+    tr: UnwrittenWorldTrainer;
+    code: string;
+    anchorId: string;
+    onhover?: ((code: string | null) => void) | undefined;
+  } = $props();
   const tid = $derived(act1TrainerId(tr.tid));
   const diff = $derived(appState.diff);
   const key = $derived(`v3tr:${tr.tid}`);
@@ -42,7 +46,7 @@
       <span class="rt-meta">
         <span class="fmt-pill">{tr.isDouble ? 'DOUBLE' : 'SINGLE'}</span>
         {#if tr.isHealer}<span class="fmt-pill">HEALER</span>{/if}
-        <span class="rt-id">Lv {vol3AdjustedLevel(tr.maxLv, diff)}</span>
+        <span class="rt-id">Lv {unwrittenAdjustedLevel(tr.maxLv, diff)}</span>
         <ProgressPill class="trk-pill-sm rt-hdr-cb" stopClick track={key} label="Mark trainer defeated" />
       </span>
     </div>

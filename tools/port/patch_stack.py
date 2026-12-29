@@ -18,7 +18,7 @@ import tempfile
 from prepare_project import (ROOT, PATCHES, PROJECT_FILES, apply_patch, load_compat_manifest,
                              prepare_upstream)
 
-DEFAULT_COMPAT = 'boundless-vol3'
+DEFAULT_COMPAT = 'unwritten'
 DEFAULT_TREE = ROOT / 'build/patch-stack'
 TRAILER = 'Patch: '
 DIFF = ('diff-tree', '-p', '--no-commit-id', '--no-renames', '--no-color', '--no-ext-diff',

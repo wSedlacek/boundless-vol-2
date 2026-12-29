@@ -16,16 +16,23 @@
     game: string;
   } = $props();
 
-  const johto = $derived(region === 'johto');
+  const REGION_NAMES: Record<GuideMap, string> = {
+    bw1: 'Unova',
+    unova: 'Unova',
+    johto: 'Johto',
+    kanto: 'Kanto',
+    sinnoh: 'Sinnoh',
+  };
+  const regionLabel = $derived(REGION_NAMES[region]);
 </script>
 
 <div class="map-stage">
   <img
     class="map-img"
     src={import.meta.env.BASE_URL + 'extras/' + region + '_town_map.png'}
-    alt={game + ' · ' + (johto ? 'Johto' : 'Unova')}
+    alt={game + ' · ' + regionLabel}
   />
-  <button type="button" class="map-trails" data-region={region} aria-label={game + ' · ' + (johto ? 'Johto' : 'Unova')}>
+  <button type="button" class="map-trails" data-region={region} aria-label={game + ' · ' + regionLabel}>
     <img src={import.meta.env.BASE_URL + 'extras/' + region + '_town_map_overlay.png'} alt="" draggable="false" />
   </button>
   {#each links as step (step.sec)}

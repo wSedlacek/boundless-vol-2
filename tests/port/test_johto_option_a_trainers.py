@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ROM-free unit tests for Vol. III Option A Fresh-Start Johto trainers."""
+"""ROM-free unit tests for Unwritten Option A Fresh-Start Johto trainers."""
 from __future__ import annotations
 
 import json
@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tools.vol3.johto_trainers import (  # noqa: E402
+from tools.unwritten.johto_trainers import (  # noqa: E402
     CHALLENGE_PARTY_MAX_ID,
     CHALLENGE_PARTY_MIN_ID,
     LEGACY_BOSS_OVERRIDE_MAX_ID,
@@ -33,7 +33,7 @@ from tools.vol3.johto_trainers import (  # noqa: E402
     sanitize_route_item,
     scale_route_trainer_binary,
 )
-from tools.vol3.trainer_profiles import RouteSets, pick_moves  # noqa: E402
+from tools.unwritten.trainer_profiles import RouteSets, pick_moves  # noqa: E402
 
 EXPECTED_OPTION_A_CAPS = [24, 29, 34, 39, 44, 49, 54, 59]
 EXPECTED_FLARE_IDS = {
@@ -97,7 +97,7 @@ class TestJohtoOptionASpec(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.spec = load_johto_option_a_spec()
-        cls.level_curve = json.loads((ROOT / "data" / "vol3" / "level_curve.json").read_text(encoding="utf-8"))
+        cls.level_curve = json.loads((ROOT / "data" / "unwritten" / "level_curve.json").read_text(encoding="utf-8"))
 
     def test_gym_caps_match_level_curve_and_are_strictly_monotonic(self) -> None:
         caps = self.spec["option_a_gym_caps"]
@@ -171,7 +171,7 @@ class TestJohtoOptionASpec(unittest.TestCase):
                 self.assertIn(mon["ability_slot"], (1, 2, 3))
 
     def test_all_cutscene_siege_battles_are_curated_with_valid_classes_names_and_caps(self) -> None:
-        from tools.vol3.story_johto_siege import (
+        from tools.unwritten.story_johto_siege import (
             TRAINER_BLACKTHORN_GRUNT,
             TRAINER_GIOVANNI_ILEX,
             TRAINER_ILEX_SENTRY_1,
@@ -320,13 +320,13 @@ class TestJohtoOptionASpec(unittest.TestCase):
         self.assertEqual(curated_by_id[1249]["challenge_party_id"], 993)
 
     def test_battles_in_team_flares_slots_do_not_keep_team_flares_song(self) -> None:
-        source = (ROOT / "compat/boundless-vol3/src/vol3_campaign.c").read_text(encoding="utf-8")
-        table = source.split("VOL3_ACT3_BATTLE_BGM[] = {")[1].split("};")[0]
-        with_song = {int(t) for t in re.findall(r"\{ (\d+), VOL3_VS_\w+ \}", table)}
+        source = (ROOT / "compat/unwritten/src/unwritten_campaign.c").read_text(encoding="utf-8")
+        table = source.split("UNWRITTEN_ACT3_BATTLE_BGM[] = {")[1].split("};")[0]
+        with_song = {int(t) for t in re.findall(r"\{ (\d+), UNWRITTEN_VS_\w+ \}", table)}
         self.assertLessEqual(reused_slot_ids(self.spec), with_song)
 
     def test_johto_boss_mega_stones_zero_overlap_with_bw1_and_bw2(self) -> None:
-        ms = json.loads((ROOT / "data" / "vol3" / "mega_stones.json").read_text(encoding="utf-8"))
+        ms = json.loads((ROOT / "data" / "unwritten" / "mega_stones.json").read_text(encoding="utf-8"))
         bw1_stones = {r["item_name"] for r in ms["bw1_boss_mega_rewards"]}
         bw2_stones = set(ms["bw2_boss_mega_stones_reserved"])
         johto_stones = set(ms["johto_boss_mega_stones_reserved"])
@@ -523,7 +523,7 @@ class TestJohtoScalingMath(unittest.TestCase):
         self.assertNotIn(4, mvs1)
 
     def test_dummy_slot_709_ignored_and_legendaries_banned_on_routes(self) -> None:
-        from tools.vol3.johto_trainers import (
+        from tools.unwritten.johto_trainers import (
             EARLY_BASE_POOL_BY_TYPE,
             _downtier_high_bst_early_species,
             _personal_index_to_species_form,

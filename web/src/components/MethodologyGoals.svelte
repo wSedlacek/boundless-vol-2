@@ -72,7 +72,7 @@
         viewBox="0 0 880 182"
         class="h-auto w-full"
         role="img"
-        aria-label="Closed loop from 21-hack empirical research to 23 Vol. II laws and 14 AI laws, compiled ROM across 29 archives, 30,000-run simulations and 50+ multi-model audits, and the 1:1 Strategy Guide with honesty gates feeding back into the laws."
+        aria-label="Closed loop from 21-hack empirical research to 23 Unwritten laws and 14 AI laws, compiled ROM across 29 archives, 30,000-run simulations and 50+ multi-model audits, and the 1:1 Strategy Guide with honesty gates feeding back into the laws."
       >
         <defs>
           <marker id="meth-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">

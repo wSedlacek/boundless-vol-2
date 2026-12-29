@@ -1,0 +1,719 @@
+diff --git a/include/field/event/event_day_care.h b/include/field/event/event_day_care.h
+index c5c9b17f04..d6571b72a9 100644
+--- a/include/field/event/event_day_care.h
++++ b/include/field/event/event_day_care.h
+@@ -33,6 +33,7 @@ u32 DayCare_CalculationLevelGain(DayCare *dayCare, u32 slot);
+ u32 DayCare_CalculationWithdrawCost(DayCare *dayCare, u32 slot);
+ u32 getNameGenderStatus(PartyPkm *pkm);
+ // The day care's work for the field, over the day care's save data
++DayCare *DayCare_SelectRegion(DayCare *dayCare, BOOL sinnoh);
+ DayCare *DayCare_Create(HeapID heapId, Field *field, DayCareSave *save);
+ void DayCare_Free(DayCare *dayCare);
+ // Counts a step of the Pokémon left there, and returns TRUE when an egg appears
+diff --git a/include/system/game/game_event.h b/include/system/game/game_event.h
+index 3db8defd36..19593ecd9a 100644
+--- a/include/system/game/game_event.h
++++ b/include/system/game/game_event.h
+@@ -37,6 +37,8 @@ GameSystem *GameEvent_GetGameSystem(GameEvent *event);
+ u32 *GameEvent_GetStatePtr(GameEvent *event);
+ // Frees the event and runs next in its place: next returns to the event that called this one
+ void GameEvent_Replace(GameEvent *event, GameEvent *next);
++// Frees the active event and its parent chain, replacing them with next (parent == NULL)
++void GameEvent_AbortChainTo(GameSystem *gsys, GameEvent *next);
+ // The event that goes on when this one is done, or NULL
+ GameEvent *GameEvent_GetReturnEvent(GameEvent *event);
+ // Runs the current event, and the ones it returns to while they ask for it. Whether the last event ended
+diff --git a/src/app/name_input/name_input.c b/src/app/name_input/name_input.c
+index 588a61a09c..3ceb656731 100644
+--- a/src/app/name_input/name_input.c
++++ b/src/app/name_input/name_input.c
+@@ -1,4 +1,6 @@
+ #include "types.h"
++#include "unwritten_fracture.h"
++#include "unwritten_bw1_offsets.h"
+ #include "app/name_input/name_input_data.h"
+ #include "app/name_input/name_input_graphic.h"
+ #include "app/name_input/name_input_profanity_words.h"
+@@ -2706,6 +2708,12 @@ static void NameEntryMessage_Free(NameEntryMessage *message) {
+     MI_CpuFill8(message, 0, sizeof(NameEntryMessage));
+ }
+ 
++enum { NAME_ENTRY_DUPLICATE_TRAINER = 0xffff };
++
++static BOOL IsSinnohTablet(u32 mode) {
++    return mode == NAME_ENTRY_THANKS && unwritten_fracture_get_active_zone_id() == UNWRITTEN_SINNOH_ZONE_BASE + 399u;
++}
++
+ static void NameEntryMessage_Print(NameEntryMessage *message, u32 messageId) {
+     PrintQueue *queue;
+ 
+@@ -2713,7 +2721,14 @@ static void NameEntryMessage_Print(NameEntryMessage *message, u32 messageId) {
+         PrintQueue_Main(message->queue);
+     }
+     GFL_BitmapFill(BmpWindow_GetBitmap(message->window), message->fillColor);
+-    GFL_MessageDataLoadStringBuffer(message->messageData, messageId, message->buf);
++    if (IsSinnohTablet(messageId))
++        messageId = 29; /* Route 224 tablet */
++    if (messageId == NAME_ENTRY_DUPLICATE_TRAINER) {
++        static const u16 taken[] = {'N','a','m','e',' ','a','l','r','e','a','d','y',' ','i','n',' ','u','s','e','.',0xffff};
++        GFL_StringBufLoadString(message->buf, taken);
++    } else {
++        GFL_MessageDataLoadStringBuffer(message->messageData, messageId, message->buf);
++    }
+     queue = message->queue;
+     PrintQueue_Print(queue, BmpWindow_GetBitmap(message->printWindow), 0, 0, message->buf, message->font);
+     message->printing = TRUE;
+@@ -3457,6 +3472,10 @@ static void NameEntryTask_Input(NameEntryTask *task, u32 *state, NameEntryWork *
+     case KEY_RESULT_BACKSPACE:
+         if (NameBox_DeleteChar(&work->box)) {
+             GFL_SoundSEPlay(SEQ_SE_CANCEL3);
++        } else if (IsSinnohTablet(work->param->mode) && !work->box.length) {
++            GFL_SoundSEPlay(SEQ_SE_CANCEL3);
++            work->param->canceled = TRUE;
++            NameEntryTask_SetFunction(task, NameEntryTask_FadeOut);
+         } else {
+             GFL_SoundSEPlay(SEQ_SE_BEEP);
+         }
+@@ -3479,6 +3498,13 @@ static void NameEntryTask_Input(NameEntryTask *task, u32 *state, NameEntryWork *
+                 work->messagePending = TRUE;
+                 break;
+             }
++            if (work->param->mode == NAME_ENTRY_PLAYER && work->param->otherTrainerName &&
++                unwritten_same_trainer_name(work->box.text, work->param->otherTrainerName)) {
++                GFL_SoundSEPlay(SEQ_SE_BEEP);
++                NameEntryMessage_Print(&work->message, NAME_ENTRY_DUPLICATE_TRAINER);
++                work->messagePending = TRUE;
++                break;
++            }
+             if (work->param->mode == NAME_ENTRY_GAME_SYNC_ID && !NameEntry_IsGameSyncIdValid(work)) {
+                 GFL_SoundSEPlay(SEQ_SE_BEEP);
+                 NameEntryMessage_Print(&work->message, NameInput_Text_GameSyncIdWrong);
+@@ -3548,6 +3574,9 @@ static void NameEntryTask_Input(NameEntryTask *task, u32 *state, NameEntryWork *
+         result != KEY_RESULT_OK) {
+         work->presetNameFilled = FALSE;
+     }
++    /* Otherwise the first B after a touch only restores the key highlight. */
++    if (GCTX_HIDGetPressedKeys() == PAD_BUTTON_B && IsSinnohTablet(work->param->mode))
++        GCTX_HIDSetUsingTouch(FALSE);
+     Keyboard_Update(&work->keyboard, &work->box);
+     NameBox_Update(&work->box);
+     NameEntryIcon_Update(&work->icon);
+diff --git a/src/app/pokedex/pokedex_open.c b/src/app/pokedex/pokedex_open.c
+index 6e7bb4e352..33f46080b0 100644
+--- a/src/app/pokedex/pokedex_open.c
++++ b/src/app/pokedex/pokedex_open.c
+@@ -38,6 +38,7 @@ static const short sPokedexOpenWideSub[][8] = {
+ #include "system/save_data/save_data_save_control.h"
+ #include "system/sound/sound_system.h"
+ #include "system/ui/ui_wipe.h"
++#include "unwritten_fracture_ui.h"
+ 
+ // The Pokédex's opening
+ 
+@@ -142,6 +143,9 @@ static BOOL PokedexOpen_Exit(GameProc *proc, u32 *state, void *param, void *data
+ 
+ static BOOL PokedexOpen_RunStep(PokedexOpenWork *data) {
+     data->step = sSteps[data->step](data);
++    unwritten_dex_cracks_update(data->step == STEP_WAIT_INPUT || (data->step == STEP_OPEN && data->part != OPEN_WIPE),
++                           (data->part != OPEN_SLIDE || data->frame > 26) ? 26 * 8 : data->frame * 8,
++                           (data->part == OPEN_ZOOM) ? data->frame : (data->part == OPEN_WIPE) ? 5 : 0);
+     if (data->step != STEP_DONE) {
+         return TRUE;
+     }
+@@ -170,6 +174,7 @@ static void PokedexOpen_SetVRAM(void) {
+ 
+ static void PokedexOpen_VBlank(TCB *tcb, void *data) {
+     GFL_BGSystemUpdate();
++    unwritten_dex_cracks_vblank();
+     OS_SetIrqCheckFlag(OS_IE_V_BLANK);
+ }
+ 
+@@ -398,6 +403,7 @@ static u32 PokedexOpen_StepSetup(PokedexOpenWork *data) {
+     GFL_NetSetIconScreen(TRUE, HEAPID_POKEDEX_OPEN);
+     GFL_BGSystemSetBGEnabledB(GX_PLANEMASK_OBJ, TRUE);
+     PokedexOpen_AddVBlank(data);
++    unwritten_dex_cracks_begin();
+     PokedexCommon_WipeIn(HEAPID_POKEDEX_OPEN);
+     return STEP_WAIT_WIPE_IN;
+ }
+@@ -409,6 +415,7 @@ static u32 PokedexOpen_StepEnd(PokedexOpenWork *data) {
+     G2S_BlendNone();
+     GFL_BGSystemSetEnabledBGsA(0);
+     GFL_BGSystemSetEnabledBGsB(0);
++    unwritten_dex_cracks_end();
+     return STEP_DONE;
+ }
+ 
+@@ -428,6 +435,13 @@ static u32 PokedexOpen_StepWaitWipeOut(PokedexOpenWork *data) {
+ 
+ // Waits for the player to open the cover, or to leave
+ static u32 PokedexOpen_StepWaitInput(PokedexOpenWork *data) {
++    if (unwritten_dex_cracks_snapping()) {
++        if (!unwritten_dex_cracks_snap()) {
++            return STEP_WAIT_INPUT;
++        }
++        PokedexCommon_WipeOut(HEAPID_POKEDEX_OPEN);
++        return STEP_WAIT_WIPE_OUT;
++    }
+     if (data->timer == WAIT_FRAMES) {
+         return STEP_OPEN;
+     }
+diff --git a/src/battle/client/client.c b/src/battle/client/client.c
+index 50740c3362..4ead965fd2 100644
+--- a/src/battle/client/client.c
++++ b/src/battle/client/client.c
+@@ -5,6 +5,7 @@
+ #include "bb2_mega.h"
+ #include "bb2_battle_ext.h"
+ #include "bb2_pml.h"
++#include "unwritten_fracture.h"
+ #include "battle/ai/ai_trainer_ai.h"
+ #include "battle/battle_action.h"
+ #include "battle/battle_field.h"
+@@ -4683,6 +4684,10 @@ static BOOL BattleClient_ExitTrainerBattle(BattleClient *client, s32 *seq) {
+     BattleScriptedRules *rules;
+     u32 score;
+ 
++    if (unwritten_fracture_is_lockout_active()) {
++        return unwritten_fracture_run_lockout_client(client->mainModule, client->viewCore, seq);
++    }
++
+     switch (*seq) {
+     case EXIT_TRAINER_SEQUENCE_INIT:
+         if (GetStudioMode(client->mainModule) == BTL_STUDIO_MODE_NONE) {
+diff --git a/src/battle/server/server.c b/src/battle/server/server.c
+index 15ea3f33e4..b2016f5a2c 100644
+--- a/src/battle/server/server.c
++++ b/src/battle/server/server.c
+@@ -22,6 +22,7 @@
+ #include "system/net/net_game_beacon.h"
+ #include "system/net/net_game_comm.h"
+ #include "system/sound/sound_system.h"
++#include "unwritten_fracture.h"
+ 
+ // The steps of BattleServer_ProcStart: send the setup, run the battle's start, then send its first commands and wait
+ // for the clients to take them
+@@ -194,6 +195,7 @@ void BattleServer_SetSelectActionProc(BattleServer *server) {
+ BOOL BattleServer_ProcStart(BattleServer *server, int *seq) {
+     switch (*seq) {
+     case BATTLE_SERVER_START_SEQUENCE_SETUP_VIEW:
++        unwritten_fracture_reset_battle_lockout();
+         BattleServer_BroadcastCommand(server, BATTLE_ACTION_COMMAND_SETUP_VIEW);
+         (*seq)++;
+     case BATTLE_SERVER_START_SEQUENCE_WAIT_SETUP_VIEW:
+@@ -711,6 +713,9 @@ BOOL BattleServer_ProcTrainerEnd(BattleServer *server, int *seq) {
+         }
+         break;
+     case BATTLE_SERVER_EXIT_SEQUENCE_END:
++        if (unwritten_fracture_is_lockout_active()) {
++            return TRUE;
++        }
+         BattleServer_SetProc(server, BattleServer_ProcWaitExit);
+         break;
+     }
+diff --git a/src/battle/server/server_flow.c b/src/battle/server/server_flow.c
+index 3d110ed6f1..e3f9e854d9 100644
+--- a/src/battle/server/server_flow.c
++++ b/src/battle/server/server_flow.c
+@@ -5,6 +5,7 @@
+ #include "bb2_mega.h"
+ #include "bb2_battle_ext.h"
+ #include "unwritten_campaign.h"
++#include "unwritten_fracture.h"
+ #include "battle/battle_action.h"
+ #include "battle/battle_action_order.h"
+ #include "battle/battle_display.h"
+@@ -434,6 +435,9 @@ BOOL ServerControl_CheckMatchup(BattleServerFlow *flow) {
+     u8 side;
+     u32 alive;
+ 
++    if (unwritten_fracture_is_lockout_active()) {
++        return TRUE;
++    }
+     hasMons[0] = hasMons[1] = 0;
+     for (i = 0; i < 4; i++) {
+         if (DoesClientExist(flow->mainModule, i)) {
+@@ -3490,6 +3494,9 @@ u32 ServerEvent_CheckEndure(BattleServerFlow *flow, BattleMon *attacker, BattleM
+     if (hp > *damage) {
+         return 0;
+     }
++    if (unwritten_fracture_check_lethal_lockout(flow->mainModule, flow->pokemonCon, target, damage)) {
++        return 0;
++    }
+     BattleEventVar_Push(0x19ef);
+     BattleEventVar_SetConstValue(BATTLE_EVAR_ATTACKER, GetMonID(attacker));
+     BattleEventVar_SetConstValue(BATTLE_EVAR_DEFENDER, GetMonID(target));
+@@ -3886,6 +3893,7 @@ BOOL ServerControl_CheckSimpleDamageEnabled(BattleServerFlow *flow, BattleMon *m
+ 
+ static u32 ServerControl_SimpleDamageCore_Stock(BattleServerFlow *flow, BattleMon *mon, u16 damage,
+                                                 BattleHandlerString *string) {
++    (void)unwritten_fracture_check_lethal_lockout(flow->mainModule, flow->pokemonCon, mon, &damage);
+     s32 change = -(s32)damage;
+     if (change != 0) {
+         ServerDisplay_SimpleHP(flow, mon, change, TRUE);
+@@ -8701,6 +8709,9 @@ u8 BattleHandler_Faint(BattleServerFlow *handler, BattleHandlerFaintParam *param
+     if (DoesBattleMonExist(&handler->positionPokemon, param->monIndex)) {
+         mon = GetPokemonParam(handler->pokemonCon, param->monIndex);
+         if (!IsFainted(mon) || param->force) {
++            if (unwritten_fracture_check_faint_lockout(handler->mainModule, handler->pokemonCon, mon)) {
++                return FALSE;
++            }
+             BattleHandler_SetString(handler, &param->string);
+             ServerControl_FaintPokemon(handler, mon);
+             return TRUE;
+diff --git a/src/battle/server/server_flow_sub.c b/src/battle/server/server_flow_sub.c
+index e276804cca..5234834a59 100644
+--- a/src/battle/server/server_flow_sub.c
++++ b/src/battle/server/server_flow_sub.c
+@@ -1,6 +1,7 @@
+ #include "types.h"
+ #include "bb2_battle.h"
+ #include "bb2_nuzlocke.h"
++#include "unwritten_fracture.h"
+ #include "battle/battle_event.h"
+ #include "battle/battle_handler.h"
+ #include "battle/battle_main.h"
+@@ -1749,6 +1750,9 @@ u32 CalculationBattleResult(BattleServerFlow *flow) {
+     s32 outcome;
+     u8 monSide;
+ 
++    if (unwritten_fracture_is_lockout_active()) {
++        return BATTLE_RESULT_DEFEAT;
++    }
+     alive[0] = alive[1] = 0;
+     total[0] = total[1] = 0;
+     for (i = 0; i < 4; i++) {
+diff --git a/src/field/actor/actor.c b/src/field/actor/actor.c
+index f9bc56e6e9..c9379a4270 100644
+--- a/src/field/actor/actor.c
++++ b/src/field/actor/actor.c
+@@ -406,6 +406,8 @@ static void LoadActorParamsByZoneNPC(FieldActor *actor, const ZoneNPC *npc, Even
+ 
+     LoadZoneNPCParamsToActor(actor, npc);
+     objCode = GetWKOBJCODENPCOBJCODE(eventWork, npc->modelId);
++    if (objCode >= 11283 && objCode < 11475 && (unsigned)(npc->userParam0 - UNWRITTEN_SINNOH_PLOT_TAG) < UNWRITTEN_SINNOH_BERRY_COUNT)
++        objCode = unwritten_berry_model(npc->userParam0 - UNWRITTEN_SINNOH_PLOT_TAG, objCode);
+     FieldActor_SetObjCode(actor, objCode);
+     LoadInfoForNewActorModelID(system, objCode, actor);
+     config = &actor->config;
+diff --git a/src/field/event/event_battle.c b/src/field/event/event_battle.c
+index 1698e96f4d..b61341feca 100644
+--- a/src/field/event/event_battle.c
++++ b/src/field/event/event_battle.c
+@@ -19,8 +19,13 @@
+ #include "field/encounter/encounter.h"
+ #include "field/encounter/encounter_event_wild_battle.h"
+ #include "unwritten_bw1_offsets.h"
++#include "bb2_ext_save.h"
++#include "battle/entree_forest_capture/entree_forest_capture_capture.h"
++#include "system/save_data/save_data_trainer_data.h"
++#include "field/script/script_event.h"
+ #include "system/game/game_event_work.h"
+ #include "unwritten_campaign.h"
++#include "unwritten_fracture.h"
+ #include "unwritten_save_timeskip.h"
+ #include "field/encounter/encounter_pokemon_set.h"
+ #include "field/event/event_battle.h"
+@@ -101,6 +106,8 @@ typedef struct {
+     GameData *gameData;
+     BattleSetup *setup;
+     EventBattleReturnParam battleReturnParam;
++    EntreeForestCaptureWork *safari;
++    BattleFieldStatus safariField;
+     // Whether the caller returns to the field itself
+     u32 callerReturns;
+     // Whether losing doesn't black the player out
+@@ -196,6 +203,18 @@ static GameEventReturnCode EventWildBattleCall_Callback(GameEvent *event, u32 *s
+         Field *field;
+ 
+         EventBattleCall_Setup(battleWork, gsys, work->setup);
++        if (UNWRITTEN_IS_MARSH_ZONE(Field_GetPlayerStateZoneID(GSYS_GetField(gsys)))) {
++            u16 *session = bb2_event_work_get_work_ptr(UNWRITTEN_MARSH_SESSION);
++            if (session && UNWRITTEN_MARSH_ACTIVE(*session) && UNWRITTEN_MARSH_BALLS(*session)) {
++                SaveBattleFieldStatus(&battleWork->safariField, gameData, GSYS_GetField(gsys));
++                battleWork->safari = EntreeForestCaptureWork_Create(gameData,
++                    PokemonParty_GetPkm(BattleSetup_GetParty(work->setup, 1), 0), &battleWork->safariField,
++                    GetGameDataPlayerInfo(gameData), GameData_GetBag(gameData),
++                    getTrainerDataBlkAddress(GameData_GetSaveControl(gameData)), GameData_GetPokedex(gameData),
++                    HEAPID_USER); /* survives CreateFieldCloseEvent */
++                EntreeForestCaptureWork_SetSafari(battleWork->safari, session);
++            }
++        }
+         battleWork->callerReturns = TRUE;
+         if (work->callerReturns == 1u && work->encounterMode == ENCOUNTER_MODE_NORMAL) {
+             battleWork->flags |= 0x8000u;
+@@ -204,6 +223,10 @@ static GameEventReturnCode EventWildBattleCall_Callback(GameEvent *event, u32 *s
+         species = PokemonParty_GetParam(pkm, PKM_PARAM_SPECIES, NULL);
+         form = PokemonParty_GetParam(pkm, PKM_PARAM_FORM, NULL);
+         field = GSYS_GetField(gsys);
++        if (species == SPECIES_SHAYMIN && work->callerReturns == 1u &&
++            Field_GetPlayerStateZoneID(field) == UNWRITTEN_SINNOH_FLOWER_PARADISE) {
++            PokemonParty_SetParam(pkm, PKM_PARAM_FATEFUL_ENCOUNTER, TRUE);
++        }
+         EventBattleCall_DecideEnvWild(species, form, work->encounterMode, work->setup->battleStyle == BTL_STYLE_DOUBLE,
+                                       field, &battleWork->encounterEffect, &battleWork->setup->fieldSituation.bgm);
+         bb2_battle_override_wild_env(Field_GetPlayerStateZoneID(field), &battleWork->setup->fieldSituation.bgm,
+@@ -251,6 +274,11 @@ static GameEventReturnCode EventWildBattleCall_Callback(GameEvent *event, u32 *s
+         break;
+     }
+     case WILD_BATTLE_CALL_STEP_IDLE:
++        if (UNWRITTEN_IS_MARSH_ZONE(Field_GetPlayerStateZoneID(GSYS_GetField(gsys)))) {
++            const u16 *session = bb2_event_work_get_work_ptr(UNWRITTEN_MARSH_SESSION);
++            if (session && UNWRITTEN_MARSH_ACTIVE(*session) && !UNWRITTEN_MARSH_BALLS(*session))
++                GameEvent_ChainNext(event, EventScriptCall_Create(gsys, UNWRITTEN_MARSH_END_SCRIPT, NULL, HEAPID_FIELD_MAP));
++        }
+         (*state)++;
+         break;
+     case WILD_BATTLE_CALL_STEP_END:
+@@ -505,11 +533,32 @@ static GameEventReturnCode EventBattleCall_Callback(GameEvent *event, u32 *state
+     case BATTLE_CALL_STEP_BATTLE:
+         FieldStatus_SetBusyFlag(GameData_GetFieldStatus(gameData), FIELD_STATUS_BUSY_BATTLE);
+         CommPlayerSupport_Init(GameData_GetCommPlayerSupport(gameData));
+-        GSYS_QueueProcAsEvent(event, OVERLAY_ID(167), &BATTLE_PROC_FUNCTIONS, work->setup);
++        if (work->safari) {
++            GSYS_QueueProcAsEvent(event, OVERLAY_ID(172), &ENTREE_FOREST_CAPTURE_PROC_FUNCTIONS, work->safari);
++        } else {
++            GSYS_QueueProcAsEvent(event, OVERLAY_ID(167), &BATTLE_PROC_FUNCTIONS, work->setup);
++        }
+         (*state)++;
+         break;
+     case BATTLE_CALL_STEP_BATTLE_RETURN:
++        if (work->safari) {
++            work->setup->result = EntreeForestCaptureWork_IsCaught(work->safari) == TRUE ? BATTLE_RESULT_CAPTURE : BATTLE_RESULT_FLEE;
++            work->setup->capturedSlot = 0;
++            GFL_HeapFree(work->safari);
++            work->safari = NULL;
++        }
+         bb2_capswap_reset();
++        if (unwritten_fracture_should_trigger_after_battle(gameData, work->setup)) {
++            FieldStatus_SetBusyFlag(GameData_GetFieldStatus(gameData), FIELD_STATUS_BUSY_NONE);
++            CommPlayerSupport_EndBattle(GameData_GetCommPlayerSupport(gameData));
++            EventBattleCall_ReleaseBattleSetup(work);
++            GameEvent_AbortChainTo(gsys, unwritten_fracture_create_exit_event(gsys));
++            return GAMEEVENT_CONTINUE;
++        }
++        unwritten_campaign_note_trainer_battle(work->setup);
++        if (unwritten_fracture_should_trigger_return1_after_battle(gameData, work->setup)) {
++            (void)unwritten_fracture_on_return1_victory(gameData);
++        }
+         if (work->setup->studioMode == BTL_STUDIO_MODE_NONE) {
+             work->battleReturnParam.setup = work->setup;
+             work->battleReturnParam.gameData = gameData;
+@@ -776,9 +825,13 @@ static BOOL EventBattleCall_IsResultDefeat(EventBattleCallWork *data) {
+ 
+ static void EventBattleCall_SyncGameDataOnReturn(EventBattleCallWork *data, GameData *gameData) {
+     GameData_SetLastBattleResult(gameData, data->setup->result);
++    unwritten_roamers_battle_end(gameData, data->setup);
+     EventBattleCall_BroadcastBattleResult(data);
+     EventBattleCall_RecordEnemyFled(data);
+-    ResetWeather(data->gsys, PlayerState_GetZoneID(GameData_GetPlayerState(gameData)));
++    u16 zone = PlayerState_GetZoneID(GameData_GetPlayerState(gameData));
++    if (!unwritten_sinnoh_fog_cleared(gameData, zone)) {
++        ResetWeather(data->gsys, zone);
++    }
+ }
+ 
+ static void EventBattleCall_Setup(EventBattleCallWork *data, GameSystem *gsys, BattleSetup *setup) {
+diff --git a/src/field/event/event_day_care.c b/src/field/event/event_day_care.c
+index d0bbd54771..96894d1f5a 100644
+--- a/src/field/event/event_day_care.c
++++ b/src/field/event/event_day_care.c
+@@ -1,6 +1,8 @@
+ // The day care: leaving and taking back Pokémon, their growth, and the egg that appears and what hatches from it.
+ // The ROM names it sodateya.c (the day care). Names from swan (https://github.com/ds-pokemon-hacking/swan, GPL-3.0)
+ #include "types.h"
++#include "unwritten_save_timeskip.h"
++#include "unwritten_bw1_offsets.h"
+ #include "constants/arc.h"
+ #include "constants/items.h"
+ #include "constants/moves.h"
+@@ -60,6 +62,7 @@ struct DayCare {
+     HeapID heapId;
+     Field *field;
+     DayCareSave *save;
++    DayCareSave *unova;
+     u16 steps;
+ };
+ 
+@@ -158,11 +161,22 @@ DayCare *DayCare_Create(HeapID heapId, Field *field, DayCareSave *save) {
+     DayCare *dayCare = GFL_HeapAllocate(heapId, sizeof(DayCare), FALSE, "sodateya.c", 101);
+     dayCare->heapId = heapId;
+     dayCare->field = field;
++    dayCare->unova = save;
+     dayCare->save = save;
+     dayCare->steps = 0;
+     return dayCare;
+ }
+ 
++DayCare *DayCare_SelectRegion(DayCare *dayCare, BOOL sinnoh) {
++    if (!dayCare) return NULL;
++    DayCareSave *save = sinnoh ? unwritten_solaceon_daycare() : dayCare->unova;
++    if (dayCare->save != save) {
++        dayCare->save = save;
++        dayCare->steps = 0;
++    }
++    return dayCare;
++}
++
+ void DayCare_Free(DayCare *dayCare) {
+     GFL_HeapFree(dayCare);
+ }
+@@ -246,6 +260,7 @@ BOOL DayCare_Update(DayCare *dayCare) {
+ }
+ 
+ static void setPartyHasSpaceToConst(Field *field) {
++    if (UNWRITTEN_IS_SINNOH_ZONE(Field_GetPlayerStateZoneID(field))) return;
+     GameData *gameData = GSYS_GetGameData(Field_GetGameSystem(field));
+     EventWork *eventWork = GameData_GetEventWork(gameData);
+     PokemonParty *party = GameData_GetParty(gameData);
+@@ -256,6 +271,7 @@ static void setPartyHasSpaceToConst(Field *field) {
+ }
+ 
+ static void setPartyFullToConst(Field *field) {
++    if (UNWRITTEN_IS_SINNOH_ZONE(Field_GetPlayerStateZoneID(field))) return;
+     EventWork *eventWork = GameData_GetEventWork(GSYS_GetGameData(Field_GetGameSystem(field)));
+     *EventWork_GetWorkPtr(eventWork, EVENT_WORK_ROUTE_3_CALL_OUT_STATE) = 0;
+ }
+diff --git a/src/field/map/map.c b/src/field/map/map.c
+index 3a4ce482c3..e84c0e7b1b 100644
+--- a/src/field/map/map.c
++++ b/src/field/map/map.c
+@@ -907,7 +907,7 @@ void Field_SetMoneyWindow(Field *field, MoneyWindow *moneyWindow) {
+ }
+ 
+ DayCare *Field_GetDayCare(Field *field) {
+-    return field->dayCare;
++    return DayCare_SelectRegion(field->dayCare, UNWRITTEN_IS_SINNOH_ZONE(field->zoneId));
+ }
+ 
+ AreaData *Field_GetAreaData(Field *field) {
+diff --git a/src/field/script/script_command_proc_field.c b/src/field/script/script_command_proc_field.c
+index 7f1a502e05..d341ed9119 100644
+--- a/src/field/script/script_command_proc_field.c
++++ b/src/field/script/script_command_proc_field.c
+@@ -33,6 +33,7 @@
+ #include "constants/flags.h"
+ #include "system/game/game_event_work.h"
+ #include "unwritten_campaign.h"
++#include "unwritten_fracture.h"
+ #include "unwritten_save_timeskip.h"
+ 
+ // What the PC Box's callback stores its result from
+@@ -93,8 +94,14 @@ BOOL ScriptCommand_ProcField_CallPC(VM *vm, FieldScriptEnv *env) {
+     param->gameData = gameData;
+     param->boxes = GameData_GetBoxSaveAccessor(gameData);
+     param->party = GameData_GetParty(gameData);
+-    /* Milestone 3: Post-Game Legacy Box retrieval into PC after BW2 Champion is cleared. */
+-    if (!unwritten_is_bw1_era() && EventWork_FlagGet(GameData_GetEventWork(gameData), EVENT_FLAG_GAME_CLEARED)) {
++    /* Vault #2 fallback retry if PC was full on Return #1 victory, and Vault #1 claim on Hilbert reunion / Post-Game. */
++    if ((!unwritten_is_bw1_era() || unwritten_save_is_true_ending()) &&
++        unwritten_save_get_campaign_stage() >= UNWRITTEN_STAGE_RETURN1_CLEARED &&
++        unwritten_save_is_act2_fracture_vault_active()) {
++        (void)unwritten_fracture_restore_vault2(gameData, param->boxes);
++    }
++    if ((!unwritten_is_bw1_era() || unwritten_save_is_true_ending()) &&
++        (unwritten_vault1_is_claimable() || EventWork_FlagGet(GameData_GetEventWork(gameData), EVENT_FLAG_GAME_CLEARED))) {
+         (void)unwritten_campaign_deposit_legacy_box_to_pc(gameData, param->boxes);
+     }
+     param->bag = GameData_GetBag(gameData);
+diff --git a/src/field/script/script_command_vm.c b/src/field/script/script_command_vm.c
+index 2478d9d54e..a22447a4ac 100644
+--- a/src/field/script/script_command_vm.c
++++ b/src/field/script/script_command_vm.c
+@@ -8,6 +8,7 @@
+ #include "types.h"
+ #include "constants/flags.h"
+ #include "field/script/script_supervisor.h"
++#include "unwritten_fracture.h"
+ #include "unwritten_save_timeskip.h"
+ #include "constants/field_script.h"
+ #include "entralink/entralink_entree_scripts.h"
+@@ -1088,11 +1089,14 @@ BOOL ScriptCommand_Vm_VMStackPush(VM *vm, FieldScriptEnv *env) {
+     return FALSE;
+ }
+ 
++static BOOL unwritten_handle_work_write(FieldScriptEnv *env, u16 *ptr, u16 val);
++
+ BOOL ScriptCommand_Vm_VMStackPop(VM *vm, FieldScriptEnv *env) {
+     u32 value = VM_StackPop(vm);
++    u16 *dst = ScriptReadVar(vm, env);
+ 
+-    *ScriptReadVar(vm, env) = value;
+-    return FALSE;
++    *dst = (u16)value;
++    return unwritten_handle_work_write(env, dst, (u16)value);
+ }
+ 
+ BOOL ScriptCommand_Vm_VMStackDiscard(VM *vm, FieldScriptEnv *env) {
+@@ -1329,7 +1333,7 @@ BOOL ScriptCommand_Vm_WorkAdd(VM *vm, FieldScriptEnv *env) {
+     u16 operand = ScriptReadAny(vm, env);
+ 
+     *value += operand;
+-    return FALSE;
++    return unwritten_handle_work_write(env, value, *value);
+ }
+ 
+ BOOL ScriptCommand_Vm_WorkSub(VM *vm, FieldScriptEnv *env) {
+@@ -1337,7 +1341,7 @@ BOOL ScriptCommand_Vm_WorkSub(VM *vm, FieldScriptEnv *env) {
+     u16 operand = ScriptReadAny(vm, env);
+ 
+     *value -= operand;
+-    return FALSE;
++    return unwritten_handle_work_write(env, value, *value);
+ }
+ 
+ BOOL ScriptCommand_Vm_WorkMul(VM *vm, FieldScriptEnv *env) {
+@@ -1345,7 +1349,7 @@ BOOL ScriptCommand_Vm_WorkMul(VM *vm, FieldScriptEnv *env) {
+     u16 operand = ScriptReadAny(vm, env);
+ 
+     *value *= operand;
+-    return FALSE;
++    return unwritten_handle_work_write(env, value, *value);
+ }
+ 
+ BOOL ScriptCommand_Vm_WorkDiv(VM *vm, FieldScriptEnv *env) {
+@@ -1353,7 +1357,7 @@ BOOL ScriptCommand_Vm_WorkDiv(VM *vm, FieldScriptEnv *env) {
+     u16 operand = ScriptReadAny(vm, env);
+ 
+     *value /= operand;
+-    return FALSE;
++    return unwritten_handle_work_write(env, value, *value);
+ }
+ 
+ BOOL ScriptCommand_Vm_WorkMod(VM *vm, FieldScriptEnv *env) {
+@@ -1361,7 +1365,7 @@ BOOL ScriptCommand_Vm_WorkMod(VM *vm, FieldScriptEnv *env) {
+     u16 operand = ScriptReadAny(vm, env);
+ 
+     *value %= operand;
+-    return FALSE;
++    return unwritten_handle_work_write(env, value, *value);
+ }
+ 
+ BOOL ScriptCommand_Vm_WorkAnd(VM *vm, FieldScriptEnv *env) {
+@@ -1369,7 +1373,7 @@ BOOL ScriptCommand_Vm_WorkAnd(VM *vm, FieldScriptEnv *env) {
+     u16 operand = ScriptReadAny(vm, env);
+ 
+     *value &= operand;
+-    return FALSE;
++    return unwritten_handle_work_write(env, value, *value);
+ }
+ 
+ BOOL ScriptCommand_Vm_WorkOr(VM *vm, FieldScriptEnv *env) {
+@@ -1377,29 +1381,64 @@ BOOL ScriptCommand_Vm_WorkOr(VM *vm, FieldScriptEnv *env) {
+     u16 operand = ScriptReadAny(vm, env);
+ 
+     *value |= operand;
+-    return FALSE;
++    return unwritten_handle_work_write(env, value, *value);
++}
++
++static BOOL unwritten_handle_work_write(FieldScriptEnv *env, u16 *ptr, u16 val) {
++    u16 workId = unwritten_story_work_id_from_ptr(ptr);
++
++    switch (workId) {
++    case UNWRITTEN_WORK_CAMPAIGN_STAGE:
++        unwritten_save_set_campaign_stage((u8)val);
++        *ptr = (u16)unwritten_save_get_campaign_stage();
++        return FALSE;
++    case UNWRITTEN_WORK_IDEOLOGY_CHOICE:
++        unwritten_save_set_ideology_choice((u8)val);
++        *ptr = (u16)unwritten_save_get_ideology_choice();
++        return FALSE;
++    case UNWRITTEN_WORK_ACT3_CHAPTER:
++        unwritten_save_set_act3_chapter((u8)val);
++        *ptr = (u16)unwritten_save_get_act3_chapter();
++        return FALSE;
++    case UNWRITTEN_WORK_STORY_ACTION: {
++        bool chained = false;
++        if (val >= 0x205 && val <= 0x207) return unwritten_tablet_interact(env, ptr, val);
++        u16 res = val >= 0x200 && val <= 0x204 ? unwritten_berry_interact(env, val)
++            : unwritten_story_execute_action_ex(FieldScriptEnv_GetGameSystem(env), val, &chained);
++        *ptr = res;
++        return chained ? TRUE : FALSE;
++    }
++    case UNWRITTEN_BW1_WORK_IDEOLOGY:
++        unwritten_sync_bw1_ideology_from_work(val);
++        return FALSE;
++    default:
++        return FALSE;
++    }
+ }
+ 
+ BOOL ScriptCommand_Vm_WorkSetConst(VM *vm, FieldScriptEnv *env) {
+     u16 *value = ScriptReadVar(vm, env);
++    u16 val = VM_Read16(vm);
+ 
+-    *value = VM_Read16(vm);
+-    return FALSE;
++    *value = val;
++    return unwritten_handle_work_write(env, value, val);
+ }
+ 
+ BOOL ScriptCommand_Vm_WorkGet(VM *vm, FieldScriptEnv *env) {
+     u16 *dst = ScriptReadVar(vm, env);
+     u16 *src = ScriptReadVar(vm, env);
++    u16 val = *src;
+ 
+-    *dst = *src;
+-    return FALSE;
++    *dst = val;
++    return unwritten_handle_work_write(env, dst, val);
+ }
+ 
+ BOOL ScriptCommand_Vm_WorkSet(VM *vm, FieldScriptEnv *env) {
+     u16 *value = ScriptReadVar(vm, env);
++    u16 val = ScriptReadAny(vm, env);
+ 
+-    *value = ScriptReadAny(vm, env);
+-    return FALSE;
++    *value = val;
++    return unwritten_handle_work_write(env, value, val);
+ }
+ 
+ BOOL ScriptCommand_Vm_ActorsPauseAll(VM *vm, FieldScriptEnv *env) {
+diff --git a/src/system/game/game_event.c b/src/system/game/game_event.c
+index c721b15f19..b1e7357566 100644
+--- a/src/system/game/game_event.c
++++ b/src/system/game/game_event.c
+@@ -113,6 +113,19 @@ void GameEvent_Replace(GameEvent *event, GameEvent *next) {
+     GSYS_SetNowEvent(gsys, next);
+ }
+ 
++void GameEvent_AbortChainTo(GameSystem *gsys, GameEvent *next) {
++    GameEvent *cur = GSYS_GetNowEvent(gsys);
++    while (cur != NULL) {
++        GameEvent *parent = cur->parent;
++        GameEvent_Free(cur);
++        cur = parent;
++    }
++    if (next != NULL) {
++        next->parent = NULL;
++    }
++    GSYS_SetNowEvent(gsys, next);
++}
++
+ void GameEvent_ChainNext(GameEvent *event, GameEvent *next) {
+     next->parent = event;
+     GSYS_SetNowEvent(event->gsys, next);
+diff --git a/src/system/ui/ui_word_set.c b/src/system/ui/ui_word_set.c
+index d2a35e9844..1ead83abf3 100644
+--- a/src/system/ui/ui_word_set.c
++++ b/src/system/ui/ui_word_set.c
+@@ -23,6 +23,7 @@
+ #include "system/ui/ui_string_tool.h"
+ #include "system/ui/ui_word_set.h"
+ #include "tournament/world_tournament/world_tournament.h"
++#include "unwritten_campaign.h"
+ 
+ // Word sets: buffers of words that a message's word set commands are replaced by, such as names of Pokémon, items
+ // and moves, and numbers. Each buffer has a few attributes besides its string, one of which adds a layout command
+@@ -439,6 +440,9 @@ void GFL_WordSetFormatStringBuffer(WordSet *wordSet, StringBuf *dest, const Stri
+         if (*str == commandChar) {
+             if (GFL_StringCommandIsWordSet(str)) {
+                 u32 i = GFL_WordSetGetCommandParameter(str, 0);
++                if ((i == 6u || i == 7u) && i < wordSet->count && GFL_StringBufGetCharCount(wordSet->bufs[i].stringBuffer) == 0u) {
++                    unwritten_campaign_fill_wordset_slot(wordSet, i);
++                }
+                 WordSetBuf *buf = &wordSet->bufs[i];
+ 
+                 if (buf->attr.addLayoutCommand) {

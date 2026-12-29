@@ -10,14 +10,7 @@ function height(el: Element | null): number {
 }
 
 function resolveEdition(): string {
-  try {
-    if (!ds['edition'] && (ds['view'] === 'vol3' || localStorage.getItem('bb2_guide_edition_v1') === 'vol3')) {
-      return 'vol3';
-    }
-  } catch {
-    // Storage can be blocked.
-  }
-  return ds['edition'] ?? 'vol2';
+  return 'unwritten';
 }
 
 function unwrap(shell: Element, id: string): void {
@@ -52,9 +45,9 @@ function measureHeader(shell: Element): void {
   }
 }
 
-function showSavedProgress(shell: Element, edition: string): void {
+function showSavedProgress(shell: Element): void {
   try {
-    const pct = localStorage.getItem(edition === 'vol3' ? 'bb2_trk_pct_vol3_v1' : 'bb2_trk_pct_v1');
+    const pct = localStorage.getItem('unwritten_trk_pct_v1');
     if (pct && /^\d+(?:\.\d+)?$/.test(pct)) {
       const label =
         shell.querySelector('#tracker-btn .trk-pct-lbl') ?? shell.querySelector('#tracker-btn span:last-child');
@@ -89,5 +82,5 @@ if (shell) {
   }
   (window as ShellTextWindow).__bb2ShellText?.translate(shell);
   measureHeader(shell);
-  showSavedProgress(shell, edition);
+  showSavedProgress(shell);
 }

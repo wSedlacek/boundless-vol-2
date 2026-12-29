@@ -1,20 +1,21 @@
 import { esc } from '../assets';
-import { stageAnchorId, routeAnchorId, bossAnchorId, staticAnchorId } from '../vol3-anchors';
-import { vol3ChapterCap } from '../vol3-walkthrough';
-import type { Vol3Act1ChapterSpec } from '../vol3-walkthrough';
-import { buildChapterTimeline, chapterStops } from '../vol3-timeline';
+import { stageAnchorId, routeAnchorId, bossAnchorId, staticAnchorId } from '../unwritten-anchors';
+import { unwrittenChapterCap } from '../unwritten-walkthrough';
+import type { UnwrittenAct1ChapterSpec } from '../unwritten-walkthrough';
+import { buildChapterTimeline, chapterStops } from '../unwritten-timeline';
 import { gymBadges } from '../../generated/meta.json';
-import { VOL3_ACT3_CHAPTER_BY_ID, loadAct3ZoneChunk } from '../vol3-act3';
-import type { Vol3Act3ChapterSpec } from '../vol3-act3';
-import { VOL3_SINNOH_CHAPTER } from '../vol3-sinnoh';
+import { UNWRITTEN_ACT3_CHAPTER_BY_ID, loadAct3ZoneChunk } from '../unwritten-act3';
+import type { UnwrittenAct3ChapterSpec } from '../unwritten-act3';
+import { KANTO_CHAPTER_BY_ID } from '../unwritten-kanto';
+import { SINNOH_CHAPTER_BY_ID } from '../unwritten-sinnoh';
 import type { GuideSection } from './sections';
-import { VOL3_HILBERT_CHAPTERS } from '../vol3-walkthrough';
+import { UNWRITTEN_HILBERT_CHAPTERS } from '../unwritten-walkthrough';
 import { ACT_ONE_BADGES } from '../act-one-index';
 import { renderChapterPlate } from './editorial-chapters';
 import type { Difficulty } from '../types';
 
 function chapterPlate(
-  ch: Vol3Act1ChapterSpec | Vol3Act3ChapterSpec,
+  ch: UnwrittenAct1ChapterSpec | UnwrittenAct3ChapterSpec,
   index: number,
   stops: Parameters<typeof renderChapterPlate>[0]['stops'],
   diff: Difficulty,
@@ -30,11 +31,13 @@ function chapterPlate(
     volumeLabel:
       'editorial' in ch
         ? ch.editorial.volumeLabel
-        : ch.id === 'v3-sinnoh'
-          ? 'SINNOH · PLATINUM'
-          : index === 0
-            ? 'UNOVA · ACT III'
-            : 'JOHTO · ACT III',
+        : ch.id.startsWith('v3-kanto-')
+          ? 'KANTO · POST GAME'
+          : ch.id.startsWith('v3-sinnoh-')
+            ? 'SINNOH · PLATINUM'
+            : index === 0
+              ? 'UNOVA · ACT III'
+              : 'JOHTO · ACT III',
     eagerArt: index === 0,
     kickerText: `${ch.numberLabel} · ${ch.regionKicker}`,
     capRaw:
@@ -54,9 +57,9 @@ function chapterPlate(
   });
 }
 
-export function chapterContent(ch: Vol3Act1ChapterSpec, index: number) {
+export function chapterContent(ch: UnwrittenAct1ChapterSpec, index: number) {
   const timeline = buildChapterTimeline(ch);
-  const chapterCap = vol3ChapterCap(ch);
+  const chapterCap = unwrittenChapterCap(ch);
   const blocks = timeline.map((item) => {
     switch (item.kind) {
       case 'stage':
@@ -94,10 +97,18 @@ export function chapterContent(ch: Vol3Act1ChapterSpec, index: number) {
 
 export function walkthroughContent(section: GuideSection) {
   if (section.act === 'act1') {
-    const ch = VOL3_HILBERT_CHAPTERS[section.index];
+    const ch = UNWRITTEN_HILBERT_CHAPTERS[section.index];
     return ch && chapterContent(ch, section.index);
   }
-  const ch = section.act === 'sinnoh' ? VOL3_SINNOH_CHAPTER : VOL3_ACT3_CHAPTER_BY_ID.get(section.id);
+  const chapterLookup = {
+    kanto: KANTO_CHAPTER_BY_ID,
+    sinnoh: SINNOH_CHAPTER_BY_ID,
+    act3: UNWRITTEN_ACT3_CHAPTER_BY_ID,
+  } as const;
+  const ch =
+    section.act === 'kanto' || section.act === 'sinnoh' || section.act === 'act3'
+      ? chapterLookup[section.act].get(section.id)
+      : undefined;
   if (!ch) {
     return;
   }
@@ -137,6 +148,6 @@ export function walkthroughContent(section: GuideSection) {
     ch,
     blocks,
     plate: (diff: Difficulty) => chapterPlate(ch, section.index, stops, diff),
-    loadZones: section.act === 'sinnoh' ? undefined : () => loadAct3ZoneChunk(ch.id),
+    loadZones: section.act === 'sinnoh' || section.act === 'kanto' ? undefined : () => loadAct3ZoneChunk(ch.id),
   };
 }

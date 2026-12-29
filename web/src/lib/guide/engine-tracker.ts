@@ -3,8 +3,8 @@ import { syncActionPillLabel } from '../components/guide/action-pill';
 import { downloadBlob } from '../download';
 import { modalTabs, trackerAction } from '../components/guide/modal-controls';
 import { badgeCaseHtml, badgeProgress, setBadgeEarned } from '../components/guide/badges';
-import { VOL3_CAMPAIGN_KEYS, addCampaignTotals } from './campaign-progress';
-import { VOL3_BOSS_KEY_ALIASES } from '../vol3-sync';
+import { UNWRITTEN_CAMPAIGN_KEYS, addCampaignTotals } from './campaign-progress';
+import { UNWRITTEN_BOSS_KEY_ALIASES } from '../unwritten-sync';
 import { t } from '../i18n';
 import { isHtmlElement, isHtmlInputElement } from '../dom-guards';
 import johtoPickups from '../profile/johto-pickups.json';
@@ -75,7 +75,7 @@ export function syncBadgeBars(): void {
       return;
     }
     const key = 'boss:' + (bar.dataset['badgeBoss'] || '');
-    const alias = VOL3_BOSS_KEY_ALIASES.get(key);
+    const alias = UNWRITTEN_BOSS_KEY_ALIASES.get(key);
     const on = Boolean(TRK[key] || (alias && TRK[alias]));
     setBadgeEarned(bar, on);
   });
@@ -238,7 +238,7 @@ export function _syncTrkRoot(root: GuideDomRoot | null | undefined): void {
   root.querySelectorAll('.trk-cb[data-trk]').forEach((cb) => {
     if (isHtmlInputElement(cb) && cb.dataset['trk']) {
       const k = cb.dataset['trk'];
-      const alias = VOL3_BOSS_KEY_ALIASES.get(k);
+      const alias = UNWRITTEN_BOSS_KEY_ALIASES.get(k);
       applyTrkToEl(cb, isTrk(k) || Boolean(alias && isTrk(alias)));
     }
   });
@@ -305,8 +305,8 @@ export function createTrackerController(ctx: GuideEngineContext): TrackerControl
     guideTotal: number;
   } {
     return computeTrackerStats(TRK, TRK_TOTALS, trackedSpecies, {
-      keys: VOL3_CAMPAIGN_KEYS,
-      active: appState.edition === 'vol3',
+      keys: UNWRITTEN_CAMPAIGN_KEYS,
+      active: appState.edition === 'unwritten',
     });
   }
 
@@ -314,7 +314,7 @@ export function createTrackerController(ctx: GuideEngineContext): TrackerControl
 
   function toggleBossBadge(slug: string): void {
     const key = `boss:${slug}`;
-    const alias = VOL3_BOSS_KEY_ALIASES.get(key);
+    const alias = UNWRITTEN_BOSS_KEY_ALIASES.get(key);
     const earned = !TRK[key];
     if (earned) {
       TRK[key] = 1;
@@ -431,7 +431,7 @@ export function createTrackerController(ctx: GuideEngineContext): TrackerControl
       pb && pb.seenCount > 0
         ? `${pb.seenCount.toLocaleString()} species seen · ${st.caughtForms.toLocaleString()}/${TRK_TOTALS.dexForms.toLocaleString()} Forms · Auto-synced`
         : `${st.caughtForms.toLocaleString()}/${TRK_TOTALS.dexForms.toLocaleString()} Forms tracked · Auto-synced w/ Wild &amp; Legendaries`;
-    const trilogy = appState.edition === 'vol3';
+    const trilogy = appState.edition === 'unwritten';
     const start = trilogy ? 'v3-ch-1' : 'ch-1';
     const goToStart = `closeGuideModal({ animate: false });scrollToMapTarget('${start}')`;
     const cats: TrackerCard[] = [
@@ -726,7 +726,7 @@ export function createTrackerController(ctx: GuideEngineContext): TrackerControl
     document.querySelectorAll('.trk-cb[data-trk]').forEach((cb) => {
       if (isHtmlInputElement(cb) && cb.dataset['trk']) {
         const k = cb.dataset['trk'];
-        const alias = VOL3_BOSS_KEY_ALIASES.get(k);
+        const alias = UNWRITTEN_BOSS_KEY_ALIASES.get(k);
         applyTrkToEl(cb, isTrk(k) || Boolean(alias && isTrk(alias)));
       }
     });
@@ -760,7 +760,7 @@ export function createTrackerController(ctx: GuideEngineContext): TrackerControl
       } else {
         delete TRK[key];
       }
-      const aliasKey = VOL3_BOSS_KEY_ALIASES.get(key);
+      const aliasKey = UNWRITTEN_BOSS_KEY_ALIASES.get(key);
       if (aliasKey) {
         if (on) {
           TRK[aliasKey] = 1;

@@ -1,10 +1,10 @@
-# Vol. III Verified BGM Track Catalog
+# Unwritten Verified BGM Track Catalog
 
-Curated track IDs verified against `boundless_black2.nds`, Pokémon Black (`3020..3046`), Heartfelt Gold (`3047..3225`), and Pokémon Platinum (`3368..3586`, see `compat/boundless-vol3/src/vol3_jukebox.h` and `shared/jukebox_catalog.h`).
+Curated track IDs verified against `boundless_black2.nds`, Pokémon Black (`3020..3046`), Heartfelt Gold (`3047..3225`), and Pokémon Platinum (`3368..3586`, see `compat/unwritten/src/unwritten_jukebox.h` and `shared/jukebox_catalog.h`).
 
 ---
 
-## Tier 1 — Always Available in Every Vol. III Build (`0..3046`)
+## Tier 1 — Always Available in Every Unwritten Build (`0..3046`)
 
 ### Character Motifs
 | ID | SDAT Symbol | Character / Role | Notes |
@@ -62,7 +62,7 @@ Curated track IDs verified against `boundless_black2.nds`, Pokémon Black (`3020
 | `2430` | `SEQ_MUSIC_DRAGONS_DEN` | Dragon's Den zone & shrine | Distinct from `2454` Mt. Mortar |
 | `2438` | `SEQ_MUSIC_JOHTO_GYM` | Gen 2 / Kanto Gym interior fallback | **Use instead of `2462` Route 27 for Gyms** |
 
-### Battle Themes (For `VOL3_ACT3_BATTLE_BGM`, Never Dialogue)
+### Battle Themes (For `UNWRITTEN_ACT3_BATTLE_BGM`, Never Dialogue)
 | ID | SDAT Symbol / Name | Use For |
 | ---: | --- | --- |
 | `2443` | `SEQ_MUSIC_JOHTO_TRAINER` | Standard Johto trainers |
@@ -95,7 +95,7 @@ Only use when Heartfelt Gold audio is guaranteed (`connected=True`), or pair wit
 
 ## Tier 3 — Platinum / Sinnoh Tracks (`3368..3586`, `sinnoh*.py`)
 
-Runtime check: `sinnoh_audio_ready()` in `compat/boundless-vol3/src/vol3_campaign.c`.
+Runtime check: `sinnoh_audio_ready()` in `compat/unwritten/src/unwritten_campaign.c`.
 
 | ID | Name | Best Use in Sinnoh Cutscenes |
 | ---: | --- | --- |
@@ -106,6 +106,6 @@ Runtime check: `sinnoh_audio_ready()` in `compat/boundless-vol3/src/vol3_campaig
 | `3554` | Distortion World | Giratina / Distortion World events |
 | `3444` | Old Chateau | Spooky / Rotom / Darkrai beats |
 | `3452` | Rowan's Lab | Professor Rowan briefings |
-| `3488` | Rival Barry (battle) | Barry battle (auto-mapped by class `103` in `vol3_campaign.c`) |
-| `3484` / `3498` / `3487` | Cyrus / Commander / Galactic (battle) | Auto-mapped by class in `vol3_campaign.c` |
-| `3486` | Cynthia (battle) | Auto-mapped by class `215` in `vol3_campaign.c` |
+| `3488` | Rival Barry (battle) | Barry battle (auto-mapped by class `103` in `unwritten_campaign.c`) |
+| `3484` / `3498` / `3487` | Cyrus / Commander / Galactic (battle) | Auto-mapped by class in `unwritten_campaign.c` |
+| `3486` | Cynthia (battle) | Auto-mapped by class `215` in `unwritten_campaign.c` |

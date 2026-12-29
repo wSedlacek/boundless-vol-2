@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Emit `build/handoff.json` — the formal NDS-to-3DS build contract in boundless-vol-2.
+"""Emit `build/handoff.json` — the formal NDS-to-3DS build contract in pokemon-unwritten.
 
-Records every built clean NDS ROM variant (`vol1`, `vol2`),
+Records the built clean Vol. I NDS ROM (`vol1`),
 its SHA-256/SHA-1, any generated `.xdelta` patch chain, and exact ARM9 + modified
 overlay executable hashes (matching `tools/port/cia_inputs.py` byte-for-byte).
 
@@ -255,9 +255,8 @@ def build_handoff(vanilla_rom: Path | None = None) -> dict:
     base_ver = _detect_base_version()
     b2_rom = vanilla_rom if (vanilla_rom and vanilla_rom.is_file()) else find_vanilla_black2()
 
-    # Locate built ROMs
+    # Locate built Vol. I ROM
     enh_rom = _find_first(("build/nds/bb2_vol1.nds", "roms/boundless_black2_vol1.nds"))
-    vol2_rom = _find_first(("build/nds/bb2_vol2.nds",))
 
     def _fresh_patch(patch_path: Path | None, *roms: Path | None) -> Path | None:
         if patch_path is None:
@@ -272,10 +271,8 @@ def build_handoff(vanilla_rom: Path | None = None) -> dict:
         _find_first((f"build/release/boundless-black-2-v{base_ver}-vol1-from-black2.xdelta",)),
         enh_rom,
     )
-    xdelta_vol2 = _fresh_patch(_find_first(("build/release/boundless-black2-vol2.xdelta",)), enh_rom, vol2_rom)
 
     enh_info = cached_hashes(enh_rom, cache) if enh_rom else None
-    vol2_info = cached_hashes(vol2_rom, cache) if vol2_rom else None
 
     def _stage(stage_id: str, patch_path: Path, in_sha: str, out_sha: str) -> dict:
         pinfo = cached_hashes(patch_path, cache)
@@ -338,41 +335,12 @@ def build_handoff(vanilla_rom: Path | None = None) -> dict:
             patches_complete=bool(patches),
         )
 
-    if vol2_rom and vol2_info:
-        patches = []
-        complete = False
-        if xdelta_base_from_b2 and xdelta_vol2 and enh_info:
-            patches = [
-                _stage(
-                    f"boundless-b2-v{base_ver}-enhanced-base",
-                    xdelta_base_from_b2,
-                    CLEAN_B2_SHA256,
-                    str(enh_info["sha256"]),
-                ),
-                _stage(
-                    "boundless-b2-vol2",
-                    xdelta_vol2,
-                    str(enh_info["sha256"]),
-                    str(vol2_info["sha256"]),
-                ),
-            ]
-            complete = True
-        variants["vol2"] = _variant_entry(
-            variant_key="vol2",
-            content_version=f"{base_ver}-vol2",
-            title_long="Boundless Black Vol. II",
-            rom_path=vol2_rom,
-            rom_info=vol2_info,
-            patches=patches,
-            patches_complete=complete,
-        )
-
     _save_cache(cache)
 
-    default_variant = "vol2" if "vol2" in variants else ("vol1" if "vol1" in variants else None)
+    default_variant = "vol1" if "vol1" in variants else None
     return {
         "schema_version": HANDOFF_SCHEMA,
-        "producer": "boundless-vol-2",
+        "producer": "pokemon-unwritten",
         "repo_root": str(ROOT.resolve()),
         "generated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "git": _git_info(),

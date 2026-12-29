@@ -1,25 +1,22 @@
 import type { StoryMilestone } from './save-flags';
 import { STORY_MILESTONES, hasDefeatedRed } from './save-flags';
 import type { GuideEdition } from './state.svelte';
-import type { Vol3SaveSummary } from './profile/save-parser';
+import type { UnwrittenSaveSummary } from './profile/save-parser';
 import { ACT_ONE_STORY_CHAPTERS } from './act-one-index';
 import { ACT_THREE_CHAPTERS } from './act-three-index';
-import { ACT3_MAINLAND_BADGE_BITS, VOL3_WORK_CAMPAIGN_STAGE } from './vol3-sync';
+import { ACT3_MAINLAND_BADGE_BITS, UNWRITTEN_WORK_CAMPAIGN_STAGE } from './unwritten-sync';
 
 export function campaignStory(
   context: Parameters<StoryMilestone['isDone']>[0],
-  edition: GuideEdition,
+  _edition: GuideEdition,
   badges: readonly { earned: boolean }[],
-  save: Pick<Vol3SaveSummary, 'era' | 'bw1Completed' | 'irisCleared' | 'campaignStage'> | null | undefined,
+  save: Pick<UnwrittenSaveSummary, 'era' | 'bw1Completed' | 'irisCleared' | 'campaignStage'> | null | undefined,
   tracker: Readonly<Record<string, number | boolean>>,
 ) {
   const later = STORY_MILESTONES.map(({ isDone, ...entry }) => ({ ...entry, done: isDone(context) }));
-  if (edition === 'vol2') {
-    return later;
-  }
   const iris = Boolean(save?.irisCleared || context.firstLeague || tracker['boss:iris']);
   const act1Done = Boolean(save?.bw1Completed || tracker['boss:bw1_climax_ghetsis']);
-  const stage = Math.max(save?.campaignStage ?? 0, Number(context.workVars[VOL3_WORK_CAMPAIGN_STAGE] ?? 0));
+  const stage = Math.max(save?.campaignStage ?? 0, Number(context.workVars[UNWRITTEN_WORK_CAMPAIGN_STAGE] ?? 0));
   const act1Story = ACT_ONE_STORY_CHAPTERS.map((ch, index) => ({
     id: ch.id,
     anchor: ch.id,

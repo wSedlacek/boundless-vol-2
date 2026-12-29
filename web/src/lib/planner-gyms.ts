@@ -1,22 +1,22 @@
-import { guideData } from './vol3-guide-data';
+import { guideData } from './unwritten-guide-data';
 import campaign from '../../../research/snapshots/campaign_snapshot.json';
 import type { GuideEdition } from './state.svelte';
 import type { Starter } from './types';
-import { LEVEL_CAP_ROWS, VOL3_ACT2_LEVEL_CAP_ROWS, VOL3_BW1_LEVEL_CAP_ROWS } from './level-caps-data';
-import { trilogyMethods } from './vol3-lookup';
-import { bossAnchorId } from './vol3-anchors';
-import { dreamyardGift, DREAMYARD_GIFT } from './vol3-starters';
-import { buildChapterTimeline } from './vol3-timeline';
+import { UNWRITTEN_ACT2_LEVEL_CAP_ROWS, UNWRITTEN_BW1_LEVEL_CAP_ROWS } from './level-caps-data';
+import { trilogyMethods } from './unwritten-lookup';
+import { bossAnchorId } from './unwritten-anchors';
+import { dreamyardGift, DREAMYARD_GIFT } from './unwritten-starters';
+import { buildChapterTimeline } from './unwritten-timeline';
 import {
-  VOL3_HILBERT_CHAPTERS,
-  VOL3_JOHTO_ROUTES,
-  VOL3_PLANNER_AREAS,
-  cleanVol3DisplayName,
-  getVol3BossEditorial,
-  getVol3SpeciesMeta,
-  vol3MethodUnlockPhase,
-} from './vol3-walkthrough';
-import type { Vol3Bw1Route, Vol3EncounterEntry } from './vol3-walkthrough';
+  UNWRITTEN_HILBERT_CHAPTERS,
+  UNWRITTEN_JOHTO_ROUTES,
+  UNWRITTEN_PLANNER_AREAS,
+  cleanUnwrittenDisplayName,
+  getUnwrittenBossEditorial,
+  getUnwrittenSpeciesMeta,
+  unwrittenMethodUnlockPhase,
+} from './unwritten-walkthrough';
+import type { UnwrittenBw1Route, UnwrittenEncounterEntry } from './unwritten-walkthrough';
 
 export const seasons = ['spring', 'summer', 'autumn', 'winter'];
 type BaseGym = (typeof campaign.gyms)[number];
@@ -57,8 +57,8 @@ const recruits: Record<string, string[]> = {
 
 function openingGyms(starter: Starter) {
   const gyms: PlannerGym[] = [];
-  const routes: Vol3Bw1Route[] = [];
-  for (const [chapterIndex, ch] of VOL3_HILBERT_CHAPTERS.entries()) {
+  const routes: UnwrittenBw1Route[] = [];
+  for (const [chapterIndex, ch] of UNWRITTEN_HILBERT_CHAPTERS.entries()) {
     for (const item of buildChapterTimeline(ch)) {
       if (item.kind === 'route') {
         routes.push(item.route);
@@ -68,7 +68,7 @@ function openingGyms(starter: Starter) {
         continue;
       }
       const boss = item.boss;
-      const meta = getVol3BossEditorial(boss.id);
+      const meta = getUnwrittenBossEditorial(boss.id);
       if (!meta) {
         continue;
       }
@@ -90,13 +90,13 @@ function openingGyms(starter: Starter) {
         answers.push({ recruit, species, area, method, ability: '', seasons, level });
       }
       for (const route of routes) {
-        const area = cleanVol3DisplayName(route.name);
+        const area = cleanUnwrittenDisplayName(route.name);
         // Fennel gives Cut after the first badge. The monkey gift is outside the ruins.
         if (chapterIndex === 0 && area === 'Dreamyard') {
           continue;
         }
         for (const [method, entries] of Object.entries(route.methods)) {
-          if (vol3MethodUnlockPhase(method, chapterIndex) !== 'now') {
+          if (unwrittenMethodUnlockPhase(method, chapterIndex) !== 'now') {
             continue;
           }
           for (const slot of entries) {
@@ -121,7 +121,7 @@ function openingGyms(starter: Starter) {
           add(species, 'Dreamyard', method, gift.level);
         }
       }
-      for (const source of VOL3_HILBERT_CHAPTERS.flatMap((c) => c.statics)) {
+      for (const source of UNWRITTEN_HILBERT_CHAPTERS.flatMap((c) => c.statics)) {
         if (!source.requiresBw1Clear && source.minBadges <= boss.split) {
           add(source.species, source.location, 'Static', source.level);
         }
@@ -140,7 +140,7 @@ function openingGyms(starter: Starter) {
   return gyms;
 }
 
-function chance(pool: readonly Vol3EncounterEntry[], answers: Answer[], season: string) {
+function chance(pool: readonly UnwrittenEncounterEntry[], answers: Answer[], season: string) {
   let percent = 0;
   for (const slot of pool) {
     const candidates = answers.filter(
@@ -152,7 +152,7 @@ function chance(pool: readonly Vol3EncounterEntry[], answers: Answer[], season: 
     if (!candidates.length) {
       continue;
     }
-    const abilities = getVol3SpeciesMeta(slot.species)?.abilities;
+    const abilities = getUnwrittenSpeciesMeta(slot.species)?.abilities;
     for (const index of [0, 1]) {
       const ability = abilities?.[index] || abilities?.[0];
       if (candidates.some((a) => !a.ability || a.ability === ability)) {
@@ -167,7 +167,7 @@ const methodsByName: Record<string, string> = { grass: 'Grass', 'dark grass': 'D
 function laterGyms() {
   const active = new Map<string, NonNullable<ReturnType<typeof trilogyMethods.get>>>();
   return campaign.gyms.slice(0, 8).map((gym): PlannerGym => {
-    for (const area of VOL3_PLANNER_AREAS) {
+    for (const area of UNWRITTEN_PLANNER_AREAS) {
       const methods = trilogyMethods.get(area.encId);
       if (area.gym === gym.id && methods) {
         active.set(area.name, methods);
@@ -221,7 +221,7 @@ function johtoGyms() {
   return guideData.johtoAnswers.map(({ gym, cap, species }, index): PlannerGym => {
     const answers: Answer[] = [];
     const rolls: Record<string, number> = {};
-    for (const route of VOL3_JOHTO_ROUTES.filter((r) => r.split <= index + 1)) {
+    for (const route of UNWRITTEN_JOHTO_ROUTES.filter((r) => r.split <= index + 1)) {
       // One encounter covers every floor of a cave.
       const area = route.name.replace(/ \(.*$/, '').replace(/ (?:B?\dF|Main|Deep|Outside|Inside|North|South)$/, '');
       let share = 0;
@@ -253,25 +253,17 @@ function johtoGyms() {
   });
 }
 
-export function plannerGyms(edition: GuideEdition, starter: Starter): PlannerGym[] {
-  return edition === 'vol3' ? [...openingGyms(starter), ...laterGyms(), ...johtoGyms()] : campaign.gyms;
+export function plannerGyms(_edition: GuideEdition, starter: Starter): PlannerGym[] {
+  return [...openingGyms(starter), ...laterGyms(), ...johtoGyms()];
 }
 
-export function plannerGymIndex(edition: GuideEdition, capIndex: number) {
-  if (edition === 'vol2') {
-    const row = LEVEL_CAP_ROWS[capIndex];
-    const johto = row?.id.match(/^j-([0-7])$/);
-    if (johto) {
-      return 8 + Number(johto[1]);
-    }
-    return row?.region === 'Unova' ? Math.min(capIndex, 7) : 15;
-  }
-  const actTwo = capIndex - VOL3_BW1_LEVEL_CAP_ROWS.length;
+export function plannerGymIndex(_edition: GuideEdition, capIndex: number) {
+  const actTwo = capIndex - UNWRITTEN_BW1_LEVEL_CAP_ROWS.length;
   if (capIndex >= 0 && actTwo < 0) {
     return Math.min(capIndex, 7);
   }
   // Act II ends with the League. Act III opens with the eastern Unova prologue.
-  const actThree = actTwo - VOL3_ACT2_LEVEL_CAP_ROWS.length;
+  const actThree = actTwo - UNWRITTEN_ACT2_LEVEL_CAP_ROWS.length;
   if (actTwo >= 0 && actThree < 0) {
     return 8 + Math.min(actTwo, 7);
   }

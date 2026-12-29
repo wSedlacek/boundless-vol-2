@@ -28,7 +28,7 @@ from tools.workspace import search_roots, sha256_file
 
 MANIFEST_PATH = 'patches/nds/manifest.json'
 HTTP_HEADERS = {
-    'User-Agent': 'boundless-vol-2/update_patches',
+    'User-Agent': 'pokemon-unwritten/update_patches',
     'Accept': 'application/vnd.github+json',
 }
 

@@ -23,7 +23,7 @@
   // Exact binary-verified level caps across all 3 layers (nds/payload/difficulty_rules.c):
   // - Base BB2 v1.1.0 & Vol. I: identical Base Unova caps [15,21,28,34,38,45,53,58,74,74] (no Edge EXP),
   //   then cap lifts (uncapped) post-Unova Champion.
-  // - Vol. II: reshaped 16-badge Edge EXP curve [13..62] -> Johto [66..80, 87, 90, 95].
+  // - Unwritten: reshaped 16-badge Edge EXP curve [13..62] -> Johto [66..80, 87, 90, 95].
   const baseUnovaCaps = [15, 21, 28, 34, 38, 45, 53, 58, 74, 74] as const;
 
   const baseLevelPath = baseUnovaCaps
@@ -58,7 +58,7 @@
   const arbok = required(data.examples.find((entry) => entry.name === 'Arbok'));
   const builds = [
     { name: 'Black 2', kit: arbok.before },
-    { name: 'Vol. II', kit: arbok.after },
+    { name: 'Unwritten', kit: arbok.after },
   ];
   const toneBarClass: Record<'muted' | 'amber' | 'sky' | 'emerald', string> = {
     muted: 'bg-muted-foreground/45',
@@ -69,13 +69,13 @@
 </script>
 
 <div class="charts-grid grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
-  <!-- Chart 1: Move & TM Layer Progression (Retail -> Base -> Vol. I -> Vol. II) -->
+  <!-- Chart 1: Move & TM Layer Progression (Retail -> Base -> Vol. I -> Unwritten) -->
   <figure class="chart-card rounded-[8px] border border-border bg-[var(--card)] p-4 sm:p-5 m-0 flex flex-col">
     <div class="flex flex-col gap-3.5 flex-1">
       <header class="flex items-start justify-between gap-3 flex-wrap">
         <div>
           <div class="font-mono text-[10px] font-bold tracking-[0.12em] uppercase text-[var(--info-fg)]">
-            Base v1.1.0 · Vol. I · Vol. II
+            Base v1.1.0 · Vol. I · Unwritten
           </div>
           <h3 class="m-0 mt-0.5 text-[15px] font-bold text-foreground tracking-tight">
             Where Moves &amp; TMs Actually Come From
@@ -112,7 +112,7 @@
     </div>
 
     <figcaption class="m-0 mt-4 pt-3 border-t border-border/80 text-[11.5px] leading-relaxed text-muted-foreground">
-      Base and Vol. I share the same 758 moves and 194 TMs. The same Pokémon can learn them in both editions. Vol. II
+      Base and Vol. I share the same 758 moves and 194 TMs. The same Pokémon can learn them in both editions. Unwritten
       adds 63 distinct moves across 64 slots and five TMs (TM195–TM199) from Definitive Edition. It also changes how 301
       moves work and adds 1,081 new combinations of Pokémon and TMs.
     </figcaption>
@@ -136,12 +136,12 @@
     <p class="m-0 text-sm leading-relaxed text-muted-foreground">{story('arbok')}</p>
     <div class="mt-auto grid gap-2 border-t border-border pt-3 text-xs">
       <strong>{story('band')}</strong>
-      {#each [{ label: story('original'), count: band.before }, { label: 'Vol. II', count: band.after }] as row (row.label)}
+      {#each [{ label: story('original'), count: band.before }, { label: 'Unwritten', count: band.after }] as row (row.label)}
         <div class="grid grid-cols-[4rem_1fr_2rem] items-center gap-2 font-mono tabular-nums">
           {row.label}
           <div class="rounded-sm bg-muted">
             <div
-              class={['h-2 rounded-sm', row.label === 'Vol. II' ? 'bg-[var(--success-fg)]' : 'bg-muted-foreground']}
+              class={['h-2 rounded-sm', row.label === 'Unwritten' ? 'bg-[var(--success-fg)]' : 'bg-muted-foreground']}
               style:width={(100 * row.count) / Math.max(band.before, band.after) + '%'}
             ></div>
           </div>
@@ -151,7 +151,7 @@
     </div>
   </figure>
 
-  <!-- Chart 3: Full-Width 16-Badge Level Cap & EV Comparison across Base, Vol. I & Vol. II -->
+  <!-- Chart 3: Full-Width 16-Badge Level Cap & EV Comparison across Base, Vol. I & Pokémon Unwritten -->
   <figure
     id="features-badges"
     class="chart-card scroll-mt-[calc(var(--topbar-h)+60px)] lg:col-span-2 rounded-[8px] border border-border bg-[var(--card)] p-4 sm:p-5 m-0 flex flex-col"
@@ -160,7 +160,7 @@
       <header class="flex items-start justify-between gap-3 flex-wrap">
         <div>
           <div class="font-mono text-[10px] font-bold tracking-[0.12em] uppercase text-[var(--milestone-fg)]">
-            Base v1.1.0 · Vol. I · Vol. II · 16 Badges + Red
+            Base v1.1.0 · Vol. I · Unwritten · Unova &amp; Johto Curve
           </div>
           <h3 class="m-0 mt-0.5 text-[15px] font-bold text-foreground tracking-tight grid">
             <span
@@ -220,8 +220,8 @@
           class="w-full min-w-[540px] h-auto block"
           role="img"
           aria-label={curveTab === 'levels'
-            ? 'Level cap curve comparing Base BB2 v1.1.0 and Vol. I (identical Unova caps 15 to 74 with no Edge EXP, then uncapped in Johto) against Vol. II (Edge EXP caps 13 to 62 then Johto 66 to 95)'
-            : 'Boss EV scaling comparing Base BB2 v1.1.0 and Vol. I (508 EVs on Unova Challenge Gyms and Iris, 0 on Ghetsis and Johto Gyms/Lance, 508 on Red) against Vol. II Normal and Challenge modes'}
+            ? 'Level cap curve comparing Base BB2 v1.1.0 and Vol. I (identical Unova caps 15 to 74 with no Edge EXP, then uncapped in Johto) against Unwritten (Edge EXP caps 13 to 62 then Johto 66 to 95)'
+            : 'Boss EV scaling comparing Base BB2 v1.1.0 and Vol. I (508 EVs on Unova Challenge Gyms and Iris, 0 on Ghetsis and Johto Gyms/Lance, 508 on Red) against Unwritten Normal and Challenge modes'}
         >
           <!-- Region & Dynamic Act II Shading (labels live cleanly above padT so curves never collide) -->
           {#if johtoStart >= 0}
@@ -305,7 +305,7 @@
               </text>
             {/each}
 
-            <!-- Vol. II shaded area + line -->
+            <!-- Unwritten shaded area + line -->
             <path d={vol2LevelArea} fill="color-mix(in oklch, var(--success-fg) 12%, transparent)" />
             <!-- Base BB2 v1.1.0 & Vol. I shared Unova hard caps (sky + amber dashed overlay) -->
             <path d={baseLevelPath} fill="none" stroke="var(--info-fg)" stroke-width="2.2" />
@@ -316,7 +316,7 @@
               stroke-width="2.2"
               stroke-dasharray="6 4"
             />
-            <!-- Vol. II full Edge EXP curve (emerald) -->
+            <!-- Unwritten full Edge EXP curve (emerald) -->
             <path d={vol2LevelPath} fill="none" stroke="var(--success-fg)" stroke-width="2.6" />
 
             {#each stops as stop, i (stop.name)}
@@ -417,9 +417,9 @@
               stroke-dasharray="3 4"
               opacity="0.85"
             />
-            <!-- Vol. II Normal -->
+            <!-- Unwritten Normal -->
             <path d={evPath('normalEv')} fill="none" stroke="var(--info-fg)" stroke-width="2.2" />
-            <!-- Vol. II Challenge -->
+            <!-- Unwritten Challenge -->
             <path d={evPath('challengeEv')} fill="none" stroke="var(--success-fg)" stroke-width="2.6" />
 
             {#each stops as stop, i (stop.name)}
@@ -462,7 +462,7 @@
             (no Edge EXP)
           </span>
           <span class="inline-flex items-center gap-1">
-            <i class="inline-block w-3.5 border-t-2 border-[var(--success-fg)]"></i>Vol. II (Edge EXP)
+            <i class="inline-block w-3.5 border-t-2 border-[var(--success-fg)]"></i>Unwritten (Edge EXP)
           </span>
         </span>
       </div>
@@ -485,10 +485,10 @@
             <i class="inline-block w-3.5 border-t-2 border-dotted border-muted-foreground"></i>Base &amp; Vol. I Normal
           </span>
           <span class="inline-flex items-center gap-1">
-            <i class="inline-block w-3.5 border-t-2 border-[var(--info-fg)]"></i>Vol. II Normal
+            <i class="inline-block w-3.5 border-t-2 border-[var(--info-fg)]"></i>Unwritten Normal
           </span>
           <span class="inline-flex items-center gap-1">
-            <i class="inline-block w-3.5 border-t-2 border-[var(--success-fg)]"></i>Vol. II Challenge
+            <i class="inline-block w-3.5 border-t-2 border-[var(--success-fg)]"></i>Unwritten Challenge
           </span>
         </span>
       </div>

@@ -533,10 +533,10 @@ export const PHRASE_DICT: Record<string, LangRow> = {
     ja: 'ROM検証済 · BB2パッチを追加',
   },
   'level 1 · main vol. ii (no 3d backgrounds)': {
-    fr: 'Niveau 1 · Vol. II principal (Sans fonds 3D)',
-    it: 'Livello 1 · Vol. II principale (Senza sfondi 3D)',
-    es: 'Nivel 1 · Vol. II principal (Sin fondos 3D)',
-    ja: 'レベル1 · メインVol. II (3D背景なし)',
+    fr: 'Niveau 1 · Unwritten principal (Sans fonds 3D)',
+    it: 'Livello 1 · Unwritten principale (Senza sfondi 3D)',
+    es: 'Nivel 1 · Unwritten principal (Sin fondos 3D)',
+    ja: 'レベル1 · メインUnwritten (3D背景なし)',
   },
   'level 2 · full build + 3d backgrounds': {
     fr: 'Niveau 2 · Version complète + Fonds 3D',
@@ -624,7 +624,12 @@ export const PHRASE_DICT: Record<string, LangRow> = {
     es: 'Parche BB2 v1.1.0',
     ja: 'BB2 v1.1.0 パッチ',
   },
-  '+ vol. ii delta': { fr: '+ Delta Vol. II', it: '+ Delta Vol. II', es: '+ Delta Vol. II', ja: '+ Vol. II差分' },
+  '+ vol. ii delta': {
+    fr: '+ Delta Unwritten',
+    it: '+ Delta Unwritten',
+    es: '+ Delta Unwritten',
+    ja: '+ Unwritten差分',
+  },
   'no-3d build': { fr: 'Build sans 3D', it: 'Build senza 3D', es: 'Build sin 3D', ja: '3Dなしビルド' },
   '3-way merge delta': {
     fr: 'Delta fusion 3 voies',
@@ -633,10 +638,10 @@ export const PHRASE_DICT: Record<string, LangRow> = {
     ja: '3ウェイ統合差分',
   },
   'full vol. ii + 3d bgs': {
-    fr: 'Vol. II complet + Fonds 3D',
-    it: 'Vol. II completo + Sfondi 3D',
-    es: 'Vol. II completo + Fondos 3D',
-    ja: '完全版Vol. II + 3D背景',
+    fr: 'Unwritten complet + Fonds 3D',
+    it: 'Unwritten completo + Sfondi 3D',
+    es: 'Unwritten completo + Fondos 3D',
+    ja: '完全版Unwritten + 3D背景',
   },
   'use custom local patch →': {
     fr: 'Utiliser un patch local →',
@@ -1356,10 +1361,10 @@ export function translatePattern(raw: string, lang: NonEnGuideLang): string | nu
     const count = m[1];
 
     return {
-      fr: `Les ${count} règles du Vol. II`,
-      it: `Le ${count} regole del Vol. II`,
-      es: `Las ${count} reglas del Vol. II`,
-      ja: `Vol. IIの設計を支える${count}のルール`,
+      fr: `Les ${count} règles du Unwritten`,
+      it: `Le ${count} regole del Unwritten`,
+      es: `Las ${count} reglas del Unwritten`,
+      ja: `Unwrittenの設計を支える${count}のルール`,
     }[lang];
   }
 

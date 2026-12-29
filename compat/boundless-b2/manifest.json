@@ -1,9 +1,9 @@
 {
   "id": "boundless-b2",
-  "version": "1.1.0-vol2",
-  "content_versions": ["1.1.0-vol1", "1.1.0-vol2"],
+  "version": "1.1.0-vol1",
+  "content_versions": ["1.1.0-vol1"],
   "game": "black2",
-  "description": "Isolated native compatibility package for Pokemon Boundless Black 2 v1.1.0 Vol. I + Vol. II",
+  "description": "Isolated native compatibility package for Pokemon Boundless Black 2 v1.1.0 Vol. I",
   "patches": [
     "patches/0001-port-card-and-compat-init.patch",
     "patches/0002-arm9-sdat-arc-billboard-area.patch",

@@ -160,7 +160,7 @@ class ReleaseSafetyTests(unittest.TestCase):
             standard = patcher / "standard"
             standard.mkdir(parents=True)
             manifest = {"schemaVersion": 1, "baseUrl": "", "updatedAt": "now", "releases": []}
-            for volume in (1, 2):
+            for volume in (1,):
                 for platform in ("nds-rom", "3ds-cia"):
                     data = f"{volume}-{platform}".encode()
                     digest = hashlib.sha256(data).hexdigest()
@@ -216,7 +216,7 @@ class ReleaseSafetyTests(unittest.TestCase):
         base = hashed((b"nds/a.c", b"1"), (b"web/src/a.ts", b"1"))
         self.assertEqual(base, hashed((b"nds/a.c", b"1"), (b"web/src/a.ts", b"2"), (b"docs/new.md", b"1")))
         for path in (b"nds/a.c", b"tools/release_cia.py", b"data/guide/x.bin", b"NOTICE.md", b"brand_new/x",
-                     b"web/src/lib/vol3-parties.json"):
+                     b"web/src/lib/unwritten-parties.json"):
             self.assertNotEqual(hashed((path, b"1")), hashed((path, b"2")), path)
 
     def test_web_release_refuses_and_strips_local_build_settings(self):

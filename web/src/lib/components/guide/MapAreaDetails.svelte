@@ -59,7 +59,7 @@
         <div
           data-encounter-zone={entry.zid}
           {@attach reuse(tab === 'wild' ? entry.encounters : entry.trainers, location)}
-          {@attach (node) => attachGuideSections(node, appState.edition === 'vol3')}
+          {@attach (node) => attachGuideSections(node, appState.edition === 'unwritten')}
         ></div>
       {/key}
     {/if}

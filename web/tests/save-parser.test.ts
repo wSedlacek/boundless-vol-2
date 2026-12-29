@@ -16,7 +16,7 @@ import {
   NAT_NAMES,
   PK5_PERMS,
   RAW_SAVE_SIZE,
-  VOL3_SAVE_SIZE,
+  UNWRITTEN_SAVE_SIZE,
   SaveParseError,
   TYPE_NAMES,
   acquireCameraStream,
@@ -145,8 +145,31 @@ function encodeSyntheticPk5(spec: SyntheticMonSpec): Uint8Array {
   return out;
 }
 
+function sealSyntheticUnwrittenSave(buf: Uint8Array): Uint8Array {
+  const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  dv.setBigUint64(0x8_00_00 + 28, 2n, true);
+  dv.setUint32(0x3_62_b4, 9, true);
+  buf.set(mainDigest(buf, 0), 0x8_00_00 + 52);
+  buf.set(slotDigest(buf.subarray(0x8_00_00), 0x60_00), 0x8_00_00 + 84);
+  writeAscii(buf, 0x9_ff_f0, 'B2DEX-COMMIT-v1!');
+  writeAscii(buf, 0x0f_c0_00, 'UNWR');
+  dv.setUint16(0x0f_c0_04, 3, true);
+  dv.setUint32(0x0f_c0_08, 1, true);
+  buf[0x0f_c0_10] = 0; // BW2 era
+  buf.set(new Sha256().update(buf.subarray(0x0f_c0_00, 0x0f_c0_00 + 2948)).digestBytes(), 0x0f_c0_00 + 2948);
+  buf.set(
+    new Sha256()
+      .update(buf.subarray(0x8_00_00 + 84, 0x8_00_00 + 116))
+      .update(buf.subarray(0x0f_c0_00 + 2948, 0x0f_c0_00 + 2980))
+      .digestBytes()
+      .subarray(0, 16),
+    0x0f_c0_00 + 0x1f_f0,
+  );
+  return buf;
+}
+
 function buildSyntheticBb2Save(): Uint8Array {
-  const buf = new Uint8Array(RAW_SAVE_SIZE);
+  const buf = new Uint8Array(UNWRITTEN_SAVE_SIZE);
   const dv = new DataView(buf.buffer);
 
   // Older B2DEXEXT slot at 0xA0000 (seq = 3)
@@ -264,7 +287,7 @@ function buildSyntheticBb2Save(): Uint8Array {
   buf.set(boxMon, box0Off);
   dv.setUint16(box0Off + 0xf_f2, crc16(buf, box0Off, 0xf_f0), true);
 
-  return buf;
+  return sealSyntheticUnwrittenSave(buf);
 }
 
 // 1. CRC-16 CCITT-FALSE & static tables
@@ -277,7 +300,7 @@ test('extended bag includes late TMs and HM07 without reading usage bits as item
     const off = tm + 8 + ((id - 1024) >>> 3);
     save[off] = (save[off] ?? 0) | (1 << (id & 7));
   }
-  const ids = parseBb2Save(save).ownedItemIds;
+  const ids = parseBb2Save(sealSyntheticUnwrittenSave(save)).ownedItemIds;
   for (const id of [1099, 1127, 1178]) {
     expect(ids).toContain(id);
   }
@@ -288,7 +311,7 @@ test('Mt. Mortar records Kiyo before the party has space for Tyrogue', () => {
   const save = buildSyntheticBb2Save();
   const flag = 0x8_00_00 + 0x80 + 0x45_00 + 8 + ((0x35_0d - 0x34_00) >>> 3);
   save[flag] = (save[flag] ?? 0) | (1 << 5);
-  const parsed = parseBb2Save(save);
+  const parsed = parseBb2Save(sealSyntheticUnwrittenSave(save));
   expect(parsed.trainerWins).toContain(1259);
   expect(parsed.activeFlags).not.toContain(0x35_0c);
   expect(trainerIdFromFlag(0x35_0c)).toBe(0);
@@ -306,15 +329,15 @@ test('Tower and Treehollow progress use the newest valid key block and isolate c
   save.set([1, 18, 2, 4, 9], key + 28);
   view.setUint32(key + 4, 0x80_00_00_01, true);
   view.setUint16(key + 0x62, crc16(save, key, 0x60), true);
-  expect(parseBb2Save(save).tower).toEqual({
+  expect(parseBb2Save(sealSyntheticUnwrittenSave(save)).tower).toEqual({
     black: 9,
     white: 4,
     run: { floor: 18, room: 2, flags: [0x80_00_00_01, 0, 0, 0, 0] },
   });
   save[key + 28] = 0;
-  expect(parseBb2Save(save).tower).toBeNull();
+  expect(parseBb2Save(sealSyntheticUnwrittenSave(save)).tower).toBeNull();
   view.setUint16(key + 0x62, crc16(save, key, 0x60), true);
-  expect(parseBb2Save(save).tower?.run).toBeNull();
+  expect(parseBb2Save(sealSyntheticUnwrittenSave(save)).tower?.run).toBeNull();
 });
 
 test('crc16 matches standard CCITT-FALSE vectors and constants are complete', () => {
@@ -341,11 +364,11 @@ test('readU16Str, species normalizers, and trainerIdFromFlag decode Gen 5 fields
   expect(trainerIdFromFlag(50)).toBe(0);
 });
 
-// 2. Full synthetic Gen 5 .sav + DeSmuME .dsv parsing & error rejection
-test('parseBb2Save decodes a synthetic 1 MiB Gen 5 save including party and boxed PK5 mons', async () => {
+// 2. Full synthetic 2 MiB Unwritten .sav parsing & 1 MiB / .dsv rejection
+test('parseBb2Save decodes a synthetic 2 MiB Pokémon Unwritten save including party and boxed PK5 mons', async () => {
   const save = buildSyntheticBb2Save();
-  const parsed = parseBb2Save(save);
-  expect(parsed.vol3).toBeNull();
+  const parsed = parseBb2Save(sealSyntheticUnwrittenSave(save));
+  expect(parsed.unwritten?.era).toBe('bw2');
 
   expect(parsed.source).toBe('save');
   expect(parsed.trainer).toBe('Hilbert');
@@ -391,86 +414,84 @@ test('parseBb2Save decodes a synthetic 1 MiB Gen 5 save including party and boxe
   expect(viaEffect.trainer).toBe('Hilbert');
 });
 
-test('stripDesmumeFooter and parseBb2Save accept 1 MiB + 122B .dsv saves', () => {
-  const raw = buildSyntheticBb2Save();
+test('stripDesmumeFooter and parseBb2Save reject 1 MiB and .dsv saves', () => {
+  const raw1m = buildSyntheticBb2Save().subarray(0, RAW_SAVE_SIZE);
+  expect(stripDesmumeFooter(raw1m)).toBeNull();
+  expect(() => parseBb2Save(raw1m)).toThrow();
   const dsv = new Uint8Array(RAW_SAVE_SIZE + DESMUME_FOOTER_SIZE);
-  dsv.set(raw, 0);
+  dsv.set(raw1m, 0);
   writeAscii(dsv, dsv.length - DESMUME_FOOTER_MAGIC.length, DESMUME_FOOTER_MAGIC);
-
-  const stripped = stripDesmumeFooter(dsv);
-  expect(stripped?.length).toBe(RAW_SAVE_SIZE);
-  const parsed = parseBb2Save(dsv);
-  expect(parsed.trainer).toBe('Hilbert');
-  expect(parsed.party[0]?.species).toBe(448);
+  expect(stripDesmumeFooter(dsv)).toBeNull();
+  expect(() => parseBb2Save(dsv)).toThrow();
 });
 
-test('parseBb2Save decodes native 2 MiB Boundless Vol. 3 saves with dual-bank V3BW and V3PC metadata', () => {
-  const base1M = buildSyntheticBb2Save();
-  const vol3 = new Uint8Array(VOL3_SAVE_SIZE);
-  vol3.set(base1M, 0);
-  const dv = new DataView(vol3.buffer);
+test('parseBb2Save decodes native 2 MiB Pokémon Unwritten saves with dual-bank UNWR and UWPC metadata', () => {
+  const unwritten = buildSyntheticBb2Save();
+  unwritten.fill(0, 0x0f_c0_00);
+  const dv = new DataView(unwritten.buffer);
 
   dv.setBigUint64(0x8_00_00 + 28, 2n, true);
   dv.setUint32(0x3_62_b4, 9, true);
-  vol3.set(mainDigest(vol3, 0), 0x8_00_00 + 52);
-  vol3.set(slotDigest(vol3.subarray(0x8_00_00), 0x60_00), 0x8_00_00 + 84);
-  writeAscii(vol3, 0x9_ff_f0, 'B2DEX-COMMIT-v1!');
-  const seal = (off: number) => vol3.set(new Sha256().update(vol3.subarray(off, off + 2948)).digestBytes(), off + 2948);
+  unwritten.set(mainDigest(unwritten, 0), 0x8_00_00 + 52);
+  unwritten.set(slotDigest(unwritten.subarray(0x8_00_00), 0x60_00), 0x8_00_00 + 84);
+  writeAscii(unwritten, 0x9_ff_f0, 'B2DEX-COMMIT-v1!');
+  const seal = (off: number) =>
+    unwritten.set(new Sha256().update(unwritten.subarray(off, off + 2948)).digestBytes(), off + 2948);
   // Older committed Slot A at 0x0FC000 (gen=2, BW1 era with 5 badges)
-  writeAscii(vol3, 0x0f_c0_00, 'V3BW');
+  writeAscii(unwritten, 0x0f_c0_00, 'UNWR');
   dv.setUint16(0x0f_c0_04, 3, true);
   dv.setUint32(0x0f_c0_08, 2, true);
-  vol3[0x0f_c0_10] = 1; // BW1 era
-  vol3[0x0f_c0_14] = 0x1f; // 5 BW1 badges
-  writeAscii(vol3, 0x0f_c0_00 + 0x1f_f0, 'VOL3-COMMIT-v3!!');
+  unwritten[0x0f_c0_10] = 1; // BW1 era
+  unwritten[0x0f_c0_14] = 0x1f; // 5 BW1 badges
+  writeAscii(unwritten, 0x0f_c0_00 + 0x1f_f0, 'UNWR-COMMIT-v1!!');
 
   // Uncommitted higher-gen Slot B at 0x0FE000 (missing commit marker -> must roll back to Slot A!)
-  writeAscii(vol3, 0x0f_e0_00, 'V3BW');
+  writeAscii(unwritten, 0x0f_e0_00, 'UNWR');
   dv.setUint16(0x0f_e0_04, 3, true); // version 3
   dv.setUint16(0x0f_e0_06, 0x03, true); // E4 cleared + Liberty Pass claimed
   dv.setUint32(0x0f_e0_08, 5, true); // generation 5
-  vol3[0x0f_e0_10] = 0; // active_era = BW2
-  vol3[0x0f_e0_11] = 1; // bw1_started
-  vol3[0x0f_e0_12] = 1; // bw1_completed
-  vol3[0x0f_e0_14] = 0xff; // 8 BW1 badges
-  vol3[0x0f_e0_17] = 1; // bw1_mega_ring_claimed
+  unwritten[0x0f_e0_10] = 0; // active_era = BW2
+  unwritten[0x0f_e0_11] = 1; // bw1_started
+  unwritten[0x0f_e0_12] = 1; // bw1_completed
+  unwritten[0x0f_e0_14] = 0xff; // 8 BW1 badges
+  unwritten[0x0f_e0_17] = 1; // bw1_mega_ring_claimed
   const bw1Name = 'Hilda';
   for (let i = 0; i < bw1Name.length; i++) {
     dv.setUint16(0x0f_e0_18 + i * 2, bw1Name.charCodeAt(i), true);
   }
   dv.setUint16(0x0f_e0_18 + bw1Name.length * 2, 0xff_ff, true);
   dv.setUint32(0x0f_e0_38, 1, true); // memory_link_flags
-  vol3[0x0f_e0_48] = 11; // bw1_mega_stone_count
-  vol3[0x0f_e0_49] = 1; // vault_unlocked
+  unwritten[0x0f_e0_48] = 11; // bw1_mega_stone_count
+  unwritten[0x0f_e0_49] = 1; // vault_unlocked
   dv.setUint16(0x0f_e0_4a, 64, true); // vault_mon_count
   dv.setUint16(0x0f_e0_00 + 1530, 12, true); // vault_claimed_count
 
   seal(0xf_c0_00);
-  const rolledBack = parseBb2Save(vol3);
-  expect(rolledBack.vol3?.generation).toBe(2);
-  expect(rolledBack.vol3?.era).toBe('bw1');
+  const rolledBack = parseBb2Save(unwritten);
+  expect(rolledBack.unwritten?.generation).toBe(2);
+  expect(rolledBack.unwritten?.era).toBe('bw1');
   expect(rolledBack.starter).toBeNull();
   expect(rolledBack.unovaBadgeMask).toBe(0x1f);
 
-  // Now write Slot B's commit marker & committed V3PC Vault Slot A
+  // Now write Slot B's commit marker & committed UWPC Vault Slot A
   seal(0xf_e0_00);
-  vol3.set(
+  unwritten.set(
     new Sha256()
-      .update(vol3.subarray(0x8_00_00 + 84, 0x8_00_00 + 116))
-      .update(vol3.subarray(0xf_e0_00 + 2948, 0xf_e0_00 + 2980))
+      .update(unwritten.subarray(0x8_00_00 + 84, 0x8_00_00 + 116))
+      .update(unwritten.subarray(0xf_e0_00 + 2948, 0xf_e0_00 + 2980))
       .digestBytes()
       .subarray(0, 16),
     0xf_ff_f0,
   );
-  writeAscii(vol3, 0x10_00_00, 'V3PC');
+  writeAscii(unwritten, 0x10_00_00, 'UWPC');
   dv.setUint16(0x10_00_04, 1, true);
   dv.setUint16(0x10_00_06, 64, true);
   dv.setUint32(0x10_00_10, 3, true);
-  writeAscii(vol3, 0x10_00_00 + 0x3_ff_f0, 'V3PC-COMMIT-v1!!');
+  writeAscii(unwritten, 0x10_00_00 + 0x3_ff_f0, 'UWPC-COMMIT-v1!!');
 
-  const parsed = parseBb2Save(vol3);
+  const parsed = parseBb2Save(unwritten);
   expect(parsed.memoryLink).toBe(true);
-  expect(parsed.vol3).toEqual({
+  expect(parsed.unwritten).toEqual({
     version: 3,
     generation: 5,
     era: 'bw2',
@@ -504,8 +525,8 @@ test('parseBb2Save and decodePk5 reject invalid sizes, missing B2DEXEXT, and cor
   expect(sizeErr).toBeInstanceOf(SaveParseError);
   expect(sizeErr.reason).toBe('size');
 
-  const empty1M = new Uint8Array(RAW_SAVE_SIZE);
-  const dexErr = await Effect.runPromise(Effect.flip(parseBb2SaveEffect(empty1M)));
+  const empty2M = new Uint8Array(UNWRITTEN_SAVE_SIZE);
+  const dexErr = await Effect.runPromise(Effect.flip(parseBb2SaveEffect(empty2M)));
   expect(dexErr).toBeInstanceOf(SaveParseError);
   expect(dexErr.reason).toBe('dex-block');
 

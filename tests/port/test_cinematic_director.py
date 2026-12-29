@@ -47,11 +47,11 @@ from tools.story.cinematic_director import (  # noqa: E402
     plan_offscreen_exit,
     plan_walkable_path,
     recoil_cmd,
-    run_vol3_scene_audit,
+    run_unwritten_scene_audit,
     steps_to_moves,
     walk_cmd,
 )
-from tools.vol3.story_scripts import (  # noqa: E402
+from tools.unwritten.story_scripts import (  # noqa: E402
     ACTOR_UID_PLAYER,
     DIR_DOWN,
     DIR_LEFT,
@@ -214,7 +214,7 @@ class CinematicDirectorTests(unittest.TestCase):
             plan_walkable_path(walled, 0, (1, 1), (2, 1))
 
     def test_sightline_auditor_catches_actor_facing_away_from_scene(self) -> None:
-        from tools.vol3.story_scripts import build_entity_table, make_npc_record
+        from tools.unwritten.story_scripts import build_entity_table, make_npc_record
 
         rows = ["." * 20 for _ in range(20)]
         loader = _MockStageLoader(rows)
@@ -254,7 +254,7 @@ class CinematicDirectorTests(unittest.TestCase):
         )
 
     def test_speaker_eyeline_auditor_catches_diagonal_empty_space_stare(self) -> None:
-        from tools.vol3.story_scripts import build_entity_table, make_npc_record
+        from tools.unwritten.story_scripts import build_entity_table, make_npc_record
 
         rows = ["." * 20 for _ in range(20)]
         loader = _MockStageLoader(rows)
@@ -312,7 +312,7 @@ class CinematicDirectorTests(unittest.TestCase):
     def test_case_study_scenes_pass_cinematography_audit_with_zero_defects(self) -> None:
         if find_boundless_black2() is None or find_vanilla_black1() is None:
             self.skipTest("Local ROMs not present in CI")
-        reports = {r.scene_id: r for r in run_vol3_scene_audit()}
+        reports = {r.scene_id: r for r in run_unwritten_scene_audit()}
         expected_mins = (
             ("S3-01", 70),
             ("S3-01B", 70),

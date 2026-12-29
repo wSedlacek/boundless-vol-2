@@ -11,6 +11,7 @@
   import { floors, towerKeys, towerNames } from '$lib/tower-areas';
   import type { FacilityRow } from '$lib/tower-areas';
   import { STAT_LABELS } from '$lib/components/guide/stats';
+  import { attachTrainerMosaic } from '$lib/components/guide/trainer-filters';
 
   import type { Component } from 'svelte';
   import { MediaQuery } from 'svelte/reactivity';
@@ -523,7 +524,10 @@
                 {/if}
               </div>
             {/if}
-            <div class="rs-tr-grid fac-tr-grid grid grid-cols-1 lg:grid-cols-2 gap-3 items-start">
+            <div
+              class="rs-tr-grid fac-tr-grid grid grid-cols-1 lg:grid-cols-2 gap-3 items-start"
+              {@attach attachTrainerMosaic}
+            >
               {#each filteredTrainers as tr (tr.id)}
                 {@const maxLv = tr.mons.reduce((acc, m) => Math.max(acc, m.lv || 0), 0)}
                 <Card

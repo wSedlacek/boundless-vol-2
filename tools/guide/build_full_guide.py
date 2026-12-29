@@ -63,14 +63,14 @@ import ndspy.narc
 import ndspy.rom
 
 from research.scripts.ingest_nds_roms import TYPES
-from tools.vol2.vol2_matchups import TYPE_EFFECTIVENESS as _TYPE_EFF_MAP
+from tools.unwritten.base_matchups import TYPE_EFFECTIVENESS as _TYPE_EFF_MAP
 from tools.nds.build_patch import extract_autoloads
 from tools.guide.atlas_frame import atlas_frame
 from tools.guide.reference_filters import reference_filters
 from tools.guide.progress_controls import battle_checkbox, progress_checkbox, tracker_input
 from tools.guide.mart_directory import ROM_MART_DIRECTORY
 from tools.species_ids import SpeciesIds
-from tools.vol2.vol2_lib import (
+from tools.unwritten.base_lib import (
     BASE_VOL1_ROM,
     BB2_DEX_FORM_RUNS,
     BB2Lookup,
@@ -1529,9 +1529,9 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
     rom_root = REPO
     if bw1_gifts or trilogy_teams:
         from tools.workspace import main_repo_root
-        if not (REPO / 'build/nds/bb2_vol2.nds').is_file():
+        if not (REPO / 'build/nds/unwritten_base.nds').is_file():
             rom_root = main_repo_root() or REPO
-    rom_rx = ndspy.rom.NintendoDSRom.fromFile(str(rom_root / 'build/nds/bb2_vol2.nds'))
+    rom_rx = ndspy.rom.NintendoDSRom.fromFile(str(rom_root / 'build/nds/unwritten_base.nds'))
     rom_base = ndspy.rom.NintendoDSRom.fromFile(str(rom_root / BASE_VOL1_ROM))
     lut = BB2Lookup(rom_rx)
     species_ids = SpeciesIds.load()
@@ -1816,17 +1816,17 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
             return 0
 
     print('[3/6] Loading Vol. II JSON datasets & compiling TM/Learnset/Evolution tables...')
-    enc_all = json.load(open(REPO / 'data/vol2/encounters.json'))['locations']
-    from tools.guide.vol2_facts import specialist_note, wild_grass
+    enc_all = json.load(open(REPO / 'data/unwritten/base/encounters.json'))['locations']
+    from tools.guide.campaign_facts import specialist_note, wild_grass
     meltan_area, meltan_hint, meltan_level = wild_grass(enc_all, 'Meltan')
-    econ_marts = json.load(open(REPO / 'data/vol2/economy_marts.json'))
+    econ_marts = json.load(open(REPO / 'data/unwritten/base/economy_marts.json'))
     marts_all = econ_marts['marts']
-    items_all = json.load(open(REPO / 'data/vol2/economy_items.json'))['items']
-    grottos_all = json.load(open(REPO / 'data/vol2/hidden_grottos.json'))['grottos']
-    tr_unova = json.load(open(REPO / 'data/vol2/trainers_unova.json'))['trainers']
-    tr_johto = json.load(open(REPO / 'data/vol2/trainers_johto.json'))['trainers']
-    tr_routes = json.load(open(REPO / 'data/vol2/trainers_routes.json'))['trainers']
-    route_plans = json.loads((REPO / 'data/vol2/checkpoints.json').read_text())
+    items_all = json.load(open(REPO / 'data/unwritten/base/economy_items.json'))['items']
+    grottos_all = json.load(open(REPO / 'data/unwritten/base/hidden_grottos.json'))['grottos']
+    tr_unova = json.load(open(REPO / 'data/unwritten/base/trainers_unova.json'))['trainers']
+    tr_johto = json.load(open(REPO / 'data/unwritten/base/trainers_johto.json'))['trainers']
+    tr_routes = json.load(open(REPO / 'data/unwritten/base/trainers_routes.json'))['trainers']
+    route_plans = json.loads((REPO / 'data/unwritten/base/checkpoints.json').read_text())
     checkpoints = route_plans['checkpoints']
     minibosses = {tid: c['tip'] for c in checkpoints if c['kind'] == 'miniboss' for tid in c['ids']}
     from collections import Counter
@@ -1855,8 +1855,8 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
                 'tip': minibosses.get(tid, 'Switch to Challenge Mode to view this trainer’s upgraded moveset and held items.'),
                 'title': plan['title'], 'plan': plan['plan'], 'responses': plan['responses'],
             }
-    curr_cfg = json.load(open(REPO / 'data/vol2/curriculum.json'))['milestones']
-    hints_cfg = json.load(open(REPO / 'data/vol2/dialogue_hints.json'))['hints']
+    curr_cfg = json.load(open(REPO / 'data/unwritten/base/curriculum.json'))['milestones']
+    hints_cfg = json.load(open(REPO / 'data/unwritten/base/dialogue_hints.json'))['hints']
 
     # Build TM01-TM199 complete map
     tm_move_map = build_tm_move_map(rom_rx)       # item_id -> move_id
@@ -2032,7 +2032,7 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
     n092_rx = ndspy.narc.NARC(rom_rx.getFileByName('a/0/9/2'))
     n091_rx = ndspy.narc.NARC(rom_rx.getFileByName('a/0/9/1'))
     if trilogy_teams:
-        from tools.vol3.teams import compile_teams
+        from tools.unwritten.teams import compile_teams
         n091_rx, n092_rx = compile_teams(rom_rx)
     n071_rx = ndspy.narc.NARC(rom_rx.getFileByName('a/0/7/1'))
     n065_rx = ndspy.narc.NARC(rom_rx.getFileByName('a/0/6/5'))
@@ -2324,11 +2324,11 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
             'tr3': tr3_packs,
         }
     if trilogy_teams:
-        from tools.vol3.export_teams import export_teams
+        from tools.unwritten.export_teams import export_teams
         export_teams(lut, n016_rx, mega_form_by_sp_item, mega_ability_by_sp_item,
                      _compute_boss_stat_spread, _compute_trainer_slot_gender)
         return
-    from tools.vol2.vol2_preparation import battles, ceilings
+    from tools.unwritten.base_preparation import battles, ceilings
     curr_by_tid = {}
     for m in curr_cfg:
         for _, opponents in battles(m):
@@ -6425,7 +6425,7 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
     # ------------------------------------------------------------------
     # Rebalanced In-Game Trades Renderer (Live from compiled a/1/6/3 + trades_gifts.json)
     # ------------------------------------------------------------------
-    tg_data = json.loads((REPO / 'data' / 'vol2' / 'trades_gifts.json').read_text()) if (REPO / 'data' / 'vol2' / 'trades_gifts.json').exists() else {'trades': []}
+    tg_data = json.loads((REPO / 'data' / 'unwritten' / 'base' / 'trades_gifts.json').read_text()) if (REPO / 'data' / 'unwritten' / 'base' / 'trades_gifts.json').exists() else {'trades': []}
     n163_rx = ndspy.narc.NARC(rom_rx.files[rom_rx.filenames.idOf('a/1/6/3')])
     _TRADE_CH_MAP = {
         24: 'ch-4', 25: 'ch-4',
@@ -6625,7 +6625,7 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
         )
 
     if bw1_gifts:
-        from tools.vol3.export_gift_cards import export_cards
+        from tools.unwritten.export_gift_cards import export_cards
         starters = [g for g in CHAPTER_GIFT_PAGES['ch-1'] if _gift_choice_group(g) == 'unova-starter']
         export_cards(lut, decode_trade, render_trade_page, render_gift_page_card, render_gift_choice_card, starters)
         return
@@ -8243,7 +8243,7 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
             )
             _fe_prefix = ''
             if _fe_slug:
-                from tools.vol2.gym_fields import FIELD_BY_SLUG as _GF_BY_SLUG
+                from tools.unwritten.gym_fields import FIELD_BY_SLUG as _GF_BY_SLUG
                 _gf_spec = _GF_BY_SLUG.get(_fe_slug)
                 if _gf_spec:
                     _fe_prefix = f'<b>Field Effect — {html.escape(_gf_spec.name)}:</b> {html.escape(_gf_spec.summary)} '
@@ -8463,7 +8463,7 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
         ('karen', 2): ['Crobat', 'Whimsicott'],
     }
 
-    from tools.guide.vol2_facts import validate_battle_advice
+    from tools.guide.campaign_facts import validate_battle_advice
     advice_machines = {entry['num']: entry for entry in tm_entries}
 
     def compatible_machine(rom_species, mid):
@@ -11138,7 +11138,7 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
 
     # Load curated all-game Pokédex entries (for full official entry + source game badge)
     # and canonical vanilla base-game baseline (Gen 1–5 -> Vanilla Black 2; Gen 6–9 -> Native-Gen Base Game)
-    _curated_dex_path = REPO / 'data' / 'vol2' / 'pokedex_entries.json'
+    _curated_dex_path = REPO / 'data' / 'unwritten' / 'base' / 'pokedex_entries.json'
     _curated_dex_raw = (
         json.loads(_curated_dex_path.read_text(encoding='utf-8'))
         if _curated_dex_path.is_file() else {}
@@ -12648,7 +12648,7 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
         raise RuntimeError(f'Raw form-number labels found in Encounter cards ({len(_bad_enc_forms)}): {_bad_enc_forms[:10]}')
 
     # Standardize ALL ROM 10-char/12-char truncated display names & raw Trainer glyphs across rendered HTML
-    from tools.vol2.vol2_lib import ROM_TRUNCATED_FULL_NAMES as _ROM_FULL_NAMES
+    from tools.unwritten.base_lib import ROM_TRUNCATED_FULL_NAMES as _ROM_FULL_NAMES
     _sp_re = re.compile(r'\b(' + '|'.join(re.escape(k) for k in _ROM_FULL_NAMES) + r')\b', re.IGNORECASE)
     def _clean_rom_names(html_str: str) -> str:
         _parts = re.split(r'(data:image/[^"\')\s]+)', html_str)

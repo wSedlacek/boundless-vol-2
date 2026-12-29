@@ -138,7 +138,7 @@ int main(void)
     strcpy(res.serviceNamespace, "pokebw-3ds");
     strcpy(res.instanceId, "0123456789abcdef");
     strcpy(res.variant, "boundless-b2");
-    strcpy(res.buildVariant, "bb2_vol2");
+    strcpy(res.buildVariant, "bb2_vol1");
     strcpy(res.deviceModel, "New 3DS");
     strcpy(res.buildProfile, "release");
     strcpy(res.pakSource, "romfs");
@@ -436,11 +436,11 @@ int main(void)
 
     {
         NitroOtelResource v3res = res;
-        strcpy(v3res.variant, "bb2_vol3");
+        strcpy(v3res.variant, "unwritten");
         v3res.buildVariant[0] = '\0';
         n = NitroOtel_EncodeBinResource(binBuf, sizeof(binBuf), 1, &v3res);
         assert(n > 0);
-        emit_hex("RES_VOL3", binBuf, n);
+        emit_hex("RES_UNWRITTEN", binBuf, n);
 
         NitroOtelResource v1res = res;
         strcpy(v1res.variant, "boundless-b2");
@@ -536,17 +536,17 @@ int main(void)
         self.assertEqual(res_attrs['host.arch'], 'arm32')
         self.assertEqual(res_attrs['device.manufacturer'], 'Nintendo')
         self.assertEqual(res_attrs['device.model.identifier'], 'KTR')
-        self.assertEqual(res_attrs['process.executable.name'], 'bb2_vol2.elf')
-        self.assertEqual(res_attrs['game.variant'], 'bb2_vol2')
-        self.assertEqual(res_attrs['build.variant'], 'bb2_vol2')
+        self.assertEqual(res_attrs['process.executable.name'], 'bb2_vol1.elf')
+        self.assertEqual(res_attrs['game.variant'], 'bb2_vol1')
+        self.assertEqual(res_attrs['build.variant'], 'bb2_vol1')
         self.assertEqual(res_attrs['storage.pak.source'], 'romfs')
 
         v3_attrs = otel_tool.attrs_to_dict(
-            decode_one(raw_by_tag['RES_VOL3'], raw_by_tag['LOG0'])[0]['resourceLogs'][0]['resource']['attributes']
+            decode_one(raw_by_tag['RES_UNWRITTEN'], raw_by_tag['LOG0'])[0]['resourceLogs'][0]['resource']['attributes']
         )
-        self.assertEqual(v3_attrs['game.variant'], 'bb2_vol3')
-        self.assertEqual(v3_attrs['build.variant'], 'bb2_vol3')
-        self.assertEqual(v3_attrs['process.executable.name'], 'bb2_vol3.elf')
+        self.assertEqual(v3_attrs['game.variant'], 'unwritten')
+        self.assertEqual(v3_attrs['build.variant'], 'unwritten')
+        self.assertEqual(v3_attrs['process.executable.name'], 'unwritten.elf')
 
         v1_attrs = otel_tool.attrs_to_dict(
             decode_one(raw_by_tag['RES_VOL1'], raw_by_tag['LOG0'])[0]['resourceLogs'][0]['resource']['attributes']

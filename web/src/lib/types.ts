@@ -138,7 +138,7 @@ export interface TrainerMon {
   mg?: number;
   preMegaSpe?: number;
   tr3?: Array<any>;
-  /** Vol. III's own advice, on the first slot. It replaces Vol. II's advice for the same trainer. */
+  /** Unwritten's own advice, on the first slot. It replaces Vol. II's advice for the same trainer. */
   tough?: Pick<NonNullable<TrainerRec['tough']>, 'title' | 'plan' | 'responses'> & { tip?: string };
   lesson?: string;
   _slot?: string;

@@ -3,7 +3,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import type { Browser, Page } from 'playwright-core';
 import { actOneChapterForAnchor } from '../src/lib/act-one-index';
 import { chapterPath } from '../src/lib/chapter-path';
-import { actOneTrainerDestinations } from '../src/lib/vol3-timeline';
+import { actOneTrainerDestinations } from '../src/lib/unwritten-timeline';
 import {
   auditColoredHeader,
   auditFastScroll,
@@ -588,7 +588,7 @@ async function runAudit(browser: Browser, baseURL: string): Promise<void> {
 
 async function auditTrainerCalculator(browser: Browser, baseURL: string) {
   const page = await newCleanPage(browser, { baseURL, viewport: { width: 320, height: 820 } });
-  await page.addInitScript(() => localStorage.setItem('bb2_guide_edition_v1', 'vol3'));
+  await page.addInitScript(() => localStorage.setItem('bb2_guide_edition_v1', 'unwritten'));
   await page.goto('/tools/trainers');
   await page.locator('.pf-zrec-row[data-trainer-link="1351"]').press('Enter');
   // Joey's first two slots are both Patrat. Species alone cannot identify the selected slot.
@@ -643,10 +643,10 @@ async function auditStarter(page: Page, selector: string) {
 
 async function auditActOneTeams(browser: Browser, baseURL: string) {
   const page = await newCleanPage(browser, { baseURL, viewport: { width: 320, height: 820 } });
-  await page.addInitScript(() => localStorage.setItem('bb2_guide_edition_v1', 'vol3'));
+  await page.addInitScript(() => localStorage.setItem('bb2_guide_edition_v1', 'unwritten'));
   await auditCoverBoot(page);
   await page.locator('#v3-ch-9').waitFor({ state: 'attached' });
-  await page.goto('/guide/vol3/bw1-1');
+  await page.goto('/guide/unwritten/bw1-1');
   await auditStarter(page, '#v3-gf-starter');
   const targets = [...actOneTrainerDestinations()];
   assert.ok(targets.length >= 361);
@@ -655,7 +655,7 @@ async function auditActOneTeams(browser: Browser, baseURL: string) {
   for (const chapter of chapters) {
     assert.ok(chapter, 'Every trainer belongs to a chapter');
     const chapterTargets = targets.filter(([, { anchor }]) => actOneChapterForAnchor(anchor) === chapter);
-    await page.goto(chapterPath(chapter, 'vol3'));
+    await page.goto(chapterPath(chapter, 'unwritten'));
     await page.waitForFunction(
       (ids) => ids.every((id) => document.getElementById(id)),
       chapterTargets.map(([, { anchor }]) => anchor),
@@ -777,7 +777,7 @@ async function auditActOneTeams(browser: Browser, baseURL: string) {
   await page.keyboard.press('Escape');
   await modal.waitFor({ state: 'hidden' });
   await page.close();
-  console.log('Vol. III route teams passed');
+  console.log('Unwritten route teams passed');
 }
 
 const explicitUrl = process.argv[2];

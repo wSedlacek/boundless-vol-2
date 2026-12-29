@@ -1,5 +1,5 @@
 import type { GuideEdition } from '../state.svelte';
-import { ACT3_ALIAS_BOSS_KEYS, VOL3_BOSS_KEY_ALIASES } from '../vol3-sync';
+import { ACT3_ALIAS_BOSS_KEYS, UNWRITTEN_BOSS_KEY_ALIASES } from '../unwritten-sync';
 export const FORBIDDEN_TRACKER_KEYS: ReadonlySet<string> = new Set(['__proto__', 'constructor', 'prototype']);
 
 export type TrackerCategoryKey = 'mp' | 'ki' | 'tm' | 'gr' | 'gift' | 'trade' | 'leg' | 'boss' | 'obj' | 'tr';
@@ -78,7 +78,7 @@ export function parseTrackerImportJson(
   if (
     (structured && !isPlainRecord(parsed['items'])) ||
     ('giftChoices' in parsed && !isPlainRecord(parsed['giftChoices'])) ||
-    (edition !== undefined && edition !== 'vol2' && edition !== 'vol3')
+    (edition !== undefined && edition !== 'unwritten')
   ) {
     throw new Error(formatErrorMsg);
   }
@@ -107,7 +107,7 @@ export function parseTrackerImportJson(
     }
   }
   const starter = typeof parsed['starter'] === 'string' ? parsed['starter'] : null;
-  return { edition: edition ?? null, items, giftChoices, starter };
+  return { edition: edition === 'unwritten' ? 'unwritten' : null, items, giftChoices, starter };
 }
 
 export function computeTrackerStats(
@@ -136,7 +136,7 @@ export function computeTrackerStats(
       continue;
     }
     if (ACT3_ALIAS_BOSS_KEYS.has(key)) {
-      const canonical = VOL3_BOSS_KEY_ALIASES.get(key);
+      const canonical = UNWRITTEN_BOSS_KEY_ALIASES.get(key);
       if (!campaign?.active || (canonical && trk[canonical])) {
         continue;
       }

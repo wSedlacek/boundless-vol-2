@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Button } from '$lib/components/ui/button';
-  import { getVol3SpeciesMeta, displaySpeciesName } from '$lib/vol3-walkthrough';
+  import { getUnwrittenSpeciesMeta, displaySpeciesName } from '$lib/unwritten-walkthrough';
   let {
     items,
     label,
@@ -20,7 +20,7 @@
     <span class="inline-flex flex-wrap items-center gap-1">
       {#each typeof item === 'string' ? item.split(' -> ') : [item.species] as raw, i (i)}
         {@const name = displaySpeciesName(raw)}
-        {@const id = getVol3SpeciesMeta(name)?.i}
+        {@const id = getUnwrittenSpeciesMeta(name)?.i}
         {#if i}→{/if}
         {#if id}
           <Button

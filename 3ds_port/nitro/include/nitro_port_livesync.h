@@ -428,35 +428,35 @@ typedef struct NitroLiveSyncSnapshot {
     uint8_t xtransceiverHasSpecies;     /* HollowRivalSave.hasSpecies */
     uint8_t fieldTradedMask;            /* 4-bit mask from TradedPokemonSave slots 0..3 */
 
-    /* Vol. III Trilogy state (only populated in boundless-vol3 builds) */
-    uint8_t hasVol3;
-    uint8_t vol3Version;
-    uint8_t vol3Era;                    /* 0=bw2, 1=bw1 */
-    uint8_t vol3Bw1Started;
-    uint8_t vol3Bw1Completed;
-    uint8_t vol3CampaignStage;          /* Vol3CampaignStage 0..6 */
-    uint8_t vol3IdeologyChoice;         /* Vol3IdeologyChoice 0..3 */
-    uint8_t vol3IrisCleared;
-    uint8_t vol3Bw1BadgeMask;
-    int8_t  vol3Bw1Starter;             /* -1=none, 0=snivy, 1=tepig, 2=oshawott */
-    uint8_t vol3Bw1MegaRingClaimed;
-    uint8_t vol3Bw1LibertyPassClaimed;
-    uint8_t vol3Bw1E4Cleared;
-    uint8_t vol3Bw1MegaStoneCount;
-    uint8_t vol3MemoryLinkActive;
-    uint8_t vol3VaultUnlocked;
-    uint8_t vol3Act2FractureVaultActive;
-    uint8_t vol3DexSnapshotFlags;
-    uint16_t vol3VaultMonCount;
-    uint16_t vol3VaultClaimedCount;
-    uint64_t vol3Generation;
-    uint64_t vol3CaughtStatics;
-    uint16_t vol3Bw1MegaStones[16];
-    char vol3Bw1PlayerName[24];
-    uint16_t vol3Bw1FlagsLen;
-    uint8_t vol3Bw1Flags[384];
-    uint16_t vol3Bw1WorksCount;
-    uint16_t vol3Bw1Works[512];
+    /* Unwritten Trilogy state (only populated in unwritten builds) */
+    uint8_t hasUnwritten;
+    uint8_t unwrittenVersion;
+    uint8_t unwrittenEra;                    /* 0=bw2, 1=bw1 */
+    uint8_t unwrittenBw1Started;
+    uint8_t unwrittenBw1Completed;
+    uint8_t unwrittenCampaignStage;          /* UnwrittenCampaignStage 0..6 */
+    uint8_t unwrittenIdeologyChoice;         /* UnwrittenIdeologyChoice 0..3 */
+    uint8_t unwrittenIrisCleared;
+    uint8_t unwrittenBw1BadgeMask;
+    int8_t  unwrittenBw1Starter;             /* -1=none, 0=snivy, 1=tepig, 2=oshawott */
+    uint8_t unwrittenBw1MegaRingClaimed;
+    uint8_t unwrittenBw1LibertyPassClaimed;
+    uint8_t unwrittenBw1E4Cleared;
+    uint8_t unwrittenBw1MegaStoneCount;
+    uint8_t unwrittenMemoryLinkActive;
+    uint8_t unwrittenVaultUnlocked;
+    uint8_t unwrittenAct2FractureVaultActive;
+    uint8_t unwrittenDexSnapshotFlags;
+    uint16_t unwrittenVaultMonCount;
+    uint16_t unwrittenVaultClaimedCount;
+    uint64_t unwrittenGeneration;
+    uint64_t unwrittenCaughtStatics;
+    uint16_t unwrittenBw1MegaStones[16];
+    char unwrittenBw1PlayerName[24];
+    uint16_t unwrittenBw1FlagsLen;
+    uint8_t unwrittenBw1Flags[384];
+    uint16_t unwrittenBw1WorksCount;
+    uint16_t unwrittenBw1Works[512];
 } NitroLiveSyncSnapshot;
 
 typedef struct NitroLiveSyncBox {

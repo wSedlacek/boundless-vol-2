@@ -1,6 +1,6 @@
 # EV & competitive tooling timing (structural audit)
 
-Research date: 2026-12-15. Scan of `data/vol2/economy_items.json`, `economy_marts.json`, and Strategy Guide extras (`tools/guide/boundless_official_extras.json`). **Not** playtest-proved reachability.
+Research date: 2026-12-15. Scan of `data/unwritten/base/economy_items.json`, `economy_marts.json`, and Strategy Guide extras (`tools/guide/boundless_official_extras.json`). **Not** playtest-proved reachability.
 
 Contrast references: [Creator & Player Callouts](../creator_callouts/README.md) (Unbound EV pain, RR cap culture).
 
@@ -19,7 +19,7 @@ Contrast references: [Creator & Player Callouts](../creator_callouts/README.md) 
 | **Destiny Knot / Everstone** | Not in Vol. II mart scan | Unbound community pain point — compare §3 |
 | **Breeding incenses** | Preserved Law 9 — Driftveil market stall | Midgame |
 
-**Cluster:** Competitive **held** tooling clusters **Split 1** (Capsule), **Split 3+** (BP Power items), **Split 5** (Power Herb, Boots, shards — see [ITEMS_AND_MARTS.md](../../../docs/vol2/ITEMS_AND_MARTS.md)), **Split 7–8** (Focus Sash, Choice, Life Orb — Opelucid/League specialty).
+**Cluster:** Competitive **held** tooling clusters **Split 1** (Capsule), **Split 3+** (BP Power items), **Split 5** (Power Herb, Boots, shards — see [ITEMS_AND_MARTS.md](../../../docs/unwritten/reference/ITEMS_AND_MARTS.md)), **Split 7–8** (Focus Sash, Choice, Life Orb — Opelucid/League specialty).
 
 ---
 
@@ -30,7 +30,7 @@ Contrast references: [Creator & Player Callouts](../creator_callouts/README.md) 
 | 0–1 | 0–1 | Pecha; early TMs; Capsule at specialty | Light EVs / IVs tier 0–1 |
 | 2–3 | 2–3 | BP Power items **available** (facility); weather TMs ₽10k | Spreads thicken; Elesa/Clay windows |
 | 4–5 | 4–5 | Wings (guide); Driftveil herbs; Mistralton **Power Herb** | Skyla+ — setup items matter |
-| 6–8 | 6–8 | League Ether/Rare Candy; full tactical mart | E4/Iris — pinnacle aces may use tier-1 **508 EV** on ace slots (see [DIFFICULTY_ANATOMY.md](../../../docs/vol2/DIFFICULTY_ANATOMY.md)) |
+| 6–8 | 6–8 | League Ether/Rare Candy; full tactical mart | E4/Iris — pinnacle aces may use tier-1 **508 EV** on ace slots (see [DIFFICULTY_ANATOMY.md](../../../docs/unwritten/reference/DIFFICULTY_ANATOMY.md)) |
 
 **First EV-relevant boss — structural answer:**
 
@@ -73,6 +73,6 @@ Ability Capsule replaces/expands several field pickups (e.g. TinyMushroom slot, 
 
 ## Related
 
-- [ITEMS_AND_MARTS.md](../../../docs/vol2/ITEMS_AND_MARTS.md)
-- [ITEM_OBTAINABILITY.md](../../../docs/vol2/ITEM_OBTAINABILITY.md)
+- [ITEMS_AND_MARTS.md](../../../docs/unwritten/reference/ITEMS_AND_MARTS.md)
+- [ITEM_OBTAINABILITY.md](../../../docs/unwritten/reference/ITEM_OBTAINABILITY.md)
 - [PREP_WINDOW_MEGA_AND_MART_AUDIT.md](PREP_WINDOW_MEGA_AND_MART_AUDIT.md)

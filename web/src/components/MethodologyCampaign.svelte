@@ -18,17 +18,17 @@
         'Effort values (EVs) are training points that raise a Pokémon’s stats. Opponents have none on Easy. On Normal, most have 56 to 312 points. Only the aces of Iris, Lance and Red get all 508. On Challenge, opponents reach 508 at Drayden. By then you can buy Vitamins and Power Items to train your own team.',
     },
     {
-      key: 'vol3',
-      label: 'Vol. III · 3-Act curve',
+      key: 'unwritten',
+      label: 'Unwritten · 3-Act curve',
       caption:
-        'Vol. III runs all three main stories back-to-back: Act I (BW1 Unova, 15 to 58, storing Hilbert’s team safely across the timeskip), Act II (BW2 Unova, 13 to 57 through Giant Chasm’s Fracture, temporarily locking Rosa’s team away), and Act III (fresh-start Eastern Unova Prologue at 18 and Mainland-first Johto from Morty 24 through Clair 59 and Return #1 at 62), before unlocking Post Game (Iris 67, Alder 75, Lance 86, and Red 95).',
+        'Unwritten runs all three main stories back-to-back: Act I (BW1 Unova, 15 to 58, storing Hilbert’s team safely across the timeskip), Act II (BW2 Unova, 13 to 57 through Giant Chasm’s Fracture, temporarily locking Rosa’s team away), and Act III (fresh-start Eastern Unova Prologue at 18 and Mainland-first Johto from Morty 24 through Clair 59 and Return #1 at 62), before unlocking Post Game (Iris 67, Alder 75, Lance 86, and Red 95).',
     },
   ] as const;
 
   let activeTab = $state(0);
 
   const stops = data.campaign;
-  const act1Stops = data.vol3.act1Campaign;
+  const act1Stops = data.unwritten.act1Campaign;
   const act2TriStops = stops
     .slice(0, 9)
     .map((s) => ({ name: s.name, cap: s.cap, act: 'act2' as const, pinnacle: s.name === 'Ghetsis' }));
@@ -366,7 +366,7 @@
           viewBox="0 0 {chartW} {chartH}"
           class="h-auto w-full min-w-[560px]"
           role="img"
-          aria-label="Vol. III 24-badge three-act level cap curve: Act I Black 1 Unova from Striaton at level 15 to N and Ghetsis at 58, timeskip fresh start, Act II Black 2 Unova from Cheren at 13 to Giant Chasm at 57, Act III Johto from Prologue at 18 and Morty at 24 to Return #1 at 62, and Post Game from Iris at 67 to Red at 95."
+          aria-label="Unwritten 24-badge three-act level cap curve: Act I Black 1 Unova from Striaton at level 15 to N and Ghetsis at 58, timeskip fresh start, Act II Black 2 Unova from Cheren at 13 to Giant Chasm at 57, Act III Johto from Prologue at 18 and Morty at 24 to Return #1 at 62, and Post Game from Iris at 67 to Red at 95."
         >
           {@render gridlines([0, 20, 40, 60, 80, 100], yLevel)}
 

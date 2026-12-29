@@ -2,6 +2,7 @@ import { journeySteps } from './guide/journey-steps';
 import type { GuideEdition } from './state.svelte';
 import { actOneChapterForAnchor } from './act-one-index';
 import { actThreeChapterForAnchor } from './act-three-index';
+import { regionalChapterForAnchor } from './regional-index';
 import { writable } from 'svelte/store';
 
 export const activeActChapter = writable('');
@@ -53,7 +54,7 @@ export function createGuidePages(root: HTMLElement, edition: GuideEdition, reque
     if (section.dataset['pageSplitEdition'] && section.dataset['pageSplitEdition'] !== edition) {
       resetDivide(section);
     }
-    if (edition === 'vol3' && section.id === 'ch-9') {
+    if (edition === 'unwritten' && section.id === 'ch-9') {
       const atlas = section.querySelector<HTMLElement>(':scope > .atlas-box');
       const stack = atlas?.querySelector<HTMLElement>(':scope > .atlas-stack');
       const victoryRoadStart = stack?.querySelector<HTMLElement>(':scope > .vblock[data-vb="3"]');
@@ -128,7 +129,8 @@ export function createGuidePages(root: HTMLElement, edition: GuideEdition, reque
   }
 
   function resolve(id: string, target?: Element | null) {
-    const owner = !target && (actOneChapterForAnchor(id) || actThreeChapterForAnchor(id));
+    const owner =
+      !target && (actOneChapterForAnchor(id) || actThreeChapterForAnchor(id) || regionalChapterForAnchor(id));
     if (owner) {
       return stops.findIndex((stop) => stop.id === owner);
     }

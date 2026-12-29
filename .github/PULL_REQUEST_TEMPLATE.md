@@ -3,8 +3,8 @@
 
 ## Area
 - [ ] NDS Layer 1: Vol. I incl. Nuzlocke (`nds/`, `shared/`, `tools/nds/`, `patches/nds/`)
-- [ ] NDS Layer 2: Vol. II (`data/vol2/`, `tools/vol2/`, `docs/vol2/`)
-- [ ] Vol. III, New 3DS only (`compat/boundless-vol3/`, `data/vol3/`, `tools/vol3/`, `docs/vol3/`)
+- [ ] Unwritten Base NARC Specs (`data/unwritten/base/`, `tools/unwritten/`, `docs/unwritten/reference/`)
+- [ ] Unwritten, New 3DS only (`compat/unwritten/`, `data/unwritten/`, `tools/unwritten/`, `docs/unwritten/`)
 - [ ] Native New 3DS Port (`3ds_port/`, `compat/boundless-b2/`, `builder/`, `patches/{pokebw2,port}/`, `tools/port/`)
 - [ ] Strategy Guide Web PWA (`web/`, `data/guide/`, `tools/guide/`)
 - [ ] Tooling / Repo Housekeeping
@@ -12,7 +12,7 @@
 ## Surfaces
 <!-- One line each. See docs/internals/01_nds-3ds-parity.md#the-surfaces-section -->
 - **NDS:**
-- **3DS (and Vol. III):**
+- **3DS (and Unwritten):**
 - **Shared C (`shared/`):**
 - **Save ABI:**
 - **Web / Strategy Guide:**

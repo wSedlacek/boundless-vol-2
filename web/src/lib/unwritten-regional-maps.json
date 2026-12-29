@@ -1,0 +1,652 @@
+{
+  "kanto": {
+    "bg": "extras/kanto_town_map.png?v=94b4154e",
+    "overlay": "extras/kanto_town_map_overlay.png?v=192cf26a",
+    "hit": "extras/kanto_town_map_hit.json?v=ad476d44",
+    "nodes": [
+      {
+        "id": "k-reception",
+        "name": "Indigo Gate & Route 22",
+        "kind": "city",
+        "chapter": "v3-kanto-1",
+        "x": 14,
+        "y": 85,
+        "areas": ["Route 22"]
+      },
+      {
+        "id": "k-pallet",
+        "name": "Pallet Town",
+        "kind": "city",
+        "chapter": "v3-kanto-1",
+        "x": 48,
+        "y": 117,
+        "areas": ["Pallet Town (Waters)"]
+      },
+      {
+        "id": "k-viridian",
+        "name": "Viridian City",
+        "kind": "city",
+        "chapter": "v3-kanto-4",
+        "x": 48,
+        "y": 85,
+        "areas": ["Viridian City (Pond)"]
+      },
+      {
+        "id": "k-pewter",
+        "name": "Pewter City",
+        "kind": "city",
+        "chapter": "v3-kanto-1",
+        "x": 48,
+        "y": 35,
+        "areas": ["Pewter City"]
+      },
+      {
+        "id": "k-cerulean",
+        "name": "Cerulean City",
+        "kind": "city",
+        "chapter": "v3-kanto-1",
+        "x": 155,
+        "y": 35,
+        "areas": ["Cerulean City (Waters)"]
+      },
+      {
+        "id": "k-lavender",
+        "name": "Lavender Town",
+        "kind": "city",
+        "chapter": "v3-kanto-2",
+        "x": 217,
+        "y": 74,
+        "areas": ["Lavender Town"]
+      },
+      {
+        "id": "k-vermilion",
+        "name": "Vermilion City",
+        "kind": "city",
+        "chapter": "v3-kanto-2",
+        "x": 155,
+        "y": 103,
+        "areas": ["Vermilion City (Harbor)"]
+      },
+      {
+        "id": "k-celadon",
+        "name": "Celadon City",
+        "kind": "city",
+        "chapter": "v3-kanto-2",
+        "x": 104,
+        "y": 74,
+        "areas": ["Celadon City (Pond)"]
+      },
+      {
+        "id": "k-fuchsia",
+        "name": "Fuchsia City",
+        "kind": "city",
+        "chapter": "v3-kanto-3",
+        "x": 122,
+        "y": 134,
+        "areas": ["Fuchsia City (Pond)", "Pal Park (Fuchsia Sanctuary)"]
+      },
+      {
+        "id": "k-cinnabar",
+        "name": "Cinnabar Island",
+        "kind": "city",
+        "chapter": "v3-kanto-4",
+        "x": 48,
+        "y": 153,
+        "areas": ["Cinnabar Island (Waters)"]
+      },
+      {
+        "id": "k-saffron",
+        "name": "Saffron City",
+        "kind": "city",
+        "chapter": "v3-kanto-3",
+        "x": 155,
+        "y": 74,
+        "areas": ["Saffron City"]
+      },
+      {
+        "id": "k-viridian-forest",
+        "name": "Viridian Forest",
+        "kind": "square",
+        "chapter": "v3-kanto-1",
+        "x": 48,
+        "y": 49,
+        "areas": ["Viridian Forest"]
+      },
+      {
+        "id": "k-mt-moon",
+        "name": "Mt. Moon",
+        "kind": "square",
+        "chapter": "v3-kanto-1",
+        "x": 99,
+        "y": 35,
+        "areas": ["Mt. Moon (1F)", "Mt. Moon (B1F)", "Mt. Moon Square", "Mt. Moon Square (Clearing)"]
+      },
+      {
+        "id": "k-cerulean-cave",
+        "name": "Cerulean Cave",
+        "kind": "square",
+        "chapter": "v3-kanto-4",
+        "x": 140,
+        "y": 23,
+        "areas": ["Cerulean Cave (1F)", "Cerulean Cave (2F)", "Cerulean Cave (B1F / Mewtwo Sanctum)"]
+      },
+      {
+        "id": "k-power-plant",
+        "name": "Power Plant",
+        "kind": "square",
+        "chapter": "v3-kanto-2",
+        "x": 217,
+        "y": 44,
+        "areas": ["Route 10 (North / Power Plant)"]
+      },
+      {
+        "id": "k-rock-tunnel",
+        "name": "Rock Tunnel",
+        "kind": "square",
+        "chapter": "v3-kanto-2",
+        "x": 217,
+        "y": 59,
+        "areas": ["Route 10 (South / Rock Tunnel)", "Rock Tunnel (1F)", "Rock Tunnel (B1F)"]
+      },
+      {
+        "id": "k-diglett-cave",
+        "name": "Diglett’s Cave",
+        "kind": "square",
+        "chapter": "v3-kanto-2",
+        "x": 172,
+        "y": 103,
+        "areas": ["Diglett's Cave"]
+      },
+      {
+        "id": "k-seafoam",
+        "name": "Seafoam Islands",
+        "kind": "square",
+        "chapter": "v3-kanto-4",
+        "x": 87,
+        "y": 153,
+        "areas": [
+          "Seafoam Islands (Shore)",
+          "Seafoam Islands (1F)",
+          "Seafoam Islands (B1F)",
+          "Seafoam Islands (B2F)",
+          "Seafoam Islands (B3F)",
+          "Seafoam Islands (B4F / Articuno Cavern)"
+        ]
+      },
+      {
+        "id": "k-r22",
+        "name": "Route 22",
+        "kind": "route",
+        "chapter": "v3-kanto-1",
+        "x": 31,
+        "y": 85,
+        "areas": ["Route 22"]
+      },
+      {
+        "id": "k-r1",
+        "name": "Route 1",
+        "kind": "route",
+        "chapter": "v3-kanto-1",
+        "x": 48,
+        "y": 101,
+        "areas": ["Route 1"]
+      },
+      {
+        "id": "k-r2",
+        "name": "Route 2",
+        "kind": "route",
+        "chapter": "v3-kanto-1",
+        "x": 48,
+        "y": 70,
+        "areas": ["Route 2 (North)", "Route 2 (South / Diglett Exit)"]
+      },
+      {
+        "id": "k-r3-4",
+        "name": "Routes 3 & 4",
+        "kind": "route",
+        "chapter": "v3-kanto-1",
+        "x": 74,
+        "y": 35,
+        "areas": ["Route 3", "Route 4"]
+      },
+      {
+        "id": "k-r24-25",
+        "name": "Routes 24 & 25",
+        "kind": "route",
+        "chapter": "v3-kanto-1",
+        "x": 176,
+        "y": 13,
+        "areas": ["Route 24 (Nugget Bridge)", "Route 25 (Cerulean Cape)"]
+      },
+      {
+        "id": "k-r5-6",
+        "name": "Routes 5 & 6",
+        "kind": "route",
+        "chapter": "v3-kanto-2",
+        "x": 155,
+        "y": 54,
+        "areas": ["Route 5", "Route 6"]
+      },
+      {
+        "id": "k-r9",
+        "name": "Route 9 & Route 10",
+        "kind": "route",
+        "chapter": "v3-kanto-2",
+        "x": 187,
+        "y": 35,
+        "areas": ["Route 9", "Route 10 (North / Power Plant)", "Route 10 (South / Rock Tunnel)"]
+      },
+      {
+        "id": "k-r7-8",
+        "name": "Routes 7 & 8",
+        "kind": "route",
+        "chapter": "v3-kanto-2",
+        "x": 186,
+        "y": 74,
+        "areas": ["Route 7", "Route 8"]
+      },
+      {
+        "id": "k-r11",
+        "name": "Route 11",
+        "kind": "route",
+        "chapter": "v3-kanto-2",
+        "x": 192,
+        "y": 103,
+        "areas": ["Route 11"]
+      },
+      {
+        "id": "k-r12-15",
+        "name": "Silence Bridge (Routes 12–15)",
+        "kind": "route",
+        "chapter": "v3-kanto-3",
+        "x": 205,
+        "y": 119,
+        "areas": ["Route 12 (Silence Bridge)", "Route 13", "Route 14", "Route 15"]
+      },
+      {
+        "id": "k-r16-18",
+        "name": "Cycling Road (Routes 16–18)",
+        "kind": "route",
+        "chapter": "v3-kanto-3",
+        "x": 84,
+        "y": 108,
+        "areas": ["Route 16 (West)", "Route 16 (East / Celadon)", "Route 17 (Cycling Road)", "Route 18"]
+      },
+      {
+        "id": "k-r19-21",
+        "name": "Kanto Sea Routes (19–21)",
+        "kind": "route",
+        "chapter": "v3-kanto-4",
+        "x": 48,
+        "y": 135,
+        "areas": ["Route 19 (Sea)", "Route 20 (Sea)", "Route 21 (Sea)", "Western Channel"]
+      }
+    ]
+  },
+  "sinnoh": {
+    "bg": "extras/sinnoh_town_map.png?v=e13b49a8",
+    "overlay": "extras/sinnoh_town_map_overlay.png?v=e4595663",
+    "hit": "extras/sinnoh_town_map_hit.json?v=bf85cddb",
+    "nodes": [
+      {
+        "id": "sn-twinleaf",
+        "name": "Twinleaf Town",
+        "kind": "city",
+        "chapter": "v3-sinnoh-1",
+        "x": 46,
+        "y": 155,
+        "areas": ["Twinleaf Town", "Route 201", "Lake Verity"]
+      },
+      {
+        "id": "sn-lake-verity",
+        "name": "Lake Verity",
+        "kind": "square",
+        "chapter": "v3-sinnoh-1",
+        "x": 39,
+        "y": 148,
+        "areas": ["Lake Verity"]
+      },
+      {
+        "id": "sn-sandgem",
+        "name": "Sandgem Town",
+        "kind": "city",
+        "chapter": "v3-sinnoh-1",
+        "x": 60,
+        "y": 148,
+        "areas": ["Sandgem Town", "Route 202"]
+      },
+      {
+        "id": "sn-jubilife",
+        "name": "Jubilife City",
+        "kind": "city",
+        "chapter": "v3-sinnoh-1",
+        "x": 56,
+        "y": 130,
+        "areas": ["Jubilife City", "Route 203", "Route 204", "Ravaged Path"]
+      },
+      {
+        "id": "sn-oreburgh",
+        "name": "Oreburgh City",
+        "kind": "city",
+        "chapter": "v3-sinnoh-1",
+        "x": 85,
+        "y": 130,
+        "areas": ["Oreburgh City", "Oreburgh Gate", "Oreburgh Mine"]
+      },
+      {
+        "id": "sn-floaroma",
+        "name": "Floaroma Town",
+        "kind": "city",
+        "chapter": "v3-sinnoh-2",
+        "x": 60,
+        "y": 102,
+        "areas": ["Floaroma Town", "Route 205 (South)", "Valley Windworks"]
+      },
+      {
+        "id": "sn-eterna",
+        "name": "Eterna City",
+        "kind": "city",
+        "chapter": "v3-sinnoh-2",
+        "x": 91,
+        "y": 81,
+        "areas": ["Eterna City", "Eterna Forest", "Old Chateau", "Route 205 (North)", "Route 211 (West)"]
+      },
+      {
+        "id": "sn-hearthome",
+        "name": "Hearthome City",
+        "kind": "city",
+        "chapter": "v3-sinnoh-3",
+        "x": 126,
+        "y": 116,
+        "areas": ["Hearthome City", "Route 206", "Wayward Cave", "Route 207", "Mt. Coronet (South 1F)", "Route 208"]
+      },
+      {
+        "id": "sn-solaceon",
+        "name": "Solaceon Town",
+        "kind": "city",
+        "chapter": "v3-sinnoh-4",
+        "x": 147,
+        "y": 106,
+        "areas": ["Solaceon Town", "Route 209", "Lost Tower", "Solaceon Ruins", "Route 210 (South)"]
+      },
+      {
+        "id": "sn-veilstone",
+        "name": "Veilstone City",
+        "kind": "city",
+        "chapter": "v3-sinnoh-4",
+        "x": 175,
+        "y": 95,
+        "areas": ["Veilstone City", "Galactic Veilstone HQ", "Route 215"]
+      },
+      {
+        "id": "sn-pastoria",
+        "name": "Pastoria City",
+        "kind": "city",
+        "chapter": "v3-sinnoh-5",
+        "x": 154,
+        "y": 144,
+        "areas": ["Pastoria City", "Great Marsh", "Route 213", "Route 212 (South)"]
+      },
+      {
+        "id": "sn-celestic",
+        "name": "Celestic Town",
+        "kind": "city",
+        "chapter": "v3-sinnoh-6",
+        "x": 123,
+        "y": 78,
+        "areas": ["Celestic Town", "Route 210 (North / Fog)", "Route 211 (East)"]
+      },
+      {
+        "id": "sn-canalave",
+        "name": "Canalave City",
+        "kind": "city",
+        "chapter": "v3-sinnoh-6",
+        "x": 32,
+        "y": 123,
+        "areas": ["Route 218", "Canalave City", "Fuego Ironworks"]
+      },
+      {
+        "id": "sn-iron-island",
+        "name": "Iron Island",
+        "kind": "square",
+        "chapter": "v3-sinnoh-6",
+        "x": 46,
+        "y": 71,
+        "areas": ["Iron Island"]
+      },
+      {
+        "id": "sn-snowpoint",
+        "name": "Snowpoint City",
+        "kind": "city",
+        "chapter": "v3-sinnoh-7",
+        "x": 102,
+        "y": 11,
+        "areas": ["Snowpoint City", "Acuity Lakefront", "Lake Acuity", "Snowpoint Temple"]
+      },
+      {
+        "id": "sn-spear-pillar",
+        "name": "Mt. Coronet & Spear Pillar",
+        "kind": "square",
+        "chapter": "v3-sinnoh-8",
+        "x": 109,
+        "y": 85,
+        "areas": ["Mt. Coronet (North / Peak)", "Mt. Coronet (South 1F)"]
+      },
+      {
+        "id": "sn-turnback",
+        "name": "Sendoff Spring & Turnback Cave",
+        "kind": "square",
+        "chapter": "v3-sinnoh-9",
+        "x": 193,
+        "y": 113,
+        "areas": ["Sendoff Spring", "Turnback Cave"]
+      },
+      {
+        "id": "sn-sunyshore",
+        "name": "Sunyshore City",
+        "kind": "city",
+        "chapter": "v3-sinnoh-9",
+        "x": 210,
+        "y": 130,
+        "areas": ["Route 222", "Sunyshore City"]
+      },
+      {
+        "id": "sn-league",
+        "name": "Sinnoh Pokémon League",
+        "kind": "city",
+        "chapter": "v3-sinnoh-9",
+        "x": 207,
+        "y": 85,
+        "areas": ["Victory Road", "Pokemon League", "Route 224"]
+      },
+      {
+        "id": "sn-fight-area",
+        "name": "Fight Area & Battle Frontier",
+        "kind": "city",
+        "chapter": "v3-sinnoh-10",
+        "x": 162,
+        "y": 57,
+        "areas": ["Route 225", "Route 230"]
+      },
+      {
+        "id": "sn-survival",
+        "name": "Survival Area",
+        "kind": "city",
+        "chapter": "v3-sinnoh-10",
+        "x": 165,
+        "y": 36,
+        "areas": ["Survival Area", "Route 225", "Route 226"]
+      },
+      {
+        "id": "sn-stark",
+        "name": "Stark Mountain",
+        "kind": "square",
+        "chapter": "v3-sinnoh-10",
+        "x": 186,
+        "y": 15,
+        "areas": ["Route 227", "Stark Mountain"]
+      },
+      {
+        "id": "sn-resort",
+        "name": "Resort Area",
+        "kind": "city",
+        "chapter": "v3-sinnoh-10",
+        "x": 200,
+        "y": 64,
+        "areas": ["Route 228", "Route 229", "Resort Area", "Route 230"]
+      },
+      {
+        "id": "sn-r201-202",
+        "name": "Routes 201 & 202",
+        "kind": "route",
+        "chapter": "v3-sinnoh-1",
+        "x": 53,
+        "y": 148,
+        "areas": ["Route 201", "Route 202"]
+      },
+      {
+        "id": "sn-r203",
+        "name": "Route 203 & Oreburgh Gate",
+        "kind": "route",
+        "chapter": "v3-sinnoh-1",
+        "x": 71,
+        "y": 130,
+        "areas": ["Route 203", "Oreburgh Gate", "Oreburgh Mine"]
+      },
+      {
+        "id": "sn-r204-205",
+        "name": "Routes 204–205 & Eterna Forest",
+        "kind": "route",
+        "chapter": "v3-sinnoh-2",
+        "x": 67,
+        "y": 85,
+        "areas": [
+          "Route 204",
+          "Ravaged Path",
+          "Route 205 (South)",
+          "Valley Windworks",
+          "Eterna Forest",
+          "Old Chateau",
+          "Route 205 (North)"
+        ]
+      },
+      {
+        "id": "sn-r206-208",
+        "name": "Cycling Road & Mt. Coronet South (206–208)",
+        "kind": "route",
+        "chapter": "v3-sinnoh-3",
+        "x": 88,
+        "y": 102,
+        "areas": ["Route 206", "Wayward Cave", "Route 207", "Mt. Coronet (South 1F)", "Route 208"]
+      },
+      {
+        "id": "sn-r209-210",
+        "name": "Routes 209 & 210",
+        "kind": "route",
+        "chapter": "v3-sinnoh-4",
+        "x": 147,
+        "y": 90,
+        "areas": ["Route 209", "Lost Tower", "Solaceon Ruins", "Route 210 (South)", "Route 210 (North / Fog)"]
+      },
+      {
+        "id": "sn-r215",
+        "name": "Route 215",
+        "kind": "route",
+        "chapter": "v3-sinnoh-4",
+        "x": 161,
+        "y": 92,
+        "areas": ["Route 215"]
+      },
+      {
+        "id": "sn-r214-213",
+        "name": "Route 214, Valor Lakefront & Route 213",
+        "kind": "route",
+        "chapter": "v3-sinnoh-5",
+        "x": 175,
+        "y": 122,
+        "areas": ["Route 214", "Ruin Maniac Cave", "Lake Valor", "Valor Lakefront", "Route 213"]
+      },
+      {
+        "id": "sn-r212",
+        "name": "Route 212 & Trophy Garden",
+        "kind": "route",
+        "chapter": "v3-sinnoh-5",
+        "x": 123,
+        "y": 138,
+        "areas": ["Route 212 (North)", "Route 212 (South)", "Trophy Garden"]
+      },
+      {
+        "id": "sn-r211",
+        "name": "Route 211 (Mt. Coronet Pass)",
+        "kind": "route",
+        "chapter": "v3-sinnoh-6",
+        "x": 104,
+        "y": 78,
+        "areas": ["Route 211 (West)", "Route 211 (East)"]
+      },
+      {
+        "id": "sn-r218",
+        "name": "Route 218",
+        "kind": "route",
+        "chapter": "v3-sinnoh-6",
+        "x": 44,
+        "y": 127,
+        "areas": ["Route 218", "Fuego Ironworks"]
+      },
+      {
+        "id": "sn-r219-221",
+        "name": "Routes 219–221 (Southern Sea)",
+        "kind": "route",
+        "chapter": "v3-sinnoh-6",
+        "x": 74,
+        "y": 162,
+        "areas": ["Route 219", "Route 220", "Route 221"]
+      },
+      {
+        "id": "sn-r216-217",
+        "name": "Routes 216–217 (Snowpoint Highway)",
+        "kind": "route",
+        "chapter": "v3-sinnoh-7",
+        "x": 88,
+        "y": 32,
+        "areas": ["Route 216", "Route 217", "Acuity Lakefront", "Lake Acuity"]
+      },
+      {
+        "id": "sn-r222",
+        "name": "Route 222",
+        "kind": "route",
+        "chapter": "v3-sinnoh-9",
+        "x": 193,
+        "y": 134,
+        "areas": ["Route 222"]
+      },
+      {
+        "id": "sn-r223",
+        "name": "Routes 223–224 & Victory Road",
+        "kind": "route",
+        "chapter": "v3-sinnoh-9",
+        "x": 207,
+        "y": 106,
+        "areas": ["Route 223", "Victory Road", "Route 224"]
+      },
+      {
+        "id": "sn-bz-land",
+        "name": "Battle Zone (Routes 225–229)",
+        "kind": "route",
+        "chapter": "v3-sinnoh-10",
+        "x": 176,
+        "y": 36,
+        "areas": ["Route 225", "Route 226", "Route 227", "Route 228", "Route 229"]
+      },
+      {
+        "id": "sn-bz-sea",
+        "name": "Battle Zone Ferry & Route 230",
+        "kind": "route",
+        "chapter": "v3-sinnoh-10",
+        "x": 144,
+        "y": 42,
+        "areas": ["Route 230", "Route 224"]
+      }
+    ]
+  }
+}

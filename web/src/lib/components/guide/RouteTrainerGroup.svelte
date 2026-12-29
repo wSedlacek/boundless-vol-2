@@ -2,7 +2,7 @@
   import { attachTrainerFilters } from './trainer-filters';
   import UiIcon from '../layout/UiIcon.svelte';
   import RouteTrainer from './RouteTrainer.svelte';
-  import type { Vol3WorldTrainer } from '$lib/vol3-walkthrough';
+  import type { UnwrittenWorldTrainer } from '$lib/unwritten-walkthrough';
   let {
     trainers,
     title,
@@ -11,10 +11,10 @@
     gym = false,
     onhover,
   }: {
-    trainers: readonly Vol3WorldTrainer[];
+    trainers: readonly UnwrittenWorldTrainer[];
     title: string;
     anchorId: string;
-    trainerCode?: (tr: Vol3WorldTrainer) => string;
+    trainerCode?: (tr: UnwrittenWorldTrainer) => string;
     gym?: boolean;
     onhover?: (code: string | null) => void;
   } = $props();

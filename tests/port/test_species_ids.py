@@ -16,7 +16,7 @@ class SpeciesIdsTests(unittest.TestCase):
             for row, value in enumerate(re.findall(r'\d+', table.group(1)))
         }
 
-        entries = json.loads((ROOT / 'data/vol2/pokedex_entries.json').read_text())['species']
+        entries = json.loads((ROOT / 'data/unwritten/base/pokedex_entries.json').read_text())['species']
         expected = {
             entry['rom_sid']: int(national_dex)
             for national_dex, entry in entries.items()

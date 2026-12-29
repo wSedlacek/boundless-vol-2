@@ -327,12 +327,12 @@
   <p class="max-w-3xl">
     A knockout can look certain until Focus Sash leaves the target with one hit point. The Sturdy ability can do the
     same thing. Both require full health, so a trainer needs to consider any damage the target has already taken. We
-    checked 14 rules like this across {data.aiCounts.vol2Trainers.toLocaleString('en-US')} active Vol. II trainer teams ({data.aiCounts.vol2Pokemon.toLocaleString(
+    checked 14 rules like this across {data.aiCounts.vol2Trainers.toLocaleString('en-US')} active Unwritten trainer teams
+    ({data.aiCounts.vol2Pokemon.toLocaleString('en-US')} Pokémon, including {data.aiCounts.vol2FocusSash} holding Focus Sash
+    and {data.aiCounts.vol2Sturdy} with Sturdy) and
+    {data.aiCounts.unwrittenTrainers.toLocaleString('en-US')} authored Unwritten teams ({data.aiCounts.unwrittenPokemon.toLocaleString(
       'en-US',
-    )} Pokémon, including {data.aiCounts.vol2FocusSash} holding Focus Sash and {data.aiCounts.vol2Sturdy} with Sturdy) and
-    {data.aiCounts.vol3Trainers.toLocaleString('en-US')} authored Vol. III teams ({data.aiCounts.vol3Pokemon.toLocaleString(
-      'en-US',
-    )} Pokémon, including {data.aiCounts.vol3FocusSash}
+    )} Pokémon, including {data.aiCounts.unwrittenFocusSash}
     with Focus Sash across all three acts).
   </p>
 

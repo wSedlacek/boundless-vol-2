@@ -1,6 +1,6 @@
 import type { PersonalIndex } from './species-ids';
 import johtoPickups from './profile/johto-pickups.json';
-import trilogyParties from './vol3-parties.json?url';
+import trilogyParties from './unwritten-parties.json?url';
 import { asLoader, boundedResources, guideClient, guideKey, installDataset, resource } from './guide-query';
 import { Data, Effect, Schema } from 'effect';
 import { request } from './requests';
@@ -337,7 +337,7 @@ export const loadDex = Effect.suspend(() => {
 export const ensureDexLoaded = asLoader(loadDex);
 
 function teamPath() {
-  return typeof document !== 'undefined' && document.documentElement.dataset['edition'] === 'vol3'
+  return typeof document !== 'undefined' && document.documentElement.dataset['edition'] === 'unwritten'
     ? trilogyParties
     : META.data.trMons;
 }

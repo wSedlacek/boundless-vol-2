@@ -46,7 +46,7 @@ interface CreditGroup {
 export const FAN_PROJECT_NOTICE = {
   headline: 'Unofficial, Non-Commercial Fan Project',
   summary:
-    'Pokémon Boundless Black 2 Vol. I, Vol. II, and Vol. III, their native New 3DS builds, and this Strategy Guide & Client-Side Patcher are independent fan projects created for educational and community enjoyment. They are not affiliated with, endorsed by, sponsored by, or associated with Nintendo, Game Freak, Creatures Inc., or The Pokémon Company.',
+    'Pokémon Boundless Black 2 Vol. I and Pokémon Unwritten, their native New 3DS builds, and this Strategy Guide & Client-Side Patcher are independent fan projects created for educational and community enjoyment. They are not affiliated with, endorsed by, sponsored by, or associated with Nintendo, Game Freak, Creatures Inc., or The Pokémon Company.',
   trademarks:
     'Pokémon, Pokémon Black, Pokémon Black 2, Pokémon White 2, Nintendo DS, Nintendo 3DS, and all related titles, characters, sprites, music, and trademarks are the property of their respective owners (Nintendo, Game Freak, Creatures Inc., and The Pokémon Company).',
   noRoms:
@@ -56,7 +56,7 @@ export const FAN_PROJECT_NOTICE = {
     {
       label: REPOSITORY,
       url: REPOSITORY_URL,
-      note: 'Vol. I, Vol. II, Native New 3DS Port & Strategy Guide PWA',
+      note: 'Vol. I, Unwritten, Native New 3DS Port & Strategy Guide PWA',
     },
     {
       label: '3ds_port',
@@ -77,7 +77,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
     kicker: 'Base & Vol. I · ROM Foundation',
     title: 'Upstream Patch Sources',
     intro:
-      'These community patches contributed to Vol. I and Vol. II. The build verifies six patch files against patches/nds/manifest.json. We incorporated the Deluxe Edition catalog and text directly.',
+      'These community patches contributed to Vol. I and Pokémon Unwritten. The build verifies six patch files against patches/nds/manifest.json. We incorporated the Deluxe Edition catalog and text directly.',
     iconId: 'install',
     tone: 'amber',
     entries: [
@@ -132,9 +132,9 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         name: 'BB2 Definitive Edition',
         author: 'Definitive Edition team',
         version: 'v1.1.0.5 (Moves & TMs)',
-        role: 'Vol. II · 63 Extra Moves & TM195–199',
+        role: 'Unwritten · 63 Extra Moves & TM195–199',
         details:
-          'Background_Border_33 and rep0mancer contributed 63 moves with battle effects and animations, expanded learnsets and egg moves, and added TM195–TM199 to Vol. II.',
+          'Background_Border_33 and rep0mancer contributed 63 moves with battle effects and animations, expanded learnsets and egg moves, and added TM195–TM199 to Unwritten.',
         url: 'https://github.com/rep0mancer/boundless-black-2-graf-keks-definitive-edition',
         urlLabel: 'GitHub',
         secondaryUrl: 'https://rep0mancer.github.io/boundless-black-2-graf-keks-definitive-edition/',
@@ -302,7 +302,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
     kicker: 'Native Hardware · New 3DS',
     title: 'Native New 3DS Builds',
     intro:
-      'These projects support the native New 3DS builds of Pokémon Black 2, White 2 and all three volumes of Boundless Black 2.',
+      'Every native New 3DS engine upstream, decompilation project, CIA/3D-banner builder, upscaler, embedded C library, and recursive dependency powering standalone Pokémon Black 2, White 2, Boundless Black 2 Vol. I, and Pokémon Unwritten 3DS builds (GPL-3.0).',
     iconId: 'gamepad',
     tone: 'sky',
     entries: [
@@ -395,14 +395,14 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         name: 'Platinum Reforged',
         author: 'smoldice',
         version: 'v0.8.2-beta',
-        role: 'Vol. III · Sinnoh maps and battle backgrounds',
+        role: 'Unwritten · Sinnoh maps and battle backgrounds',
         details:
-          'Local Vol. III builds import Sinnoh maps, music and battle backgrounds from your Platinum Reforged ROM, reused broadly across Kanto, Johto, Act I Unova, and Black 2 Unova battles.',
+          'Local Unwritten builds import Sinnoh maps, music and battle backgrounds from your Platinum Reforged ROM, reused broadly across Kanto, Johto, Act I Unova, and Black 2 Unova battles.',
         url: 'https://github.com/smoldice/platinum-reforged-anvil',
         urlLabel: 'Platinum Reforged · Anvil',
-        secondaryUrl: `${REPOSITORY_URL}/blob/main/docs/vol3/reforged-battle-backgrounds.md`,
+        secondaryUrl: `${REPOSITORY_URL}/blob/main/docs/unwritten/reforged-battle-backgrounds.md`,
         secondaryUrlLabel: 'Battle backgrounds',
-        tags: ['Sinnoh', 'Vol. III', 'Anvil'],
+        tags: ['Sinnoh', 'Unwritten', 'Anvil'],
       },
       {
         id: 'griseous-platinum',
@@ -410,14 +410,14 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         author: 'logdog2325',
         version: '1.1.1',
         license: 'MIT',
-        role: 'Vol. III · Sinnoh story checks',
+        role: 'Unwritten · Sinnoh story checks',
         details:
           'Griseous Platinum helped us adapt Sinnoh to the Black 2 engine. We use its map and story data to check where doors lead and where story events begin.',
         url: 'https://github.com/logdog2325/AdamantDiamond-LustrousPearl',
         urlLabel: 'Griseous Platinum',
-        secondaryUrl: `${REPOSITORY_URL}/blob/main/tools/vol3/sinnoh_flow.py`,
+        secondaryUrl: `${REPOSITORY_URL}/blob/main/tools/unwritten/sinnoh_flow.py`,
         secondaryUrlLabel: 'Sinnoh story checks',
-        tags: ['Sinnoh', 'Vol. III', 'Adamant Diamond', 'Lustrous Pearl'],
+        tags: ['Sinnoh', 'Unwritten', 'Adamant Diamond', 'Lustrous Pearl'],
       },
       {
         id: 'pokeplatinum-3ds',
@@ -504,10 +504,10 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
     id: 'research',
     shortTitle: 'Research',
     anchor: 'credits-research',
-    kicker: 'Vol. II · Balance & Design Doctrine',
+    kicker: 'Unwritten · Balance & Design Doctrine',
     title: 'Research & Inspiration',
     intro:
-      'We compared trainer teams, wild encounters and move availability across ROM hacks, then read creator notes to understand the choices behind them. These projects informed the 23 design laws of Vol. II. Their ROM code, scripts and assets stay with their authors.',
+      'We compared trainer teams, wild encounters and move availability across ROM hacks, then read creator notes to understand the choices behind them. These projects informed the 23 design laws of Unwritten. Their ROM code, scripts and assets stay with their authors.',
     iconId: 'book',
     tone: 'emerald',
     entries: [
@@ -526,13 +526,13 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
       },
       {
         id: 'drayano-aphexcubed',
-        name: 'Drayano’s Vol. II Hacks',
+        name: 'Drayano’s Unwritten Hacks',
         author: 'Drayano & AphexCubed',
         role: 'Gen 5 Benchmark & Difficulty Structure',
         details:
           'Blaze Black 2 / Volt White 2 Redux, Renegade Platinum, Sacred Gold / Storm Silver, and related titles benchmarked B2W2 encounter variety, Easy/Normal/Challenge structure, ace spotlighting, and modernizing neglected lines. Adapted into Law 1a/3 difficulty tiers, Edge EXP caps, Forced Set + no bag items on Normal/Challenge, and Signature Pokémon elevation rules.',
         url: 'https://drive.google.com/drive/folders/1xGtMbYtM2JIsTGg9PeRBvr5NBghBUqJ5',
-        urlLabel: 'BB2 / VW2 Vol. II',
+        urlLabel: 'BB2 / VW2 Unwritten',
         secondaryUrl: 'https://www.pokecommunity.com/threads/290429/',
         secondaryUrlLabel: 'Original BB2 / VW2',
         tags: ['Gen 5 Benchmark', 'Difficulty Tiers', 'Ace Design'],
@@ -543,7 +543,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         author: 'Trusty Peaches & team',
         role: 'Tactical Team Design & Policy Research',
         details:
-          'Studied as same-engine (B2W2) research for curated synergistic gyms/bosses, held-item discipline, trainer-class fingerprints, TM overhaul lessons (replace filler with real tools without gutting Protect/U-turn), Battle Scan clarity, doubles ally-synergy design, and ability-modernization ideas. Informed Vol. II team engines, Law 9/13/15/17 doctrine, Boundless AI policy goals (hazard-aware switching, absorber penalties, difficulty-gated knowledge), and Vol. II-only ability rules (Iron Fist 1.3×, Regenerator 1/4, pinch boosts, Heatproof burn immunity, Rivalry, Truant, metals, Pickup, Run Away, Harvest). Tracked builds do not ship Cascade scripts, models, or assets.',
+          'Studied as same-engine (B2W2) research for curated synergistic gyms/bosses, held-item discipline, trainer-class fingerprints, TM overhaul lessons (replace filler with real tools without gutting Protect/U-turn), Battle Scan clarity, doubles ally-synergy design, and ability-modernization ideas. Informed Unwritten team engines, Law 9/13/15/17 doctrine, Boundless AI policy goals (hazard-aware switching, absorber penalties, difficulty-gated knowledge), and Unwritten-only ability rules (Iron Fist 1.3×, Regenerator 1/4, pinch boosts, Heatproof burn immunity, Rivalry, Truant, metals, Pickup, Run Away, Harvest). Tracked builds do not ship Cascade scripts, models, or assets.',
         url: 'https://drive.google.com/drive/folders/1CTip_CtDnC70qqGL6Q1F-or6sohbg7kk',
         urlLabel: 'Cascade White 2',
         secondaryUrl: 'https://discord.gg/5fcymZt9',
@@ -559,7 +559,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
           {
             label: 'Engine features inspired (Boundless-owned)',
             names:
-              'Battle Scan opponent inspection; Boundless enemy AI policy hooks on native scripts; Vol. II-only ability modernization with Boundless tuning ratios',
+              'Battle Scan opponent inspection; Boundless enemy AI policy hooks on native scripts; Unwritten-only ability modernization with Boundless tuning ratios',
           },
         ],
       },
@@ -569,7 +569,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         author: 'KarasKoa',
         role: 'Gym Field Effects & Evolution / Learnset Inspiration',
         details:
-          'Inspired Vol. II and Vol. III’s symmetric Gym & Elite Four Field Effects (starting from Virbank’s Live Amplifiers, Castelia’s Silk Canopy, and Opelucid’s Counterweight and extended across Unova, Johto, Indigo, Kanto, and Act I with Battle Info, Boundless AI, and NDS/3DS parity), plus stone-based Espeon/Umbreon/Sylveon evolutions, earlier mid-game evolution levels, and targeted learnset and accuracy cleanups. Asymmetric player-only Hardcore restrictions were not adopted; all code and text are Boundless-owned.',
+          'Inspired Pokémon Unwritten’s symmetric Gym & Elite Four Field Effects (starting from Virbank’s Live Amplifiers, Castelia’s Silk Canopy, and Opelucid’s Counterweight and extended across Unova, Johto, Indigo, Kanto, and Act I with Battle Info, Boundless AI, and NDS/3DS parity), plus stone-based Espeon/Umbreon/Sylveon evolutions, earlier mid-game evolution levels, and targeted learnset and accuracy cleanups. Asymmetric player-only Hardcore restrictions were not adopted; all code and text are Boundless-owned.',
         url: 'https://docs.google.com/spreadsheets/d/1uHE3KfQQvRcA8Cb6KaOfgcs6k1xuo2aiUbBLWfw-1fY/edit?gid=18193042#gid=18193042',
         urlLabel: 'Hardcore Alpha 1.6 Sheet',
         tags: ['Gym Fields', 'Evolutions', 'Learnsets', 'Boundless Ecosystem'],
@@ -606,7 +606,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         author: 'Buffel Saft',
         role: 'Systematic Balance & Field Leads',
         details:
-          'Inclement Emerald, Eternal X, and Photonic Sun demonstrated systematic Gen 1–7 buffs, dedicated utility/field leads, and transparent tactical depth. Adapted into Vol. II species/move kit cohesion, weather/terrain lead design, and coverage that answers mono-type snowballing.',
+          'Inclement Emerald, Eternal X, and Photonic Sun demonstrated systematic Gen 1–7 buffs, dedicated utility/field leads, and transparent tactical depth. Adapted into Unwritten species/move kit cohesion, weather/terrain lead design, and coverage that answers mono-type snowballing.',
         url: 'https://github.com/BuffelSaft/pokeemerald',
         urlLabel: 'Inclement Emerald',
         tags: ['Field Leads', 'Move/Ability Buffs'],
@@ -618,7 +618,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         version: 'v1.0.15',
         role: 'Level caps and evolution timing',
         details:
-          'The Heartfelt Gold guide documents when players can find Starly and Staraptite, when Staravia evolves and when the level cap rises. That example helped us check when a Vol. II player can actually use a discovery. We now compare encounter locations, evolution requirements, moves and items before each major fight.',
+          'The Heartfelt Gold guide documents when players can find Starly and Staraptite, when Staravia evolves and when the level cap rises. That example helped us check when a Unwritten player can actually use a discovery. We now compare encounter locations, evolution requirements, moves and items before each major fight.',
         url: 'https://github.com/Trinsic64/Heartfelt-Gold/blob/main/Docs/Guides/README.md',
         urlLabel: 'Heartfelt Gold guides',
         secondaryUrl: `${REPOSITORY_URL}/blob/main/research/notes/other_hacks/PREP_WINDOW_LEARNINGS.md`,
@@ -646,7 +646,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         license: 'MIT / Docs',
         role: 'Move Data & Gen 5 Docs',
         details:
-          'Pokémon Showdown (MIT), Smogon University, projectpokemon/champout, and data.pkmn.cc supplied the Pokémon Champions (2026) move & competitive baseline (100% Champions move sync in Vol. II). DS Pokémon Hacking documented B2W2 NARC, sprite, and script formats used throughout the build and research pipeline.',
+          'Pokémon Showdown (MIT), Smogon University, projectpokemon/champout, and data.pkmn.cc supplied the Pokémon Champions (2026) move & competitive baseline (100% Champions move sync in Unwritten). DS Pokémon Hacking documented B2W2 NARC, sprite, and script formats used throughout the build and research pipeline.',
         url: 'https://github.com/smogon/pokemon-showdown',
         urlLabel: 'Pokémon Showdown',
         secondaryUrl: 'https://ds-pokemon-hacking.github.io/',
@@ -775,7 +775,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         author: 'GitHub, Cloudflare & Bunny',
         role: 'PWA Hosting, Stateless LAN DNS & TLS Certs',
         details:
-          'GitHub Pages serves this static Strategy Guide & PWA at vol2.pokebw.dev; Bunny Scriptable DNS statelessly resolves *.lan.pokebw.dev to private LAN IPs while Cloudflare Workers renews the wildcard TLS certificate and hosts optional Unova Connect services.',
+          'GitHub Pages serves this static Strategy Guide & PWA at unwritten.pokebw.dev; Bunny Scriptable DNS statelessly resolves *.lan.pokebw.dev to private LAN IPs while Cloudflare Workers renews the wildcard TLS certificate and hosts optional Unova Connect services.',
         url: 'https://pages.github.com/',
         urlLabel: 'GitHub Pages',
         secondaryUrl: 'https://workers.cloudflare.com/',
@@ -801,7 +801,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         author: 'Anthropic',
         role: 'ARM9 C & 3DS Porting',
         details:
-          'Assisted with modular ARM9/overlay C implementations (In-Game Strategy Pokédex, Native DexNav, Battle Info HUD, Quick Throw Poké Ball, Fake RTC, Themes, Bag Auto-Sort, Capture Swap), native 3DS engine porting, Vol. II validation scripts, and Strategy Guide architecture.',
+          'Assisted with modular ARM9/overlay C implementations (In-Game Strategy Pokédex, Native DexNav, Battle Info HUD, Quick Throw Poké Ball, Fake RTC, Themes, Bag Auto-Sort, Capture Swap), native 3DS engine porting, Unwritten validation scripts, and Strategy Guide architecture.',
         url: 'https://www.anthropic.com/claude',
         urlLabel: 'Anthropic Claude',
         tags: ['Anthropic', 'Claude Opus 5.5', 'C / ARM9', '3DS'],
@@ -812,7 +812,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         author: 'OpenAI',
         role: 'Balance & Parity Audits',
         details:
-          'Conducted deep multi-pass technical and balance audits across Vol. II (ecology, bio/anatomy learnsets, Johto DAG progression, Mega reward loops, Battle Subway/PWT sanitization, and Trainer 3-tier parity) as well as 3DS save-ABI and DS-vs-3DS parity reviews.',
+          'Conducted deep multi-pass technical and balance audits across Unwritten (ecology, bio/anatomy learnsets, Johto DAG progression, Mega reward loops, Battle Subway/PWT sanitization, and Trainer 3-tier parity) as well as 3DS save-ABI and DS-vs-3DS parity reviews.',
         url: 'https://openai.com/',
         urlLabel: 'OpenAI',
         tags: ['OpenAI', 'GPT-6.1 Sol', 'Audits', 'Verification'],
@@ -821,14 +821,14 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         id: 'ai-astra',
         name: 'GPT-6.3 Astra',
         author: 'OpenAI',
-        role: 'Vol. II balance, trainer AI and guide development',
+        role: 'Unwritten balance, trainer AI and guide development',
         details:
-          'Assisted with encounter and reward tuning, checks for accessible counters, and trainer decisions about setup, switching and partner safety. Guide work included interior maps, LiveSync battle controls, the patcher, localization checks and the Vol. II Methodology charts.',
+          'Assisted with encounter and reward tuning, checks for accessible counters, and trainer decisions about setup, switching and partner safety. Guide work included interior maps, LiveSync battle controls, the patcher, localization checks and the Unwritten Methodology charts.',
         url: `${REPOSITORY_URL}/pull/88`,
         urlLabel: 'Balance and preparation',
         secondaryUrl: `${REPOSITORY_URL}/pull/89`,
         secondaryUrlLabel: 'Trainer battle decisions',
-        tags: ['Codex', 'Battle AI', 'Vol. II Methodology'],
+        tags: ['Codex', 'Battle AI', 'Unwritten Methodology'],
       },
       {
         id: 'guide-localization',

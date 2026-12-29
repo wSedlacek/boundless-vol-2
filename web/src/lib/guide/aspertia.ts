@@ -40,7 +40,7 @@ export function aspertiaSlot(value: string): Starter {
 }
 
 export function usesAspertia(group?: string) {
-  return !group && typeof document !== 'undefined' && document.documentElement.dataset['edition'] === 'vol3';
+  return !group && typeof document !== 'undefined' && document.documentElement.dataset['edition'] === 'unwritten';
 }
 
 const partners = Object.values(aspertia).map(({ label }) => label);

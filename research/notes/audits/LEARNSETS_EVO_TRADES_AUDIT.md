@@ -6,10 +6,10 @@ Research date: 2026-12-15. Structural scan of Vol. II JSON (documentary depth, n
 
 | Asset | Count | File |
 | --- | ---: | --- |
-| Signature moves | **140** (`sacred` 45 / `canonical` 24 / `archetype` 71) | `data/vol2/signature_moves.json` |
-| Signature abilities | **154** (`sacred` 59 / `canonical` 74 / `archetype` 21) | `data/vol2/signature_abilities.json` |
+| Signature moves | **140** (`sacred` 45 / `canonical` 24 / `archetype` 71) | `data/unwritten/base/signature_moves.json` |
+| Signature abilities | **154** (`sacred` 59 / `canonical` 74 / `archetype` 21) | `data/unwritten/base/signature_abilities.json` |
 
-Doctrine: Law 8u / 8v in [VOL2_PHILOSOPHY.md](../../../docs/vol2/VOL2_PHILOSOPHY.md) — Fun Factory with rejection gates; validator blocks unauthorized leaks across learnsets & trainers.
+Doctrine: Law 8u / 8v in [DESIGN_PHILOSOPHY.md](../../../docs/unwritten/reference/DESIGN_PHILOSOPHY.md) — Fun Factory with rejection gates; validator blocks unauthorized leaks across learnsets & trainers.
 
 **Prep payoff ask:** archetype signatures (Sticky Web, Shell Smash, Quiver Dance, …) should land **at or before** the gym that teaches the exam — verify via the prep-window TM/learnset inventory ([PREP_WINDOW_MEGA_AND_MART_AUDIT.md](PREP_WINDOW_MEGA_AND_MART_AUDIT.md)) when filling per-gym sheets.
 
@@ -26,7 +26,7 @@ Doctrine: Law 8u / 8v in [VOL2_PHILOSOPHY.md](../../../docs/vol2/VOL2_PHILOSOPHY
 | Rufflet/Vullaby finals | 54 → **40** | Mid Unova flyers |
 | Mienfoo → Mienshao | 50 → **38** | Fighting answers earlier |
 
-Full list in `balance_species.json` `evolutions[]`. Player-facing: [POKEMON_CHANGES.md](../../../docs/vol2/POKEMON_CHANGES.md).
+Full list in `balance_species.json` `evolutions[]`. Player-facing: [POKEMON_CHANGES.md](../../../docs/unwritten/reference/POKEMON_CHANGES.md).
 
 ## Learnsets before BST
 
@@ -50,11 +50,11 @@ Vol. II doctrine prioritizes **learnset / ability / evo timing** ahead of raw BS
 
 ## Signpost mechanics early
 
-Curriculum already signposts engines (Cheren Work Up TM identity, Burgh Mega Scizor, Elesa Volt Switch). XY Pinsirite-in-Santalune pattern → Boundless Mega stones with Law 6d pre-obtainability. Gym Guides (`data/vol2/dialogue_hints.json`) teach **mechanic names** without dumping verbatim roster spoilers.
+Curriculum already signposts engines (Cheren Work Up TM identity, Burgh Mega Scizor, Elesa Volt Switch). XY Pinsirite-in-Santalune pattern → Boundless Mega stones with Law 6d pre-obtainability. Gym Guides (`data/unwritten/base/dialogue_hints.json`) teach **mechanic names** without dumping verbatim roster spoilers.
 
 ## Wild BST / encounter pacing
 
-For each Black 2 table with active ordinary grass or cave walking, take the first season, weight each of the 12 slots by its encounter rate, then average the resulting BSTs equally across tables. Use the compiled form's Vol. II stats. The level gap below uses the highest available level in each table and the Normal badge cap. These are split assignments in [the encounter guide](../../../docs/vol2/WILD_ENCOUNTERS.md), not proof of access before a particular story event.
+For each Black 2 table with active ordinary grass or cave walking, take the first season, weight each of the 12 slots by its encounter rate, then average the resulting BSTs equally across tables. Use the compiled form's Vol. II stats. The level gap below uses the highest available level in each table and the Normal badge cap. These are split assignments in [the encounter guide](../../../docs/unwritten/reference/WILD_ENCOUNTERS.md), not proof of access before a particular story event.
 
 | Split | Normal cap | Tables | Mean BST | Peak BST / ceiling | Table maxima | Levels below cap |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |

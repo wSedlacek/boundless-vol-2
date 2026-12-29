@@ -1,25 +1,25 @@
-import { actOneTrainerDestinations } from '../vol3-timeline';
+import { actOneTrainerDestinations } from '../unwritten-timeline';
 import { actOneChapterForAnchor } from '../act-one-index';
 import { BW1_SPRITE_IDS } from '../assets';
 import type { Difficulty, Starter, TrainerMon, TrainerRec } from '../types';
-import { rivalBranches, starterRosterIndex } from '../vol3-starters';
+import { rivalBranches, starterRosterIndex } from '../unwritten-starters';
 import type { BattleRecord } from './battle-records';
 import {
-  VOL3_HILBERT_CHAPTERS,
-  VOL3_WORLD_TRAINERS,
+  UNWRITTEN_HILBERT_CHAPTERS,
+  UNWRITTEN_WORLD_TRAINERS,
   act1TrainerId,
   actOneTrainerSlug,
-  cleanVol3DisplayName,
+  cleanUnwrittenDisplayName,
   decodeTraining,
-  getVol3BossEditorial,
-  getVol3ExtraBossMeta,
-  getVol3MoveMeta,
-  getVol3SpeciesMeta,
+  getUnwrittenBossEditorial,
+  getUnwrittenExtraBossMeta,
+  getUnwrittenMoveMeta,
+  getUnwrittenSpeciesMeta,
   trainerStats,
-} from '../vol3-walkthrough';
-import type { Vol3BossMon, Vol3WorldTrainer } from '../vol3-walkthrough';
+} from '../unwritten-walkthrough';
+import type { UnwrittenBossMon, UnwrittenWorldTrainer } from '../unwritten-walkthrough';
 
-type Encounter = { record: BattleRecord; challenge?: BattleRecord; party: readonly Vol3BossMon[] };
+type Encounter = { record: BattleRecord; challenge?: BattleRecord; party: readonly UnwrittenBossMon[] };
 let index: Map<number, Encounter> | undefined;
 
 const bossSprites: Readonly<Record<string, number>> = {
@@ -44,8 +44,8 @@ const bossSprites: Readonly<Record<string, number>> = {
 const guestSprites: Readonly<Record<string, number>> = { Tierno: 301, Valerie: 306, Clemont: 200, Korrina: 259 };
 const originalClasses = new Set(Object.values(BW1_SPRITE_IDS));
 
-function routeSprite(tr: Vol3WorldTrainer) {
-  if (tr.tid >= VOL3_WORLD_TRAINERS.guestBase) {
+function routeSprite(tr: UnwrittenWorldTrainer) {
+  if (tr.tid >= UNWRITTEN_WORLD_TRAINERS.guestBase) {
     return guestSprites[tr.name];
   }
   if (tr.classId === 47) {
@@ -63,9 +63,9 @@ function encounters() {
   const result = new Map<number, Encounter>();
   function add(
     id: number,
-    party: readonly Vol3BossMon[],
+    party: readonly UnwrittenBossMon[],
     info: Omit<BattleRecord, 'k'>,
-    extra?: Vol3BossMon,
+    extra?: UnwrittenBossMon,
     replaced?: number,
   ) {
     const tid = act1TrainerId(id);
@@ -95,7 +95,7 @@ function encounters() {
     }
     result.set(tid, entry);
   }
-  function regular(tr: Vol3WorldTrainer, loc: string) {
+  function regular(tr: UnwrittenWorldTrainer, loc: string) {
     const info: Omit<BattleRecord, 'k'> = {
       trainerClass: tr.className,
       n: `${tr.className} ${tr.name}`,
@@ -110,19 +110,19 @@ function encounters() {
     }
     add(tr.tid, tr.party, info);
   }
-  for (const [area, trainers] of Object.entries(VOL3_WORLD_TRAINERS.areas)) {
+  for (const [area, trainers] of Object.entries(UNWRITTEN_WORLD_TRAINERS.areas)) {
     for (const tr of trainers) {
-      regular(tr, cleanVol3DisplayName(area));
+      regular(tr, cleanUnwrittenDisplayName(area));
     }
   }
-  for (const chapter of VOL3_HILBERT_CHAPTERS) {
+  for (const chapter of UNWRITTEN_HILBERT_CHAPTERS) {
     for (const landmark of chapter.editorial.landmarks) {
-      for (const tr of VOL3_WORLD_TRAINERS.landmarks[landmark.id]?.trainers ?? []) {
+      for (const tr of UNWRITTEN_WORLD_TRAINERS.landmarks[landmark.id]?.trainers ?? []) {
         regular(tr, landmark.name);
       }
     }
     for (const boss of [...chapter.mainBosses, ...chapter.extraBosses]) {
-      const meta = getVol3BossEditorial(boss.id) ?? getVol3ExtraBossMeta(boss.id);
+      const meta = getUnwrittenBossEditorial(boss.id) ?? getUnwrittenExtraBossMeta(boss.id);
       for (const [index, roster] of boss.rosters.entries()) {
         if (roster.tid === undefined) {
           continue;
@@ -130,7 +130,7 @@ function encounters() {
         const portrait = actOneTrainerSlug(boss.id, index, roster.trainerName);
         const info: Omit<BattleRecord, 'k'> = {
           portrait,
-          n: cleanVol3DisplayName(roster.trainerName),
+          n: cleanUnwrittenDisplayName(roster.trainerName),
           loc: meta?.location ?? chapter.title,
           p: 3,
           r: 'Boss',
@@ -179,7 +179,7 @@ export function encounterMon(tid: number, slot: number): TrainerMon | undefined 
   if (!entry || !mon) {
     return;
   }
-  const meta = getVol3SpeciesMeta(mon.species);
+  const meta = getUnwrittenSpeciesMeta(mon.species);
   if (!meta) {
     return;
   }
@@ -193,7 +193,7 @@ export function encounterMon(tid: number, slot: number): TrainerMon | undefined 
     lv: mon.level,
     ab: mon.ability ?? '',
     it: mon.item === 'None' ? '' : mon.item,
-    mvs: mon.moves.map((move) => Number(getVol3MoveMeta(move)?.id)),
+    mvs: mon.moves.map((move) => Number(getUnwrittenMoveMeta(move)?.id)),
     bs: [...meta.st],
     st: trainerStats(meta.st, mon.level, mon.training.normal).map((s) => s.value),
     ...decodeTraining(mon.training.normal),
@@ -218,7 +218,7 @@ export function campaignRecords(
     }
   }
   // One progress checkbox per encounter, including trainer variants.
-  for (const chapter of VOL3_HILBERT_CHAPTERS) {
+  for (const chapter of UNWRITTEN_HILBERT_CHAPTERS) {
     for (const boss of [...chapter.mainBosses, ...chapter.extraBosses]) {
       const branch = starter === 'none' ? undefined : rivalBranches(boss)?.[starter];
       const tid = (branch ?? boss.rosters[starterRosterIndex(boss, starter)])?.tid;

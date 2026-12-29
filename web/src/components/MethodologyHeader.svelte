@@ -26,14 +26,14 @@
   glow={['color-mix(in oklch, var(--primary) 90%, transparent)', 'color-mix(in oklch, var(--accent) 76%, transparent)']}
   columns="minmax(0, 1fr) auto"
 >
-  {#snippet kicker()}Boundless Black 2 · Vol. II &amp; Vol. III{/snippet}
-  {#snippet title()}Vol. II &amp; III Methodology{/snippet}
+  {#snippet kicker()}Pokémon Unwritten{/snippet}
+  {#snippet title()}Pokémon Unwritten Methodology{/snippet}
   {#snippet lead()}
     {story('method')}
   {/snippet}
   {#snippet facts()}
-    <CoverStat href="/methodology#methodology-teams" value="62 / {data.vol3.milestones}">
-      Vol. II / III milestones
+    <CoverStat href="/methodology#methodology-teams" value={String(data.unwritten.milestones)}>
+      Unwritten milestones
     </CoverStat>
     <CoverStat href="/methodology#methodology-laws" value="23">design rules</CoverStat>
     <CoverStat href="/methodology#methodology-compare" value="21">ROM hacks studied</CoverStat>

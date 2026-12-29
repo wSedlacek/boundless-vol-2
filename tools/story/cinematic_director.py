@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Gen 5 Cinematic Scene Engine, Collision-Verified Path Planner, and Scene Auditor.
 
-Upgrades Vol. III field cutscenes from static talk-in-place scripts to native-quality
+Upgrades Unwritten field cutscenes from static talk-in-place scripts to native-quality
 Gen 5 cinematography using verified retail BW2 VM opcodes (`pokebw2`):
 
   1. Event Camera Choreography (`EvCameraInit/Unbind/MoveTo/Return/Wait/Rebind/End/Shake`)
@@ -35,7 +35,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tools.vol3.story_scripts import (  # noqa: E402
+from tools.unwritten.story_scripts import (  # noqa: E402
     ACTOR_UID_PLAYER,
     CMP_NE,
     DIR_DOWN,
@@ -141,7 +141,7 @@ FOLLOWER_TOGGLE_ACTIVE = 0
 FOLLOWER_TOGGLE_RELEASE = 2       # One-shot re-release with native 3D Pokéball VFX
 FOLLOWER_TOGGLE_TEMP_RECALL = 3   # Zone-scoped recall with native 3D Pokéball VFX (auto-clears on warp/blackout)
 
-# Vol. III's motifs. A song belongs to a character or to one thread of the plot, and a scene uses it for that
+# Unwritten's motifs. A song belongs to a character or to one thread of the plot, and a scene uses it for that
 # only. A quiet meeting keeps the zone's own song, the way BW2 does it.
 BGM_SILENCE = 1001                 # SEQ_BGM_SILENCE_FIELD
 BGM_N_AND_HILBERT = 3029           # BW1's N theme: N and Hilbert in the same scene
@@ -565,7 +565,7 @@ class CinematicScriptBuilder(ScriptBuilder):
         checking `ACTION_COMMAND_END_KEEP`, hanging `actor_move_wait()` forever when the
         player is already standing on `(dest_x, dest_z)`.
         """
-        from tools.vol3.story_scripts import CMP_EQ, CMP_NE
+        from tools.unwritten.story_scripts import CMP_EQ, CMP_NE
         seq = getattr(self, "_stage_seq", 0) + 1
         self._stage_seq = seq
         walk_lbl = f"__stage_walk_{seq}"
@@ -978,9 +978,9 @@ def audit_script_scene(
     playing_hilbert: int = 0,
     uses_native_scenic_camera: bool = False,
 ) -> SceneAuditReport:
-    """Linearly simulate a Vol. III script routine against real ROM collision & viewport geometry."""
+    """Linearly simulate a Unwritten script routine against real ROM collision & viewport geometry."""
     from tools.story.stage_inspect import parse_zone_entities
-    from tools.vol3.field_events import entry_offset
+    from tools.unwritten.field_events import entry_offset
 
     zinfo, tile_at = _get_tile_lookup(stage_inspector, zone_id)
     ent = parse_zone_entities(ent_bytes)
@@ -1011,7 +1011,7 @@ def audit_script_scene(
     cam_cx, cam_cz = camera_center if camera_center is not None else player_start
     screen_faded = False
 
-    # Follow leading jump trampoline (if present) into our appended Vol. III routine
+    # Follow leading jump trampoline (if present) into our appended Unwritten routine
     start_off = routine_start_off if routine_start_off is not None else entry_offset(scr_bytes, entry_num - 1)
     pc = start_off
     for _ in range(4):
@@ -1503,18 +1503,18 @@ def check_btx0_placeholder_frames(btx_bytes: bytes) -> list[int]:
     return bad
 
 
-def run_vol3_scene_audit() -> list[SceneAuditReport]:
-    """Build current Vol. III scripts in memory and audit every major story scene against real ROM maps."""
+def run_unwritten_scene_audit() -> list[SceneAuditReport]:
+    """Build current Unwritten scripts in memory and audit every major story scene against real ROM maps."""
     import ndspy.narc
     import ndspy.rom
     from tools.story.stage_inspect import RomStageLoader
-    from tools.vol3.story_johto_siege import (
+    from tools.unwritten.story_johto_siege import (
         GIOVANNI_OW_TEX_ID,
         apply_johto_siege_and_epilogue_patches,
         patch_giovanni_ow_sprite,
     )
-    from tools.vol3.story_finale import BEDROOM_ENT, BEDROOM_SCR, NUVEMA_HOME_ENT, NUVEMA_HOME_SCR
-    from tools.vol3.story_scripts import (
+    from tools.unwritten.story_finale import BEDROOM_ENT, BEDROOM_SCR, NUVEMA_HOME_ENT, NUVEMA_HOME_SCR
+    from tools.unwritten.story_scripts import (
         BURNED_TOWER_1F_ENT,
         BURNED_TOWER_1F_SCR,
         BURNED_TOWER_N_UID,
@@ -1533,16 +1533,16 @@ def run_vol3_scene_audit() -> list[SceneAuditReport]:
         RADIO_TOWER_6F_SCR,
         RADIO_TOWER_COLRESS_UID,
         RADIO_TOWER_N_UID,
-        apply_vol3_story_scripts,
+        apply_unwritten_story_scripts,
     )
     from tools.workspace import find_boundless_black2, find_vanilla_black1
 
-    vol2_rom_path = find_boundless_black2()
+    unwritten_base_rom_path = find_boundless_black2()
     bw1_rom_path = find_vanilla_black1()
-    if vol2_rom_path is None or bw1_rom_path is None:
+    if unwritten_base_rom_path is None or bw1_rom_path is None:
         raise FileNotFoundError("Missing Boundless Black 2 or Black 1 ROM for scene audit")
 
-    vol2 = ndspy.rom.NintendoDSRom.fromFile(str(vol2_rom_path))
+    vol2 = ndspy.rom.NintendoDSRom.fromFile(str(unwritten_base_rom_path))
     bw1 = ndspy.rom.NintendoDSRom.fromFile(str(bw1_rom_path))
 
     def _load(rom, path):
@@ -1554,7 +1554,7 @@ def run_vol3_scene_audit() -> list[SceneAuditReport]:
     vol2_ow_gfx = _load(vol2, "a/0/4/8")
     vol2_ow_gfx[GIOVANNI_OW_TEX_ID] = patch_giovanni_ow_sprite(vol2_ow_gfx[GIOVANNI_OW_TEX_ID])
     vol2_actor_tbl = _load(vol2, "a/0/4/7")[0]
-    from tools.vol3.build_vol3_pak import ACTOR_STRUCT
+    from tools.unwritten.build_unwritten_pak import ACTOR_STRUCT
     actor_cnt = struct.unpack_from("<I", vol2_actor_tbl, 0)[0]
     obj_to_tex = {
         r[0]: r[15]
@@ -1568,7 +1568,7 @@ def run_vol3_scene_audit() -> list[SceneAuditReport]:
     bw1_texts = _load(bw1, "a/0/0/3")
     bw1_entities = _load(bw1, "a/1/2/5")
 
-    story_summary = apply_vol3_story_scripts(
+    story_summary = apply_unwritten_story_scripts(
         vol2_scripts=vol2_scripts,
         vol2_texts=vol2_texts,
         vol2_entities=vol2_entities,
@@ -1581,7 +1581,7 @@ def run_vol3_scene_audit() -> list[SceneAuditReport]:
         vol2_texts=vol2_texts,
         vol2_entities=vol2_entities,
     )
-    from tools.vol3.story_act3_expansion import (
+    from tools.unwritten.story_act3_expansion import (
         AZALEA_DEFECTOR_UID,
         AZALEA_ENT,
         AZALEA_ROCKET_UID,
@@ -1610,19 +1610,19 @@ def run_vol3_scene_audit() -> list[SceneAuditReport]:
         VIOLET_ENT,
         VIOLET_N_UID,
         VIOLET_SCR,
-        apply_vol3_act3_expansion,
+        apply_unwritten_act3_expansion,
     )
-    exp_summary = apply_vol3_act3_expansion(
+    exp_summary = apply_unwritten_act3_expansion(
         vol2_scripts=vol2_scripts,
         vol2_texts=vol2_texts,
         vol2_entities=vol2_entities,
     )
 
-    inspector = RomStageLoader(era="bw2", rom_path=vol2_rom_path)
+    inspector = RomStageLoader(era="bw2", rom_path=unwritten_base_rom_path)
     spotted_entry = siege_summary["silver_and_celebi"]["ilex_shrine_path_beat"]["entry_num"]
     siege_entry = siege_summary["s3_08a_ilex_siege_gate"]["siege_script_entry"]
     proton_entry = siege_summary["occupied_cities"]["blackthorn_city"]["new_scripts"][1]
-    from tools.vol3.story_scripts import script_entries
+    from tools.unwritten.story_scripts import script_entries
     shrine_hdr_shift = (len(script_entries(vol2_scripts[ILEX_FOREST_SCR])) - story_summary["ilex_shrine"]["entries"]) * 4
     shrine_base_off = int(story_summary["ilex_shrine"]["shrine_routine_offset"], 16) + shrine_hdr_shift
 
@@ -1986,22 +1986,22 @@ def run_vol3_scene_audit() -> list[SceneAuditReport]:
     return reports
 
 
-def run_vol3_bgm_audit() -> dict[str, Any]:
-    """Audit BGM usage across all Vol. III story scripts (Unova/Johto/Kanto/Finale) and patched zone headers."""
+def run_unwritten_bgm_audit() -> dict[str, Any]:
+    """Audit BGM usage across all Unwritten story scripts (Unova/Johto/Kanto/Finale) and patched zone headers."""
     from collections import Counter
     import re
     import ndspy.narc
     import ndspy.rom
     from tools import workspace
-    from tools.vol3 import kanto as vol3_kanto
-    from tools.vol3.build_vol3_pak import ZONE_STRUCT, _read_sdat_symb_list
+    from tools.unwritten import kanto as unwritten_kanto
+    from tools.unwritten.build_unwritten_pak import ZONE_STRUCT, _read_sdat_symb_list
 
     story_files = (
-        ROOT / "tools/vol3/story_scripts.py",
-        ROOT / "tools/vol3/story_act3_expansion.py",
-        ROOT / "tools/vol3/story_johto_siege.py",
-        ROOT / "tools/vol3/kanto.py",
-        ROOT / "tools/vol3/story_finale.py",
+        ROOT / "tools/unwritten/story_scripts.py",
+        ROOT / "tools/unwritten/story_act3_expansion.py",
+        ROOT / "tools/unwritten/story_johto_siege.py",
+        ROOT / "tools/unwritten/kanto.py",
+        ROOT / "tools/unwritten/story_finale.py",
     )
     const_map = {k: v for k, v in globals().items() if k.startswith("BGM_") and isinstance(v, int)}
     calls: dict[str, list[str]] = {}
@@ -2032,15 +2032,15 @@ def run_vol3_bgm_audit() -> dict[str, Any]:
             f"({', '.join(calls.get('BGM_HO_OH', ()))}); use BGM_BELLCHIME/BGM_BELL_TOWER/BGM_SINJOH_RUINS."
         )
     story_new_zone_bgms = Counter(
-        bgm for zid, (_, bgm, _) in vol3_kanto.NEW_ZONES.items()
-        if zid not in {g.zone for g in vol3_kanto.KANTO_GYMS}
+        bgm for zid, (_, bgm, _) in unwritten_kanto.NEW_ZONES.items()
+        if zid not in {g.zone for g in unwritten_kanto.KANTO_GYMS}
     )
     if story_new_zone_bgms.get(BGM_GIOVANNI, 0) > 1:
         warnings.append(
             f"BGM_GIOVANNI (2461) assigned to {story_new_zone_bgms[BGM_GIOVANNI]} Kanto story zones; max 1."
         )
-    for g in vol3_kanto.KANTO_GYMS:
-        if vol3_kanto.NEW_ZONES[g.zone][1] == BGM_KANTO:
+    for g in unwritten_kanto.KANTO_GYMS:
+        if unwritten_kanto.NEW_ZONES[g.zone][1] == BGM_KANTO:
             warnings.append(f"Kanto Gym zone {g.zone} ({g.place}) uses Route 27 (BGM_KANTO) instead of Gym BGM.")
 
     zone_emotion_leaks: list[int] = []
@@ -2052,9 +2052,9 @@ def run_vol3_bgm_audit() -> dict[str, Any]:
         scr_narc = ndspy.narc.NARC(rom.files[rom.filenames.idOf("a/0/5/6")])
         txt_narc = ndspy.narc.NARC(rom.files[rom.filenames.idOf("a/0/0/3")])
         ent_narc = ndspy.narc.NARC(rom.files[rom.filenames.idOf("a/1/2/6")])
-        place_ids = {name: 0 for _, _, name in vol3_kanto.NEW_ZONES.values()}
-        patched_zones = vol3_kanto.patch_zone_bgms(
-            vol3_kanto.add_new_zones(
+        place_ids = {name: 0 for _, _, name in unwritten_kanto.NEW_ZONES.values()}
+        patched_zones = unwritten_kanto.patch_zone_bgms(
+            unwritten_kanto.add_new_zones(
                 list(scr_narc.files), list(txt_narc.files), list(ent_narc.files), zone_data, place_ids
             )
         )
@@ -2079,14 +2079,14 @@ def run_vol3_bgm_audit() -> dict[str, Any]:
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="cmd", required=True)
-    p_audit = sub.add_parser("audit", help="Audit all Vol. III field cutscenes against real ROM maps")
+    p_audit = sub.add_parser("audit", help="Audit all Unwritten field cutscenes against real ROM maps")
     p_audit.add_argument("--json", action="store_true", help="Emit JSON output")
-    p_bgm = sub.add_parser("bgm-audit", help="Audit BGM usage budgets and zone-header leaks across Vol. III")
+    p_bgm = sub.add_parser("bgm-audit", help="Audit BGM usage budgets and zone-header leaks across Unwritten")
     p_bgm.add_argument("--json", action="store_true", help="Emit JSON output")
     args = parser.parse_args(argv)
 
     if args.cmd == "bgm-audit":
-        res = run_vol3_bgm_audit()
+        res = run_unwritten_bgm_audit()
         if args.json:
             print(json.dumps(res, indent=2))
         else:
@@ -2105,7 +2105,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1 if res["warnings"] else 0
 
     if args.cmd == "audit":
-        reports = run_vol3_scene_audit()
+        reports = run_unwritten_scene_audit()
         if args.json:
             print(json.dumps([r.to_dict() for r in reports], indent=2))
             return 0

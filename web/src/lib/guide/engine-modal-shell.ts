@@ -1,5 +1,5 @@
 import { Effect, Fiber } from 'effect';
-import { isVol3WalkthroughAnchor } from '../router';
+import { isUnwrittenWalkthroughAnchor } from '../router';
 import { scrollBehavior } from '../guide-motion';
 import { load, optional, parallel } from '../tasks';
 import { isElement, isHtmlInputElement } from '../dom-guards';
@@ -721,8 +721,8 @@ export function createModalShellController(ctx: GuideEngineContext): ModalShellC
     }
     const curView = document.documentElement.dataset['view'] || 'guide';
     const targetView = viewForAnchor(anchorId);
-    const trilogy = isVol3WalkthroughAnchor(anchorId);
-    if (targetView !== curView || (trilogy && appState.edition !== 'vol3')) {
+    const trilogy = isUnwrittenWalkthroughAnchor(anchorId);
+    if (targetView !== curView || (trilogy && appState.edition !== 'unwritten')) {
       ctx.journey.setGuideView(targetView, anchorId);
       return;
     }

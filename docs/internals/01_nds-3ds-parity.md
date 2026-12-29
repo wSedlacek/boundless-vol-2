@@ -1,12 +1,12 @@
 # NDS ↔ 3DS parity
 
-Vol. I and Vol. II are one game on both Nintendo DS and New Nintendo 3DS. The most common defect in this repo is a gameplay rule, battle/AI fix, overworld behavior, level cap, or save change that lands on NDS (`nds/`) and is missing on native 3DS (`compat/boundless-b2/`) — or vice versa. This page defines the parity contract enforced by `AGENTS.md` and code review.
+Boundless Black 2 Vol. I and the Unwritten base ROM share one engine on both Nintendo DS and New Nintendo 3DS. The most common defect in this repo is a gameplay rule, battle/AI fix, overworld behavior, level cap, or save change that lands on NDS (`nds/`) and is missing on native 3DS (`compat/boundless-b2/`) — or vice versa. This page defines the parity contract enforced by `AGENTS.md` and code review.
 
 ## Why NDS and 3DS diverge if you are not careful
 
-The native New 3DS port **reads** Boundless data assets from the patched NDS ROM (NitroFS NARCs, Vol. II data, `AL[4]`, `AL[6]`, `AL[8]`, OST audio), but it does **not** execute NDS ARM9 machine code (`AL[7]` or `nds/overlays/`). Every C gameplay, battle, AI, overworld, save, and UI hook in `nds/` runs on 3DS only through its native C implementation in `compat/boundless-b2/` or shared headers in `shared/`.
+The native New 3DS port **reads** Boundless data assets from the patched NDS ROM (NitroFS NARCs, Unwritten base data, `AL[4]`, `AL[6]`, `AL[8]`, OST audio), but it does **not** execute NDS ARM9 machine code (`AL[7]` or `nds/overlays/`). Every C gameplay, battle, AI, overworld, save, and UI hook in `nds/` runs on 3DS only through its native C implementation in `compat/boundless-b2/` or shared headers in `shared/`.
 
-- **Data-only changes** (`data/vol2/*.json` compiled into Vol. II NARCs): flow to 3DS automatically when rebuilding NDS + `make 3ds`, **only if** no new engine hook or ID table in C is needed.
+- **Data-only changes** (`data/unwritten/base/*.json` compiled into Unwritten base NARCs): flow to 3DS automatically when rebuilding NDS + `make 3ds`, **only if** no new engine hook or ID table in C is needed.
 - **Any code change** (`nds/payload/*.c`, `nds/overlays/*.c`, `nds/include/*.h`, `tools/nds/patch_features.py`, or `compat/boundless-b2/`): MUST ship on **both** NDS and 3DS in the same PR.
 
 ## Mandatory same-PR parity
@@ -21,14 +21,14 @@ Leaving a platform out requires an explicit reason in the PR's **Surfaces** sect
 
 - **NDS-only:** ARM5TE assembly trampolines, BLZ/overlay relocation, `tools/nds/build_patch.py` ROM injection mechanics, 35 KB Vol. I payload packing, or melonDS-specific testbed plumbing.
 - **3DS-only:** Widescreen (`400×240` / `320×240`) layout, stereoscopic 3D, pre-xBRZ `texcache.bin`, 60 FPS HD intro FMVs, CIA packaging / 3D Kyurem banner, 3DS `settings.bin` hardware options, LiveSync networking, or Azahar/Core-0 threading & GPU capture fixes.
-- **Vol. III content:** The trilogy campaign in `compat/boundless-vol3/` and `data/vol3/` exists only on New 3DS. The exemption covers its own story, Act I data and save slots. A rule Vol. III shares with Vol. I or II belongs in `compat/boundless-b2/` or `shared/` and needs the NDS side.
+- **Unwritten content:** The trilogy campaign in `compat/unwritten/` and `data/unwritten/` exists only on New 3DS. The exemption covers its own story, Act I data and save slots. A rule Unwritten shares with Vol. I or II belongs in `compat/boundless-b2/` or `shared/` and needs the NDS side.
 - **Missing feature:** A bug fix to a feature that the other platform genuinely does not have (name the feature and entry point). A *new* gameplay or player-facing feature never uses this reason.
 
 A reason excuses only the platform-bound piece; the rest of the change still ships on both platforms.
 
-## Vol. III inherits both sides
+## Unwritten inherits both sides
 
-Vol. III packs the Vol. II ROM and compiles `compat/boundless-b2/`, so every change to either reaches it. Check that the change also holds in Act I, where [Black 2 ids mean something else](03_3ds-port-and-patches.md#non-negotiable-invariants), and confirm the Vol. III ELF passes in CI.
+Unwritten packs the Unwritten base ROM and compiles `compat/boundless-b2/`, so every change to either reaches it. Check that the change also holds in Act I, where [Black 2 ids mean something else](03_3ds-port-and-patches.md#non-negotiable-invariants), and confirm the Unwritten ELF passes in CI.
 
 ## Shared logic goes in `shared/`
 
@@ -44,7 +44,7 @@ Use this map whenever editing either side to verify you touched its counterpart:
 | Subsystem | NDS (`nds/`) | Native 3DS (`compat/boundless-b2/`) | Shared (`shared/`) |
 | --- | --- | --- | --- |
 | Level caps, EXP & difficulty rules | `nds/payload/difficulty_rules.c` | `src/bb2_battle.c`, `src/bb2_pml.*`, `patches/0004-*` | — |
-| Battle engine, moves & abilities | `nds/payload/item_restore.c`, `nds/payload/capture_swap.c`, `nds/overlays/vol2_abilities*.c` | `src/bb2_battle*.c`, `src/bb2_capture_swap.*`, `patches/0007-*` | — |
+| Battle engine, moves & abilities | `nds/payload/item_restore.c`, `nds/payload/capture_swap.c`, `nds/overlays/unwritten_abilities*.c` | `src/bb2_battle*.c`, `src/bb2_capture_swap.*`, `patches/0007-*` | — |
 | Battle AI scoring & opcodes | `nds/payload/battle_ai.c` | `src/bb2_battle_ai.c`, `patches/0007-*` | `shared/battle_ai_policy.*`, `shared/battle_ai_strategy.h` |
 | Battle info & scan UI | `nds/payload/battle_info.c`, `nds/payload/battle_scan.c` | `src/bb2_battle_info.*`, `patches/0007-*` | — |
 | Overworld encounters & temperament | `nds/payload/overworld_qol.c`, `nds/include/ow_temperament.h` | `src/bb2_ow_encounters.*`, `src/ow_temperament.h`, `patches/0006-*` | `shared/ow_interact.h` |
@@ -71,9 +71,9 @@ Use this map whenever editing either side to verify you touched its counterpart:
 Every PR that touches gameplay, engine code, data, save layout, or UI fills in a **Surfaces** section in the PR description with one line each:
 
 - **NDS:** `done` (or why platform-bound exception applies)
-- **3DS:** `done` (or why platform-bound exception applies), and whether Vol. III is affected
+- **3DS:** `done` (or why platform-bound exception applies), and whether Unwritten is affected
 - **Shared C (`shared/`):** what moved/changed, or why platform-specific adapters only
-- **Save ABI (`boundless-1m`):** `unchanged` or exact synchronized update across NDS, 3DS, and `web/`, plus Vol. III's 2 MiB save if its slots change
+- **Save ABI (`boundless-1m`):** `unchanged` or exact synchronized update across NDS, 3DS, and `web/`, plus Unwritten's 2 MiB save if its slots change
 - **Web / Strategy Guide:** `done` / `unchanged` (with i18n/doc status)
 
 "N/A", "deferred", or "follow-up PR" is not a valid parity reason.

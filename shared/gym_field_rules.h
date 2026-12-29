@@ -11,7 +11,7 @@ extern "C" {
  * Symmetric Gym & Elite Four Field Effects (shared by NDS ARM5TE & 3DS ARM11)
  *
  * Every rule applies identically to both sides (player and leader) in Vol. II
- * (and Vol. III when compiled with vol3_bw1_offsets.h or GFR_INCLUDE_VOL3).
+ * (and Unwritten when compiled with unwritten_bw1_offsets.h or GFR_INCLUDE_UNWRITTEN).
  * Vol. I battles never invoke these hooks.
  *
  * Damage multipliers use Gen 5 Q12 fixed-point (0x1000 = 4096 = 1.0x), applied
@@ -20,9 +20,9 @@ extern "C" {
  * and active-battler AI forecasts stay bit-identical.
  * ============================================================================ */
 
-#if !defined(GFR_INCLUDE_VOL3) && defined(__has_include)
-#if __has_include("vol3_bw1_offsets.h")
-#define GFR_INCLUDE_VOL3 1
+#if !defined(GFR_INCLUDE_UNWRITTEN) && defined(__has_include)
+#if __has_include("unwritten_bw1_offsets.h")
+#define GFR_INCLUDE_UNWRITTEN 1
 #endif
 #endif
 
@@ -55,10 +55,10 @@ typedef enum {
     GFR_POISON_MIST       = 15, /* Indigo E4 (Koga): x1.3 vs poisoned target */
     GFR_IRON_RING         = 16, /* Indigo E4 (Bruno): punching moves x1.2 */
     GFR_FAVORITES         = 17, /* Indigo E4 (Karen): target at full HP takes x0.8 */
-    GFR_CERULEAN_POOL     = 18, /* Vol. III Cerulean (Misty): Water-type moves x1.2 */
-    GFR_LIVE_WIRE         = 19, /* Vol. III Vermilion (Lt. Surge): Electric-type moves x1.2 */
-    GFR_HIDDEN_WALLS      = 20, /* Vol. III Fuchsia (Janine): priority > 0 moves x1.3 */
-    GFR_MUSEUM_HUSH       = 21, /* Vol. III Nacrene (Lenora): sound moves x0.5 */
+    GFR_CERULEAN_POOL     = 18, /* Unwritten Cerulean (Misty): Water-type moves x1.2 */
+    GFR_LIVE_WIRE         = 19, /* Unwritten Vermilion (Lt. Surge): Electric-type moves x1.2 */
+    GFR_HIDDEN_WALLS      = 20, /* Unwritten Fuchsia (Janine): priority > 0 moves x1.3 */
+    GFR_MUSEUM_HUSH       = 21, /* Unwritten Nacrene (Lenora): sound moves x0.5 */
     GFR_DAMAGE_RULE_MAX   = 21,
     /* Opening-weather rules (22..25): permanent weather (0xFF) until replaced */
     GFR_WEATHER_SAND      = 22, /* Driftveil (Clay) & Pewter (Brock): Sandstorm (4) */
@@ -122,7 +122,7 @@ static inline int gfr_is_pivot_move(uint16_t move_id) {
 }
 
 /* Vol. II leader table (Unova Gyms, Unova E4, Johto Gyms, Indigo E4 — Normal + Unova Challenge).
- * Keep sorted by trainer_id; validated against data/vol2/trainers_*.json in validate_vol2.py. */
+ * Keep sorted by trainer_id; validated against data/unwritten/base/trainers_*.json in validate_base.py. */
 static const GymFieldEntry kVol2GymFields[] = {
     {   38u, GFR_CLIFFHANGER,       0u }, /* Shauntal (Unova E4) */
     {   39u, GFR_IRON_DOJO,         0u }, /* Marshal (Unova E4) */
@@ -166,11 +166,11 @@ static const GymFieldEntry kVol2GymFields[] = {
     { 1242u, GFR_FAVORITES,         0u }, /* Karen (Indigo E4) */
 };
 
-#if defined(GFR_INCLUDE_VOL3)
-/* Vol. III-only table: Kanto Gyms (retired Team Flare slots 1109..1181) and
- * Act I BW1 Gyms & Elite Four (relocated at VOL3_BW1_TRAINER_BASE = 1344).
+#if defined(GFR_INCLUDE_UNWRITTEN)
+/* Unwritten-only table: Kanto Gyms (retired Team Flare slots 1109..1181) and
+ * Act I BW1 Gyms & Elite Four (relocated at UNWRITTEN_BW1_TRAINER_BASE = 1344).
  * Never compiled into Vol. II where 1109..1181 are Team Flare grunts/admins. */
-static const GymFieldEntry kVol3GymFields[] = {
+static const GymFieldEntry kUnwrittenGymFields[] = {
     { 1109u, GFR_WEATHER_SAND,      0u }, /* Brock (Pewter Gym) */
     { 1110u, GFR_CERULEAN_POOL,     0u }, /* Misty (Cerulean Gym) */
     { 1111u, GFR_LIVE_WIRE,         0u }, /* Lt. Surge (Vermilion Gym) */
@@ -236,9 +236,9 @@ static inline uint8_t gfr_rule_for_trainer(uint16_t tid) {
     uint8_t r;
     if (tid == 0u) return GFR_NONE;
     r = gfr_lookup_sorted(kVol2GymFields, (uint32_t)(sizeof(kVol2GymFields) / sizeof(kVol2GymFields[0])), tid);
-#if defined(GFR_INCLUDE_VOL3)
+#if defined(GFR_INCLUDE_UNWRITTEN)
     if (r == GFR_NONE) {
-        r = gfr_lookup_sorted(kVol3GymFields, (uint32_t)(sizeof(kVol3GymFields) / sizeof(kVol3GymFields[0])), tid);
+        r = gfr_lookup_sorted(kUnwrittenGymFields, (uint32_t)(sizeof(kUnwrittenGymFields) / sizeof(kUnwrittenGymFields[0])), tid);
     }
 #endif
     return r;

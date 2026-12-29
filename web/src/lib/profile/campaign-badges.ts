@@ -1,17 +1,17 @@
-import { vol3SinnohBadgesFromWork, VOL3_SINNOH_STORY_WORK } from '../vol3-sync';
+import { unwrittenSinnohBadgesFromWork, UNWRITTEN_SINNOH_STORY_WORK } from '../unwritten-sync';
 
 export function campaignBadgeMasks(profile: {
-  vol3?: { era: string; bw1BadgeMask: number } | null;
+  unwritten?: { era: string; bw1BadgeMask: number } | null;
   unovaBadgeMask: number;
   johtoBadgeMask: number;
   sinnohBadgeMask?: number;
   workVars?: Record<number, number>;
 }) {
-  const sinnohWork = Number(profile.workVars?.[VOL3_SINNOH_STORY_WORK] ?? 0);
-  const sinnohFromWork = sinnohWork > 0 ? (1 << vol3SinnohBadgesFromWork(sinnohWork)) - 1 : 0;
+  const sinnohWork = Number(profile.workVars?.[UNWRITTEN_SINNOH_STORY_WORK] ?? 0);
+  const sinnohFromWork = sinnohWork > 0 ? (1 << unwrittenSinnohBadgesFromWork(sinnohWork)) - 1 : 0;
   return {
-    bw1BadgeMask: profile.vol3?.bw1BadgeMask ?? 0,
-    unovaBadgeMask: profile.vol3?.era === 'bw1' ? 0 : profile.unovaBadgeMask || 0,
+    bw1BadgeMask: profile.unwritten?.bw1BadgeMask ?? 0,
+    unovaBadgeMask: profile.unwritten?.era === 'bw1' ? 0 : profile.unovaBadgeMask || 0,
     johtoBadgeMask: profile.johtoBadgeMask || 0,
     sinnohBadgeMask: (profile.sinnohBadgeMask || 0) | sinnohFromWork,
   };
@@ -39,7 +39,7 @@ export function campaignBadgeCounts(profile: Parameters<typeof campaignBadgeMask
     johtoBadges,
     sinnohBadges,
     badges: bw1Badges + unovaBadges + johtoBadges + sinnohBadges,
-    badgeTotal: profile.vol3 ? (sinnohBadges > 0 ? 32 : 24) : 16,
+    badgeTotal: profile.unwritten ? (sinnohBadges > 0 ? 32 : 24) : 16,
   };
 }
 

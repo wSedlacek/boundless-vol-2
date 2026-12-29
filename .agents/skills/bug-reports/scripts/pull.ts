@@ -11,10 +11,10 @@ if (extra.length || ((download || raw !== undefined) && (!Number.isSafeInteger(i
   console.error('Usage: bun pull.ts [before-id] | --attachments report-id');
   process.exit(1);
 }
-const localToken = Bun.file(`${homedir()}/.config/boundless-vol-2/bug-reports-token`);
+const localToken = Bun.file(`${homedir()}/.config/pokemon-unwritten/bug-reports-token`);
 const token = Bun.env.BUG_REPORTS_TOKEN?.trim() || ((await localToken.exists()) && (await localToken.text()).trim());
 if (!token) {
-  console.error('Set BUG_REPORTS_TOKEN or configure ~/.config/boundless-vol-2/bug-reports-token.');
+  console.error('Set BUG_REPORTS_TOKEN or configure ~/.config/pokemon-unwritten/bug-reports-token.');
   process.exit(1);
 }
 

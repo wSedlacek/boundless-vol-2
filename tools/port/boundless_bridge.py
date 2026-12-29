@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""Bridge connecting the NDS ROM build and 3DS CIA packaging in boundless-vol-2.
+"""Bridge connecting the Vol. I NDS ROM build and 3DS CIA packaging in pokemon-unwritten.
 
-Supports Vol. I and Vol. II with base battle backgrounds or local-only enhanced
+Supports Vol. I with base battle backgrounds or local-only enhanced
 background builds (`--local-3d-bgs` / `LOCAL_3D_BGS=1`):
   - Default: reads/refreshes `build/handoff.json`, builds incremental 3DS resident ELF
-    (`--compat boundless-b2`), and packages/repackages `build/cia-variants/boundless-b2/bb2_vol2.cia`
+    (`--compat boundless-b2`), and packages/repackages `build/cia-variants/boundless-b2/bb2_vol1.cia`
     with animated 3D Kyurem banner, 60 FPS HD intro FMVs, and pre-xBRZ `texcache.bin`.
-  - `--local-3d-bgs`: builds `build/nds/bb2_vol2_3d.nds` via untracked
+  - `--local-3d-bgs`: builds `build/nds/bb2_vol1_3d.nds` via untracked
     `patches/local/battle_bg_3d_ext.py`, overlays untracked `patches/local/bb2_battle_bg_3d.c`
-    into the 3DS ELF build workspace, and packages `build/cia-variants/boundless-b2-3d/bb2_vol2_3d.cia`
+    into the 3DS ELF build workspace, and packages `build/cia-variants/boundless-b2-3d/bb2_vol1_3d.cia`
     without ever touching tracked files or public `build/handoff.json`.
 
 Usage:
   python3 tools/port/boundless_bridge.py status
-  python3 tools/port/boundless_bridge.py recipe [--variant vol2]
+  python3 tools/port/boundless_bridge.py recipe [--variant vol1]
   python3 tools/port/boundless_bridge.py sync [--build-nds] [--rebuild-elf] [--local-3d-bgs]
 """
 from __future__ import annotations
@@ -67,10 +67,8 @@ def select_variant(handoff: dict, variant: str | None) -> dict:
 
 
 def cia_filename_for_variant(variant_key: str) -> str:
-    """Return canonical `<bb2_vol{1,2}[_3d]>.cia` output name matching the NDS ROMs."""
+    """Return canonical `<bb2_vol1[_3d]>.cia` output name matching the NDS ROM."""
     mapping = {
-        "vol2": "bb2_vol2.cia",
-        "vol2-3d": "bb2_vol2_3d.cia",
         "enhanced": "bb2_vol1.cia",
         "vol1": "bb2_vol1.cia",
         "vol1-3d": "bb2_vol1_3d.cia",
@@ -113,7 +111,7 @@ def build_recipe_from_handoff(
         "presentation": {
             "title_short": variant_spec["title_long"],
             "title_long": variant_spec["title_long"],
-            "publisher": "boundless-vol-2",
+            "publisher": "pokemon-unwritten",
             "banner_mode": "3d",
             "kyurem": "black",
         },
@@ -141,8 +139,7 @@ def build_recipe_from_handoff(
 
 
 def stage_directory(variant_id: str, key: str) -> str:
-    volume = "-vol1" if key in ("vol1", "vol1-3d") else ""
-    return variant_id + volume + ("-3d" if key.endswith("-3d") else "")
+    return variant_id + ("-3d" if key.endswith("-3d") else "")
 
 
 def _find_staged_cia_report(variant_id: str = "boundless-b2") -> tuple[Path | None, dict | None]:
@@ -238,7 +235,7 @@ def _build_local_3d_handoff_and_variant(vanilla_rom: Path, volume: str) -> tuple
     variant_spec = {
         "key": f"{volume}-3d",
         "content_version": f"{BB2_PATCH_VERSION}-{volume}",
-        "title_long": "Boundless Black Vol. I" if volume == "vol1" else "Boundless Black Vol. II",
+        "title_long": "Boundless Black Vol. I",
         "rom_path": str(rom_path),
         "rom_sha256": sha256_file(rom_path),
         "rom_sha1": sha1_file(rom_path),
@@ -255,7 +252,7 @@ def _resolve_variant(args: argparse.Namespace) -> tuple[dict, dict]:
         vanilla_rom = find_vanilla_black2(args.vanilla_rom)
         if vanilla_rom is None:
             raise FileNotFoundError("Missing clean Black 2 ROM. Pass --vanilla-rom or set BLACK2_ROM.")
-        return _build_local_3d_handoff_and_variant(vanilla_rom, args.variant or "vol2")
+        return _build_local_3d_handoff_and_variant(vanilla_rom, args.variant or "vol1")
     handoff = load_handoff(refresh=args.refresh)
     return handoff, select_variant(handoff, args.variant)
 

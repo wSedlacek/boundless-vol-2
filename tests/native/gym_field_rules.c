@@ -63,8 +63,8 @@ static void test_lookup_and_isolation(void) {
     assert(gfr_rule_for_trainers(0u, 157u) == GFR_LIVE_AMPLIFIERS);
     assert(gfr_rule_for_trainers(154u, 0u) == GFR_SILK_CANOPY);
 
-#if defined(GFR_INCLUDE_VOL3)
-    /* Vol. III Kanto & Act I BW1 gyms/E4 */
+#if defined(GFR_INCLUDE_UNWRITTEN)
+    /* Unwritten Kanto & Act I BW1 gyms/E4 */
     assert(gfr_rule_for_trainer(1109u) == GFR_WEATHER_SAND);      /* Brock */
     assert(gfr_rule_for_trainer(1110u) == GFR_CERULEAN_POOL);     /* Misty */
     assert(gfr_rule_for_trainer(1111u) == GFR_LIVE_WIRE);         /* Lt. Surge */
@@ -77,7 +77,7 @@ static void test_lookup_and_isolation(void) {
     assert(gfr_rule_for_trainer(1366u) == GFR_SILK_CANOPY);       /* BW1 Burgh */
     assert(gfr_rule_for_trainer(1475u) == GFR_WEATHER_SNOW);      /* BW1 Brycen */
     assert(gfr_rule_for_trainer(1572u) == GFR_CLIFFHANGER);       /* BW1 Shauntal */
-    /* Vol. III Sinnoh gyms & League */
+    /* Unwritten Sinnoh gyms & League */
     assert(gfr_rule_for_trainer(2317u) == GFR_WEATHER_SAND);      /* Sinnoh Roark */
     assert(gfr_rule_for_trainer(2321u) == GFR_LIGHTHOUSE_FORGE);  /* Sinnoh Byron */
     assert(gfr_rule_for_trainer(2387u) == GFR_WEATHER_RAIN);      /* Sinnoh Crasher Wake */

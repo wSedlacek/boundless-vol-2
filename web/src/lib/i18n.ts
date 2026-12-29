@@ -141,11 +141,11 @@ export const DICT: Record<string, Record<GuideLang, string>> = {
     ja: 'ページを再読み込み',
   },
   'error.saveCrc': {
-    en: 'Incompatible or corrupted BB2 1 MiB save (90-block CRC16 validation failed).',
-    fr: 'Sauvegarde BB2 de 1 MiB incompatible ou endommagée. Échec du contrôle CRC16 des 90 blocs.',
-    it: 'Salvataggio BB2 da 1 MiB incompatibile o danneggiato. Verifica CRC16 dei 90 blocchi non riuscita.',
-    es: 'Guardado de BB2 de 1 MiB incompatible o dañado. Falló la validación CRC16 de los 90 bloques.',
-    ja: 'BB2 の 1 MiB のセーブデータに互換性がないか、破損しています。90ブロックの CRC16 検証に失敗しました。',
+    en: 'Incompatible or corrupted Pokémon Unwritten save (90-block CRC16 validation failed).',
+    fr: 'Sauvegarde Pokémon Unwritten incompatible ou endommagée. Échec du contrôle CRC16 des 90 blocs.',
+    it: 'Salvataggio Pokémon Unwritten incompatibile o danneggiato. Verifica CRC16 dei 90 blocchi non riuscita.',
+    es: 'Guardado de Pokémon Unwritten incompatible o dañado. Falló la validación CRC16 de los 90 bloques.',
+    ja: 'Pokémon Unwritten のセーブデータに互換性がないか、破損しています。90ブロックの CRC16 検証に失敗しました。',
   },
   'error.codeTable': {
     en: 'Custom VCDIFF code tables are not supported.',
@@ -155,11 +155,11 @@ export const DICT: Record<string, Record<GuideLang, string>> = {
     ja: 'カスタム VCDIFF コードテーブルには対応していません。',
   },
   'error.saveSize': {
-    en: 'Unsupported save size. Expected 1 MiB (Vol. 2) or 2 MiB (Vol. 3) Boundless .sav/.srm, or DeSmuME .dsv.',
-    fr: 'Taille non prise en charge. Utilisez une sauvegarde Boundless de 1 Mio (Vol. 2) ou 2 Mio (Vol. 3) au format .sav/.srm, ou DeSmuME .dsv.',
-    it: 'Dimensione non supportata. Usa un salvataggio Boundless da 1 MiB (Vol. 2) o 2 MiB (Vol. 3) in formato .sav/.srm, o DeSmuME .dsv.',
-    es: 'Tamaño no admitido. Usa un guardado Boundless de 1 MiB (Vol. 2) o 2 MiB (Vol. 3) en formato .sav/.srm, o DeSmuME .dsv.',
-    ja: 'サイズが違います。1 MiB (Vol. 2) または 2 MiB (Vol. 3) の Boundless .sav/.srm または DeSmuME .dsv を選んでください。',
+    en: 'Unsupported save size. Expected a 2 MiB Pokémon Unwritten .sav/.srm file.',
+    fr: 'Taille non prise en charge. Utilisez une sauvegarde Pokémon Unwritten de 2 Mio au format .sav/.srm.',
+    it: 'Dimensione non supportata. Usa un salvataggio Pokémon Unwritten da 2 MiB in formato .sav/.srm.',
+    es: 'Tamaño no admitido. Usa un guardado de Pokémon Unwritten de 2 MiB en formato .sav/.srm.',
+    ja: 'サイズが違います。2 MiB の Pokémon Unwritten の .sav/.srm ファイルを選んでください。',
   },
   'error.patchSource': {
     en: 'No patch source provided.',
@@ -371,26 +371,26 @@ export const DICT: Record<string, Record<GuideLang, string>> = {
     es: 'Funciones',
     ja: '機能一覧',
   },
-  'nav.vol3': {
-    en: 'Vol. 3 Trilogy',
-    fr: 'Trilogie Vol. 3',
-    it: 'Trilogia Vol. 3',
-    es: 'Trilogía Vol. 3',
-    ja: 'Vol. 3 三部作',
+  'nav.unwritten': {
+    en: 'Unwritten Trilogy',
+    fr: 'Trilogie Unwritten',
+    it: 'Trilogia Unwritten',
+    es: 'Trilogía Unwritten',
+    ja: 'Unwritten 三部作',
   },
-  'nav.vol3Short': {
-    en: 'Vol. 3',
-    fr: 'Vol. 3',
-    it: 'Vol. 3',
-    es: 'Vol. 3',
-    ja: 'Vol. 3',
+  'nav.unwrittenShort': {
+    en: 'Unwritten',
+    fr: 'Unwritten',
+    it: 'Unwritten',
+    es: 'Unwritten',
+    ja: 'Unwritten',
   },
-  'nav.vol3Title': {
-    en: 'Vol. 3 Trilogy (Act 1 + Act 2 + Johto, New 3DS Exclusive)',
-    fr: 'Trilogie Vol. 3 (Acte 1 + Acte 2 + Johto, exclusivité New 3DS)',
-    it: 'Trilogia Vol. 3 (Atto 1 + Atto 2 + Johto, esclusiva New 3DS)',
-    es: 'Trilogía Vol. 3 (Acto 1 + Acto 2 + Johto, exclusivo de New 3DS)',
-    ja: 'Vol. 3 三部作 (第1幕 + 第2幕 + ジョウト・New 3DS 専用)',
+  'nav.unwrittenTitle': {
+    en: 'Unwritten Trilogy (Act 1 + Act 2 + Johto, New 3DS Exclusive)',
+    fr: 'Trilogie Unwritten (Acte 1 + Acte 2 + Johto, exclusivité New 3DS)',
+    it: 'Trilogia Unwritten (Atto 1 + Atto 2 + Johto, esclusiva New 3DS)',
+    es: 'Trilogía Unwritten (Acto 1 + Acto 2 + Johto, exclusivo de New 3DS)',
+    ja: 'Unwritten 三部作 (第1幕 + 第2幕 + ジョウト・New 3DS 専用)',
   },
   'nav.vol2': {
     en: 'Vol. 2 Redux',
@@ -1094,11 +1094,11 @@ export const DICT: Record<string, Record<GuideLang, string>> = {
     ja: 'ゲームを終了します。Luma3DSではSDカードの直下から、Azaharでは「Azaharフォルダーを開く」で表示されるsdmcフォルダーから、次のパスをたどります。',
   },
   'bug.variant': {
-    en: 'For Vol. III, replace boundless-b2 with boundless-vol3. Debug builds put logs in the replay subfolder.',
-    fr: 'Pour le Vol. III, remplacez boundless-b2 par boundless-vol3. Les versions de débogage utilisent le sous-dossier replay.',
-    it: 'Per il Vol. III sostituisci boundless-b2 con boundless-vol3. Le versioni di debug usano la sottocartella replay.',
-    es: 'Para el Vol. III, cambia boundless-b2 por boundless-vol3. Las versiones de depuración usan la subcarpeta replay.',
-    ja: 'Vol. IIIではboundless-b2をboundless-vol3に置き換えてください。デバッグ版ではreplayサブフォルダーに保存されます。',
+    en: 'For Unwritten, replace boundless-b2 with unwritten. Debug builds put logs in the replay subfolder.',
+    fr: 'Pour Unwritten, remplacez boundless-b2 par unwritten. Les versions de débogage utilisent le sous-dossier replay.',
+    it: 'Per Unwritten sostituisci boundless-b2 con unwritten. Le versioni di debug usano la sottocartella replay.',
+    es: 'Para Unwritten, cambia boundless-b2 por unwritten. Las versiones de depuración usan la subcarpeta replay.',
+    ja: 'Unwrittenではboundless-b2をunwrittenに置き換えてください。デバッグ版ではreplayサブフォルダーに保存されます。',
   },
   'bug.previous': {
     en: 'Already restarted once? Use telemetry_prev.otel.bin. You can also attach a .txt, .log or .jsonl log. Never send your save.',
@@ -1220,11 +1220,11 @@ export const DICT: Record<string, Record<GuideLang, string>> = {
     ja: '非公式・非営利のファンプロジェクトです。任天堂・ゲームフリーク・クリーチャーズ・The Pokémon Company（株式会社ポケモン）とは一切関係ありません。Pokémonおよび各商標はそれぞれの権利者に帰属します。',
   },
   'credits.kicker': {
-    en: 'Boundless Black 2 Vol. II · Open Attribution',
-    fr: 'Boundless Black 2 Vol. II · Attributions',
-    it: 'Boundless Black 2 Vol. II · Attribuzioni',
-    es: 'Boundless Black 2 Vol. II · Atribuciones',
-    ja: 'Boundless Black 2 Vol. II・クレジット',
+    en: 'Pokémon Unwritten · Open Attribution',
+    fr: 'Pokémon Unwritten · Attributions',
+    it: 'Pokémon Unwritten · Attribuzioni',
+    es: 'Pokémon Unwritten · Atribuciones',
+    ja: 'Pokémon Unwritten・クレジット',
   },
   'credits.title': {
     en: 'Credits, Patch Sources & Attributions',
@@ -1234,83 +1234,83 @@ export const DICT: Record<string, Record<GuideLang, string>> = {
     ja: 'クレジット・パッチ出典・謝辞',
   },
   'features.kicker': {
-    en: 'Boundless Black 2 · What’s Included',
-    fr: 'Boundless Black 2 · Contenu',
-    it: 'Boundless Black 2 · Cosa include',
-    es: 'Boundless Black 2 · Qué incluye',
-    ja: 'Boundless Black 2・収録内容',
+    en: 'Pokémon Unwritten & Vol. I · What’s Included',
+    fr: 'Pokémon Unwritten & Vol. I · Contenu',
+    it: 'Pokémon Unwritten e Vol. I · Cosa include',
+    es: 'Pokémon Unwritten y Vol. I · Qué incluye',
+    ja: 'Pokémon Unwritten・Vol. I 収録内容',
   },
   'features.title': {
-    en: 'Vol. I, Vol. II, Vol. III & New 3DS Features',
-    fr: 'Fonctionnalités Vol. I, Vol. II, Vol. III & New 3DS',
-    it: 'Funzioni Vol. I, Vol. II, Vol. III e New 3DS',
-    es: 'Funciones Vol. I, Vol. II, Vol. III y New 3DS',
-    ja: 'Vol. I・Vol. II・Vol. III・New 3DS の機能',
+    en: 'Vol. I, Unwritten & New 3DS Features',
+    fr: 'Fonctionnalités Vol. I, Unwritten & New 3DS',
+    it: 'Funzioni Vol. I, Unwritten e New 3DS',
+    es: 'Funciones Vol. I, Unwritten y New 3DS',
+    ja: 'Vol. I・Unwritten・New 3DS の機能',
   },
-  'vol3.sinnohReserved': {
+  'unwritten.sinnohReserved': {
     en: 'Act III side quest · Available in Sinnoh',
     fr: 'Quête annexe de l’acte III · Disponible à Sinnoh',
     it: 'Missione secondaria dell’atto III · Disponibile a Sinnoh',
     es: 'Misión secundaria del acto III · Disponible en Sinnoh',
     ja: '第III幕のサブイベント・シンオウ地方で入手可能',
   },
-  'vol3.sinnohRegion': {
+  'unwritten.sinnohRegion': {
     en: 'Sinnoh · Act III',
     fr: 'Sinnoh · Acte III',
     it: 'Sinnoh · Atto III',
     es: 'Sinnoh · Acto III',
     ja: 'シンオウ地方・第III幕',
   },
-  'vol3.postgame': {
+  'unwritten.postgame': {
     en: 'After the true ending',
     fr: 'Après la vraie fin',
     it: 'Dopo il vero finale',
     es: 'Tras el final verdadero',
     ja: '真のエンディング後',
   },
-  'vol3.dragons': {
+  'unwritten.dragons': {
     en: 'Meet Reshiram at N’s Castle in Act I. In Act II, bring the Dark Stone to Dragonspiral Tower to awaken Zekrom.',
     fr: 'Rencontrez Reshiram au Palais de N dans l’acte I. Dans l’acte II, apportez le Galet Noir à la Tour Dragospire pour réveiller Zekrom.',
     it: 'Incontra Reshiram al Castello di N nell’atto I. Nell’atto II, porta la Scurolite alla Torre Dragospira per risvegliare Zekrom.',
     es: 'Encuentra a Reshiram en el Castillo de N en el acto I. En el acto II, lleva el Orbe Oscuro a la Torre Duodraco para despertar a Zekrom.',
     ja: '第一幕ではNの城でレシラムに出会います。第二幕ではダークストーンをリュウラセンの塔に持っていき、ゼクロムを目覚めさせましょう。',
   },
-  'vol3.unovaLegends': {
+  'unwritten.unovaLegends': {
     en: 'Find Regirock, Regice and Registeel in the Underground Ruins, Latias and Latios in the Dreamyard, and Genesect in the P2 Laboratory.',
     fr: 'Retrouvez Regirock, Regice et Registeel dans les Ruines Enfouies, Latias et Latios aux Vestiges du Rêve et Genesect au Labo P2.',
     it: 'Trova Regirock, Regice e Registeel nelle Rovine Sotterranee, Latias e Latios al Cantiere dei Sogni e Genesect al Laboratorio P2.',
     es: 'Busca a Regirock, Regice y Registeel en las Ruinas Subterráneas, a Latias y Latios en el Solar de los Sueños y a Genesect en el Laboratorio P2.',
     ja: '地底遺跡ではレジロック、レジアイス、レジスチル、夢の跡地ではラティアスとラティオス、P2ラボではゲノセクトに出会えます。',
   },
-  'vol3.endingGift': {
+  'unwritten.endingGift': {
     en: 'Press B at each of N’s three prompts to begin again with only level 5 Celebi.',
     fr: 'Appuyez sur B à chacune des trois questions de N pour repartir avec Celebi au niveau 5 comme seul Pokémon.',
     it: 'Premi B a ciascuna delle tre domande di N per ricominciare con il solo Celebi al livello 5.',
     es: 'Pulsa B en cada una de las tres preguntas de N para volver a empezar solo con Celebi al nivel 5.',
     ja: 'Nの三度の問いかけに毎回Bボタンを押すと、レベル5のセレビィだけで再出発します。',
   },
-  'vol3.giftRecovery': {
+  'unwritten.giftRecovery': {
     en: 'Check your PC if your party was full. If both were full or you finished before the gift was added, make room and visit the Ilex Forest shrine.',
     fr: 'Si votre équipe était complète, vérifiez votre PC. Si les deux étaient pleins ou si vous avez terminé avant l’ajout du cadeau, faites de la place et visitez l’autel du Bois aux Chênes.',
     it: 'Se la squadra era al completo, controlla il PC. Se erano entrambi pieni o hai finito prima che fosse aggiunto il dono, fai spazio e visita il santuario del Bosco di Lecci.',
     es: 'Si tu equipo estaba lleno, revisa el PC. Si ambos estaban llenos o terminaste antes de que se añadiera el regalo, haz sitio y visita el santuario del Encinar.',
     ja: '手持ちがいっぱいならボックスを確認しましょう。両方ともいっぱいだった場合や、プレゼント追加前にクリアした場合は、空きを作ってウバメのもりのほこらを訪れましょう。',
   },
-  'vol3.sequence': {
+  'unwritten.sequence': {
     en: 'Poké Ball encounter',
     fr: 'Rencontre Poké Ball',
     it: 'Incontro nella Poké Ball',
     es: 'Encuentro en Poké Ball',
     ja: 'モンスターボールの出会い',
   },
-  'vol3.bw1PostgameTag': {
+  'unwritten.bw1PostgameTag': {
     en: 'Act 1 Postgame (Cap 75)',
     fr: 'Post-jeu NB1 (Niv. 75)',
     it: 'Post-gioco NB1 (Cap 75)',
     es: 'Postjuego BN1 (Cap 75)',
     ja: '第1幕 殿堂入り後 (上限75)',
   },
-  'vol3.bw1StoryBadgeTag': {
+  'unwritten.bw1StoryBadgeTag': {
     en: 'Act 1 Story (Badge',
     fr: 'Histoire NB1 (Badge',
     it: 'Storia NB1 (Medaglia',
@@ -1318,11 +1318,11 @@ export const DICT: Record<string, Record<GuideLang, string>> = {
     ja: '第1幕 本編 (バッジ',
   },
   'edition.eyebrow': {
-    en: 'Choose Your Edition · Vol. II or Vol. III',
-    fr: 'Choisissez votre édition · Vol. II ou Vol. III',
-    it: 'Scegli la tua edizione · Vol. II o Vol. III',
-    es: 'Elige tu edición · Vol. II o Vol. III',
-    ja: 'エディション選択 · Vol. II / Vol. III',
+    en: 'Choose Your Edition · Vol. II or Unwritten',
+    fr: 'Choisissez votre édition · Vol. II ou Unwritten',
+    it: 'Scegli la tua edizione · Vol. II o Unwritten',
+    es: 'Elige tu edición · Vol. II o Unwritten',
+    ja: 'エディション選択 · Vol. II / Unwritten',
   },
   'edition.heading': {
     en: 'Choose Your Game Edition',
@@ -1332,11 +1332,11 @@ export const DICT: Record<string, Record<GuideLang, string>> = {
     ja: 'プレイするエディションを選択',
   },
   'edition.sub': {
-    en: 'Switch between Vol. II (Unova & Johto) and Vol. III (full Act 1 + Act 2 + Johto trilogy). The walkthrough, route tables, bosses, and Pokédex update automatically.',
-    fr: 'Basculez entre Vol. II (Unys & Johto) et Vol. III (trilogie complète Acte 1 + Acte 2 + Johto). Le guide, les routes, les boss et le Pokédex s’adaptent automatiquement.',
-    it: 'Passa tra Vol. II (Unima & Johto) e Vol. III (trilogia completa Atto 1 + Atto 2 + Johto). Guida, percorsi, boss e Pokédex si aggiornano automaticamente.',
-    es: 'Cambia entre Vol. II (Teselia & Johto) y Vol. III (trilogía completa Acto 1 + Acto 2 + Johto). La guía, las rutas, los jefes y la Pokédex se actualizan automáticamente.',
-    ja: 'Vol. II（イッシュ＆ジョウト）と Vol. III（第1幕＋第2幕＋ジョウト完全三部作）を切り替えます。攻略チャート、出現テーブル、ボス、図鑑が自動で切り替わります。',
+    en: 'Switch between Vol. II (Unova & Johto) and Unwritten (full Act 1 + Act 2 + Johto trilogy). The walkthrough, route tables, bosses, and Pokédex update automatically.',
+    fr: 'Basculez entre Vol. II (Unys & Johto) et Unwritten (trilogie complète Acte 1 + Acte 2 + Johto). Le guide, les routes, les boss et le Pokédex s’adaptent automatiquement.',
+    it: 'Passa tra Vol. II (Unima & Johto) e Unwritten (trilogia completa Atto 1 + Atto 2 + Johto). Guida, percorsi, boss e Pokédex si aggiornano automaticamente.',
+    es: 'Cambia entre Vol. II (Teselia & Johto) y Unwritten (trilogía completa Acto 1 + Acto 2 + Johto). La guía, las rutas, los jefes y la Pokédex se actualizan automáticamente.',
+    ja: 'Vol. II（イッシュ＆ジョウト）と Unwritten（第1幕＋第2幕＋ジョウト完全三部作）を切り替えます。攻略チャート、出現テーブル、ボス、図鑑が自動で切り替わります。',
   },
   'edition.syncNote': {
     en: 'Syncs with header switcher & save imports · Change anytime',
@@ -1436,243 +1436,250 @@ export const DICT: Record<string, Record<GuideLang, string>> = {
     es: 'Elegir Vol. II',
     ja: 'Vol. II を選択',
   },
-  'edition.vol3Title': {
-    en: 'Vol. III · The Complete Trilogy',
-    fr: 'Vol. III · La Trilogie Complète',
-    it: 'Vol. III · La Trilogia Completa',
-    es: 'Vol. III · La Trilogía Completa',
-    ja: 'Vol. III · 完全三部作',
+  'edition.unwrittenTitle': {
+    en: 'Unwritten · The Complete Trilogy',
+    fr: 'Unwritten · La Trilogie Complète',
+    it: 'Unwritten · La Trilogia Completa',
+    es: 'Unwritten · La Trilogía Completa',
+    ja: 'Unwritten · 完全三部作',
   },
-  'edition.vol3Tag': {
-    en: '24 Badges · New 3DS Exclusive',
-    fr: '24 Badges · Exclusivité New 3DS',
-    it: '24 Medaglie · Esclusiva New 3DS',
-    es: '24 Medallas · Exclusivo New 3DS',
-    ja: 'バッジ24個 · New 3DS 専用',
+  'edition.unwrittenTag': {
+    en: '32 Badges · 5 Regions · New 3DS Exclusive',
+    fr: '32 Badges · 5 Régions · Exclusivité New 3DS',
+    it: '32 Medaglie · 5 Regioni · Esclusiva New 3DS',
+    es: '32 Medallas · 5 Regiones · Exclusivo New 3DS',
+    ja: 'バッジ32個・5地方 · New 3DS 専用',
   },
-  'edition.vol3Pitch': {
+  'edition.unwrittenPitch': {
     en: 'Play all three main stories back-to-back: Act I (Black & White), Act II (Black & White 2 through Giant Chasm’s Fracture), and Act III (fresh-start Johto, then Kanto and both Returns), then unlock every act’s post-game together.',
     fr: 'Vivez les trois histoires à la suite : Acte I (Noir & Blanc), Acte II (Noir & Blanc 2 jusqu’à la Fracture de la Grotte Cyclopéenne) et Acte III (Johto, puis Kanto et les deux Retours), puis tous les post-jeux réunis.',
     it: 'Gioca le tre storie di seguito: Atto I (Nero & Bianco), Atto II (Nero & Bianco 2 fino alla Frattura della Fossa Gigante) e Atto III (Johto, poi Kanto e i due Ritorni), poi sblocca insieme tutti i dopogiochi.',
     es: 'Juega las tres historias seguidas: Acto I (Negro y Blanco), Acto II (Negro y Blanco 2 hasta la Fractura del Boquete Gigante) y Acto III (Johto, y después Kanto y los dos Regresos), y desbloquea juntos todos los post-juegos.',
     ja: '第I幕（ブラック＆ホワイト）、第II幕（ブラック＆ホワイト2／ジャイアントホールの亀裂）、第III幕（ジョウト、続いてカントーと二度の帰還）の三幕を連続で攻略し、全幕のクリア後を一挙に解放します。',
   },
-  'edition.vol3Campaign': {
-    en: '27 Story Chapters + Post Game · Black & White, Black & White 2, and Johto',
-    fr: '27 chapitres d’histoire + Post-jeu · Noir & Blanc, Noir & Blanc 2 et Johto',
-    it: '27 capitoli storia + Dopogioco · Nero & Bianco, Nero & Bianco 2 e Johto',
-    es: '27 capítulos de historia + Post-juego · Negro y Blanco, Negro y Blanco 2 y Johto',
-    ja: '本編全27章＋クリア後 · ブラック＆ホワイト、ブラック＆ホワイト2、ジョウト',
+  'edition.unwrittenCampaign': {
+    en: '27 Story Chapters + Post Game · Unova, Johto, Kanto & Sinnoh',
+    fr: '27 chapitres d’histoire + Post-jeu · Unys, Johto, Kanto et Sinnoh',
+    it: '27 capitoli storia + Dopogioco · Unima, Johto, Kanto e Sinnoh',
+    es: '27 capítulos de historia + Post-juego · Teselia, Johto, Kanto y Sinnoh',
+    ja: '本編全27章＋クリア後 · イッシュ・ジョウト・カントー・シンオウ',
   },
-  'edition.vol3Platform': {
+  'edition.unwrittenPlatform': {
     en: 'Native New Nintendo 3DS & Azahar (Exclusive)',
     fr: 'New Nintendo 3DS natif & Azahar (exclusif)',
     it: 'New Nintendo 3DS nativo & Azahar (esclusiva)',
     es: 'New Nintendo 3DS nativo y Azahar (exclusivo)',
     ja: 'New ニンテンドー3DS ネイティブ / Azahar 専用',
   },
-  'edition.vol3Save': {
+  'edition.unwrittenSave': {
     en: '2 MiB Native Trilogy Save · 1,025 Gen 1-9',
     fr: 'Sauvegarde 2 Mio Trilogie · 1 025 Gén 1-9',
     it: 'Salvataggio 2 MiB Trilogia · 1,025 Gen 1-9',
     es: 'Partida 2 MiB Trilogía · 1,025 Gen 1-9',
     ja: '2 MiB トリロジーセーブ · 全1,025種 (第1-9世代)',
   },
-  'edition.vol3Who': {
-    en: 'Following both generations of Unova trainers through all 24 badges on New Nintendo 3DS.',
-    fr: 'Suivez deux générations de Dresseurs d’Unys à travers les 24 badges sur New Nintendo 3DS.',
-    it: 'Segui due generazioni di Allenatori di Unima attraverso tutte le 24 medaglie su New Nintendo 3DS.',
-    es: 'Sigue a dos generaciones de Entrenadores de Teselia a través de las 24 medallas en New Nintendo 3DS.',
-    ja: 'New Nintendo 3DSで、イッシュの二世代のトレーナーと24個のバッジすべてを巡る方に。',
+  'edition.unwrittenWho': {
+    en: 'Following both generations of Unova trainers across Unova, Johto, Kanto, and Sinnoh on New Nintendo 3DS.',
+    fr: 'Suivez deux générations de Dresseurs à travers Unys, Johto, Kanto et Sinnoh sur New Nintendo 3DS.',
+    it: 'Segui due generazioni di Allenatori attraverso Unima, Johto, Kanto e Sinnoh su New Nintendo 3DS.',
+    es: 'Sigue a dos generaciones de Entrenadores por Teselia, Johto, Kanto y Sinnoh en New Nintendo 3DS.',
+    ja: 'New Nintendo 3DSでイッシュ、ジョウト、カントー、シンオウのすべてを巡る方に。',
   },
-  'edition.selectVol3': {
-    en: 'Select Vol. III',
-    fr: 'Choisir Vol. III',
-    it: 'Seleziona Vol. III',
-    es: 'Elegir Vol. III',
-    ja: 'Vol. III を選択',
+  'edition.selectUnwritten': {
+    en: 'Select Unwritten',
+    fr: 'Choisir Unwritten',
+    it: 'Seleziona Unwritten',
+    es: 'Elegir Unwritten',
+    ja: 'Unwritten を選択',
   },
-  'vol3.editionVol2Sub': {
+  'unwritten.editionVol2Sub': {
     en: 'Unova + Johto (13 Chapters)',
     fr: 'Unys + Johto (13 chapitres)',
     it: 'Unima + Johto (13 capitoli)',
     es: 'Teselia + Johto (13 capítulos)',
     ja: 'イッシュ＋ジョウト（全13章）',
   },
-  'vol3.editionVol3Sub': {
+  'unwritten.editionUnwrittenSub': {
     en: '3-Act Trilogy · Acts I, II & III + Post Game',
     fr: 'Trilogie en 3 actes · Actes I, II et III + Post-jeu',
     it: 'Trilogia in 3 atti · Atti I, II e III + Dopogioco',
     es: 'Trilogía en 3 actos · Actos I, II y III + Post-juego',
     ja: '全3幕トリロジー · 第I・II・III幕＋クリア後',
   },
-  'vol3.starter.snivy': {
+  'unwritten.starter.snivy': {
     en: 'Bianca takes Oshawott and Cheren takes Tepig. Pick up Panpour in the Dreamyard and save its Water attacks for Chili’s Pansear.',
     fr: 'Bianca choisit Moustillon et Tcheren prend Gruikui. Récupérez Flotajou aux Vestiges du Rêve et gardez ses attaques Eau pour le Flamajou d’Armando.',
     it: 'Belle sceglie Oshawott e Komor prende Tepig. Ritira Panpour al Cantiere dei Sogni e riserva le sue mosse Acqua al Pansear di Chicco.',
     es: 'Bel elige a Oshawott y Cheren a Tepig. Recoge a Panpour en el Solar de los Sueños y reserva sus ataques de Agua para el Pansear de Zeo.',
     ja: 'ベルはミジュマル、チェレンはポカブを選ぶ。夢の跡地でヒヤップをもらい、ポッドのバオップにみず技で挑もう。',
   },
-  'vol3.starter.tepig': {
+  'unwritten.starter.tepig': {
     en: 'Bianca takes Snivy and Cheren takes Oshawott. Pick up Pansage in the Dreamyard and save its Grass attacks for Cress’s Panpour.',
     fr: 'Bianca choisit Vipélierre et Tcheren prend Moustillon. Récupérez Feuillajou aux Vestiges du Rêve et gardez ses attaques Plante pour le Flotajou de Noa.',
     it: 'Belle sceglie Snivy e Komor prende Oshawott. Ritira Pansage al Cantiere dei Sogni e riserva le sue mosse Erba al Panpour di Maisello.',
     es: 'Bel elige a Snivy y Cheren a Oshawott. Recoge a Pansage en el Solar de los Sueños y reserva sus ataques de Planta para el Panpour de Maíz.',
     ja: 'ベルはツタージャ、チェレンはミジュマルを選ぶ。夢の跡地でヤナップをもらい、コーンのヒヤップにくさ技で挑もう。',
   },
-  'vol3.starter.oshawott': {
+  'unwritten.starter.oshawott': {
     en: 'Bianca takes Tepig and Cheren takes Snivy. Pick up Pansear in the Dreamyard and save its Fire attacks for Cilan’s Pansage.',
     fr: 'Bianca choisit Gruikui et Tcheren prend Vipélierre. Récupérez Flamajou aux Vestiges du Rêve et gardez ses attaques Feu pour le Feuillajou de Rachid.',
     it: 'Belle sceglie Tepig e Komor prende Snivy. Ritira Pansear al Cantiere dei Sogni e riserva le sue mosse Fuoco al Pansage di Spighetto.',
     es: 'Bel elige a Tepig y Cheren a Snivy. Recoge a Pansear en el Solar de los Sueños y reserva sus ataques de Fuego para el Pansage de Millo.',
     ja: 'ベルはポカブ、チェレンはツタージャを選ぶ。夢の跡地でバオップをもらい、デントのヤナップにほのお技で挑もう。',
   },
-  'vol3.coverKicker': {
-    en: 'ACT I · ACT II · ACT III · POST GAME · NEW 3DS EXCLUSIVE',
-    fr: 'ACTE I · ACTE II · ACTE III · POST-JEU · EXCLUSIVITÉ NEW 3DS',
-    it: 'ATTO I · ATTO II · ATTO III · DOPOGIOCO · ESCLUSIVA NEW 3DS',
-    es: 'ACTO I · ACTO II · ACTO III · POST-JUEGO · EXCLUSIVO NEW 3DS',
-    ja: '第I幕・第II幕・第III幕・クリア後 · New 3DS 専用',
+  'unwritten.coverKicker': {
+    en: 'ACT I · ACT II · ACT III · KANTO · SINNOH · NEW 3DS EXCLUSIVE',
+    fr: 'ACTE I · ACTE II · ACTE III · KANTO · SINNOH · EXCLUSIVITÉ NEW 3DS',
+    it: 'ATTO I · ATTO II · ATTO III · KANTO · SINNOH · ESCLUSIVA NEW 3DS',
+    es: 'ACTO I · ACTO II · ACTO III · KANTO · SINNOH · EXCLUSIVO NEW 3DS',
+    ja: '第I幕・第II幕・第III幕・カントー・シンオウ · New 3DS 専用',
   },
-  'vol3.coverSub': {
-    en: 'Play all three acts back-to-back: Hilbert in Act I, Rosa through Giant Chasm’s Fracture in Act II, and a fresh-start Johto Convergence in Act III. Clear the trilogy to unlock every act’s post-game together, including Iris, Alder, Lance, and Red on Mt. Silver.',
-    fr: 'Vivez les trois actes à la suite : Ludwig dans l’Acte I, Écho jusqu’à la Fracture de la Grotte Cyclopéenne dans l’Acte II, puis Johto et la Convergence dans l’Acte III. Terminez la trilogie pour ouvrir tous les post-jeux ensemble, dont Iris, Goyah, Peter et Red au Mont Argenté.',
-    it: 'Gioca tutti e tre gli atti di seguito: Alcide nell’Atto I, Rina fino alla Frattura della Fossa Gigante nell’Atto II e Johto con la Convergenza nell’Atto III. Completa la trilogia per sbloccare insieme tutti i dopogiochi, inclusi Iris, Nardo, Lance e Rosso sul Monte Argento.',
-    es: 'Juega los tres actos seguidos: Lucho en el Acto I, Nanci hasta la Fractura del Boquete Gigante en el Acto II y Johto con la Convergencia en el Acto III. Completa la trilogía para desbloquear juntos los tres post-juegos, con Iris, Mirto, Lance y Rojo en el Monte Plateado.',
-    ja: '第I幕（トウヤ）、第II幕（メイ・ジャイアントホールの亀裂）、第III幕（ジョウトと収束）の三幕を連続で攻略。物語の完結後にアイリス、アデク、ワタル、シロガネ山のレッドを含む全幕のクリア後が一挙に解放されます。',
+  'unwritten.coverSub': {
+    en: 'Play all three acts back-to-back: Hilbert in Act I, Rosa through Giant Chasm’s Fracture in Act II, and Johto in Act III. Clear the true ending to open Unova’s Leagues, Connected Kanto’s 8 Gyms, Mt. Silver, and the full Sinnoh region.',
+    fr: 'Vivez les trois actes à la suite : Ludwig dans l’Acte I, Écho jusqu’à la Fracture de la Grotte Cyclopéenne dans l’Acte II, puis Johto dans l’Acte III. Terminez la vraie fin pour ouvrir les Ligues d’Unys, les 8 Arènes de Kanto, le Mont Argenté et toute la région de Sinnoh.',
+    it: 'Gioca tutti e tre gli atti di seguito: Alcide nell’Atto I, Rina fino alla Frattura della Fossa Gigante nell’Atto II e Johto nell’Atto III. Completa il vero finale per aprire le Leghe di Unima, le 8 Palestre di Kanto, il Monte Argento e l’intera regione di Sinnoh.',
+    es: 'Juega los tres actos seguidos: Lucho en el Acto I, Nanci hasta la Fractura del Boquete Gigante en el Acto II y Johto en el Acto III. Completa el final verdadero para abrir las Ligas de Teselia, los 8 Gimnasios de Kanto, el Monte Plateado y toda la región de Sinnoh.',
+    ja: '第I幕（トウヤ）、第II幕（メイ・ジャイアントホールの亀裂）、第III幕（ジョウト）の三幕を連続攻略。真エンディング後はイッシュのリーグ、カントーの8ジム、シロガネ山、さらにシンオウ地方全域が解放されます。',
   },
-  'vol3.startWalkthrough': {
+  'unwritten.startWalkthrough': {
     en: 'Start Act I · Hilbert',
     fr: 'Commencer l’Acte I · Ludwig',
     it: 'Inizia l’Atto I · Alcide',
     es: 'Empezar Acto I · Lucho',
     ja: '第I幕を始める · トウヤ',
   },
-  'vol3.startRosa': {
+  'unwritten.startRosa': {
     en: 'Act II · Rosa',
     fr: 'Acte II · Écho',
     it: 'Atto II · Rina',
     es: 'Acto II · Nanci',
     ja: '第II幕 · メイ',
   },
-  'vol3.johto': {
+  'unwritten.johto': {
     en: 'Act III · HeartGold & SoulSilver',
     fr: 'Acte III · Or HeartGold & Argent SoulSilver',
     it: 'Atto III · Oro HeartGold & Argento SoulSilver',
     es: 'Acto III · Oro HeartGold y Plata SoulSilver',
     ja: '第III幕 · ハートゴールド・ソウルシルバー',
   },
-  'vol3.both': {
+  'unwritten.both': {
     en: 'After All Three Acts',
     fr: 'Après les trois actes',
     it: 'Dopo tutti e tre gli atti',
     es: 'Tras los tres actos',
     ja: '三幕完結後',
   },
-  'vol3.postgameBandTitle': {
+  'unwritten.postgameBandTitle': {
     en: 'Post Game',
     fr: 'Post-jeu',
     it: 'Dopogioco',
     es: 'Post-juego',
     ja: 'クリア後',
   },
-  'vol3.postgameBandSub': {
-    en: 'Keep one Trainer and their Pokémon, or give up both collections to explore both eras with Celebi.',
-    fr: 'Gardez un seul Dresseur et ses Pokémon, ou renoncez aux deux équipes et aux Pokémon des Boîtes pour explorer les deux époques avec Celebi.',
-    it: 'Conserva un solo Allenatore e i suoi Pokémon oppure rinuncia a tutti i Pokémon per esplorare entrambe le epoche con Celebi.',
-    es: 'Conserva a un Entrenador y sus Pokémon o despídete de todos los Pokémon para explorar ambas épocas con Celebi.',
-    ja: '片方の主人公とそのポケモンを残すか、すべてのポケモンと別れてセレビィと両方の時代を旅するかを選びます。',
+  'unwritten.postgameBandSub': {
+    en: 'Explore Unova’s Leagues, Kanto’s 8 Gyms, Indigo Plateau & Mt. Silver, and fly from Mistralton Airfield to Sinnoh.',
+    fr: 'Explorez les Ligues d’Unys, les 8 Arènes de Kanto, le Plateau Indigo et le Mont Argenté, puis envolez-vous de Parsemille vers Sinnoh.',
+    it: 'Esplora le Leghe di Unima, le 8 Palestre di Kanto, l’Altopiano Blu e il Monte Argento, poi vola da Ponentopoli a Sinnoh.',
+    es: 'Explora las Ligas de Teselia, los 8 Gimnasios de Kanto, la Meseta Añil y el Monte Plateado, y vuela desde Ciudad Loza hasta Sinnoh.',
+    ja: 'イッシュのリーグ、カントーの8ジム、セキエイ高原とシロガネ山を巡り、フキヨセ飛行場からシンオウ地方へ旅立ちましょう。',
   },
-  'vol3.memories': {
+  'unwritten.memories': {
     en: 'Hilbert’s memories',
     fr: 'Souvenirs de Ludwig',
     it: 'Ricordi di Alcide',
     es: 'Recuerdos de Lucho',
     ja: 'トウヤの記憶',
   },
-  'vol3.later': {
+  'unwritten.later': {
     en: 'Two years later',
     fr: 'Deux ans plus tard',
     it: 'Due anni dopo',
     es: 'Dos años después',
     ja: '二年後',
   },
-  'vol3.returnLabel': {
+  'unwritten.returnLabel': {
     en: 'Backtracking Sweep',
     fr: 'Retour sur les routes',
     it: 'Ritorno sui percorsi',
     es: 'Vuelta a las rutas',
     ja: '再訪ガイド',
   },
-  'vol3.firstVisit': {
+  'unwritten.firstVisit': {
     en: 'First visit',
     fr: 'Première visite',
     it: 'Prima visita',
     es: 'Primera visita',
     ja: '初回の攻略',
   },
-  'vol3.surfReturn': {
+  'unwritten.surfReturn': {
     en: 'Explore the water with Surf',
     fr: 'Explorez les eaux avec Surf',
     it: 'Esplora le acque con Surf',
     es: 'Explora las aguas con Surf',
     ja: 'なみのりで水辺を探索',
   },
-  'vol3.rodReturn': {
+  'unwritten.rodReturn': {
     en: 'Super Rod fishing and the Dreamyard basement',
     fr: 'Pêche à la Méga Canne et sous-sol des Vestiges du Rêve',
     it: 'Pesca con il Super Amo e sotterranei del Cantiere dei Sogni',
     es: 'Pesca con la Supercaña y sótano del Solar de los Sueños',
     ja: 'すごいつりざおでの釣りと夢の跡地の地下',
   },
-  'vol3.surfDirections': {
+  'unwritten.surfDirections': {
     en: 'After Alder gives you HM03 at the entrance to Twist Mountain, return to Route 1. Surf across the water to reach the trainers and pickups marked on the map.',
     fr: 'Après avoir reçu la HM03 de Goyah à l’entrée du Mont Foré, retournez sur la Route 1. Utilisez Surf pour rejoindre les Dresseurs et les objets indiqués sur la carte.',
     it: 'Dopo aver ricevuto la HM03 da Nardo all’ingresso del Monte Vite, torna al Percorso 1. Usa Surf per raggiungere gli Allenatori e gli strumenti indicati sulla mappa.',
     es: 'Cuando Mirto te dé la HM03 a la entrada del Monte Tuerca, vuelve a la Ruta 1. Usa Surf para llegar a los Entrenadores y objetos marcados en el mapa.',
     ja: 'ネジやまの入口でアデクからひでんマシン（HM03）を受け取ったら、1番道路へ戻ろう。なみのりで水を渡ると、地図に示したトレーナーや道具のところへ行ける。',
   },
-  'vol3.rodDirections': {
+  'unwritten.rodDirections': {
     en: 'Get the Super Rod from Looker in Nuvema Town. Fish in the rippling water for a different set of encounters. In the Dreamyard, take the stairs down to face the basement trainers.',
     fr: 'Recevez la Méga Canne de Beladonis à Renouet. Pêchez dans les remous pour rencontrer d’autres Pokémon. Aux Vestiges du Rêve, empruntez les escaliers pour affronter les Dresseurs du sous-sol.',
     it: 'Ottieni il Super Amo da Bellocchio a Soffiolieve. Pesca nei mulinelli per incontrare Pokémon diversi. Al Cantiere dei Sogni, scendi le scale per affrontare gli Allenatori dei sotterranei.',
     es: 'Recoge la Supercaña de Handsome en Pueblo Arcilla. Pesca en los remolinos para encontrar otros Pokémon. En el Solar de los Sueños, baja las escaleras para enfrentarte a los Entrenadores del sótano.',
     ja: 'カノコタウンでハンサムからすごいつりざおを受け取ろう。水面の波紋で釣ると、違うポケモンに出会える。夢の跡地では階段を下り、地下のトレーナーに挑もう。',
   },
-  'vol3.act1Continue': {
+  'unwritten.act1Continue': {
     en: 'The game saves and stores Hilbert’s team for later, then the credits roll. After THE END, choose Continue at the title screen to begin Act II as Rosa two years later.',
     fr: 'Le jeu sauvegarde et met l’équipe de Ludwig de côté pour plus tard, puis le générique défile. Après THE END, sélectionnez Continuer sur l’écran titre pour lancer l’Acte II avec Écho deux ans plus tard.',
     it: 'Il gioco salva e mette da parte la squadra di Alcide per dopo, poi scorrono i titoli di coda. Dopo THE END, scegli Continua nella schermata del titolo per iniziare l’Atto II con Rina due anni dopo.',
     es: 'La partida se guarda, el equipo de Lucho se reserva para más adelante y aparecen los créditos. Tras THE END, elige Continuar en la pantalla de título para empezar el Acto II con Nanci dos años después.',
     ja: 'セーブされてトウヤの手持ちが保管され、スタッフロールが流れます。「THE END」のあと、タイトル画面で「つづきから」を選び、二年後のメイによる第II幕を始めましょう。',
   },
-  'vol3.act2Continue': {
+  'unwritten.act2Continue': {
     en: 'After Ghetsis triggers the Pokédex Fracture and locks Rosa’s Act II team away until you return, the game saves and the credits roll. After THE END, choose Continue at the title screen to wake up in Aspertia City for Act III.',
     fr: 'Une fois la Fracture du Pokédex déclenchée par Ghetis et l’équipe de l’Acte II d’Écho mise à l’écart jusqu’à votre retour, le jeu sauvegarde et le générique défile. Après THE END, choisissez Continuer pour vous réveiller à Pavonnay et démarrer l’Acte III.',
     it: 'Dopo che Ghecis innesca la Frattura del Pokédex e mette al sicuro la squadra dell’Atto II di Rina fino al tuo ritorno, il gioco salva e scorrono i titoli di coda. Dopo THE END, scegli Continua per risvegliarti ad Alisopoli nell’Atto III.',
     es: 'Tras la Fractura de la Pokédex provocada por Ghechis que bloquea el equipo del Acto II de Nanci hasta tu regreso, la partida se guarda y aparecen los créditos. Tras THE END, elige Continuar para despertar en Ciudad Engobe en el Acto III.',
     ja: 'ゲーチスがポケモン図鑑の亀裂を引き起こして第II幕の手持ちが隔離されると、セーブされてスタッフロールが流れます。「THE END」のあと、タイトル画面で「つづきから」を選び、ヒオウギシティで第III幕を始めましょう。',
   },
-  'vol3.act3Continue': {
+  'unwritten.act3Continue': {
     en: 'Repeat your Act I answer for Hilbert or reverse it for Rosa. You keep only that Trainer’s Pokémon and era. Press B at each of N’s three prompts to keep both Trainers and eras. You lose all your Pokémon and start again with only level 5 Celebi.',
     fr: 'Répétez votre réponse de l’acte I pour Ludwig ou inversez-la pour Écho. Vous ne gardez que ses Pokémon et son époque. Appuyez sur B à chacune des trois questions de N pour garder les deux héros et les deux époques. Vous perdez tous vos Pokémon et repartez avec Celebi au niveau 5 comme seul Pokémon.',
     it: 'Ripeti la risposta del primo atto per Alcide o cambiala per Rina. Conserverai solo i suoi Pokémon e la sua epoca. Premi B a ciascuna delle tre domande di N per tenere entrambi i protagonisti e le due epoche. Perdi tutti i tuoi Pokémon e ricominci con il solo Celebi al livello 5.',
     es: 'Repite tu respuesta del acto I para conservar a Lucho o cámbiala para conservar a Nanci. Solo mantendrás sus Pokémon y su época. Pulsa B en cada una de las tres preguntas de N para conservar a los dos protagonistas y ambas épocas. Pierdes todos tus Pokémon y vuelves a empezar solo con Celebi al nivel 5.',
     ja: '第一幕と同じ答えならトウヤ、逆ならメイの時代とポケモンだけが残ります。Nの三度の問いかけに毎回Bボタンを押すと、両方の主人公と時代を選べますが、残るのはレベル5のセレビィだけです。',
   },
-  'vol3.actContinue': {
+  'unwritten.actContinue': {
     en: 'The game saves and the credits roll. After THE END, choose Continue at the title screen to advance to the next act of the trilogy.',
     fr: 'Le jeu sauvegarde et le générique défile. Après THE END, choisissez Continuer sur l’écran titre pour passer à l’acte suivant de la trilogie.',
     it: 'Il gioco salva e scorrono i titoli di coda. Dopo THE END, scegli Continua nella schermata del titolo per passare all’atto successivo della trilogia.',
     es: 'La partida se guarda y aparecen los créditos. Tras THE END, elige Continuar en la pantalla de título para pasar al siguiente acto de la trilogía.',
     ja: 'セーブされてスタッフロールが流れます。「THE END」のあと、タイトル画面で「つづきから」を選んで次の幕へ進みましょう。',
   },
-  'vol3.postgameContinue': {
-    en: 'Defeating Red atop Mt. Silver completes the Vol. III post-game summit. Use Celebi Time Travel and the National Pokédex to finish every species.',
-    fr: 'Vaincre Red au sommet du Mont Argenté achève le post-jeu de Vol. III. Utilisez le Voyage Temporel de Celebi et le Pokédex National pour réunir toutes les espèces.',
-    it: 'Sconfiggere Rosso in cima al Monte Argento conclude il dopogioco di Vol. III. Usa il Viaggio nel Tempo di Celebi e il Pokédex Nazionale per completare tutte le specie.',
-    es: 'Derrotar a Rojo en la cima del Monte Plateado completa el post-juego de Vol. III. Usa el Viaje en el Tiempo de Celebi y la Pokédex Nacional para reunir todas las especies.',
-    ja: 'シロガネ山山頂でレッドに勝利するとVol. IIIクリア後の頂点に到達します。セレビィの時渡りと全国図鑑で全種を完成させましょう。',
+  'unwritten.postgameContinue': {
+    en: 'Defeating Red atop Mt. Silver caps the Johto & Kanto summit. Speak to the pilot at Mistralton Airfield whenever you are ready to start Sinnoh in Twinleaf Town.',
+    fr: 'Vaincre Red au Mont Argenté couronne Johto et Kanto. Parlez au pilote sur la piste de Parsemille dès que vous êtes prêt à partir pour Bonaugure à Sinnoh.',
+    it: 'Sconfiggere Rosso sul Monte Argento conclude la scalata di Johto e Kanto. Parla con il pilota all’aeroporto di Ponentopoli per partire verso Duefoglie a Sinnoh.',
+    es: 'Derrotar a Rojo en el Monte Plateado culmina Johto y Kanto. Habla con el piloto en el aeródromo de Ciudad Loza cuando quieras volar a Pueblo Hojaverde en Sinnoh.',
+    ja: 'シロガネ山でレッドに勝利するとジョウト・カントー編の頂点に到達します。準備ができたらフキヨセ飛行場のパイロットに話しかけ、シンオウ地方のフタバタウンへ出発しましょう。',
+  },
+  'unwritten.sinnohContinue': {
+    en: 'Defeating Champion Cynthia unlocks your full multi-region PC, the Battle Zone, five Battle Frontier facilities, and all 18 Sinnoh legendaries to finish all 1,025 National Dex species.',
+    fr: 'Vaincre la Maîtresse Cynthia débloque le PC multirégional, la Zone de Combat, les cinq bâtiments de la Zone de Combat et les 18 légendaires de Sinnoh pour compléter les 1,025 espèces du Pokédex National.',
+    it: 'Sconfiggere la Campionessa Camilla sblocca il PC multiregione, la Zona Lotta, i cinque edifici del Parco Lotta e tutti i 18 leggendari di Sinnoh per completare le 1,025 specie del Pokédex Nazionale.',
+    es: 'Derrotar a la Campeona Cintia desbloquea el PC multirregión, la Zona de Combate, los cinco edificios del Frente Batalla y los 18 legendarios de Sinnoh para completar las 1,025 especies de la Pokédex Nacional.',
+    ja: 'チャンピオン・シロナに勝利すると複数地方のPC、バトルゾーン、五つのバトルフロンティア施設、そしてシンオウの伝説18種が解放され、全国図鑑1,025種を完成できます。',
   },
 };
 

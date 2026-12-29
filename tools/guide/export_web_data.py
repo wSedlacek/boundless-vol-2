@@ -758,25 +758,25 @@ def export_from_builder(
     pub_dir = web_dir / 'public'
     gen_dir = web_dir / 'src' / 'generated'
 
-    # Preserve Vol. III-only maps (`bw1_*.webp`, `v3_*.webp`) across Vol. II guide rebuilds.
-    preserved_vol3_maps: dict[str, bytes] = {}
+    # Preserve Unwritten-only maps (`bw1_*.webp`, `v3_*.webp`, `kanto_*.webp`, `sinnoh_*.webp`) across Vol. II guide rebuilds.
+    preserved_unwritten_maps: dict[str, bytes] = {}
     maps_dir = pub_dir / 'maps'
     if maps_dir.is_dir():
         for fp in sorted(maps_dir.glob('*.webp')):
-            if fp.name.startswith(('bw1_', 'v3_')):
-                preserved_vol3_maps[fp.name] = fp.read_bytes()
-    if not preserved_vol3_maps and snapshot_zip.is_file():
+            if fp.name.startswith(('bw1_', 'v3_', 'kanto_', 'sinnoh_')):
+                preserved_unwritten_maps[fp.name] = fp.read_bytes()
+    if not preserved_unwritten_maps and snapshot_zip.is_file():
         with zipfile.ZipFile(snapshot_zip, 'r') as zf:
             for name in zf.namelist():
-                if name.startswith(('public/maps/bw1_', 'public/maps/v3_')) and name.endswith('.webp'):
-                    preserved_vol3_maps[Path(name).name] = zf.read(name)
+                if name.startswith(('public/maps/bw1_', 'public/maps/v3_', 'public/maps/kanto_', 'public/maps/sinnoh_')) and name.endswith('.webp'):
+                    preserved_unwritten_maps[Path(name).name] = zf.read(name)
 
     for sub in ('maps', 'mon', 'shiny', 'tr', 'items', 'ui', 'chunks', 'data', 'icons'):
         p = pub_dir / sub
         if p.exists():
             shutil.rmtree(p)
         p.mkdir(parents=True, exist_ok=True)
-    for fname, blob in preserved_vol3_maps.items():
+    for fname, blob in preserved_unwritten_maps.items():
         (pub_dir / 'maps' / fname).write_bytes(blob)
     if gen_dir.exists():
         shutil.rmtree(gen_dir)
@@ -1054,7 +1054,7 @@ def export_from_builder(
         'gymBadges': payload['gym_badges'],
         'trkTotalsInit': payload['trk_totals_init'],
         'trTidToKey': payload['tr_tid_to_key'],
-        'mapKeys': sorted(set(map_img_dict.keys()) | {Path(fn).stem for fn in preserved_vol3_maps if fn.startswith('v3_')}),
+        'mapKeys': sorted(set(map_img_dict.keys()) | {Path(fn).stem for fn in preserved_unwritten_maps if fn.startswith(('v3_', 'kanto_', 'sinnoh_'))}),
         'shinyKeys': list(shiny_img_dict.keys()),
         'monKeys': list(mon_img_dict.keys()),
         'aniKeys': ani_keys,
@@ -1192,8 +1192,8 @@ def sync_pokedex_entries_in_snapshot(
     rom_ani_path: Path = DEFAULT_ROM_ANI,
 ) -> None:
     """Sync curated Pokédex entries (base species, regional/alt forms & all 130 Megas) from
-    `data/vol2/pokedex_entries.json` into `data/guide/guide_assets.zip` and `web/`."""
-    dex_json_path = REPO / 'data' / 'vol2' / 'pokedex_entries.json'
+    `data/unwritten/base/pokedex_entries.json` into `data/guide/guide_assets.zip` and `web/`."""
+    dex_json_path = REPO / 'data' / 'unwritten' / 'base' / 'pokedex_entries.json'
     cur_data = json.loads(dex_json_path.read_text(encoding='utf-8'))
     cur_sp = cur_data.get('species', {})
     cur_forms = cur_data.get('forms', {})
@@ -1283,7 +1283,7 @@ def sync_pokedex_entries_in_snapshot(
 def main() -> None:
     ap = argparse.ArgumentParser(description='Unpack committed ROM asset snapshot into the Svelte web app.')
     ap.add_argument('--unpack', action='store_true', default=True, help='Unpack data/guide/guide_assets.zip into web/ (default)')
-    ap.add_argument('--sync-pokedex', action='store_true', default=False, help='Sync data/vol2/pokedex_entries.json into guide_assets.zip & web/')
+    ap.add_argument('--sync-pokedex', action='store_true', default=False, help='Sync data/unwritten/base/pokedex_entries.json into guide_assets.zip & web/')
     ap.add_argument('--snapshot', type=Path, default=DEFAULT_SNAPSHOT)
     ap.add_argument('--rom-ani', type=Path, default=DEFAULT_ROM_ANI)
     ap.add_argument('--web', type=Path, default=DEFAULT_WEB)

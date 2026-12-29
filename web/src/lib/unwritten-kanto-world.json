@@ -1,0 +1,6234 @@
+{
+  "frames": {
+    "kanto_10": { "width": 720, "height": 720, "classes": "rs-body", "asset": "kanto_10" },
+    "kanto_106": { "width": 412, "height": 739, "classes": "rs-body rs-body-port", "asset": "kanto_106" },
+    "kanto_107": { "width": 577, "height": 535, "classes": "rs-body", "asset": "kanto_107" },
+    "kanto_108": { "width": 531, "height": 475, "classes": "rs-body", "asset": "kanto_108" },
+    "kanto_109": { "width": 660, "height": 660, "classes": "rs-body", "asset": "kanto_109" },
+    "kanto_11": { "width": 860, "height": 287, "classes": "rs-body rs-body-pano", "asset": "kanto_11" },
+    "kanto_12": { "width": 860, "height": 287, "classes": "rs-body rs-body-pano", "asset": "kanto_12" },
+    "kanto_13": { "width": 720, "height": 720, "classes": "rs-body", "asset": "kanto_13" },
+    "kanto_14": { "width": 720, "height": 360, "classes": "rs-body rs-body-wide", "asset": "kanto_14" },
+    "kanto_145": { "width": 660, "height": 506, "classes": "rs-body rs-body-land", "asset": "kanto_145" },
+    "kanto_146": { "width": 660, "height": 324, "classes": "rs-body rs-body-wide", "asset": "kanto_146" },
+    "kanto_147": { "width": 507, "height": 760, "classes": "rs-body rs-body-port", "asset": "kanto_147" },
+    "kanto_15": { "width": 360, "height": 720, "classes": "rs-body rs-body-port", "asset": "kanto_15" },
+    "kanto_16": { "width": 720, "height": 360, "classes": "rs-body rs-body-wide", "asset": "kanto_16" },
+    "kanto_17": { "width": 860, "height": 287, "classes": "rs-body rs-body-pano", "asset": "kanto_17" },
+    "kanto_18": { "width": 720, "height": 720, "classes": "rs-body", "asset": "kanto_18" },
+    "kanto_19": { "width": 720, "height": 360, "classes": "rs-body rs-body-wide", "asset": "kanto_19" },
+    "kanto_20": { "width": 573, "height": 860, "classes": "rs-body rs-body-port", "asset": "kanto_20" },
+    "kanto_21": { "width": 860, "height": 430, "classes": "rs-body rs-body-wide", "asset": "kanto_21" },
+    "kanto_22": { "width": 860, "height": 860, "classes": "rs-body", "asset": "kanto_22" },
+    "kanto_23": { "width": 860, "height": 287, "classes": "rs-body rs-body-pano", "asset": "kanto_23" },
+    "kanto_24": { "width": 720, "height": 720, "classes": "rs-body", "asset": "kanto_24" },
+    "kanto_25": { "width": 516, "height": 860, "classes": "rs-body rs-body-port", "asset": "kanto_25" },
+    "kanto_26": { "width": 720, "height": 360, "classes": "rs-body rs-body-wide", "asset": "kanto_26" },
+    "kanto_27": { "width": 720, "height": 720, "classes": "rs-body", "asset": "kanto_27" },
+    "kanto_28": { "width": 720, "height": 720, "classes": "rs-body", "asset": "kanto_28" },
+    "kanto_29": { "width": 860, "height": 430, "classes": "rs-body rs-body-wide", "asset": "kanto_29" },
+    "kanto_307": { "width": 594, "height": 248, "classes": "rs-body rs-body-pano", "asset": "kanto_307" },
+    "kanto_365": { "width": 269, "height": 483, "classes": "rs-body rs-body-port", "asset": "kanto_365" },
+    "kanto_388": { "width": 720, "height": 720, "classes": "rs-body", "asset": "kanto_388" },
+    "kanto_395": { "width": 171, "height": 498, "classes": "rs-body rs-body-port", "asset": "kanto_395" },
+    "kanto_398": { "width": 310, "height": 323, "classes": "rs-body", "asset": "kanto_398" },
+    "kanto_402": { "width": 516, "height": 318, "classes": "rs-body rs-body-wide", "asset": "kanto_402" },
+    "kanto_404": { "width": 291, "height": 256, "classes": "rs-body", "asset": "kanto_404" },
+    "kanto_410": { "width": 654, "height": 603, "classes": "rs-body", "asset": "kanto_410" },
+    "kanto_414": { "width": 360, "height": 720, "classes": "rs-body rs-body-port", "asset": "kanto_414" },
+    "kanto_422": { "width": 360, "height": 720, "classes": "rs-body rs-body-port", "asset": "kanto_422" },
+    "kanto_427": { "width": 446, "height": 563, "classes": "rs-body", "asset": "kanto_427" },
+    "kanto_448": { "width": 247, "height": 576, "classes": "rs-body rs-body-port", "asset": "kanto_448" },
+    "kanto_449": { "width": 660, "height": 330, "classes": "rs-body rs-body-wide", "asset": "kanto_449" },
+    "kanto_450": { "width": 656, "height": 465, "classes": "rs-body rs-body-land", "asset": "kanto_450" },
+    "kanto_451": { "width": 656, "height": 462, "classes": "rs-body rs-body-land", "asset": "kanto_451" },
+    "kanto_452": { "width": 527, "height": 417, "classes": "rs-body rs-body-land", "asset": "kanto_452" },
+    "kanto_453": { "width": 515, "height": 308, "classes": "rs-body rs-body-wide", "asset": "kanto_453" },
+    "kanto_454": { "width": 536, "height": 330, "classes": "rs-body rs-body-wide", "asset": "kanto_454" },
+    "kanto_455": { "width": 536, "height": 330, "classes": "rs-body rs-body-wide", "asset": "kanto_455" },
+    "kanto_456": { "width": 556, "height": 330, "classes": "rs-body rs-body-wide", "asset": "kanto_456" },
+    "kanto_457": { "width": 516, "height": 617, "classes": "rs-body", "asset": "kanto_457" },
+    "kanto_467": { "width": 454, "height": 442, "classes": "rs-body", "asset": "kanto_467" },
+    "kanto_473": { "width": 448, "height": 586, "classes": "rs-body rs-body-port", "asset": "kanto_473" },
+    "kanto_480": { "width": 310, "height": 544, "classes": "rs-body rs-body-port", "asset": "kanto_480" },
+    "kanto_49": { "width": 720, "height": 720, "classes": "rs-body", "asset": "kanto_49" },
+    "kanto_496": { "width": 135, "height": 505, "classes": "rs-body rs-body-port", "asset": "kanto_496" },
+    "kanto_50": { "width": 720, "height": 720, "classes": "rs-body", "asset": "kanto_50" },
+    "kanto_505": { "width": 309, "height": 291, "classes": "rs-body", "asset": "kanto_505" },
+    "kanto_51": { "width": 720, "height": 720, "classes": "rs-body", "asset": "kanto_51" },
+    "kanto_513": { "width": 660, "height": 330, "classes": "rs-body rs-body-wide", "asset": "kanto_513" },
+    "kanto_52": { "width": 720, "height": 720, "classes": "rs-body", "asset": "kanto_52" },
+    "kanto_53": { "width": 720, "height": 720, "classes": "rs-body", "asset": "kanto_53" },
+    "kanto_54": { "width": 860, "height": 516, "classes": "rs-body rs-body-wide", "asset": "kanto_54" },
+    "kanto_55": { "width": 720, "height": 720, "classes": "rs-body", "asset": "kanto_55" },
+    "kanto_56": { "width": 720, "height": 720, "classes": "rs-body", "asset": "kanto_56" },
+    "kanto_57": { "width": 430, "height": 860, "classes": "rs-body rs-body-port", "asset": "kanto_57" },
+    "kanto_59": { "width": 720, "height": 720, "classes": "rs-body", "asset": "kanto_59" },
+    "kanto_620": { "width": 280, "height": 860, "classes": "rs-body rs-body-port", "asset": "kanto_620" },
+    "kanto_621": { "width": 720, "height": 720, "classes": "rs-body", "asset": "kanto_621" },
+    "kanto_9": { "width": 360, "height": 720, "classes": "rs-body rs-body-port", "asset": "kanto_9" },
+    "kanto_91": { "width": 573, "height": 860, "classes": "rs-body rs-body-port", "asset": "kanto_91" },
+    "kanto_92": { "width": 860, "height": 645, "classes": "rs-body rs-body-land", "asset": "kanto_92" },
+    "kanto_93": { "width": 860, "height": 860, "classes": "rs-body", "asset": "kanto_93" }
+  },
+  "areas": {
+    "Route 22": {
+      "layers": ["kanto_27"],
+      "items": [],
+      "hidden": [],
+      "trainers": [
+        {
+          "tid": 1974,
+          "classId": 405,
+          "className": "Ace Trainer",
+          "name": "Leon",
+          "minLv": 56,
+          "maxLv": 58,
+          "isDouble": false,
+          "isHealer": false,
+          "party": [
+            {
+              "species": "Annihilape",
+              "level": 56,
+              "ability": "Defiant",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Close Combat", "Shadow Punch", "Double-Edge", "Earthquake"],
+              "training": {
+                "easy": [0, 5, 7, 5, 5, 5, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [13, 19, 24, 19, 19, 19, 24, 0, 120, 0, 0, 0, 104],
+                "challenge": [13, 29, 30, 26, 26, 26, 30, 0, 224, 0, 0, 0, 196]
+              }
+            },
+            {
+              "species": "Arcanine",
+              "level": 57,
+              "ability": "Intimidate",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Flare Blitz", "Head Smash", "Double-Edge", "Earthquake"],
+              "training": {
+                "easy": [0, 5, 7, 5, 5, 5, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [13, 19, 24, 19, 19, 19, 24, 0, 120, 0, 0, 0, 104],
+                "challenge": [13, 29, 30, 26, 26, 26, 30, 0, 224, 0, 0, 0, 196]
+              }
+            },
+            {
+              "species": "Scizor",
+              "level": 58,
+              "ability": "Technician",
+              "item": "Expert Belt",
+              "itemKey": "expertbelt",
+              "moves": ["Iron Head", "X-Scissor", "Close Combat", "Earthquake"],
+              "training": {
+                "easy": [0, 7, 7, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0],
+                "normal": [3, 24, 24, 19, 19, 19, 19, 104, 120, 0, 0, 0, 0],
+                "challenge": [3, 30, 30, 29, 26, 26, 26, 196, 224, 0, 0, 0, 0]
+              }
+            }
+          ]
+        }
+      ],
+      "pins": [
+        {
+          "k": "trainer",
+          "map": "kanto_27",
+          "c": "T1",
+          "x": 38.28,
+          "y": 24.22,
+          "ax": 38.28,
+          "ay": 24.22,
+          "l": "Ace Trainer Leon",
+          "tid": 1974
+        },
+        {
+          "k": "warp",
+          "map": "kanto_27",
+          "c": "↓",
+          "x": 62.11,
+          "y": 62.11,
+          "ax": 62.11,
+          "ay": 62.11,
+          "l": "↓ Western Channel",
+          "th": "v3-kanto-area-western-channel"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_27",
+          "c": "→",
+          "x": 97.5,
+          "y": 25.78,
+          "ax": 97.5,
+          "ay": 25.78,
+          "l": "→ Viridian City (Pond)",
+          "th": "v3-kanto-area-viridian-city-pond"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_27",
+          "c": "↓",
+          "x": 25.78,
+          "y": 97.0,
+          "ax": 25.78,
+          "ay": 97.0,
+          "l": "↓ Cinnabar Island (Waters)",
+          "th": "v3-kanto-area-cinnabar-island-waters"
+        }
+      ]
+    },
+    "Route 9": {
+      "layers": ["kanto_17"],
+      "items": [],
+      "hidden": [],
+      "trainers": [
+        {
+          "tid": 1966,
+          "classId": 423,
+          "className": "Camper",
+          "name": "Marco",
+          "minLv": 57,
+          "maxLv": 59,
+          "isDouble": false,
+          "isHealer": false,
+          "party": [
+            {
+              "species": "Alolan Sandslash",
+              "level": 57,
+              "ability": "Tough Claws",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Iron Head", "Icicle Crash", "Double-Edge", "Earthquake"],
+              "training": {
+                "easy": [0, 5, 7, 5, 5, 5, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [3, 19, 24, 19, 19, 19, 24, 0, 120, 0, 0, 0, 104],
+                "challenge": [3, 29, 30, 26, 26, 26, 30, 0, 224, 0, 0, 0, 196]
+              }
+            },
+            {
+              "species": "Nidoking",
+              "level": 59,
+              "ability": "Sheer Force",
+              "item": "Expert Belt",
+              "itemKey": "expertbelt",
+              "moves": ["Gunk Shot", "Earthquake", "Double-Edge", "Megahorn"],
+              "training": {
+                "easy": [0, 5, 7, 5, 5, 5, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [13, 19, 24, 19, 19, 19, 24, 0, 120, 0, 0, 0, 104],
+                "challenge": [13, 29, 30, 26, 26, 26, 30, 0, 224, 0, 0, 0, 196]
+              }
+            }
+          ]
+        }
+      ],
+      "pins": [
+        {
+          "k": "trainer",
+          "map": "kanto_17",
+          "c": "T1",
+          "x": 11.98,
+          "y": 39.02,
+          "ax": 11.98,
+          "ay": 39.02,
+          "l": "Camper Marco",
+          "tid": 1966
+        },
+        {
+          "k": "static",
+          "map": "kanto_17",
+          "c": "G",
+          "x": 29.69,
+          "y": 57.75,
+          "ax": 29.69,
+          "ay": 57.75,
+          "l": "Hidden Grotto · Nidoking (Lv 60)"
+        },
+        {
+          "k": "static",
+          "map": "kanto_17",
+          "c": "G",
+          "x": 69.27,
+          "y": 51.5,
+          "ax": 69.27,
+          "ay": 51.5,
+          "l": "Hidden Grotto · Nidoqueen (Lv 60)"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_17",
+          "c": "←",
+          "x": 2.5,
+          "y": 51.5,
+          "ax": 2.5,
+          "ay": 51.5,
+          "l": "← Cerulean City (Waters)",
+          "th": "v3-kanto-area-cerulean-city-waters"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_17",
+          "c": "↑",
+          "x": 67.19,
+          "y": 6.24,
+          "ax": 67.19,
+          "ay": 6.24,
+          "l": "↑ Route 25 (Cerulean Cape)",
+          "th": "v3-kanto-area-route-25-cerulean-cape"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_17",
+          "c": "↓",
+          "x": 83.85,
+          "y": 96.76,
+          "ax": 83.85,
+          "ay": 96.76,
+          "l": "↓ Route 10 (North / Power Plant)",
+          "th": "v3-kanto-area-route-10-north-power-plant"
+        }
+      ]
+    },
+    "Route 10 (North / Power Plant)": {
+      "layers": ["kanto_18"],
+      "items": [],
+      "hidden": [],
+      "trainers": [],
+      "pins": [
+        {
+          "k": "static",
+          "map": "kanto_18",
+          "c": "★",
+          "x": 35.94,
+          "y": 76.56,
+          "ax": 35.94,
+          "ay": 76.56,
+          "l": "Zapdos (Lv 70)"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_18",
+          "c": "↑",
+          "x": 35.94,
+          "y": 10.94,
+          "ax": 35.94,
+          "ay": 10.94,
+          "l": "↑ Rock Tunnel (1F)",
+          "th": "v3-kanto-area-rock-tunnel-1f"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_18",
+          "c": "→",
+          "x": 48.44,
+          "y": 76.56,
+          "ax": 48.44,
+          "ay": 76.56,
+          "l": "→ Power Plant",
+          "th": "v3-kanto-area-power-plant"
+        },
+        {
+          "k": "interior",
+          "map": "kanto_18",
+          "c": "P",
+          "x": 57.81,
+          "y": 10.94,
+          "ax": 57.81,
+          "ay": 10.94,
+          "l": "Pokémon Center"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_18",
+          "c": "↑",
+          "x": 51.56,
+          "y": 6.25,
+          "ax": 51.56,
+          "ay": 6.25,
+          "l": "↑ Route 9",
+          "th": "v3-kanto-area-route-9"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_18",
+          "c": "↓",
+          "x": 51.56,
+          "y": 96.88,
+          "ax": 51.56,
+          "ay": 96.88,
+          "l": "↓ Route 10 (South / Rock Tunnel)",
+          "th": "v3-kanto-area-route-10-south-rock-tunnel"
+        }
+      ],
+      "notes": ["Static Legendary: Zapdos (Lv 70) awaits here after the true ending."]
+    },
+    "Route 10 (South / Rock Tunnel)": {
+      "layers": ["kanto_388"],
+      "items": [],
+      "hidden": [],
+      "trainers": [
+        {
+          "tid": 1980,
+          "classId": 52,
+          "className": "Scientist",
+          "name": "Ada",
+          "minLv": 58,
+          "maxLv": 60,
+          "isDouble": false,
+          "isHealer": false,
+          "party": [
+            {
+              "species": "Alolan Raichu",
+              "level": 58,
+              "ability": "Surge Surfer",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Thunderbolt", "Psychic", "Hydro Pump", "Mega Drain"],
+              "training": {
+                "easy": [0, 5, 5, 5, 7, 5, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [10, 19, 19, 19, 24, 19, 24, 0, 0, 0, 120, 0, 104],
+                "challenge": [10, 29, 26, 26, 30, 26, 30, 0, 0, 0, 224, 0, 196]
+              }
+            },
+            {
+              "species": "Porygon2",
+              "level": 59,
+              "ability": "Adaptability",
+              "item": "Eviolite",
+              "itemKey": "eviolite",
+              "moves": ["Tri Attack", "Thunderbolt", "Hydro Pump", "Signal Beam"],
+              "training": {
+                "easy": [0, 7, 5, 5, 7, 5, 5, 0, 0, 0, 0, 0, 0],
+                "normal": [15, 24, 19, 19, 24, 19, 19, 104, 0, 0, 120, 0, 0],
+                "challenge": [15, 30, 26, 26, 30, 29, 26, 196, 0, 0, 224, 0, 0]
+              }
+            },
+            {
+              "species": "Magnezone",
+              "level": 60,
+              "ability": "Magnet Pull",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Steel Beam", "Thunder", "Overheat", "Hydro Pump"],
+              "training": {
+                "easy": [0, 7, 5, 5, 7, 5, 5, 0, 0, 0, 0, 0, 0],
+                "normal": [15, 24, 19, 19, 24, 19, 19, 104, 0, 0, 120, 0, 0],
+                "challenge": [15, 30, 26, 26, 30, 29, 26, 196, 0, 0, 224, 0, 0]
+              }
+            }
+          ]
+        }
+      ],
+      "pins": [
+        {
+          "k": "trainer",
+          "map": "kanto_388",
+          "c": "T1",
+          "x": 26.56,
+          "y": 29.69,
+          "ax": 26.56,
+          "ay": 29.69,
+          "l": "Scientist Ada",
+          "tid": 1980
+        },
+        {
+          "k": "static",
+          "map": "kanto_388",
+          "c": "G",
+          "x": 32.81,
+          "y": 45.31,
+          "ax": 32.81,
+          "ay": 45.31,
+          "l": "Hidden Grotto · Electivire (Lv 60)"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_388",
+          "c": "←",
+          "x": 17.19,
+          "y": 26.56,
+          "ax": 17.19,
+          "ay": 26.56,
+          "l": "← Rock Tunnel (1F)",
+          "th": "v3-kanto-area-rock-tunnel-1f"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_388",
+          "c": "↑",
+          "x": 51.56,
+          "y": 6.25,
+          "ax": 51.56,
+          "ay": 6.25,
+          "l": "↑ Route 10 (North / Power Plant)",
+          "th": "v3-kanto-area-route-10-north-power-plant"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_388",
+          "c": "↓",
+          "x": 51.56,
+          "y": 96.88,
+          "ax": 51.56,
+          "ay": 96.88,
+          "l": "↓ Lavender Town",
+          "th": "v3-kanto-area-lavender-town"
+        }
+      ]
+    },
+    "Route 1": {
+      "layers": ["kanto_9"],
+      "items": [],
+      "hidden": [],
+      "trainers": [
+        {
+          "tid": 1960,
+          "classId": 2,
+          "className": "Youngster",
+          "name": "Finn",
+          "minLv": 53,
+          "maxLv": 55,
+          "isDouble": false,
+          "isHealer": false,
+          "party": [
+            {
+              "species": "Alolan Raticate",
+              "level": 53,
+              "ability": "Thick Fat",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Crunch", "Double-Edge", "Earthquake", "Jump Kick"],
+              "training": {
+                "easy": [0, 5, 7, 5, 5, 5, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [13, 17, 22, 17, 17, 17, 22, 0, 100, 0, 0, 0, 88],
+                "challenge": [13, 27, 29, 24, 24, 24, 29, 0, 192, 0, 0, 0, 168]
+              }
+            },
+            {
+              "species": "Fearow",
+              "level": 54,
+              "ability": "Sniper",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Sucker Punch", "Drill Peck", "Earthquake", "Jump Kick"],
+              "training": {
+                "easy": [0, 5, 7, 5, 5, 5, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [13, 17, 22, 17, 17, 17, 22, 0, 100, 0, 0, 0, 88],
+                "challenge": [13, 27, 29, 24, 24, 24, 29, 0, 192, 0, 0, 0, 168]
+              }
+            },
+            {
+              "species": "Furret",
+              "level": 55,
+              "ability": "Adaptability",
+              "item": "Silk Scarf",
+              "itemKey": "silkscarf",
+              "moves": ["Double-Edge", "Earthquake", "Submission", "Play Rough"],
+              "training": {
+                "easy": [0, 5, 7, 5, 5, 5, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [13, 17, 22, 17, 17, 17, 22, 0, 100, 0, 0, 0, 88],
+                "challenge": [13, 27, 29, 24, 24, 24, 29, 0, 192, 0, 0, 0, 168]
+              }
+            }
+          ]
+        }
+      ],
+      "pins": [
+        {
+          "k": "trainer",
+          "map": "kanto_9",
+          "c": "T1",
+          "x": 54.69,
+          "y": 74.22,
+          "ax": 54.69,
+          "ay": 74.22,
+          "l": "Youngster Finn",
+          "tid": 1960
+        },
+        {
+          "k": "warp",
+          "map": "kanto_9",
+          "c": "↑",
+          "x": 39.06,
+          "y": 3.0,
+          "ax": 39.06,
+          "ay": 3.0,
+          "l": "↑ Viridian City (Pond)",
+          "th": "v3-kanto-area-viridian-city-pond"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_9",
+          "c": "←",
+          "x": 6.25,
+          "y": 50.78,
+          "ax": 6.25,
+          "ay": 50.78,
+          "l": "← Cinnabar Island (Waters)",
+          "th": "v3-kanto-area-cinnabar-island-waters"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_9",
+          "c": "↓",
+          "x": 51.56,
+          "y": 97.0,
+          "ax": 51.56,
+          "ay": 97.0,
+          "l": "↓ Pallet Town (Waters)",
+          "th": "v3-kanto-area-pallet-town-waters"
+        }
+      ]
+    },
+    "Route 2 (North)": {
+      "layers": ["kanto_10"],
+      "items": [],
+      "hidden": [],
+      "trainers": [
+        {
+          "tid": 1961,
+          "classId": 400,
+          "className": "Bug Catcher",
+          "name": "Kit",
+          "minLv": 54,
+          "maxLv": 56,
+          "isDouble": false,
+          "isHealer": false,
+          "party": [
+            {
+              "species": "Butterfree",
+              "level": 54,
+              "ability": "Compoundeyes",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Hurricane", "Pollen Puff", "Ominous Wind", "Psybeam"],
+              "training": {
+                "easy": [0, 5, 5, 5, 7, 5, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [10, 17, 17, 17, 22, 17, 22, 0, 0, 0, 100, 0, 88],
+                "challenge": [10, 27, 24, 24, 29, 24, 29, 0, 0, 0, 192, 0, 168]
+              }
+            },
+            {
+              "species": "Kleavor",
+              "level": 56,
+              "ability": "Sharpness",
+              "item": "Sitrus Berry",
+              "itemKey": "sitrusberry",
+              "moves": ["Stone Edge", "X-Scissor", "Close Combat", "Double-Edge"],
+              "training": {
+                "easy": [0, 5, 7, 5, 5, 5, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [13, 17, 22, 17, 17, 17, 22, 0, 100, 0, 0, 0, 88],
+                "challenge": [13, 27, 29, 24, 24, 24, 29, 0, 192, 0, 0, 0, 168]
+              }
+            }
+          ]
+        }
+      ],
+      "pins": [
+        {
+          "k": "trainer",
+          "map": "kanto_10",
+          "c": "T1",
+          "x": 45.31,
+          "y": 57.81,
+          "ax": 45.31,
+          "ay": 57.81,
+          "l": "Bug Catcher Kit",
+          "tid": 1961
+        },
+        {
+          "k": "warp",
+          "map": "kanto_10",
+          "c": "↑",
+          "x": 32.81,
+          "y": 3.0,
+          "ax": 32.81,
+          "ay": 3.0,
+          "l": "↑ Viridian Forest",
+          "th": "v3-kanto-area-viridian-forest"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_10",
+          "c": "↑",
+          "x": 82.81,
+          "y": 3.0,
+          "ax": 82.81,
+          "ay": 3.0,
+          "l": "↑ Route 2 (South / Diglett Exit)",
+          "th": "v3-kanto-area-route-2-south-diglett-exit"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_10",
+          "c": "↓",
+          "x": 51.56,
+          "y": 96.88,
+          "ax": 51.56,
+          "ay": 96.88,
+          "l": "↓ Viridian City (Pond)",
+          "th": "v3-kanto-area-viridian-city-pond"
+        }
+      ]
+    },
+    "Route 2 (South / Diglett Exit)": {
+      "layers": ["kanto_414"],
+      "items": [],
+      "hidden": [],
+      "trainers": [
+        {
+          "tid": 1981,
+          "classId": 400,
+          "className": "Bug Catcher",
+          "name": "Brook",
+          "minLv": 55,
+          "maxLv": 57,
+          "isDouble": false,
+          "isHealer": false,
+          "party": [
+            {
+              "species": "Beedrill",
+              "level": 55,
+              "ability": "Technician",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Poison Jab", "FirstImpression", "Earthquake", "Jump Kick"],
+              "training": {
+                "easy": [0, 5, 7, 5, 5, 5, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [3, 17, 22, 17, 17, 17, 22, 0, 100, 0, 0, 0, 88],
+                "challenge": [3, 27, 29, 24, 24, 24, 29, 0, 192, 0, 0, 0, 168]
+              }
+            },
+            {
+              "species": "Pinsir",
+              "level": 57,
+              "ability": "Mold Breaker",
+              "item": "Sitrus Berry",
+              "itemKey": "sitrusberry",
+              "moves": ["Earthquake", "Megahorn", "Superpower", "Double-Edge"],
+              "training": {
+                "easy": [0, 5, 7, 5, 5, 5, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [13, 17, 22, 17, 17, 17, 22, 0, 100, 0, 0, 0, 88],
+                "challenge": [13, 27, 29, 24, 24, 24, 29, 0, 192, 0, 0, 0, 168]
+              }
+            }
+          ]
+        }
+      ],
+      "pins": [
+        {
+          "k": "trainer",
+          "map": "kanto_414",
+          "c": "T1",
+          "x": 17.19,
+          "y": 5.47,
+          "ax": 17.19,
+          "ay": 5.47,
+          "l": "Bug Catcher Brook",
+          "tid": 1981
+        },
+        {
+          "k": "warp",
+          "map": "kanto_414",
+          "c": "↑",
+          "x": 14.06,
+          "y": 16.41,
+          "ax": 14.06,
+          "ay": 16.41,
+          "l": "↑ Viridian Forest",
+          "th": "v3-kanto-area-viridian-forest"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_414",
+          "c": "↑",
+          "x": 17.19,
+          "y": 16.41,
+          "ax": 17.19,
+          "ay": 16.41,
+          "l": "↑ Viridian Forest",
+          "th": "v3-kanto-area-viridian-forest"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_414",
+          "c": "↓",
+          "x": 82.81,
+          "y": 86.72,
+          "ax": 82.81,
+          "ay": 86.72,
+          "l": "↓ Route 2 (North)",
+          "th": "v3-kanto-area-route-2-north"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_414",
+          "c": "↑",
+          "x": 76.56,
+          "y": 14.84,
+          "ax": 76.56,
+          "ay": 14.84,
+          "l": "↑ Diglett's Cave",
+          "th": "v3-kanto-area-diglett-s-cave"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_414",
+          "c": "↑",
+          "x": 51.56,
+          "y": 3.12,
+          "ax": 51.56,
+          "ay": 3.12,
+          "l": "↑ Pewter City",
+          "th": "v3-kanto-area-pewter-city"
+        }
+      ]
+    },
+    "Viridian Forest": {
+      "layers": ["kanto_147"],
+      "items": [],
+      "hidden": [],
+      "trainers": [
+        {
+          "tid": 1993,
+          "classId": 400,
+          "className": "Bug Catcher",
+          "name": "Moss",
+          "minLv": 54,
+          "maxLv": 56,
+          "isDouble": false,
+          "isHealer": false,
+          "party": [
+            {
+              "species": "Venomoth",
+              "level": 54,
+              "ability": "Tinted Lens",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Psychic", "Bug Buzz", "Sludge Bomb", "BubbleBeam"],
+              "training": {
+                "easy": [0, 5, 5, 5, 7, 5, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [10, 17, 17, 17, 22, 17, 22, 0, 0, 0, 100, 0, 88],
+                "challenge": [10, 27, 24, 24, 29, 24, 29, 0, 0, 0, 192, 0, 168]
+              }
+            },
+            {
+              "species": "Scyther",
+              "level": 56,
+              "ability": "Sharpness",
+              "item": "Eviolite",
+              "itemKey": "eviolite",
+              "moves": ["Wing Attack", "X-Scissor", "Close Combat", "Earthquake"],
+              "training": {
+                "easy": [0, 5, 7, 5, 5, 5, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [13, 17, 22, 17, 17, 17, 22, 0, 100, 0, 0, 0, 88],
+                "challenge": [13, 27, 29, 24, 24, 24, 29, 0, 192, 0, 0, 0, 168]
+              }
+            }
+          ]
+        }
+      ],
+      "pins": [
+        {
+          "k": "trainer",
+          "map": "kanto_147",
+          "c": "T1",
+          "x": 49.19,
+          "y": 77.6,
+          "ax": 49.19,
+          "ay": 77.6,
+          "l": "Bug Catcher Moss",
+          "tid": 1993
+        },
+        {
+          "k": "warp",
+          "map": "kanto_147",
+          "c": "↓",
+          "x": 50.75,
+          "y": 80.73,
+          "ax": 50.75,
+          "ay": 80.73,
+          "l": "↓ Route 2 (North)",
+          "th": "v3-kanto-area-route-2-north"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_147",
+          "c": "↑",
+          "x": 19.52,
+          "y": 16.15,
+          "ax": 19.52,
+          "ay": 16.15,
+          "l": "↑ Route 2 (South / Diglett Exit)",
+          "th": "v3-kanto-area-route-2-south-diglett-exit"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_147",
+          "c": "↓",
+          "x": 54.71,
+          "y": 80.73,
+          "ax": 52.31,
+          "ay": 80.73,
+          "l": "↓ Route 2 (North)",
+          "th": "v3-kanto-area-route-2-north"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_147",
+          "c": "↑",
+          "x": 21.92,
+          "y": 17.19,
+          "ax": 19.52,
+          "ay": 17.19,
+          "l": "↑ Route 2 (South / Diglett Exit)",
+          "th": "v3-kanto-area-route-2-south-diglett-exit"
+        }
+      ]
+    },
+    "Route 3": {
+      "layers": ["kanto_11"],
+      "items": [],
+      "hidden": [],
+      "trainers": [
+        {
+          "tid": 1962,
+          "classId": 410,
+          "className": "Hiker",
+          "name": "Beck",
+          "minLv": 55,
+          "maxLv": 57,
+          "isDouble": false,
+          "isHealer": false,
+          "party": [
+            {
+              "species": "Alolan Golem",
+              "level": 55,
+              "ability": "Galvanize",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["ThunderPunch", "Stone Edge", "Double-Edge", "Earthquake"],
+              "training": {
+                "easy": [0, 7, 7, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0],
+                "normal": [3, 22, 22, 17, 17, 17, 17, 88, 100, 0, 0, 0, 0],
+                "challenge": [3, 29, 29, 27, 24, 24, 24, 168, 192, 0, 0, 0, 0]
+              }
+            },
+            {
+              "species": "Rhydon",
+              "level": 57,
+              "ability": "Solid Rock",
+              "item": "Eviolite",
+              "itemKey": "eviolite",
+              "moves": ["Earthquake", "Stone Edge", "Double-Edge", "Megahorn"],
+              "training": {
+                "easy": [0, 7, 7, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0],
+                "normal": [3, 22, 22, 17, 17, 17, 17, 88, 100, 0, 0, 0, 0],
+                "challenge": [3, 29, 29, 27, 24, 24, 24, 168, 192, 0, 0, 0, 0]
+              }
+            }
+          ]
+        }
+      ],
+      "pins": [
+        {
+          "k": "trainer",
+          "map": "kanto_11",
+          "c": "T1",
+          "x": 23.44,
+          "y": 10.92,
+          "ax": 23.44,
+          "ay": 10.92,
+          "l": "Hiker Beck",
+          "tid": 1962
+        },
+        {
+          "k": "static",
+          "map": "kanto_11",
+          "c": "G",
+          "x": 24.48,
+          "y": 70.23,
+          "ax": 24.48,
+          "ay": 70.23,
+          "l": "Hidden Grotto · Clefable (Lv 60)"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_11",
+          "c": "→",
+          "x": 88.02,
+          "y": 20.29,
+          "ax": 88.02,
+          "ay": 20.29,
+          "l": "→ Mt. Moon (1F)",
+          "th": "v3-kanto-area-mt-moon-1f"
+        },
+        {
+          "k": "interior",
+          "map": "kanto_11",
+          "c": "P",
+          "x": 82.81,
+          "y": 32.77,
+          "ax": 82.81,
+          "ay": 32.77,
+          "l": "Pokémon Center"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_11",
+          "c": "←",
+          "x": 2.5,
+          "y": 51.5,
+          "ax": 2.5,
+          "ay": 51.5,
+          "l": "← Pewter City",
+          "th": "v3-kanto-area-pewter-city"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_11",
+          "c": "→",
+          "x": 97.5,
+          "y": 51.5,
+          "ax": 97.5,
+          "ay": 51.5,
+          "l": "→ Route 4",
+          "th": "v3-kanto-area-route-4"
+        }
+      ]
+    },
+    "Mt. Moon (1F)": {
+      "layers": ["kanto_107"],
+      "items": [],
+      "hidden": [],
+      "trainers": [
+        {
+          "tid": 1990,
+          "classId": 422,
+          "className": "Picnicker",
+          "name": "Bea",
+          "minLv": 55,
+          "maxLv": 57,
+          "isDouble": false,
+          "isHealer": false,
+          "party": [
+            {
+              "species": "Parasect",
+              "level": 55,
+              "ability": "Triage",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Leech Life", "Poltergeist", "Crabhammer", "Earthquake"],
+              "training": {
+                "easy": [0, 7, 7, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0],
+                "normal": [3, 22, 22, 17, 17, 17, 17, 88, 100, 0, 0, 0, 0],
+                "challenge": [3, 29, 29, 27, 24, 24, 24, 168, 192, 0, 0, 0, 0]
+              }
+            },
+            {
+              "species": "Alolan Ninetales",
+              "level": 56,
+              "ability": "Snow Warning",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Moonblast", "Ice Beam", "Extrasensory", "Earthquake"],
+              "training": {
+                "easy": [0, 5, 5, 5, 7, 5, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [11, 17, 17, 17, 22, 17, 22, 0, 0, 0, 100, 0, 88],
+                "challenge": [11, 24, 27, 24, 29, 24, 29, 0, 0, 0, 192, 0, 168]
+              }
+            },
+            {
+              "species": "Clefable",
+              "level": 57,
+              "ability": "Magic Guard",
+              "item": "Sitrus Berry",
+              "itemKey": "sitrusberry",
+              "moves": ["Moonblast", "Hydro Pump", "Ice Beam", "Thunderbolt"],
+              "training": {
+                "easy": [0, 7, 5, 5, 7, 5, 5, 0, 0, 0, 0, 0, 0],
+                "normal": [15, 22, 17, 17, 22, 17, 17, 88, 0, 0, 100, 0, 0],
+                "challenge": [15, 29, 24, 24, 29, 27, 24, 168, 0, 0, 192, 0, 0]
+              }
+            }
+          ]
+        }
+      ],
+      "pins": [
+        {
+          "k": "trainer",
+          "map": "kanto_107",
+          "c": "T1",
+          "x": 30.38,
+          "y": 13.49,
+          "ax": 30.38,
+          "ay": 13.49,
+          "l": "Picnicker Bea",
+          "tid": 1990
+        },
+        {
+          "k": "warp",
+          "map": "kanto_107",
+          "c": "↑",
+          "x": 16.09,
+          "y": 17.35,
+          "ax": 16.09,
+          "ay": 17.35,
+          "l": "↑ Route 3",
+          "th": "v3-kanto-area-route-3"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_107",
+          "c": "↓",
+          "x": 80.43,
+          "y": 90.6,
+          "ax": 80.43,
+          "ay": 90.6,
+          "l": "↓ Route 4",
+          "th": "v3-kanto-area-route-4"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_107",
+          "c": "↑",
+          "x": 62.55,
+          "y": 17.35,
+          "ax": 62.55,
+          "ay": 17.35,
+          "l": "↑ Mt. Moon (B1F)",
+          "th": "v3-kanto-area-mt-moon-b1f"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_107",
+          "c": "→",
+          "x": 80.43,
+          "y": 63.61,
+          "ax": 80.43,
+          "ay": 63.61,
+          "l": "→ Mt. Moon (B1F)",
+          "th": "v3-kanto-area-mt-moon-b1f"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_107",
+          "c": "→",
+          "x": 80.43,
+          "y": 59.75,
+          "ax": 80.43,
+          "ay": 59.75,
+          "l": "→ Mt. Moon (B1F)",
+          "th": "v3-kanto-area-mt-moon-b1f"
+        }
+      ]
+    },
+    "Mt. Moon (B1F)": {
+      "layers": ["kanto_448"],
+      "items": [],
+      "hidden": [],
+      "trainers": [],
+      "pins": [
+        {
+          "k": "warp",
+          "map": "kanto_448",
+          "c": "↑",
+          "x": 45.93,
+          "y": 16.11,
+          "ax": 45.93,
+          "ay": 16.11,
+          "l": "↑ Mt. Moon (1F)",
+          "th": "v3-kanto-area-mt-moon-1f"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_448",
+          "c": "→",
+          "x": 45.93,
+          "y": 23.27,
+          "ax": 45.93,
+          "ay": 23.27,
+          "l": "→ Mt. Moon Square",
+          "th": "v3-kanto-area-mt-moon-square"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_448",
+          "c": "↓",
+          "x": 45.93,
+          "y": 91.31,
+          "ax": 45.93,
+          "ay": 91.31,
+          "l": "↓ Mt. Moon Square",
+          "th": "v3-kanto-area-mt-moon-square"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_448",
+          "c": "↓",
+          "x": 45.93,
+          "y": 84.15,
+          "ax": 45.93,
+          "ay": 84.15,
+          "l": "↓ Mt. Moon (1F)",
+          "th": "v3-kanto-area-mt-moon-1f"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_448",
+          "c": "→",
+          "x": 79.33,
+          "y": 26.86,
+          "ax": 79.33,
+          "ay": 26.86,
+          "l": "→ Mt. Moon Square (Clearing)",
+          "th": "v3-kanto-area-mt-moon-square-clearing"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_448",
+          "c": "↓",
+          "x": 79.33,
+          "y": 94.89,
+          "ax": 79.33,
+          "ay": 94.89,
+          "l": "↓ Mt. Moon Square (Clearing)",
+          "th": "v3-kanto-area-mt-moon-square-clearing"
+        }
+      ]
+    },
+    "Mt. Moon Square": {
+      "layers": ["kanto_449"],
+      "items": [],
+      "hidden": [],
+      "trainers": [],
+      "pins": [
+        {
+          "k": "static",
+          "map": "kanto_449",
+          "c": "★",
+          "x": 32.03,
+          "y": 39.06,
+          "ax": 32.03,
+          "ay": 39.06,
+          "l": "Deoxys (Lv 76)"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_449",
+          "c": "→",
+          "x": 44.53,
+          "y": 26.56,
+          "ax": 44.53,
+          "ay": 26.56,
+          "l": "→ Mt. Moon (B1F)",
+          "th": "v3-kanto-area-mt-moon-b1f"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_449",
+          "c": "→",
+          "x": 50.78,
+          "y": 64.06,
+          "ax": 50.78,
+          "ay": 64.06,
+          "l": "→ Mt. Moon (B1F)",
+          "th": "v3-kanto-area-mt-moon-b1f"
+        }
+      ],
+      "notes": ["Static Legendary: Deoxys (Lv 76) awaits here after the true ending."]
+    },
+    "Mt. Moon Square (Clearing)": {
+      "layers": ["kanto_513"],
+      "items": [],
+      "hidden": [],
+      "trainers": [],
+      "pins": [
+        {
+          "k": "static",
+          "map": "kanto_513",
+          "c": "★",
+          "x": 13.28,
+          "y": 39.06,
+          "ax": 13.28,
+          "ay": 39.06,
+          "l": "Clefairy Moon Dance Clearing"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_513",
+          "c": "→",
+          "x": 44.53,
+          "y": 26.56,
+          "ax": 44.53,
+          "ay": 26.56,
+          "l": "→ Mt. Moon (B1F)",
+          "th": "v3-kanto-area-mt-moon-b1f"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_513",
+          "c": "→",
+          "x": 50.78,
+          "y": 64.06,
+          "ax": 50.78,
+          "ay": 64.06,
+          "l": "→ Mt. Moon (B1F)",
+          "th": "v3-kanto-area-mt-moon-b1f"
+        }
+      ]
+    },
+    "Route 4": {
+      "layers": ["kanto_12"],
+      "items": [],
+      "hidden": [],
+      "trainers": [
+        {
+          "tid": 1963,
+          "classId": 422,
+          "className": "Picnicker",
+          "name": "Mira",
+          "minLv": 55,
+          "maxLv": 57,
+          "isDouble": false,
+          "isHealer": false,
+          "party": [
+            {
+              "species": "Clefable",
+              "level": 55,
+              "ability": "Magic Guard",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Moonblast", "Hydro Pump", "Ice Beam", "Thunderbolt"],
+              "training": {
+                "easy": [0, 7, 5, 5, 7, 5, 5, 0, 0, 0, 0, 0, 0],
+                "normal": [15, 22, 17, 17, 22, 17, 17, 88, 0, 0, 100, 0, 0],
+                "challenge": [15, 29, 24, 24, 29, 27, 24, 168, 0, 0, 192, 0, 0]
+              }
+            },
+            {
+              "species": "Wigglytuff",
+              "level": 57,
+              "ability": "Competitive",
+              "item": "Leftovers",
+              "itemKey": "leftovers",
+              "moves": ["Boomburst", "Moonblast", "Hydro Pump", "Heat Wave"],
+              "training": {
+                "easy": [0, 7, 5, 5, 7, 5, 5, 0, 0, 0, 0, 0, 0],
+                "normal": [15, 22, 17, 17, 22, 17, 17, 88, 0, 0, 100, 0, 0],
+                "challenge": [15, 29, 24, 24, 29, 27, 24, 168, 0, 0, 192, 0, 0]
+              }
+            }
+          ]
+        }
+      ],
+      "pins": [
+        {
+          "k": "trainer",
+          "map": "kanto_12",
+          "c": "T1",
+          "x": 31.77,
+          "y": 60.87,
+          "ax": 31.77,
+          "ay": 60.87,
+          "l": "Picnicker Mira",
+          "tid": 1963
+        },
+        {
+          "k": "warp",
+          "map": "kanto_12",
+          "c": "←",
+          "x": 11.98,
+          "y": 51.5,
+          "ax": 11.98,
+          "ay": 51.5,
+          "l": "← Mt. Moon (1F)",
+          "th": "v3-kanto-area-mt-moon-1f"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_12",
+          "c": "←",
+          "x": 2.5,
+          "y": 51.5,
+          "ax": 2.5,
+          "ay": 51.5,
+          "l": "← Route 3",
+          "th": "v3-kanto-area-route-3"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_12",
+          "c": "→",
+          "x": 97.5,
+          "y": 51.5,
+          "ax": 97.5,
+          "ay": 51.5,
+          "l": "→ Cerulean City (Waters)",
+          "th": "v3-kanto-area-cerulean-city-waters"
+        }
+      ]
+    },
+    "Route 24 (Nugget Bridge)": {
+      "layers": ["kanto_28"],
+      "items": [],
+      "hidden": [],
+      "trainers": [
+        {
+          "tid": 1975,
+          "classId": 49,
+          "className": "Ace Trainer",
+          "name": "Ruby",
+          "minLv": 58,
+          "maxLv": 60,
+          "isDouble": false,
+          "isHealer": false,
+          "party": [
+            {
+              "species": "Umbreon",
+              "level": 58,
+              "ability": "Filter",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Foul Play", "Sludge Bomb", "Earthquake", "Submission"],
+              "training": {
+                "easy": [0, 7, 7, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0],
+                "normal": [4, 24, 24, 19, 19, 19, 19, 104, 120, 0, 0, 0, 0],
+                "challenge": [4, 30, 30, 26, 29, 26, 26, 196, 224, 0, 0, 0, 0]
+              }
+            },
+            {
+              "species": "Sylveon",
+              "level": 59,
+              "ability": "Pixilate",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Sparkly Swirl", "Hyper Voice", "Psyshock", "Mystical Fire"],
+              "training": {
+                "easy": [0, 7, 5, 5, 7, 5, 5, 0, 0, 0, 0, 0, 0],
+                "normal": [15, 24, 19, 19, 24, 19, 19, 104, 0, 0, 120, 0, 0],
+                "challenge": [15, 30, 26, 26, 30, 29, 26, 196, 0, 0, 224, 0, 0]
+              }
+            },
+            {
+              "species": "Dragonite",
+              "level": 60,
+              "ability": "Multiscale",
+              "item": "Sitrus Berry",
+              "itemKey": "sitrusberry",
+              "moves": ["Wing Attack", "Dragon Rush", "Double-Edge", "Aqua Tail"],
+              "training": {
+                "easy": [0, 5, 7, 5, 5, 5, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [3, 19, 24, 19, 19, 19, 24, 0, 120, 0, 0, 0, 104],
+                "challenge": [3, 29, 30, 26, 26, 26, 30, 0, 224, 0, 0, 0, 196]
+              }
+            }
+          ]
+        }
+      ],
+      "pins": [
+        {
+          "k": "trainer",
+          "map": "kanto_28",
+          "c": "T1",
+          "x": 42.19,
+          "y": 51.56,
+          "ax": 42.19,
+          "ay": 51.56,
+          "l": "Ace Trainer Ruby",
+          "tid": 1975
+        },
+        {
+          "k": "warp",
+          "map": "kanto_28",
+          "c": "↑",
+          "x": 51.56,
+          "y": 6.25,
+          "ax": 51.56,
+          "ay": 6.25,
+          "l": "↑ Route 25 (Cerulean Cape)",
+          "th": "v3-kanto-area-route-25-cerulean-cape"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_28",
+          "c": "↓",
+          "x": 51.56,
+          "y": 96.88,
+          "ax": 51.56,
+          "ay": 96.88,
+          "l": "↓ Cerulean City (Waters)",
+          "th": "v3-kanto-area-cerulean-city-waters"
+        }
+      ]
+    },
+    "Route 25 (Cerulean Cape)": {
+      "layers": ["kanto_29"],
+      "items": [],
+      "hidden": [],
+      "trainers": [
+        {
+          "tid": 1976,
+          "classId": 428,
+          "className": "Super Nerd",
+          "name": "Lewis",
+          "minLv": 59,
+          "maxLv": 61,
+          "isDouble": false,
+          "isHealer": false,
+          "party": [
+            {
+              "species": "Magneton",
+              "level": 59,
+              "ability": "Magnet Pull",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Steel Beam", "Thunder", "Overheat", "Hydro Pump"],
+              "training": {
+                "easy": [0, 7, 7, 7, 9, 7, 9, 0, 0, 0, 0, 0, 0],
+                "normal": [15, 19, 19, 19, 24, 19, 24, 0, 0, 0, 120, 0, 104],
+                "challenge": [15, 29, 26, 26, 30, 26, 30, 0, 0, 0, 224, 0, 196]
+              }
+            },
+            {
+              "species": "Alolan Muk",
+              "level": 60,
+              "ability": "Poison Touch",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Crunch", "Gunk Shot", "Double-Edge", "Earthquake"],
+              "training": {
+                "easy": [0, 9, 9, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [3, 24, 24, 19, 19, 19, 19, 104, 120, 0, 0, 0, 0],
+                "challenge": [3, 30, 30, 29, 26, 26, 26, 196, 224, 0, 0, 0, 0]
+              }
+            },
+            {
+              "species": "Electrode",
+              "level": 61,
+              "ability": "Aftermath",
+              "item": "Focus Sash",
+              "itemKey": "focussash",
+              "moves": ["Flash Cannon", "Discharge", "Hydro Pump", "Tri Attack"],
+              "training": {
+                "easy": [0, 7, 7, 7, 9, 7, 9, 0, 0, 0, 0, 0, 0],
+                "normal": [10, 19, 19, 19, 24, 19, 24, 0, 0, 0, 120, 0, 104],
+                "challenge": [10, 29, 26, 26, 30, 26, 30, 0, 0, 0, 224, 0, 196]
+              }
+            }
+          ]
+        }
+      ],
+      "pins": [
+        {
+          "k": "trainer",
+          "map": "kanto_29",
+          "c": "T1",
+          "x": 17.97,
+          "y": 18.23,
+          "ax": 17.97,
+          "ay": 18.23,
+          "l": "Super Nerd Lewis",
+          "tid": 1976
+        },
+        {
+          "k": "static",
+          "map": "kanto_29",
+          "c": "G",
+          "x": 65.89,
+          "y": 55.73,
+          "ax": 65.89,
+          "ay": 55.73,
+          "l": "Hidden Grotto · Dragonite (Lv 60)"
+        },
+        {
+          "k": "static",
+          "map": "kanto_29",
+          "c": "G",
+          "x": 68.81,
+          "y": 55.73,
+          "ax": 66.41,
+          "ay": 55.73,
+          "l": "Hidden Grotto · Dragonite (Lv 60)"
+        },
+        {
+          "k": "static",
+          "map": "kanto_29",
+          "c": "G",
+          "x": 4.95,
+          "y": 10.94,
+          "ax": 4.95,
+          "ay": 10.94,
+          "l": "Hidden Grotto · Alakazam (Lv 60)"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_29",
+          "c": "↓",
+          "x": 8.59,
+          "y": 32.29,
+          "ax": 8.59,
+          "ay": 32.29,
+          "l": "↓ Route 24 (Nugget Bridge)",
+          "th": "v3-kanto-area-route-24-nugget-bridge"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_29",
+          "c": "↓",
+          "x": 50.26,
+          "y": 97.0,
+          "ax": 50.26,
+          "ay": 97.0,
+          "l": "↓ Route 9",
+          "th": "v3-kanto-area-route-9"
+        }
+      ]
+    },
+    "Route 5": {
+      "layers": ["kanto_13"],
+      "items": [],
+      "hidden": [],
+      "trainers": [],
+      "pins": [
+        {
+          "k": "warp",
+          "map": "kanto_13",
+          "c": "↓",
+          "x": 64.06,
+          "y": 92.19,
+          "ax": 64.06,
+          "ay": 92.19,
+          "l": "↓ Saffron City",
+          "th": "v3-kanto-area-saffron-city"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_13",
+          "c": "↑",
+          "x": 51.56,
+          "y": 6.25,
+          "ax": 51.56,
+          "ay": 6.25,
+          "l": "↑ Cerulean City (Waters)",
+          "th": "v3-kanto-area-cerulean-city-waters"
+        }
+      ]
+    },
+    "Route 6": {
+      "layers": ["kanto_14"],
+      "items": [],
+      "hidden": [],
+      "trainers": [
+        {
+          "tid": 1964,
+          "classId": 413,
+          "className": "Lass",
+          "name": "Nell",
+          "minLv": 54,
+          "maxLv": 56,
+          "isDouble": false,
+          "isHealer": false,
+          "party": [
+            {
+              "species": "Alolan Persian",
+              "level": 54,
+              "ability": "Fur Coat",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Dark Pulse", "Flamethrower", "Power Gem", "Blizzard"],
+              "training": {
+                "easy": [0, 5, 5, 5, 7, 5, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [10, 17, 17, 17, 22, 17, 22, 0, 0, 0, 100, 0, 88],
+                "challenge": [10, 27, 24, 24, 29, 24, 29, 0, 0, 0, 192, 0, 168]
+              }
+            },
+            {
+              "species": "Nidoqueen",
+              "level": 56,
+              "ability": "Sheer Force",
+              "item": "Life Orb",
+              "itemKey": "lifeorb",
+              "moves": ["Sludge Wave", "Earth Power", "Ice Beam", "Superpower"],
+              "training": {
+                "easy": [0, 7, 5, 5, 7, 5, 5, 0, 0, 0, 0, 0, 0],
+                "normal": [19, 22, 17, 17, 22, 17, 17, 88, 0, 0, 100, 0, 0],
+                "challenge": [19, 29, 27, 24, 29, 24, 24, 168, 0, 0, 192, 0, 0]
+              }
+            }
+          ]
+        }
+      ],
+      "pins": [
+        {
+          "k": "trainer",
+          "map": "kanto_14",
+          "c": "T1",
+          "x": 17.97,
+          "y": 51.56,
+          "ax": 17.97,
+          "ay": 51.56,
+          "l": "Lass Nell",
+          "tid": 1964
+        },
+        {
+          "k": "warp",
+          "map": "kanto_14",
+          "c": "↑",
+          "x": 32.03,
+          "y": 17.19,
+          "ax": 32.03,
+          "ay": 17.19,
+          "l": "↑ Saffron City",
+          "th": "v3-kanto-area-saffron-city"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_14",
+          "c": "↓",
+          "x": 50.78,
+          "y": 96.88,
+          "ax": 50.78,
+          "ay": 96.88,
+          "l": "↓ Vermilion City (Harbor)",
+          "th": "v3-kanto-area-vermilion-city-harbor"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_14",
+          "c": "←",
+          "x": 3.12,
+          "y": 51.56,
+          "ax": 3.12,
+          "ay": 51.56,
+          "l": "← Route 7",
+          "th": "v3-kanto-area-route-7"
+        }
+      ]
+    },
+    "Route 7": {
+      "layers": ["kanto_15"],
+      "items": [],
+      "hidden": [],
+      "trainers": [],
+      "pins": [
+        {
+          "k": "static",
+          "map": "kanto_15",
+          "c": "G",
+          "x": 32.81,
+          "y": 16.41,
+          "ax": 32.81,
+          "ay": 16.41,
+          "l": "Hidden Grotto · Arcanine (Lv 60)"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_15",
+          "c": "→",
+          "x": 79.69,
+          "y": 25.78,
+          "ax": 79.69,
+          "ay": 25.78,
+          "l": "→ Saffron City",
+          "th": "v3-kanto-area-saffron-city"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_15",
+          "c": "←",
+          "x": 6.25,
+          "y": 50.78,
+          "ax": 6.25,
+          "ay": 50.78,
+          "l": "← Celadon City (Pond)",
+          "th": "v3-kanto-area-celadon-city-pond"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_15",
+          "c": "↓",
+          "x": 51.56,
+          "y": 97.0,
+          "ax": 51.56,
+          "ay": 97.0,
+          "l": "↓ Vermilion City (Harbor)",
+          "th": "v3-kanto-area-vermilion-city-harbor"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_15",
+          "c": "→",
+          "x": 96.88,
+          "y": 75.78,
+          "ax": 96.88,
+          "ay": 75.78,
+          "l": "→ Route 6",
+          "th": "v3-kanto-area-route-6"
+        }
+      ]
+    },
+    "Route 8": {
+      "layers": ["kanto_16"],
+      "items": [],
+      "hidden": [],
+      "trainers": [
+        {
+          "tid": 1965,
+          "classId": 401,
+          "className": "Psychic",
+          "name": "Arun",
+          "minLv": 56,
+          "maxLv": 58,
+          "isDouble": false,
+          "isHealer": false,
+          "party": [
+            {
+              "species": "Hypno",
+              "level": 56,
+              "ability": "Bad Dreams",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Dark Pulse", "Psychic", "Focus Blast", "Sludge Wave"],
+              "training": {
+                "easy": [0, 7, 5, 5, 7, 5, 5, 0, 0, 0, 0, 0, 0],
+                "normal": [15, 24, 19, 19, 24, 19, 19, 104, 0, 0, 120, 0, 0],
+                "challenge": [15, 30, 26, 26, 30, 29, 26, 196, 0, 0, 224, 0, 0]
+              }
+            },
+            {
+              "species": "Mr. Rime",
+              "level": 57,
+              "ability": "Screen Cleaner",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Psychic", "Freezy Frost", "Hydro Pump", "Thunderbolt"],
+              "training": {
+                "easy": [0, 5, 5, 5, 7, 5, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [15, 19, 19, 19, 24, 19, 24, 0, 0, 0, 120, 0, 104],
+                "challenge": [15, 29, 26, 26, 30, 26, 30, 0, 0, 0, 224, 0, 196]
+              }
+            },
+            {
+              "species": "Galarian Slowking",
+              "level": 58,
+              "ability": "Regenerator",
+              "item": "Sitrus Berry",
+              "itemKey": "sitrusberry",
+              "moves": ["Venoshock", "Psychic", "Thunderbolt", "Surf"],
+              "training": {
+                "easy": [0, 7, 5, 5, 7, 5, 5, 0, 0, 0, 0, 0, 0],
+                "normal": [15, 24, 19, 19, 24, 19, 19, 104, 0, 0, 120, 0, 0],
+                "challenge": [15, 30, 26, 26, 30, 29, 26, 196, 0, 0, 224, 0, 0]
+              }
+            }
+          ]
+        }
+      ],
+      "pins": [
+        {
+          "k": "trainer",
+          "map": "kanto_16",
+          "c": "T1",
+          "x": 25.78,
+          "y": 60.94,
+          "ax": 25.78,
+          "ay": 60.94,
+          "l": "Psychic Arun",
+          "tid": 1965
+        },
+        {
+          "k": "static",
+          "map": "kanto_16",
+          "c": "G",
+          "x": 69.53,
+          "y": 23.44,
+          "ax": 69.53,
+          "ay": 23.44,
+          "l": "Hidden Grotto · Persian (Lv 60)"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_16",
+          "c": "←",
+          "x": 2.5,
+          "y": 51.56,
+          "ax": 2.5,
+          "ay": 51.56,
+          "l": "← Saffron City",
+          "th": "v3-kanto-area-saffron-city"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_16",
+          "c": "→",
+          "x": 97.5,
+          "y": 51.56,
+          "ax": 97.5,
+          "ay": 51.56,
+          "l": "→ Lavender Town",
+          "th": "v3-kanto-area-lavender-town"
+        }
+      ]
+    },
+    "Route 11": {
+      "layers": ["kanto_19"],
+      "items": [],
+      "hidden": [],
+      "trainers": [
+        {
+          "tid": 1967,
+          "classId": 402,
+          "className": "Sailor",
+          "name": "Ross",
+          "minLv": 56,
+          "maxLv": 58,
+          "isDouble": false,
+          "isHealer": false,
+          "party": [
+            {
+              "species": "Machamp",
+              "level": 56,
+              "ability": "No Guard",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Submission", "Double-Edge", "Earthquake", "Darkest Lariat"],
+              "training": {
+                "easy": [0, 7, 7, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0],
+                "normal": [3, 24, 24, 19, 19, 19, 19, 104, 120, 0, 0, 0, 0],
+                "challenge": [3, 30, 30, 29, 26, 26, 26, 196, 224, 0, 0, 0, 0]
+              }
+            },
+            {
+              "species": "Poliwrath",
+              "level": 58,
+              "ability": "Water Absorb",
+              "item": "Black Belt",
+              "itemKey": "blackbelt",
+              "moves": ["Close Combat", "Wave Crash", "Double-Edge", "Earthquake"],
+              "training": {
+                "easy": [0, 5, 7, 5, 5, 5, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [3, 19, 24, 19, 19, 19, 24, 0, 120, 0, 0, 0, 104],
+                "challenge": [3, 29, 30, 26, 26, 26, 30, 0, 224, 0, 0, 0, 196]
+              }
+            }
+          ]
+        }
+      ],
+      "pins": [
+        {
+          "k": "trainer",
+          "map": "kanto_19",
+          "c": "T1",
+          "x": 30.47,
+          "y": 39.06,
+          "ax": 30.47,
+          "ay": 39.06,
+          "l": "Sailor Ross",
+          "tid": 1967
+        },
+        {
+          "k": "warp",
+          "map": "kanto_19",
+          "c": "→",
+          "x": 89.84,
+          "y": 54.69,
+          "ax": 89.84,
+          "ay": 54.69,
+          "l": "→ Route 12 (Silence Bridge)",
+          "th": "v3-kanto-area-route-12-silence-bridge"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_19",
+          "c": "←",
+          "x": 16.41,
+          "y": 45.31,
+          "ax": 16.41,
+          "ay": 45.31,
+          "l": "← Diglett's Cave",
+          "th": "v3-kanto-area-diglett-s-cave"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_19",
+          "c": "←",
+          "x": 3.12,
+          "y": 51.56,
+          "ax": 3.12,
+          "ay": 51.56,
+          "l": "← Vermilion City (Harbor)",
+          "th": "v3-kanto-area-vermilion-city-harbor"
+        }
+      ]
+    },
+    "Diglett's Cave": {
+      "layers": ["kanto_106"],
+      "items": [],
+      "hidden": [],
+      "trainers": [
+        {
+          "tid": 1989,
+          "classId": 410,
+          "className": "Hiker",
+          "name": "Len",
+          "minLv": 54,
+          "maxLv": 56,
+          "isDouble": false,
+          "isHealer": false,
+          "party": [
+            {
+              "species": "Alolan Dugtrio",
+              "level": 54,
+              "ability": "Tangling Hair",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Iron Head", "Earthquake", "Double-Edge", "Jump Kick"],
+              "training": {
+                "easy": [0, 5, 7, 5, 5, 5, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [13, 17, 22, 17, 17, 17, 22, 0, 100, 0, 0, 0, 88],
+                "challenge": [13, 27, 29, 24, 24, 24, 29, 0, 192, 0, 0, 0, 168]
+              }
+            },
+            {
+              "species": "Sandslash",
+              "level": 56,
+              "ability": "Tough Claws",
+              "item": "Soft Sand",
+              "itemKey": "softsand",
+              "moves": ["Earthquake", "Double-Edge", "Gunk Shot", "Rock Climb"],
+              "training": {
+                "easy": [0, 5, 7, 5, 5, 5, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [3, 17, 22, 17, 17, 17, 22, 0, 100, 0, 0, 0, 88],
+                "challenge": [3, 27, 29, 24, 24, 24, 29, 0, 192, 0, 0, 0, 168]
+              }
+            }
+          ]
+        }
+      ],
+      "pins": [
+        {
+          "k": "trainer",
+          "map": "kanto_106",
+          "c": "T1",
+          "x": 70.14,
+          "y": 6.96,
+          "ax": 70.14,
+          "ay": 6.96,
+          "l": "Hiker Len",
+          "tid": 1989
+        },
+        {
+          "k": "warp",
+          "map": "kanto_106",
+          "c": "↑",
+          "x": 8.65,
+          "y": 6.96,
+          "ax": 8.65,
+          "ay": 6.96,
+          "l": "↑ Route 11",
+          "th": "v3-kanto-area-route-11"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_106",
+          "c": "↑",
+          "x": 72.06,
+          "y": 11.25,
+          "ax": 72.06,
+          "ay": 11.25,
+          "l": "↑ Route 2 (South / Diglett Exit)",
+          "th": "v3-kanto-area-route-2-south-diglett-exit"
+        }
+      ]
+    },
+    "Rock Tunnel (1F)": {
+      "layers": ["kanto_108"],
+      "items": [],
+      "hidden": [],
+      "trainers": [
+        {
+          "tid": 1991,
+          "classId": 410,
+          "className": "Hiker",
+          "name": "Flint",
+          "minLv": 57,
+          "maxLv": 59,
+          "isDouble": false,
+          "isHealer": false,
+          "party": [
+            {
+              "species": "Marowak",
+              "level": 57,
+              "ability": "Rock Head",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Earthquake", "Poltergeist", "Head Smash", "Superpower"],
+              "training": {
+                "easy": [0, 7, 7, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0],
+                "normal": [3, 24, 24, 19, 19, 19, 19, 104, 120, 0, 0, 0, 0],
+                "challenge": [3, 30, 30, 29, 26, 26, 26, 196, 224, 0, 0, 0, 0]
+              }
+            },
+            {
+              "species": "Steelix",
+              "level": 58,
+              "ability": "Sturdy",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Iron Tail", "Earthquake", "Head Smash", "Double-Edge"],
+              "training": {
+                "easy": [0, 7, 7, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0],
+                "normal": [3, 24, 24, 19, 19, 19, 19, 104, 120, 0, 0, 0, 0],
+                "challenge": [3, 30, 30, 29, 26, 26, 26, 196, 224, 0, 0, 0, 0]
+              }
+            },
+            {
+              "species": "Golem",
+              "level": 59,
+              "ability": "Rock Head",
+              "item": "Hard Stone",
+              "itemKey": "hardstone",
+              "moves": ["Headlong Rush", "Stone Edge", "Double-Edge", "Jump Kick"],
+              "training": {
+                "easy": [0, 7, 7, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0],
+                "normal": [3, 24, 24, 19, 19, 19, 19, 104, 120, 0, 0, 0, 0],
+                "challenge": [3, 30, 30, 29, 26, 26, 26, 196, 224, 0, 0, 0, 0]
+              }
+            }
+          ]
+        }
+      ],
+      "pins": [
+        {
+          "k": "trainer",
+          "map": "kanto_108",
+          "c": "T1",
+          "x": 47.58,
+          "y": 70.56,
+          "ax": 47.58,
+          "ay": 70.56,
+          "l": "Hiker Flint",
+          "tid": 1991
+        },
+        {
+          "k": "static",
+          "map": "kanto_108",
+          "c": "G",
+          "x": 80.6,
+          "y": 7.6,
+          "ax": 80.6,
+          "ay": 7.6,
+          "l": "Hidden Grotto · Steelix (Lv 60)"
+        },
+        {
+          "k": "static",
+          "map": "kanto_108",
+          "c": "G",
+          "x": 57.29,
+          "y": 7.6,
+          "ax": 57.29,
+          "ay": 7.6,
+          "l": "Hidden Grotto · Golem (Lv 60)"
+        },
+        {
+          "k": "static",
+          "map": "kanto_108",
+          "c": "G",
+          "x": 33.99,
+          "y": 7.6,
+          "ax": 33.99,
+          "ay": 7.6,
+          "l": "Hidden Grotto · Rhydon (Lv 60)"
+        },
+        {
+          "k": "static",
+          "map": "kanto_108",
+          "c": "G",
+          "x": 6.8,
+          "y": 18.45,
+          "ax": 6.8,
+          "ay": 18.45,
+          "l": "Hidden Grotto · Magcargo (Lv 60)"
+        },
+        {
+          "k": "static",
+          "map": "kanto_108",
+          "c": "G",
+          "x": 6.8,
+          "y": 42.34,
+          "ax": 6.8,
+          "ay": 42.34,
+          "l": "Hidden Grotto · Magmortar (Lv 60)"
+        },
+        {
+          "k": "static",
+          "map": "kanto_108",
+          "c": "G",
+          "x": 16.51,
+          "y": 94.44,
+          "ax": 16.51,
+          "ay": 94.44,
+          "l": "Hidden Grotto · Flareon (Lv 60)"
+        },
+        {
+          "k": "static",
+          "map": "kanto_108",
+          "c": "G",
+          "x": 72.83,
+          "y": 94.44,
+          "ax": 72.83,
+          "ay": 94.44,
+          "l": "Hidden Grotto · Camerupt (Lv 60)"
+        },
+        {
+          "k": "static",
+          "map": "kanto_108",
+          "c": "G",
+          "x": 92.25,
+          "y": 72.73,
+          "ax": 92.25,
+          "ay": 72.73,
+          "l": "Hidden Grotto · Houndoom (Lv 60)"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_108",
+          "c": "→",
+          "x": 45.64,
+          "y": 79.24,
+          "ax": 45.64,
+          "ay": 79.24,
+          "l": "→ Route 10 (South / Rock Tunnel)",
+          "th": "v3-kanto-area-route-10-south-rock-tunnel"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_108",
+          "c": "→",
+          "x": 90.31,
+          "y": 22.8,
+          "ax": 90.31,
+          "ay": 22.8,
+          "l": "→ Route 10 (North / Power Plant)",
+          "th": "v3-kanto-area-route-10-north-power-plant"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_108",
+          "c": "←",
+          "x": 16.51,
+          "y": 74.9,
+          "ax": 16.51,
+          "ay": 74.9,
+          "l": "← Rock Tunnel (B1F)",
+          "th": "v3-kanto-area-rock-tunnel-b1f"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_108",
+          "c": "→",
+          "x": 20.39,
+          "y": 40.16,
+          "ax": 20.39,
+          "ay": 40.16,
+          "l": "→ Rock Tunnel (B1F)",
+          "th": "v3-kanto-area-rock-tunnel-b1f"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_108",
+          "c": "↑",
+          "x": 16.51,
+          "y": 16.28,
+          "ax": 16.51,
+          "ay": 16.28,
+          "l": "↑ Rock Tunnel (B1F)",
+          "th": "v3-kanto-area-rock-tunnel-b1f"
+        }
+      ]
+    },
+    "Rock Tunnel (B1F)": {
+      "layers": ["kanto_452"],
+      "items": [],
+      "hidden": [],
+      "trainers": [],
+      "pins": [
+        {
+          "k": "static",
+          "map": "kanto_452",
+          "c": "G",
+          "x": 92.25,
+          "y": 21.02,
+          "ax": 92.25,
+          "ay": 21.02,
+          "l": "Hidden Grotto · Torkoal (Lv 60)"
+        },
+        {
+          "k": "static",
+          "map": "kanto_452",
+          "c": "G",
+          "x": 35.5,
+          "y": 13.6,
+          "ax": 35.5,
+          "ay": 13.6,
+          "l": "Hidden Grotto · Aerodactyl (Lv 60)"
+        },
+        {
+          "k": "static",
+          "map": "kanto_452",
+          "c": "G",
+          "x": 8.11,
+          "y": 25.97,
+          "ax": 8.11,
+          "ay": 25.97,
+          "l": "Hidden Grotto · Rapidash (Lv 60)"
+        },
+        {
+          "k": "static",
+          "map": "kanto_452",
+          "c": "G",
+          "x": 8.11,
+          "y": 53.17,
+          "ax": 8.11,
+          "ay": 53.17,
+          "l": "Hidden Grotto · Ninetales (Lv 60)"
+        },
+        {
+          "k": "static",
+          "map": "kanto_452",
+          "c": "G",
+          "x": 82.47,
+          "y": 87.79,
+          "ax": 82.47,
+          "ay": 87.79,
+          "l": "Hidden Grotto · Coalossal (Lv 60)"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_452",
+          "c": "↓",
+          "x": 13.98,
+          "y": 85.32,
+          "ax": 13.98,
+          "ay": 85.32,
+          "l": "↓ Rock Tunnel (1F)",
+          "th": "v3-kanto-area-rock-tunnel-1f"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_452",
+          "c": "←",
+          "x": 17.89,
+          "y": 48.22,
+          "ax": 17.89,
+          "ay": 48.22,
+          "l": "← Rock Tunnel (1F)",
+          "th": "v3-kanto-area-rock-tunnel-1f"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_452",
+          "c": "↑",
+          "x": 13.98,
+          "y": 18.55,
+          "ax": 13.98,
+          "ay": 18.55,
+          "l": "↑ Rock Tunnel (1F)",
+          "th": "v3-kanto-area-rock-tunnel-1f"
+        }
+      ]
+    },
+    "Route 12 (Silence Bridge)": {
+      "layers": ["kanto_20"],
+      "items": [],
+      "hidden": [],
+      "trainers": [
+        {
+          "tid": 1968,
+          "classId": 29,
+          "className": "Fisherman",
+          "name": "Dale",
+          "minLv": 57,
+          "maxLv": 59,
+          "isDouble": false,
+          "isHealer": false,
+          "party": [
+            {
+              "species": "Seaking",
+              "level": 57,
+              "ability": "Lightningrod",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Wave Crash", "Wild Charge", "Megahorn", "Gunk Shot"],
+              "training": {
+                "easy": [0, 5, 7, 5, 5, 5, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [3, 19, 24, 19, 19, 19, 24, 0, 120, 0, 0, 0, 104],
+                "challenge": [3, 29, 30, 26, 26, 26, 30, 0, 224, 0, 0, 0, 196]
+              }
+            },
+            {
+              "species": "Kingler",
+              "level": 59,
+              "ability": "Sheer Force",
+              "item": "Mystic Water",
+              "itemKey": "mysticwater",
+              "moves": ["Iron Head", "Crabhammer", "Double-Edge", "Hammer Arm"],
+              "training": {
+                "easy": [0, 5, 7, 5, 5, 5, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [13, 19, 24, 19, 19, 19, 24, 0, 120, 0, 0, 0, 104],
+                "challenge": [13, 29, 30, 26, 26, 26, 30, 0, 224, 0, 0, 0, 196]
+              }
+            }
+          ]
+        }
+      ],
+      "pins": [
+        {
+          "k": "trainer",
+          "map": "kanto_20",
+          "c": "T1",
+          "x": 19.54,
+          "y": 19.27,
+          "ax": 19.54,
+          "ay": 19.27,
+          "l": "Fisherman Dale",
+          "tid": 1968
+        },
+        {
+          "k": "static",
+          "map": "kanto_20",
+          "c": "G",
+          "x": 17.98,
+          "y": 5.73,
+          "ax": 17.98,
+          "ay": 5.73,
+          "l": "Hidden Grotto · Slowking (Lv 60)"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_20",
+          "c": "←",
+          "x": 2.5,
+          "y": 51.56,
+          "ax": 2.5,
+          "ay": 51.56,
+          "l": "← Route 11",
+          "th": "v3-kanto-area-route-11"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_20",
+          "c": "↑",
+          "x": 25.8,
+          "y": 3.0,
+          "ax": 25.8,
+          "ay": 3.0,
+          "l": "↑ Lavender Town",
+          "th": "v3-kanto-area-lavender-town"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_20",
+          "c": "↓",
+          "x": 50.81,
+          "y": 97.0,
+          "ax": 50.81,
+          "ay": 97.0,
+          "l": "↓ Route 13",
+          "th": "v3-kanto-area-route-13"
+        }
+      ]
+    },
+    "Route 13": {
+      "layers": ["kanto_21"],
+      "items": [],
+      "hidden": [],
+      "trainers": [
+        {
+          "tid": 1969,
+          "classId": 412,
+          "className": "Bird Keeper",
+          "name": "Iris",
+          "minLv": 57,
+          "maxLv": 59,
+          "isDouble": false,
+          "isHealer": false,
+          "party": [
+            {
+              "species": "Dodrio",
+              "level": 57,
+              "ability": "Rock Head",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Brave Bird", "Headlong Rush", "Head Smash", "Double-Edge"],
+              "training": {
+                "easy": [0, 5, 7, 5, 5, 5, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [13, 19, 24, 19, 19, 19, 24, 0, 120, 0, 0, 0, 104],
+                "challenge": [13, 29, 30, 26, 26, 26, 30, 0, 224, 0, 0, 0, 196]
+              }
+            },
+            {
+              "species": "Sirfetch'd",
+              "level": 58,
+              "ability": "Scrappy",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Meteor Assault", "FirstImpression", "Earthquake", "Leaf Blade"],
+              "training": {
+                "easy": [0, 5, 7, 5, 5, 5, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [3, 19, 24, 19, 19, 19, 24, 0, 120, 0, 0, 0, 104],
+                "challenge": [3, 29, 30, 26, 26, 26, 30, 0, 224, 0, 0, 0, 196]
+              }
+            },
+            {
+              "species": "Pidgeot",
+              "level": 59,
+              "ability": "Gale Wings",
+              "item": "Sharp Beak",
+              "itemKey": "sharpbeak",
+              "moves": ["Mega Punch", "Hurricane", "Focus Blast", "Heat Wave"],
+              "training": {
+                "easy": [0, 5, 5, 5, 7, 5, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [14, 19, 19, 19, 24, 19, 24, 0, 0, 0, 120, 0, 104],
+                "challenge": [14, 26, 29, 26, 30, 26, 30, 0, 0, 0, 224, 0, 196]
+              }
+            }
+          ]
+        }
+      ],
+      "pins": [
+        {
+          "k": "trainer",
+          "map": "kanto_21",
+          "c": "T1",
+          "x": 5.08,
+          "y": 35.16,
+          "ax": 5.08,
+          "ay": 35.16,
+          "l": "Bird Keeper Iris",
+          "tid": 1969
+        },
+        {
+          "k": "warp",
+          "map": "kanto_21",
+          "c": "↓",
+          "x": 35.06,
+          "y": 80.27,
+          "ax": 35.06,
+          "ay": 80.27,
+          "l": "↓ Route 14",
+          "th": "v3-kanto-area-route-14"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_21",
+          "c": "←",
+          "x": 2.5,
+          "y": 25.78,
+          "ax": 2.5,
+          "ay": 25.78,
+          "l": "← Vermilion City (Harbor)",
+          "th": "v3-kanto-area-vermilion-city-harbor"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_21",
+          "c": "↑",
+          "x": 75.39,
+          "y": 3.13,
+          "ax": 75.39,
+          "ay": 3.13,
+          "l": "↑ Route 12 (Silence Bridge)",
+          "th": "v3-kanto-area-route-12-silence-bridge"
+        }
+      ]
+    },
+    "Route 14": {
+      "layers": ["kanto_22"],
+      "items": [],
+      "hidden": [],
+      "trainers": [
+        {
+          "tid": 1970,
+          "classId": 422,
+          "className": "Picnicker",
+          "name": "Fern",
+          "minLv": 58,
+          "maxLv": 60,
+          "isDouble": false,
+          "isHealer": false,
+          "party": [
+            {
+              "species": "Vileplume",
+              "level": 58,
+              "ability": "Effect Spore",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Sludge Wave", "Apple Acid", "Thunderbolt", "Earthquake"],
+              "training": {
+                "easy": [0, 7, 5, 5, 7, 5, 5, 0, 0, 0, 0, 0, 0],
+                "normal": [19, 24, 19, 19, 24, 19, 19, 104, 0, 0, 120, 0, 0],
+                "challenge": [19, 30, 29, 26, 30, 26, 26, 196, 0, 0, 224, 0, 0]
+              }
+            },
+            {
+              "species": "Lickilicky",
+              "level": 59,
+              "ability": "Unaware",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Double-Edge", "Power Whip", "Gunk Shot", "Earthquake"],
+              "training": {
+                "easy": [0, 7, 7, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0],
+                "normal": [3, 24, 24, 19, 19, 19, 19, 104, 120, 0, 0, 0, 0],
+                "challenge": [3, 30, 30, 29, 26, 26, 26, 196, 224, 0, 0, 0, 0]
+              }
+            },
+            {
+              "species": "Blissey",
+              "level": 60,
+              "ability": "Natural Cure",
+              "item": "Leftovers",
+              "itemKey": "leftovers",
+              "moves": ["Hyper Voice", "Hydro Pump", "Ice Beam", "Thunderbolt"],
+              "training": {
+                "easy": [0, 7, 5, 5, 5, 7, 5, 0, 0, 0, 0, 0, 0],
+                "normal": [20, 24, 19, 19, 19, 24, 19, 120, 0, 0, 0, 104, 0],
+                "challenge": [20, 30, 26, 29, 26, 30, 26, 224, 0, 0, 0, 196, 0]
+              }
+            }
+          ]
+        }
+      ],
+      "pins": [
+        {
+          "k": "trainer",
+          "map": "kanto_22",
+          "c": "T1",
+          "x": 18.23,
+          "y": 17.19,
+          "ax": 18.23,
+          "ay": 17.19,
+          "l": "Picnicker Fern",
+          "tid": 1970
+        },
+        {
+          "k": "static",
+          "map": "kanto_22",
+          "c": "G",
+          "x": 65.1,
+          "y": 55.73,
+          "ax": 65.1,
+          "ay": 55.73,
+          "l": "Hidden Grotto · Milotic (Lv 60)"
+        },
+        {
+          "k": "static",
+          "map": "kanto_22",
+          "c": "G",
+          "x": 68.55,
+          "y": 55.73,
+          "ax": 66.15,
+          "ay": 55.73,
+          "l": "Hidden Grotto · Milotic (Lv 60)"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_22",
+          "c": "↑",
+          "x": 45.96,
+          "y": 22.53,
+          "ax": 45.96,
+          "ay": 22.53,
+          "l": "↑ Route 13",
+          "th": "v3-kanto-area-route-13"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_22",
+          "c": "←",
+          "x": 2.5,
+          "y": 50.52,
+          "ax": 2.5,
+          "ay": 50.52,
+          "l": "← Route 15",
+          "th": "v3-kanto-area-route-15"
+        }
+      ]
+    },
+    "Route 15": {
+      "layers": ["kanto_23"],
+      "items": [],
+      "hidden": [],
+      "trainers": [
+        {
+          "tid": 1971,
+          "classId": 416,
+          "className": "School Kid",
+          "name": "Cal",
+          "minLv": 58,
+          "maxLv": 60,
+          "isDouble": false,
+          "isHealer": false,
+          "party": [
+            {
+              "species": "Porygon-Z",
+              "level": 58,
+              "ability": "Adaptability",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Tri Attack", "Thunderbolt", "Hydro Pump", "Signal Beam"],
+              "training": {
+                "easy": [0, 5, 5, 5, 7, 5, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [10, 19, 19, 19, 24, 19, 24, 0, 0, 0, 120, 0, 104],
+                "challenge": [10, 29, 26, 26, 30, 26, 30, 0, 0, 0, 224, 0, 196]
+              }
+            },
+            {
+              "species": "Kangaskhan",
+              "level": 60,
+              "ability": "Scrappy",
+              "item": "Silk Scarf",
+              "itemKey": "silkscarf",
+              "moves": ["Double-Edge", "Earthquake", "Submission", "ThunderPunch"],
+              "training": {
+                "easy": [0, 5, 7, 5, 5, 5, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [13, 19, 24, 19, 19, 19, 24, 0, 120, 0, 0, 0, 104],
+                "challenge": [13, 29, 30, 26, 26, 26, 30, 0, 224, 0, 0, 0, 196]
+              }
+            }
+          ]
+        }
+      ],
+      "pins": [
+        {
+          "k": "trainer",
+          "map": "kanto_23",
+          "c": "T1",
+          "x": 33.85,
+          "y": 51.5,
+          "ax": 33.85,
+          "ay": 51.5,
+          "l": "School Kid Cal",
+          "tid": 1971
+        },
+        {
+          "k": "warp",
+          "map": "kanto_23",
+          "c": "←",
+          "x": 2.5,
+          "y": 20.29,
+          "ax": 2.5,
+          "ay": 20.29,
+          "l": "← Fuchsia City (Pond)",
+          "th": "v3-kanto-area-fuchsia-city-pond"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_23",
+          "c": "→",
+          "x": 97.5,
+          "y": 51.5,
+          "ax": 97.5,
+          "ay": 51.5,
+          "l": "→ Route 14",
+          "th": "v3-kanto-area-route-14"
+        }
+      ]
+    },
+    "Route 16 (West)": {
+      "layers": ["kanto_24"],
+      "items": [],
+      "hidden": [],
+      "trainers": [],
+      "pins": [
+        {
+          "k": "static",
+          "map": "kanto_24",
+          "c": "G",
+          "x": 64.06,
+          "y": 54.69,
+          "ax": 64.06,
+          "ay": 54.69,
+          "l": "Hidden Grotto · Snorlax (Lv 60)"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_24",
+          "c": "→",
+          "x": 97.5,
+          "y": 64.06,
+          "ax": 97.5,
+          "ay": 64.06,
+          "l": "→ Route 16 (East / Celadon)",
+          "th": "v3-kanto-area-route-16-east-celadon"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_24",
+          "c": "↓",
+          "x": 51.56,
+          "y": 96.88,
+          "ax": 51.56,
+          "ay": 96.88,
+          "l": "↓ Route 17 (Cycling Road)",
+          "th": "v3-kanto-area-route-17-cycling-road"
+        }
+      ]
+    },
+    "Route 16 (East / Celadon)": {
+      "layers": ["kanto_422"],
+      "items": [],
+      "hidden": [],
+      "trainers": [],
+      "pins": [
+        {
+          "k": "warp",
+          "map": "kanto_422",
+          "c": "↓",
+          "x": 20.31,
+          "y": 82.03,
+          "ax": 20.31,
+          "ay": 82.03,
+          "l": "↓ Route 16 (West)",
+          "th": "v3-kanto-area-route-16-west"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_422",
+          "c": "→",
+          "x": 96.88,
+          "y": 50.78,
+          "ax": 96.88,
+          "ay": 50.78,
+          "l": "→ Celadon City (Pond)",
+          "th": "v3-kanto-area-celadon-city-pond"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_422",
+          "c": "↓",
+          "x": 51.56,
+          "y": 97.0,
+          "ax": 51.56,
+          "ay": 97.0,
+          "l": "↓ Route 17 (Cycling Road)",
+          "th": "v3-kanto-area-route-17-cycling-road"
+        }
+      ]
+    },
+    "Route 17 (Cycling Road)": {
+      "layers": ["kanto_25"],
+      "items": [],
+      "hidden": [],
+      "trainers": [
+        {
+          "tid": 1972,
+          "classId": 405,
+          "className": "Ace Trainer",
+          "name": "Dash",
+          "minLv": 58,
+          "maxLv": 60,
+          "isDouble": false,
+          "isHealer": false,
+          "party": [
+            {
+              "species": "Tauros",
+              "level": 58,
+              "ability": "Intimidate",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Double-Edge", "Close Combat", "Megahorn", "Earthquake"],
+              "training": {
+                "easy": [0, 5, 7, 5, 5, 5, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [13, 19, 24, 19, 19, 19, 24, 0, 120, 0, 0, 0, 104],
+                "challenge": [13, 29, 30, 26, 26, 26, 30, 0, 224, 0, 0, 0, 196]
+              }
+            },
+            {
+              "species": "Weezing",
+              "level": 59,
+              "ability": "Levitate",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Fire Blast", "Sludge Bomb", "Ice Beam", "Psybeam"],
+              "training": {
+                "easy": [0, 7, 5, 5, 7, 5, 5, 0, 0, 0, 0, 0, 0],
+                "normal": [15, 24, 19, 19, 24, 19, 19, 104, 0, 0, 120, 0, 0],
+                "challenge": [15, 30, 26, 26, 30, 29, 26, 196, 0, 0, 224, 0, 0]
+              }
+            },
+            {
+              "species": "Snorlax",
+              "level": 60,
+              "ability": "Thick Fat",
+              "item": "Sitrus Berry",
+              "itemKey": "sitrusberry",
+              "moves": ["Double-Edge", "Wood Hammer", "Superpower", "Earthquake"],
+              "training": {
+                "easy": [0, 7, 7, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0],
+                "normal": [3, 24, 24, 19, 19, 19, 19, 104, 120, 0, 0, 0, 0],
+                "challenge": [3, 30, 30, 29, 26, 26, 26, 196, 224, 0, 0, 0, 0]
+              }
+            }
+          ]
+        }
+      ],
+      "pins": [
+        {
+          "k": "trainer",
+          "map": "kanto_25",
+          "c": "T1",
+          "x": 50.52,
+          "y": 19.06,
+          "ax": 50.52,
+          "ay": 19.06,
+          "l": "Ace Trainer Dash",
+          "tid": 1972
+        },
+        {
+          "k": "warp",
+          "map": "kanto_25",
+          "c": "↑",
+          "x": 50.52,
+          "y": 3.0,
+          "ax": 50.52,
+          "ay": 3.0,
+          "l": "↑ Route 16 (West)",
+          "th": "v3-kanto-area-route-16-west"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_25",
+          "c": "↑",
+          "x": 83.85,
+          "y": 3.0,
+          "ax": 83.85,
+          "ay": 3.0,
+          "l": "↑ Route 16 (East / Celadon)",
+          "th": "v3-kanto-area-route-16-east-celadon"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_25",
+          "c": "→",
+          "x": 97.5,
+          "y": 30.31,
+          "ax": 97.5,
+          "ay": 30.31,
+          "l": "→ Vermilion City (Harbor)",
+          "th": "v3-kanto-area-vermilion-city-harbor"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_25",
+          "c": "←",
+          "x": 2.5,
+          "y": 80.31,
+          "ax": 2.5,
+          "ay": 80.31,
+          "l": "← Route 21 (Sea)",
+          "th": "v3-kanto-area-route-21-sea"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_25",
+          "c": "↓",
+          "x": 55.56,
+          "y": 83.02,
+          "ax": 55.56,
+          "ay": 83.02,
+          "l": "↓ Route 18",
+          "th": "v3-kanto-area-route-18"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_25",
+          "c": "→",
+          "x": 97.5,
+          "y": 70.31,
+          "ax": 97.5,
+          "ay": 70.31,
+          "l": "→ Fuchsia City (Pond)",
+          "th": "v3-kanto-area-fuchsia-city-pond"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_25",
+          "c": "↓",
+          "x": 17.19,
+          "y": 97.0,
+          "ax": 17.19,
+          "ay": 97.0,
+          "l": "↓ Route 20 (Sea)",
+          "th": "v3-kanto-area-route-20-sea"
+        }
+      ]
+    },
+    "Route 18": {
+      "layers": ["kanto_26"],
+      "items": [],
+      "hidden": [],
+      "trainers": [
+        {
+          "tid": 1973,
+          "classId": 412,
+          "className": "Bird Keeper",
+          "name": "Wren",
+          "minLv": 57,
+          "maxLv": 59,
+          "isDouble": false,
+          "isHealer": false,
+          "party": [
+            {
+              "species": "Farfetch'd",
+              "level": 57,
+              "ability": "Sharpness",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Submission", "Brave Bird", "Wood Hammer", "Earthquake"],
+              "training": {
+                "easy": [0, 5, 7, 5, 5, 5, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [13, 19, 24, 19, 19, 19, 24, 0, 120, 0, 0, 0, 104],
+                "challenge": [13, 29, 30, 26, 26, 26, 30, 0, 224, 0, 0, 0, 196]
+              }
+            },
+            {
+              "species": "Aerodactyl",
+              "level": 59,
+              "ability": "Rock Head",
+              "item": "Sharp Beak",
+              "itemKey": "sharpbeak",
+              "moves": ["Drill Peck", "Head Smash", "Double-Edge", "Earthquake"],
+              "training": {
+                "easy": [0, 5, 7, 5, 5, 5, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [13, 19, 24, 19, 19, 19, 24, 0, 120, 0, 0, 0, 104],
+                "challenge": [13, 29, 30, 26, 26, 26, 30, 0, 224, 0, 0, 0, 196]
+              }
+            }
+          ]
+        }
+      ],
+      "pins": [
+        {
+          "k": "trainer",
+          "map": "kanto_26",
+          "c": "T1",
+          "x": 74.22,
+          "y": 57.81,
+          "ax": 74.22,
+          "ay": 57.81,
+          "l": "Bird Keeper Wren",
+          "tid": 1973
+        },
+        {
+          "k": "static",
+          "map": "kanto_26",
+          "c": "G",
+          "x": 85.16,
+          "y": 54.69,
+          "ax": 85.16,
+          "ay": 54.69,
+          "l": "Hidden Grotto · Dodrio (Lv 60)"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_26",
+          "c": "↑",
+          "x": 34.9,
+          "y": 21.35,
+          "ax": 34.9,
+          "ay": 21.35,
+          "l": "↑ Route 17 (Cycling Road)",
+          "th": "v3-kanto-area-route-17-cycling-road"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_26",
+          "c": "↓",
+          "x": 25.78,
+          "y": 96.88,
+          "ax": 25.78,
+          "ay": 96.88,
+          "l": "↓ Seafoam Islands (Shore)",
+          "th": "v3-kanto-area-seafoam-islands-shore"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_26",
+          "c": "↓",
+          "x": 75.78,
+          "y": 96.88,
+          "ax": 75.78,
+          "ay": 96.88,
+          "l": "↓ Route 20 (Sea)",
+          "th": "v3-kanto-area-route-20-sea"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_26",
+          "c": "→",
+          "x": 97.5,
+          "y": 51.56,
+          "ax": 97.5,
+          "ay": 51.56,
+          "l": "→ Fuchsia City (Pond)",
+          "th": "v3-kanto-area-fuchsia-city-pond"
+        }
+      ]
+    },
+    "Route 19 (Sea)": {
+      "layers": ["kanto_91"],
+      "items": [],
+      "hidden": [],
+      "trainers": [
+        {
+          "tid": 1977,
+          "classId": 409,
+          "className": "Swimmer",
+          "name": "Pia",
+          "minLv": 57,
+          "maxLv": 59,
+          "isDouble": false,
+          "isHealer": false,
+          "party": [
+            {
+              "species": "Golduck",
+              "level": 57,
+              "ability": "Cloud Nine",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Hydro Pump", "Psychic", "Thunderbolt", "Earthquake"],
+              "training": {
+                "easy": [0, 5, 5, 5, 7, 5, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [10, 19, 19, 19, 24, 19, 24, 0, 0, 0, 120, 0, 104],
+                "challenge": [10, 29, 26, 26, 30, 26, 30, 0, 0, 0, 224, 0, 196]
+              }
+            },
+            {
+              "species": "Dewgong",
+              "level": 58,
+              "ability": "Ice Scales",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Hydro Pump", "Ice Beam", "Signal Beam", "Earthquake"],
+              "training": {
+                "easy": [0, 5, 5, 5, 7, 5, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [15, 19, 19, 19, 24, 19, 24, 0, 0, 0, 120, 0, 104],
+                "challenge": [15, 29, 26, 26, 30, 26, 30, 0, 0, 0, 224, 0, 196]
+              }
+            },
+            {
+              "species": "Starmie",
+              "level": 59,
+              "ability": "Natural Cure",
+              "item": "Mystic Water",
+              "itemKey": "mysticwater",
+              "moves": ["Hydro Pump", "Psystrike", "Thunderbolt", "Power Gem"],
+              "training": {
+                "easy": [0, 5, 5, 5, 7, 5, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [10, 19, 19, 19, 24, 19, 24, 0, 0, 0, 120, 0, 104],
+                "challenge": [10, 29, 26, 26, 30, 26, 30, 0, 0, 0, 224, 0, 196]
+              }
+            }
+          ]
+        }
+      ],
+      "pins": [
+        {
+          "k": "trainer",
+          "map": "kanto_91",
+          "c": "T1",
+          "x": 30.49,
+          "y": 10.94,
+          "ax": 30.49,
+          "ay": 10.94,
+          "l": "Swimmer Pia",
+          "tid": 1977
+        },
+        {
+          "k": "warp",
+          "map": "kanto_91",
+          "c": "↑",
+          "x": 30.49,
+          "y": 5.73,
+          "ax": 30.49,
+          "ay": 5.73,
+          "l": "↑ Fuchsia City (Pond)",
+          "th": "v3-kanto-area-fuchsia-city-pond"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_91",
+          "c": "↑",
+          "x": 34.45,
+          "y": 5.73,
+          "ax": 32.05,
+          "ay": 5.73,
+          "l": "↑ Fuchsia City (Pond)",
+          "th": "v3-kanto-area-fuchsia-city-pond"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_91",
+          "c": "←",
+          "x": 3.13,
+          "y": 50.52,
+          "ax": 3.13,
+          "ay": 50.52,
+          "l": "← Route 20 (Sea)",
+          "th": "v3-kanto-area-route-20-sea"
+        }
+      ]
+    },
+    "Route 20 (Sea)": {
+      "layers": ["kanto_92"],
+      "items": [],
+      "hidden": [],
+      "trainers": [
+        {
+          "tid": 1978,
+          "classId": 408,
+          "className": "Swimmer",
+          "name": "Hugo",
+          "minLv": 58,
+          "maxLv": 60,
+          "isDouble": false,
+          "isHealer": false,
+          "party": [
+            {
+              "species": "Tentacruel",
+              "level": 58,
+              "ability": "Clear Body",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Hydro Pump", "Sludge Wave", "Hex", "Earthquake"],
+              "training": {
+                "easy": [0, 5, 5, 5, 7, 5, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [11, 19, 19, 19, 24, 19, 24, 0, 0, 0, 120, 0, 104],
+                "challenge": [11, 26, 29, 26, 30, 26, 30, 0, 0, 0, 224, 0, 196]
+              }
+            },
+            {
+              "species": "Cloyster",
+              "level": 59,
+              "ability": "Skill Link",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Razor Shell", "Icicle Crash", "Earthquake", "Jump Kick"],
+              "training": {
+                "easy": [0, 5, 7, 5, 5, 5, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [3, 19, 24, 19, 19, 19, 24, 0, 120, 0, 0, 0, 104],
+                "challenge": [3, 29, 30, 26, 26, 26, 30, 0, 224, 0, 0, 0, 196]
+              }
+            },
+            {
+              "species": "Kingdra",
+              "level": 60,
+              "ability": "Sniper",
+              "item": "Sitrus Berry",
+              "itemKey": "sitrusberry",
+              "moves": ["Hydro Pump", "Dragon Pulse", "Blizzard", "Earthquake"],
+              "training": {
+                "easy": [0, 5, 5, 5, 7, 5, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [10, 19, 19, 19, 24, 19, 24, 0, 0, 0, 120, 0, 104],
+                "challenge": [10, 29, 26, 26, 30, 26, 30, 0, 0, 0, 224, 0, 196]
+              }
+            }
+          ]
+        }
+      ],
+      "pins": [
+        {
+          "k": "trainer",
+          "map": "kanto_92",
+          "c": "T1",
+          "x": 49.61,
+          "y": 51.56,
+          "ax": 49.61,
+          "ay": 51.56,
+          "l": "Swimmer Hugo",
+          "tid": 1978
+        },
+        {
+          "k": "warp",
+          "map": "kanto_92",
+          "c": "→",
+          "x": 55.86,
+          "y": 55.73,
+          "ax": 55.86,
+          "ay": 55.73,
+          "l": "→ Seafoam Islands (1F)",
+          "th": "v3-kanto-area-seafoam-islands-1f"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_92",
+          "c": "→",
+          "x": 44.92,
+          "y": 49.48,
+          "ax": 44.92,
+          "ay": 49.48,
+          "l": "→ Seafoam Islands (1F)",
+          "th": "v3-kanto-area-seafoam-islands-1f"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_92",
+          "c": "↑",
+          "x": 37.89,
+          "y": 3.0,
+          "ax": 37.89,
+          "ay": 3.0,
+          "l": "↑ Route 17 (Cycling Road)",
+          "th": "v3-kanto-area-route-17-cycling-road"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_92",
+          "c": "←",
+          "x": 19.73,
+          "y": 26.3,
+          "ax": 19.73,
+          "ay": 26.3,
+          "l": "← Route 21 (Sea)",
+          "th": "v3-kanto-area-route-21-sea"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_92",
+          "c": "→",
+          "x": 62.89,
+          "y": 23.26,
+          "ax": 62.89,
+          "ay": 23.26,
+          "l": "→ Seafoam Islands (Shore)",
+          "th": "v3-kanto-area-seafoam-islands-shore"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_92",
+          "c": "↑",
+          "x": 87.89,
+          "y": 3.0,
+          "ax": 87.89,
+          "ay": 3.0,
+          "l": "↑ Route 18",
+          "th": "v3-kanto-area-route-18"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_92",
+          "c": "→",
+          "x": 97.5,
+          "y": 50.52,
+          "ax": 97.5,
+          "ay": 50.52,
+          "l": "→ Route 19 (Sea)",
+          "th": "v3-kanto-area-route-19-sea"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_92",
+          "c": "←",
+          "x": 2.5,
+          "y": 67.19,
+          "ax": 2.5,
+          "ay": 67.19,
+          "l": "← Cinnabar Island (Waters)",
+          "th": "v3-kanto-area-cinnabar-island-waters"
+        }
+      ]
+    },
+    "Route 21 (Sea)": {
+      "layers": ["kanto_93"],
+      "items": [],
+      "hidden": [],
+      "trainers": [
+        {
+          "tid": 1979,
+          "classId": 29,
+          "className": "Fisherman",
+          "name": "Reed",
+          "minLv": 56,
+          "maxLv": 58,
+          "isDouble": false,
+          "isHealer": false,
+          "party": [
+            {
+              "species": "Omastar",
+              "level": 56,
+              "ability": "Weak Armor",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Hydro Pump", "Power Gem", "Double-Edge", "Mud Shot"],
+              "training": {
+                "easy": [0, 7, 5, 5, 7, 5, 5, 0, 0, 0, 0, 0, 0],
+                "normal": [15, 24, 19, 19, 24, 19, 19, 104, 0, 0, 120, 0, 0],
+                "challenge": [15, 30, 26, 26, 30, 29, 26, 196, 0, 0, 224, 0, 0]
+              }
+            },
+            {
+              "species": "Gyarados",
+              "level": 58,
+              "ability": "Intimidate",
+              "item": "Mystic Water",
+              "itemKey": "mysticwater",
+              "moves": ["Wave Crash", "Drill Peck", "Power Whip", "Mega Kick"],
+              "training": {
+                "easy": [0, 5, 7, 5, 5, 5, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [3, 19, 24, 19, 19, 19, 24, 0, 120, 0, 0, 0, 104],
+                "challenge": [3, 29, 30, 26, 26, 26, 30, 0, 224, 0, 0, 0, 196]
+              }
+            }
+          ]
+        }
+      ],
+      "pins": [
+        {
+          "k": "trainer",
+          "map": "kanto_93",
+          "c": "T1",
+          "x": 58.85,
+          "y": 29.69,
+          "ax": 58.85,
+          "ay": 29.69,
+          "l": "Fisherman Reed",
+          "tid": 1979
+        },
+        {
+          "k": "warp",
+          "map": "kanto_93",
+          "c": "↓",
+          "x": 28.3,
+          "y": 66.67,
+          "ax": 28.3,
+          "ay": 66.67,
+          "l": "↓ Cinnabar Island (Waters)",
+          "th": "v3-kanto-area-cinnabar-island-waters"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_93",
+          "c": "←",
+          "x": 2.5,
+          "y": 50.52,
+          "ax": 2.5,
+          "ay": 50.52,
+          "l": "← Western Channel",
+          "th": "v3-kanto-area-western-channel"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_93",
+          "c": "↑",
+          "x": 50.52,
+          "y": 3.0,
+          "ax": 50.52,
+          "ay": 3.0,
+          "l": "↑ Pallet Town (Waters)",
+          "th": "v3-kanto-area-pallet-town-waters"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_93",
+          "c": "→",
+          "x": 97.5,
+          "y": 33.85,
+          "ax": 97.5,
+          "ay": 33.85,
+          "l": "→ Route 17 (Cycling Road)",
+          "th": "v3-kanto-area-route-17-cycling-road"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_93",
+          "c": "↓",
+          "x": 91.41,
+          "y": 91.41,
+          "ax": 91.41,
+          "ay": 91.41,
+          "l": "↓ Route 20 (Sea)",
+          "th": "v3-kanto-area-route-20-sea"
+        }
+      ]
+    },
+    "Western Channel": {
+      "layers": ["kanto_620"],
+      "items": [],
+      "hidden": [],
+      "trainers": [],
+      "pins": [
+        {
+          "k": "warp",
+          "map": "kanto_620",
+          "c": "↑",
+          "x": 12.68,
+          "y": 4.13,
+          "ax": 12.68,
+          "ay": 4.13,
+          "l": "↑ Route 22",
+          "th": "v3-kanto-area-route-22"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_620",
+          "c": "←",
+          "x": 19.01,
+          "y": 54.71,
+          "ax": 19.01,
+          "ay": 54.71,
+          "l": "← Cinnabar Island (Waters)",
+          "th": "v3-kanto-area-cinnabar-island-waters"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_620",
+          "c": "→",
+          "x": 42.51,
+          "y": 64.51,
+          "ax": 42.51,
+          "ay": 64.51,
+          "l": "→ Route 21 (Sea)",
+          "th": "v3-kanto-area-route-21-sea"
+        }
+      ]
+    },
+    "Seafoam Islands (Shore)": {
+      "layers": ["kanto_621", "kanto_457"],
+      "layerLabels": { "kanto_621": "Seafoam Shore", "kanto_457": "Seafoam Gym" },
+      "items": [],
+      "hidden": [],
+      "trainers": [
+        {
+          "tid": 1986,
+          "classId": 418,
+          "className": "Firebreather",
+          "name": "Ashby",
+          "minLv": 60,
+          "maxLv": 62,
+          "isDouble": false,
+          "isHealer": false,
+          "party": [
+            {
+              "species": "Ninetales",
+              "level": 60,
+              "ability": "Flash Fire",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Fire Blast", "Moonblast", "Ice Beam", "Extrasensory"],
+              "training": {
+                "easy": [0, 7, 7, 7, 9, 7, 9, 0, 0, 0, 0, 0, 0],
+                "normal": [10, 19, 19, 19, 24, 19, 24, 0, 0, 0, 120, 0, 104],
+                "challenge": [10, 29, 26, 26, 30, 26, 30, 0, 0, 0, 224, 0, 196]
+              }
+            },
+            {
+              "species": "Rapidash",
+              "level": 61,
+              "ability": "Flash Fire",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Flare Blitz", "Play Rough", "Double-Edge", "Hi Jump Kick"],
+              "training": {
+                "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
+                "normal": [13, 19, 24, 19, 19, 19, 24, 0, 120, 0, 0, 0, 104],
+                "challenge": [13, 29, 30, 26, 26, 26, 30, 0, 224, 0, 0, 0, 196]
+              }
+            },
+            {
+              "species": "Magmortar",
+              "level": 62,
+              "ability": "Mega Launcher",
+              "item": "Charcoal",
+              "itemKey": "charcoal",
+              "moves": ["Searing Shot", "Dragon Pulse", "Energy Ball", "Dark Pulse"],
+              "training": {
+                "easy": [0, 7, 7, 7, 9, 7, 9, 0, 0, 0, 0, 0, 0],
+                "normal": [10, 19, 19, 19, 24, 19, 24, 0, 0, 0, 120, 0, 104],
+                "challenge": [10, 29, 26, 26, 30, 26, 30, 0, 0, 0, 224, 0, 196]
+              }
+            }
+          ]
+        },
+        {
+          "tid": 1987,
+          "classId": 52,
+          "className": "Scientist",
+          "name": "Ira",
+          "minLv": 61,
+          "maxLv": 63,
+          "isDouble": false,
+          "isHealer": false,
+          "party": [
+            {
+              "species": "Flareon",
+              "level": 61,
+              "ability": "Flash Fire",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Flare Blitz", "Superpower", "Earthquake", "ThunderPunch"],
+              "training": {
+                "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
+                "normal": [3, 19, 24, 19, 19, 19, 24, 0, 120, 0, 0, 0, 104],
+                "challenge": [3, 29, 30, 26, 26, 26, 30, 0, 224, 0, 0, 0, 196]
+              }
+            },
+            {
+              "species": "Alolan Marowak",
+              "level": 62,
+              "ability": "Rock Head",
+              "item": "Thick Club",
+              "itemKey": "thickclub",
+              "moves": ["Flare Blitz", "Shadow Bone", "Double-Edge", "Earthquake"],
+              "training": {
+                "easy": [0, 9, 9, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [3, 24, 24, 19, 19, 19, 19, 104, 120, 0, 0, 0, 0],
+                "challenge": [3, 30, 30, 29, 26, 26, 26, 196, 224, 0, 0, 0, 0]
+              }
+            },
+            {
+              "species": "Arcanine",
+              "level": 63,
+              "ability": "Intimidate",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Flare Blitz", "Head Smash", "Double-Edge", "Earthquake"],
+              "training": {
+                "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
+                "normal": [13, 19, 24, 19, 19, 19, 24, 0, 120, 0, 0, 0, 104],
+                "challenge": [13, 29, 30, 26, 26, 26, 30, 0, 224, 0, 0, 0, 196]
+              }
+            }
+          ]
+        },
+        {
+          "tid": 1988,
+          "classId": 49,
+          "className": "Ace Trainer",
+          "name": "Cora",
+          "minLv": 60,
+          "maxLv": 62,
+          "isDouble": false,
+          "isHealer": false,
+          "party": [
+            {
+              "species": "Charizard",
+              "level": 60,
+              "ability": "Flash Fire",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Overheat", "Draco Meteor", "Ice Beam", "Surf"],
+              "training": {
+                "easy": [0, 7, 7, 7, 9, 7, 9, 0, 0, 0, 0, 0, 0],
+                "normal": [10, 19, 19, 19, 24, 19, 24, 0, 0, 0, 120, 0, 104],
+                "challenge": [10, 29, 26, 26, 30, 26, 30, 0, 0, 0, 224, 0, 196]
+              }
+            },
+            {
+              "species": "Torkoal",
+              "level": 61,
+              "ability": "Drought",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Eruption", "Ice Beam", "Earth Power", "Psybeam"],
+              "training": {
+                "easy": [0, 9, 7, 7, 9, 7, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [15, 24, 19, 19, 24, 19, 19, 104, 0, 0, 120, 0, 0],
+                "challenge": [15, 30, 26, 26, 30, 29, 26, 196, 0, 0, 224, 0, 0]
+              }
+            },
+            {
+              "species": "Coalossal",
+              "level": 62,
+              "ability": "Steam Engine",
+              "item": "Sitrus Berry",
+              "itemKey": "sitrusberry",
+              "moves": ["Flash Cannon", "Flamethrower", "Power Gem", "Hydro Steam"],
+              "training": {
+                "easy": [0, 9, 7, 7, 9, 7, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [15, 24, 19, 19, 24, 19, 19, 104, 0, 0, 120, 0, 0],
+                "challenge": [15, 30, 26, 26, 30, 29, 26, 196, 0, 0, 224, 0, 0]
+              }
+            }
+          ]
+        }
+      ],
+      "pins": [
+        {
+          "k": "warp",
+          "map": "kanto_621",
+          "c": "↑",
+          "x": 51.56,
+          "y": 6.25,
+          "ax": 51.56,
+          "ay": 6.25,
+          "l": "↑ Route 18",
+          "th": "v3-kanto-area-route-18"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_621",
+          "c": "↓",
+          "x": 51.56,
+          "y": 66.67,
+          "ax": 51.56,
+          "ay": 66.67,
+          "l": "↓ Route 20 (Sea)",
+          "th": "v3-kanto-area-route-20-sea"
+        },
+        {
+          "k": "trainer",
+          "map": "kanto_457",
+          "c": "T1",
+          "x": 54.08,
+          "y": 58.5,
+          "ax": 54.08,
+          "ay": 58.5,
+          "l": "Firebreather Ashby",
+          "tid": 1986
+        },
+        {
+          "k": "trainer",
+          "map": "kanto_457",
+          "c": "T2",
+          "x": 66.07,
+          "y": 35.1,
+          "ax": 66.07,
+          "ay": 35.1,
+          "l": "Scientist Ira",
+          "tid": 1987
+        },
+        {
+          "k": "trainer",
+          "map": "kanto_457",
+          "c": "T3",
+          "x": 34.1,
+          "y": 58.5,
+          "ax": 34.1,
+          "ay": 58.5,
+          "l": "Ace Trainer Cora",
+          "tid": 1988
+        },
+        {
+          "k": "warp",
+          "map": "kanto_457",
+          "c": "↓",
+          "x": 54.08,
+          "y": 85.24,
+          "ax": 54.08,
+          "ay": 85.24,
+          "l": "↓ Seafoam Islands (1F)",
+          "th": "v3-kanto-area-seafoam-islands-1f"
+        }
+      ]
+    },
+    "Seafoam Islands (1F)": {
+      "layers": ["kanto_146"],
+      "items": [],
+      "hidden": [],
+      "trainers": [],
+      "pins": [
+        {
+          "k": "warp",
+          "map": "kanto_146",
+          "c": "↓",
+          "x": 86.72,
+          "y": 90.71,
+          "ax": 86.72,
+          "ay": 90.71,
+          "l": "↓ Route 20 (Sea)",
+          "th": "v3-kanto-area-route-20-sea"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_146",
+          "c": "←",
+          "x": 13.28,
+          "y": 39.79,
+          "ax": 13.28,
+          "ay": 39.79,
+          "l": "← Route 20 (Sea)",
+          "th": "v3-kanto-area-route-20-sea"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_146",
+          "c": "→",
+          "x": 82.03,
+          "y": 65.25,
+          "ax": 82.03,
+          "ay": 65.25,
+          "l": "→ Seafoam Islands (B1F)",
+          "th": "v3-kanto-area-seafoam-islands-b1f"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_146",
+          "c": "↑",
+          "x": 17.97,
+          "y": 14.32,
+          "ax": 17.97,
+          "ay": 14.32,
+          "l": "↑ Seafoam Islands (B1F)",
+          "th": "v3-kanto-area-seafoam-islands-b1f"
+        },
+        {
+          "k": "interior",
+          "map": "kanto_146",
+          "c": "G",
+          "x": 86.72,
+          "y": 77.98,
+          "ax": 86.72,
+          "ay": 77.98,
+          "l": "Seafoam Gym",
+          "th": "v3-kanto-area-seafoam-islands-shore"
+        }
+      ]
+    },
+    "Seafoam Islands (B1F)": {
+      "layers": ["kanto_453"],
+      "items": [],
+      "hidden": [],
+      "trainers": [],
+      "pins": [
+        {
+          "k": "warp",
+          "map": "kanto_453",
+          "c": "→",
+          "x": 91.11,
+          "y": 71.99,
+          "ax": 91.11,
+          "ay": 71.99,
+          "l": "→ Seafoam Islands (1F)",
+          "th": "v3-kanto-area-seafoam-islands-1f"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_453",
+          "c": "←",
+          "x": 5.01,
+          "y": 28.46,
+          "ax": 5.01,
+          "ay": 28.46,
+          "l": "← Seafoam Islands (1F)",
+          "th": "v3-kanto-area-seafoam-islands-1f"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_453",
+          "c": "→",
+          "x": 65.08,
+          "y": 75.33,
+          "ax": 65.08,
+          "ay": 75.33,
+          "l": "→ Seafoam Islands (B2F)",
+          "th": "v3-kanto-area-seafoam-islands-b2f"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_453",
+          "c": "→",
+          "x": 27.03,
+          "y": 61.94,
+          "ax": 27.03,
+          "ay": 61.94,
+          "l": "→ Seafoam Islands (B2F)",
+          "th": "v3-kanto-area-seafoam-islands-b2f"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_453",
+          "c": "→",
+          "x": 35.04,
+          "y": 31.81,
+          "ax": 35.04,
+          "ay": 31.81,
+          "l": "→ Seafoam Islands (B2F)",
+          "th": "v3-kanto-area-seafoam-islands-b2f"
+        }
+      ]
+    },
+    "Seafoam Islands (B2F)": {
+      "layers": ["kanto_454"],
+      "items": [],
+      "hidden": [],
+      "trainers": [],
+      "pins": [
+        {
+          "k": "warp",
+          "map": "kanto_454",
+          "c": "→",
+          "x": 66.38,
+          "y": 79.69,
+          "ax": 66.38,
+          "ay": 79.69,
+          "l": "→ Seafoam Islands (B1F)",
+          "th": "v3-kanto-area-seafoam-islands-b1f"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_454",
+          "c": "→",
+          "x": 29.82,
+          "y": 67.19,
+          "ax": 29.82,
+          "ay": 67.19,
+          "l": "→ Seafoam Islands (B1F)",
+          "th": "v3-kanto-area-seafoam-islands-b1f"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_454",
+          "c": "→",
+          "x": 35.59,
+          "y": 39.06,
+          "ax": 35.59,
+          "ay": 39.06,
+          "l": "→ Seafoam Islands (B1F)",
+          "th": "v3-kanto-area-seafoam-islands-b1f"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_454",
+          "c": "→",
+          "x": 83.69,
+          "y": 39.06,
+          "ax": 83.69,
+          "ay": 39.06,
+          "l": "→ Seafoam Islands (B3F)",
+          "th": "v3-kanto-area-seafoam-islands-b3f"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_454",
+          "c": "→",
+          "x": 81.77,
+          "y": 73.44,
+          "ax": 81.77,
+          "ay": 73.44,
+          "l": "→ Seafoam Islands (B3F)",
+          "th": "v3-kanto-area-seafoam-islands-b3f"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_454",
+          "c": "→",
+          "x": 45.21,
+          "y": 45.31,
+          "ax": 45.21,
+          "ay": 45.31,
+          "l": "→ Seafoam Islands (B3F)",
+          "th": "v3-kanto-area-seafoam-islands-b3f"
+        }
+      ]
+    },
+    "Seafoam Islands (B3F)": {
+      "layers": ["kanto_455"],
+      "items": [],
+      "hidden": [],
+      "trainers": [],
+      "pins": [
+        {
+          "k": "warp",
+          "map": "kanto_455",
+          "c": "→",
+          "x": 83.69,
+          "y": 42.19,
+          "ax": 83.69,
+          "ay": 42.19,
+          "l": "→ Seafoam Islands (B2F)",
+          "th": "v3-kanto-area-seafoam-islands-b2f"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_455",
+          "c": "→",
+          "x": 81.77,
+          "y": 79.69,
+          "ax": 81.77,
+          "ay": 79.69,
+          "l": "→ Seafoam Islands (B2F)",
+          "th": "v3-kanto-area-seafoam-islands-b2f"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_455",
+          "c": "→",
+          "x": 45.21,
+          "y": 48.44,
+          "ax": 45.21,
+          "ay": 48.44,
+          "l": "→ Seafoam Islands (B2F)",
+          "th": "v3-kanto-area-seafoam-islands-b2f"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_455",
+          "c": "→",
+          "x": 85.62,
+          "y": 70.31,
+          "ax": 85.62,
+          "ay": 70.31,
+          "l": "→ Seafoam Islands (B4F / Articuno Cavern)",
+          "th": "v3-kanto-area-seafoam-islands-b4f-articuno-cavern"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_455",
+          "c": "→",
+          "x": 72.15,
+          "y": 73.44,
+          "ax": 72.15,
+          "ay": 73.44,
+          "l": "→ Seafoam Islands (B4F / Articuno Cavern)",
+          "th": "v3-kanto-area-seafoam-islands-b4f-articuno-cavern"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_455",
+          "c": "↑",
+          "x": 62.53,
+          "y": 14.06,
+          "ax": 62.53,
+          "ay": 14.06,
+          "l": "↑ Seafoam Islands (B4F / Articuno Cavern)",
+          "th": "v3-kanto-area-seafoam-islands-b4f-articuno-cavern"
+        }
+      ]
+    },
+    "Seafoam Islands (B4F / Articuno Cavern)": {
+      "layers": ["kanto_456"],
+      "items": [],
+      "hidden": [],
+      "trainers": [],
+      "pins": [
+        {
+          "k": "static",
+          "map": "kanto_456",
+          "c": "★",
+          "x": 51.01,
+          "y": 70.31,
+          "ax": 51.01,
+          "ay": 70.31,
+          "l": "Articuno (Lv 70)"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_456",
+          "c": "→",
+          "x": 84.39,
+          "y": 70.31,
+          "ax": 84.39,
+          "ay": 70.31,
+          "l": "→ Seafoam Islands (B3F)",
+          "th": "v3-kanto-area-seafoam-islands-b3f"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_456",
+          "c": "→",
+          "x": 71.41,
+          "y": 73.44,
+          "ax": 71.41,
+          "ay": 73.44,
+          "l": "→ Seafoam Islands (B3F)",
+          "th": "v3-kanto-area-seafoam-islands-b3f"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_456",
+          "c": "↑",
+          "x": 62.13,
+          "y": 14.06,
+          "ax": 62.13,
+          "ay": 14.06,
+          "l": "↑ Seafoam Islands (B3F)",
+          "th": "v3-kanto-area-seafoam-islands-b3f"
+        }
+      ],
+      "notes": ["Static Legendary: Articuno (Lv 70) awaits here after the true ending."]
+    },
+    "Cerulean Cave (1F)": {
+      "layers": ["kanto_145"],
+      "items": [],
+      "hidden": [],
+      "trainers": [
+        {
+          "tid": 1992,
+          "classId": 435,
+          "className": "Veteran",
+          "name": "Vera",
+          "minLv": 59,
+          "maxLv": 62,
+          "isDouble": false,
+          "isHealer": false,
+          "party": [
+            {
+              "species": "Galarian Slowbro",
+              "level": 59,
+              "ability": "Regenerator",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Shell Side Arm", "Zen Headbutt", "Mega Kick", "Earthquake"],
+              "training": {
+                "easy": [0, 9, 9, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [4, 24, 24, 19, 19, 19, 19, 104, 120, 0, 0, 0, 0],
+                "challenge": [4, 30, 30, 26, 29, 26, 26, 196, 224, 0, 0, 0, 0]
+              }
+            },
+            {
+              "species": "Electivire",
+              "level": 60,
+              "ability": "Iron Fist",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Close Combat", "Wild Charge", "Double-Edge", "Earthquake"],
+              "training": {
+                "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
+                "normal": [13, 19, 24, 19, 19, 19, 24, 0, 120, 0, 0, 0, 104],
+                "challenge": [13, 29, 30, 26, 26, 26, 30, 0, 224, 0, 0, 0, 196]
+              }
+            },
+            {
+              "species": "Tyranitar",
+              "level": 61,
+              "ability": "Sand Stream",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Crunch", "Stone Edge", "Superpower", "Double-Edge"],
+              "training": {
+                "easy": [0, 9, 9, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [3, 24, 24, 19, 19, 19, 19, 104, 120, 0, 0, 0, 0],
+                "challenge": [3, 30, 30, 29, 26, 26, 26, 196, 224, 0, 0, 0, 0]
+              }
+            },
+            {
+              "species": "Dragonite",
+              "level": 62,
+              "ability": "Multiscale",
+              "item": "Lum Berry",
+              "itemKey": "lumberry",
+              "moves": ["Wing Attack", "Dragon Rush", "Double-Edge", "Aqua Tail"],
+              "training": {
+                "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
+                "normal": [3, 19, 24, 19, 19, 19, 24, 0, 120, 0, 0, 0, 104],
+                "challenge": [3, 29, 30, 26, 26, 26, 30, 0, 224, 0, 0, 0, 196]
+              }
+            }
+          ]
+        }
+      ],
+      "pins": [
+        {
+          "k": "trainer",
+          "map": "kanto_145",
+          "c": "T1",
+          "x": 74.22,
+          "y": 83.99,
+          "ax": 74.22,
+          "ay": 83.99,
+          "l": "Veteran Vera",
+          "tid": 1992
+        },
+        {
+          "k": "warp",
+          "map": "kanto_145",
+          "c": "↓",
+          "x": 77.34,
+          "y": 86.02,
+          "ax": 77.34,
+          "ay": 86.02,
+          "l": "↓ Cerulean City (Waters)",
+          "th": "v3-kanto-area-cerulean-city-waters"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_145",
+          "c": "→",
+          "x": 86.72,
+          "y": 22.84,
+          "ax": 86.72,
+          "ay": 22.84,
+          "l": "→ Cerulean Cave (2F)",
+          "th": "v3-kanto-area-cerulean-cave-2f"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_145",
+          "c": "→",
+          "x": 86.72,
+          "y": 45.26,
+          "ax": 86.72,
+          "ay": 45.26,
+          "l": "→ Cerulean Cave (B1F / Mewtwo Sanctum)",
+          "th": "v3-kanto-area-cerulean-cave-b1f-mewtwo-sanctum"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_145",
+          "c": "→",
+          "x": 71.09,
+          "y": 51.38,
+          "ax": 71.09,
+          "ay": 51.38,
+          "l": "→ Cerulean Cave (2F)",
+          "th": "v3-kanto-area-cerulean-cave-2f"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_145",
+          "c": "→",
+          "x": 53.91,
+          "y": 63.61,
+          "ax": 53.91,
+          "ay": 63.61,
+          "l": "→ Cerulean Cave (2F)",
+          "th": "v3-kanto-area-cerulean-cave-2f"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_145",
+          "c": "←",
+          "x": 10.16,
+          "y": 39.15,
+          "ax": 10.16,
+          "ay": 39.15,
+          "l": "← Cerulean Cave (B1F / Mewtwo Sanctum)",
+          "th": "v3-kanto-area-cerulean-cave-b1f-mewtwo-sanctum"
+        }
+      ]
+    },
+    "Cerulean Cave (2F)": {
+      "layers": ["kanto_450"],
+      "items": [],
+      "hidden": [],
+      "trainers": [],
+      "pins": [
+        {
+          "k": "warp",
+          "map": "kanto_450",
+          "c": "←",
+          "x": 15.9,
+          "y": 21.77,
+          "ax": 15.9,
+          "ay": 21.77,
+          "l": "← Cerulean Cave (1F)",
+          "th": "v3-kanto-area-cerulean-cave-1f"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_450",
+          "c": "→",
+          "x": 23.76,
+          "y": 35.07,
+          "ax": 23.76,
+          "ay": 35.07,
+          "l": "→ Cerulean Cave (1F)",
+          "th": "v3-kanto-area-cerulean-cave-1f"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_450",
+          "c": "←",
+          "x": 12.75,
+          "y": 57.25,
+          "ax": 12.75,
+          "ay": 57.25,
+          "l": "← Cerulean Cave (1F)",
+          "th": "v3-kanto-area-cerulean-cave-1f"
+        }
+      ]
+    },
+    "Cerulean Cave (B1F / Mewtwo Sanctum)": {
+      "layers": ["kanto_451"],
+      "items": [],
+      "hidden": [],
+      "trainers": [],
+      "pins": [
+        {
+          "k": "static",
+          "map": "kanto_451",
+          "c": "★",
+          "x": 88.21,
+          "y": 54.69,
+          "ax": 88.21,
+          "ay": 54.69,
+          "l": "Mewtwo (Lv 75)"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_451",
+          "c": "←",
+          "x": 11.18,
+          "y": 39.06,
+          "ax": 11.18,
+          "ay": 39.06,
+          "l": "← Cerulean Cave (1F)",
+          "th": "v3-kanto-area-cerulean-cave-1f"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_451",
+          "c": "→",
+          "x": 88.21,
+          "y": 45.76,
+          "ax": 88.21,
+          "ay": 45.76,
+          "l": "→ Cerulean Cave (1F)",
+          "th": "v3-kanto-area-cerulean-cave-1f"
+        }
+      ],
+      "notes": ["Static Legendary: Mewtwo (Lv 75) awaits here after the true ending."]
+    },
+    "Pal Park (Fuchsia Sanctuary)": {
+      "layers": ["kanto_109"],
+      "items": [],
+      "hidden": [],
+      "trainers": [],
+      "pins": [
+        {
+          "k": "interior",
+          "map": "kanto_109",
+          "c": "B",
+          "x": 38.28,
+          "y": 82.03,
+          "ax": 38.28,
+          "ay": 82.03,
+          "l": "Pal Park Gate"
+        }
+      ]
+    },
+    "Pallet Town (Waters)": {
+      "layers": ["kanto_49", "kanto_505"],
+      "layerLabels": { "kanto_49": "Pallet Town", "kanto_505": "Oak's Lab" },
+      "items": [],
+      "hidden": [],
+      "trainers": [],
+      "pins": [
+        {
+          "k": "warp",
+          "map": "kanto_49",
+          "c": "→",
+          "x": 67.19,
+          "y": 67.19,
+          "ax": 67.19,
+          "ay": 67.19,
+          "l": "→ Oak's Lab",
+          "targetMap": "kanto_505"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_49",
+          "c": "↑",
+          "x": 51.56,
+          "y": 6.25,
+          "ax": 51.56,
+          "ay": 6.25,
+          "l": "↑ Route 1",
+          "th": "v3-kanto-area-route-1"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_49",
+          "c": "↓",
+          "x": 51.56,
+          "y": 96.88,
+          "ax": 51.56,
+          "ay": 96.88,
+          "l": "↓ Route 21 (Sea)",
+          "th": "v3-kanto-area-route-21-sea"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_49",
+          "c": "←",
+          "x": 6.25,
+          "y": 51.56,
+          "ax": 6.25,
+          "ay": 51.56,
+          "l": "← Cinnabar Island (Waters)",
+          "th": "v3-kanto-area-cinnabar-island-waters"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_505",
+          "c": "↓",
+          "x": 53.82,
+          "y": 90.87,
+          "ax": 53.82,
+          "ay": 90.87,
+          "l": "↓ Pallet Town",
+          "targetMap": "kanto_49"
+        }
+      ]
+    },
+    "Viridian City (Pond)": {
+      "layers": ["kanto_50", "kanto_496"],
+      "layerLabels": { "kanto_50": "Viridian City", "kanto_496": "Viridian Gym" },
+      "items": [],
+      "hidden": [],
+      "trainers": [],
+      "pins": [
+        {
+          "k": "interior",
+          "map": "kanto_50",
+          "c": "G",
+          "x": 83.59,
+          "y": 24.22,
+          "ax": 83.59,
+          "ay": 24.22,
+          "l": "Viridian Gym",
+          "targetMap": "kanto_496"
+        },
+        {
+          "k": "interior",
+          "map": "kanto_50",
+          "c": "M",
+          "x": 78.91,
+          "y": 46.09,
+          "ax": 78.91,
+          "ay": 46.09,
+          "l": "Poké Mart"
+        },
+        {
+          "k": "interior",
+          "map": "kanto_50",
+          "c": "P",
+          "x": 63.28,
+          "y": 60.16,
+          "ax": 63.28,
+          "ay": 60.16,
+          "l": "Pokémon Center"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_50",
+          "c": "↓",
+          "x": 69.53,
+          "y": 88.28,
+          "ax": 69.53,
+          "ay": 88.28,
+          "l": "↓ Route 1",
+          "th": "v3-kanto-area-route-1"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_50",
+          "c": "↑",
+          "x": 75.78,
+          "y": 3.12,
+          "ax": 75.78,
+          "ay": 3.12,
+          "l": "↑ Route 2 (North)",
+          "th": "v3-kanto-area-route-2-north"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_50",
+          "c": "↓",
+          "x": 25.78,
+          "y": 97.0,
+          "ax": 25.78,
+          "ay": 97.0,
+          "l": "↓ Cinnabar Island (Waters)",
+          "th": "v3-kanto-area-cinnabar-island-waters"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_50",
+          "c": "←",
+          "x": 3.12,
+          "y": 75.78,
+          "ax": 3.12,
+          "ay": 75.78,
+          "l": "← Route 22",
+          "th": "v3-kanto-area-route-22"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_496",
+          "c": "↓",
+          "x": 42.01,
+          "y": 97.0,
+          "ax": 42.01,
+          "ay": 97.0,
+          "l": "↓ Viridian City",
+          "targetMap": "kanto_50"
+        }
+      ]
+    },
+    "Cerulean City (Waters)": {
+      "layers": ["kanto_52", "kanto_427"],
+      "layerLabels": { "kanto_52": "Cerulean City", "kanto_427": "Cerulean Gym" },
+      "items": [],
+      "hidden": [],
+      "trainers": [
+        {
+          "tid": 1996,
+          "classId": 409,
+          "className": "Swimmer",
+          "name": "Rio",
+          "minLv": 59,
+          "maxLv": 61,
+          "isDouble": false,
+          "isHealer": false,
+          "party": [
+            {
+              "species": "Vaporeon",
+              "level": 59,
+              "ability": "Water Absorb",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Water Spout", "Hyper Voice", "Aurora Beam", "Earthquake"],
+              "training": {
+                "easy": [0, 9, 7, 7, 9, 7, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [15, 24, 19, 19, 24, 19, 19, 104, 0, 0, 120, 0, 0],
+                "challenge": [15, 30, 26, 26, 30, 29, 26, 196, 0, 0, 224, 0, 0]
+              }
+            },
+            {
+              "species": "Lapras",
+              "level": 60,
+              "ability": "Water Absorb",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Hydro Pump", "Draco Meteor", "Ice Beam", "Thunderbolt"],
+              "training": {
+                "easy": [0, 9, 7, 7, 9, 7, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [15, 24, 19, 19, 24, 19, 19, 104, 0, 0, 120, 0, 0],
+                "challenge": [15, 30, 26, 26, 30, 29, 26, 196, 0, 0, 224, 0, 0]
+              }
+            },
+            {
+              "species": "Poliwrath",
+              "level": 61,
+              "ability": "Water Absorb",
+              "item": "Mystic Water",
+              "itemKey": "mysticwater",
+              "moves": ["Close Combat", "Wave Crash", "Double-Edge", "Earthquake"],
+              "training": {
+                "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
+                "normal": [3, 19, 24, 19, 19, 19, 24, 0, 120, 0, 0, 0, 104],
+                "challenge": [3, 29, 30, 26, 26, 26, 30, 0, 224, 0, 0, 0, 196]
+              }
+            }
+          ]
+        }
+      ],
+      "pins": [
+        {
+          "k": "interior",
+          "map": "kanto_52",
+          "c": "P",
+          "x": 46.09,
+          "y": 55.47,
+          "ax": 46.09,
+          "ay": 55.47,
+          "l": "Pokémon Center"
+        },
+        {
+          "k": "interior",
+          "map": "kanto_52",
+          "c": "G",
+          "x": 60.16,
+          "y": 60.16,
+          "ax": 60.16,
+          "ay": 60.16,
+          "l": "Cerulean Gym",
+          "targetMap": "kanto_427"
+        },
+        {
+          "k": "interior",
+          "map": "kanto_52",
+          "c": "M",
+          "x": 44.53,
+          "y": 75.78,
+          "ax": 44.53,
+          "ay": 75.78,
+          "l": "Poké Mart"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_52",
+          "c": "↑",
+          "x": 14.84,
+          "y": 17.97,
+          "ax": 14.84,
+          "ay": 17.97,
+          "l": "↑ Cerulean Cave (1F)",
+          "th": "v3-kanto-area-cerulean-cave-1f"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_52",
+          "c": "←",
+          "x": 3.12,
+          "y": 25.78,
+          "ax": 3.12,
+          "ay": 25.78,
+          "l": "← Route 4",
+          "th": "v3-kanto-area-route-4"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_52",
+          "c": "↑",
+          "x": 75.78,
+          "y": 3.12,
+          "ax": 75.78,
+          "ay": 3.12,
+          "l": "↑ Route 24 (Nugget Bridge)",
+          "th": "v3-kanto-area-route-24-nugget-bridge"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_52",
+          "c": "↓",
+          "x": 25.78,
+          "y": 97.0,
+          "ax": 25.78,
+          "ay": 97.0,
+          "l": "↓ Route 5",
+          "th": "v3-kanto-area-route-5"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_52",
+          "c": "→",
+          "x": 97.5,
+          "y": 75.78,
+          "ax": 97.5,
+          "ay": 75.78,
+          "l": "→ Route 9",
+          "th": "v3-kanto-area-route-9"
+        },
+        {
+          "k": "trainer",
+          "map": "kanto_427",
+          "c": "T1",
+          "x": 43.93,
+          "y": 86.09,
+          "ax": 43.93,
+          "ay": 86.09,
+          "l": "Swimmer Rio",
+          "tid": 1996
+        },
+        {
+          "k": "warp",
+          "map": "kanto_427",
+          "c": "↓",
+          "x": 48.56,
+          "y": 93.42,
+          "ax": 48.56,
+          "ay": 93.42,
+          "l": "↓ Cerulean City",
+          "targetMap": "kanto_52"
+        }
+      ]
+    },
+    "Vermilion City (Harbor)": {
+      "layers": ["kanto_54", "kanto_365", "kanto_307"],
+      "layerLabels": { "kanto_54": "Vermilion City", "kanto_365": "Vermilion Gym", "kanto_307": "S.S. Aqua Pier" },
+      "items": [],
+      "hidden": [],
+      "trainers": [
+        {
+          "tid": 1997,
+          "classId": 402,
+          "className": "Sailor",
+          "name": "Wes",
+          "minLv": 59,
+          "maxLv": 61,
+          "isDouble": false,
+          "isHealer": false,
+          "party": [
+            {
+              "species": "Jolteon",
+              "level": 59,
+              "ability": "Volt Absorb",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Thunderbolt", "Energy Ball", "Hydro Pump", "Flamethrower"],
+              "training": {
+                "easy": [0, 7, 7, 7, 9, 7, 9, 0, 0, 0, 0, 0, 0],
+                "normal": [10, 19, 19, 19, 24, 19, 24, 0, 0, 0, 120, 0, 104],
+                "challenge": [10, 29, 26, 26, 30, 26, 30, 0, 0, 0, 224, 0, 196]
+              }
+            },
+            {
+              "species": "Electivire",
+              "level": 60,
+              "ability": "Iron Fist",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Close Combat", "Wild Charge", "Double-Edge", "Earthquake"],
+              "training": {
+                "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
+                "normal": [13, 19, 24, 19, 19, 19, 24, 0, 120, 0, 0, 0, 104],
+                "challenge": [13, 29, 30, 26, 26, 26, 30, 0, 224, 0, 0, 0, 196]
+              }
+            },
+            {
+              "species": "Raichu",
+              "level": 61,
+              "ability": "Lightningrod",
+              "item": "Magnet",
+              "itemKey": "magnet",
+              "moves": ["Thunderbolt", "Focus Blast", "Hydro Pump", "Mega Drain"],
+              "training": {
+                "easy": [0, 7, 7, 7, 9, 7, 9, 0, 0, 0, 0, 0, 0],
+                "normal": [10, 19, 19, 19, 24, 19, 24, 0, 0, 0, 120, 0, 104],
+                "challenge": [10, 29, 26, 26, 30, 26, 30, 0, 0, 0, 224, 0, 196]
+              }
+            }
+          ]
+        }
+      ],
+      "pins": [
+        {
+          "k": "static",
+          "map": "kanto_54",
+          "c": "G",
+          "x": 36.56,
+          "y": 38.02,
+          "ax": 36.56,
+          "ay": 38.02,
+          "l": "Hidden Grotto · Lapras (Lv 60)"
+        },
+        {
+          "k": "static",
+          "map": "kanto_54",
+          "c": "G",
+          "x": 39.59,
+          "y": 38.02,
+          "ax": 37.19,
+          "ay": 38.02,
+          "l": "Hidden Grotto · Lapras (Lv 60)"
+        },
+        {
+          "k": "interior",
+          "map": "kanto_54",
+          "c": "P",
+          "x": 70.94,
+          "y": 6.77,
+          "ax": 70.94,
+          "ay": 6.77,
+          "l": "Pokémon Center"
+        },
+        {
+          "k": "interior",
+          "map": "kanto_54",
+          "c": "B",
+          "x": 68.44,
+          "y": 22.4,
+          "ax": 68.44,
+          "ay": 22.4,
+          "l": "Pokémon Fan Club"
+        },
+        {
+          "k": "interior",
+          "map": "kanto_54",
+          "c": "M",
+          "x": 79.06,
+          "y": 22.4,
+          "ax": 79.06,
+          "ay": 22.4,
+          "l": "Poké Mart"
+        },
+        {
+          "k": "interior",
+          "map": "kanto_54",
+          "c": "G",
+          "x": 69.69,
+          "y": 32.81,
+          "ax": 69.69,
+          "ay": 32.81,
+          "l": "Vermilion Gym",
+          "targetMap": "kanto_365"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_54",
+          "c": "→",
+          "x": 78.44,
+          "y": 54.69,
+          "ax": 78.44,
+          "ay": 54.69,
+          "l": "Vermilion Harbor (S.S. Aqua)"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_54",
+          "c": "↑",
+          "x": 20.31,
+          "y": 3.0,
+          "ax": 20.31,
+          "ay": 3.0,
+          "l": "↑ Celadon City (Pond)",
+          "th": "v3-kanto-area-celadon-city-pond"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_54",
+          "c": "←",
+          "x": 2.5,
+          "y": 50.52,
+          "ax": 2.5,
+          "ay": 50.52,
+          "l": "← Route 17 (Cycling Road)",
+          "th": "v3-kanto-area-route-17-cycling-road"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_54",
+          "c": "↑",
+          "x": 50.31,
+          "y": 3.0,
+          "ax": 50.31,
+          "ay": 3.0,
+          "l": "↑ Route 7",
+          "th": "v3-kanto-area-route-7"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_54",
+          "c": "↑",
+          "x": 80.31,
+          "y": 3.0,
+          "ax": 80.31,
+          "ay": 3.0,
+          "l": "↑ Route 6",
+          "th": "v3-kanto-area-route-6"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_54",
+          "c": "→",
+          "x": 97.5,
+          "y": 17.19,
+          "ax": 97.5,
+          "ay": 17.19,
+          "l": "→ Route 11",
+          "th": "v3-kanto-area-route-11"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_54",
+          "c": "↓",
+          "x": 20.31,
+          "y": 97.0,
+          "ax": 20.31,
+          "ay": 97.0,
+          "l": "↓ Fuchsia City (Pond)",
+          "th": "v3-kanto-area-fuchsia-city-pond"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_54",
+          "c": "→",
+          "x": 97.5,
+          "y": 83.85,
+          "ax": 97.5,
+          "ay": 83.85,
+          "l": "→ Route 13",
+          "th": "v3-kanto-area-route-13"
+        },
+        {
+          "k": "trainer",
+          "map": "kanto_365",
+          "c": "T1",
+          "x": 26.84,
+          "y": 90.15,
+          "ax": 26.84,
+          "ay": 90.15,
+          "l": "Sailor Wes",
+          "tid": 1997
+        },
+        {
+          "k": "static",
+          "map": "kanto_365",
+          "c": "★",
+          "x": 49.84,
+          "y": 64.53,
+          "ax": 49.84,
+          "ay": 64.53,
+          "l": "Trash Can Switch #1 (2nd at x=8, z=15)"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_365",
+          "c": "↓",
+          "x": 49.84,
+          "y": 94.42,
+          "ax": 49.84,
+          "ay": 94.42,
+          "l": "↓ Vermilion City",
+          "targetMap": "kanto_54"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_307",
+          "c": "→",
+          "x": 40.8,
+          "y": 72.77,
+          "ax": 40.8,
+          "ay": 72.77,
+          "l": "S.S. Aqua Ferry to Olivine City"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_307",
+          "c": "→",
+          "x": 23.44,
+          "y": 60.29,
+          "ax": 23.44,
+          "ay": 60.29,
+          "l": "→ S.S. Aqua"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_307",
+          "c": "→",
+          "x": 33.85,
+          "y": 60.29,
+          "ax": 33.85,
+          "ay": 60.29,
+          "l": "→ S.S. Aqua"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_307",
+          "c": "→",
+          "x": 52.95,
+          "y": 60.29,
+          "ax": 52.95,
+          "ay": 60.29,
+          "l": "→ S.S. Aqua"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_307",
+          "c": "→",
+          "x": 63.37,
+          "y": 60.29,
+          "ax": 63.37,
+          "ay": 60.29,
+          "l": "→ S.S. Aqua"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_307",
+          "c": "→",
+          "x": 23.44,
+          "y": 35.35,
+          "ax": 23.44,
+          "ay": 35.35,
+          "l": "→ S.S. Aqua"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_307",
+          "c": "→",
+          "x": 33.85,
+          "y": 35.35,
+          "ax": 33.85,
+          "ay": 35.35,
+          "l": "→ S.S. Aqua"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_307",
+          "c": "→",
+          "x": 52.95,
+          "y": 35.35,
+          "ax": 52.95,
+          "ay": 35.35,
+          "l": "→ S.S. Aqua"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_307",
+          "c": "→",
+          "x": 63.37,
+          "y": 35.35,
+          "ax": 63.37,
+          "ay": 35.35,
+          "l": "→ S.S. Aqua"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_307",
+          "c": "↑",
+          "x": 42.53,
+          "y": 14.55,
+          "ax": 42.53,
+          "ay": 14.55,
+          "l": "↑ S.S. Aqua"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_307",
+          "c": "→",
+          "x": 73.78,
+          "y": 39.5,
+          "ax": 73.78,
+          "ay": 39.5,
+          "l": "→ S.S. Aqua"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_307",
+          "c": "→",
+          "x": 85.94,
+          "y": 64.45,
+          "ax": 85.94,
+          "ay": 64.45,
+          "l": "→ S.S. Aqua"
+        }
+      ]
+    },
+    "Celadon City (Pond)": {
+      "layers": ["kanto_55", "kanto_395"],
+      "layerLabels": { "kanto_55": "Celadon City", "kanto_395": "Celadon Gym" },
+      "items": [],
+      "hidden": [],
+      "trainers": [
+        {
+          "tid": 1998,
+          "classId": 407,
+          "className": "Beauty",
+          "name": "Flora",
+          "minLv": 59,
+          "maxLv": 61,
+          "isDouble": false,
+          "isHealer": false,
+          "party": [
+            {
+              "species": "Alolan Exeggutor",
+              "level": 59,
+              "ability": "Mold Breaker",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Leaf Storm", "Dragon Pulse", "Thunderbolt", "Psyshock"],
+              "training": {
+                "easy": [0, 9, 7, 7, 9, 7, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [15, 24, 19, 19, 24, 19, 19, 104, 0, 0, 120, 0, 0],
+                "challenge": [15, 30, 26, 26, 30, 29, 26, 196, 0, 0, 224, 0, 0]
+              }
+            },
+            {
+              "species": "Bellossom",
+              "level": 60,
+              "ability": "Dancer",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Moonblast", "Leaf Storm", "Thunderbolt", "Earthquake"],
+              "training": {
+                "easy": [0, 9, 7, 7, 9, 7, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [15, 24, 19, 19, 24, 19, 19, 104, 0, 0, 120, 0, 0],
+                "challenge": [15, 30, 26, 26, 30, 29, 26, 196, 0, 0, 224, 0, 0]
+              }
+            },
+            {
+              "species": "Tangrowth",
+              "level": 61,
+              "ability": "Regenerator",
+              "item": "Miracle Seed",
+              "itemKey": "miracleseed",
+              "moves": ["Giga Drain", "Thunderbolt", "AncientPower", "Double-Edge"],
+              "training": {
+                "easy": [0, 9, 7, 7, 9, 7, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [19, 24, 19, 19, 24, 19, 19, 104, 0, 0, 120, 0, 0],
+                "challenge": [19, 30, 29, 26, 30, 26, 26, 196, 0, 0, 224, 0, 0]
+              }
+            }
+          ]
+        }
+      ],
+      "pins": [
+        {
+          "k": "gift",
+          "map": "kanto_55",
+          "c": "★",
+          "x": 22.66,
+          "y": 28.91,
+          "ax": 22.66,
+          "ay": 28.91,
+          "l": "GB Sounds Gift (Celadon Condos 3F)"
+        },
+        {
+          "k": "interior",
+          "map": "kanto_55",
+          "c": "M",
+          "x": 27.34,
+          "y": 21.09,
+          "ax": 27.34,
+          "ay": 21.09,
+          "l": "Celadon Dept. Store"
+        },
+        {
+          "k": "interior",
+          "map": "kanto_55",
+          "c": "B",
+          "x": 53.91,
+          "y": 21.09,
+          "ax": 53.91,
+          "ay": 21.09,
+          "l": "Celadon Condos"
+        },
+        {
+          "k": "interior",
+          "map": "kanto_55",
+          "c": "P",
+          "x": 74.22,
+          "y": 21.09,
+          "ax": 74.22,
+          "ay": 21.09,
+          "l": "Pokémon Center"
+        },
+        {
+          "k": "interior",
+          "map": "kanto_55",
+          "c": "B",
+          "x": 53.91,
+          "y": 39.84,
+          "ax": 53.91,
+          "ay": 39.84,
+          "l": "Celadon Game Corner"
+        },
+        {
+          "k": "interior",
+          "map": "kanto_55",
+          "c": "G",
+          "x": 27.34,
+          "y": 66.41,
+          "ax": 27.34,
+          "ay": 66.41,
+          "l": "Celadon Gym",
+          "targetMap": "kanto_395"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_55",
+          "c": "←",
+          "x": 3.12,
+          "y": 50.78,
+          "ax": 3.12,
+          "ay": 50.78,
+          "l": "← Route 16 (East / Celadon)",
+          "th": "v3-kanto-area-route-16-east-celadon"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_55",
+          "c": "→",
+          "x": 97.5,
+          "y": 50.78,
+          "ax": 97.5,
+          "ay": 50.78,
+          "l": "→ Route 7",
+          "th": "v3-kanto-area-route-7"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_55",
+          "c": "↓",
+          "x": 50.78,
+          "y": 97.0,
+          "ax": 50.78,
+          "ay": 97.0,
+          "l": "↓ Vermilion City (Harbor)",
+          "th": "v3-kanto-area-vermilion-city-harbor"
+        },
+        {
+          "k": "trainer",
+          "map": "kanto_395",
+          "c": "T1",
+          "x": 81.41,
+          "y": 71.44,
+          "ax": 81.41,
+          "ay": 71.44,
+          "l": "Beauty Flora",
+          "tid": 1998
+        },
+        {
+          "k": "warp",
+          "map": "kanto_395",
+          "c": "↓",
+          "x": 45.23,
+          "y": 96.29,
+          "ax": 45.23,
+          "ay": 96.29,
+          "l": "↓ Celadon City",
+          "targetMap": "kanto_55"
+        }
+      ]
+    },
+    "Fuchsia City (Pond)": {
+      "layers": ["kanto_56", "kanto_480"],
+      "layerLabels": { "kanto_56": "Fuchsia City", "kanto_480": "Fuchsia Gym" },
+      "items": [],
+      "hidden": [],
+      "trainers": [
+        {
+          "tid": 1982,
+          "classId": 49,
+          "className": "Ace Trainer",
+          "name": "Sumi",
+          "minLv": 60,
+          "maxLv": 62,
+          "isDouble": false,
+          "isHealer": false,
+          "party": [
+            {
+              "species": "Arbok",
+              "level": 60,
+              "ability": "Intimidate",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Crunch", "Poison Jab", "Double-Edge", "Earthquake"],
+              "training": {
+                "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
+                "normal": [13, 19, 24, 19, 19, 19, 24, 0, 120, 0, 0, 0, 104],
+                "challenge": [13, 29, 30, 26, 26, 26, 30, 0, 224, 0, 0, 0, 196]
+              }
+            },
+            {
+              "species": "Venomoth",
+              "level": 61,
+              "ability": "Tinted Lens",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Psychic", "Bug Buzz", "Sludge Bomb", "BubbleBeam"],
+              "training": {
+                "easy": [0, 7, 7, 7, 9, 7, 9, 0, 0, 0, 0, 0, 0],
+                "normal": [10, 19, 19, 19, 24, 19, 24, 0, 0, 0, 120, 0, 104],
+                "challenge": [10, 29, 26, 26, 30, 26, 30, 0, 0, 0, 224, 0, 196]
+              }
+            },
+            {
+              "species": "Crobat",
+              "level": 62,
+              "ability": "Infiltrator",
+              "item": "Black Sludge",
+              "itemKey": "blacksludge",
+              "moves": ["Brave Bird", "Gunk Shot", "Earthquake", "Jump Kick"],
+              "training": {
+                "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
+                "normal": [13, 19, 24, 19, 19, 19, 24, 0, 120, 0, 0, 0, 104],
+                "challenge": [13, 29, 30, 26, 26, 26, 30, 0, 224, 0, 0, 0, 196]
+              }
+            }
+          ]
+        },
+        {
+          "tid": 1983,
+          "classId": 49,
+          "className": "Ace Trainer",
+          "name": "Jo",
+          "minLv": 60,
+          "maxLv": 62,
+          "isDouble": false,
+          "isHealer": false,
+          "party": [
+            {
+              "species": "Galarian Weezing",
+              "level": 60,
+              "ability": "Neutralizing Gas",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Strange Steam", "Sludge Bomb", "Heat Wave", "Psybeam"],
+              "training": {
+                "easy": [0, 9, 7, 7, 9, 7, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [15, 24, 19, 19, 24, 19, 19, 104, 0, 0, 120, 0, 0],
+                "challenge": [15, 30, 26, 26, 30, 29, 26, 196, 0, 0, 224, 0, 0]
+              }
+            },
+            {
+              "species": "Muk",
+              "level": 61,
+              "ability": "Poison Touch",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Gunk Shot", "Double-Edge", "Earthquake", "Jump Kick"],
+              "training": {
+                "easy": [0, 9, 9, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [3, 24, 24, 19, 19, 19, 19, 104, 120, 0, 0, 0, 0],
+                "challenge": [3, 30, 30, 29, 26, 26, 26, 196, 224, 0, 0, 0, 0]
+              }
+            },
+            {
+              "species": "Nidoking",
+              "level": 62,
+              "ability": "Sheer Force",
+              "item": "Black Sludge",
+              "itemKey": "blacksludge",
+              "moves": ["Gunk Shot", "Earthquake", "Double-Edge", "Megahorn"],
+              "training": {
+                "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
+                "normal": [13, 19, 24, 19, 19, 19, 24, 0, 120, 0, 0, 0, 104],
+                "challenge": [13, 29, 30, 26, 26, 26, 30, 0, 224, 0, 0, 0, 196]
+              }
+            }
+          ]
+        },
+        {
+          "tid": 1984,
+          "classId": 49,
+          "className": "Ace Trainer",
+          "name": "Yui",
+          "minLv": 60,
+          "maxLv": 62,
+          "isDouble": false,
+          "isHealer": false,
+          "party": [
+            {
+              "species": "Ariados",
+              "level": 60,
+              "ability": "Sniper",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Night Slash", "Megahorn", "Gunk Shot", "Earthquake"],
+              "training": {
+                "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
+                "normal": [13, 19, 24, 19, 19, 19, 24, 0, 120, 0, 0, 0, 104],
+                "challenge": [13, 29, 30, 26, 26, 26, 30, 0, 224, 0, 0, 0, 196]
+              }
+            },
+            {
+              "species": "Tentacruel",
+              "level": 61,
+              "ability": "Clear Body",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Hydro Pump", "Sludge Wave", "Hex", "Earthquake"],
+              "training": {
+                "easy": [0, 7, 7, 7, 9, 7, 9, 0, 0, 0, 0, 0, 0],
+                "normal": [11, 19, 19, 19, 24, 19, 24, 0, 0, 0, 120, 0, 104],
+                "challenge": [11, 26, 29, 26, 30, 26, 30, 0, 0, 0, 224, 0, 196]
+              }
+            },
+            {
+              "species": "Toxicroak",
+              "level": 62,
+              "ability": "Tough Claws",
+              "item": "Black Sludge",
+              "itemKey": "blacksludge",
+              "moves": ["Close Combat", "Gunk Shot", "Double-Edge", "Earthquake"],
+              "training": {
+                "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
+                "normal": [13, 19, 24, 19, 19, 19, 24, 0, 120, 0, 0, 0, 104],
+                "challenge": [13, 29, 30, 26, 26, 26, 30, 0, 224, 0, 0, 0, 196]
+              }
+            }
+          ]
+        },
+        {
+          "tid": 1985,
+          "classId": 49,
+          "className": "Ace Trainer",
+          "name": "Ren",
+          "minLv": 60,
+          "maxLv": 62,
+          "isDouble": false,
+          "isHealer": false,
+          "party": [
+            {
+              "species": "Victreebel",
+              "level": 60,
+              "ability": "Corrosion",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Gunk Shot", "Power Whip", "Earthquake", "Jump Kick"],
+              "training": {
+                "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
+                "normal": [3, 19, 24, 19, 19, 19, 24, 0, 120, 0, 0, 0, 104],
+                "challenge": [3, 29, 30, 26, 26, 26, 30, 0, 224, 0, 0, 0, 196]
+              }
+            },
+            {
+              "species": "Gengar",
+              "level": 61,
+              "ability": "Levitate",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Sludge Wave", "Shadow Ball", "Focus Blast", "Dark Pulse"],
+              "training": {
+                "easy": [0, 7, 7, 7, 9, 7, 9, 0, 0, 0, 0, 0, 0],
+                "normal": [10, 19, 19, 19, 24, 19, 24, 0, 0, 0, 120, 0, 104],
+                "challenge": [10, 29, 26, 26, 30, 26, 30, 0, 0, 0, 224, 0, 196]
+              }
+            },
+            {
+              "species": "Nidoqueen",
+              "level": 62,
+              "ability": "Sheer Force",
+              "item": "Black Sludge",
+              "itemKey": "blacksludge",
+              "moves": ["Sludge Wave", "Earth Power", "Ice Beam", "Superpower"],
+              "training": {
+                "easy": [0, 9, 7, 7, 9, 7, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [19, 24, 19, 19, 24, 19, 19, 104, 0, 0, 120, 0, 0],
+                "challenge": [19, 30, 29, 26, 30, 26, 26, 196, 0, 0, 224, 0, 0]
+              }
+            }
+          ]
+        }
+      ],
+      "pins": [
+        {
+          "k": "warp",
+          "map": "kanto_56",
+          "c": "→",
+          "x": 89.84,
+          "y": 60.16,
+          "ax": 89.84,
+          "ay": 60.16,
+          "l": "→ Route 15",
+          "th": "v3-kanto-area-route-15"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_56",
+          "c": "↓",
+          "x": 30.47,
+          "y": 96.09,
+          "ax": 30.47,
+          "ay": 96.09,
+          "l": "↓ Route 19 (Sea)",
+          "th": "v3-kanto-area-route-19-sea"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_56",
+          "c": "↓",
+          "x": 34.43,
+          "y": 96.09,
+          "ax": 32.03,
+          "ay": 96.09,
+          "l": "↓ Route 19 (Sea)",
+          "th": "v3-kanto-area-route-19-sea"
+        },
+        {
+          "k": "interior",
+          "map": "kanto_56",
+          "c": "M",
+          "x": 21.09,
+          "y": 50.78,
+          "ax": 21.09,
+          "ay": 50.78,
+          "l": "Poké Mart"
+        },
+        {
+          "k": "interior",
+          "map": "kanto_56",
+          "c": "B",
+          "x": 47.66,
+          "y": 30.47,
+          "ax": 47.66,
+          "ay": 30.47,
+          "l": "Pal Park Gate"
+        },
+        {
+          "k": "interior",
+          "map": "kanto_56",
+          "c": "G",
+          "x": 17.97,
+          "y": 86.72,
+          "ax": 17.97,
+          "ay": 86.72,
+          "l": "Fuchsia Gym",
+          "targetMap": "kanto_480"
+        },
+        {
+          "k": "interior",
+          "map": "kanto_56",
+          "c": "P",
+          "x": 39.84,
+          "y": 86.72,
+          "ax": 39.84,
+          "ay": 86.72,
+          "l": "Pokémon Center"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_56",
+          "c": "↑",
+          "x": 50.78,
+          "y": 3.12,
+          "ax": 50.78,
+          "ay": 3.12,
+          "l": "↑ Vermilion City (Harbor)",
+          "th": "v3-kanto-area-vermilion-city-harbor"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_56",
+          "c": "←",
+          "x": 3.12,
+          "y": 25.78,
+          "ax": 3.12,
+          "ay": 25.78,
+          "l": "← Route 17 (Cycling Road)",
+          "th": "v3-kanto-area-route-17-cycling-road"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_56",
+          "c": "←",
+          "x": 3.12,
+          "y": 75.78,
+          "ax": 3.12,
+          "ay": 75.78,
+          "l": "← Route 18",
+          "th": "v3-kanto-area-route-18"
+        },
+        {
+          "k": "trainer",
+          "map": "kanto_480",
+          "c": "T1",
+          "x": 83.17,
+          "y": 20.67,
+          "ax": 83.17,
+          "ay": 20.67,
+          "l": "Ace Trainer Sumi",
+          "tid": 1982
+        },
+        {
+          "k": "trainer",
+          "map": "kanto_480",
+          "c": "T2",
+          "x": 23.29,
+          "y": 39.63,
+          "ax": 23.29,
+          "ay": 39.63,
+          "l": "Ace Trainer Jo",
+          "tid": 1983
+        },
+        {
+          "k": "trainer",
+          "map": "kanto_480",
+          "c": "T3",
+          "x": 63.21,
+          "y": 43.42,
+          "ax": 63.21,
+          "ay": 43.42,
+          "l": "Ace Trainer Yui",
+          "tid": 1984
+        },
+        {
+          "k": "trainer",
+          "map": "kanto_480",
+          "c": "T4",
+          "x": 23.29,
+          "y": 69.96,
+          "ax": 23.29,
+          "ay": 69.96,
+          "l": "Ace Trainer Ren",
+          "tid": 1985
+        },
+        {
+          "k": "warp",
+          "map": "kanto_480",
+          "c": "↓",
+          "x": 49.9,
+          "y": 96.5,
+          "ax": 49.9,
+          "ay": 96.5,
+          "l": "↓ Fuchsia City",
+          "targetMap": "kanto_56"
+        }
+      ]
+    },
+    "Cinnabar Island (Waters)": {
+      "layers": ["kanto_57"],
+      "items": [],
+      "hidden": [],
+      "trainers": [],
+      "pins": [
+        {
+          "k": "static",
+          "map": "kanto_57",
+          "c": "★",
+          "x": 83.98,
+          "y": 81.84,
+          "ax": 83.98,
+          "ay": 81.84,
+          "l": "Moltres (Lv 70)"
+        },
+        {
+          "k": "interior",
+          "map": "kanto_57",
+          "c": "P",
+          "x": 87.11,
+          "y": 83.79,
+          "ax": 87.11,
+          "ay": 83.79,
+          "l": "Pokémon Center"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_57",
+          "c": "↑",
+          "x": 62.89,
+          "y": 3.0,
+          "ax": 62.89,
+          "ay": 3.0,
+          "l": "↑ Viridian City (Pond)",
+          "th": "v3-kanto-area-viridian-city-pond"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_57",
+          "c": "→",
+          "x": 35.4,
+          "y": 47.98,
+          "ax": 35.4,
+          "ay": 47.98,
+          "l": "→ Western Channel",
+          "th": "v3-kanto-area-western-channel"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_57",
+          "c": "→",
+          "x": 74.22,
+          "y": 12.7,
+          "ax": 74.22,
+          "ay": 12.7,
+          "l": "→ Route 1",
+          "th": "v3-kanto-area-route-1"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_57",
+          "c": "↑",
+          "x": 12.89,
+          "y": 13.28,
+          "ax": 12.89,
+          "ay": 13.28,
+          "l": "↑ Route 22",
+          "th": "v3-kanto-area-route-22"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_57",
+          "c": "↑",
+          "x": 71.22,
+          "y": 62.89,
+          "ax": 71.22,
+          "ay": 62.89,
+          "l": "↑ Route 21 (Sea)",
+          "th": "v3-kanto-area-route-21-sea"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_57",
+          "c": "→",
+          "x": 74.22,
+          "y": 31.45,
+          "ax": 74.22,
+          "ay": 31.45,
+          "l": "→ Pallet Town (Waters)",
+          "th": "v3-kanto-area-pallet-town-waters"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_57",
+          "c": "→",
+          "x": 97.5,
+          "y": 87.7,
+          "ax": 97.5,
+          "ay": 87.7,
+          "l": "→ Route 20 (Sea)",
+          "th": "v3-kanto-area-route-20-sea"
+        }
+      ],
+      "notes": ["Static Legendary: Moltres (Lv 70) awaits here after the true ending."]
+    },
+    "Pewter City": {
+      "layers": ["kanto_51", "kanto_473"],
+      "layerLabels": { "kanto_51": "City", "kanto_473": "Pewter Gym" },
+      "items": [],
+      "hidden": [],
+      "trainers": [
+        {
+          "tid": 1995,
+          "classId": 49,
+          "className": "Ace Trainer",
+          "name": "Petra",
+          "minLv": 59,
+          "maxLv": 61,
+          "isDouble": false,
+          "isHealer": false,
+          "party": [
+            {
+              "species": "Kabutops",
+              "level": 59,
+              "ability": "Sharpness",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Wave Crash", "Strength", "Double-Edge", "Earthquake"],
+              "training": {
+                "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
+                "normal": [13, 19, 24, 19, 19, 19, 24, 0, 120, 0, 0, 0, 104],
+                "challenge": [13, 29, 30, 26, 26, 26, 30, 0, 224, 0, 0, 0, 196]
+              }
+            },
+            {
+              "species": "Aerodactyl",
+              "level": 60,
+              "ability": "Rock Head",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Drill Peck", "Head Smash", "Double-Edge", "Earthquake"],
+              "training": {
+                "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
+                "normal": [13, 19, 24, 19, 19, 19, 24, 0, 120, 0, 0, 0, 104],
+                "challenge": [13, 29, 30, 26, 26, 26, 30, 0, 224, 0, 0, 0, 196]
+              }
+            },
+            {
+              "species": "Rhyperior",
+              "level": 61,
+              "ability": "Solid Rock",
+              "item": "Hard Stone",
+              "itemKey": "hardstone",
+              "moves": ["Earthquake", "Stone Edge", "Double-Edge", "Megahorn"],
+              "training": {
+                "easy": [0, 9, 9, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0],
+                "normal": [3, 24, 24, 19, 19, 19, 19, 104, 120, 0, 0, 0, 0],
+                "challenge": [3, 30, 30, 29, 26, 26, 26, 196, 224, 0, 0, 0, 0]
+              }
+            }
+          ]
+        }
+      ],
+      "pins": [
+        {
+          "k": "interior",
+          "map": "kanto_51",
+          "c": "B",
+          "x": 38.28,
+          "y": 22.66,
+          "ax": 38.28,
+          "ay": 22.66,
+          "l": "Pewter Museum"
+        },
+        {
+          "k": "interior",
+          "map": "kanto_51",
+          "c": "G",
+          "x": 36.72,
+          "y": 44.53,
+          "ax": 36.72,
+          "ay": 44.53,
+          "l": "Pewter Gym",
+          "targetMap": "kanto_473"
+        },
+        {
+          "k": "interior",
+          "map": "kanto_51",
+          "c": "M",
+          "x": 57.03,
+          "y": 52.34,
+          "ax": 57.03,
+          "ay": 52.34,
+          "l": "Poké Mart"
+        },
+        {
+          "k": "interior",
+          "map": "kanto_51",
+          "c": "P",
+          "x": 38.28,
+          "y": 66.41,
+          "ax": 38.28,
+          "ay": 66.41,
+          "l": "Pokémon Center"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_51",
+          "c": "↓",
+          "x": 25.78,
+          "y": 97.0,
+          "ax": 25.78,
+          "ay": 97.0,
+          "l": "↓ Route 2 (South / Diglett Exit)",
+          "th": "v3-kanto-area-route-2-south-diglett-exit"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_51",
+          "c": "→",
+          "x": 97.5,
+          "y": 75.78,
+          "ax": 97.5,
+          "ay": 75.78,
+          "l": "→ Route 3",
+          "th": "v3-kanto-area-route-3"
+        },
+        {
+          "k": "trainer",
+          "map": "kanto_473",
+          "c": "T1",
+          "x": 29.92,
+          "y": 72.15,
+          "ax": 29.92,
+          "ay": 72.15,
+          "l": "Ace Trainer Petra",
+          "tid": 1995
+        },
+        {
+          "k": "warp",
+          "map": "kanto_473",
+          "c": "↓",
+          "x": 34.53,
+          "y": 96.79,
+          "ax": 34.53,
+          "ay": 96.79,
+          "l": "↓ City",
+          "targetMap": "kanto_51"
+        }
+      ],
+      "notes": ["Visit Pewter Museum of Science (north) and Pewter Gym (Brock, Cap 67)."]
+    },
+    "Lavender Town": {
+      "layers": ["kanto_53"],
+      "items": [],
+      "hidden": [],
+      "trainers": [],
+      "pins": [
+        {
+          "k": "interior",
+          "map": "kanto_53",
+          "c": "P",
+          "x": 32.81,
+          "y": 32.81,
+          "ax": 32.81,
+          "ay": 32.81,
+          "l": "Pokémon Center"
+        },
+        {
+          "k": "interior",
+          "map": "kanto_53",
+          "c": "M",
+          "x": 14.06,
+          "y": 32.81,
+          "ax": 14.06,
+          "ay": 32.81,
+          "l": "Poké Mart"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_53",
+          "c": "↑",
+          "x": 51.56,
+          "y": 6.25,
+          "ax": 51.56,
+          "ay": 6.25,
+          "l": "↑ Route 10 (South / Rock Tunnel)",
+          "th": "v3-kanto-area-route-10-south-rock-tunnel"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_53",
+          "c": "↓",
+          "x": 51.56,
+          "y": 96.88,
+          "ax": 51.56,
+          "ay": 96.88,
+          "l": "↓ Route 12 (Silence Bridge)",
+          "th": "v3-kanto-area-route-12-silence-bridge"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_53",
+          "c": "←",
+          "x": 6.25,
+          "y": 51.56,
+          "ax": 6.25,
+          "ay": 51.56,
+          "l": "← Route 8",
+          "th": "v3-kanto-area-route-8"
+        }
+      ],
+      "notes": ["Links Rock Tunnel (north), Route 8 (west), and Silence Bridge / Route 12 (south)."]
+    },
+    "Saffron City": {
+      "layers": ["kanto_59", "kanto_410", "kanto_398", "kanto_402", "kanto_404"],
+      "layerLabels": {
+        "kanto_59": "City",
+        "kanto_410": "Saffron Gym",
+        "kanto_398": "Fighting Dojo",
+        "kanto_402": "Silph Co.",
+        "kanto_404": "Magnet Train"
+      },
+      "items": [],
+      "hidden": [],
+      "trainers": [
+        {
+          "tid": 1999,
+          "classId": 401,
+          "className": "Psychic",
+          "name": "Noor",
+          "minLv": 60,
+          "maxLv": 62,
+          "isDouble": false,
+          "isHealer": false,
+          "party": [
+            {
+              "species": "Galarian Rapidash",
+              "level": 60,
+              "ability": "Pixilate",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Play Rough", "Psycho Cut", "Flare Blitz", "Megahorn"],
+              "training": {
+                "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
+                "normal": [13, 19, 24, 19, 19, 19, 24, 0, 120, 0, 0, 0, 104],
+                "challenge": [13, 29, 30, 26, 26, 26, 30, 0, 224, 0, 0, 0, 196]
+              }
+            },
+            {
+              "species": "Espeon",
+              "level": 61,
+              "ability": "Magic Bounce",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Psychic", "Thunderbolt", "Power Gem", "Aura Sphere"],
+              "training": {
+                "easy": [0, 7, 7, 7, 9, 7, 9, 0, 0, 0, 0, 0, 0],
+                "normal": [10, 19, 19, 19, 24, 19, 24, 0, 0, 0, 120, 0, 104],
+                "challenge": [10, 29, 26, 26, 30, 26, 30, 0, 0, 0, 224, 0, 196]
+              }
+            },
+            {
+              "species": "Alakazam",
+              "level": 62,
+              "ability": "Magic Guard",
+              "item": "TwistedSpoon",
+              "itemKey": "twistedspoon",
+              "moves": ["Psystrike", "Focus Blast", "Energy Ball", "Hydro Pump"],
+              "training": {
+                "easy": [0, 7, 7, 7, 9, 7, 9, 0, 0, 0, 0, 0, 0],
+                "normal": [10, 19, 19, 19, 24, 19, 24, 0, 0, 0, 120, 0, 104],
+                "challenge": [10, 29, 26, 26, 30, 26, 30, 0, 0, 0, 224, 0, 196]
+              }
+            }
+          ]
+        },
+        {
+          "tid": 1994,
+          "classId": 414,
+          "className": "Black Belt",
+          "name": "Ken",
+          "minLv": 59,
+          "maxLv": 61,
+          "isDouble": false,
+          "isHealer": false,
+          "party": [
+            {
+              "species": "Hitmonlee",
+              "level": 59,
+              "ability": "Reckless",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Superpower", "Double-Edge", "Earthquake", "Blaze Kick"],
+              "training": {
+                "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
+                "normal": [13, 19, 24, 19, 19, 19, 24, 0, 120, 0, 0, 0, 104],
+                "challenge": [13, 29, 30, 26, 26, 26, 30, 0, 224, 0, 0, 0, 196]
+              }
+            },
+            {
+              "species": "Hitmonchan",
+              "level": 60,
+              "ability": "Iron Fist",
+              "item": "None",
+              "itemKey": "",
+              "moves": ["Superpower", "Double-Edge", "Earthquake", "Ice Punch"],
+              "training": {
+                "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
+                "normal": [13, 19, 24, 19, 19, 19, 24, 0, 120, 0, 0, 0, 104],
+                "challenge": [13, 29, 30, 26, 26, 26, 30, 0, 224, 0, 0, 0, 196]
+              }
+            },
+            {
+              "species": "Hitmontop",
+              "level": 61,
+              "ability": "Intimidate",
+              "item": "Black Belt",
+              "itemKey": "blackbelt",
+              "moves": ["Superpower", "Mega Kick", "Spin Out", "Earthquake"],
+              "training": {
+                "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
+                "normal": [3, 19, 24, 19, 19, 19, 24, 0, 120, 0, 0, 0, 104],
+                "challenge": [3, 29, 30, 26, 26, 26, 30, 0, 224, 0, 0, 0, 196]
+              }
+            }
+          ]
+        }
+      ],
+      "pins": [
+        {
+          "k": "warp",
+          "map": "kanto_59",
+          "c": "↓",
+          "x": 32.03,
+          "y": 96.09,
+          "ax": 32.03,
+          "ay": 96.09,
+          "l": "↓ Route 6",
+          "th": "v3-kanto-area-route-6"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_59",
+          "c": "→",
+          "x": 89.84,
+          "y": 75.78,
+          "ax": 89.84,
+          "ay": 75.78,
+          "l": "→ Route 8",
+          "th": "v3-kanto-area-route-8"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_59",
+          "c": "↑",
+          "x": 32.03,
+          "y": 8.59,
+          "ax": 32.03,
+          "ay": 8.59,
+          "l": "↑ Route 5",
+          "th": "v3-kanto-area-route-5"
+        },
+        {
+          "k": "interior",
+          "map": "kanto_59",
+          "c": "B",
+          "x": 16.41,
+          "y": 25.78,
+          "ax": 16.41,
+          "ay": 25.78,
+          "l": "Copycat's House"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_59",
+          "c": "→",
+          "x": 27.34,
+          "y": 41.41,
+          "ax": 27.34,
+          "ay": 41.41,
+          "l": "→ Magnet Train",
+          "targetMap": "kanto_404"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_59",
+          "c": "→",
+          "x": 44.53,
+          "y": 58.59,
+          "ax": 44.53,
+          "ay": 58.59,
+          "l": "→ Silph Co.",
+          "targetMap": "kanto_402"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_59",
+          "c": "↑",
+          "x": 64.84,
+          "y": 19.53,
+          "ax": 64.84,
+          "ay": 19.53,
+          "l": "↑ Fighting Dojo",
+          "targetMap": "kanto_398"
+        },
+        {
+          "k": "interior",
+          "map": "kanto_59",
+          "c": "G",
+          "x": 75.78,
+          "y": 19.53,
+          "ax": 75.78,
+          "ay": 19.53,
+          "l": "Saffron Gym",
+          "targetMap": "kanto_410"
+        },
+        {
+          "k": "interior",
+          "map": "kanto_59",
+          "c": "M",
+          "x": 60.16,
+          "y": 41.41,
+          "ax": 60.16,
+          "ay": 41.41,
+          "l": "Poké Mart"
+        },
+        {
+          "k": "interior",
+          "map": "kanto_59",
+          "c": "P",
+          "x": 22.66,
+          "y": 78.91,
+          "ax": 22.66,
+          "ay": 78.91,
+          "l": "Pokémon Center"
+        },
+        {
+          "k": "interior",
+          "map": "kanto_59",
+          "c": "B",
+          "x": 67.97,
+          "y": 78.91,
+          "ax": 67.97,
+          "ay": 78.91,
+          "l": "Mr. Psychic's House"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_59",
+          "c": "←",
+          "x": 2.5,
+          "y": 75.78,
+          "ax": 2.5,
+          "ay": 75.78,
+          "l": "← Route 7",
+          "th": "v3-kanto-area-route-7"
+        },
+        {
+          "k": "trainer",
+          "map": "kanto_410",
+          "c": "T1",
+          "x": 80.42,
+          "y": 21.57,
+          "ax": 80.42,
+          "ay": 21.57,
+          "l": "Psychic Noor",
+          "tid": 1999
+        },
+        {
+          "k": "warp",
+          "map": "kanto_410",
+          "c": "↓",
+          "x": 48.88,
+          "y": 96.82,
+          "ax": 48.88,
+          "ay": 96.82,
+          "l": "↓ City",
+          "targetMap": "kanto_59"
+        },
+        {
+          "k": "trainer",
+          "map": "kanto_398",
+          "c": "T2",
+          "x": 76.51,
+          "y": 39.03,
+          "ax": 76.51,
+          "ay": 39.03,
+          "l": "Black Belt Ken",
+          "tid": 1994
+        },
+        {
+          "k": "warp",
+          "map": "kanto_398",
+          "c": "↓",
+          "x": 49.9,
+          "y": 90.11,
+          "ax": 49.9,
+          "ay": 90.11,
+          "l": "↓ City",
+          "targetMap": "kanto_59"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_402",
+          "c": "↓",
+          "x": 45.97,
+          "y": 94.04,
+          "ax": 45.97,
+          "ay": 94.04,
+          "l": "↓ City",
+          "targetMap": "kanto_59"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_402",
+          "c": "↑",
+          "x": 13.99,
+          "y": 16.21,
+          "ax": 13.99,
+          "ay": 16.21,
+          "l": "↑ Elevator"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_404",
+          "c": "→",
+          "x": 71.33,
+          "y": 49.24,
+          "ax": 71.33,
+          "ay": 49.24,
+          "l": "Magnet Train to Goldenrod City"
+        },
+        {
+          "k": "warp",
+          "map": "kanto_404",
+          "c": "↓",
+          "x": 57.15,
+          "y": 89.53,
+          "ax": 57.15,
+          "ay": 89.53,
+          "l": "↓ City",
+          "targetMap": "kanto_59"
+        }
+      ],
+      "notes": [
+        "Home to Sabrina's Saffron Gym (Cap 67), Fighting Dojo, Silph Co. (Giovanni story climax), and the Magnet Train back to Goldenrod City."
+      ]
+    },
+    "Power Plant": {
+      "layers": ["kanto_467"],
+      "items": [],
+      "hidden": [],
+      "trainers": [],
+      "pins": [
+        {
+          "k": "warp",
+          "map": "kanto_467",
+          "c": "↓",
+          "x": 34.07,
+          "y": 95.66,
+          "ax": 34.07,
+          "ay": 95.66,
+          "l": "↓ Route 10 (North / Power Plant)",
+          "th": "v3-kanto-area-route-10-north-power-plant"
+        }
+      ],
+      "notes": ["Act III story hub (Proton & Hilbert reunion) and Route 10 riverside destination."]
+    },
+    "Oak's Lab": {
+      "layers": ["kanto_505"],
+      "items": [],
+      "hidden": [],
+      "trainers": [],
+      "pins": [
+        {
+          "k": "warp",
+          "map": "kanto_505",
+          "c": "↓",
+          "x": 53.82,
+          "y": 90.87,
+          "ax": 53.82,
+          "ay": 90.87,
+          "l": "↓ Pallet Town (Waters)",
+          "th": "v3-kanto-area-pallet-town-waters"
+        }
+      ],
+      "notes": ["Professor Oak's laboratory in southern Pallet Town."]
+    }
+  }
+}

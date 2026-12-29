@@ -35,17 +35,11 @@ describe('shared guide header', () => {
     expect(themeCss).toContain('height: 40px');
     expect(themeCss).toContain('height: calc(52px + env(safe-area-inset-top, 0px))');
 
-    // Row 1 publication masthead: Boundless VOL.II wordmark, mobile Ch. XX chip, centered Search, persistent tracker (no starter or difficulty picker in header)
+    // Row 1 publication masthead: Unwritten wordmark, mobile Ch. XX chip, centered Search, persistent tracker (no starter or difficulty picker in header)
     expect(topbarSvelte).toContain('masthead-wordmark');
-    expect(topbarSvelte).toContain('Boundless');
-    const editionSwitch = readFileSync(
-      resolve(import.meta.dirname, '../src/lib/components/layout/EditionSwitch.svelte'),
-      'utf8',
-    );
-    expect(topbarSvelte).toContain('<EditionSwitch');
-    expect(extrasSvelte).toContain('<EditionSwitch mobile');
-    expect(editionSwitch).toContain("'VOL.II'");
-    expect(editionSwitch).toContain("'VOL.III'");
+    expect(topbarSvelte).toContain('Unwritten');
+    expect(topbarSvelte).not.toContain('<EditionSwitch');
+    expect(extrasSvelte).not.toContain('<EditionSwitch');
     expect(topbarSvelte).toContain('id="tb-mob-ch-btn"');
     expect(topbarSvelte).not.toContain('id="tb-starter-dot"');
     expect(topbarSvelte).not.toContain('id="tb-diff-pill"');
@@ -102,17 +96,36 @@ describe('shared guide header', () => {
       'ch-13',
       'boss-red',
     ]);
-    for (const edition of ['vol2', 'vol3'] as const) {
-      expect(chapterPath(stops[0] ?? '', edition)).toBe('/');
-      for (const id of stops.slice(1)) {
-        expect(chapterPath(id, edition)).toBe('/guide/' + edition + '/' + id);
-      }
+    expect(chapterPath(stops[0] ?? '', 'unwritten')).toBe('/');
+    for (const id of stops.slice(1)) {
+      expect(chapterPath(id, 'unwritten')).toBe('/guide/unwritten/' + id);
     }
   });
 
-  test('chapter and zone index tab labels match chapter numbers instead of journey badge counts', () => {
+  test('chapter and zone index tab labels match chapter numbers with unique post-game chips', () => {
     const topbarSvelte = readFileSync(resolve(import.meta.dirname, '../src/components/Topbar.svelte'), 'utf8');
+    const postgameChipMap: Record<string, string> = {
+      'boss-shauntal': 'Unova E4',
+      'unova-backtracking': 'Unova Paths',
+      'ch-10': 'Unova II',
+      'v3-ch-9': 'Unova I',
+      'ch-13': 'Indigo',
+      'boss-red': 'Mt. Silver',
+      'v3-kanto-1': 'K-01',
+      'v3-kanto-4': 'K-04',
+      'v3-sinnoh-1': 'S-01',
+      'v3-sinnoh-10': 'S-10',
+    };
+    const seenChips = new Set<string>();
     for (const id of Object.keys(chapterNames)) {
+      const chip = chapterChip(id, true);
+      if (id !== 'ch-11' && id !== 'ch-12') {
+        expect(seenChips.has(chip)).toBe(false);
+        seenChips.add(chip);
+      }
+      if (postgameChipMap[id]) {
+        expect(chip).toBe(postgameChipMap[id]);
+      }
       const number = id.match(/(?:ch|a3)-(\d+)$/u)?.[1];
       if (!number) {
         continue;
@@ -120,12 +133,16 @@ describe('shared guide header', () => {
       const act = id.startsWith('v3-ch-') ? 'I' : id.startsWith('v3-a3-') || Number(number) >= 11 ? 'III' : 'II';
       const label = number.padStart(2, '0');
       const postgame = id === 'ch-10' || id === 'v3-ch-9' || id === 'ch-13';
-      expect(chapterChip(id, true)).toBe(postgame ? 'Post Game' : act + '-' + label);
+      expect(chip).toBe(postgame ? (postgameChipMap[id] ?? '') : act + '-' + label);
       expect(chapterChip(id, false)).toBe('Ch. ' + label);
       expect(chapterCaption(id, true, 'Cap Lv 30')).toBe(
         (postgame ? 'Post Game' : 'Act ' + act) + ' · Ch. ' + label + ' · ' + chapterName(id, true) + ' (Cap 30)',
       );
     }
+    expect(chapterCaption('v3-kanto-1', true, 'Cap 67')).toBe('Kanto · Ch. 01 · Pallet, Pewter & Cerulean (Cap 67)');
+    expect(chapterCaption('v3-sinnoh-9', true, 'Cap 50–62')).toBe(
+      'Sinnoh · Ch. 09 · Volkner & Sinnoh Pokémon League (Cap 50–62)',
+    );
     expect(chapterCaption('boss-red', true, 'Lv 95')).toBe('Post Game · Mt. Silver & Red (Lv 95)');
     expect(chapterCaption('boss-shauntal', true, 'Cap 67')).toBe('Post Game · Victory Road & the League (Cap 67)');
     expect(chapterCaption('ch-5', false, 'Cap 35')).toBe('Ch. 05 · Driftveil & Clay (Cap 35)');

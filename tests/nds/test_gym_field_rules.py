@@ -1,4 +1,4 @@
-"""Host tests for shared/gym_field_rules.h and C-vs-JSON parity across Vol. II & Vol. III."""
+"""Host tests for shared/gym_field_rules.h and C-vs-JSON parity across Vol. II & Unwritten."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.vol2.gym_fields import (
+from tools.unwritten.gym_fields import (
     FIELD_BY_SLUG,
     GFR_MSG_BASE,
     GYM_FIELDS,
@@ -36,15 +36,15 @@ class TestGymFieldRules(unittest.TestCase):
     def test_native_rules_vol2_mode(self) -> None:
         self._run_native([])
 
-    def test_native_rules_vol3_mode(self) -> None:
-        self._run_native(['-DGFR_INCLUDE_VOL3=1'])
+    def test_native_rules_unwritten_mode(self) -> None:
+        self._run_native(['-DGFR_INCLUDE_UNWRITTEN=1'])
 
-    def test_c_tables_match_vol2_and_vol3_json(self) -> None:
+    def test_c_tables_match_vol2_and_unwritten_json(self) -> None:
         v2_c, v3_c = parse_c_gym_field_tables()
 
         v2_json: dict[int, str] = {}
         for fn in ('trainers_unova.json', 'trainers_johto.json'):
-            data = json.loads((ROOT / 'data' / 'vol2' / fn).read_text(encoding='utf-8'))
+            data = json.loads((ROOT / 'data' / 'unwritten' / 'base' / fn).read_text(encoding='utf-8'))
             for tr in data['trainers']:
                 if 'field_effect' in tr:
                     self.assertIn(tr['field_effect'], FIELD_BY_SLUG)
@@ -52,12 +52,12 @@ class TestGymFieldRules(unittest.TestCase):
         self.assertEqual(v2_c, v2_json)
 
         v3_json: dict[int, str] = {}
-        j_opt = json.loads((ROOT / 'data' / 'vol3' / 'johto_option_a_trainers.json').read_text(encoding='utf-8'))
+        j_opt = json.loads((ROOT / 'data' / 'unwritten' / 'johto_option_a_trainers.json').read_text(encoding='utf-8'))
         for b in j_opt['story_bosses']:
             if 'field_effect' in b:
                 self.assertIn(b['field_effect'], FIELD_BY_SLUG)
                 v3_json[int(b['id'])] = b['field_effect']
-        bw1 = json.loads((ROOT / 'data' / 'vol3' / 'bw1_trainers.json').read_text(encoding='utf-8'))
+        bw1 = json.loads((ROOT / 'data' / 'unwritten' / 'bw1_trainers.json').read_text(encoding='utf-8'))
         for b in bw1['boss_overrides']:
             if 'field_effect' in b:
                 self.assertIn(b['field_effect'], FIELD_BY_SLUG)

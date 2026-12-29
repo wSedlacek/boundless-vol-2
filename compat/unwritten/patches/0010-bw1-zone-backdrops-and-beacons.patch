@@ -1,0 +1,339 @@
+diff --git a/include/battle/view/view_field.h b/include/battle/view/view_field.h
+index 32d505864b..f3baba8679 100644
+--- a/include/battle/view/view_field.h
++++ b/include/battle/view/view_field.h
+@@ -10,7 +10,7 @@
+ 
+ // studioMode is BTL_STUDIO_MODE_*, which picks Pokéstar Studios' fields; fieldParam, from the studio's rules, is a
+ // playback's field, the field in the low byte and its variant in the high one
+-BattleViewField *BattleViewField_Create(BOOL unused, u8 fieldId, u8 variant, HeapID heapId, u32 studioMode,
++BattleViewField *BattleViewField_Create(BOOL unused, u16 fieldId, u8 variant, HeapID heapId, u32 studioMode,
+                                         s32 fieldParam, BOOL alternateFieldVariant);
+ void BattleViewField_Reload(BattleViewField *field, s32 fieldParam);
+ void BattleViewField_Delete(BattleViewField *field);
+diff --git a/include/system/battle/battle_setup.h b/include/system/battle/battle_setup.h
+index 33c839cd32..ccc70ee905 100644
+--- a/include/system/battle/battle_setup.h
++++ b/include/system/battle/battle_setup.h
+@@ -19,6 +19,9 @@ typedef struct {
+     u16 zoneId;
+     u8 hour;
+     u8 minute;
++    u8 standingTerrain; // before fishing and trainer overrides, in the original padding
++    u8 onBridge : 1;
++    u8 regionalBackdrop : 1;
+ } BattleFieldEnv;
+ 
+ // The party slot of none, past a party's six slots
+diff --git a/include/system/game/game_field_event.h b/include/system/game/game_field_event.h
+index d7da650b75..dc90275372 100644
+--- a/include/system/game/game_field_event.h
++++ b/include/system/game/game_field_event.h
+@@ -17,6 +17,9 @@ struct BattleFieldStatus {
+     u16 zoneId;
+     u8 hour;
+     u8 minute;
++    u8 standingTerrain; // before fishing and trainer overrides, in the original padding
++    u8 onBridge : 1;
++    u8 regionalBackdrop : 1;
+ };
+ 
+ void SaveBattleFieldStatus(BattleFieldStatus *status, GameData *gameData, Field *field);
+diff --git a/port/game/src/bb2_collection.c b/port/game/src/bb2_collection.c
+index e431f9fc64..60243801ee 100644
+--- a/port/game/src/bb2_collection.c
++++ b/port/game/src/bb2_collection.c
+@@ -28,6 +28,7 @@
+ #include "system/save_data/save_data_trainer_data.h"
+ #include "system/sound/sound_system.h"
+ #include "nitro_port_options.h"
++#include "unwritten_campaign.h"
+ 
+ #include <string.h>
+ 
+@@ -707,6 +708,7 @@ void bb2_battle_resolve_def_3d_bg(const void *bgTableBytes, u32 tableSize,
+     u8 fieldId = *ioFieldId;
+     u8 fieldSeason = *ioFieldSeason;
+     u8 stageId = *ioStageId;
++    zoneId = unwritten_bb2_battle_bg_zone(zoneId);
+ 
+     /* Definitive special-zone defaults (OV 168 @ 0x021DF03E..0x021DF066) */
+     s32 z = (s32)zoneId - 0xFF;
+diff --git a/port/game/src/bb2_pml.c b/port/game/src/bb2_pml.c
+index 969d375cb1..15b8f202f8 100644
+--- a/port/game/src/bb2_pml.c
++++ b/port/game/src/bb2_pml.c
+@@ -2,6 +2,7 @@
+ #include "unwritten_bw1_offsets.h"
+ #include "bb2_compat.h"
+ #include "bb2_ext_save.h"
++#include "unwritten_campaign.h"
+ 
+ #include <stddef.h>
+ 
+@@ -600,6 +601,7 @@ int16_t bb2_bgm_seq_to_stream(uint32_t seq_no)
+ 
+ uint16_t bb2_beacon_remap_zone(uint16_t zone_id)
+ {
++    zone_id = (uint16_t)unwritten_bb2_equivalent_zone(zone_id);
+     if (zone_id <= 614u) {
+         return zone_id;
+     }
+diff --git a/src/battle/view/view_field.c b/src/battle/view/view_field.c
+index 3ca250fb6a..38c2ddf540 100644
+--- a/src/battle/view/view_field.c
++++ b/src/battle/view/view_field.c
+@@ -66,7 +66,7 @@ static void BattleViewField_FreeResources(BattleViewField *field);
+ // others 3 more
+ static const u8 FIELD_PARAM_VARIANTS[] = { 0, 4, 5, 6, 7 };
+ 
+-BattleViewField *BattleViewField_Create(BOOL unused, u8 fieldId, u8 variant, HeapID heapId, u32 studioMode,
++BattleViewField *BattleViewField_Create(BOOL unused, u16 fieldId, u8 variant, HeapID heapId, u32 studioMode,
+                                         s32 fieldParam, BOOL alternateFieldVariant) {
+     BattleViewField *field;
+     BattleViewFieldResourceIds *table;
+diff --git a/src/field/encounter/encounter.c b/src/field/encounter/encounter.c
+index 036dc7d76c..a67282731f 100644
+--- a/src/field/encounter/encounter.c
++++ b/src/field/encounter/encounter.c
+@@ -34,6 +34,7 @@
+ #include "bb2_ow_encounters.h"
+ #include "bb2_collection.h"
+ #include "bb2_dexnav.h"
++#include "unwritten_campaign.h"
+ 
+ static int FieldEncounter_DecideTypeByTerrain(u32 tileType, u32 mode);
+ static const EncounterRateConfig *EncounterSystem_GetEncounterRateConfig(EncounterSystem *system, int encounterType);
+@@ -296,14 +297,20 @@ void SaveBattleFieldStatus(BattleFieldStatus *status, GameData *gameData, Field
+     RTCTime time;
+ 
+     status->bgId = GetZoneBattleBGID(zoneId);
+-    status->terrain = GetTileEncounterType(GetTileClass(FieldPlayer_GetTileTypeUnder(player)));
++    u16 tileClass = GetTileClass(FieldPlayer_GetTileTypeUnder(player));
++    status->terrain = GetTileEncounterType(tileClass);
++    status->standingTerrain = status->terrain;
++    status->onBridge = tileClass == TILE_CLASS_BRIDGE;
++    status->regionalBackdrop = FALSE;
+     status->zoneId = zoneId;
+     RTC_GetCachedTime(&time);
+     status->hour = time.hour;
+     status->minute = time.minute;
+     status->weather = ConvFieldWeatherToBattle(field);
+     status->season = GameData_GetSeason(gameData);
+-    bb2_battle_apply_3d_bg(status, gameData, zoneId);
++    u16 bgZoneId = unwritten_bb2_battle_bg_zone(zoneId);
++    /* Act I borrows the Black 2 zone's backdrop but not its position-based variants. */
++    bb2_battle_apply_3d_bg(status, bgZoneId == zoneId ? gameData : NULL, bgZoneId);
+ }
+ 
+ static int FieldEncounter_DecideTypeByTerrain(u32 tileType, u32 mode) {
+@@ -378,6 +385,7 @@ static void FieldEncounter_SetupNormal(EncounterSystem *system, EncounterManager
+         PokemonParty_AddPkm(party, pkm);
+     }
+     SaveBattleFieldStatus(&status, system->gameData, system->field);
++    status.regionalBackdrop = manager->encounterType != ENCTYPE_NONE;
+     if (manager->pairActive) {
+         BattleSetup_SetWildMulti(setup, system->gameData, party, GetNowFollowerAllyTrainerID(system->gameData), &status,
+                                  heapId);
+@@ -430,11 +438,13 @@ void BattleSetup_SetTrainerLocal(EncounterSystem *encounterSystem, BattleSetup *
+     BattleSetup_Reset(setup);
+     SaveBattleFieldStatus(&status, encounterSystem->gameData, encounterSystem->field);
+     terrain = GetTrainerClassBattlePedestal(TrainerData_GetParam(trainerId, TRAINER_PARAM_CLASS));
++    u32 originalBG = status.bgId;
+     if (terrain != TRAINER_PEDESTAL_NONE) {
+         status.terrain = terrain;
+     }
+     status.bgId = CheckOverridenTrainerBattleBG(TrainerData_GetParam(trainerId, TRAINER_PARAM_CLASS), status.bgId);
+     bb2_battle_apply_trainer_bg(&status, trainerId);
++    status.regionalBackdrop = status.bgId == originalBG && terrain == TRAINER_PEDESTAL_NONE;
+     switch (style) {
+     case BTL_STYLE_DOUBLE:
+         if (partnerId) {
+diff --git a/src/field/map/map_chunk_wb.c b/src/field/map/map_chunk_wb.c
+index 4ff2166ab9..d728ef9557 100644
+--- a/src/field/map/map_chunk_wb.c
++++ b/src/field/map/map_chunk_wb.c
+@@ -1,4 +1,5 @@
+ #include "types.h"
++#include "bb2_ext_save.h"
+ #include "field/map/map_attribute.h"
+ #include "field/map/map_build_model.h"
+ #include "field/map/map_g3d_map.h"
+@@ -19,6 +20,39 @@ typedef struct {
+     u32 endOffset;
+ } WBChunkFile;
+ 
++// Canalave stores a flag and endpoint for the last N props after its 32x32 terrain.
++static void ResolveCanalavePlatforms(WBChunkFile *file, FieldChunkProps *props) {
++    const u32 gridSize = 4 + 32 * 32 * 8;
++    u32 size = file->propsOffset - file->terrainOffset;
++    if (size < gridSize + 8 || size > gridSize + 8 + 24 * 4) {
++        return;
++    }
++    u8 *grid = (u8 *)file + file->terrainOffset;
++    const u32 *extra = (const u32 *)(grid + gridSize);
++    // The Quick Tram is the last prop on each east platform. Only its current stop is visible.
++    if (size == gridSize + 8 && extra[0] == 0x4D415254u && props->count) {
++        const u16 *stop = bb2_event_work_get_work_ptr(0x50B3);
++        u16 current = stop && *stop <= 2 ? *stop : 0;
++        if (extra[1] != current) props->count--;
++        return;
++    }
++    if (extra[0] != 0x5446494Cu || extra[1] != (size - gridSize - 8) / 4 || extra[1] > props->count) {
++        return;
++    }
++    FieldPropSourceInfo *infos = (FieldPropSourceInfo *)(props + 1);
++    u32 base = props->count - extra[1];
++    for (u32 i = extra[1]; i > 0; i--) {
++        u32 record = extra[1 + i];
++        u16 flag = (u16)record;
++        u8 *byte = bb2_event_work_get_flag_byte(flag);
++        if (byte != NULL && ((*byte >> (flag & 7)) & 1u) != (record >> 31)) {
++            u32 tile = (record >> 16) & 1023u;
++            *(u32 *)(grid + 8 + tile * 8) = 0x00810001;
++            infos[base + i - 1] = infos[--props->count];
++        }
++    }
++}
++
+ // Loads the chunk a step at a time: reads the file, then binds its model, places its props and starts its texture
+ // animation. Returns FALSE once the chunk is loaded
+ BOOL FieldChunkAccessor_WB_Update(FieldChunk *chunk, FieldChunkContext *context) {
+@@ -53,6 +87,7 @@ BOOL FieldChunkAccessor_WB_Update(FieldChunk *chunk, FieldChunkContext *context)
+         if (file->propsOffset != file->endOffset) {
+             FieldChunkProps *props = (FieldChunkProps *)((u8 *)container + file->propsOffset);
+ 
++            ResolveCanalavePlatforms(file, props);
+             FieldPropSystem_InstantiateProps(FieldChunkContext_GetPropSystem(context), chunk,
+                                              (const FieldPropSourceInfo *)(props + 1), props->count);
+         }
+diff --git a/src/move_effect/move_effect_battle_view_effect.c b/src/move_effect/move_effect_battle_view_effect.c
+index 00276d0c09..cb54d68ae8 100644
+--- a/src/move_effect/move_effect_battle_view_effect.c
++++ b/src/move_effect/move_effect_battle_view_effect.c
+@@ -35,7 +35,7 @@
+ #include "gfl/task/task_tcb.h"
+ #include "move_effect/move_effect_battle_view_effect_vm.h"
+ #include "unwritten_save_timeskip.h"
+-#include "unwritten_bw1_offsets.h"
++#include "unwritten_battle_backgrounds.h"
+ #include "system/player/player_my_status.h"
+ #include "nitro/fx.h"
+ #include "nitro/gx.h"
+@@ -328,34 +328,85 @@ void BattleViewEffect_Init(BattleViewEffectSetup *setup, Font *font, HeapID heap
+     }
+ 
+     u32 bgTableId = bb2_battle_bg_table_id();
++    enum { SINNOH_SCENE_STRIDE = 12 };
++    const BattleFieldEnv *env = &setup->fieldEnv;
++    u32 sinnohZone = (u32)env->zoneId - UNWRITTEN_SINNOH_ZONE_BASE;
++    u32 bgType = env->bgType;
++    u32 regionalScene = 0;
++    BOOL reforged = FALSE;
++    if (sinnohZone >= UNWRITTEN_SINNOH_ZONE_COUNT && env->regionalBackdrop && !env->onBridge) {
++        regionalScene = unwritten_regional_scene(env->zoneId, env->standingTerrain, env->season);
++    }
++    if ((sinnohZone < UNWRITTEN_SINNOH_ZONE_COUNT || regionalScene) && setup->studioMode == BTL_STUDIO_MODE_NONE) {
++        u32 last = GFL_ArcSystemGetDataMax(ARCID_BATTLE_BG_DATA) - 1;
++        if ((last == 3u || last == 5u) &&
++            GFL_ArcSystemGetDataLength(ARCID_BATTLE_BG_DATA, last) == 163u * sizeof(*bgData) + UNWRITTEN_SINNOH_ZONE_COUNT * SINNOH_SCENE_STRIDE) {
++            bgTableId = last;
++            reforged = TRUE;
++        }
++    }
+     u32 bgTableLen = GFL_ArcSystemGetDataLength(ARCID_BATTLE_BG_DATA, bgTableId);
+     bgData = GFL_ArcSystemReadHeapNew(ARCID_BATTLE_BG_DATA, bgTableId, HEAPID_TAIL(sBattleViewEffect->heapId));
++    u32 ground = setup->fieldEnv.terrain;
++    if (reforged) {
++        u32 phase = env->hour < 6 || env->hour >= 20 ? 2 : env->hour >= 17 ? 1 : 0;
++        BOOL fishing = setup->mainModule && BattleSetup_IsBattleType(setup->mainModule, BATTLE_SETUP_FLAG_FISHING);
++        u32 terrain = env->standingTerrain;
++        if (regionalScene) {
++            bgType = regionalScene;
++        } else {
++            const u8 *scene = (const u8 *)&bgData[163] + sinnohZone * SINNOH_SCENE_STRIDE;
++            if (terrain == 4 || terrain > 10) terrain = scene[11];
++            bgType = scene[terrain];
++        }
++        ground = fishing ? 6 : terrain;
++        if ((bgType >= 71 && bgType < 150 && bgType != 80) || bgType == 157) {
++            bgType += phase;
++        }
++        if (bgType >= 157 && setup->mainModule &&
++            GetClientTrainerID(setup->mainModule, 1) != UNWRITTEN_SINNOH_TRAINER_BASE + 317u - 1u) {
++            bgType += 3; // Maylene battles in the ring, the trainers on the floor.
++        }
++        if (env->onBridge && sinnohZone != 33 && sinnohZone != 350 && bgType != 80 && bgType < 150) {
++            bgType = sinnohZone == 406 ? 120 + phase : 2;
++            if (!fishing) ground = 4;
++        }
++        if (!fishing && bgType >= 147 && bgType <= 149) ground = 9;
++        if (bgType == 80 || bgType == 150 || bgType == 151) ground = ground == 6 ? 6 : 10;
++        if (bgType >= 27 && (bgType < 71 || bgType >= 152)) ground = 4;
++    }
+     season = 0;
+-    if (bgData[setup->fieldEnv.bgType].seasonal != 0) {
++    if (bgData[bgType].seasonal != 0) {
+         season = setup->fieldEnv.season;
+     }
+-    u8 stageId = bgData[setup->fieldEnv.bgType].stageIds[setup->fieldEnv.terrain];
+-    u8 fieldId = bgData[setup->fieldEnv.bgType].fieldIds[setup->fieldEnv.terrain];
++    if (reforged && bgData[bgType].fieldIds[ground] == 255) ground = 4;
++    u8 stageId = bgData[bgType].stageIds[ground];
++    u8 fieldId = bgData[bgType].fieldIds[ground];
+     u8 fieldSeason = season;
+-    if (bgTableId != 0u) {
++    if (!reforged && bgTableId != 0u) {
+         bb2_battle_resolve_def_3d_bg(bgData, bgTableLen, setup->mainModule, setup->battleStyle, setup->battleType,
+                                       setup->fieldEnv.bgType, setup->fieldEnv.terrain, setup->fieldEnv.zoneId,
+                                       setup->fieldEnv.season, setup->studioMode, &fieldId, &fieldSeason, &stageId);
+     }
++    // Keep the on-disk byte IDs intact. Definitive and Reforged together exceed 256 fields.
++    u16 viewField = fieldId;
++    if (reforged) {
++        viewField += GFL_ArcSystemGetDataLength(ARCID_BATTLE_BG_DATA, 1) / 64u - 188u;
++    }
+     sBattleViewEffect->stage =
+         BattleViewStage_Create(setup->battleStyle, stageId,
+                                season, heapId, setup->studioMode);
+     if (sBattleViewEffect->setup.mainModule != NULL) {
+         sBattleViewEffect->field = BattleViewField_Create(
+             BattleSetup_IsBattleType(sBattleViewEffect->setup.mainModule, BATTLE_SETUP_FLAG_MESSAGE_IDLE_EFFECTS),
+-            fieldId, fieldSeason, heapId, setup->studioMode,
++            viewField, fieldSeason, heapId, setup->studioMode,
+             setup->studioField, setup->alternateFieldVariant);
+     } else {
+         sBattleViewEffect->field =
+-            BattleViewField_Create(FALSE, fieldId, fieldSeason,
++            BattleViewField_Create(FALSE, viewField, fieldSeason,
+                                    heapId, setup->studioMode, setup->studioField, setup->alternateFieldVariant);
+     }
+-    if (bgData[setup->fieldEnv.bgType].light) {
++    if (bgData[bgType].light) {
+         Light light;
+         BattleViewEffectLightColors colors;
+ 
+diff --git a/src/system/battle/battle_setup.c b/src/system/battle/battle_setup.c
+index 3156e2137d..3f6ac7e0e2 100644
+--- a/src/system/battle/battle_setup.c
++++ b/src/system/battle/battle_setup.c
+@@ -133,6 +133,9 @@ void ResetBattleFieldStatus(BattleFieldStatus *status) {
+     status->zoneId = 0;
+     status->hour = 0;
+     status->minute = 0;
++    status->standingTerrain = 0;
++    status->onBridge = FALSE;
++    status->regionalBackdrop = FALSE;
+     status->season = 0;
+ }
+ 
+@@ -144,6 +147,9 @@ static void BattleFieldEnv_Init(BattleFieldEnv *env) {
+     env->zoneId = 0;
+     env->hour = 10;
+     env->minute = 0;
++    env->standingTerrain = 0;
++    env->onBridge = FALSE;
++    env->regionalBackdrop = FALSE;
+ }
+ 
+ BattleSetupTrainer *TrainerBattleSetup_Create(HeapID heapId) {

@@ -37,7 +37,7 @@ from research.scripts.ingest_nds_roms import (
     safe_get,
 )
 from research.scripts.init_db import DEFAULT_DB_PATH, init_db
-from tools.vol2.vol2_lib import norm_key
+from tools.unwritten.base_lib import norm_key
 
 ROOT = Path(__file__).resolve().parents[2]
 POKEAPI_DIR = ROOT / 'research' / 'sources' / 'pokeapi'

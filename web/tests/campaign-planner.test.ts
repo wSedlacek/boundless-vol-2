@@ -1,4 +1,4 @@
-import { getVol3SpeciesMeta, displaySpeciesName, VOL3_JOHTO_ROUTES } from '../src/lib/vol3-walkthrough';
+import { getUnwrittenSpeciesMeta, displaySpeciesName, UNWRITTEN_JOHTO_ROUTES } from '../src/lib/unwritten-walkthrough';
 import { campaignStory } from '../src/lib/campaign-milestones';
 import { plannerGyms, plannerGymIndex } from '../src/lib/planner-gyms';
 import { LEVEL_CAP_ROWS, capFor } from '../src/lib/level-caps-data';
@@ -52,7 +52,7 @@ test('inherited rewards survive name collisions and track individual wins', () =
 });
 
 test('trilogy encounter plans split the two Unova journeys and follow the selected starter', () => {
-  const gyms = plannerGyms('vol3', 'snivy');
+  const gyms = plannerGyms('unwritten', 'snivy');
   expect(gyms).toHaveLength(24);
   expect(gyms.slice(0, 8).every((g) => g.answers.length > 0 && g.anchor && g.reward)).toBe(true);
   expect(gyms[0]!.answers.filter((a) => a.method.startsWith('Gift')).map((a) => a.species)).toEqual(['Panpour']);
@@ -74,19 +74,19 @@ test('trilogy encounter plans split the two Unova journeys and follow the select
   expect(gyms[16]!.name).toBe('III · Morty');
   expect(gyms[16]!.answers.some((a) => a.method === 'Surf')).toBe(false);
   // Rosa starts Act III with a new team, so Unova catches cannot answer a Johto leader.
-  const johto = new Set(VOL3_JOHTO_ROUTES.map((route) => route.name.replace(/ \(.*$/, '')));
+  const johto = new Set(UNWRITTEN_JOHTO_ROUTES.map((route) => route.name.replace(/ \(.*$/, '')));
   for (const area of gyms.slice(16).flatMap((g) => g.answers.map((a) => a.area))) {
     expect([...johto].some((name) => name.startsWith(area))).toBe(true);
   }
   expect(gyms[11]!.seasons[0]!['Route 4']).toBeCloseTo(0.09);
-  expect(plannerGyms('vol2', 'none')).toEqual(campaign.gyms);
-  expect(plannerGymIndex('vol3', 0)).toBe(0);
-  expect(plannerGymIndex('vol3', 10)).toBe(8);
-  expect(plannerGymIndex('vol3', 19)).toBe(16);
-  expect(plannerGymIndex('vol3', 20)).toBe(16);
-  expect(plannerGymIndex('vol3', 27)).toBe(23);
-  expect(plannerGymIndex('vol3', -1)).toBe(23);
-  expect(plannerGymIndex('vol2', 11)).toBe(9);
+  expect(plannerGyms('unwritten', 'none').length).toBe(24);
+  expect(plannerGymIndex('unwritten', 0)).toBe(0);
+  expect(plannerGymIndex('unwritten', 10)).toBe(8);
+  expect(plannerGymIndex('unwritten', 19)).toBe(16);
+  expect(plannerGymIndex('unwritten', 20)).toBe(16);
+  expect(plannerGymIndex('unwritten', 27)).toBe(23);
+  expect(plannerGymIndex('unwritten', -1)).toBe(23);
+  expect(plannerGymIndex('unwritten', 11)).toBe(9);
   for (const gym of gyms) {
     expect(gym.seasons).toHaveLength(4);
     for (const rolls of gym.seasons) {
@@ -106,23 +106,23 @@ test('story objectives run all three acts back-to-back before unified postgame',
     rematchComplete: false,
   };
   const before = { era: 'bw1', bw1Completed: false } as const;
-  expect(next(campaignStory(ctx, 'vol2', [], null, {}))).toBe('ch-1');
-  expect(next(campaignStory(ctx, 'vol3', [], null, {}))).toBe('v3-ch-1');
-  expect(next(campaignStory(ctx, 'vol3', [{ earned: true }], before, {}))).toBe('v3-ch-2');
+  expect(next(campaignStory(ctx, 'unwritten', [], null, {}))).toBe('v3-ch-1');
+  expect(next(campaignStory(ctx, 'unwritten', [], null, {}))).toBe('v3-ch-1');
+  expect(next(campaignStory(ctx, 'unwritten', [{ earned: true }], before, {}))).toBe('v3-ch-2');
   expect(
     next(
       campaignStory(
         ctx,
-        'vol3',
+        'unwritten',
         Array.from({ length: 8 }, () => ({ earned: true })),
         before,
         {},
       ),
     ),
   ).toBe('v3-ch-8');
-  expect(next(campaignStory(ctx, 'vol3', [], before, { 'boss:bw1_climax_ghetsis': true }))).toBe('ch-1');
-  expect(next(campaignStory(ctx, 'vol3', [], { era: 'bw2', bw1Completed: true }, {}))).toBe('ch-1');
-  const postAct2 = campaignStory(ctx, 'vol3', [], { era: 'bw2', bw1Completed: true, irisCleared: true }, {});
+  expect(next(campaignStory(ctx, 'unwritten', [], before, { 'boss:bw1_climax_ghetsis': true }))).toBe('ch-1');
+  expect(next(campaignStory(ctx, 'unwritten', [], { era: 'bw2', bw1Completed: true }, {}))).toBe('ch-1');
+  const postAct2 = campaignStory(ctx, 'unwritten', [], { era: 'bw2', bw1Completed: true, irisCleared: true }, {});
   expect(next(postAct2)).toBe('v3-a3-1');
   expect(postAct2.slice(-6).map((m) => m.anchor)).toEqual([
     'boss-shauntal',
@@ -135,14 +135,14 @@ test('story objectives run all three acts back-to-back before unified postgame',
 });
 
 test('all planner recruits link to their own Pokédex form', () => {
-  for (const edition of ['vol2', 'vol3'] as const) {
-    const names = new Set(
-      plannerGyms(edition, 'none').flatMap((gym) => gym.answers.flatMap((answer) => [answer.species, answer.recruit])),
-    );
-    for (const name of names) {
-      expect(getVol3SpeciesMeta(name)?.i).toBeGreaterThan(0);
-    }
+  const names = new Set(
+    plannerGyms('unwritten', 'none').flatMap((gym) =>
+      gym.answers.flatMap((answer) => [answer.species, answer.recruit]),
+    ),
+  );
+  for (const name of names) {
+    expect(getUnwrittenSpeciesMeta(name)?.i).toBeGreaterThan(0);
   }
   expect(displaySpeciesName("Farfetch'd:1")).toBe("Galarian Farfetch'd");
-  expect(getVol3SpeciesMeta("Farfetch'd:1")?.i).toBe(1276);
+  expect(getUnwrittenSpeciesMeta("Farfetch'd:1")?.i).toBe(1276);
 });

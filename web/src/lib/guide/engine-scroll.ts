@@ -35,7 +35,7 @@ import { writeRoute } from '../router';
 import { syncMachineDirectory } from '../components/guide/machine-directory';
 import { buildSectionSkeletonHtml } from '../guide-skeletons';
 import { STICKY_SCROLL_GAP as _STICKY_SCROLL_GAP, STK_CARD_HDR_SEL as _STK_CARD_HDR_SEL } from '../sticky-scroll';
-import { loadGiftCards } from '../vol3-gifts';
+import { loadGiftCards } from '../unwritten-gifts';
 import { warmChapterArt } from './chapter-art';
 import { setPlaybookPlanExpanded } from './editorial-bosses';
 import { _syncTrkRoot } from './engine-tracker';
@@ -1133,7 +1133,7 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
     if (!id) {
       return null;
     }
-    const floor = /^(vol3-(?:route|bt)-.+|v3-lm-.+)-floor-([a-z0-9_]+)$/i.exec(id);
+    const floor = /^(unwritten-(?:route|bt)-.+|uw-lm-.+)-floor-([a-z0-9_]+)$/i.exec(id);
     let el = document.getElementById(floor?.[1] ?? id);
     if (el) {
       showNearby(el);
@@ -1605,7 +1605,7 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
     const o = opts || {};
     let id =
       typeof targetOrId === 'string' ? targetOrId.replace(/^#/, '') : targetOrId?.id ? targetOrId.id : (o.page ?? '');
-    if (appState.edition === 'vol3' && id.startsWith('zone-')) {
+    if (appState.edition === 'unwritten' && id.startsWith('zone-')) {
       const activePage = document.querySelector<HTMLElement>('#view-guide')?.dataset['milestone'];
       const remapped = resolveActThreeZoneAnchor(id, activePage);
       if (remapped) {
@@ -1782,7 +1782,7 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
     // Only navigation may mount a chapter. Probing an anchor must never unmount the visible page.
     const owner =
       curView === 'guide' && state.guidePages && !o.landingReady
-        ? (actOneTargetForAnchor(id) ?? actThreeTargetForAnchor(id))
+        ? (actOneTargetForAnchor(id) ?? actThreeTargetForAnchor(id) ?? (o.page ? { chapter: o.page } : undefined))
         : undefined;
     const section = owner ? document.getElementById(owner.chapter) : null;
     if (section?.id === id && !isBoot && !o.openingReady && isHiddenChapter(section)) {

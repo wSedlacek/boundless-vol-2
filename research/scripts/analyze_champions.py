@@ -2,7 +2,7 @@
 """Compare Pokémon Champions (2026) data against Boundless Black 2 & Vol. II.
 
 Queries research/romhack_analysis.sqlite (hack='pokemon_champions' vs 'bb2_v10_definitive')
-and data/vol2/ to surface:
+and data/unwritten/base/ to surface:
   1. Official Champions move balance tweaks vs BB2 & Vol. II balance_moves.json
   2. Champions new/adjusted abilities & Mega Evolutions
   3. High-signal competitive movesets (OU / BSS / VGC 2026 / Official Rentals)
@@ -36,11 +36,11 @@ def main() -> None:
 
     vol2_moves = {
         norm(m['move']): m
-        for m in json.loads((ROOT / 'data/vol2/balance_moves.json').read_text())['moves']
+        for m in json.loads((ROOT / 'data/unwritten/base/balance_moves.json').read_text())['moves']
     }
     vol2_learnsets = {
         norm(e['species']): {norm(x['move']) for x in e.get('add_moves', [])}
-        for e in json.loads((ROOT / 'data/vol2/balance_learnsets.json').read_text())['learnsets']
+        for e in json.loads((ROOT / 'data/unwritten/base/balance_learnsets.json').read_text())['learnsets']
     }
 
     print('=' * 78)

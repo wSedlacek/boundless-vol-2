@@ -25,29 +25,30 @@ describe('router: pathname routes', () => {
   });
 
   test('chapter URLs preserve their edition and nested destinations', () => {
-    for (const edition of ['vol2', 'vol3'] as const) {
-      const sharedChapters = Array.from({ length: 13 }, (_, i) => 'ch-' + (i + 1)).filter(
-        (id) => edition !== 'vol3' || (id !== 'ch-11' && id !== 'ch-12'),
-      );
-      const ids = ['toc', 'boss-red', 'boss-shauntal', 'unova-backtracking', ...sharedChapters];
-      if (edition === 'vol3') {
-        ids.push(
-          ...Array.from({ length: 9 }, (_, i) => 'v3-ch-' + (i + 1)),
-          ...Array.from({ length: 10 }, (_, i) => 'v3-a3-' + (i + 1)),
-        );
-      }
-      for (const anchor of ids) {
-        const route = { view: 'guide', edition, anchor } as const;
-        const pathname = pathForRoute(route);
-        expect(parseLocation({ pathname, hash: '', search: '' })).toEqual(route);
-        expect(pathForRoute(parseLocation({ pathname, hash: '#zone-437', search: '' }))).toBe(pathname + '#zone-437');
-      }
+    const edition = 'unwritten' as const;
+    const sharedChapters = Array.from({ length: 13 }, (_, i) => 'ch-' + (i + 1)).filter(
+      (id) => id !== 'ch-11' && id !== 'ch-12',
+    );
+    const ids = [
+      'toc',
+      'boss-red',
+      'boss-shauntal',
+      'unova-backtracking',
+      ...sharedChapters,
+      ...Array.from({ length: 9 }, (_, i) => 'v3-ch-' + (i + 1)),
+      ...Array.from({ length: 10 }, (_, i) => 'v3-a3-' + (i + 1)),
+    ];
+    for (const anchor of ids) {
+      const route = { view: 'guide', edition, anchor } as const;
+      const pathname = pathForRoute(route);
+      expect(parseLocation({ pathname, hash: '', search: '' })).toEqual(route);
+      expect(pathForRoute(parseLocation({ pathname, hash: '#zone-437', search: '' }))).toBe(pathname + '#zone-437');
     }
   });
 
   test('pathForRoute maps each view to a stable pathname', () => {
     expect(pathForRoute({ view: 'guide' })).toBe('/');
-    expect(pathForRoute({ view: 'guide', anchor: 'ch-1' })).toBe('/guide/vol2/ch-1');
+    expect(pathForRoute({ view: 'guide', anchor: 'ch-1' })).toBe('/guide/unwritten/ch-1');
     expect(pathForRoute({ view: 'dex' })).toBe('/dex');
     expect(pathForRoute({ view: 'patcher' })).toBe('/patcher');
     expect(pathForRoute({ view: 'methodology' })).toBe('/methodology');
@@ -71,24 +72,25 @@ describe('router: pathname routes', () => {
   });
 
   test('chapter links round-trip with an explicit edition and an in-page target', () => {
-    for (const volume of ['vol2', 'vol3']) {
-      const sharedPages = Array.from({ length: 13 }, (_, i) => 'ch-' + (i + 1)).filter(
-        (id) => volume !== 'vol3' || (id !== 'ch-11' && id !== 'ch-12'),
-      );
-      const pages = ['toc', 'unova-backtracking', 'boss-shauntal', 'boss-red', ...sharedPages];
-      if (volume === 'vol3') {
-        pages.push(
-          ...Array.from({ length: 8 }, (_, i) => 'bw1-' + (i + 1)),
-          ...Array.from({ length: 10 }, (_, i) => 'act3-' + (i + 1)),
-        );
-      }
-      for (const page of pages) {
-        const pathname = '/guide/' + volume + '/' + page;
-        for (const hash of ['', '#zone-64']) {
-          const route = parseLocation({ pathname, hash, search: '' });
-          expect(route).toMatchObject({ view: 'guide', edition: volume });
-          expect(pathForRoute(route)).toBe(pathname + hash);
-        }
+    const volume = 'unwritten' as const;
+    const sharedPages = Array.from({ length: 13 }, (_, i) => 'ch-' + (i + 1)).filter(
+      (id) => id !== 'ch-11' && id !== 'ch-12',
+    );
+    const pages = [
+      'toc',
+      'unova-backtracking',
+      'boss-shauntal',
+      'boss-red',
+      ...sharedPages,
+      ...Array.from({ length: 8 }, (_, i) => 'bw1-' + (i + 1)),
+      ...Array.from({ length: 10 }, (_, i) => 'act3-' + (i + 1)),
+    ];
+    for (const page of pages) {
+      const pathname = '/guide/' + volume + '/' + page;
+      for (const hash of ['', '#zone-64']) {
+        const route = parseLocation({ pathname, hash, search: '' });
+        expect(route).toMatchObject({ view: 'guide', edition: volume });
+        expect(pathForRoute(route)).toBe(pathname + hash);
       }
     }
   });
@@ -218,7 +220,7 @@ describe('router: pathname routes', () => {
       writeRoute({ view: 'patcher' });
       expect(isProgrammaticNav('/dex')).toBe(true);
       expect(isProgrammaticNav('/patcher')).toBe(true);
-      expect(isProgrammaticNav('/guide/vol3/bw1-5')).toBe(false);
+      expect(isProgrammaticNav('/guide/unwritten/bw1-5')).toBe(false);
       resolvers[0]?.();
       await Promise.resolve();
       expect(isProgrammaticNav('/dex')).toBe(false);

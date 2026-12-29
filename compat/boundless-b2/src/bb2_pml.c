@@ -322,23 +322,23 @@ uint32_t bb2_compute_auto_form(uint16_t species, uint32_t pid, uint32_t sex, uin
     return 0;
 }
 
-bool bb2_is_vol2(void) {
-    static int sVol2Detect = -1;
-    if (sVol2Detect < 0) {
+bool bb2_is_unwritten_base(void) {
+    static int sUnwrittenBaseDetect = -1;
+    if (sUnwrittenBaseDetect < 0) {
         uint32_t files = GFL_ArcSystemGetDataMax(ARCID_TRPOKE);
         if (files == 0u) return false;
         uint32_t hdr[4] = {0};
         GFL_ArcSystemReadRange(hdr, ARCID_TRPOKE, files - 1u, 0u, sizeof(hdr));
         if (hdr[0] == 0u) return false;
-        sVol2Detect = bb2_tr3d_count(hdr) > 0u;
+        sUnwrittenBaseDetect = bb2_tr3d_count(hdr) > 0u;
     }
-    return sVol2Detect > 0;
+    return sUnwrittenBaseDetect > 0;
 }
 
 uint32_t bb2_get_level_cap(uint32_t badge_mask)
 {
     extern uint32_t bb2_battle_get_difficulty_mode(void);
-    extern uint32_t bb2_battle_get_post_unova_cap(bool is_vol2);
+    extern uint32_t bb2_battle_get_post_unova_cap(bool is_unwritten_base);
     extern int bb2_battle_check_event_flag(uint16_t flagId);
     uint32_t diff = bb2_battle_get_difficulty_mode();
     if (diff == 0u) {
@@ -346,8 +346,8 @@ uint32_t bb2_get_level_cap(uint32_t badge_mask)
     }
     /* Layer 2 Vol. II EXP-calibrated level caps (auto-detected from a/0/2/1:
      * Cut (15) == 65 BP && Rock Smash (249) == 60 BP; Layer 1 Vol. I keeps Base caps verbatim). */
-    bool is_vol2 = bb2_is_vol2();
-    if (is_vol2) {
+    bool is_unwritten_base = bb2_is_unwritten_base();
+    if (is_unwritten_base) {
         uint32_t johto_cap = bb2_battle_get_post_unova_cap(true);
         if (johto_cap != 0u) {
             return johto_cap;
@@ -369,7 +369,7 @@ uint32_t bb2_get_level_cap(uint32_t badge_mask)
     if (over > cap) {
         cap = over;
     }
-    if (is_vol2) {
+    if (is_unwritten_base) {
         static const uint8_t kUnovaBase[8]  = { 15u, 21u, 28u, 34u, 38u, 45u, 53u, 58u };
         static const uint8_t kUnovaVol2[8]  = { 13u, 18u, 24u, 30u, 35u, 41u, 47u, 52u };
         for (uint32_t i = 0u; i < 8u; ++i) {

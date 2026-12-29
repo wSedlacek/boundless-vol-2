@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Headless NDS testbed backend for boundless-vol-2 (in-process libretro melonDS DS).
+"""Headless NDS testbed backend for pokemon-unwritten (in-process libretro melonDS DS).
 
 Shares the unified scenario catalog (`tests/replays/scenarios.json`), step DSL,
 save collection/conditioning (`tools/port/save_factory.py`), contact-sheet
@@ -72,7 +72,7 @@ def resolve_rom(variant: str = "vol2", explicit: str | None = None) -> Path:
                 pass
 
     rel_map = {
-        "vol2": "build/nds/bb2_vol2.nds",
+        "vol2": "build/nds/unwritten_base.nds",
         "vol1": "build/nds/bb2_vol1.nds",
         "enhanced": "build/nds/bb2_vol1.nds",
     }

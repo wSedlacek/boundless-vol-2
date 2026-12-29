@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "Boundless Black 2: Strategy Guide & National Pokédex",
-  "short_name": "BB2 Guide",
-  "description": "Complete strategy guide for all three volumes of Pokémon Boundless Black 2: interactive 3D route maps, full Unova and Johto walkthroughs, a 1,372-entry National Pokédex and a Trainer Profile that syncs with your save.",
+  "name": "Pokémon Unwritten: Strategy Guide & National Pokédex",
+  "short_name": "Unwritten",
+  "description": "Complete strategy guide for Pokémon Unwritten: interactive 3D route maps, full Unova, Johto, Kanto, and Sinnoh walkthroughs, a 1,372-entry National Pokédex, and a Trainer Profile that syncs with your New 3DS save.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

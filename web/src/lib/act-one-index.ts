@@ -55,20 +55,20 @@ export const ACT_ONE_KEYS: ReadonlyMap<string, TrackerCategoryKey> = new Map(
 export const FIRST_JOURNEY: ReadonlyMap<number, FirstJourneyEncounter> = new Map(
   index.firstJourney.map((entry) => [entry.speciesId, entry]),
 );
-export const VOL3_STARTER_NAMES: ReadonlySet<string> = new Set(index.starters);
+export const UNWRITTEN_STARTER_NAMES: ReadonlySet<string> = new Set(index.starters);
 export const STARTER_FORMS = index.starterForms;
 /** Act 1 trainer IDs start here, clear of every Vol. II trainer. */
 export const GUEST_TRAINER_BASE = index.guestBase;
 
 // Deep links must resolve before the chapter containing the target has rendered.
 export function actOneTargetForAnchor(id: string) {
-  if (!/^(?:vol3-|v3-)/u.test(id)) {
+  if (!/^(?:unwritten-|uw-|v3-)/u.test(id)) {
     return undefined;
   }
   const base = id.replace(/-(?:tr-\d+|floor-[a-z0-9_]+)$/iu, '');
   const target =
     index.targets[base] ??
-    (base.startsWith('vol3-bt-') ? index.targets[base.split('-').slice(0, 3).join('-')] : undefined);
+    (base.startsWith('unwritten-bt-') ? index.targets[base.split('-').slice(0, 3).join('-')] : undefined);
   const [position, block] = target?.split(':').map(Number) ?? [];
   const chapter = position === undefined ? undefined : index.chapters[position];
   return chapter && { chapter: chapter.id, ...(block !== undefined && { block }) };

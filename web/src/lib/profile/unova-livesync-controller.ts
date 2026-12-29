@@ -1,15 +1,15 @@
 import { readStored, writeStored } from '../storage';
 import { downloadBytes } from '../download';
 import { setGuideEdition } from '../state.svelte';
-import { setNuvemaStarter } from '../vol3-starters';
+import { setNuvemaStarter } from '../unwritten-starters';
 import {
-  VOL3_BW1_FLAG_BASE,
-  VOL3_BW1_WORK_BASE,
-  VOL3_WORK_CAMPAIGN_STAGE,
-  VOL3_WORK_IDEOLOGY_CHOICE,
-  evaluateVol3Progress,
-  resolveVol3TrainerSync,
-} from '../vol3-sync';
+  UNWRITTEN_BW1_FLAG_BASE,
+  UNWRITTEN_BW1_WORK_BASE,
+  UNWRITTEN_WORK_CAMPAIGN_STAGE,
+  UNWRITTEN_WORK_IDEOLOGY_CHOICE,
+  evaluateUnwrittenProgress,
+  resolveUnwrittenTrainerSync,
+} from '../unwritten-sync';
 import { badgeAtBit } from '../components/guide/badges';
 import { trainerProgressEntry, battleTrainer } from '../guide/battle-records';
 import { Effect } from 'effect';
@@ -63,7 +63,7 @@ import {
   normalizeWireMon,
 } from './battle-wire';
 import { trainerIdFromFlag } from './save-parser';
-import type { LiveBattleOpponent, LiveBattleState, ParsedMon, StoredBox, Vol3SaveSummary } from './save-parser';
+import type { LiveBattleOpponent, LiveBattleState, ParsedMon, StoredBox, UnwrittenSaveSummary } from './save-parser';
 import {
   LS_HOST_KEY,
   LS_PEERS_KEY,
@@ -498,10 +498,10 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
       parseBitmap(s.flags.regionalExtraBytes ?? s.flags.regionalExtraHex, 0x44_00, 512).forEach(addFlagBit);
     }
 
-    // Vol. III Trilogy snapshot metadata + isolated BW1 flags/works (0x6000+)
-    let vol3: Vol3SaveSummary | null = null;
-    if (s.vol3 && typeof s.vol3 === 'object') {
-      const v3 = s.vol3;
+    // Unwritten Trilogy snapshot metadata + isolated BW1 flags/works (0x6000+)
+    let unwritten: UnwrittenSaveSummary | null = null;
+    if (s.unwritten && typeof s.unwritten === 'object') {
+      const v3 = s.unwritten;
       const bw1StarterRaw = typeof v3.bw1Starter === 'string' ? v3.bw1Starter.toLowerCase() : null;
       const bw1Starter =
         bw1StarterRaw === 'snivy' || bw1StarterRaw === 'tepig' || bw1StarterRaw === 'oshawott' ? bw1StarterRaw : null;
@@ -516,9 +516,9 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
         }
       }
       if (v3.bw1FlagsBytes || v3.bw1FlagsHex) {
-        parseBitmap(v3.bw1FlagsBytes ?? v3.bw1FlagsHex, VOL3_BW1_FLAG_BASE, 3072).forEach(addFlagBit);
+        parseBitmap(v3.bw1FlagsBytes ?? v3.bw1FlagsHex, UNWRITTEN_BW1_FLAG_BASE, 3072).forEach(addFlagBit);
       }
-      vol3 = {
+      unwritten = {
         version: Number(v3.version ?? 3),
         generation: Number(v3.generation ?? 0),
         era: v3.era === 'bw1' ? 'bw1' : 'bw2',
@@ -545,7 +545,7 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
         caughtStaticsHi: Number(v3.caughtStaticsHi ?? 0),
       };
     }
-    void setGuideEdition(vol3 ? 'vol3' : 'vol2');
+    void setGuideEdition('unwritten');
 
     // Parse EventWork vars (compact s.vars dict + fallback s.works u16 LE hex arrays)
     const workVars: Record<number, number> = {};
@@ -569,14 +569,14 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
       parseWorkHex(s.works.regionalHex, 0x51_00);
       parseWorkHex(s.works.highHex, 0x50_80);
     }
-    if (s.vol3?.bw1WorksHex) {
-      parseWorkHex(s.vol3.bw1WorksHex, VOL3_BW1_WORK_BASE);
+    if (s.unwritten?.bw1WorksHex) {
+      parseWorkHex(s.unwritten.bw1WorksHex, UNWRITTEN_BW1_WORK_BASE);
     }
-    if (s.vol3?.bw1Works && typeof s.vol3.bw1Works === 'object') {
-      for (const [k, v] of Object.entries(s.vol3.bw1Works)) {
+    if (s.unwritten?.bw1Works && typeof s.unwritten.bw1Works === 'object') {
+      for (const [k, v] of Object.entries(s.unwritten.bw1Works)) {
         const val = Number(v);
         if (val) {
-          workVars[VOL3_BW1_WORK_BASE + Number(k)] = val;
+          workVars[UNWRITTEN_BW1_WORK_BASE + Number(k)] = val;
         }
       }
     }
@@ -585,11 +585,11 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
         workVars[Number(k)] = Number(v);
       }
     }
-    if (vol3?.campaignStage !== undefined && vol3.campaignStage > 0) {
-      workVars[VOL3_WORK_CAMPAIGN_STAGE] = vol3.campaignStage;
+    if (unwritten?.campaignStage !== undefined && unwritten.campaignStage > 0) {
+      workVars[UNWRITTEN_WORK_CAMPAIGN_STAGE] = unwritten.campaignStage;
     }
-    if (vol3?.ideologyChoice !== undefined && vol3.ideologyChoice > 0) {
-      workVars[VOL3_WORK_IDEOLOGY_CHOICE] = vol3.ideologyChoice;
+    if (unwritten?.ideologyChoice !== undefined && unwritten.ideologyChoice > 0) {
+      workVars[UNWRITTEN_WORK_IDEOLOGY_CHOICE] = unwritten.ideologyChoice;
     }
 
     // Hidden Grottos (s.grottos.visitedMask + currentGrottoId)
@@ -653,8 +653,8 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
     ctx.setActiveBattle(normalizeLiveBattle(s.activeBattle || s.battle || null, wireSpeciesToNationalDex));
     const snapshotInput: SyncedProfileInput = {
       source: 'livesync',
-      vol3,
-      memoryLink: vol3?.memoryLinkActive ?? true,
+      unwritten,
+      memoryLink: unwritten?.memoryLinkActive ?? true,
       tower: validTower
         ? {
             black: tower.black,
@@ -792,8 +792,8 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
       pfSyncStoryEventsFromProgress(added, labels);
     }
     if (runSpecial || runObj || runStory) {
-      for (const [tk, lbl] of evaluateVol3Progress({
-        vol3: PF.vol3,
+      for (const [tk, lbl] of evaluateUnwrittenProgress({
+        unwritten: PF.unwritten,
         activeFlags: ctx.indexSets.flags,
         workVars: PF.workVars || {},
         trainerWins: ctx.indexSets.trainerWins,
@@ -956,7 +956,7 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
         break;
       }
       case 'starter_chosen': {
-        if (PF.vol3?.era === 'bw1') {
+        if (PF.unwritten?.era === 'bw1') {
           const choice = String(msg.starter).toLowerCase();
           if (choice === 'snivy' || choice === 'tepig' || choice === 'oshawott') {
             setNuvemaStarter(choice);
@@ -986,8 +986,8 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
       case 'badge_earned': {
         if (msg.unovaMask !== null && msg.unovaMask !== undefined) {
           PF.unovaBadgeMask = msg.unovaMask;
-          if (PF.vol3?.era === 'bw1') {
-            PF.vol3 = { ...PF.vol3, bw1BadgeMask: msg.unovaMask };
+          if (PF.unwritten?.era === 'bw1') {
+            PF.unwritten = { ...PF.unwritten, bw1BadgeMask: msg.unovaMask };
           }
         }
         if (msg.johtoMask !== null && msg.johtoMask !== undefined) {
@@ -997,7 +997,7 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
         const rawReg = String(msg.region || '').toLowerCase();
         const isSinnohBadge = rawReg === 'sinnoh' || Number(msg.region) === 3;
         const SINNOH_BADGE_NAMES = ['Coal', 'Forest', 'Relic', 'Cobble', 'Fen', 'Mine', 'Icicle', 'Beacon'];
-        const region = rawReg === 'johto' ? 'johto' : PF.vol3?.era === 'bw1' ? 'bw1' : 'unova';
+        const region = rawReg === 'johto' ? 'johto' : PF.unwritten?.era === 'bw1' ? 'bw1' : 'unova';
         const bName = isSinnohBadge
           ? SINNOH_BADGE_NAMES[badgeIdx] || `Sinnoh #${msg.badge || ''}`
           : badgeAtBit(PF_DATA, region, badgeIdx)?.name.replace(' Badge', '') || `#${msg.badge || ''}`;
@@ -1008,7 +1008,8 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
       case 'flag_changed': {
         const rawFid = Number(msg.flagId || 0);
         // Normalize raw Act I (BW1) flags into the isolated 0x6000..0x6BFF bank so they never collide with Act II.
-        const fid = PF.vol3?.era === 'bw1' && rawFid >= 0x00_64 && rawFid < 3072 ? VOL3_BW1_FLAG_BASE + rawFid : rawFid;
+        const fid =
+          PF.unwritten?.era === 'bw1' && rawFid >= 0x00_64 && rawFid < 3072 ? UNWRITTEN_BW1_FLAG_BASE + rawFid : rawFid;
         if (fid > 0 && msg.value) {
           pfAddUnique('activeFlags', ctx.indexSets.flags, fid);
           _lsBurst.dirtyPanels.add('zones');
@@ -1027,7 +1028,7 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
           if (tid > 0) {
             pfAddUnique('trainerWins', ctx.indexSets.trainerWins, tid);
             _lsBurst.dirtyPanels.add('trainers');
-            const v3Tr = resolveVol3TrainerSync(tid);
+            const v3Tr = resolveUnwrittenTrainerSync(tid);
             if (v3Tr) {
               for (const [tk, lbl] of v3Tr.keys) {
                 pfMarkTrk(tk, lbl, _lsBurst.newlyAdded, _lsBurst.newlyLabels);
@@ -1064,8 +1065,8 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
       case 'var_changed': {
         const rawVid = Number(msg.varId === null || msg.varId === undefined ? msg.workId || 0 : msg.varId);
         const vid =
-          PF.vol3?.era === 'bw1' && rawVid >= 0x40_20 && rawVid < 0x42_00
-            ? VOL3_BW1_WORK_BASE + (rawVid - 0x40_00)
+          PF.unwritten?.era === 'bw1' && rawVid >= 0x40_20 && rawVid < 0x42_00
+            ? UNWRITTEN_BW1_WORK_BASE + (rawVid - 0x40_00)
             : rawVid;
         const val = Number(msg.value || 0);
         if (vid > 0) {
@@ -1073,12 +1074,12 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
             PF.workVars = {};
           }
           PF.workVars[vid] = val;
-          if (vid === VOL3_WORK_CAMPAIGN_STAGE && PF.vol3) {
-            PF.vol3 = { ...PF.vol3, campaignStage: val };
+          if (vid === UNWRITTEN_WORK_CAMPAIGN_STAGE && PF.unwritten) {
+            PF.unwritten = { ...PF.unwritten, campaignStage: val };
             _lsBurst.syncObjectives = true;
             _lsBurst.syncStoryEvents = true;
-          } else if (vid === VOL3_WORK_IDEOLOGY_CHOICE && PF.vol3) {
-            PF.vol3 = { ...PF.vol3, ideologyChoice: val };
+          } else if (vid === UNWRITTEN_WORK_IDEOLOGY_CHOICE && PF.unwritten) {
+            PF.unwritten = { ...PF.unwritten, ideologyChoice: val };
             _lsBurst.syncStoryEvents = true;
           }
           pfEvalWorkVar(vid, val, _lsBurst.newlyAdded, _lsBurst.newlyLabels);
@@ -1269,7 +1270,7 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
           for (const trId of msg.trainers as Array<number>) {
             if (trId > 0) {
               pfAddUnique('trainerWins', ctx.indexSets.trainerWins, trId);
-              const v3Tr = resolveVol3TrainerSync(trId);
+              const v3Tr = resolveUnwrittenTrainerSync(trId);
               if (v3Tr) {
                 for (const [tk, lbl] of v3Tr.keys) {
                   pfMarkTrk(tk, lbl, _lsBurst.newlyAdded, _lsBurst.newlyLabels);

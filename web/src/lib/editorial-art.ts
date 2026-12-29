@@ -251,7 +251,16 @@ export type EditorialArtSlug =
   | 'tinkaton'
   | 'annihilape'
   | 'kingambit'
-  | 'baxcalibur';
+  | 'baxcalibur'
+  | 'starmie'
+  | 'alakazam'
+  | 'arcanine'
+  | 'cranidos'
+  | 'roserade'
+  | 'mawile'
+  | 'glalie'
+  | 'raichu'
+  | 'weavile';
 
 export interface EditorialArtEntry {
   readonly slug: EditorialArtSlug;
@@ -327,6 +336,22 @@ const BOSS_GYM_ACCENTS: Readonly<Record<string, string>> = {
   wallace: 'water',
   'crasher-wake': 'water',
   cyrus: 'dark',
+  roark: 'rock',
+  gardenia: 'grass',
+  fantina: 'ghost',
+  maylene: 'fighting',
+  byron: 'steel',
+  candice: 'ice',
+  volkner: 'electric',
+  aaron: 'bug',
+  bertha: 'ground',
+  flint: 'fire',
+  lucian: 'psychic',
+  cynthia: 'champion',
+  mars: 'dark',
+  jupiter: 'dark',
+  saturn: 'dark',
+  blue: 'champion',
   valerie: 'fairy',
   clemont: 'electric',
   korrina: 'fighting',
@@ -655,6 +680,15 @@ export const EDITORIAL_ART_CATALOG: Readonly<Record<EditorialArtSlug, EditorialA
   annihilape: entry('annihilape', 979, 'Annihilape', 'Official artwork of Annihilape', 14),
   kingambit: entry('kingambit', 983, 'Kingambit', 'Official artwork of Kingambit', 262),
   baxcalibur: entry('baxcalibur', 998, 'Baxcalibur', 'Official artwork of Baxcalibur', 248),
+  raichu: entry('raichu', 26, 'Raichu', 'Official artwork of Raichu', 44),
+  arcanine: entry('arcanine', 59, 'Arcanine', 'Official artwork of Arcanine', 22),
+  alakazam: entry('alakazam', 65, 'Alakazam', 'Official artwork of Alakazam', 324),
+  starmie: entry('starmie', 121, 'Starmie', 'Official artwork of Starmie', 274),
+  mawile: entry('mawile', 303, 'Mawile', 'Official artwork of Mawile', 212),
+  glalie: entry('glalie', 362, 'Glalie', 'Official artwork of Glalie', 194),
+  roserade: entry('roserade', 407, 'Roserade', 'Official artwork of Roserade', 138),
+  cranidos: entry('cranidos', 408, 'Cranidos', 'Official artwork of Cranidos', 214),
+  weavile: entry('weavile', 461, 'Weavile', 'Official artwork of Weavile', 266),
 };
 
 export const BOSS_ACE_ART: Readonly<Record<string, EditorialArtEntry>> = {
@@ -691,11 +725,32 @@ export const BOSS_ACE_ART: Readonly<Record<string, EditorialArtEntry>> = {
   steven: EDITORIAL_ART_CATALOG.metagross,
   diantha: EDITORIAL_ART_CATALOG.gardevoir,
   leon: EDITORIAL_ART_CATALOG.charizard,
-  misty: EDITORIAL_ART_CATALOG.gyarados,
-  'lt-surge': EDITORIAL_ART_CATALOG.magnezone,
+  misty: EDITORIAL_ART_CATALOG.starmie,
+  'lt-surge': EDITORIAL_ART_CATALOG.raichu,
+  brock: EDITORIAL_ART_CATALOG.tyranitar,
+  erika: EDITORIAL_ART_CATALOG.venusaur,
+  janine: EDITORIAL_ART_CATALOG.gengar,
+  sabrina: EDITORIAL_ART_CATALOG.alakazam,
+  blaine: EDITORIAL_ART_CATALOG.arcanine,
+  blue: EDITORIAL_ART_CATALOG.pidgeot,
+  roark: EDITORIAL_ART_CATALOG.cranidos,
+  gardenia: EDITORIAL_ART_CATALOG.roserade,
+  fantina: EDITORIAL_ART_CATALOG.gengar,
+  maylene: EDITORIAL_ART_CATALOG.lucario,
+  'crasher-wake': EDITORIAL_ART_CATALOG.swampert,
+  byron: EDITORIAL_ART_CATALOG.mawile,
+  candice: EDITORIAL_ART_CATALOG.glalie,
+  volkner: EDITORIAL_ART_CATALOG.raichu,
+  aaron: EDITORIAL_ART_CATALOG.scizor,
+  bertha: EDITORIAL_ART_CATALOG.excadrill,
+  flint: EDITORIAL_ART_CATALOG.blaziken,
+  lucian: EDITORIAL_ART_CATALOG.alakazam,
+  mars: EDITORIAL_ART_CATALOG.weavile,
+  jupiter: EDITORIAL_ART_CATALOG.weavile,
+  saturn: EDITORIAL_ART_CATALOG.weavile,
   korrina: EDITORIAL_ART_CATALOG.lucario,
   lysandre: EDITORIAL_ART_CATALOG.gyarados,
-  cyrus: EDITORIAL_ART_CATALOG.giratina,
+  cyrus: EDITORIAL_ART_CATALOG['giratina-origin'],
 };
 
 export const ART_BY_NATIONAL_DEX: Readonly<Record<number, EditorialArtEntry>> = {
@@ -707,7 +762,11 @@ export const ART_BY_NATIONAL_DEX: Readonly<Record<number, EditorialArtEntry>> = 
   9: EDITORIAL_ART_CATALOG.blastoise,
   18: EDITORIAL_ART_CATALOG.pidgeot,
   25: EDITORIAL_ART_CATALOG.pikachu,
+  26: EDITORIAL_ART_CATALOG.raichu,
+  59: EDITORIAL_ART_CATALOG.arcanine,
+  65: EDITORIAL_ART_CATALOG.alakazam,
   94: EDITORIAL_ART_CATALOG.gengar,
+  121: EDITORIAL_ART_CATALOG.starmie,
   129: EDITORIAL_ART_CATALOG.magikarp,
   130: EDITORIAL_ART_CATALOG.gyarados,
   131: EDITORIAL_ART_CATALOG.lapras,
@@ -756,6 +815,8 @@ export const ART_BY_NATIONAL_DEX: Readonly<Record<number, EditorialArtEntry>> = 
   260: EDITORIAL_ART_CATALOG.swampert,
   276: EDITORIAL_ART_CATALOG.taillow,
   282: EDITORIAL_ART_CATALOG.gardevoir,
+  303: EDITORIAL_ART_CATALOG.mawile,
+  362: EDITORIAL_ART_CATALOG.glalie,
   373: EDITORIAL_ART_CATALOG.salamence,
   376: EDITORIAL_ART_CATALOG.metagross,
   377: EDITORIAL_ART_CATALOG.regirock,
@@ -774,6 +835,8 @@ export const ART_BY_NATIONAL_DEX: Readonly<Record<number, EditorialArtEntry>> = 
   392: EDITORIAL_ART_CATALOG.infernape,
   393: EDITORIAL_ART_CATALOG.piplup,
   395: EDITORIAL_ART_CATALOG.empoleon,
+  407: EDITORIAL_ART_CATALOG.roserade,
+  408: EDITORIAL_ART_CATALOG.cranidos,
   417: EDITORIAL_ART_CATALOG.pachirisu,
   440: EDITORIAL_ART_CATALOG.happiny,
   442: EDITORIAL_ART_CATALOG.spiritomb,
@@ -781,6 +844,7 @@ export const ART_BY_NATIONAL_DEX: Readonly<Record<number, EditorialArtEntry>> = 
   445: EDITORIAL_ART_CATALOG.garchomp,
   447: EDITORIAL_ART_CATALOG.riolu,
   448: EDITORIAL_ART_CATALOG.lucario,
+  461: EDITORIAL_ART_CATALOG.weavile,
   462: EDITORIAL_ART_CATALOG.magnezone,
   468: EDITORIAL_ART_CATALOG.togekiss,
   473: EDITORIAL_ART_CATALOG.mamoswine,
@@ -1036,6 +1100,20 @@ type TrainerArtSlug =
   | 'barry'
   | 'crasher-wake'
   | 'cyrus'
+  | 'roark'
+  | 'gardenia'
+  | 'fantina'
+  | 'maylene'
+  | 'byron'
+  | 'candice'
+  | 'volkner'
+  | 'aaron'
+  | 'bertha'
+  | 'flint'
+  | 'lucian'
+  | 'mars'
+  | 'jupiter'
+  | 'saturn'
   | 'valerie'
   | 'clemont'
   | 'korrina'
@@ -1209,6 +1287,20 @@ export const TRAINER_PORTRAIT_ART: Readonly<Record<string, TrainerArtEntry>> = {
     360,
   ),
   cyrus: trainerEntry('cyrus', 'Cyrus', 'Team Galactic Boss', 'Sinnoh', '#4f46e5', 146, 360),
+  roark: trainerEntry('roark', 'Roark', 'Oreburgh City Gym Leader', 'Sinnoh', '#92400e', 162, 360),
+  gardenia: trainerEntry('gardenia', 'Gardenia', 'Eterna City Gym Leader', 'Sinnoh', '#16a34a', 211, 360),
+  fantina: trainerEntry('fantina', 'Fantina', 'Hearthome City Gym Leader', 'Sinnoh', '#7e22ce', 273, 360),
+  maylene: trainerEntry('maylene', 'Maylene', 'Veilstone City Gym Leader', 'Sinnoh', '#ea580c', 280, 360),
+  byron: trainerEntry('byron', 'Byron', 'Canalave City Gym Leader', 'Sinnoh', '#475569', 178, 360),
+  candice: trainerEntry('candice', 'Candice', 'Snowpoint City Gym Leader', 'Sinnoh', '#06b6d4', 182, 360),
+  volkner: trainerEntry('volkner', 'Volkner', 'Sunyshore City Gym Leader', 'Sinnoh', '#eab308', 188, 360),
+  aaron: trainerEntry('aaron', 'Aaron', 'Sinnoh Elite Four', 'Sinnoh', '#65a30d', 248, 325),
+  bertha: trainerEntry('bertha', 'Bertha', 'Sinnoh Elite Four', 'Sinnoh', '#b45309', 135, 360),
+  flint: trainerEntry('flint', 'Flint', 'Sinnoh Elite Four', 'Sinnoh', '#dc2626', 163, 360),
+  lucian: trainerEntry('lucian', 'Lucian', 'Sinnoh Elite Four', 'Sinnoh', '#c026d3', 259, 360),
+  mars: trainerEntry('mars', 'Mars', 'Team Galactic Commander', 'Sinnoh', '#e11d48', 140, 360),
+  jupiter: trainerEntry('jupiter', 'Jupiter', 'Team Galactic Commander', 'Sinnoh', '#9333ea', 105, 360),
+  saturn: trainerEntry('saturn', 'Saturn', 'Team Galactic Commander', 'Sinnoh', '#0284c7', 116, 360),
   valerie: trainerEntry('valerie', 'Valerie', 'Laverre City Gym Leader', 'Kalos', '#ec4899', 360, 254),
   clemont: trainerEntry('clemont', 'Clemont', 'Lumiose City Gym Leader', 'Kalos', '#eab308', 259, 360),
   korrina: trainerEntry('korrina', 'Korrina', 'Shalour City Gym Leader', 'Kalos', '#ea580c', 294, 360),
@@ -1395,6 +1487,15 @@ const TRAINER_ART_ALIASES: Readonly<Record<string, TrainerArtSlug>> = {
   'team skull boss guzma': 'guzma',
   'team skull admin plumeria': 'plumeria',
   'galactic boss cyrus': 'cyrus',
+  'commander mars': 'mars',
+  'commander jupiter': 'jupiter',
+  'commander saturn': 'saturn',
+  'galactic commander mars': 'mars',
+  'galactic commander jupiter': 'jupiter',
+  'galactic commander saturn': 'saturn',
+  'team galactic mars': 'mars',
+  'team galactic jupiter': 'jupiter',
+  'team galactic saturn': 'saturn',
   'mystery man eusine': 'eusine',
   'subway boss ingo': 'ingo',
   'subway boss emmet': 'emmet',

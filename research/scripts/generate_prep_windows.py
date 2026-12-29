@@ -14,11 +14,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from tools.vol2.vol2_preparation import battles, ceilings
+from tools.unwritten.base_preparation import battles, ceilings
 
-CURRICULUM_PATH = ROOT / "data" / "vol2" / "curriculum.json"
-MARTS_PATH = ROOT / "data" / "vol2" / "economy_marts.json"
-ECONOMY_ITEMS_PATH = ROOT / "data" / "vol2" / "economy_items.json"
+CURRICULUM_PATH = ROOT / "data" / "unwritten" / "base" / "curriculum.json"
+MARTS_PATH = ROOT / "data" / "unwritten" / "base" / "economy_marts.json"
+ECONOMY_ITEMS_PATH = ROOT / "data" / "unwritten" / "base" / "economy_items.json"
 TRAINER_GLOBS = ("trainers_unova.json", "trainers_johto.json", "trainers_routes.json")
 OUT_JSON = ROOT / "research" / "notes" / "audits" / "boundless_prep_windows.json"
 OUT_MD = ROOT / "research" / "notes" / "audits" / "BOUNDLESS_PREP_WINDOWS.md"
@@ -42,7 +42,7 @@ MEGA_RING_UNLOCK = {
     ),
 }
 
-# Law 6d story Mega Stone unlock splits (tools/vol2/validate_vol2.py _STORY_MEGA_STONES_6D).
+# Law 6d story Mega Stone unlock splits (tools/unwritten/validate_base.py _STORY_MEGA_STONES_6D).
 # Stone listed at split N is the *unlock* band; species line must be obtainable by then.
 STORY_MEGA_STONES_BY_SPLIT: dict[int, list[str]] = {
     3: [
@@ -135,14 +135,14 @@ DISCOVER_EARLY_CANDIDATES = [
 CAP_LADDER_MARKDOWN = """\
 ## Vol. II Normal level-cap ladder (Edge EXP)
 
-Source: [`nds/payload/difficulty_rules.c`](../../nds/payload/difficulty_rules.c) (`kUnovaVol2`, `kJohtoVol2Caps`, Ghetsis flag `0x0375`); gym ace targets align with `data/vol2/curriculum.json` `cap` fields.
+Source: [`nds/payload/difficulty_rules.c`](../../nds/payload/difficulty_rules.c) (`kUnovaVol2`, `kJohtoBaseCaps`, Ghetsis flag `0x0375`); gym ace targets align with `data/unwritten/base/curriculum.json` `cap` fields.
 
 | Phase | Badge / milestone band | Normal cap | Notes |
 | --- | --- | ---: | --- |
 | Unova | Badge 1 → Badge 8 | **13 → 52** | Maps Layer‑1 `kUnovaBase` 15–58 → Vol. II 13–52 |
 | Unova | Post–Team Plasma (pre-Ghetsis) | **57** | Vanilla hook cap 74 split; flag `0x0375` not set |
 | Unova | E4 / Iris (post-Ghetsis) | **62** | After Ghetsis defeat |
-| Johto | Chuck → Clair (8 badges) | **66 → 80** | `kJohtoVol2Caps`: +2 per badge |
+| Johto | Chuck → Clair (8 badges) | **66 → 80** | `kJohtoBaseCaps`: +2 per badge |
 | Johto | VR Silver #3 done → League | **90** | VR gate (`EventWork 0x5182`); stuck at **87** if VR incomplete |
 | Postgame | After Johto HoF | **95** | Mt. Silver / Red window (Challenge shares player cap **95** while enemies get `+4` offsets) |
 | Postgame | Red defeated | **100** | Flag `0x0AFA` |
@@ -158,7 +158,7 @@ Source: [`nds/payload/difficulty_rules.c`](../../nds/payload/difficulty_rules.c)
 def load_trainers_by_id() -> dict[int, dict]:
     by_id: dict[int, dict] = {}
     for name in TRAINER_GLOBS:
-        path = ROOT / "data" / "vol2" / name
+        path = ROOT / "data" / "unwritten" / "base" / name
         if not path.is_file():
             continue
         data = json.loads(path.read_text(encoding="utf-8"))
@@ -337,9 +337,9 @@ def tm_notes_for_milestone(ms: dict, tm_clerks: list[dict]) -> dict:
         "optional_tms": sorted({s["optional_tm"] for s in sols if s.get("optional_tm")}),
         "tm_clerks_unlocked_by_split": clerks_here,
         "docs": [
-            "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
-            "docs/vol2/ITEMS_AND_MARTS.md",
-            "data/vol2/balance_learnsets.json",
+            "docs/unwritten/reference/MOVE_AND_LEARNSET_CHANGES.md",
+            "docs/unwritten/reference/ITEMS_AND_MARTS.md",
+            "data/unwritten/base/balance_learnsets.json",
         ],
         "todo": (
             "Per-window field TM / tutor inventory under incoming cap is not fully "
@@ -410,11 +410,11 @@ def build_milestone_entry(
         "held_items_marts": {
             "specialty_clerks_unlocked": specialty_summary,
             "setup_sponsors_available": setup_sponsors_from_marts(specialty),
-            "source": "data/vol2/economy_marts.json",
+            "source": "data/unwritten/base/economy_marts.json",
         },
         "status_berry_answers": {
             "available": status_answers_from_marts(specialty),
-            "source": "data/vol2/economy_marts.json specialty replace/add_items",
+            "source": "data/unwritten/base/economy_marts.json specialty replace/add_items",
         },
         "evo_mega_pieces": {
             "mega_ring": {

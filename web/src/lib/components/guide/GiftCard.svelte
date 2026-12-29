@@ -1,10 +1,10 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import { appState } from '$lib/state.svelte';
-  import { DREAMYARD_GIFT, dreamyardGift, nuvemaStarter } from '$lib/vol3-starters';
+  import { DREAMYARD_GIFT, dreamyardGift, nuvemaStarter } from '$lib/unwritten-starters';
   import { previewGiftChoice } from '$lib/guide/engine-preferences';
   import { buildGiftCardSkeleton } from '$lib/guide-skeletons';
-  import { loadGiftCard, mountGiftCard } from '$lib/vol3-gifts';
+  import { loadGiftCard, mountGiftCard } from '$lib/unwritten-gifts';
   import ViewLoadError from '../../../components/ViewLoadError.svelte';
   let { id, source, starterSync = false }: { id: string; source?: HTMLElement; starterSync?: boolean } = $props();
   let attempt = $state(0);

@@ -1,8 +1,8 @@
 <script lang="ts">
   import { registerChapterMap } from '$lib/where-map';
   import { trainerProgressEntry } from '$lib/guide/battle-records';
-  import { floorLabel } from '$lib/vol3-layers';
-  import { backtrackAnchor, routeAnchorId } from '$lib/vol3-anchors';
+  import { floorLabel } from '$lib/unwritten-layers';
+  import { backtrackAnchor, routeAnchorId } from '$lib/unwritten-anchors';
   import { routeProgress } from '$lib/components/guide/route-progress';
   import { actOneArea } from '$lib/guide/act-one-area';
   import { actOnePinKey } from '$lib/guide/act-one-progress';
@@ -23,14 +23,19 @@
 
   import { t } from '$lib/i18n';
   import { appState } from '$lib/state.svelte';
-  import type { Vol3LandmarkMap } from '$lib/vol3-editorial';
-  import { VOL3_WORLD_TRAINERS, act1TrainerId, routeVisit, buildVol3BacktrackingData } from '$lib/vol3-walkthrough';
-  import { vol3AdjustedLevel } from '$lib/level-caps-data';
-  import type { Vol3Bw1Route, Vol3MapPin } from '$lib/vol3-walkthrough';
+  import type { UnwrittenLandmarkMap } from '$lib/unwritten-editorial';
+  import {
+    UNWRITTEN_WORLD_TRAINERS,
+    act1TrainerId,
+    routeVisit,
+    buildUnwrittenBacktrackingData,
+  } from '$lib/unwritten-walkthrough';
+  import { unwrittenAdjustedLevel } from '$lib/level-caps-data';
+  import type { UnwrittenBw1Route, UnwrittenMapPin } from '$lib/unwritten-walkthrough';
 
   interface Props {
-    route?: Vol3Bw1Route;
-    landmark?: Vol3LandmarkMap;
+    route?: UnwrittenBw1Route;
+    landmark?: UnwrittenLandmarkMap;
     anchorId: string;
     folioNum: string;
     visit?: ReturnType<typeof routeVisit>;
@@ -48,9 +53,9 @@
   const { rawItems, rawHidden, trainers, available, displayName, allPins, layers, methodEntries, rows, trainerCode } =
     $derived(actOneArea(route, landmark, chapterIdx, chapterCap, visit));
   const returns = $derived(
-    route && !visit ? buildVol3BacktrackingData('surf').filter((v) => v.route.name === route.name) : [],
+    route && !visit ? buildUnwrittenBacktrackingData('surf').filter((v) => v.route.name === route.name) : [],
   );
-  const trainerAnchor = $derived(visit ? 'vol3-bt-' + visit.phase : anchorId);
+  const trainerAnchor = $derived(visit ? 'unwritten-bt-' + visit.phase : anchorId);
 
   const visibleTrainerTids = $derived(new Set(trainers.map((tr) => tr.tid)));
   let selectedMap = $state('');
@@ -87,7 +92,7 @@
 
   let pendingFloor = '';
   function prefetchFloor(layer: string) {
-    const next = VOL3_WORLD_TRAINERS.frames[layer];
+    const next = UNWRITTEN_WORLD_TRAINERS.frames[layer];
     if (next) {
       prefetchAtlasImage(`${BASE}maps/${next.asset}.webp`);
     }
@@ -99,7 +104,7 @@
     }
     pendingFloor = layer;
     hoveredCode = null;
-    const next = VOL3_WORLD_TRAINERS.frames[layer];
+    const next = UNWRITTEN_WORLD_TRAINERS.frames[layer];
     if (next) {
       await decodeAtlasImage(`${BASE}maps/${next.asset}.webp`);
     }
@@ -127,7 +132,7 @@
   const items = $derived(allItems.filter((entry) => onFloor(entry.code)));
   const hidden = $derived(allHidden.filter((entry) => onFloor(entry.code)));
   const indexedTrainers = $derived(trainers.filter((tr) => onFloor(trainerCode(tr))));
-  function describePin(pin: Vol3MapPin): Vol3MapPin & GuideMapPin {
+  function describePin(pin: UnwrittenMapPin): UnwrittenMapPin & GuideMapPin {
     if (pin.k === 'trainer') {
       const trainer = trainers.find((tr) => tr.tid === pin.tid);
       if (trainer) {
@@ -135,7 +140,7 @@
           ...pin,
           id: act1TrainerId(trainer.tid),
           l: trainer.className + ' ' + trainer.name,
-          a: vol3AdjustedLevel(trainer.maxLv, diff),
+          a: unwrittenAdjustedLevel(trainer.maxLv, diff),
           f: trainer.isDouble ? 'DOUBLE' : 'SINGLE',
           t: trainer.party.map((mon) => mon.species).join(' · '),
         };
@@ -166,7 +171,7 @@
       .map(describePin);
   });
 
-  const frame = $derived(VOL3_WORLD_TRAINERS.frames[rawMapId]);
+  const frame = $derived(UNWRITTEN_WORLD_TRAINERS.frames[rawMapId]);
   const mapUrl = $derived(frame ? `${BASE}maps/${frame.asset}.webp` : '');
 
   const specialPins = $derived(allPins.filter((pin) => pin.k === 'static' || pin.k === 'gift' || pin.k === 'trade'));
@@ -201,7 +206,7 @@
       activate: () => openTrainer(tr.tid),
       detail: [
         tr.isDouble ? 'DOUBLE' : 'SINGLE',
-        tr.party.map((mon) => `${mon.species} Lv${vol3AdjustedLevel(mon.level, diff)}`).join(', '),
+        tr.party.map((mon) => `${mon.species} Lv${unwrittenAdjustedLevel(mon.level, diff)}`).join(', '),
         tr.isHealer ? 'Heals' : '',
       ]
         .filter(Boolean)
@@ -273,18 +278,18 @@
     const layoutLayers = layers.length ? layers : rawMapId ? [rawMapId] : [];
     return resolveFolioLayout(
       layoutLayers.map((layer) => ({
-        frame: VOL3_WORLD_TRAINERS.frames[layer],
+        frame: UNWRITTEN_WORLD_TRAINERS.frames[layer],
         rows: layerKeyRowCount(layer),
       })),
     );
   });
   const shouldStackLegend = $derived(!mapUrl || folioLayout.stacked);
 
-  function pinHoverKey(pin: Vol3MapPin): string {
+  function pinHoverKey(pin: UnwrittenMapPin): string {
     return pin.k === 'warp' ? `w:${pin.ax}:${pin.ay}` : pin.c;
   }
 
-  function handlePinClick(ev: MouseEvent, pin: Vol3MapPin): void {
+  function handlePinClick(ev: MouseEvent, pin: UnwrittenMapPin): void {
     if (pin.itemKey) {
       return;
     }
@@ -300,7 +305,7 @@
       (window as Window & Partial<AtlasActions>).scrollToMapTarget?.(target);
     } else if (pin.iz) {
       stage?.closeViewer();
-      const asset = VOL3_WORLD_TRAINERS.roomAssets?.[String(pin.iz)] ?? `bw1_room_${pin.iz}`;
+      const asset = UNWRITTEN_WORLD_TRAINERS.roomAssets?.[String(pin.iz)] ?? `bw1_room_${pin.iz}`;
       stage?.openRoom(pin.l, `${BASE}maps/${asset}.webp`);
     }
   }
@@ -343,7 +348,7 @@
               data-guide-jump={routeAnchorId(visit.route.name)}
               href={'#' + routeAnchorId(visit.route.name)}
             >
-              {t('vol3.firstVisit')}
+              {t('unwritten.firstVisit')}
             </a>{/if}
           {#if specialPins.length > 0}
             <span class="mt-c mt-st">{`★${specialPins.length}`}</span>

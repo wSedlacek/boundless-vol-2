@@ -183,7 +183,7 @@
             >
               <div class="flex flex-col gap-0.5 text-xs text-foreground">
                 <span class="font-mono text-[10px] font-bold tracking-[0.1em] uppercase text-muted-foreground">
-                  Vol. II &amp; Companion Maintainer
+                  Unwritten &amp; Companion Maintainer
                 </span>
                 <strong class="font-semibold text-foreground">{FAN_PROJECT_NOTICE.maintainer}</strong>
               </div>
@@ -372,8 +372,8 @@
           aria-label="Corrections and Attribution Policy"
         >
           <p class="m-0">
-            <strong class="font-semibold text-foreground">Missing an attribution or notice?</strong> Boundless Black 2
-            Vol. II strives to credit every upstream creator, patch author, reverse engineer, and open-source dependency
+            <strong class="font-semibold text-foreground">Missing an attribution or notice?</strong> Pokémon Unwritten
+            strives to credit every upstream creator, patch author, reverse engineer, and open-source dependency
             accurately. If your work is referenced or depended on and needs an updated credit or link, please open an
             issue or pull request on
             <Link href={REPOSITORY_URL} external>{REPOSITORY}</Link>.

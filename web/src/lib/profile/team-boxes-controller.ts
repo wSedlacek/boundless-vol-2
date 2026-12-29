@@ -534,7 +534,7 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
     const pill = getEl('sav-status-pill');
     try {
       const parsed = parseBb2Save(bytes);
-      await setGuideEdition(parsed.vol3 ? 'vol3' : 'vol2');
+      await setGuideEdition('unwritten');
       ctx.setLastRawSaveBytes(bytes);
       ctx.setLastRawSaveName(fileName || 'bb2-save.sav');
       applySyncedProfile(parsed, `Imported ${fileName} (${parsed.trainer}, ${parsed.caughtIds.length} caught)`, {
@@ -546,10 +546,10 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
       }
       if (msgEl) {
         const boxTotal = Object.values(parsed.boxes || {}).reduce((a, b) => a + b.mons.length, 0);
-        const vol3Suffix = parsed.vol3
-          ? ` · Vol. 3 ${parsed.vol3.era === 'bw1' ? 'Act 1' : 'Acts 2–3'} (Vault ${parsed.vol3.vaultMonCount} mons)`
+        const unwrittenSuffix = parsed.unwritten
+          ? ` · Unwritten ${parsed.unwritten.era === 'bw1' ? 'Act 1' : 'Acts 2–3'} (Vault ${parsed.unwritten.vaultMonCount} mons)`
           : '';
-        msgEl.textContent = `Loaded ${parsed.trainer} (ID ${parsed.tid}) · ${parsed.caughtIds.length} caught · ${badgeScore(campaignBadgeCounts(parsed))} badges · ${boxTotal} PC Pokémon${vol3Suffix}.`;
+        msgEl.textContent = `Loaded ${parsed.trainer} (ID ${parsed.tid}) · ${parsed.caughtIds.length} caught · ${badgeScore(campaignBadgeCounts(parsed))} badges · ${boxTotal} PC Pokémon${unwrittenSuffix}.`;
       }
       if (!(await pfSaveBackupBytes(bytes, fileName))) {
         pfToast(t('error.indexedDb'), 'warn');
@@ -721,7 +721,7 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
     PF.playSeconds = 0;
     PF.difficulty = null;
     PF.starter = null;
-    PF.vol3 = null;
+    PF.unwritten = null;
     PF.zoneId = null;
     PF.season = null;
     PF.caughtIds = [];
@@ -832,8 +832,8 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
       pill.hidden = !PF.source;
       const src = PF.source || '';
       pill.className = `pf-pill ${PF_SOURCE_PILL_CLS[src] || ''}`;
-      if (PF.vol3) {
-        pill.textContent = PF.vol3.era === 'bw1' ? 'Vol. 3 · Act 1' : 'Vol. 3 · Acts 2–3';
+      if (PF.unwritten) {
+        pill.textContent = PF.unwritten.era === 'bw1' ? 'Unwritten · Act 1' : 'Unwritten · Acts 2–3';
       } else {
         pill.textContent = PF_SOURCE_PILL_TXT[src] || '';
       }
@@ -844,12 +844,12 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
     }
     const sub = getEl('pf-tc-sub');
     if (sub) {
-      if (PF.vol3) {
-        const bw1Badges = popcount(PF.vol3.bw1BadgeMask);
-        const vaultTag = PF.vol3.vaultUnlocked
-          ? `Vault ${PF.vol3.vaultMonCount} mons (Reunited)`
-          : `Vault ${PF.vol3.vaultMonCount} mons`;
-        sub.textContent = `Vol. 3 Trilogy (2 MiB) · Act 1 ${bw1Badges}/8 Badges · ${vaultTag}`;
+      if (PF.unwritten) {
+        const bw1Badges = popcount(PF.unwritten.bw1BadgeMask);
+        const vaultTag = PF.unwritten.vaultUnlocked
+          ? `Vault ${PF.unwritten.vaultMonCount} mons (Reunited)`
+          : `Vault ${PF.unwritten.vaultMonCount} mons`;
+        sub.textContent = `Unwritten Trilogy (2 MiB) · Act 1 ${bw1Badges}/8 Badges · ${vaultTag}`;
       } else {
         sub.textContent = PF_SOURCE_SUB_TXT[PF.source || ''] || '';
       }

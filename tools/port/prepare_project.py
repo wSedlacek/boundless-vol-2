@@ -155,7 +155,7 @@ def load_compat_manifest(compat_name, _seen=None):
     """Load and validate an isolated compatibility package under compat/<name>/.
 
     Supports optional `"extends": "<parent-id>"` inheritance so 3DS-exclusive
-    variants (such as `boundless-vol3`) can layer cleanly on top of
+    variants (such as `unwritten`) can layer cleanly on top of
     `boundless-b2` without duplicating patches or C sources.
     """
     if not compat_name or '/' in compat_name or '\\' in compat_name or compat_name in ('.', '..'):

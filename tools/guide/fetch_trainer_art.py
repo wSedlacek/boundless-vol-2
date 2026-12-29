@@ -38,7 +38,7 @@ WEBP_QUALITY = 90
 MIN_SOURCE_LONG_EDGE = 300
 MIN_SOURCE_SHORT_EDGE = 100
 
-USER_AGENT = "boundless-vol-2-trainer-art-fetcher/2.0 (+https://github.com/wSedlacek/boundless-vol-2)"
+USER_AGENT = "pokemon-unwritten-trainer-art-fetcher/2.0 (+https://github.com/wSedlacek/pokemon-unwritten)"
 
 
 @dataclass(frozen=True)
@@ -224,12 +224,26 @@ TRAINER_ART_MANIFEST: tuple[TrainerArtSpec, ...] = (
     TrainerArtSpec("wallace", "Wallace", "Sootopolis Master & Champion", "Hoenn", "#06b6d4", _bulba("e/e5/Omega_Ruby_Alpha_Sapphire_Wallace.png")),
     TrainerArtSpec("may", "May", "Hoenn Heroine", "Hoenn", "#ef4444", _bulba("a/a0/Omega_Ruby_Alpha_Sapphire_May.png")),
     TrainerArtSpec("brendan", "Brendan", "Hoenn Hero", "Hoenn", "#dc2626", _bulba("f/f1/Omega_Ruby_Alpha_Sapphire_Brendan.png")),
-    # Sinnoh Cameos & Icons (5)
+    # Sinnoh Leaders, Elite Four, Galactic & Heroes (19)
     TrainerArtSpec("dawn", "Dawn", "Twinleaf Town Trainer", "Sinnoh", "#ec4899", _bulba("6/6f/Platinum_Dawn.png")),
     TrainerArtSpec("lucas", "Lucas", "Sandgem Town Trainer", "Sinnoh", "#2563eb", _bulba("2/2f/Platinum_Lucas.png")),
     TrainerArtSpec("barry", "Barry", "Sinnoh Rival", "Sinnoh", "#f59e0b", _bulba("c/cb/Platinum_Barry.png")),
+    TrainerArtSpec("roark", "Roark", "Oreburgh City Gym Leader", "Sinnoh", "#b45309", _bulba("8/86/Diamond_Pearl_Roark.png")),
+    TrainerArtSpec("gardenia", "Gardenia", "Eterna City Gym Leader", "Sinnoh", "#16a34a", _bulba("e/e9/Diamond_Pearl_Gardenia.png")),
+    TrainerArtSpec("fantina", "Fantina", "Hearthome City Gym Leader", "Sinnoh", "#9333ea", _bulba("e/ef/Diamond_Pearl_Fantina.png")),
+    TrainerArtSpec("maylene", "Maylene", "Veilstone City Gym Leader", "Sinnoh", "#ea580c", _bulba("1/15/Diamond_Pearl_Maylene.png")),
     TrainerArtSpec("crasher-wake", "Crasher Wake", "Pastoria City Gym Leader", "Sinnoh", "#0284c7", _bulba("a/a1/Diamond_Pearl_Crasher_Wake.png")),
+    TrainerArtSpec("byron", "Byron", "Canalave City Gym Leader", "Sinnoh", "#64748b", _bulba("2/25/Diamond_Pearl_Byron.png")),
+    TrainerArtSpec("candice", "Candice", "Snowpoint City Gym Leader", "Sinnoh", "#06b6d4", _bulba("1/1a/Diamond_Pearl_Candice.png")),
+    TrainerArtSpec("volkner", "Volkner", "Sunyshore City Gym Leader", "Sinnoh", "#eab308", _bulba("8/83/Diamond_Pearl_Volkner.png")),
+    TrainerArtSpec("aaron", "Aaron", "Sinnoh Elite Four", "Sinnoh", "#65a30d", _bulba("b/bc/Diamond_Pearl_Aaron.png")),
+    TrainerArtSpec("bertha", "Bertha", "Sinnoh Elite Four", "Sinnoh", "#ca8a04", _bulba("5/5e/Diamond_Pearl_Bertha.png")),
+    TrainerArtSpec("flint", "Flint", "Sinnoh Elite Four", "Sinnoh", "#dc2626", _bulba("a/a8/Diamond_Pearl_Flint.png")),
+    TrainerArtSpec("lucian", "Lucian", "Sinnoh Elite Four", "Sinnoh", "#a855f7", _bulba("e/e1/Diamond_Pearl_Lucian.png")),
     TrainerArtSpec("cyrus", "Cyrus", "Team Galactic Boss", "Sinnoh", "#4f46e5", _bulba("8/8a/Diamond_Pearl_Cyrus.png")),
+    TrainerArtSpec("mars", "Mars", "Team Galactic Commander", "Sinnoh", "#e11d48", _bulba("c/ce/Diamond_Pearl_Mars.png")),
+    TrainerArtSpec("jupiter", "Jupiter", "Team Galactic Commander", "Sinnoh", "#7c3aed", _bulba("d/d0/Diamond_Pearl_Jupiter.png")),
+    TrainerArtSpec("saturn", "Saturn", "Team Galactic Commander", "Sinnoh", "#0891b2", _bulba("3/34/Diamond_Pearl_Saturn.png")),
     # Kalos Cameos, Team Flare & Legends (17)
     TrainerArtSpec(
         "valerie",

@@ -540,7 +540,7 @@ def wild_species(rom, lut) -> set[int]:
                     sp = struct.unpack_from('<H', raw, season * 232 + off + k * 4)[0] & 0x7FF
                     if sp:
                         out.add(sp)
-    vol2 = ROOT / 'data' / 'vol2' / 'encounters.json'
+    vol2 = ROOT / 'data' / 'unwritten' / 'base' / 'encounters.json'
     for loc in json.loads(vol2.read_text(encoding='utf-8'))['locations']:
         for method, slots in loc.get('methods', {}).items():
             if method in OW_METHODS:
@@ -556,7 +556,7 @@ def audit(rom_path: Path) -> dict:
     sys.path[:0] = [str(ROOT)]
     import ndspy.narc
     import ndspy.rom
-    from vol2_lib import BB2Lookup, read_personal
+    from base_lib import BB2Lookup, read_personal
 
     from tools.species_ids import SpeciesIds
 

@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "description": "Pokémon Unwritten Fixed Point 3: Distinct BW1 Ancient Key Stone Origin & Zero-Overlap 5-Region Mega Stone Boss Allocation (Act I, Act II, Johto, Kanto, Sinnoh).",
+  "mega_ring_origins": {
+    "bw1": {
+      "event_name": "Ancient Key Stone Discovery (Desert Resort / Relic Castle)",
+      "trigger_zones": [1437, 1438, 1440],
+      "required_bw1_badges": 3,
+      "key_stone_item_id": 1001,
+      "companion_mega_stone_item_id": 685,
+      "companion_mega_stone_name": "Beedrillite",
+      "lore": "After earning the Beetle Badge from Burgh, Lenora and Professor Juniper uncover an Ancient Key Stone near Relic Castle tied to Unova's twin-dragon ruins—unlocking Mega Evolution in Act I without reusing BW2's modern Castelia/Route 4 beat."
+    },
+    "bw2": {
+      "event_name": "Modern Key Stone (Castelia / Route 4 after Burgh)",
+      "key_stone_item_id": 1001,
+      "companion_mega_stone_name": "Scizorite",
+      "reunion_note": "Hilbert's vaulted BW1 Mega Stones join Rosa's Bag when he joins her at Kanto's Power Plant in Act III (S3-08J). Beating Champion Iris unlocks nothing."
+    }
+  },
+  "bw1_boss_mega_rewards": [
+    { "milestone": "bw1_gym3_burgh",    "bw1_badge_idx": 2, "species": "Beedrill",   "item_id": 685, "item_name": "Beedrillite" },
+    { "milestone": "bw1_gym4_elesa",    "bw1_badge_idx": 3, "species": "Manectric",  "item_id": 665, "item_name": "Manectite" },
+    { "milestone": "bw1_gym5_clay",     "bw1_badge_idx": 4, "species": "Camerupt",   "item_id": 682, "item_name": "Cameruptite" },
+    { "milestone": "bw1_gym6_skyla",    "bw1_badge_idx": 5, "species": "Aerodactyl", "item_id": 655, "item_name": "Aerodactylite" },
+    { "milestone": "bw1_gym7_brycen",   "bw1_badge_idx": 6, "species": "Froslass",   "item_id": 693, "item_name": "Froslassite" },
+    { "milestone": "bw1_gym8_drayden",  "bw1_badge_idx": 7, "species": "Ampharos",   "item_id": 641, "item_name": "Ampharosite" },
+    { "milestone": "bw1_e4_shauntal",   "bw1_badge_idx": 8, "species": "Golurk",     "item_id": 722, "item_name": "Golurkite" },
+    { "milestone": "bw1_e4_grimsley",   "bw1_badge_idx": 8, "species": "Sharpedo",   "item_id": 676, "item_name": "Sharpedonite" },
+    { "milestone": "bw1_e4_marshal",    "bw1_badge_idx": 8, "species": "Gallade",    "item_id": 673, "item_name": "Galladite" },
+    { "milestone": "bw1_e4_caitlin",    "bw1_badge_idx": 8, "species": "Audino",     "item_id": 674, "item_name": "Audinite" },
+    { "milestone": "bw1_climax_ghetsis","bw1_badge_idx": 8, "species": "Tyranitar",  "item_id": 652, "item_name": "Tyranitarite" }
+  ],
+  "bw2_boss_mega_stones_reserved": [
+    "Scizorite", "Eelektrossite", "Excadrite", "Altarianite", "Drampanite",
+    "Starminite", "Metagrossite", "Scraftinite", "Malamarite", "Chandelurite",
+    "Gengarite", "Absolite", "Lucarionite", "Gardevoirite", "Salamencite", "Banettite"
+  ],
+  "johto_boss_mega_rewards": [
+    { "gym_order": 1, "milestone": "johto_gym1_morty",   "trainer_id": 1070, "badge_flag": "0x3F65", "badge_bit": 3, "species": "Sableye",   "item_id": 671, "item_name": "Sablenite" },
+    { "gym_order": 2, "milestone": "johto_gym2_chuck",   "trainer_id": 1059, "badge_flag": "0x3F66", "badge_bit": 4, "species": "Heracross", "item_id": 663, "item_name": "Heracronite" },
+    { "gym_order": 3, "milestone": "johto_gym3_jasmine", "trainer_id": 1061, "badge_flag": "0x3F67", "badge_bit": 5, "species": "Steelix",   "item_id": 678, "item_name": "Steelixite" },
+    { "gym_order": 4, "milestone": "johto_gym4_falkner", "trainer_id": 1086, "badge_flag": "0x3F62", "badge_bit": 0, "species": "Pidgeot",   "item_id": 679, "item_name": "Pidgeotite" },
+    { "gym_order": 5, "milestone": "johto_gym5_bugsy",   "trainer_id": 1108, "badge_flag": "0x3F63", "badge_bit": 1, "species": "Golisopod", "item_id": 725, "item_name": "Golisopite" },
+    { "gym_order": 6, "milestone": "johto_gym6_whitney", "trainer_id": 1141, "badge_flag": "0x3F64", "badge_bit": 2, "species": "Lopunny",   "item_id": 683, "item_name": "Lopunnite" },
+    { "gym_order": 7, "milestone": "johto_gym7_pryce",   "trainer_id": 1153, "badge_flag": "0x3F68", "badge_bit": 6, "species": "Abomasnow", "item_id": 657, "item_name": "Abomasite" },
+    { "gym_order": 8, "milestone": "johto_gym8_clair",   "trainer_id": 1213, "badge_flag": "0x3F69", "badge_bit": 7, "species": "Gyarados",  "item_id": 659, "item_name": "Gyaradosite" }
+  ],
+  "johto_boss_mega_stones_reserved": [
+    "Medichamite", "Steelixite", "Pidgeotite", "Heracronite", "Lopunnite",
+    "Abomasite", "Dragalgite", "Slowbronite", "Scolipite", "Houndoominite",
+    "Gyaradosite", "Charizardite Y", "Garchompite", "Pinsirite", "Emboarite",
+    "Sablenite", "Golisopite", "Kangaskhanite", "Feraligite"
+  ],
+  "kanto_boss_mega_rewards": [
+    { "gym_order": 1, "milestone": "kanto_gym1_brock",   "trainer_id": 1109, "flag": "0x3E77", "species": "Coalossal",  "item_id": 870, "item_name": "Coalossalite G" },
+    { "gym_order": 2, "milestone": "kanto_gym2_misty",   "trainer_id": 1110, "flag": "0x3E78", "species": "Lapras",     "item_id": 861, "item_name": "Laprasite G" },
+    { "gym_order": 3, "milestone": "kanto_gym3_surge",   "trainer_id": 1111, "flag": "0x3E79", "species": "Raichu",     "item_id": 715, "item_name": "Raichunite X" },
+    { "gym_order": 4, "milestone": "kanto_gym4_erika",   "trainer_id": 1112, "flag": "0x3E7A", "species": "Victreebel", "item_id": 687, "item_name": "Victreebelite" },
+    { "gym_order": 5, "milestone": "kanto_gym5_janine",  "trainer_id": 1146, "flag": "0x3E7B", "species": "Glimmora",   "item_id": 730, "item_name": "Glimmoranite" },
+    { "gym_order": 6, "milestone": "kanto_gym6_sabrina", "trainer_id": 1147, "flag": "0x3E7C", "species": "Hatterene",  "item_id": 872, "item_name": "Hatterenite G" },
+    { "gym_order": 7, "milestone": "kanto_gym7_blaine",  "trainer_id": 1181, "flag": "0x3E7D", "species": "Charizard",  "item_id": 643, "item_name": "Charizardite X" },
+    { "gym_order": 8, "milestone": "kanto_gym8_blue",    "trainer_id": 1182, "flag": "0x3E7E", "species": "Alakazam",   "item_id": 662, "item_name": "Alakazite" }
+  ],
+  "sinnoh_boss_mega_rewards": [
+    { "sinnoh_badge_idx": 2, "milestone": "sinnoh_gym3_fantina",  "old_trainer_id": 318, "trainer_id": 2389, "species": "Gengar",     "item_id": 859, "item_name": "Gengarite G" },
+    { "sinnoh_badge_idx": 3, "milestone": "sinnoh_gym4_maylene",  "old_trainer_id": 317, "trainer_id": 2388, "species": "Lucario",    "item_id": 721, "item_name": "Lucarionite Z" },
+    { "sinnoh_badge_idx": 4, "milestone": "sinnoh_gym5_wake",     "old_trainer_id": 316, "trainer_id": 2387, "species": "Swampert",   "item_id": 669, "item_name": "Swampertite" },
+    { "sinnoh_badge_idx": 5, "milestone": "sinnoh_gym6_byron",    "old_trainer_id": 250, "trainer_id": 2321, "species": "Mawile",     "item_id": 664, "item_name": "Mawilite" },
+    { "sinnoh_badge_idx": 6, "milestone": "sinnoh_gym7_candice",  "old_trainer_id": 319, "trainer_id": 2390, "species": "Glalie",     "item_id": 680, "item_name": "Glalitite" },
+    { "sinnoh_badge_idx": 7, "milestone": "sinnoh_gym8_volkner",  "old_trainer_id": 320, "trainer_id": 2391, "species": "Raichu",     "item_id": 716, "item_name": "Raichunite Y" },
+    { "sinnoh_badge_idx": 8, "milestone": "sinnoh_e4_aaron",      "old_trainer_id": 261, "trainer_id": 2332, "species": "Orbeetle",   "item_id": 868, "item_name": "Orbeetlite G" },
+    { "sinnoh_badge_idx": 8, "milestone": "sinnoh_e4_bertha",     "old_trainer_id": 262, "trainer_id": 2333, "species": "Sandaconda", "item_id": 871, "item_name": "Sandacondite G" },
+    { "sinnoh_badge_idx": 8, "milestone": "sinnoh_e4_flint",      "old_trainer_id": 263, "trainer_id": 2334, "species": "Blaziken",   "item_id": 647, "item_name": "Blazikenite" },
+    { "sinnoh_badge_idx": 8, "milestone": "sinnoh_e4_lucian",     "old_trainer_id": 264, "trainer_id": 2335, "species": "Chimecho",   "item_id": 717, "item_name": "Chimechite" },
+    { "sinnoh_badge_idx": 8, "milestone": "sinnoh_champ_cynthia", "old_trainer_id": 267, "trainer_id": 2338, "species": "Garchomp",   "item_id": 720, "item_name": "Garchompite Z" }
+  ]
+}

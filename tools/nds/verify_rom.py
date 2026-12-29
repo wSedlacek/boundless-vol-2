@@ -56,7 +56,7 @@ from tools.nds.patch_features import (
 
 def main():
     parser = argparse.ArgumentParser(description='Verify Boundless Black 2 Vol. I ROM (Layer 1 Base or Layer 2 Vol. II)')
-    parser.add_argument('--with-vol2', action='store_true',
+    parser.add_argument('--with-unwritten-base', action='store_true',
                         help='Verify all 27 Layer 2 Vol. II data NARCs in addition to Layer 1 Vol. I')
     parser.add_argument('--rom', default=None,
                         help='ROM path to verify (default: build/nds/bb2_vol1.nds, or build/nds/bb2_vol1_3d.nds with BOUNDLESS_LOCAL_EXTENSION)')
@@ -64,7 +64,7 @@ def main():
     from tools.nds.local_extensions import validate_payload_configuration
     from tools.workspace import find_boundless_black2
     validate_payload_configuration()
-    with_vol2 = args.with_vol2
+    with_unwritten_base = args.with_unwritten_base
     has_local_ext = bool(os.environ.get("BOUNDLESS_LOCAL_EXTENSION"))
     bg_mode = 'local' if has_local_ext else 'native'
     enh_path = args.rom or ('build/nds/bb2_vol1_3d.nds' if has_local_ext else 'build/nds/bb2_vol1.nds')
@@ -72,7 +72,7 @@ def main():
     bb2_found = find_boundless_black2()
     assert bb2_found is not None, 'Missing roms/boundless_black2.nds. Run `make base-roms` first.'
     bb_path = str(bb2_found)
-    print(f'=== Verifying {enh_path} (with_vol2={with_vol2}, 3d_bgs={bg_mode}) ===')
+    print(f'=== Verifying {enh_path} (with_unwritten_base={with_unwritten_base}, 3d_bgs={bg_mode}) ===')
 
     # 1. Raw NDS header checks
     new_arm9i_off = TWL_ORIG_ARM9I_OFF + TWL_SHIFT_DELTA
@@ -107,15 +107,15 @@ def main():
     tr_v32 = load_transitions_data(r_bb)
     syms = load_payload_symbols()
     features = LAYER1_FEATURES
-    from tools.vol2.vol2_abilities import (
+    from tools.unwritten.unwritten_abilities import (
         VOL2_ABILITY_FEATURE, ABILITY_DESCRIPTIONS, load_ability_symbols, verify_ability_slot,
     )
-    if with_vol2:
+    if with_unwritten_base:
         features += (VOL2_ABILITY_FEATURE,)
         syms.update(load_ability_symbols())
     validate_feature_registry(features, syms)
     hooks = collect_hooks(features)
-    verify_ability_slot(r_enh, with_vol2)
+    verify_ability_slot(r_enh, with_unwritten_base)
 
     # The battle hooks call these Thumb functions and use the field layout
     # from OV167. Refuse a new base that moves the field or changes its ABI.
@@ -216,7 +216,7 @@ def main():
                 if ost4[j] != bb4[j]:
                     expected_al4[j] = ost4[j]
             expected_al4.extend(ost4[len(bb4):])
-            if with_vol2:
+            if with_unwritten_base:
                 rel = OW_AL4_HOOK_ADDR - addr
                 touched_w = set()
                 for j in range(len(bb4)):
@@ -248,7 +248,7 @@ def main():
             assert data == expected_al4, 'Autoload segment 4 mismatch!'
         elif i == 5:
             expected_al5 = bytearray(c_data)
-            if with_vol2:
+            if with_unwritten_base:
                 bb5, def5 = segs_bb_list[5][1], segs_def_list[5][1]
                 touched5 = set()
                 for j in range(len(bb5)):
@@ -315,7 +315,7 @@ def main():
     assert bytes(al7_data[al7_ow6_off : al7_ow6_off + len(expected_ow_al6)]) == expected_ow_al6
     assert bytes(al7_data[al7_ow7_off : al7_ow7_off + len(expected_ow_al7)]) == expected_ow_al7
     assert al8_addr == DEF_MOVES_BASE and len(al8_data) == DEF_MOVES_TOTAL_SIZE and al8_bss == DEF_MOVES_BSS_SIZE
-    if with_vol2:
+    if with_unwritten_base:
         assert bytes(al8_data) == bytes(expected_def_moves), 'Vol. II Autoload[8] Definitive Moves mismatch!'
     else:
         assert bytes(al8_data) == bytes(DEF_MOVES_TOTAL_SIZE), 'Vol. I Autoload[8] slot must be zero-filled!'
@@ -439,7 +439,7 @@ def main():
                 apply_transitions_overlay(
                     d_col, d_bb146, tr_v32['ov146_hunks'], tr_v32['ov146_sha256'], ram, 146
                 )
-            if oid == 167 and with_vol2:
+            if oid == 167 and with_unwritten_base:
                 _, _, _, _, _, _, fid_b, cf_b = struct.unpack_from('<8I', tbl_bb, off)
                 _, _, _, _, _, _, fid_d, cf_d = struct.unpack_from('<8I', tbl_def, off)
                 d_bb167 = blz_decompress(bytes(r_bb.files[fid_b])) if ((cf_b >> 24) & 1) else bytes(r_bb.files[fid_b])
@@ -545,7 +545,7 @@ def main():
     ]
     if bg_mode != 'local':
         expected_changed = sorted(set(expected_changed) | {'a/0/1/4'})
-    if with_vol2:
+    if with_unwritten_base:
         expected_changed = sorted(set(expected_changed) | {
             'a/0/1/2', 'a/0/1/6', 'a/0/1/8', 'a/0/1/9', 'a/0/2/1', 'a/0/2/4', 'a/0/2/5',
             'a/0/8/9', 'a/0/9/0', 'a/0/9/1', 'a/1/2/4', 'a/1/2/6', 'a/1/2/7', 'a/1/6/3', 'a/1/7/6',
@@ -621,7 +621,7 @@ def main():
     expected_dxnv, expected_dxnp = load_dexnav_binaries()
     assert bytes(n296_enh.files[58]) == expected_dxnv, 'a/2/9/6[58] (DXNV) binary mismatch!'
     assert bytes(n296_enh.files[59]) == expected_dxnp, 'a/2/9/6[59] (DXNP) binary mismatch!'
-    if not with_vol2:
+    if not with_unwritten_base:
         for idx in range(len(n296_enh.files)):
             if idx not in (58, 59):
                 assert bytes(n296_enh.files[idx]) == bytes(n296_col.files[idx]), f'Unintended a/2/9/6[{idx}] change!'
@@ -649,7 +649,7 @@ def main():
     assert bytes(n003_enh.files[479]) == expected_479, 'a/0/0/3[479] SELECT Quick Menu text mismatch!'
     _verify_gen5_forward_key(bytes(n003_enh.files[479]), [0, 1] + list(SELECT_MENU_TEXT_ENTRIES.keys()), 'a/0/0/3[479]')
     expected_173 = patch_gen5_text_table(bytes(n003_col.files[173]), WII_MENU_TEXT_ENTRIES)
-    if not with_vol2:  # Vol. II also patches Mom’s send-off and checks the full bank below.
+    if not with_unwritten_base:  # Vol. II also patches Mom’s send-off and checks the full bank below.
         assert bytes(n003_enh.files[173]) == expected_173, 'a/0/0/3[173] Home Wii Menu text mismatch!'
     _verify_gen5_forward_key(bytes(n003_enh.files[173]), [79, 80] + list(WII_MENU_TEXT_ENTRIES.keys()), 'a/0/0/3[173]')
     expected_170 = patch_gen5_text_table(bytes(n003_col.files[170]), DIALOGUE_TYPO_FIXES_003_170)
@@ -658,10 +658,10 @@ def main():
     deluxe_polish = load_deluxe_dialogue_polish()
     for bid, repl in deluxe_polish['a/0/0/3'].items():
         expected_bid = patch_gen5_text_table(bytes(n003_col.files[bid]), repl)
-        if not with_vol2:
+        if not with_unwritten_base:
             assert bytes(n003_enh.files[bid]) == expected_bid, f'a/0/0/3[{bid}] Deluxe dialogue polish mismatch!'
         _verify_gen5_forward_key(bytes(n003_enh.files[bid]), list(repl.keys()), f'a/0/0/3[{bid}]')
-    if not with_vol2:
+    if not with_unwritten_base:
         allowed_003 = {479, 173, 170} | set(deluxe_polish['a/0/0/3'].keys())
         for idx in range(len(n003_enh.files)):
             if idx not in allowed_003:
@@ -677,7 +677,7 @@ def main():
     assert bytes(n056_enh.files[FAST_POKECENTER_SCRIPT_IDX]) == expected_1231, 'a/0/5/6[1231] Fast Pokémon Center Nurse script mismatch!'
     expected_1243 = patch_global_hm_field_script(bytes(n056_col.files[GLOBAL_FIELD_MOVE_SCRIPT_IDX]))
     assert bytes(n056_enh.files[GLOBAL_FIELD_MOVE_SCRIPT_IDX]) == expected_1243, 'a/0/5/6[1243] Global HM field script mismatch!'
-    if not with_vol2:
+    if not with_unwritten_base:
         expected_494 = patch_abyssal_ruins_strength_script(bytes(n056_col.files[ABYSSAL_RUINS_STRENGTH_SCRIPT_IDX]))
         assert bytes(n056_enh.files[ABYSSAL_RUINS_STRENGTH_SCRIPT_IDX]) == expected_494, 'a/0/5/6[494] Abyssal Ruins Strength script mismatch!'
     else:
@@ -688,7 +688,7 @@ def main():
     assert bytes(n056_enh.files[BLACKOUT_FOLLOWER_SCRIPT_IDX]) == expected_1230, 'a/0/5/6[1230] Blackout follower recall script mismatch!'
     expected_1573 = patch_goldenrod_radio_tower_script(bytes(n056_col.files[GOLDENROD_RADIO_TOWER_SCRIPT_IDX]))
     assert bytes(n056_enh.files[GOLDENROD_RADIO_TOWER_SCRIPT_IDX]) == expected_1573, 'a/0/5/6[1573] Goldenrod Radio Tower 1F flag fix mismatch!'
-    if not with_vol2:
+    if not with_unwritten_base:
         for heal_idx in HEAL_FOLLOWER_RECALL_SCRIPT_IDXS:
             if heal_idx == 856:
                 continue
@@ -712,26 +712,26 @@ def main():
     for idx in range(len(n002_enh.files)):
         if idx == 2:
             assert bytes(n002_enh.files[idx]) == patch_gen5_text_table(bytes(n002_col.files[idx]), {0x6C: "That's not your Pokémon!"})
-        elif with_vol2 and idx == 16:
+        elif with_unwritten_base and idx == 16:
             assert bytes(n002_enh.files[16]) == expected_16, 'a/0/0/2[16] missing battle move-use strings mismatch!'
             _verify_gen5_forward_key(bytes(n002_enh.files[16]), [99, 560 * 3, 657 * 3, 918 * 3], 'a/0/0/2[16]')
         elif idx == 54:
-            expected_54 = patch_intro_text(bytes(n002_col.files[54]), 'II' if with_vol2 else 'I')
+            expected_54 = patch_intro_text(bytes(n002_col.files[54]), 'II' if with_unwritten_base else 'I')
             assert bytes(n002_enh.files[54]) == expected_54, 'a/0/0/2[54] intro greeting or trainer prompt mismatch!'
             _verify_gen5_forward_key(bytes(n002_enh.files[54]), [6, 11, 40, 41, 49, 50], 'a/0/0/2[54]')
         elif idx == 375:
-            expected_375 = patch_gen5_text_table(bytes(n002_col.files[375]), ABILITY_DESCRIPTIONS if with_vol2 else ABILITY_DESC_UPDATES)
+            expected_375 = patch_gen5_text_table(bytes(n002_col.files[375]), ABILITY_DESCRIPTIONS if with_unwritten_base else ABILITY_DESC_UPDATES)
             assert bytes(n002_enh.files[375]) == expected_375, 'a/0/0/2[375] ability description mismatch!'
             _verify_gen5_forward_key(bytes(n002_enh.files[375]), [1] + list(ABILITY_DESC_UPDATES.keys()), 'a/0/0/2[375]')
         elif idx == 371:
             expected_371 = patch_gen5_text_table(bytes(n002_col.files[371]), START_MENU_TEXT_UPDATES)
             assert bytes(n002_enh.files[371]) == expected_371, 'a/0/0/2[371] New Game overwrite warning mismatch!'
             _verify_gen5_forward_key(bytes(n002_enh.files[371]), [0, 1] + list(START_MENU_TEXT_UPDATES.keys()), 'a/0/0/2[371]')
-        elif with_vol2 and idx == 63:
-            from tools.vol2.vol2_lib import souvenir_descriptions, patch_gen5_dialogue_table, BB2Lookup
+        elif with_unwritten_base and idx == 63:
+            from tools.unwritten.base_lib import souvenir_descriptions, patch_gen5_dialogue_table, BB2Lookup
             expected = patch_gen5_dialogue_table(bytes(n002_def.files[63]), souvenir_descriptions(BB2Lookup(r_enh)))
             assert bytes(n002_enh.files[63]) == expected, 'Vol. II souvenir descriptions differ'
-        elif with_vol2 and idx in (19, 381, 396, 402, 442, 444, 450, 451, 471):
+        elif with_unwritten_base and idx in (19, 381, 396, 402, 442, 444, 450, 451, 471):
             if idx == 396:
                 _verify_gen5_forward_key(bytes(n002_enh.files[396]), [1, 312], 'a/0/0/2[396]')
             elif idx == 402:
@@ -744,7 +744,7 @@ def main():
             expected_pol = patch_gen5_text_table(bytes(n002_col.files[idx]), deluxe_polish['a/0/0/2'][idx])
             assert bytes(n002_enh.files[idx]) == expected_pol, f'a/0/0/2[{idx}] Deluxe prose polish mismatch!'
             _verify_gen5_forward_key(bytes(n002_enh.files[idx]), list(deluxe_polish['a/0/0/2'][idx].keys()), f'a/0/0/2[{idx}]')
-        elif with_vol2 and idx in DEF_002_MOVE_INDICES:
+        elif with_unwritten_base and idx in DEF_002_MOVE_INDICES:
             assert bytes(n002_enh.files[idx]) == bytes(n002_def.files[idx])
         else:
             assert bytes(n002_enh.files[idx]) == bytes(n002_col.files[idx]), f'Unintended a/0/0/2[{idx}] change!'
@@ -761,7 +761,7 @@ def main():
         f'Expected 10 restored Definitive learnsets / 10 moves, got {base_018_fixed_sp} / {base_018_fixed_mv}'
     )
     n024_def = ndspy.narc.NARC(r_def.files[f_def['a/0/2/4']])
-    if not with_vol2:
+    if not with_unwritten_base:
         # Vol. I must preserve Base BB2 v1.1.0 moves, TMs, learnsets, egg moves, TM compat & PokéMarts byte-for-byte!
         for fn in ('a/0/1/6', 'a/0/1/8', 'a/0/2/1', 'a/0/2/4', 'a/0/2/5', 'a/0/9/1', 'a/1/2/4', 'a/2/8/2', 'a/2/8/3'):
             assert bytes(r_enh.files[f_enh[fn]]) == bytes(r_bb.files[f_bb[fn]]), f'Vol. I {fn} deviated from Base BB2 v1.1.0!'
@@ -777,8 +777,8 @@ def main():
             expected_entry = patch_mega_evolve_button(bytes(nc065.files[idx])) if idx == 1017 else nc065.files[idx]
             assert bytes(ne065.files[idx]) == bytes(expected_entry), f'Vol. I a/0/6/5[{idx}] mismatch!'
 
-    if with_vol2:
-        from tools.vol2.vol2_lib import (
+    if with_unwritten_base:
+        from tools.unwritten.base_lib import (
             wild_level_ceiling, TML1_FILE_IDX, MEGA_TABLE_FILE_IDX, SCN1_PRIMARY_FILE_IDX, SCN1_SECONDARY_FILE_IDX,
             TR3D_FILE_IDX, AL4_BOSS_TR_NUM,
             decode_gen5_text, ENC_SLOTS, rebuild_pokedex_habitat_narc, rebuild_pokedex_area_narc,
@@ -793,7 +793,7 @@ def main():
             patch_custom_mart_prices,
             patch_egg_moves, normalize_postgame_challenge_offsets,
         )
-        from tools.vol2.validate_vol2 import load_json as load_vol2_json
+        from tools.unwritten.validate_base import load_json as load_vol2_json
         lut_rx = BB2Lookup(r_enh)
         n016_rx_cur = ndspy.narc.NARC(r_enh.files[f_enh['a/0/1/6']])
         # Exhaustive inner-record, structural-bounds, AND byte-exact verification of ALL 30 Vol. II-modified NARCs!
@@ -808,7 +808,7 @@ def main():
         n012_enh = ndspy.narc.NARC(r_enh.files[f_enh['a/0/1/2']])
         n085_enh = ndspy.narc.NARC(r_enh.files[f_enh['a/0/8/5']])
 
-        # Independent expected NARC reconstruction from clean base ROMs + data/vol2/*.json
+        # Independent expected NARC reconstruction from clean base ROMs + data/unwritten/base/*.json
         n021_exp = ndspy.narc.NARC(r_def.files[f_def['a/0/2/1']])
         for m in load_vol2_json('balance_moves.json', {'moves': []}).get('moves', []):
             mid = lut_rx.move_id(m['move'])
@@ -1007,7 +1007,7 @@ def main():
                 assert bytes(n_rx.files[450]) == exp_450, 'Vol. II a/0/0/2[450] Mega form names mismatch!'
                 assert bytes(n_rx.files[451]) == exp_451, 'Vol. II a/0/0/2[451] Mega heights mismatch!'
                 assert bytes(n_rx.files[471]) == exp_471, 'Vol. II a/0/0/2[471] Mega weights mismatch!'
-                from tools.vol2.gym_fields import battle_start_message_overrides as _gf_msgs_fn
+                from tools.unwritten.gym_fields import battle_start_message_overrides as _gf_msgs_fn
                 _gf_msgs_rx = _gf_msgs_fn()
                 exp_19 = patch_gen5_dialogue_table(bytes(n002_def.files[19]), _gf_msgs_rx)
                 assert bytes(n_rx.files[19]) == exp_19, 'Vol. II a/0/0/2[19] gym field battle-start banners mismatch!'
@@ -1021,7 +1021,7 @@ def main():
                         _verify_gen5_forward_key(bytes(n_rx.files[451]), sorted(dex_ov_451_rx.keys()), 'Vol. II a/0/0/2[451]')
                     if dex_ov_471_rx:
                         _verify_gen5_forward_key(bytes(n_rx.files[471]), sorted(dex_ov_471_rx.keys()), 'Vol. II a/0/0/2[471]')
-                    from tools.vol2.vol2_lib import species_ids_from_rom
+                    from tools.unwritten.base_lib import species_ids_from_rom
                     _species_ids = species_ids_from_rom(lut_rx)
                     for _dn_s, _sp_rec in dex_cfg_rx.get('species', {}).items():
                         _dn = int(_dn_s)
@@ -1321,7 +1321,7 @@ def main():
             elif _rew_ow:
                 assert 15 in _mts_ow and 16 in _mts_ow, f'Reward tr_{_tid_ow} missing mt=15/16 in a/0/8/9!'
                 # Verify mt=15 ends with [PAGE] (required before ActorMessageClose) and mt=16 does not
-                from tools.vol2.vol2_lib import _decrypt_gen5_entry_codes
+                from tools.unwritten.base_lib import _decrypt_gen5_entry_codes
                 _c15 = _decrypt_gen5_entry_codes(exp_381, 16, _mts_ow[15])
                 _c16 = _decrypt_gen5_entry_codes(exp_381, 16, _mts_ow[16])
                 assert _c15[-4:] == [0xF000, 0xBE01, 0x0000, 0xFFFF], f'Reward tr_{_tid_ow} mt=15 missing trailing [PAGE]!'
@@ -1424,7 +1424,7 @@ def main():
             assert lut_rx.item_id(_req_m14) in _m14_items, f'Opelucid Mart a/2/8/2[14] missing {_req_m14}!'
 
         # Verify compiled cosmetic/mid-battle alt forms (Cramorant f1/f2, Flabébé line, Mimikyu f1, etc.) mirror Form 0 learnsets
-        from tools.vol2.vol2_lib import EXACT_MIRROR_COSMETIC_FORMS as _COSMETIC_FORMS_V
+        from tools.unwritten.base_lib import EXACT_MIRROR_COSMETIC_FORMS as _COSMETIC_FORMS_V
         _n018_cos_v = ndspy.narc.NARC(r_enh.files[f_enh['a/0/1/8']])
         for _csp_nm, _cfm in sorted(_COSMETIC_FORMS_V):
             _cosmetic_rom_species = lut_rx.rom_species(_csp_nm)
@@ -1434,7 +1434,7 @@ def main():
             )
 
         # Verify ALL 6 compiled Battle Facility NARCs have 0 antisynergistic natures & <=2 severe Atk/SpA mismatches
-        from tools.vol2.vol2_lib import norm_key as _norm_key_sub, BATTLE_FACILITY_NARCS as _FAC_NARCS_V
+        from tools.unwritten.base_lib import norm_key as _norm_key_sub, BATTLE_FACILITY_NARCS as _FAC_NARCS_V
         _sub_exempt = {'bodypress', 'foulplay', 'knockoff', 'uturn', 'flipturn', 'voltswitch', 'rapidspin', 'fakeout', 'icywind', 'bulldoze', 'nightshade', 'seismictoss'}
         for _fac_narc in _FAC_NARCS_V:
             _nfac_rx = ndspy.narc.NARC(r_enh.files[f_enh[_fac_narc]])
@@ -1485,8 +1485,8 @@ def main():
     tml_entries, tml_stride = struct.unpack_from('<HH', tml_raw, 4)
     assert 151 < tml_entries and (151 >> 3) < tml_stride
     # Verify Mew (species=151) learns all 101 standard TMs/HMs + extended TMs (Vol. I: TM96-194 + HM07 = 100; Vol. II: TM96-199 + HM07 = 105)!
-    mew_ext_tids = (list(range(101, 205)) if with_vol2 else list(range(101, 200))) + [254]
-    exp_mew_ext = 105 if with_vol2 else 100
+    mew_ext_tids = (list(range(101, 205)) if with_unwritten_base else list(range(101, 200))) + [254]
+    exp_mew_ext = 105 if with_unwritten_base else 100
     mew_ext = sum(1 for tid in mew_ext_tids if (tml_raw[8 + (tid - 101) * tml_stride + (151 >> 3)] >> (151 & 7)) & 1)
     mew_hm7 = (tml_raw[8 + (254 - 101) * tml_stride + (151 >> 3)] >> (151 & 7)) & 1
     assert mew_std == 101 and mew_ext == exp_mew_ext and mew_hm7 == 1, (

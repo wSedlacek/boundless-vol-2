@@ -47,7 +47,7 @@
         <CopyButton text="Cherish Ball + Choice Scarf Excadrill" variant="outline" size="sm">
           <span>Copy Set</span>
         </CopyButton>
-        <CopyButton text="make vol2" variant="ghost" size="icon-sm" ariaLabel="Copy build command" />
+        <CopyButton text="make 3ds-unwritten" variant="ghost" size="icon-sm" ariaLabel="Copy build command" />
       </div>
       <div class="flex flex-wrap items-center gap-4 pt-1 text-xs">
         <Link href="#route-19" tone="primary" underline="hover">Jump to Route 19</Link>

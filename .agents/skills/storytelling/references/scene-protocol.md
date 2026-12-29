@@ -19,7 +19,7 @@ story dossier n --as-of S3-07 --post-choice-reply truth --cheren-dragon normal -
 
 ## Write the record
 
-Start from the actual JSON in `data/vol3/story/scenes/`. Use S1-02 for an insertion, S3-07 for a reunion, S3-09 for perspective variants and S3-11A through S3-11C for separate endings. Preserve untouched fields. Never paste a sample over a live scene.
+Start from the actual JSON in `data/unwritten/story/scenes/`. Use S1-02 for an insertion, S3-07 for a reunion, S3-09 for perspective variants and S3-11A through S3-11C for separate endings. Preserve untouched fields. Never paste a sample over a live scene.
 
 - `dramatic_turn` states the change in one sentence. `character_updates` maps character IDs to private memories, including people who did not speak. Use the same IDs as the character registry. Write only what remains true across the scene's variants. Store new offstage events in the later scene's `offscreen_before` when they actually happen.
 - Add a `character_state` entry when a goal or relationship changes. Supply the new `objective` and any changed `relationships` by character ID. These take effect after the scene. Mark a specific line with `witnesses` when another character needs its exact wording or a conditional observation.
@@ -34,10 +34,10 @@ story record-scene S3-07 --input build/story_drafts/S3-07.json --validate-stage
 story continuity-check
 story lint-compiled
 .venv/bin/python3 tools/story/cinematic_director.py audit
-.venv/bin/python3 tools/run_tests.py tests.port.test_story_harness tests.port.test_vol3_story_fixes
-make validate-vol3
+.venv/bin/python3 tools/run_tests.py tests.port.test_story_harness tests.port.test_unwritten_story_fixes
+make validate-unwritten
 ```
 
 Use `record-scene` only for an approved draft. Run the full check even after a single-Act pass. Compare the opening question in S1-02 to the two joined balloons in S3-11. Check both replies, both lead perspectives, three refusals and each Continue outcome. Check that the names, hands, partner and destination fit the route. Check objectives again after taking an optional detour.
 
-With the local ROMs, run `tools/vol3/story_scripts.py --dry-run` with the project Python and explicit ROM paths if needed. Rebuild the Vol. III pak, debug ELF and isolated debug stage. Follow [the capture rules](staging.md) and the headless-replays skill. Inspect contact sheets for the changed sequences, including line wraps, interruptions, menu placement, and pauses. Record any missing runtime evidence explicitly.
+With the local ROMs, run `tools/unwritten/story_scripts.py --dry-run` with the project Python and explicit ROM paths if needed. Rebuild the Unwritten pak, debug ELF and isolated debug stage. Follow [the capture rules](staging.md) and the headless-replays skill. Inspect contact sheets for the changed sequences, including line wraps, interruptions, menu placement, and pauses. Record any missing runtime evidence explicitly.

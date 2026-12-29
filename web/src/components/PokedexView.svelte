@@ -393,8 +393,8 @@
     prefix="dex-masthead"
     class="dex-view-hdr dex-masthead"
     compact
-    eyebrow={appState.edition === 'vol3'
-      ? 'Volume 3 · Complete National Pokédex Catalog'
+    eyebrow={appState.edition === 'unwritten'
+      ? 'Unwritten · Complete National Pokédex Catalog'
       : 'Volume 2 · Complete National Pokédex Catalog'}
     badge={`${META.dexCounts.total.toLocaleString()} FORMS`}
   >

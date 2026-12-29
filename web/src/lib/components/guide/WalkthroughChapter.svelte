@@ -17,9 +17,14 @@
   import { createChapterPlate, syncChapterTransitRailsV2 } from '$lib/guide/editorial-chapters';
 
   import { appState } from '$lib/state.svelte';
+  import { loadJohtoExtras, loadRegionalWorld, peekJohtoExtras, peekRegionalWorld } from '$lib/guide/regional-world';
+  import type { RegionalWorldDataset } from '$lib/guide/regional-world';
+  import type { UnwrittenWorldTrainer } from '$lib/unwritten-walkthrough';
   import BacktrackingSweep from './BacktrackingSweep.svelte';
   import BattleSpread from './BattleSpread.svelte';
+  import RegionalAreaCard from './RegionalAreaCard.svelte';
   import RouteFolio from './RouteFolio.svelte';
+  import RouteTrainerGroup from './RouteTrainerGroup.svelte';
 
   let { section, intro }: { section: GuideSection; intro: Snippet<[ChapterIntro]> } = $props();
   const currentChapter = fromStore(activeActChapter);
@@ -27,6 +32,45 @@
   let range = $derived(content && !content.loadZones ? { start: 0, end: 0 } : undefined);
   const zoneHeight = 1500;
   let zoneSpreads = $state.raw<Record<string, string>>();
+  let regionalWorld = $state.raw<RegionalWorldDataset | null>(null);
+  let johtoExtras = $state.raw<Readonly<Record<string, ReadonlyArray<UnwrittenWorldTrainer>>> | null>(null);
+
+  function attachRegionalAssets() {
+    if (section.act === 'kanto' || section.act === 'sinnoh') {
+      const regionKey = section.act === 'kanto' ? 'Kanto' : 'Sinnoh';
+      const cached = peekRegionalWorld(regionKey);
+      if (cached) {
+        regionalWorld = cached;
+        return;
+      }
+      let cancelled = false;
+      void loadRegionalWorld(regionKey).then((ds) => {
+        if (!cancelled) {
+          regionalWorld = ds;
+        }
+      });
+      return () => {
+        cancelled = true;
+      };
+    }
+    if (section.act === 'act3') {
+      const cached = peekJohtoExtras();
+      if (cached) {
+        johtoExtras = cached;
+        return;
+      }
+      let cancelled = false;
+      void loadJohtoExtras().then((extras) => {
+        if (!cancelled) {
+          johtoExtras = extras;
+        }
+      });
+      return () => {
+        cancelled = true;
+      };
+    }
+    return;
+  }
 
   function attachZones(node: HTMLElement) {
     if (!content?.loadZones) {
@@ -60,7 +104,7 @@
       const zid = img.dataset['map'];
       if (zid && !img.dataset['hyd']) {
         img.dataset['hyd'] = '1';
-        img.src = getMapImg(zid, 'vol3') || `${BASE}maps/${zid}.webp`;
+        img.src = getMapImg(zid, 'unwritten') || `${BASE}maps/${zid}.webp`;
         img.classList.remove('img-shimmer');
       }
     }
@@ -75,7 +119,7 @@
         for (const img of node.querySelectorAll<HTMLImageElement>('img[data-map]')) {
           const zid = img.dataset['map'];
           if (zid && img.src.startsWith('data:')) {
-            img.src = getMapImg(zid, 'vol3') || `${BASE}maps/${zid}.webp`;
+            img.src = getMapImg(zid, 'unwritten') || `${BASE}maps/${zid}.webp`;
             img.classList.remove('img-shimmer');
           }
         }
@@ -195,6 +239,7 @@
   {@attach attachSection}
   {@attach appendBlocks}
   {@attach attachZones}
+  {@attach attachRegionalAssets}
 >
   {#if content}
     <div class="ch-bento">
@@ -206,21 +251,39 @@
         <WalkthroughStage
           stage={item.stage}
           id={item.id}
-          machineScope={section.act === 'sinnoh' ? undefined : section.act}
+          machineScope={section.act === 'sinnoh' || section.act === 'kanto' ? undefined : section.act}
         />
       {:else if item.kind === 'zone'}
+        {@const extraTrainers = johtoExtras?.[item.zoneId] ?? []}
         <div
           id={`v3-a3-${item.zoneId}`}
           class="v3-a3-zone-slot my-4 scroll-mt-28"
           style:min-height={!zoneSpreads ? `${zoneHeight}px` : undefined}
           {@attach attachZoneHtml(zoneSpreads?.[item.zoneId])}
         ></div>
+        {#if extraTrainers.length > 0}
+          <div class="v3-johto-extra-trainers my-3">
+            <RouteTrainerGroup
+              trainers={extraTrainers}
+              title={`${item.label} · Unwritten Challengers`}
+              anchorId={`v3-a3-${item.zoneId}-extras`}
+            />
+          </div>
+        {/if}
       {:else if item.kind === 'backtrack'}
         <BacktrackingSweep phase={item.phase} />
       {:else if item.kind === 'gift'}
         <GiftCard id={item.gift.id} />
       {:else if item.kind === 'area'}
         <RouteFolio {...item.props} />
+      {:else if item.kind === 'regionalArea'}
+        <RegionalAreaCard
+          area={item.area}
+          region={item.region}
+          anchorId={item.anchorId}
+          folioNum={item.folioNum}
+          world={regionalWorld}
+        />
       {:else if item.kind === 'event'}
         <EventCard event={item.ev} reward={item.reward} />
       {:else if item.kind === 'battle'}

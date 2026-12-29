@@ -2,17 +2,17 @@
 
 declare const self: ServiceWorkerGlobalScope;
 
-// Boundless Black 2 Vol. II Strategy Guide - PWA Service Worker
+// Pokémon Unwritten Strategy Guide - PWA Service Worker
 // Cache-first for immutable hashed bundles, binary sprite packs, WebP maps, chunks & JSON data;
 // Network-first (with 2500ms offline/slow-network fallback) for HTML navigations so deploys never serve stale index.html.
 // The build stamps both. A new shell must not discard sprites and chapters that did not change.
 const SHELL_VERSION = 'dev-shell';
 const CONTENT_VERSION = 'dev-content';
-const CACHE_NAME = `bb2-vol2-guide-${SHELL_VERSION}`;
-const DATA_CACHE_NAME = `bb2-vol2-guide-data-${CONTENT_VERSION}`;
-const ASSET_CACHE_NAME = `bb2-vol2-guide-assets-${CONTENT_VERSION}`;
+const CACHE_NAME = `unwritten-guide-${SHELL_VERSION}`;
+const DATA_CACHE_NAME = `unwritten-guide-data-${CONTENT_VERSION}`;
+const ASSET_CACHE_NAME = `unwritten-guide-assets-${CONTENT_VERSION}`;
 // Artwork has its own bucket so browsing it cannot evict modules or maps.
-const ART_CACHE_NAME = `bb2-vol2-guide-art-${CONTENT_VERSION}`;
+const ART_CACHE_NAME = `unwritten-guide-art-${CONTENT_VERSION}`;
 const ACTIVE_CACHES = new Set([CACHE_NAME, DATA_CACHE_NAME, ASSET_CACHE_NAME, ART_CACHE_NAME]);
 
 const MAX_DATA_ENTRIES = 160;

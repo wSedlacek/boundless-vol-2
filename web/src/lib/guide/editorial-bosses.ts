@@ -2075,7 +2075,7 @@ export function renderV2StandalonePlaybookHtml(
 }
 
 function campaignPlaybook(data: ExtractedBossSpread, mons: readonly V2RosterMon[], ctx?: EditorialHydrationContext) {
-  const trilogy = typeof document !== 'undefined' && document.documentElement.dataset['edition'] === 'vol3';
+  const trilogy = typeof document !== 'undefined' && document.documentElement.dataset['edition'] === 'unwritten';
   return renderPlaybookHtml(trilogy ? { ...data, plans: rosterPlans(mons) } : data, ctx);
 }
 

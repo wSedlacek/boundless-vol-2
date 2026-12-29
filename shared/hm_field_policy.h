@@ -18,7 +18,7 @@
 #define HM_FIELD_EVENT_NONE      0xFFu
 
 /* Virtual Party Menu item IDs for untaught HMs: BASE + HM_EVENT_* (Cut=40..Dive=50).
- * Kept disjoint from vanilla 0..23, Vol. III Time Travel (33), and Bottle Cap (64..69). */
+ * Kept disjoint from vanilla 0..23, Unwritten Time Travel (33), and Bottle Cap (64..69). */
 #define HM_FIELD_PARTY_MENU_BASE 40u
 #define HM_FIELD_PARTY_MENU_MAX  50u
 

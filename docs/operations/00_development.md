@@ -33,7 +33,7 @@ Place your clean `Pokémon Black 2 (USA, Europe).nds` under `roms/` (or set `BLA
 make base-roms      # patches clean Black 2 + patches/nds/upstream/boundless-black-2-v1.1.0.xdelta -> roms/boundless_black2.nds
 ```
 
-Vol. III and the Hilbert/Hilda assets also need a clean `Pokémon Black (USA, Europe).nds` in `roms/`.
+Unwritten and the Hilbert/Hilda assets also need a clean `Pokémon Black (USA, Europe).nds` in `roms/`.
 
 When working in a linked git worktree, `tools/workspace.py` automatically discovers `roms/`, `build/upstream/`, `build/cia-tools/`, `build/save-collection/`, and `patches/local/` from the main checkout—do not duplicate ROMs into the worktree.
 
@@ -64,7 +64,7 @@ and rebuild the native targets you need. The main checkout refuses cleanup.
 Default targets always build the clean public configuration (base battle backgrounds, resident 3DS runtime, animated 3D Kyurem banner, 60 FPS HD intro FMVs, and pre-xBRZ `texcache.bin`):
 
 ```sh
-make nds            # Vol. I + Vol. II + verify + build/handoff.json
+make nds            # Vol. I + Unwritten base ROM + verify + build/handoff.json
 make 3ds            # End-to-end NDS -> incremental 3DS resident ELF -> 3DS CIA
 make 3ds-cia        # Incremental 3DS resident ELF + smart CIA sync/repackage (~4s if RomFS unchanged)
 make 3ds-elf        # Incremental Boundless Black 2 3DS resident ELF only
@@ -72,27 +72,27 @@ make 3ds-debug      # Debug 3DS resident ELF (enables replay scripts, shots, OTe
 make install-3ds    # Build 3DS CIA + wireless install via NSA (default NSA_HOST=10.0.0.46:8080)
 ```
 
-Vol. II is the default. For Vol. I, use `make 3ds BOUNDLESS_VARIANT=vol1` and the same selector on `make 3ds-cia`, `make 3ds-status`, or `make install-3ds`. Add `LOCAL_3D_BGS=1` for enhanced backgrounds. Each combination has a separate directory under `build/cia-variants/`. All four share a HOME Menu title ID and save path, so installing one replaces the previous game.
+`make 3ds`, `make 3ds-cia`, `make 3ds-status`, and `make install-3ds` target Boundless Black 2 Vol. I. Add `LOCAL_3D_BGS=1` for enhanced backgrounds. Each combination has a separate directory under `build/cia-variants/`. For Pokémon Unwritten, use the `make 3ds-unwritten*` targets below (separate HOME Menu title ID and 2 MiB save path).
 
-Vol. III is a separate title with its own save, so it installs beside Vol. I or II:
-
-```sh
-make 3ds-vol3         # NDS -> dual-era pak -> resident ELF -> CIA
-make 3ds-vol3-cia     # pak, ELF and CIA from the current Vol. II ROM
-make 3ds-vol3-elf     # ELF only
-make 3ds-vol3-debug   # debug ELF for the testbed
-make install-3ds-vol3 # build + wireless install
-```
-
-### Vol. III regional inputs
-
-Local Vol. III packages require Platinum Reforged v0.8.2-beta for Sinnoh and its [battle backgrounds](../vol3/reforged-battle-backgrounds.md). Place the ROM in `roms/` or pass its path as shown below. This applies with either setting of `LOCAL_3D_BGS`. The build checks the ROM against `upstream.lock`, imports the region and verifies the staged data before packaging. For the story checks, run `python3 tools/port/bootstrap.py --source griseous-platinum --shallow` once. See [all regional inputs](../vol3/README.md#building) for Heartfelt Gold and the Johto maps.
+Unwritten is a separate title with its own save, so it installs beside Vol. I or II:
 
 ```sh
-make 3ds-vol3-cia SINNOH_ROM="/path/to/Platinum Reforged (v0.8.2-beta).nds"
+make 3ds-unwritten         # NDS -> dual-era pak -> resident ELF -> CIA
+make 3ds-unwritten-cia     # pak, ELF and CIA from the current Unwritten base ROM
+make 3ds-unwritten-elf     # ELF only
+make 3ds-unwritten-debug   # debug ELF for the testbed
+make install-3ds-unwritten # build + wireless install
 ```
 
-The CIA goes to `build/cia-variants/boundless-vol3/bb2_vol3.cia`. All regions share one installation and one Vol. III save. Enter through the Sinjoh Ruins in Act III. Defeat or catch Giratina and use the portal at Spear Pillar to return. Public patch builds do not import Sinnoh.
+### Unwritten regional inputs
+
+Local Unwritten packages require Platinum Reforged v0.8.2-beta for Sinnoh and its [battle backgrounds](../unwritten/reforged-battle-backgrounds.md). Place the ROM in `roms/` or pass its path as shown below. This applies with either setting of `LOCAL_3D_BGS`. The build checks the ROM against `upstream.lock`, imports the region and verifies the staged data before packaging. For the story checks, run `python3 tools/port/bootstrap.py --source griseous-platinum --shallow` once. See [all regional inputs](../unwritten/README.md#building) for Heartfelt Gold and the Johto maps.
+
+```sh
+make 3ds-unwritten-cia SINNOH_ROM="/path/to/Platinum Reforged (v0.8.2-beta).nds"
+```
+
+The CIA goes to `build/cia-variants/unwritten/unwritten.cia`. All regions share one installation and one Unwritten save. Enter through the Sinjoh Ruins in Act III. Defeat or catch Giratina and use the portal at Spear Pillar to return. Public patch builds do not import Sinnoh.
 
 ### Local-only enhanced 3D battle backgrounds (`LOCAL_3D_BGS=1`)
 
@@ -102,7 +102,7 @@ Keep the private extension together in the gitignored `patches/local/` directory
 make nds LOCAL_3D_BGS=1
 make 3ds LOCAL_3D_BGS=1
 make install-3ds LOCAL_3D_BGS=1
-make install-3ds-vol3 LOCAL_3D_BGS=1
+make install-3ds-unwritten LOCAL_3D_BGS=1
 ```
 
 `LOCAL_3D_BGS=1` overlays `patches/local/bb2_battle_bg_3d.c` inside `build/workspaces/` without ever modifying tracked `compat/boundless-b2/src/bb2_battle_ext.c`, writes NDS outputs to `build/nds/*_3d.nds`, and never touches public `build/handoff.json`.
@@ -119,14 +119,14 @@ python3 .agents/skills/install-to-3ds/scripts/nsa_tool.py pull \
 python3 tools/testbed.py saves pull-nsa --id <slug> --host 10.0.0.46:8080 --save-dir boundless-b2
 ```
 
-Keep the 3DS awake on NSA while installing (~4–6 min for ~575 MB CIAs). Game data lives at `/3ds/pokebw-3ds/boundless-b2/`, or `boundless-vol3/` for Vol. III.
+Keep the 3DS awake on NSA while installing (~4–6 min for ~575 MB CIAs). Game data lives at `/3ds/pokebw-3ds/boundless-b2/`, or `unwritten/` for Unwritten.
 
 ## Strategy Guide & Patcher PWA (`web/`)
 
 ```sh
 make web-dev        # unpack committed snapshot if missing + Vite HMR dev server
 make serve-pages    # unpack + production build + vite preview (http://127.0.0.1:4173)
-make guide          # regenerate ROM-derived maps/sprites/extras from built Vol. II ROM + build web/
+make guide          # regenerate ROM-derived maps/sprites/extras from built Unwritten base ROM + build web/
 make test-web       # svelte-check, TypeScript, lint, format, Bun/Vitest tests, lib + prod build
 ```
 
@@ -145,11 +145,11 @@ git commit -m "chore(release): publish the guide and browser patches together"
 
 Review the release commit and merge it to `main`. Keep it last on the branch. CI builds the guide from the committed snapshot, checks the release against the merged source and verifies every patch in `web/dist`. Once all four checks pass, Pages publishes that single artifact. A failed check leaves the live site unchanged. Retry transient failures by rerunning the original push workflow.
 
-The generated `.github/pages-release.json` records hashes of the patch manifest and of every tracked file that can reach a patch. A squash merge preserves the source hash. Changes limited to the paths in `NOT_PATCH_INPUTS` in [`tools/pages_release.py`](../../tools/pages_release.py), such as `docs/`, `tests/` and most of `web/`, leave a finished release valid. The JSON in `web/src/lib/` still counts, because Vol. III is built from it. If any other change lands first, update the branch and rerun `make release-pages` from a clean checkout. Never edit the receipt by hand. The build runs the `make release` steps locally, side by side with the CIA builds and website patches. Desktop xdeltas stay under `build/release/`. Pages serves the browser-compatible xdelta3 patches. Keep ROMs, CIAs and private build inputs local.
+The generated `.github/pages-release.json` records hashes of the patch manifest and of every tracked file that can reach a patch. A squash merge preserves the source hash. Changes limited to the paths in `NOT_PATCH_INPUTS` in [`tools/pages_release.py`](../../tools/pages_release.py), such as `docs/`, `tests/` and most of `web/`, leave a finished release valid. The JSON in `web/src/lib/` still counts, because Unwritten is built from it. If any other change lands first, update the branch and rerun `make release-pages` from a clean checkout. Never edit the receipt by hand. The build runs the `make release` steps locally, side by side with the CIA builds and website patches. Desktop xdeltas stay under `build/release/`. Pages serves the browser-compatible xdelta3 patches. Keep ROMs, CIAs and private build inputs local.
 
-The patcher bundles Vol. I and Vol. II NDS and CIA deltas under `web/public/patcher/standard/`. Each filename is the SHA-256 of the compressed chunk. These files are fetched only when patching. Every full web release rebuilds all four public patches using the matching Vol. I and Vol. II recipes from the same NDS handoff.
+The patcher bundles Vol. I NDS and CIA deltas under `web/public/patcher/standard/`. Each filename is the SHA-256 of the compressed chunk. These files are fetched only when patching. Every full web release rebuilds the public Vol. I patches from the same NDS handoff.
 
-Vol. III is exclusive to New 3DS. Full web releases also require clean Pokémon Black (USA, Europe) in `roms/` for the dual-era build. The release tool builds and verifies the Vol. III CIA delta locally using the stage-one Boundless Black 2 ROM followed by clean Black as its source. The delta stays under `build/release/vol3/`. While the patcher shows “Coming soon”, only its SHA-256 goes in the release receipt. CI checks for that record and rejects Vol. III in the public bundle. It cannot independently verify private bytes.
+Unwritten is exclusive to New 3DS. Full web releases also require clean Pokémon Black (USA, Europe) in `roms/` for the dual-era build. The release tool builds and verifies the Unwritten CIA delta locally using the stage-one Boundless Black 2 ROM followed by clean Black as its source. The delta stays under `build/release/unwritten/`. While the patcher shows “Coming soon”, only its SHA-256 goes in the release receipt. CI checks for that record and rejects Unwritten in the public bundle. It cannot independently verify private bytes.
 
 ### Desktop, CDN and preview builds
 
@@ -186,9 +186,9 @@ does not publish source or clear third-party material.
 ## Checks
 
 - `make import-check` — verify byte-exact 3DS upstream imports against `upstream.lock`.
-- `make ci-nds` — ARM5TE syntax check + ROM-free NDS/Vol. II unit tests.
-- `make validate-vol2` / `make validate-vol3` — ROM-free campaign data rules.
-- `make ci-3ds` — fast 3DS host tests + unified testbed + Vol. III checks + release safety + CIA recipe validation.
+- `make ci-nds` — ARM5TE syntax check + ROM-free NDS/Unwritten base unit tests.
+- `make validate-unwritten-base` / `make validate-unwritten` — ROM-free campaign data rules.
+- `make ci-3ds` — fast 3DS host tests + unified testbed + Unwritten checks + release safety + CIA recipe validation.
 - `make test-3ds-host` — full 3DS host C/Python test suite + `.pak` cross-check.
 - `make test-nds` / `make test-3ds` / `make test-parity` — unified headless testbed (`tools/testbed.py`).
 - `make test-battles` — parallel live-RAM Battle Lab (`tools/nds/battle_lab.py`).

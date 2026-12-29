@@ -53,7 +53,7 @@ describe('Credits & Attributions completeness', () => {
     expect(patchesGroup?.entries.filter((entry) => entry !== deluxe)).toHaveLength(manifest.patches.length);
   });
 
-  it('keeps the Vol. III Sinnoh credits in sync with the pinned sources', () => {
+  it('keeps the Unwritten Sinnoh credits in sync with the pinned sources', () => {
     const { sources } = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'upstream.lock'), 'utf8'));
 
     for (const id of ['platinum-reforged-anvil', 'griseous-platinum']) {
@@ -70,7 +70,7 @@ describe('Credits & Attributions completeness', () => {
   });
 
   it('includes 3DS builds, recursive upstream sources, research inspirations, tooling, and AI attributions', () => {
-    const repo = 'https://github.com/wSedlacek/boundless-vol-2';
+    const repo = 'https://github.com/wSedlacek/pokemon-unwritten';
     expect(FAN_PROJECT_NOTICE.repos.map(({ url }) => url)).toEqual([repo, `${repo}/tree/main/3ds_port`]);
 
     const ids = new Set(CREDIT_GROUPS.map((g) => g.id));

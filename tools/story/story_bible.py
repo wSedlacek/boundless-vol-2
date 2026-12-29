@@ -5,7 +5,14 @@ Powers the storytelling ensemble. The director sees the full scene brief.
 Actors receive a restricted dossier with --as-of. Untimed dossiers, including
 ROM samples and full relationships, are for editorial reference only.
 
-  - `record-scene`:     Validate and commit a performed scene JSON into `data/vol3/story/scenes/<id>.json`
+  - `list-scenes`:      Show all ordered scenes (by act or segment) with recorded/unrecorded status
+  - `scene-brief`:      Produce the Director/Narrator/Cast briefing packet for any scene
+  - `dossier`:          Build a time-gated Character Actor seed packet (`--as-of <scene_id>`) with:
+                          * identity, voice cadence, motives, relationships, arc state
+                          * REAL verbatim canonical dialogue examples pulled from BW1/BW2 ROMs & johto_catalog.sqlite
+                          * chronological on-screen AND off-screen history strictly UP TO `--as-of` (zero future spoilers!)
+                          * accumulated memories from every earlier recorded scene in `data/unwritten/story/scenes/`
+  - `record-scene`:     Validate and commit a performed scene JSON into `data/unwritten/story/scenes/<id>.json`
                         (enforces voiceless Hilbert/Rosa, black-box narration-only, 34-char Gen 5 line budget,
                         `de-aify-prose` lint, and optional `stage_inspect` path/collision verification)
   - `continuity-check`: Audit the recorded scene ledger from start to finish (or across an act/segment)
@@ -34,7 +41,7 @@ from tools.workspace import (  # noqa: E402
     resolve_shared_dir,
 )
 
-STORY_DATA_DIR = ROOT / "data" / "vol3" / "story"
+STORY_DATA_DIR = ROOT / "data" / "unwritten" / "story"
 CHARACTERS_PATH = STORY_DATA_DIR / "characters.json"
 TIMELINE_PATH = STORY_DATA_DIR / "timeline.json"
 SCENES_DIR = STORY_DATA_DIR / "scenes"
@@ -454,7 +461,7 @@ def validate_scene_payload(
     characters_data: dict[str, Any] | None = None,
     timeline_data: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Validate a performed scene JSON against all Vol. III narrative, Gen 5, and prose invariants."""
+    """Validate a performed scene JSON against all Unwritten narrative, Gen 5, and prose invariants."""
     chars_doc = characters_data or load_characters()
     tl_doc = timeline_data or load_timeline()
     chars = chars_doc["characters"]
@@ -795,7 +802,7 @@ def cmd_list_scenes(args: argparse.Namespace) -> int:
                 "act": s["act"],
                 "scene_mode": s.get("scene_mode", "new"),
                 "era": s["era"],
-                "zone_id": s["vol3_zone_id"],
+                "zone_id": s["unwritten_zone_id"],
                 "title": s["title"],
                 "cast": s["cast"],
                 "recorded": rec,
@@ -822,7 +829,7 @@ def cmd_scene_brief(args: argparse.Namespace) -> int:
     sc = brief["scene"]
     mode = brief["scene_mode"].upper()
     print(f"=== SCENE BRIEF: {sc['id']} — {sc['title']} [{mode}] ===")
-    print(f"Act: {sc['act']} | Era: {sc['era']} | Zone: {sc['zone_id']} (Vol. III {sc['vol3_zone_id']}) — {sc['location_name']}")
+    print(f"Act: {sc['act']} | Era: {sc['era']} | Zone: {sc['zone_id']} (Unwritten {sc['unwritten_zone_id']}) — {sc['location_name']}")
     print(f"Subagents to spin up: {brief['agent_count']} (1 Director + 1 Narrator + 1 Editor + {len(brief['cast_details'])} Characters)")
     if brief["dramatic_turn"]:
         print(f"Turn: {brief['dramatic_turn']}")
@@ -842,7 +849,7 @@ def cmd_scene_brief(args: argparse.Namespace) -> int:
             rng = anc.get("inspect_range")
             rng_cmd = f" --start {rng[0]} --end {rng[1]}" if rng and len(rng) == 2 else ""
             print(f"  Anchor:                 scr={anc.get('script_id')} txt={anc.get('text_bank')} — {anc.get('default_anchor')}")
-            print(f"  Inspect Existing First: python3 tools/story/stage_inspect.py existing-script {sc['vol3_zone_id']}{rng_cmd}")
+            print(f"  Inspect Existing First: python3 tools/story/stage_inspect.py existing-script {sc['unwritten_zone_id']}{rng_cmd}")
         if ch.get("must_preserve"):
             print("  Must Preserve Untouched:")
             for item in ch["must_preserve"]:
@@ -928,7 +935,7 @@ def cmd_record_scene(args: argparse.Namespace) -> int:
 
         tl = load_timeline()
         sc = next(s for s in tl["scenes"] if s["id"] == args.scene_id)
-        era, raw_zid = _resolve_era_and_zone(int(sc["vol3_zone_id"]), sc["era"])
+        era, raw_zid = _resolve_era_and_zone(int(sc["unwritten_zone_id"]), sc["era"])
         loader = RomStageLoader(era=era)
         zone = loader.get_zone(raw_zid)
         entities = loader.get_entities(zone)
@@ -1008,7 +1015,7 @@ def cmd_export_dialogue(args: argparse.Namespace) -> int:
 
 
 def lint_compiled_sources(root: Path | None = None) -> list[str]:
-    """Lint all compiled Vol. III dialogue modules and player-facing C/patch strings."""
+    """Lint all compiled Unwritten dialogue modules and player-facing C/patch strings."""
     import importlib
 
     base = root if root is not None else ROOT
@@ -1033,26 +1040,26 @@ def lint_compiled_sources(root: Path | None = None) -> list[str]:
         if m2:
             errors.append(f"{label}: unaccented {m2.group(0)!r} (use acute é)")
 
-    sd = importlib.import_module("tools.vol3.story_dialogue")
+    sd = importlib.import_module("tools.unwritten.story_dialogue")
     for name, text in sd.ALL_DIALOGUE_STRINGS:
         _check(f"story_dialogue.{name}", text)
 
-    sj = importlib.import_module("tools.vol3.story_johto_siege")
+    sj = importlib.import_module("tools.unwritten.story_johto_siege")
     for name, text in sj.ALL_SIEGE_DIALOGUE_STRINGS:
         _check(f"story_johto_siege.{name}", text)
 
-    sa = importlib.import_module("tools.vol3.story_act2_and_gyms")
+    sa = importlib.import_module("tools.unwritten.story_act2_and_gyms")
     for item in sa.ALL_ACT2_AND_GYM_PATCHES:
         _check(f"story_act2_and_gyms.{item.key}", item.text)
 
-    se = importlib.import_module("tools.vol3.story_act3_expansion")
+    se = importlib.import_module("tools.unwritten.story_act3_expansion")
     for name, text in se.ALL_EXPANSION_DIALOGUE:
         _check(f"story_act3_expansion.{name}", text)
 
     c_targets = (
-        ("compat/boundless-vol3/src/vol3_fracture.c", r'vol3_ui_show_notice\([^,]+,\s*"([^"]+)"'),
-        ("compat/boundless-vol3/src/vol3_campaign.c", r'msg\s*=\s*"([^"]+)"'),
-        ("compat/boundless-vol3/patches/0004-protagonist-journeys.patch", r'^\+\s*"([^"]+)"'),
+        ("compat/unwritten/src/unwritten_fracture.c", r'unwritten_ui_show_notice\([^,]+,\s*"([^"]+)"'),
+        ("compat/unwritten/src/unwritten_campaign.c", r'msg\s*=\s*"([^"]+)"'),
+        ("compat/unwritten/patches/0004-protagonist-journeys.patch", r'^\+\s*"([^"]+)"'),
     )
     for rel, pat in c_targets:
         fp = base / rel
@@ -1074,13 +1081,13 @@ def cmd_lint_compiled(args: argparse.Namespace) -> int:
         for e in errors:
             print(f"  - {e}")
         return 1
-    print("PASS: all compiled Vol. III dialogue modules and C UI strings are clean.")
+    print("PASS: all compiled Unwritten dialogue modules and C UI strings are clean.")
     return 0
 
 
 def cmd_reading_copy(args: argparse.Namespace) -> int:
     """Render the ledger without author notes or private intentions."""
-    print("# Boundless Black 2 Vol. III\n")
+    print("# Pokémon Unwritten\n")
     print("Scene dialogue in ledger order, including alternate replies and revisits. "
           "The game scripts determine when each line plays.\n")
     cast = load_characters()["characters"]
@@ -1159,7 +1166,7 @@ def build_parser() -> argparse.ArgumentParser:
     pc.add_argument("--json", action="store_true")
     pc.set_defaults(func=cmd_continuity_check)
 
-    plc = sub.add_parser("lint-compiled", help="Lint all compiled Vol. III dialogue modules and C UI strings")
+    plc = sub.add_parser("lint-compiled", help="Lint all compiled Unwritten dialogue modules and C UI strings")
     plc.set_defaults(func=cmd_lint_compiled)
 
     pe = sub.add_parser("export-dialogue", help="Export recorded scenes into Gen 5 dialogue & ScriptBuilder sketches")
