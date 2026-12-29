@@ -56,7 +56,7 @@ These are **upstream creator** claims about the AI XY Legacy credits. They descr
 
 **Ship-delta caveat:** Without a binary diff of the 3DS patches against a pinned Y Nouveau release, three specifics remain unverified: the exact Pawn script revision imported into XY Legacy, whether Y Nouveau's Switch AI is fully active alongside Battle AI, and whether Legacy tracks post-v1.1.1 Y Nouveau sleep/switch scoring patches 1:1. Treat XY Legacy as proof that Legacy adopted a peer deterministic Gen 6 AI stack and surfaced its status-move priority to players, not as a verbatim mirror of later Y Nouveau changelogs.
 
-**Design reading for Boundless:** XY Legacy’s Gen 6 peer lineage values **determinism** (chess-like evaluation) over input-reading. That aligns with Boundless battle-AI doctrine in [DIFFICULTY_ANATOMY.md](../../../docs/unwritten/reference/DIFFICULTY_ANATOMY.md) Lever 6 — even though Boundless runs native BW2 scripts plus Boundless C hooks ([AI.md](../../../docs/nds/AI.md)), not Pawn Gen 6 scripts.
+**Comparison.** [Y Nouveau](https://www.ynouveau.com/ai_rules) describes deterministic decisions. [Boundless](../../../docs/nds/AI.md#deterministic-vs-randomized-queries) uses fixed forecasts alongside randomized decisions. Command access is a separate question.
 
 ---
 

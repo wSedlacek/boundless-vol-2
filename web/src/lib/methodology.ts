@@ -1,11 +1,4 @@
-// Reference snapshots from docs/unwritten/reference/DESIGN_PHILOSOPHY.md §1 and
-// docs/unwritten/reference/BALANCE_AUDIT.md, “Outcome of the first review”.
-export const schools = [
-  { name: 'Legacy Team', battles: 555, utility: 33.9, item: 50.1, setup: 13.9 },
-  { name: 'Drayano', battles: 712, utility: 34.4, item: 62.5, setup: 18.5 },
-  { name: 'Buffel Saft', battles: 228, utility: 40.8, item: 81.1, setup: 16.2 },
-  { name: 'Tactical / Modern', battles: 645, utility: 51.2, item: 83.3, setup: 24.3 },
-];
+import data from '../../../research/snapshots/methodology_snapshot.json';
 
 export const findings = [
   { label: 'Recruitment', count: 498 },
@@ -389,7 +382,7 @@ export const pipelineStages = [
   {
     step: '01',
     title: 'Compare teams',
-    detail: '21 hacks · 15,576 trainers',
+    detail: `${data.sample.projects} hacks · ${data.sample.trainers.toLocaleString('en-US')} trainers`,
   },
   {
     step: '02',

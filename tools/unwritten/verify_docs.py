@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Single-source documentation parity verifier for Boundless Black 2 Vol. II.
+"""Single-source documentation parity verifier for the Unwritten base.
 
 Asserts that:
   1. All shared summary counts in README.md, docs/nds/FEATURE_CATALOG.md,
@@ -76,9 +76,9 @@ def verify_docs() -> list[str]:
     n_curr = len(curr)
     n_dlg = len(dlg)
 
-    # Live-compute exact compiled Split 0-8 Mart TMs <= ₽10,000 directly from compiled Vol. II ROM (zero hard-coded fallback!)
+    # Live-compute exact compiled Split 0-8 Mart TMs <= ₽10,000 directly from compiled Unwritten base ROM (zero hard-coded fallback!)
     if not COMPILED_BASE_ROM.exists():
-        errs.append(f'Missing compiled Vol. II ROM at {COMPILED_BASE_ROM} — build Vol. II before running verify_docs!')
+        errs.append(f'Missing compiled Unwritten base ROM at {COMPILED_BASE_ROM} — run make rom unwritten-base first.')
         return errs
     _rom_rx = ndspy.rom.NintendoDSRom.fromFile(str(COMPILED_BASE_ROM))
     _lut_rx = BB2Lookup(_rom_rx)
@@ -328,7 +328,7 @@ def verify_docs() -> list[str]:
                 if bad_cap in txt_cap:
                     errs.append(f'{rel_cap}: contains stale Challenge cap prose {bad_cap!r} (compiled ROM is +1..+4, max Lv 99 Red)')
 
-    # Independent factual verification directly against compiled Vol. II ROM + JSON (catches generator-side bugs!)
+    # Independent factual verification directly against compiled Unwritten base ROM + JSON (catches generator-side bugs!)
     def _eff_price(it_nm: str) -> int:
         iid = _lut_rx.item_id(it_nm)
         return struct.unpack_from('<H', _n024_rx.files[iid], 0)[0] * 10
@@ -431,7 +431,7 @@ def verify_docs() -> list[str]:
     except (ValueError, OSError) as exc:
         errs.append(str(exc))
 
-    # Permanent PWA web/public/data/dex.*.json Freshness Gate vs Compiled Vol. II ROM
+    # Permanent PWA web/public/data/dex.*.json Freshness Gate vs Compiled Unwritten base ROM
     _rx_rom_p = ROOT / 'build' / 'nds' / 'unwritten_base.nds'
     _dex_jsons = sorted((ROOT / 'web' / 'public' / 'data').glob('dex.*.json'))
     if _rx_rom_p.is_file() and _dex_jsons:
@@ -454,7 +454,7 @@ def verify_docs() -> list[str]:
                     if _ty_v != _exp_ty:
                         _stale_pwa.append((_row.get('name', _personal_index_v), _ty_v, _exp_ty))
             if _stale_pwa:
-                errs.append(f"PWA {_dex_jsons[-1].name} is stale vs compiled Vol. II ROM ({len(_stale_pwa)} type mismatches, e.g. {_stale_pwa[:3]}); rebuild with tools/guide/build_full_guide.py!")
+                errs.append(f"PWA {_dex_jsons[-1].name} is stale vs compiled Unwritten base ROM ({len(_stale_pwa)} type mismatches, e.g. {_stale_pwa[:3]}); rebuild with tools/guide/build_full_guide.py!")
             # Permanent PWA core.*.json ABILITIES_DB & ITEMS_DB PokéMart Completeness Gate
             _core_jsons = sorted((ROOT / 'web' / 'public' / 'data').glob('core.*.json'))
             if _core_jsons:

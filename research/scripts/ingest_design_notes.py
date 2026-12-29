@@ -37,12 +37,10 @@ DESIGN_NOTES = [
      None, 'design_principle'),
 
     # Cascade White 2
-    ('cascade_white_2', 'trainers', 'Synergistic boss puzzles with full transparency via Battle Scan',
-     'Cascade White 2 treats milestone battles as tactical team-building exams (weather, pivoting, setup/baiting, real held items, upgraded AI damage & switch-in calc) while pairing that difficulty with Battle Scan so players can read opponent sets in-game instead of alt-tabbing to spreadsheets.',
-     'https://github.com/GabrielGroenendaal/CascadeWhite2CodeInjection', 'source_comment'),
-    ('cascade_white_2', 'abilities', 'Buff underperforming abilities & standardize contact/weather counters',
-     'Weak or niche abilities are upgraded or swapped onto struggling lines so every encounter has a distinct tactical niche (e.g. defensive pivots, weather counters, contact punishers) rather than purely higher BST.',
-     'https://github.com/GabrielGroenendaal/CascadeWhite2CodeInjection', 'source_comment'),
+    ('cascade_white_2', 'trainers', 'Status support and payoff moves',
+     'Roxie carries Toxic Spikes on Qwilfish, Hex on Rotom and Barb Barrage on Whirlipede. '
+     'The party data cannot determine move selection or switching behavior.',
+     None, 'rom_analysis'),
 
     # Blaze Black 2 / Volt White 2 Redux
     ('bb2_redux_1_4', 'difficulty', 'Distinct Easy / Normal / Challenge tuning in the B2W2 engine',
@@ -138,7 +136,8 @@ DESIGN_NOTES = [
 
 def main():
     conn = init_db(DEFAULT_DB_PATH, reset=False)
-    conn.execute('DELETE FROM design_notes')
+    conn.executemany('DELETE FROM design_notes WHERE topic = ? AND title = ?',
+                     [(topic, title) for _, topic, title, *_ in DESIGN_NOTES])
     inserted = 0
     for slug, topic, title, summary, url, stype in DESIGN_NOTES:
         hid = None

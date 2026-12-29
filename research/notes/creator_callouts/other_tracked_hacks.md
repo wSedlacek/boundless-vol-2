@@ -1,6 +1,6 @@
 # Other Tracked ROM Hacks — Creator & Player Callouts (Difficulty / Caps / Design)
 
-Research compiled **Dec 15, 2026** for Boundless Black 2 Vol. I / Vol. II legacy comparison. Each bullet is tagged **[creator]**, **[community]**, or **[secondary]** (guides, mirrors, reviews—paraphrases of primary docs when noted).
+Research compiled **Dec 15, 2026** for Boundless Black 2 Vol. I / Unwritten base legacy comparison. Each bullet is tagged **[creator]**, **[community]**, or **[secondary]** (guides, mirrors, reviews—paraphrases of primary docs when noted).
 
 ---
 
@@ -46,7 +46,7 @@ Research compiled **Dec 15, 2026** for Boundless Black 2 Vol. I / Vol. II legacy
 
 ### Boundless-relevant takeaways
 - **Ace spotlight + identity** without caps: difficulty from **roster breadth + AI + itemized bosses**.
-- **Underdog viability** as explicit design goal (parallels Vol. II “fun factory” laws).
+- **Underdog viability** as explicit design goal (parallels Unwritten base “fun factory” laws).
 - Caps optional if EXP curve + documentation give **suggested boss levels** (cf. Aether White 2 docs pattern).
 
 ---
@@ -188,7 +188,7 @@ Leaders converge on **anti-overlevel** pacing (soft or hard caps, scaling, or ex
 - **Drayano enhancement vs modern decomp:** IE/ER inherit **wider dex + viability**; RR/EI inherit **competitive boss teams** — IE PokéCommunity; EI PokéCommunity.
 
 ### Inferences
-- Boundless Vol. II **Easy/Normal/Challenge** maps cleanly onto industry pattern: **RP-like enhancement**, **IE Challenge (bag+Set)**, **RR-like caps + boss puzzles**.
+- Unwritten base **Easy/Normal/Challenge** maps cleanly onto industry pattern: **RP-like enhancement**, **IE Challenge (bag+Set)**, **RR-like caps + boss puzzles**.
 
 ### Gaps
 - Cascade White 2 creator cap/EXP doctrine unpublished in crawlable sources.
@@ -225,7 +225,7 @@ Modern difficulty hacks pair **milestone caps (or equivalent docs)** with **boss
 - **Peer lineage:** IE→ER; RR→EI; RR named in BB2 Redux Challenge announcement as community benchmark — [BB2 Redux Reddit announcement](https://www.reddit.com/r/PokemonROMhacks/comments/rb264e/pok%C3%A9mon_blaze_black_2_and_volt_white_2_redux/) (Dec 7, 2021).
 
 ### Inferences
-- Boundless **Layer 2 Vol. II** Challenge mode aligns with **IE/RR/EI** “competitive norms”; **Normal** can stay closer to **RP/BB2 Redux Normal** enhancement curve.
+- Boundless **Layer 2 Unwritten base** Challenge mode aligns with **IE/RR/EI** “competitive norms”; **Normal** can stay closer to **RP/BB2 Redux Normal** enhancement curve.
 
 ### Gaps
 - No unified creator survey; themes inferred from individual releases only.

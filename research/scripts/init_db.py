@@ -4,7 +4,7 @@ import argparse
 import os
 import sqlite3
 
-DEFAULT_DB_PATH = os.path.join('research', 'romhack_analysis.sqlite')
+DEFAULT_DB_PATH = os.environ.get('RESEARCH_DB_PATH', os.path.join('research', 'romhack_analysis.sqlite'))
 SCHEMA_PATH = os.path.join('research', 'scripts', 'schema.sql')
 
 

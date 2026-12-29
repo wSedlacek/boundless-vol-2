@@ -1,12 +1,12 @@
 # Level caps, difficulty modes & prep windows
 
-Player-facing reference for **Boundless Black 2 Vol. II** Edge EXP caps, how they interact with **Easy / Normal / Challenge**, and a **prep-window** checklist informed by cross-hack research. Designer detail lives in [DIFFICULTY_ANATOMY.md](DIFFICULTY_ANATOMY.md) and [DESIGN_PHILOSOPHY.md](DESIGN_PHILOSOPHY.md).
+The [trilogy](../README.md) has [act-specific caps](../../../data/unwritten/level_curve.json). This page covers **Pokémon Unwritten base** Edge EXP caps, how they interact with **Easy / Normal / Challenge**, and a **prep-window** checklist informed by cross-hack research. Designer detail lives in [DIFFICULTY_ANATOMY.md](DIFFICULTY_ANATOMY.md) and [DESIGN_PHILOSOPHY.md](DESIGN_PHILOSOPHY.md).
 
 ---
 
 ## How caps work (Edge EXP)
 
-On **Normal** and **Challenge**, Vol. II replaces vanilla BW2 badge caps with a shared full-game **Edge EXP** ladder (`nds/payload/difficulty_rules.c`). Both modes use the exact same player level cap (`13→62` Unova, `66→80→87→90→95` Johto/Red) so Challenge's native `+1..+4` enemy bonus levels stay active above your cap. **Easy** turns caps **off** and restores classic Shift/Set choice plus in-battle bag items.
+On **Normal** and **Challenge**, the Unwritten base replaces the Vol. I caps with a shared full-game **Edge EXP** ladder (`nds/payload/difficulty_rules.c`). Both modes use the exact same player level cap (`13→62` Unova, `66→80→87→90→95` Johto/Red) so Challenge's native `+1..+4` enemy bonus levels stay active above your cap. **Easy** turns caps **off** and restores classic Shift/Set choice plus in-battle bag items.
 
 | Mode | Player Cap | Battle style | Bag in trainer fights | Enemy scaling |
 | --- | --- | --- | --- | --- |
@@ -29,18 +29,18 @@ Normal and Challenge share the exact same player Edge EXP cap. Normal major boss
 | Stage | Shared Player Cap | Normal Ace | Challenge Ace | Notes |
 | --- | ---: | ---: | ---: | --- |
 | Gyms 1–8 | `13 → 52` | `14 → 53` | `14 → 56` | Cheren … Marlon (`13, 18, 24, 30, 35, 41, 47, 52`) |
-| Giant Chasm | `57` | `58` | `62` | Colress & Ghetsis |
+| Giant Chasm | `57` | `58` | `61` | Colress & Ghetsis |
 | Unova League | `62` | `63` | `66` | Elite Four (`Ace 61 / 64`, training target Lv 60) + Champion Iris (`Ace 63 / 66`) |
 
 ### Johto postgame
 
 | Stage | Shared Player Cap | Normal Ace | Challenge Ace | Notes |
 | --- | ---: | ---: | ---: | --- |
-| Act I | `66 → 70` | `67 → 71` | `71 → 75` | Chuck (`66`), Jasmine (`68`), Morty (`70`) |
-| Act II (open order) | `72 → 80` | `73 → 81` | `77 → 85` | Falkner, Bugsy, Pryce, Whitney, Clair scale dynamically to Johto badge count (`72, 74, 76, 78, 80`) |
-| Act III / Victory Road | `87` | `88` | `92` | Kimono Girls, Bell Tower, AZ, Silver #3 |
-| Indigo Plateau | `90` | `91` | `95` | Johto E4 (`Ace 89–90 / 93–94`) + Champion Lance (`Ace 91 / 95`) |
-| Mt. Silver & Post-Red | `95 → 100` | `96` | `100` | Trainer Red (`Ace 96` Normal / `100` Challenge vs Cap `95`); beating Red lifts cap to `100` |
+| Opening | `66 → 70` | `67 → 71` | `70 → 74` | Chuck (`66`), Jasmine (`68`), Morty (`70`) |
+| Open order | `72 → 80` | `73 → 81` | `76 → 84` | Falkner, Bugsy, Pryce, Whitney, Clair scale dynamically to Johto badge count (`72, 74, 76, 78, 80`) |
+| Victory Road | `87` | `88` | `91` | Kimono Girls, Bell Tower, AZ, Silver #3 |
+| Indigo Plateau | `90` | `91` | `94` | Johto E4 (`Ace 89–90 / 92–93`) + Champion Lance (`Ace 91 / 94`) |
+| Mt. Silver & Post-Red | `95 → 100` | `96` | `99` | Trainer Red (`Ace 96` Normal / `99` Challenge vs Cap `95`); beating Red lifts cap to `100` |
 
 Full milestone boss levels and unlocks: [README.md](README.md) and [MILESTONES_AND_BOSSES.md](MILESTONES_AND_BOSSES.md).
 
@@ -59,13 +59,13 @@ Before each major fight, check:
 5. **Moves** — TMs, tutors, SELECT move recall, and level-up thresholds usable under the cap.
 6. **Catch-up** — if you recruited late, use Edge-capped Rare Candies (`₽1,200` from Castelia/Driftveil/League Marts), League Ethers, or rematch routes instead of brute grinding.
 
-Research synthesis: [PREP_WINDOW_LEARNINGS.md](../../../research/notes/other_hacks/PREP_WINDOW_LEARNINGS.md) · [TRACKED_HACKS_FULL_REPORT.md](../../../research/notes/other_hacks/TRACKED_HACKS_FULL_REPORT.md). Vol. II milestone export: [boundless_prep_windows.json](../../../research/notes/audits/boundless_prep_windows.json).
+Research synthesis: [PREP_WINDOW_LEARNINGS.md](../../../research/notes/other_hacks/PREP_WINDOW_LEARNINGS.md) · [TRACKED_HACKS_FULL_REPORT.md](../../../research/notes/other_hacks/TRACKED_HACKS_FULL_REPORT.md). Unwritten base milestone export: [boundless_prep_windows.json](../../../research/notes/audits/boundless_prep_windows.json).
 
 ---
 
 ## What we adopted from other hacks (and what we rejected)
 
-See [DESIGN_DECISION_LOG.md](DESIGN_DECISION_LOG.md) for explicit **adopted / rejected** decisions (deterministic AI, published cap ladders, no input-reading AI, no Kaizo healing spam on major trainers, etc.).
+See [DESIGN_DECISION_LOG.md](DESIGN_DECISION_LOG.md) for explicit **adopted / rejected** decisions (fixed damage forecasts, published cap ladders, no input-reading AI, no Kaizo healing spam on major trainers, etc.).
 
 ---
 

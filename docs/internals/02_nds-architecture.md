@@ -5,7 +5,7 @@
 1. **Vol. I (`make rom` → `build/nds/bb2_vol1.nds`):** Compiles ARM5TE Thumb C payloads (`nds/payload/*.c`, `nds/overlays/*.c`, `shared/*.c`) via Clang/LLD (`nds/Makefile`) and injects hooks/binaries with `tools/nds/build_patch.py` and `tools/nds/patch_features.py`. Includes the opt-in Nuzlocke Challenge directly in Vol. I.
 2. **Unwritten base (`make unwritten-base` → `build/nds/unwritten_base.nds`):** Compiles `data/unwritten/base/*.json` into 30 NitroFS NARCs + Unwritten-only ability code via `tools/unwritten/build_unwritten_base.py`.
 
-Unwritten has no standalone NDS release; its New 3DS pak consumes `unwritten_base.nds`, so rebuild `make nds` before `make 3ds-unwritten-pak`.
+Unwritten has no standalone NDS release; its New 3DS pak consumes `unwritten_base.nds`, so run `make nds unwritten-base verify-unwritten-base` before `make 3ds-unwritten-pak`.
 
 ## Hard constraints & traps
 

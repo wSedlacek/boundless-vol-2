@@ -1,7 +1,7 @@
 ---
 name: install-to-3ds
 description: >-
-  Package standalone 3DS HOME Menu .cia files (Boundless Vol. I/II from
+  Package standalone 3DS HOME Menu .cia files (Boundless Vol. I from
   build/handoff.json, Unwritten, or vanilla ROMs), fast-repackage existing
   CIAs after ELF changes, install CIAs wirelessly to a real 3DS via NSA
   (Network SD Access), pull hardware logs or saves over NSA, and deploy .3dsx
@@ -46,7 +46,7 @@ python3 tools/port/boundless_bridge.py sync --rebuild-elf --xdelta
 
 ### Pokémon Unwritten CIA
 
-Unwritten is a separate title with its own save, so installing it leaves Vol. I/II in place. It needs clean Pokémon Black in `roms/`.
+Unwritten is a separate title with its own save, so installing it leaves Vol. I in place. It needs clean Pokémon Black in `roms/`.
 
 ```sh
 make 3ds-unwritten                  # NDS ROMs + pak + ELF + CIA
@@ -90,7 +90,7 @@ python3 .agents/skills/install-to-3ds/scripts/nsa_tool.py info --host <3ds-ip>:8
 
 Game data directories on the 3DS SD card (kept at `/3ds/pokebw-3ds/` for save compatibility):
 - Pokémon Unwritten: `/3ds/pokebw-3ds/unwritten/` (same files, 2 MiB `save.sav`)
-- Boundless Vol. I/II: `/3ds/pokebw-3ds/boundless-b2/` (`log.txt`, `log_prev.txt`, `settings.bin`, `remaster.txt`, `save.sav`)
+- Boundless Vol. I: `/3ds/pokebw-3ds/boundless-b2/` (`log.txt`, `log_prev.txt`, `settings.bin`, `remaster.txt`, `save.sav`)
 - Vanilla Black 2: `/3ds/pokebw-3ds/black2-dev/`
 - Vanilla White 2: `/3ds/pokebw-3ds/white2-dev/`
 

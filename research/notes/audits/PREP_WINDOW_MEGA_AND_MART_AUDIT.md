@@ -16,9 +16,9 @@ Related: [PREP_WINDOW_LEARNINGS.md](../other_hacks/PREP_WINDOW_LEARNINGS.md), [B
 | **Burgh exam** | Burgh fields **Mega Scizor** *before* the player owns the Ring (intentional Mega exam) |
 | **Symmetric Mega vs Mega** | From **Elesa (Split 3 / Badge 4)** onward |
 
-Sources: [DIFFICULTY_ANATOMY.md](../../../docs/unwritten/reference/DIFFICULTY_ANATOMY.md) §5C, [DESIGN_PHILOSOPHY.md](../../../docs/unwritten/reference/DESIGN_PHILOSOPHY.md) Law 6c/6d, `tools/unwritten/validate_base.py` `_STORY_MEGA_STONES_6D`.
+Sources: [DIFFICULTY_ANATOMY.md](../../../docs/unwritten/reference/DIFFICULTY_ANATOMY.md) §5C, [DESIGN_PHILOSOPHY.md](../../../docs/unwritten/reference/DESIGN_PHILOSOPHY.md) Laws 8a and 8b, [story stone table](../../../tools/unwritten/base_lib.py) (`STORY_MEGA_STONES`).
 
-### Story Mega Stones by unlock split (Law 6d)
+### Story Mega Stones by unlock split (Law 8b)
 
 Stone listed at split **N** must have its evolutionary line obtainable by that split (validator-enforced). Full table lives in the generator + JSON `story_mega_stones_by_split`.
 
@@ -33,12 +33,12 @@ Stone listed at split **N** must have its evolutionary line obtainable by that s
 
 ### Bag-before-power candidates
 
-Heartfelt pattern: **Starly + Staraptite early**, power gated by **evo level + Mega Ring**. Vol. II structural mirrors:
+Heartfelt pattern: **Starly + Staraptite early**, power gated by **evo level + Mega Ring**. Unwritten base structural mirrors:
 
 | Piece | Discover early | Activate later |
 | --- | --- | --- |
 | **Beedrillite** | Lostlorn Forest (`economy_items.json` mega_swap, Split 3) | Needs **Mega Ring** (post-Burgh) + Beedrill line under cap |
-| **Pinsirite** | Route 12 gift (Split 6; swapped with Beedrillite for Law 6d) | Species co-located; Ring already owned |
+| **Pinsirite** | Route 12 gift (Split 6; swapped with Beedrillite for Law 8b) | Species co-located; Ring already owned |
 | **Scizorite + Ring** | Burgh reward | First *player* Mega into Elesa (cap 30) |
 | **Riolu** | Floccesy Ranch (Cheren T1) | Lucario at Lv 24. Lucarionite is League-band |
 | **Magnemite line** | Virbank (Roxie/Skyla solutions) | Magnezone timing vs Driftveil–Mistralton caps |
@@ -47,59 +47,19 @@ Heartfelt pattern: **Starly + Staraptite early**, power gated by **evo level + M
 
 ---
 
-## 2. Specialty marts mapped onto gym windows
+## 2. Matching shop stock to a fight
 
-Specialty clerks use `replace_items` (full curated stock). Cumulative unlock = all specialty / market / battle clerks with `split ≤ gym split`.
+Read each [milestone](BOUNDLESS_PREP_WINDOWS.md) against its **access split**. Some opponents appear before the rest of the split opens. For example, the first Route 4 encounter does not grant access to Nimbasa purchases.
 
-| Gym (incoming cap) | Split | Specialty / market newly relevant | Setup / status highlights |
-| --- | ---: | --- | --- |
-| Cheren (13) | 0 | Early Town Specialty | Pecha/Chesto/Cheri, Chople, Soothe Bell |
-| Roxie (18) | 1 | **Virbank / Castelia Specialty** | **Lum**, Sitrus, Ability Capsule, early Gen 9 TMs |
-| Burgh (24) | 2 | + Poké Ball Specialty (Castelia) | Balls only — Lum already from Split 1 |
-| Elesa (30) | 3 | **Nimbasa Specialty** + Utility TM Clerk | Wacan/Occa/Shuca, Air Balloon, Terrain tools, weather TMs |
-| Clay (35) | 4 | **Driftveil Specialty** + Market Stall | White/Mental Herb, Smooth/Damp Rock, Eviolite, Leftovers |
-| Skyla (41) | 5 | **Mistralton Specialty** + Weather/Flying TM Clerk | **Power Herb**, Boots, Goggles, stones/shards |
-| Drayden (47) | 6 | Undella + Lacunosa Specialty; Setup TM Clerk | Yache/Haban, Heat/Icy Rock; Calm Mind / Bulk Up TMs |
-| Marlon (52) | 7 | **Opelucid / League Specialty** + Mall Nine Battle/TM | Focus Sash, Choice, Life Orb, Assault Vest |
+The [mart inventory](../../../docs/unwritten/reference/ITEMS_AND_MARTS.md) distinguishes replacement stock from additions. Virbank offers Ability Capsules at split 1. The standard one-badge clerk offers Sitrus Berries. Castelia adds Lum Berries at split 2, after Roxie. Driftveil sells Power items at split 4.
 
-Full item lists: `data/unwritten/base/economy_marts.json`. Player-facing summary: [ITEMS_AND_MARTS.md](../../../docs/unwritten/reference/ITEMS_AND_MARTS.md).
+## 3. Checking a proposed counter
 
----
+The [curriculum](../../../data/unwritten/base/curriculum.json) names candidate species and their roles. The preparation export lists them for each fight. Check the encounter method and season, then compare the evolution requirement and relevant move level with the incoming cap. A species entry alone does not prove the full set is available.
 
-## 3. Unova gym candidate-gate coverage
+## 4. Late recruits
 
-Curriculum `intended_solutions` = designer-authored **candidate gates** (boss hole → counter under cap). Counts below from `curriculum.json` (2026-12-15).
-
-| Gym | Cap | Gimmick (short) | # solutions | Mart split available | Sample T1 counters |
-| --- | ---: | --- | ---: | ---: | --- |
-| Cheren | 13 | Work Up / Normal burst | 4 | 0 | Riolu, Machop, Rookidee, Mareep |
-| Roxie | 18 | Toxic Spikes → Venoshock | 4 | 1 | Magnemite, Koffing, Growlithe, Timburr |
-| Burgh | 24 | Sticky Web + Mega Scizor → Leavanny | 6 | 2 | Fletchinder, Growlithe, Golbat, Roggenrola, Drilbur, Koffing |
-| Elesa | 30 | Volt Switch + Electric Terrain → Zebstrika | 4 | 3 | Krokorok, Vibrava, Gligar, Lilligant (T2) |
-| Clay | 35 | Sand Stream → Sand Rush Excadrill | 4 | 4 | Azumarill, Ferroseed, Roselia, Palpitoad |
-| Skyla | 41 | Tailwind → Mega Altaria / Swanna | 4 | 5 | Magnezone, Galvantula, Ferrothorn, Gigalith |
-| Drayden | 47 | DD / Dragons → Mold Breaker Haxorus | 4 | 6 | Clefable, Weavile, Skarmory, Jellicent |
-| Marlon | 52 | Drizzle / Swift Swim → Jellicent | 4 | 7 | Gastrodon, Amoonguss, Torkoal, Eelektross |
-
-JSON field: `candidate_gate_coverage` per milestone. Roles/moves/TMs stay on each solution object.
-
----
-
-## 4. Replacement-team / mid-evo loops
-
-Structural “late recruit → evo item → kit → cap” loops called out by curriculum sources (not playtested):
-
-| Loop | Recruit window | Finish under | Kit / mart |
-| --- | --- | --- | --- |
-| Riolu → Lucario | Pre-Cheren | Lv 24 at Castelia. Mega much later | Early Chople Berry |
-| Magnemite → Magnezone | Pre-Roxie | Clay–Skyla caps | Thunderstone at Mistralton specialty (Split 5) |
-| Ferroseed → Ferrothorn | Pre-Clay | Skyla answers | Leftovers / Eviolite at Driftveil market |
-| Frillish → Jellicent | Early Virbank catch | Drayden Fairy/Ice answers | Undella Ice/Dragon berries (Split 6) |
-| Trapinch → Vibrava → Flygon | Desert / Relic (Elesa) | Drayden pivot slot | Standard evo levels vs cap 30→47 |
-
-**Honest TODO:** quantify EXP catch-up cost per loop under Edge EXP (`catch_up_cost` still open in prep JSON).
-
----
+A pre-Roxie Magnemite and a Magnezone used for Skyla require different checks. The Mistralton clerk lists a Thunderstone in split 5. Confirm access before the fight and budget for the stone and any required moves. The exported catch-up cost remains open for playtesting.
 
 ## 5. TM / tutor inventory
 
@@ -119,7 +79,7 @@ Structural “late recruit → evo item → kit → cap” loops called out by c
 [`research/scripts/generate_prep_windows.py`](../../scripts/generate_prep_windows.py) now fills (structural, not playtest):
 
 - `held_items_marts` / `status_berry_answers`
-- `evo_mega_pieces` (Ring gate + Law 6d stones + economy mega placements)
+- `evo_mega_pieces` (Ring gate + Law 8b stones + economy mega placements)
 - `candidate_gate_coverage`
 - `moves_tm_tutors` (curriculum TMs + clerk unlocks + doc pointers)
 - `discover_early_activate_later` (shared candidate list)

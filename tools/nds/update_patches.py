@@ -365,8 +365,8 @@ def cmd_pull(manifest: dict) -> int:
 
     if changed:
         print('\nNext steps:')
-        print('  1. If a newer Collection rXX xdelta or BB2 v1.0.XX xdelta appeared, update paths in tools/nds/build_patch.py / Makefile (and run `make base-roms` for BB2).')
-        print('  2. Run `make all` to rebuild and verify 0 conflicts across all 6 feature suites.')
+        print('  1. Review paths in tools/nds/patch_features.py and Makefile. Run make base-roms if the base changed.')
+        print('  2. Run make nds unwritten-base verify-unwritten-base and review docs/nds/UPDATING.md.')
         print('  3. Run `python3 tools/nds/update_patches.py --update-manifest` and commit the updated pointers/hashes.')
     else:
         print('\nAll tracked upstream patches are already up to date.')

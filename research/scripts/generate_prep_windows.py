@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Emit Boundless Vol. II prep-window audit stubs from curriculum + trainer JSON specs.
+"""Emit Unwritten base prep-window audit stubs from curriculum + trainer JSON specs.
 
 Also fills structural mart / Mega / TM pointer fields from economy_marts.json
 (see research/notes/audits/PREP_WINDOW_MEGA_AND_MART_AUDIT.md).
@@ -7,14 +7,15 @@ Also fills structural mart / Mega / TM pointer fields from economy_marts.json
 
 from __future__ import annotations
 
+import argparse
 import json
 import sys
-from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from tools.unwritten.base_preparation import battles, ceilings
+from tools.unwritten.base_lib import STORY_MEGA_STONES, UNOVA_BADGE_CAPS, challenge_team
+from tools.unwritten.base_preparation import access, battles, ceilings
 
 CURRICULUM_PATH = ROOT / "data" / "unwritten" / "base" / "curriculum.json"
 MARTS_PATH = ROOT / "data" / "unwritten" / "base" / "economy_marts.json"
@@ -30,7 +31,7 @@ OPEN_AUDIT_STUBS = {
     "ai_preferences": None,
 }
 
-# Defeat Burgh → Scizorite + Mega Ring (DIFFICULTY_ANATOMY.md; VOL2_PHILOSOPHY Law 6c).
+# Defeat Burgh → Scizorite + Mega Ring (DIFFICULTY_ANATOMY.md; base doctrine Law 8a).
 MEGA_RING_UNLOCK = {
     "after_milestone": "Burgh (Castelia Gym)",
     "split_gate": 2,
@@ -42,61 +43,9 @@ MEGA_RING_UNLOCK = {
     ),
 }
 
-# Law 6d story Mega Stone unlock splits (tools/unwritten/validate_base.py _STORY_MEGA_STONES_6D).
-# Stone listed at split N is the *unlock* band; species line must be obtainable by then.
-STORY_MEGA_STONES_BY_SPLIT: dict[int, list[str]] = {
-    3: [
-        "Scizorite",
-        "Manectite",
-        "Pyroarite",
-        "Mawilite",
-        "Garbodorite G",
-        "Butterfreeite G",
-        "Beedrillite",
-        "Clefablite",
-        "Pikachunite G",
-        "Garchompite",
-    ],
-    4: [
-        "Eelektrossite",
-        "Skarmorite",
-        "Meowsticite",
-        "Chesnaughtite",
-        "Delphoxite",
-        "Greninjite",
-    ],
-    5: [
-        "Kangaskhanite",
-        "Slowbronite",
-        "Medichamite",
-        "Victreebelite",
-        "Absolite",
-    ],
-    6: [
-        "Altarianite",
-        "Pinsirite",
-        "Alakazite",
-        "Audinite",
-        "Gyaradosite",
-        "Barbaracite",
-        "Abomasite",
-        "Glalitite",
-        "Froslassite",
-        "Kinglerite G",
-        "Golisopite",
-        "Tatsugirinite",
-        "Copperajite G",
-        "Orbeetlite G",
-        "Grimmsnarlite G",
-        "Duraludonite G",
-        "Falinksite",
-        "Cinderacite G",
-        "Rillaboomite G",
-        "Inteleonite G",
-    ],
-    7: ["Drampanite", "Sharpedonite", "Laprasite G"],
-    8: ["Dragoninite"],
-}
+STORY_MEGA_STONES_BY_SPLIT: dict[int, list[str]] = {}
+for stone, _, unlock in STORY_MEGA_STONES:
+    STORY_MEGA_STONES_BY_SPLIT.setdefault(unlock, []).append(stone)
 
 # Documented discover-early / activate-later structural candidates (not playtest-proved).
 DISCOVER_EARLY_CANDIDATES = [
@@ -108,7 +57,7 @@ DISCOVER_EARLY_CANDIDATES = [
     },
     {
         "piece": "Pinsirite",
-        "discover": "Route 12 script gift (Split 6; swapped with Beedrillite for Law 6d)",
+        "discover": "Route 12 script gift (Split 6; swapped with Beedrillite for Law 8b)",
         "activate_later": "Pinsir wild on Route 12 band; Mega after Ring already owned",
         "pattern": "Stone + species co-located at midgame",
     },
@@ -133,21 +82,21 @@ DISCOVER_EARLY_CANDIDATES = [
 ]
 
 CAP_LADDER_MARKDOWN = """\
-## Vol. II Normal level-cap ladder (Edge EXP)
+## Unwritten base Normal level-cap ladder (Edge EXP)
 
-Source: [`nds/payload/difficulty_rules.c`](../../nds/payload/difficulty_rules.c) (`kUnovaVol2`, `kJohtoBaseCaps`, Ghetsis flag `0x0375`); gym ace targets align with `data/unwritten/base/curriculum.json` `cap` fields.
+Source: [`nds/payload/difficulty_rules.c`](../../../nds/payload/difficulty_rules.c) (`kUnovaVol2`, `kJohtoBaseCaps`, Ghetsis flag `0x0375`); gym ace targets align with `data/unwritten/base/curriculum.json` `cap` fields.
 
 | Phase | Badge / milestone band | Normal cap | Notes |
 | --- | --- | ---: | --- |
-| Unova | Badge 1 → Badge 8 | **13 → 52** | Maps Layer‑1 `kUnovaBase` 15–58 → Vol. II 13–52 |
+| Unova | Badge 1 → Badge 8 | **13 → 52** | Maps Layer‑1 `kUnovaBase` 15–58 → Unwritten base 13–52 |
 | Unova | Post–Team Plasma (pre-Ghetsis) | **57** | Vanilla hook cap 74 split; flag `0x0375` not set |
 | Unova | E4 / Iris (post-Ghetsis) | **62** | After Ghetsis defeat |
 | Johto | Chuck → Clair (8 badges) | **66 → 80** | `kJohtoBaseCaps`: +2 per badge |
 | Johto | VR Silver #3 done → League | **90** | VR gate (`EventWork 0x5182`); stuck at **87** if VR incomplete |
 | Postgame | After Johto HoF | **95** | Mt. Silver / Red window (Challenge shares player cap **95** while enemies get `+4` offsets) |
-| Postgame | Red defeated | **100** | Flag `0x0AFA` |
+| Postgame | Red defeated | **100** | Flag `0x3211` |
 
-**Challenge Mode** (Vol. II only): shares the **same Edge EXP player cap ladder** as Normal (`13 → 62`, `66 → 80 → 87 → 90 → 95`), so native zone offsets (Unova `+1..+4`, Johto `+4`) stay active *above* the player cap.
+**Challenge Mode** (Unwritten base only): shares the **same Edge EXP player cap ladder** as Normal (`13 → 62`, `66 → 80 → 87 → 90 → 95`), so native zone offsets (Unova `+1..+4`, Johto `+4`) stay active *above* the player cap.
 
 **Easy Mode:** caps **off** (`difficulty == 0`); prep-window audits still describe intended Normal pacing.
 
@@ -159,8 +108,6 @@ def load_trainers_by_id() -> dict[int, dict]:
     by_id: dict[int, dict] = {}
     for name in TRAINER_GLOBS:
         path = ROOT / "data" / "unwritten" / "base" / name
-        if not path.is_file():
-            continue
         data = json.loads(path.read_text(encoding="utf-8"))
         for tr in data.get("trainers", []):
             tid = tr.get("id")
@@ -175,7 +122,6 @@ def mart_stock(mart: dict) -> list[str]:
 
 def load_mart_index() -> dict:
     data = json.loads(MARTS_PATH.read_text(encoding="utf-8"))
-    by_split: dict[int, list[dict]] = {}
     specialty: list[dict] = []
     tm_clerks: list[dict] = []
     for mart in data.get("marts", []):
@@ -188,12 +134,11 @@ def load_mart_index() -> dict:
             "items": mart_stock(mart),
             "note": mart.get("note") or "",
         }
-        by_split.setdefault(split, []).append(entry)
         if entry["mart_id"] > 5:
             specialty.append(entry)
         if any(item.startswith("TM") for item in entry["items"]):
             tm_clerks.append(entry)
-    return {"by_split": by_split, "specialty": specialty, "tm_clerks": tm_clerks}
+    return {"specialty": specialty, "tm_clerks": tm_clerks}
 
 
 def specialty_available_at_split(specialty: list[dict], split: int | None) -> list[dict]:
@@ -316,7 +261,7 @@ def candidate_gate_coverage(solutions: list) -> dict:
 
 def tm_notes_for_milestone(ms: dict, tm_clerks: list[dict]) -> dict:
     """Honest TM pointers — no fabricated field-TM inventory (#5)."""
-    split = ms.get("split")
+    split, _ = access(ms)
     sols = ms.get("intended_solutions") or []
     curriculum_tms = sorted(
         {s.get("tm") for s in sols if s.get("tm")},
@@ -357,10 +302,14 @@ def build_milestone_entry(
     trainer_ids = ms.get("trainer_ids") or {}
     normal_id = trainer_ids.get("Normal")
     challenge_id = trainer_ids.get("Challenge")
-    normal_tr = trainers.get(int(normal_id)) if normal_id is not None else None
-    challenge_tr = trainers.get(int(challenge_id)) if challenge_id is not None else None
+    normal_tr = trainers[int(normal_id)] if normal_id is not None else None
+    challenge_tr = trainers[int(challenge_id)] if challenge_id is not None else None
+    challenge_party_id = None
+    if challenge_tr is None and normal_tr and normal_tr.get("challenge"):
+        challenge_tr = challenge_team(normal_tr)
+        challenge_party_id = normal_tr["challenge"]["party_id"]
 
-    split = ms.get("split")
+    split, _ = access(ms)
     specialty = specialty_available_at_split(mart_index["specialty"], split)
     specialty_summary = [
         {
@@ -376,19 +325,14 @@ def build_milestone_entry(
 
     ring_owned = split is not None and int(split) >= MEGA_RING_UNLOCK["player_can_mega_from_split"]
     stones = stones_unlocking_by_split(split)
-    mega_field = [n for n in economy_mega if split is not None and int(n.get("split") or 99) <= int(split)]
-
-    discover = [
-        c
-        for c in DISCOVER_EARLY_CANDIDATES
-        # attach all candidates as global research leads; mark relevance by split loosely
-    ]
+    mega_field = [n for n in economy_mega if n.get("split") is not None and int(n["split"]) <= split]
 
     solutions = ms.get("intended_solutions", [])
     entry = {
         "name": ms["name"],
         "region": ms.get("region"),
-        "split": split,
+        "split": ms["split"],
+        "access_split": split,
         "category": ms.get("category"),
         "training_target": ms["cap"],
         "ceilings": ceilings(ms),
@@ -396,6 +340,7 @@ def build_milestone_entry(
         "first_encounter_tip": ms.get("first_encounter_tip"),
         "arrival_tip": (ms.get("arrival_tip") or "").strip(),
         "trainer_ids": trainer_ids,
+        "challenge_party_id": challenge_party_id,
         "ace_levels": {
             "Normal": ace_level(normal_tr),
             "Challenge": ace_level(challenge_tr),
@@ -426,7 +371,7 @@ def build_milestone_entry(
         },
         "moves_tm_tutors": tm_notes_for_milestone(ms, mart_index["tm_clerks"]),
         "discover_early_activate_later": {
-            "candidates": discover,
+            "candidates": DISCOVER_EARLY_CANDIDATES,
             "window_note": (
                 "Structural candidates; verify bag-before-power feel in playtest #71. "
                 "See PREP_WINDOW_MEGA_AND_MART_AUDIT.md."
@@ -441,29 +386,30 @@ def solutions_summary(solutions: list) -> str:
     if not solutions:
         return "*(none in curriculum)*"
     lines: list[str] = []
-    for s in solutions[:6]:
+    for s in solutions:
         species = s.get("species", "?")
         tier = s.get("tier", "?")
         role = (s.get("role") or "").strip()
         src = s.get("source", "")
         tail = f" — {role}" if role else ""
         lines.append(f"- **T{tier}** `{species}` ({src}){tail}")
-    if len(solutions) > 6:
-        lines.append(f"- *…+{len(solutions) - 6} more in JSON*")
     return "\n".join(lines)
 
 
 def render_markdown(payload: dict) -> str:
-    today = payload["generated"]
     milestones = payload["milestones"]
     lines = [
-        "# Boundless Black 2 Vol. II — prep-window audit (62 milestones)",
+        "# Pokémon Unwritten base — prep-window audit (62 milestones)",
         "",
-        f"Generated: {today}. Machine-readable export: [boundless_prep_windows.json](boundless_prep_windows.json).",
+        "Generated by `research/scripts/generate_prep_windows.py`. Machine-readable export: [boundless_prep_windows.json](boundless_prep_windows.json).",
+        "These are base data for balance checks. [The trilogy](../../../docs/unwritten/README.md) changes teams and caps. "
+        "Ace levels are the highest stored levels in each listed roster before zone scaling. Ties use the first matching slot. "
+        "Challenge party denotes an inline replacement. A missing Challenge entry means no separate roster was specified.",
+        "",
         "Checklist schema: [PREP_WINDOW_LEARNINGS.md](../other_hacks/PREP_WINDOW_LEARNINGS.md). "
         "Mart/Mega enrichment: [PREP_WINDOW_MEGA_AND_MART_AUDIT.md](PREP_WINDOW_MEGA_AND_MART_AUDIT.md).",
-        "**Remaining open-audit fields** (`reachable_species_notes`, `catch_up_cost`, `ai_preferences`) "
-        "stay TODO until blind playtest / ROM proofs land.",
+        "Shop lists use the earliest access split. They describe stock, not proof of affordability. "
+        "Route access, catch-up cost and trainer preferences still need playtesting.",
         "",
         CAP_LADDER_MARKDOWN.strip(),
         "",
@@ -476,9 +422,12 @@ def render_markdown(payload: dict) -> str:
         cap = m["training_target"]
         ace_n = m.get("ace_levels", {}).get("Normal")
         ace_c = m.get("ace_levels", {}).get("Challenge")
-        ace_line = f"Normal ace **Lv {ace_n}**" if ace_n is not None else "Normal ace *TODO*"
+        ace_line = f"Normal {m['ace_species']['Normal']} **Lv {ace_n}**" if ace_n is not None else "No Normal roster listed"
         if ace_c is not None:
-            ace_line += f"; Challenge ace **Lv {ace_c}**"
+            ace_line += f" · Challenge {m['ace_species']['Challenge']} **Lv {ace_c}**"
+        caps = m["ceilings"]
+        cap_text = " · ".join(f"{mode} {', '.join(map(str, caps[mode]))}" for mode in ("Normal", "Challenge"))
+        party_id = m["challenge_party_id"]
         ids = m.get("trainer_ids") or {}
         id_bits = ", ".join(f"{k}=`{v}`" for k, v in sorted(ids.items()))
         marts = m.get("held_items_marts") or {}
@@ -494,18 +443,22 @@ def render_markdown(payload: dict) -> str:
                 "",
                 "| Field | Value |",
                 "| --- | --- |",
-                f"| Region / split | {m.get('region')} / {m.get('split')} |",
+                f"| Region / split | {m['region']} / {m['split']} |",
+                f"| Access split for purchases | {m['access_split']} |",
                 f"| Category | `{m.get('category')}` |",
                 f"| Training target | **{cap}** |",
-                f"| Caps | Easy uncapped · Normal {m['ceilings']['Normal']} · Challenge {m['ceilings']['Challenge']} |",
-                f"| Opponents | {m['opponents']} |",
-                f"| First encounter | {m['first_encounter_tip'] or 'Separate areas available'} |",
+                f"| Caps | Easy uncapped · {cap_text} |",
+                "| Opponents | " + " · ".join(
+                    f"{mode} " + ", ".join(map(str, ids)) for mode, ids in m["opponents"].items()
+                ) + " |",
+                *([f"| First encounter | {m['first_encounter_tip']} |"] if m["first_encounter_tip"] else []),
                 *([f"| Preparation | {m['arrival_tip']} |"] if m['arrival_tip'] else []),
                 f"| Trainer IDs | {id_bits or '—'} |",
-                f"| Boss ace | {ace_line} |",
-                f"| Specialty marts ≤ split | {len(marts.get('specialty_clerks_unlocked') or [])} |",
+                *([f"| Challenge party | `{party_id}` |"] if party_id is not None else []),
+                f"| Stored ace before scaling | {ace_line} |",
+                f"| Specialty marts through access split | {len(marts.get('specialty_clerks_unlocked') or [])} |",
                 f"| Setup sponsors (mart) | {', '.join(f'`{x}`' for x in sponsors) or '—'} |",
-                f"| Status berries (mart) | {', '.join(f'`{x}`' for x in berries) or '—'} |",
+                f"| Berries at specialty marts | {', '.join(f'`{x}`' for x in berries) or '—'} |",
                 f"| Player Mega usable | {'yes' if ring.get('player_mega_usable_this_window') else 'no (pre-Ring or Burgh exam)'} |",
                 f"| Candidate gates | {gates.get('count', 0)} solutions |",
                 f"| Curriculum TMs cited | {', '.join(f'`{t}`' for t in (tm.get('curriculum_solution_tms') or [])) or '—'} |",
@@ -516,20 +469,17 @@ def render_markdown(payload: dict) -> str:
                 "",
                 solutions_summary(m.get("intended_solutions") or []),
                 "",
-                "**Open audit (remaining TODO):**",
+                "---",
                 "",
-                "| Check | Status |",
-                "| --- | --- |",
             ]
         )
-        for key in OPEN_AUDIT_STUBS:
-            label = key.replace("_", " ")
-            lines.append(f"| {label} | TODO |")
-        lines.extend(["", "---", ""])
     return "\n".join(lines).rstrip() + "\n"
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="Fail if either tracked export is stale")
+    args = parser.parse_args()
     curriculum = json.loads(CURRICULUM_PATH.read_text(encoding="utf-8"))
     milestones_raw = curriculum.get("milestones", [])
     if len(milestones_raw) != 62:
@@ -550,10 +500,8 @@ def main() -> None:
     if missing_aces:
         print(f"warn: {len(missing_aces)} milestones missing Normal ace level (trainer row not found)")
 
-    today = date.today().isoformat()
     payload = {
-        "generated": today,
-        "description": curriculum.get("description", ""),
+        "description": "Unwritten base preparation windows before trilogy overrides and enemy level scaling.",
         "source": {
             "curriculum": str(CURRICULUM_PATH.relative_to(ROOT)),
             "trainers": list(TRAINER_GLOBS),
@@ -564,9 +512,9 @@ def main() -> None:
         "discover_early_candidates": DISCOVER_EARLY_CANDIDATES,
         "story_mega_stones_by_split": STORY_MEGA_STONES_BY_SPLIT,
         "cap_ladder_notes": {
-            "unova_badge_normal": [13, 18, 24, 30, 35, 41, 47, 52],
+            "unova_badge_normal": UNOVA_BADGE_CAPS[:8],
             "unova_late_normal": [57, 62],
-            "johto_normal": [66, 68, 70, 72, 74, 76, 78, 80, 90],
+            "johto_normal": [66, 68, 70, 72, 74, 76, 78, 80, 87, 90],
             "postgame_normal": [95, 100],
             "implementation": "nds/payload/difficulty_rules.c",
         },
@@ -582,11 +530,17 @@ def main() -> None:
         ],
     }
 
-    OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
-    OUT_JSON.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
-    OUT_MD.write_text(render_markdown(payload), encoding="utf-8")
-    print(f"Wrote {OUT_JSON} ({len(milestones)} milestones)")
-    print(f"Wrote {OUT_MD}")
+    exports = {
+        OUT_JSON: json.dumps(payload, indent=2) + "\n",
+        OUT_MD: render_markdown(payload),
+    }
+    for path, text in exports.items():
+        if args.check:
+            if not path.is_file() or path.read_text(encoding="utf-8") != text:
+                raise SystemExit(f"Stale {path.name}. Run make refresh-docs.")
+        else:
+            path.write_text(text, encoding="utf-8")
+            print(f"Wrote {path} ({len(milestones)} milestones)")
 
 
 if __name__ == "__main__":

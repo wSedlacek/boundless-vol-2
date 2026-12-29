@@ -5,9 +5,9 @@
 All base balance, species, learnsets, encounters, trainers, items, marts, and moves live in `data/unwritten/base/*.json` and compile into 30 NitroFS NARCs (`make unwritten-base`).
 
 - **Apply the campaign rules across every region, form, and difficulty.** Keep the shared Normal/Challenge EXP caps (`13→62`, Johto `66→80→87→90`, Red `95`), Poké Center services, and paid tutor model. Treat practice levels as advice; verify changes against the earliest legal cap and story access, including alternate routes, seasons, and starter branches.
-- **Run `make validate-unwritten-base` and `make verify-docs` before building.**
+- Run `make rom` before `make validate-unwritten-base`. Build with `make unwritten-base` before `make verify-docs`. See [document checks](../README.md#maintaining-the-references).
 - **Never weaken reviewed coverage floors to clear a failure.** Use `make refresh-progression` only for intentional planner changes, and review the generated diff line by line.
-- **Keep docs synchronized.** Regenerate player-facing `docs/unwritten/reference/` tables via `tools/unwritten/generate_base_docs.py` when specs change.
+- **Keep docs synchronized.** Regenerate player-facing `docs/unwritten/reference/` tables and preparation windows via `make refresh-docs` when specs change.
 - Deep doctrine reference: [`docs/unwritten/reference/DESIGN_PHILOSOPHY.md`](../unwritten/reference/DESIGN_PHILOSOPHY.md) and [`docs/guide/DESIGN_PRINCIPLES.md`](../guide/DESIGN_PRINCIPLES.md).
 
 ## Unwritten trilogy specs (`data/unwritten/`)

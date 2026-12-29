@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Analyze how Mega Evolutions, G-Max-as-Mega forms, Primals, Z-Moves, and Regional Forms
-are used across our 21-hack SQLite database AND inside Boundless Black 2 Definitive.
+are used across the research database AND inside Boundless Black 2 Definitive.
 """
 import json
 import re

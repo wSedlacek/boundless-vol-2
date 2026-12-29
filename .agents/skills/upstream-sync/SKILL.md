@@ -68,7 +68,7 @@ This updates all three NDS submodules (`bb2-patch-collection`, `bb2-ost-patch`, 
 
 #### C. Definitive Edition — Moves Only (`bb2-definitive-edition` submodule)
 1. If a newer `assets/definitive-v*.bps` appeared, update `DEF_BPS_PATH` and `DEF_EXPECTED_ROM_SHA256` in `tools/nds/patch_features.py` (and `path` / `version` / `expected_output_sha256` in `patches/nds/manifest.json`).
-2. `tools/nds/build_patch.py` extracts only move/TM handlers (`OV 167`, `AL[4]`, `AL[5]`, and the 6 blobs in `AL[8]`) and move/TM NARCs, asserting zero byte conflicts and zero references into non-move Definitive features. Update `DEF_MOVE_BLOBS`, `DEF_MOVES_TOTAL_SIZE` / `DEF_MOVES_BSS_SIZE`, and relocation counts in `tools/nds/patch_features.py` / `tools/nds/build_patch.py` if move blobs grew or shifted.
+2. `tools/unwritten/base_definitive_moves.py` extracts only move/TM handlers (`OV 167`, `AL[4]`, `AL[5]`, and the 6 blobs in `AL[8]`) and move/TM NARCs, asserting zero byte conflicts and zero references into non-move Definitive features. Update `DEF_MOVE_BLOBS`, `DEF_MOVES_TOTAL_SIZE` / `DEF_MOVES_BSS_SIZE`, and relocation counts in `tools/nds/patch_features.py` / `tools/nds/build_patch.py` if move blobs grew or shifted.
 
 #### D. Boundless Black 2 Base (`boundless_black2` file)
 1. Remove the old `patches/nds/upstream/boundless-black-2-v*.xdelta`, update `BB2_PATCH` / `OUT_*_XDELTA` in `Makefile`, constants in `tools/workspace.py`, and `path` / `version` / `expected_output_sha256` in `patches/nds/manifest.json`.
@@ -86,7 +86,7 @@ This updates all three NDS submodules (`bb2-patch-collection`, `bb2-ost-patch`, 
 ```sh
 PYTHONPATH=. python3 tools/nds/update_patches.py --update-manifest
 make check-patches
-make nds             # builds & verifies Vol. I + Unwritten base ROM + emits build/handoff.json
+make nds             # builds and verifies Vol. I and emits build/handoff.json
 make ci-nds          # C syntax checks + NDS unit tests
 make test-nds        # headless melonDS verification (see headless-nds-testing skill)
 make 3ds-cia  # syncs refreshed NDS ROM into 3DS CIA/RomFS (or make 3ds)
@@ -175,7 +175,7 @@ Run all gates matching what you updated (run **all** of them when pulling both t
    ```
 3. **NDS ROM build & verification (if NDS touched):**
    ```sh
-   make nds             # Vol. I + Unwritten base + verify-unwritten-base + handoff.json
+   make nds unwritten-base verify-unwritten-base
    ```
 4. **3DS builds (if 3DS touched):** Build the debug target needed for the replay. Confirm the full ELF matrix passes in CI.
 5. **Emulator & parity verification:**

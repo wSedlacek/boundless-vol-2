@@ -1,6 +1,6 @@
-# Pokémon Unwritten: The Complete Trilogy
+# Pokémon Unwritten
 
-Unwritten joins Pokémon Black, Vol. II and Johto in one 24-badge campaign. It runs on New Nintendo 3DS only and is in alpha.
+Unwritten joins the two Unova stories and Johto in one 24-badge campaign. It runs on New Nintendo 3DS only and is in alpha.
 
 See the [Sinnoh menu TODO](sinnoh-menu-todo.md) for unavailable services and remaining interface work.
 
@@ -11,10 +11,12 @@ See the [Style Case guide](style-case.md) for outfit controls and reward locatio
 | Act | Player | Story |
 | --- | --- | --- |
 | I | Hilbert | The events of Black, starting in Nuvema Town |
-| II | Rosa | Vol. II's Unova story, two years later, starting in Aspertia City |
+| II | Rosa | The Black 2 story, two years later, starting in Aspertia City |
 | III | Rosa, then both | Johto and Kanto, two returns to the past, then Red in the postgame |
 
 A new game asks who goes first. Start with Hilbert to play in story order. Start with Rosa and Act I follows as Hilbert's memories after the Giant Chasm fracture (before Iris, who moves to postgame). Each act begins with its own starter, party and bag. Hilbert joins Rosa in Kanto's Power Plant: from then on SELECT switches between them, they share one party, Bag and wallet, and his Act I and Johto Pokémon are in the PC. Rosa's Act II team follows after Giant Chasm. Each act ends with the credits and THE END, then Continue starts the next one.
+
+The [level curve](../../data/unwritten/level_curve.json) resets with each act. On Normal and Challenge the first cap in Hilbert’s Unova is 15. Rosa’s Unova opens at 13. Johto’s first Gym is Morty at a player cap of 24. The [base data](reference/README.md) instead model Johto as a high-level postgame starting with Chuck, so those tables are unsuitable for planning Act III.
 
 Choose different names for Hilbert and Rosa. Each gets a distinct Trainer ID. After they join forces, check the original Trainer’s name and ID on a Pokémon’s summary to see who caught it. Moving it between boxes leaves that record intact.
 
@@ -49,7 +51,7 @@ Talk to trainers on Kanto’s routes, in caves, at the Fighting Dojo and in Gyms
 
 **GB Sounds** is a postgame Key Item. After defeating all eight Kanto Gym Leaders, talk to the sound designer on 3F of Celadon Condos. Use GB Sounds in the Key Items pocket to switch between the regular soundtrack and retro arrangements. Your choice is saved. Tracks without a retro version keep playing normally.
 
-Easy, Normal, Challenge and the optional Nuzlocke rules work as they do in Vol. II. The [Strategy Guide](https://unwritten.pokebw.dev/) has a Unwritten edition with walkthroughs, teams, encounters and maps for all three acts. For what Vol. II already changes, see the [Vol. II reference](../unwritten/reference/README.md).
+Choose Easy, Normal or Challenge when you start a game. The [Strategy Guide](https://unwritten.pokebw.dev/) covers the campaign. The [base tables](reference/README.md) document the balance data before the act-specific changes.
 
 ### Optional Act III quest in Sinnoh
 
@@ -59,8 +61,8 @@ Visit the Sinjoh Ruins via the Ruins of Alph. Leave room in your Boxes for your 
 
 ## Installing and saves
 
-- Unwritten is a separate HOME Menu title, so it can sit beside Vol. I or II.
-- Its save is `sdmc:/3ds/pokebw-3ds/unwritten/save.sav`, 2 MiB. A Vol. I or II save does not load in Unwritten, and DS hardware and melonDS cannot open a Unwritten save.
+- Unwritten is a separate HOME Menu title, so it can sit beside Vol. I.
+- Its save is `sdmc:/3ds/pokebw-3ds/unwritten/save.sav`, 2 MiB. A Vol. I save does not load in Unwritten, and DS hardware and melonDS cannot open a Unwritten save.
 - The web patcher lists Unwritten as coming soon. Until then, build it from your own cartridge dumps.
 
 ## Regional sources
@@ -84,9 +86,9 @@ For connected Kanto, keep Heartfelt Gold v1.0.15 at `roms/heartfelt_gold_v1.0.15
 Local Unwritten packages require Platinum Reforged v0.8.2-beta. Place it at `roms/Platinum Reforged (v0.8.2-beta).nds` or pass `SINNOH_ROM=/path/to/rom.nds`. The packer imports maps, battle backgrounds, Platinum day/night/battle/Frontier BGM, Sinnoh Badge Case art, and cross-zone hidden item data directly from that ROM at build time.
 
 ```sh
-make 3ds-unwritten            # Vol. I + II ROMs, then the Unwritten pak, ELF and CIA
+make 3ds-unwritten            # Vol. I and the internal base, then the Unwritten pak, ELF and CIA
 make install-3ds-unwritten    # the same, then install over Wi-Fi
-make 3ds-unwritten-cia        # pak, ELF and CIA from the current Vol. II ROM
+make 3ds-unwritten-cia        # pak, ELF and CIA from the current Unwritten base ROM
 make 3ds-unwritten-elf        # code only
 make 3ds-unwritten-debug      # debug ELF for the testbed
 ```
@@ -95,23 +97,23 @@ The CIA is `build/cia-variants/unwritten/unwritten.cia`.
 
 ## How it is built
 
-Unwritten adds to Vol. II rather than copying it.
+The packer layers campaign content over the internal base ROM.
 
-1. `tools/unwritten/build_unwritten_pak.py` takes the finished Vol. II ROM and appends the Black maps, scripts, text and trainers that Act I needs. Black's ids move to free ranges defined in [`unwritten_layout.py`](../../tools/unwritten/unwritten_layout.py) and [`unwritten_bw1_offsets.h`](../../compat/unwritten/src/unwritten_bw1_offsets.h).
+1. `tools/unwritten/build_unwritten_pak.py` takes the finished Unwritten base ROM and appends the Black maps, scripts, text and trainers that Act I needs. Black's ids move to free ranges defined in [`unwritten_layout.py`](../../tools/unwritten/unwritten_layout.py) and [`unwritten_bw1_offsets.h`](../../compat/unwritten/src/unwritten_bw1_offsets.h).
 2. [`compat/unwritten/`](../../compat/unwritten/README.md) extends `compat/boundless-b2/` with the campaign, the Act I script commands and the save slots.
 3. `tools/unwritten/build_unwritten_cia.py` packages both with the Unwritten title ID.
 
-A change to Vol. I, Vol. II or `compat/boundless-b2/` therefore reaches Unwritten too. Before you edit shared code, read [why Black 2 ids mean something else in Act I](../internals/03_3ds-port-and-patches.md#non-negotiable-invariants).
+A change to Vol. I, the Unwritten base or `compat/boundless-b2/` therefore reaches Unwritten too. Before you edit shared code, read [why Black 2 ids mean something else in Act I](../internals/03_3ds-port-and-patches.md#non-negotiable-invariants).
 
 ## Data
 
-`data/unwritten/` holds the specs. `make validate-unwritten` checks them against the C tables and the Vol. II data without a ROM, and CI runs the same check.
+`data/unwritten/` holds the specs. `make validate-unwritten` checks them against the C tables and the Unwritten base data without a ROM, and CI runs the same check.
 
 | Files | Contents |
 | --- | --- |
 | `level_curve.json`, `curriculum.json` | Level caps for each act and what each Act I leader teaches |
 | `bw1_*.json`, `act_one_trainers.json`, `field_events.json` | Act I encounters, trainers, gifts, pickups, maps and events |
-| `bw2_trilogy_overlay.json`, `johto_trilogy_overlay.json` | Encounter and boss changes on top of Vol. II for Acts II and III |
+| `bw2_trilogy_overlay.json`, `johto_trilogy_overlay.json` | Encounter and boss changes on top of Unwritten base for Acts II and III |
 | `trainer_teams.json`, `mega_stones.json`, `statics.json` | Teams, Mega Stones and one-time encounters across the acts |
 | `trilogy_dex_manifest.json` | Where every species can be found |
 | `route_tactics.json`, `progression_policy.json` | Challenge tactics, and reviewed odds of catching an answer to each early boss |

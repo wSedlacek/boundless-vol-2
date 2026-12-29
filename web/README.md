@@ -64,4 +64,4 @@ After a production build, run `bun scripts/layout-audit.ts <preview-url>` agains
 
 ### Act I gifts and trades
 
-After changing `data/unwritten/bw1_gifts.json` or the shared gift and trade renderers, run `PYTHONPATH=. .venv/bin/python tools/guide/build_full_guide.py --bw1-gifts` from the repository root. This reads the local Black ROM and built Vol. I and II ROMs and regenerates `web/src/lib/unwritten-gifts.json`. Regular web builds use the checked-in cards. The Nuvema starter selection uses the Aspertia chapter card directly, with separate progress and matchup advice.
+After changing `data/unwritten/bw1_gifts.json` or the shared gift and trade renderers, run `PYTHONPATH=. .venv/bin/python tools/guide/build_full_guide.py --bw1-gifts` from the repository root. This reads the local Black ROM and built Vol. I and Unwritten base ROMs and regenerates `web/src/lib/unwritten-gifts.json`. Regular web builds use the checked-in cards. The Nuvema starter selection uses the Aspertia chapter card directly, with separate progress and matchup advice.

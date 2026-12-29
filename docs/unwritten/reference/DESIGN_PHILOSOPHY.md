@@ -1,9 +1,9 @@
-# Boundless Black 2 Vol. II — Evidence-Backed Design Philosophy
+# Pokémon Unwritten base — Evidence-Backed Design Philosophy
 
-> This document synthesizes empirical data from **`research/romhack_analysis.sqlite`** (**21 ROM hacks across Gens 1–8**: `15,576` trainers, `3,213` milestones, `47,204` trainer Pokémon, `19,439` encounter records, `301,472` full movepool rows across level-up/evo/TM/HM/tutor/egg, `2,299` evolution edges, `719` TM/HM/Tutor availability & investment records, `8,411` species diffs, `6,000` move diffs, and `32` creator design-intent notes) into concrete, enforceable design rules for **Boundless Black 2 Vol. II**.
+> The base rules below draw on selected peer rosters. The four groups in `deep_analysis.py` cover a subset of the projects in the full comparison. See the [current sample and methods](../../../research/notes/other_hacks/TRACKED_HACKS_FULL_REPORT.md).
 >
 > Companion evidence handbooks:
-> - [Vol. II balance audit](BALANCE_AUDIT.md) covers the 25 audit sections, enforcement levels and reproducible findings from `make audit-balance`.
+> - [Unwritten base balance audit](BALANCE_AUDIT.md) covers the 25 audit sections, enforcement levels and reproducible findings from `make audit-balance`.
 > - **[TEAM_DESIGN_CASE_STUDIES.md](TEAM_DESIGN_CASE_STUDIES.md)** — Verbatim synergy engines, character arcs, Gym Trainer foreshadowing, Johto audit, Wild BST ceilings, and Boundless AI policy design notes.
 > - **[DIFFICULTY_ANATOMY.md](DIFFICULTY_ANATOMY.md)** — Quantitative dissection of what makes battles difficult across Legacy, Drayano, Cascade, Radical Red (Normal vs. Hardcore), Run & Bun, and Emerald Kaizo, plus our Easy/Normal/Challenge knobs.
 > - **[research/notes/legacy/README.md](../../../research/notes/legacy/README.md)** — Complete creator-intent catalog across all Pokémon Legacy release scripts (Crystal, Yellow/Stadium, Emerald, X & Y) and **[UNWRITTEN_VS_LEGACY_COMPARISON.md](../../../research/notes/legacy/UNWRITTEN_VS_LEGACY_COMPARISON.md)** actionable design audit.
@@ -12,16 +12,16 @@
 
 ## 1. Comparative Creator Schools (What the Data Shows)
 
-We grouped the 21 ingested hacks into four creator schools and measured how they actually build milestone bosses and rebalance Pokémon (`research/scripts/deep_analysis.py`):
+The table groups selected projects by author or design style. The analysis compares the first and last slots of milestone teams with at least three members.
 
 | Creator School | Studied Hacks | Milestones | Lead Utility % | Lead Item % | Ace Setup % | Ace Item % | Ace Lv vs Avg | Species Avg / Med BST Lift | Retype % | Ability Change % |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | **Legacy Team** | Yellow, Crystal, Emerald, **X&Y Legacy** | 555 | `33.9%` | `34.4%` | `13.9%` | `50.1%` | `+0.64` | `+23.3 / +15` | `0.0%` | `50.5%` |
 | **Drayano** | FRO, SGSS, BB1, BB2 Redux, RenPlat, RRSS | 712 | `34.4%` | `52.8%` | `18.5%` | `62.5%` | `+0.93` | `+21.1 / +10` | `54.4%` | *(varies)* |
 | **Buffel Saft** | Eternal X/WY, Photonic Sun/PM, Inclement Em | 228 | `40.8%` | `81.1%` | `16.2%` | `81.1%` | `+0.11` | `+17.6 / +15` | `59.6%` | *(varies)* |
-| **Tactical / Modern** | Cascade W2, Sterling Silver, Radical Red, LumiPlat, VW+ | 645 | `51.2%` | `81.2%` | `24.3%` | `83.3%` | `+0.46` | `+38.9 / +30` | `37.2%` | `38.6%` |
+| **Tactical / Modern** | Cascade W2, Sterling Silver, Radical Red, LumiPlat, VW+ | 617 | `52.5%` | `83.1%` | `24.8%` | `85.3%` | `+0.46` | `+38.9 / +30` | `37.2%` | `38.6%` |
 
-### Core Synthesis for Boundless Black 2 Vol. II
+### Core Synthesis for Pokémon Unwritten base
 We deliberately combine the strongest proven techniques from each school rather than blindly copying any single one:
 - **From Legacy Team (especially X&Y, Crystal, Emerald Legacy):** Disciplined team-size scaling (`3 → 5 → 6` mons), **clean route pacing**, **cohesive single-mechanic Gym identities**, **explicit town trades/gifts as counterplay anchors**, **pre-evolution buffs for late-evolving lines**, and **rebalancing the curve so Global EXP Share works intentionally**.
 - **From Drayano (Renegade Platinum, BB2 Redux, SGSS, RRSS):** **Ace spotlight (`+1` level above team average)**, **signature Gym TM woven into the boss's identity** (e.g. Cheren Work Up, Korrina Power-Up Punch), **anti-weakness type-resist berries**, and **thoughtful, modest underdog lifts** so weak lines feel rewarding.
@@ -46,7 +46,7 @@ Every split in Unova and Johto is engineered in strict backward order:
 
 ---
 
-## 3. Concrete Team-Building Techniques (Proven Across 3,213 Milestones)
+## 3. Concrete Team-Building Techniques
 
 ### Slot Architecture Template (Milestone Bosses)
 Derived directly from X&Y Legacy, Drayano, Buffel Saft, and Cascade White 2:
@@ -56,7 +56,7 @@ Derived directly from X&Y Legacy, Drayano, Buffel Saft, and Cascade White 2:
 - **Middle Slots — Type-Hole Pluggers & Synergy Enablers:** Cover the gym's primary weaknesses through dual typings, immunity abilities (`Levitate`, `Dry Skin`, `Thick Fat`, `Water Absorb`, `Sap Sipper`, `Storm Drain`, `Flash Fire`), or **Type-Resist Berries** (`Occa`, `Rindo`, `Shuca`, `Yache`, `Chople`, `Colbur`, `Kebia`).
   - *Example (X&Y Legacy Clemont):* `Rotom` (Levitate + Blizzard) + `Heliolisk` (Dry Skin + Surf) both punish mindless Ground-type sweeps without breaking the Electric theme.
 - **Final Slot — The Signature Ace (`+1` level over team avg, `Sitrus Berry` / `Life Orb` / `Mega Stone` / `White Herb` / `Focus Sash`):** Rewards the team's setup or demands an explicit answer (e.g. `Hawlucha @ Sitrus Berry` Unburden + Acrobatics, `Azumarill @ White Herb` Superpower, `Mega Mawile` under Trick Room, `Avalugg @ Custap Berry` Sturdy).
-- **Battle Format Variety:** Use **Double Battles** selectively (`~10–20%` of milestones, like Cascade W2 `8.2%` and Emerald Legacy `35.9%`) where partner synergies (`Friend Guard` + `Tailwind`, `Fake Out` + `Trick Room`, `Surf` + `Water Absorb`/`Dry Skin`) shine.
+- **Battle Format Variety:** Use **Double Battles** selectively (`~10–20%` of milestones, like Cascade W2 `12.3%` and Emerald Legacy `35.9%`) where partner synergies (`Friend Guard` + `Tailwind`, `Fake Out` + `Trick Room`, `Surf` + `Water Absorb`/`Dry Skin`) shine.
 
 The [tactical audit](BALANCE_AUDIT.md#tactical-review-and-regression-coverage) counts one primary battle per milestone. The two Unova cameos with paired leads are Wattson and Nessa. Hilda and Hilbert use Doubles on Mt. Silver. Together with the three scripted tag encounters, that gives seven of 62 milestones (11.3%).
 
@@ -72,13 +72,13 @@ Backed by frequency counts across 9 difficulty hacks (`research/scripts/analyze.
 ## 4. Evidence-Backed Balance Rules (Moves, Abilities & Species Across Gens 1–9)
 
 ### Move Buff Rules (Consensus Across 6–9 Independent Hacks)
-Our BB2 `v1.1.0` + Definitive Moves base already includes `758` moves from Base `v1.1.0` (including official Gen 7–9 buffs like `Leech Life` 80, `Knock Off` 65, `Rock Tomb` 60, `Pin Missile` 25) plus `63` extra unique moves (`64` slots, bringing the total to `822`). Vol. II ships **301** rebalanced moves (including Pokémon Champions 2026 adjustments) targeting proven dead slots and accuracy frustration:
+Our BB2 `v1.1.0` + Definitive Moves base already includes `758` moves from Base `v1.1.0` (including official Gen 7–9 buffs like `Leech Life` 80, `Knock Off` 65, `Rock Tomb` 60, `Pin Missile` 25) plus `63` extra unique moves (`64` slots, bringing the total to `822`). Unwritten base ships **301** rebalanced moves (including Pokémon Champions 2026 adjustments) targeting proven dead slots and accuracy frustration:
 1. **Dead HM / early utility moves:** `Cut` (50→65 BP Grass, 100% acc), `Rock Smash` (40→60 BP Fighting, 50% Def drop), `Strength` (80→85 BP Rock, 100% acc), `Fly` (90→95 BP Flying, 100% acc).
 2. **Starved physical/mid-game STAB gaps:** `Shadow Punch` (60→75 BP), `Poison Tail` (50→85 BP) / `Poison Fang` (50→65 BP), `Astonish` (30→45 BP), `Disarming Voice` (40→55 BP), `Parabolic Charge` (65→75 BP, 15 PP), `Mystical Fire` (75→80 BP), `Arm Thrust` (15→20 BP/hit).
 3. **Accuracy QoL (no 75–85% frustration on staple bread-and-butter STAB):** Unreliable staples (`Rock Slide` 95%, `Air Slash` 85 BP / 100%, `Zen Headbutt` 90 BP / 100%, elemental fangs 100%) are lifted into clean 95–100% bands while high-risk nukes (`Focus Blast`, `Hydro Pump`, `Fire Blast`, `Hurricane`) stay appropriately risky.
 
 ### Species & Ability Balance Rules (Full-Sandbox Holistic Rebalance Across Gens 1–9)
-While **Vol. I** preserves authentic vanilla Boundless Black 2 stats/typings for players relying on veteran muscle memory, **Vol. II** explicitly treats veteran knowledge as a non-goal and pursues a **Full-Sandbox Holistic Rebalance** where every playable Pokémon choice feels impactful and exciting:
+While **Vol. I** preserves authentic vanilla Boundless Black 2 stats/typings for players relying on veteran muscle memory, **Unwritten base** explicitly treats veteran knowledge as a non-goal and pursues a **Full-Sandbox Holistic Rebalance** where every playable Pokémon choice feels impactful and exciting:
 1. **Zero Dud Slot 1/2 Abilities Across the Entire Dex:** Every playable non-legendary fully-evolved Pokémon rolls **two distinct, build-defining abilities** in Slots 1 & 2 — no `Keen Eye`, `Run Away`, `Cute Charm`, `Big Pecks`, `Pressure`, `Limber`, `Hyper Cutter`, `Shell Armor`, `Sand Veil`, `Snow Cloak`, `Moody`, `Own Tempo`, `Oblivious`, `Tangled Feet`, `Steadfast`, `Damp`, `Sticky Hold`, `Frisk`, `Gluttony`, `Healer`, `Unnerve`, or starter-pinch filler trapping wild catches in dead rolls.
 2. **All 27 Starter Lines (Gens 1–9) Powerful From Level 5:** All 54 starter pre-evolutions mirror their final evolution's dual powerhouse abilities from Level 5, and all 27 final stages hit crisp `540–545` BST with distinct typings and learnsets.
 3. **Full-Sandbox Stat Clarity & Holistic Kit Synergy (1,080 Species/Forms + 920 Learnsets + 128 Synced Megas):** Trim wasted mixed-stat bloat, elevate underperformers across Gens 1–9 to crisp `500–545` BST archetypes, pair 3-pillar audited retypings (`Meganium` Grass/Fairy, `Blastoise`/`Kingler` Water/Steel, `Hypno` Psychic/Dark, `Pinsir` Bug/Ground, `Florges` Fairy/Grass, `Lilligant` Grass/Fairy, `Dudunsparce` Normal/Ground, `Samurott` Water/Fighting, `Rapidash` Fire/Fairy, `Carnivine` Grass/Steel, `Heatmor` Fire/Steel, `Glalie` Ice/Rock, etc.) with native `a/0/1/8` level-up STABs & synergy moves, and keep every wild encounter compliant with Law 9a split BST ceilings.
@@ -88,40 +88,40 @@ While **Vol. I** preserves authentic vanilla Boundless Black 2 stats/typings for
 
 ## 5. Full Movepools, TM Economy & Player Investment Rules (`research/scripts/analyze_movepools.py`)
 
-A counterplay tool does not exist for a milestone unless a player can **actually obtain it at or before that split at reasonable investment**. Analyzing `301,472` movepool entries and `719` TM/HM/Tutor availability records across the Legacy games, Cascade White 2, Radical Red, and Boundless Black 2 reveals four concrete rules:
+A counterplay tool does not exist for a milestone unless a player can **actually obtain it at or before that split at reasonable investment**. Comparing movepools and TM/HM/Tutor availability records across the Legacy games, Cascade White 2, Radical Red, and Boundless Black 2 reveals four concrete rules:
 
 ### Campaign progression checks
 
-Every Vol. II build checks the following rules against the patched game data. They apply to both graphics variants.
+Every Unwritten base build checks the following rules against the patched game data. They apply to both graphics variants.
 
 - **Preparation.** Use the earliest incoming cap for each difficulty and legal badge order. Easy has no cap. Recommended training levels never unlock a route or make an optional trainer mandatory. Preserve the shared Pokémon Center script and existing paid tutors. The counterplay model accepts level moves and verified TMs. SELECT recall can recover a learned move. It cannot grant a tutor move.
 - **Moves and forms.** Every declared addition must survive merging and trimming by its promised level. Record specific battle commitments in [progression_policy.json](../../../data/unwritten/base/progression_policy.json). Each move entry gives the gym trainer ID, species, move and exact first level. The move must still fit in the four most recent moves at both caps. An evolved form’s learnset does not establish access to that form. Evolution entries specify the applicable mode and deadline separately. Setter entries count distinct party members.
 - **First encounters.** For every gym and season, protect the reviewed probability of finding a listed counter and the probability after losing the strongest area. The two values in each floor pair use that order. Use one roll per displayed area. Keep alternate grass, fishing, gifts and seasonal detours separate. The [campaign audit](../../../research/notes/audits/CAMPAIGN_AUDIT.md) describes the sample and its limits. A lower result calls for reviewing access and the counter list before changing an encounter table. An intentional change to a floor requires a documented balance rationale.
 - **Prizes.** Preserve inherited prizes. Declare a location and item together for new rewards. Keep alternate starter rosters tied to one reward and distinguish repeat opponents. A reward in a trainer header alone does not prove access.
 
-Run `make validate-unwritten-base` for the build checks. For intentional changes to the planner, run `make refresh-progression` and review both generated files. This leaves the policy untouched. After rebuilding Vol. II and the guide, run `make verify-docs audit-progression`. Review the move windows in `build/level_windows.csv` for moves displaced by the four-slot limit, late attacks and tradeoffs from early evolution. These review flags alone do not establish a balance defect.
+Run `make validate-unwritten-base` for the build checks. For intentional changes to the planner, run `make refresh-progression` and review both generated files. This leaves the policy untouched. After rebuilding Unwritten base and the guide, run `make verify-docs audit-progression`. Review the move windows in `build/level_windows.csv` for moves displaced by the four-slot limit, late attacks and tradeoffs from early evolution. These review flags alone do not establish a balance defect.
 
 ### 5.1 Investment Tier Standard (T1–T5)
-Every TM, HM, and Move Tutor in our Vol. II is graded by player friction (`tm_availability.investment_tier`):
+Every TM, HM, and Move Tutor in our Unwritten base is graded by player friction (`tm_availability.investment_tier`):
 - **Tier 1 (Free / Main-path):** Story gifts, Gym rewards, main-route pickups. *Target: 35–45% of story TMs (matching X&Y Legacy's 42%).*
 - **Tier 2 (Light detour / Affordable Mart `≤$10,000`):** Optional town NPCs, side dungeon pickups, affordable regional PokéMarts. *Target: 35–40% of story TMs.*
 - **Tier 3 (Moderate investment):** Expensive Dept Store nukes (`$30k–$70k`), Surf/Strength backtracks, or modest shard tutors (`2–4` shards).
 - **Tier 4 (High grind — minimize!):** PWT / Battle Subway BP shops (`6–48 BP`), Game Corner coin grinds, `8–12` Shard tutors, daily RNG lotteries. **Never lock a milestone's intended counterplay tool in Tier 4!**
 - **Tier 5 (Postgame / Johto):** Reserved for endgame luxuries, Johto progression rewards, and post-Champion power spikes — never basic mid-game utility.
 
-### 5.2 Shipped TM & Tutor Economy Fixes in Vol. II
-Our SQLite audit (`research/scripts/analyze_movepools.py`) exposed four vanilla-BW2 economy bottlenecks inherited by Base Boundless Black 2, all addressed in Vol. II:
+### 5.2 Shipped TM & Tutor Economy Fixes in Unwritten base
+Our SQLite audit (`research/scripts/analyze_movepools.py`) exposed four vanilla-BW2 economy bottlenecks inherited by Base Boundless Black 2, all addressed in Unwritten base:
 1. **Unblocked Core Counterplay TMs Formerly Trapped in Split 8 or BP Grind:**
    - In Base BB2, `TM05 Roar` and `TM12 Taunt` waited until Split 8 (Route 23) while `TM17 Protect`, `TM31 Brick Break`, `TM89 U-turn`, `TM75 Swords Dance`, and `TM10 Hidden Power` were locked behind Tier 4 PWT BP grind.
-   - **Shipped in Vol. II:** Early and mid-game tactical counterplay TMs (`Protect`, `Taunt`, `Roar`, `U-turn`, `Brick Break`, `Reflect`/`Light Screen`, `Will-O-Wisp`, `Thunder Wave`, Weather TMs) are placed ahead of the milestones that test them as Tier 1–2 field pickups, NPC gifts, or affordable regional Mart stock (**`140` Split 0–8 Mart TMs `<= ₽10,000`**), eliminating repetitive BP farming for core strategy moves.
+   - **Shipped in Unwritten base:** Early and mid-game tactical counterplay TMs (`Protect`, `Taunt`, `Roar`, `U-turn`, `Brick Break`, `Reflect`/`Light Screen`, `Will-O-Wisp`, `Thunder Wave`, Weather TMs) are placed ahead of the milestones that test them as Tier 1–2 field pickups, NPC gifts, or affordable regional Mart stock (**`140` Split 0–8 Mart TMs `<= ₽10,000`**), eliminating repetitive BP farming for core strategy moves.
 2. **Accessible Shard & Coverage Economy:**
    - Vanilla BW2 gated key Move Tutor coverage (`Ice/Fire/ThunderPunch`, `Earth Power`, `Knock Off`, `Drain Punch`, `Giga Drain`, `Roost`, `Tailwind`, `Heal Bell`) behind heavy shard dust-cloud grinds.
-   - **Shipped in Vol. II:** Core coverage and utility moves are made directly reachable through custom level-up learnsets, affordable TMs, and stocked regional marts/shards (Driftveil/League Marts), so mid-game team building never depends on dust-cloud farming.
+   - **Shipped in Unwritten base:** Core coverage and utility moves are made directly reachable through custom level-up learnsets, affordable TMs, and stocked regional marts/shards (Driftveil/League Marts), so mid-game team building never depends on dust-cloud farming.
 3. **Solved the Postgame Day Care / Egg Move Deadlock:**
    - Route 3 Day Care remains postgame in BW2, so Egg Moves alone cannot serve Splits 1–8 counterplay.
-   - **Shipped in Vol. II:** High-impact counterplay moves (`Encore`, `Yawn`, `Haze`, `Clear Smog`, `Roar`, `Wish`, `Rapid Spin`) are surfaced directly into species' **`a/0/1/8` level-up learnsets** and story TMs, while `a/1/2/4` adds **`171` retyped breedable egg-move lines** paired with Split 5 `Ditto` (`5%` in Chargestone Cave B2F) for postgame breeding.
+   - **Shipped in Unwritten base:** High-impact counterplay moves (`Encore`, `Yawn`, `Haze`, `Clear Smog`, `Roar`, `Wish`, `Rapid Spin`) are surfaced directly into species' **`a/0/1/8` level-up learnsets** and story TMs, while `a/1/2/4` adds **`171` retyped breedable egg-move lines** paired with Split 5 `Ditto` (`5%` in Chargestone Cave B2F) for postgame breeding.
 4. **Full TM96–TM199 Progression Without Anti-Fun Removals:**
-   - Unlike Cascade White 2's replacement of 48 base TMs, Boundless Black 2 already provides TM96–TM199 via `TML1` (`a/0/2/5[1687]`). Vol. II keeps fair utility TMs (`Protect`, `Roar`, `Taunt`, `Trick Room`, `U-turn`) intact and distributes modern/Johto staples (`Stealth Rock`, `Drain Punch`, `Giga Drain`, `Roost`, `Dark Pulse`, `Dragon Pulse`, `Earthquake`, `Stone Edge`, `Sludge Bomb`, `Flash Cannon`) across the Unova and Johto progression curve rather than dumping them into postgame.
+   - Unlike Cascade White 2's replacement of 48 base TMs, Boundless Black 2 already provides TM96–TM199 via `TML1` (`a/0/2/5[1687]`). Unwritten base keeps fair utility TMs (`Protect`, `Roar`, `Taunt`, `Trick Room`, `U-turn`) intact and distributes modern/Johto staples (`Stealth Rock`, `Drain Punch`, `Giga Drain`, `Roost`, `Dark Pulse`, `Dragon Pulse`, `Earthquake`, `Stone Edge`, `Sludge Bomb`, `Flash Cannon`) across the Unova and Johto progression curve rather than dumping them into postgame.
 
 ### 5.3 Split Counterplay Verification Gate (Automated SQLite Check)
 Before finalizing any milestone split `S` in Unova or Johto, we run a query against `encounters` ⋈ `pokemon_evolutions` (≤ split cap) ⋈ `pokemon_learnsets` (Level-Up ≤ cap ∪ TMs/Tutors at `split <= S, tier <= 2`) to verify:
@@ -150,15 +150,15 @@ In Boundless Black 2, the player sails from Unova directly into **Olivine City**
 
 ---
 
-## 8. The Enforceable Vol. II Doctrine (23 Non-Negotiable Laws)
+## 8. The Enforceable Unwritten base Doctrine (23 Non-Negotiable Laws)
 
-Every change compiled into **Boundless Black 2 Vol. II** must pass these **23 auditable gameplay design laws**, organized into five domains from campaign pacing down to AI verification. *(Vol. I / Vol. II binary modularity and hard architectural exclusions live separately in [ARCHITECTURE.md](../../nds/ARCHITECTURE.md#7-two-layer-modularity--mode-discipline).)*
+Every change compiled into **Pokémon Unwritten base** must pass these **23 auditable gameplay design laws**, organized into five domains from campaign pacing down to AI verification. *(Vol. I / Unwritten base binary modularity and hard architectural exclusions live separately in [ARCHITECTURE.md](../../nds/ARCHITECTURE.md#7-two-layer-modularity--mode-discipline).)*
 
 ### Domain I — Progression, Pacing & Difficulty (Laws 1–4)
 
 1. **Build Backward from Every Milestone:** Define the Milestone Exam (gimmick, story identity, signature Ace) *before* placing preceding Gym/route trainers, wild encounters, or TMs.
    - **Law 1a (C/TS-vs-JSON Level-Cap Sync):** `nds/payload/difficulty_rules.c`, `web/src/lib/level-caps-data.ts`, and `data/unwritten/base/*.json` share one synchronized source of truth for all Unova (`13→62`), Johto Act I/III (`66→80→87→90→95`), and dynamic Act II (`72 → 74 → 76 → 78 → 80`) caps.
-2. **Keep the Campaign Curve on the Badge Ladder:** Across all 10 Unova campaign windows (`0..7`, `8a` Colress/Ghetsis cap 57, and `8b` Victory Road/League cap 62—matching `nds/payload/difficulty_rules.c`), every newly reachable trainer must be at least the previous window's Normal cap, and trainer JSON `split` tags must match actual reachability (no hidden split loopholes). Post-badge openers in every window `1..8b` sit strictly `1–3` levels above the previous cap (`opener_band = 3`), then routes ramp smoothly toward the next boss. Gym trainers stay `1–2` levels below the player cap (never outleveling their Gym Leader). `data/unwritten/base/level_curve.json` and `tools/unwritten/base_level_curve.py` model a growing 6-Pokémon mixed-growth-curve party (`Fast`, `Medium-Fast`, `Medium-Slow`, `Slow`) with Gen 5 scaled EXP, Vol. II personal data, interleaved wild encounters, and Edge caps across three profiles (**Weak**, **On-Par**, **Strong**) evaluated consistently within both `classic` and `Global EXP Share`.
+2. **Keep the Campaign Curve on the Badge Ladder:** Across all 10 Unova campaign windows (`0..7`, `8a` Colress/Ghetsis cap 57, and `8b` Victory Road/League cap 62—matching `nds/payload/difficulty_rules.c`), every newly reachable trainer must be at least the previous window's Normal cap, and trainer JSON `split` tags must match actual reachability (no hidden split loopholes). Post-badge openers in every window `1..8b` sit strictly `1–3` levels above the previous cap (`opener_band = 3`), then routes ramp smoothly toward the next boss. Gym trainers stay `1–2` levels below the player cap (never outleveling their Gym Leader). `data/unwritten/base/level_curve.json` and `tools/unwritten/base_level_curve.py` model a growing 6-Pokémon mixed-growth-curve party (`Fast`, `Medium-Fast`, `Medium-Slow`, `Slow`) with Gen 5 scaled EXP, Unwritten base personal data, interleaved wild encounters, and Edge caps across three profiles (**Weak**, **On-Par**, **Strong**) evaluated consistently within both `classic` and `Global EXP Share`.
    - **Law 2a (Johto Ascending Curve & Stage Caps):** Unova's EXP-calibrated curve opens `33` full postgame levels (`Lv 62 → 95`) for Johto with zero Act III cliffs (`>= Lv 78`), zero levels `> 100`, and strict Olivine-first DAG ordering (`Chuck → Jasmine → Morty → Open Act II 72–80 → Kimono/AZ/Silver 87 → E4/Lance 90 → Red 95`).
    - **Law 2b (Johto Band & Sparring Supply):** At least `25` Act III Johto trainers at `Lv >= 81` and Mt. Silver summit wilds (`Lv >= 85` in sparring bands / `<= Lv 70` standard caps) prevent dead grinding cliffs before Red.
 3. **Separate Easy, Normal, and Challenge Strictly (Three-Tier Difficulty IV, EV & Nature Architecture via `TR3D` at `a/0/9/2[1329]`):** Every active trainer (`0..1,271`) MUST have strictly separated IV, EV, and Nature spreads across Easy, Normal, and Challenge:
@@ -171,14 +171,14 @@ Every change compiled into **Boundless Black 2 Vol. II** must pass these **23 au
 
 ### Domain II — Pokémon, Movesets & Megas (Laws 5–8)
 
-5. **Overhaul Every Evolution Line as a Cohesive Kit (Veteran Muscle Memory Is a Non-Goal for Vol. II):** Re-engineer stats, 3-pillar audited retypings, modern abilities, level-up learnsets, egg moves (`a/1/2/4`), TM01–TM199 compatibility, and moves together across **1,080 species/forms**, **301** rebalanced moves, **920** bio/anatomy-audited custom level-up learnsets, **435** TM01–TM95 compatibility upgrades (`648` grants), **200** extended TML1 TM96–TM199 compatibility upgrades (`434` grants in `a/0/2/5[1687]`), **49** evolution adjustments, and `171` retyped breedable egg-move lines across all `532` evolution edges:
+5. **Overhaul Every Evolution Line as a Cohesive Kit (Veteran Muscle Memory Is a Non-Goal for Unwritten base):** Re-engineer stats, 3-pillar audited retypings, modern abilities, level-up learnsets, egg moves (`a/1/2/4`), TM01–TM199 compatibility, and moves together across **1,080 species/forms**, **301** rebalanced moves, **920** bio/anatomy-audited custom level-up learnsets, **435** TM01–TM95 compatibility upgrades (`648` grants), **200** extended TML1 TM96–TM199 compatibility upgrades (`434` grants in `a/0/2/5[1687]`), **49** evolution adjustments, and `171` retyped breedable egg-move lines across all `532` evolution edges:
    - **Law 5a (Evolution Stat Non-Regression):** Across all `532` base and regional evolution edges, evolving must NEVER reduce any individual stat or BST beyond vanilla exceptions (or explicit allowlists like `Nincada → Shedinja`).
-   - **Law 5b (Evolution Type Consistency):** Vol. II retypes stay consistent across evolution stages unless explicitly declared in `INTENTIONAL_EVO_TYPE_TRANSITIONS`.
-   - **Law 5c (Family Move & TM Inheritance + 25-Move ARM9 Cap):** Vol. II-added level-up moves and TMs propagate cleanly across evolution families with zero protected/priority cap-trims while keeping every `a/0/1/8` learnset strictly `<= 25` moves (`<= 104 B` incl. `0xFFFF` terminator).
-   - **Law 5d (Retyped STAB & Morphological Anatomy Guard):** Every Vol. II-retyped species learns `>= 1` damaging STAB move of its new type, and zero anatomically impossible moves/TMs enter any learnset.
+   - **Law 5b (Evolution Type Consistency):** Unwritten base retypes stay consistent across evolution stages unless explicitly declared in `INTENTIONAL_EVO_TYPE_TRANSITIONS`.
+   - **Law 5c (Family Move & TM Inheritance + 25-Move ARM9 Cap):** Unwritten base-added level-up moves and TMs propagate cleanly across evolution families with zero protected/priority cap-trims while keeping every `a/0/1/8` learnset strictly `<= 25` moves (`<= 104 B` incl. `0xFFFF` terminator).
+   - **Law 5d (Retyped STAB & Morphological Anatomy Guard):** Every Unwritten base-retyped species learns `>= 1` damaging STAB move of its new type, and zero anatomically impossible moves/TMs enter any learnset.
    - **Law 5e (All `102/102` Stone, Item & Regional-Item Evolution Learnsets):** Every stone, held-item, trade-item, and regional-item evolution edge learns `>= 8` moves above Lv 1 and zero shared moves slower than its pre-evolution (`evo_lv <= pre_lv` across all levels `>= 0`), while linear level-up pre-evolutions reward delayed evolution by learning shared moves earlier.
-   - **Law 5f (Mega Evolution Parity — `128/128` Megas):** Every Mega / Primal / Ultra form in `a/0/6/5[1017]` syncs its canonical Mega ability, per-stat vanilla Mega deltas onto Vol. II Form 0 (`mega.hp == base.hp`), 16 propagated base retypes, full `a/0/1/8` learnsets, and full TM01–TM199 compatibility.
-   - **Law 5g (Non-Mega Alternate Form Learnset & TM Parity):** Every non-Mega cosmetic, cap, mid-battle, Origin, Therian, Plate, Memory, and Crowned alternate form automatically inherits Form 0 Vol. II level-up moves, TM01–TM95, and TML1 TM96–TM199 while preserving form signatures and the 25-move cap (unless regional or listed in `INTENTIONAL_DISTINCT_FORMS`).
+   - **Law 5f (Mega Evolution Parity — `128/128` Megas):** Every Mega / Primal / Ultra form in `a/0/6/5[1017]` syncs its canonical Mega ability, per-stat vanilla Mega deltas onto Unwritten base Form 0 (`mega.hp == base.hp`), 16 propagated base retypes, full `a/0/1/8` learnsets, and full TM01–TM199 compatibility.
+   - **Law 5g (Non-Mega Alternate Form Learnset & TM Parity):** Every non-Mega cosmetic, cap, mid-battle, Origin, Therian, Plate, Memory, and Crowned alternate form automatically inherits Form 0 Unwritten base level-up moves, TM01–TM95, and TML1 TM96–TM199 while preserving form signatures and the 25-move cap (unless regional or listed in `INTENTIONAL_DISTINCT_FORMS`).
    - **Law 5h (Pokédex Formatting, DS Font Glyph & Textbox Width Safety):** Zero broken hyphen-wrap artifacts, zero unsafe Unicode dashes (`U+2014`, `U+2013`, `U+2212`), and every injected DS textbox line stays `<= 40` visible characters with clean `[PAGE]`/`[SCROLL]` pagination.
 6. **Guarantee a Viable Kit Floor and Purposeful Level-Up Moves:**
    - **Law 6a (Zero-Dead-Ability-Pair Parity — FE Species `<540` BST):** Every non-gimmick fully-evolved Pokémon under `540` BST carries fewer than `2` unbuffed filler/RNG-banned abilities (excluding custom-buffed `Run Away`, `Pickup`, `Rivalry`, `Heavy Metal`, `Light Metal` in `nds/overlays/unwritten_abilities.c`).
@@ -228,7 +228,7 @@ Every change compiled into **Boundless Black 2 Vol. II** must pass these **23 au
 17. **Keep Regular Routes Brisk and In-Character:** All 1,001 regular route trainers stay brisk (`2.2–2.8` Pokémon/team, `<= 15%` held items, zero 6-mon route grinds, enforced independently in Unova and Johto) while expressing trainer-class micro-themes.
 18. **Hold Route Checkpoints, Tactics, and Consecutive Fights to Budget:**
     - **Design the turn sequence.** Name the opening play, the teammate that benefits and a response the player can use at this point in the campaign. Give a route trainer one clear interaction. For Challenge, check what happens if the player stops the opener. In doubles, put the support user beside its intended partner. Check each edition and alternate party separately.
-    - Run `make audit-teams` to review both volumes without a ROM. Register defining interactions in [team_design.py](../../../tools/unwritten/team_design.py) when a roster edit could silently break them. Counts describe possibilities in party order. They are neither quotas nor proof that the AI chooses the play. Use the balance audit and a replay to assess difficulty.
+    - Run `make audit-teams` to review the base and trilogy teams without a ROM. Register defining interactions in [team_design.py](../../../tools/unwritten/team_design.py) when a roster edit could silently break them. Counts describe possibilities in party order. They are neither quotas nor proof that the AI chooses the play. Use the balance audit and a replay to assess difficulty.
     - **Law 18a (Route Checkpoints & Fair Rewards):** Name each checkpoint's tactic, response, and mandatory status; cap designated minibosses at `<= 2` per split; keep opening checkpoints `<= 3` Pokémon; equalize starter-branch prizes; test forced multi-battle scripts and only advertise enforced no-healing streaks.
     - **Law 18b (Keep Challenge Tactics Intact):** Every Challenge route variant (`tr_871..930`) has a recognizable reviewed tactic ([route_tactics.json](../../../data/unwritten/base/route_tactics.json)), two responses, a damaging move per slot, `50–90` visible specialists, and zero repeated central tactics within a single progression window.
     - **Law 18c (Budget for Consecutive Fights):** Separate optional detours from story milestones, keep tag partners distinct from consecutive opponents, count Johto by destination, cap each area at `2` tough teams, and flag paired fights wiping `> 2/3` of samples after healing.
@@ -247,7 +247,7 @@ Every change compiled into **Boundless Black 2 Vol. II** must pass these **23 au
     - **Law 23a (Build for the Boundless Enemy AI Policy):** Build Singles (`Baton Pass`, `Unaware`-aware setup, reserve-aware `Volt Switch`/`U-turn`, `Power Herb`, `Pursuit`, Turn-1 `Fake Out`/`First Impression`) and Doubles (`Discharge`/`Surf`/`Lava Plume` + ally immunities, ally `Weakness Policy`/`Justified`, `Gastro Acid`/`Skill Swap`/`Entrainment`) around what Vol. I Boundless AI policy actually plays.
     - **Law 23b (Verify Battle Flags & Partner Safety):** Reject partner-only moves in Singles, require Doubles AI flags on Doubles teams, reject unsafe spread moves that hit unprotected partners, and verify partner effects in Battle Lab.
 
-The opening pilot lives in [checkpoints.json](../../../data/unwritten/base/checkpoints.json). Run `make audit-balance` to check a proposed team against the patched ROM. The report under `build/base_balance.json` lists the checkpoints, independent areas and losses by season under Laws 18a, 20a, and 21. The route classifications are authored. The validator checks ordinary NPC map references and trainer headers, but cannot infer walkable paths, story flags or healing restrictions from them. [Audit assumptions](BALANCE_AUDIT.md#opening-campaign) explain the first three gyms.
+The opening pilot lives in [checkpoints.json](../../../data/unwritten/base/checkpoints.json). Run `make audit-balance` to check a proposed team against the patched ROM. The report under `build/nds/unwritten_balance.json` lists the checkpoints, independent areas and losses by season under Laws 18a, 20a, and 21. The route classifications are authored. The validator checks ordinary NPC map references and trainer headers, but cannot infer walkable paths, story flags or healing restrictions from them. [Audit assumptions](BALANCE_AUDIT.md#opening-campaign) explain the first three gyms.
 
 ---
 
@@ -263,7 +263,7 @@ All findings in this doctrine are backed by reproducible scripts in `research/sc
 | [ARCHITECTURE.md](../../nds/ARCHITECTURE.md) | ARM9 9-segment autoload memory map, overlay hook table, NitroFS ownership, Pokédex Strategy UI & testing harnesses |
 | `research/scripts/analyze.py` & `research/scripts/deep_analysis.py` | Cross-hack school comparisons, held-item rankings, BST/retype/ability consensus |
 | `research/scripts/analyze_movepools.py` | Full movepool (301k rows), TM/Tutor investment tiers (719 rows), Split 0–4 counterplay SQL audit, late-evolving lines |
-| `research/scripts/synergy_and_story_study.py` | Synergy prevalence across 3,213 milestones, character-arc progressions, Gym Trainer foreshadowing |
+| `research/scripts/synergy_and_story_study.py` | Synergy prevalence across selected milestones, character-arc progressions, Gym Trainer foreshadowing |
 | `research/scripts/johto_routes_ecology_study.py` | Johto level curve audit, route class micro-themes, Unova/Kalos/Kanto wild BST envelopes |
 | `research/scripts/analyze_difficulty.py` | Route tax, survival vs. offensive item rates, coverage index, Radical Red Normal vs. Hardcore diff, Run & Bun anatomy |
 | `research/scripts/analyze_forms_and_megas.py` & `research/scripts/analyze_aces.py` | Mega/G-Max/Z-Move/Regional form pacing & Signature Pokémon spotlight metrics |

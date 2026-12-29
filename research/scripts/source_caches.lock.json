@@ -1,5 +1,5 @@
 {
-  "description": "Pins for gitignored research/sources caches used by ingest_legacy.py / ingest_run_and_bun.py. Not verified by ingest_unbound_heartfelt checksum loop.",
+  "description": "Supplementary data caches for the cross-hack database. The Unbound and Heartfelt importer has its own lock.",
   "caches": [
     {
       "dataset_slug": "run_and_bun",
@@ -17,7 +17,15 @@
       "revision": "15169d137e2ef778e8765f7f3381acc4093dc169",
       "sha256": "git-tree",
       "version": "1.0.x",
-      "authority": "Shallow clone of pret-based Yellow Legacy sources for research/ingest_legacy.py"
+      "authority": "Shallow clone of pret-based Yellow Legacy sources for research/ingest_legacy.py",
+      "paths": [
+        "/scripts/*.asm",
+        "/data/items/*.asm",
+        "/data/wild/maps/*.asm",
+        "/data/moves/moves.asm",
+        "/data/trainers/parties.asm",
+        "/data/pokemon/base_stats/*.asm"
+      ]
     },
     {
       "dataset_slug": "crystal_legacy",
@@ -26,7 +34,15 @@
       "revision": "77e6b3859349698ad0a7a8a93cd27f78860d3e4a",
       "sha256": "git-tree",
       "version": "1.x",
-      "authority": "Shallow clone of Crystal Legacy sources for research/ingest_legacy.py"
+      "authority": "Shallow clone of Crystal Legacy sources for research/ingest_legacy.py",
+      "paths": [
+        "/maps/*.asm",
+        "/data/items/marts.asm",
+        "/data/wild/*.asm",
+        "/data/moves/moves.asm",
+        "/data/trainers/parties.asm",
+        "/data/pokemon/base_stats/*.asm"
+      ]
     },
     {
       "dataset_slug": "emerald_legacy",
@@ -35,7 +51,160 @@
       "revision": "6465639719084852f9bf6eb5b774bbcf8bd2b955",
       "sha256": "git-tree",
       "version": "1.x",
-      "authority": "Shallow clone of Emerald Legacy sources for research/ingest_legacy.py"
+      "authority": "Shallow clone of Emerald Legacy sources for research/ingest_legacy.py",
+      "paths": [
+        "/data/maps/*/scripts.inc",
+        "/src/data/battle_moves.h",
+        "/src/data/pokemon/species_info.h",
+        "/src/data/wild_encounters.json",
+        "/src/data/trainer*.h"
+      ]
+    },
+    {
+      "dataset_slug": "pokemon_champions",
+      "source_path": "pokemon_champions/champout",
+      "source_url": "https://github.com/projectpokemon/champout",
+      "revision": "c58cd0e1c932dc9c8e89ddc14451a0a15051cec8",
+      "sha256": "git-tree",
+      "paths": [
+        "/parse/personal_dump.txt",
+        "/parse/move_availability.txt",
+        "/masterdata/personal.json",
+        "/masterdata/rental/*.json",
+        "/rom-txt/usa/*.json",
+        "/rom-txt/jpn/*.json"
+      ]
+    },
+    {
+      "source_path": "yellow_legacy_game_data.json",
+      "source_url": "https://pokemonlegacy.com/data/yellow-legacy/game-data.json",
+      "sha256": "3abb265f57d5b5880abd0a1a11080504c89f2283964b8682d83143908705796a"
+    },
+    {
+      "source_path": "crystal_legacy_game_data.json",
+      "source_url": "https://pokemonlegacy.com/data/crystal-legacy/game-data.json",
+      "sha256": "bf31f5925170aeeedc353bbe4ed6d9a128191eea165509b4142a46b5eba479cd"
+    },
+    {
+      "source_path": "emerald_legacy_game_data.json",
+      "source_url": "https://pokemonlegacy.com/data/emerald-legacy/game-data.json",
+      "sha256": "997d4ae53ae2aac86151633c7665ec80ed7c7a0088847e7d87d93c395e29154c"
+    },
+    {
+      "source_path": "xy_legacy_game_data.json",
+      "source_url": "https://pokemonlegacy.com/data/xy-legacy/game-data.json",
+      "sha256": "6238d19d9be9e51fb03a1d56b25fbc60c967c993cf196a3d66d3d6f25aaad47f"
+    },
+    {
+      "source_path": "pokeapi/ability_names.csv",
+      "source_url": "https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv/ability_names.csv",
+      "sha256": "3ab56e90e939cc12fb3a351961fa43d7f65339fc812230f8e780af8c689f046c"
+    },
+    {
+      "source_path": "pokeapi/move_names.csv",
+      "source_url": "https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv/move_names.csv",
+      "sha256": "4c7956f12f3fdbaa6897ac61f8235d2d9ecb78d8428247692b4d56eb486e6ad4"
+    },
+    {
+      "source_path": "pokeapi/moves.csv",
+      "source_url": "https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv/moves.csv",
+      "sha256": "bda125c910e66d1117e7c9547f981aa137d9fb70fe1cba417d8c85590618d7eb"
+    },
+    {
+      "source_path": "pokeapi/pokemon.csv",
+      "source_url": "https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv/pokemon.csv",
+      "sha256": "eb8a7f59134bf3763a0f3072a7794cb097413e6f6027c380a92dd8d63082ab80"
+    },
+    {
+      "source_path": "pokeapi/pokemon_abilities.csv",
+      "source_url": "https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv/pokemon_abilities.csv",
+      "sha256": "ded19b969cc7ba6d34e391d9465b1071939f78c6d979817910eb0901e088439a"
+    },
+    {
+      "source_path": "pokeapi/pokemon_species.csv",
+      "source_url": "https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv/pokemon_species.csv",
+      "sha256": "e66e2eeb25fd3836b0ebab6bf87bbf01960aa3c0555e2bac495fa8393c5e0c45"
+    },
+    {
+      "source_path": "pokeapi/pokemon_species_names.csv",
+      "source_url": "https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv/pokemon_species_names.csv",
+      "sha256": "dccdc3dfaae50ab69802b97eeeb7418d5aadf00664366d0c91f73c02345850ce"
+    },
+    {
+      "source_path": "pokeapi/pokemon_stats.csv",
+      "source_url": "https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv/pokemon_stats.csv",
+      "sha256": "fa2c44263a3706468682fefc3e0b3c4f5487fe9febed7d4ebcd6939c34b16aa8"
+    },
+    {
+      "source_path": "pokeapi/pokemon_types.csv",
+      "source_url": "https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv/pokemon_types.csv",
+      "sha256": "f1fc4bfd657a034ea3bf6972423b10276424aa068577b304a78a08996425ba05"
+    },
+    {
+      "source_path": "pokeapi/types.csv",
+      "source_url": "https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv/types.csv",
+      "sha256": "37f039c8d722f47d51ba1c5c5ecf9b7007235b1a9a1af2827645c777b70307c8"
+    },
+    {
+      "source_path": "pokemon_champions/smogon_sets/champions.json",
+      "source_url": "https://data.pkmn.cc/sets/champions.json",
+      "sha256": "a8a44c058022003717f1e1f7bf6aeba7e21880688692c82df3b5fbea8b1fe82e"
+    },
+    {
+      "source_path": "pokemon_champions/smogon_sets/championsbattlestadiumsingles.json",
+      "source_url": "https://data.pkmn.cc/sets/championsbattlestadiumsingles.json",
+      "sha256": "d182f79928e6f4614e0d01b2697060a2f1bf166400c8679c05bf7e8947ead4c6"
+    },
+    {
+      "source_path": "pokemon_champions/smogon_sets/championsou.json",
+      "source_url": "https://data.pkmn.cc/sets/championsou.json",
+      "sha256": "b90f6f806049cd6366077f6a6943e33c75263aa37385a08c89607a807480e4f2"
+    },
+    {
+      "source_path": "pokemon_champions/smogon_sets/championsvgc2026.json",
+      "source_url": "https://data.pkmn.cc/sets/championsvgc2026.json",
+      "sha256": "52960143a9476041185731f48fc2c6041e1412303fe57b44945a48e57a54a7e2"
+    },
+    {
+      "source_path": "pokemon_champions/showdown/abilities.ts",
+      "source_url": "https://raw.githubusercontent.com/smogon/pokemon-showdown/master/data/mods/champions/abilities.ts",
+      "sha256": "938220f1903ff295f02759a29ae007abad71216c5a37f5e950681cea9e36873f"
+    },
+    {
+      "source_path": "pokemon_champions/showdown/moves.ts",
+      "source_url": "https://raw.githubusercontent.com/smogon/pokemon-showdown/master/data/mods/champions/moves.ts",
+      "sha256": "714ecbf5dd6f029b286dd944c5f6366d40a6f2958d624c737aefba461d6d3cc8"
+    },
+    {
+      "source_path": "bb2_official_docs.html",
+      "source_url": "https://magickappy.github.io/boundless-black-2/docs/",
+      "sha256": "3d3341d291498ba1664639c00fd31969ce22297955e2ba5b7af967d01baf5741"
+    },
+    {
+      "source_path": "radical_red_4_1_data.pydict",
+      "source_url": "https://raw.githubusercontent.com/JwowSquared/Radical-Red-Pokedex/master/data.js",
+      "sha256": "04c9dc94b6a7e3d33f5dcb5e804487466e7a249f4d340cf19853d70f37596df9"
     }
-  ]
+  ],
+  "dynamic_calc_json_sha256": {
+    "bb": "a437c40eae8227a820f390b2d0a719e22a1d881d0cec24dfac6283b7f2a0ed59",
+    "bb2redux1-4": "a6c7ea0f40dc918ad4c2418b53310d47e31dbe5f07290c659d0c638220a5d4b8",
+    "bw": "807f7825d440fb0c846b04545b44f55b607642001bf987fb895a6469daf48b32",
+    "bw2": "51ebcb715be7915ababaa3327e935b7780da834a22eeac9ec5b6b559968b2419",
+    "ek": "6ade6b7fd253c1acf8724744ae96f985283596f396b007b1ebe0812b3c31ebf9",
+    "em": "eae9f0cb896b1835e8dde81504ec7e8b2617abae7e7fa7d9d15d99df123e99c4",
+    "exwy": "025a681b8115ae329025e2f273f20e66b39a34b2d92d3855eb88d9b09f5a4a24",
+    "fr": "2f43fa23b58057d94bf13e72cad3e4a890cc2c70735913ca3402ec5c9c0aeeb9",
+    "fro": "089422294b0a765a1dd9a72649a47be56571f92cb6361d4c81aaa9aa7155c197",
+    "hgss": "21aee6383c923642ccbe1226eafc5fa5fb1fb83b643b72aa8453ae285e25a765",
+    "inc": "8e4c807f20178079849394ea76bb6685a8386e895bf1bd2b2a3481e6c1c123ba",
+    "lumi": "f6af286811e02cdce0ed188fb59d25be454f9c466257b6e1aec67cd853b18730",
+    "pspm": "5d6fe27a6c6a9c6aa3941836190c55b906636506992dba08370d7cb1605017ad",
+    "pt": "2f5eeabb83b957c81a2112a301e581694736f624e14fc5a145e00b043ed3dfa1",
+    "rp": "a0bbec99eb9f0951fa741dc5b6e0a5ff070d29dbf7eb2118dc7b2dc7864bf736",
+    "rrss": "eec887f6eb1d66a190bd4f36a7ed3d52470bbe5bc7281cb875b19d604491e6a9",
+    "sgss": "b175c3e8e061979583e6fa7222e1aa1936284f10603da91cd70cc358f15b00a6",
+    "ster117": "001e26ef9e0e58d796d2320c558d2a6291f73922f45ab17dd3b772401518a3ad",
+    "vwplus": "5ef61ec4f4d3ebe1165c33aae10796beadadbf8bd66adf905ae939d533e2d12d"
+  }
 }

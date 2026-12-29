@@ -131,11 +131,11 @@ def install_ability_rules(rom):
         assert overlay[index:index + len(expected)] == expected
         overlay[index:index + len(replacement)] = replacement
     rom.files[fid] = bytes(overlay)
-    print(f'  Installed Vol. II ability rules: {len(raw)} B @ {ABILITY_PAYLOAD_ADDR:#x}, OV 167 hooks only')
+    print(f'  Installed Unwritten ability rules: {len(raw)} B @ {ABILITY_PAYLOAD_ADDR:#x}, OV 167 hooks only')
 
 
 def verify_ability_slot(rom, enabled):
     _, actual = ability_slot(rom.arm9, rom.arm9RamAddress)
     expected = ability_payload() if enabled else b''
     assert actual == expected.ljust(len(actual), b'\0'), 'Vol. II ability payload/isolation mismatch'
-    print('[PASS] Vol. II ability code present' if enabled else '[PASS] Layer 1 contains no Vol. II ability code')
+    print('[PASS] Unwritten ability code present' if enabled else '[PASS] Vol. I contains no Unwritten ability code')

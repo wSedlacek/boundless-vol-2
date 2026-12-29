@@ -1,4 +1,4 @@
-# Boundless Black 2 Vol. II — Pokémon, Retype & Evolution Changes
+# Pokémon Unwritten base — Pokémon, Retype & Evolution Changes
 
 > Auto-generated from `data/unwritten/base/balance_species.json` (1080 species/forms, 208 audited base-species retypes, 15 surgical outlier trims, 49 evolution adjustments).
 
@@ -9,7 +9,7 @@
 
 ## 1. Audited Retypes (208 Base Species)
 
-| # | Pokémon | Vanilla Type | Vol. II Type | BST | Vol. II Abilities | Design Rationale |
+| # | Pokémon | Vanilla Type | Base type | BST | Base abilities | Design Rationale |
 |---:|---|---|---|---:|---|---|
 | 5 | **Charmeleon** | Fire (Black 2) | **Fire/Dragon** | 405 | Solar Power / Tough Claws *(HA: Blaze)* | Fire/Dragon bridge to Fire/Dragon Charizard |
 | 6 | **Charizard** | Fire/Flying (Black 2) | **Fire/Dragon** | 545 | Solar Power / Flash Fire *(HA: Blaze)* | Fire/Dragon (5-hack consensus; drops 4x Rock weakness, STAB Dragon Pulse/Claw) |
@@ -117,7 +117,7 @@
 | 338 | **Solrock** | Rock/Psychic (Black 2) | **Rock/Fire** | 500 | Levitate / Drought *(HA: Rock Head)* | Rock/Fire sun meteorite (3-hack consensus; Levitate removes 4x Ground!) |
 | 349 | **Feebas** | Water (Black 2) | **Water/Fairy** | 290 | Marvel Scale / Competitive *(HA: Cute Charm)* |  |
 | 350 | **Milotic** | Water (Black 2) | **Water/Fairy** | 540 | Marvel Scale / Competitive *(HA: Cute Charm)* | Water/Fairy iconic serpentine beauty (540) |
-| 353 | **Shuppet** | Ghost (Black 2) | **Ghost/Normal** | 355 | Prankster / Tough Claws *(HA: Insomnia)* | Matches Vol. II Ghost/Normal Banette (6-hack consensus) |
+| 353 | **Shuppet** | Ghost (Black 2) | **Ghost/Normal** | 355 | Prankster / Tough Claws *(HA: Insomnia)* | Matches Unwritten base Ghost/Normal Banette (6-hack consensus) |
 | 354 | **Banette** | Ghost (Black 2) | **Ghost/Normal** | 535 | Cursed Body / Tough Claws *(HA: Insomnia)* | Cursed Body/Tough Claws physical Ghost (Mega keeps exclusive Prankster) |
 | 357 | **Tropius** | Grass/Flying (Black 2) | **Grass/Dragon** | 515 | Chlorophyll / Wind Rider *(HA: Harvest)* | BST 460 -> 515; Grass/Dragon Chlorophyll/Harvest bulky fruit dragon |
 | 358 | **Chimecho** | Psychic (Black 2) | **Psychic/Steel** | 530 | Levitate / Magic Bounce *(HA: Soundproof)* | BST 455 -> 530; Psychic/Steel Levitate defensive chime |

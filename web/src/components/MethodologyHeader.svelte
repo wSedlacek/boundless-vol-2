@@ -36,7 +36,7 @@
       Unwritten milestones
     </CoverStat>
     <CoverStat href="/methodology#methodology-laws" value="23">design rules</CoverStat>
-    <CoverStat href="/methodology#methodology-compare" value="21">ROM hacks studied</CoverStat>
+    <CoverStat href="/methodology#methodology-compare" value={data.sample.projects}>ROM hacks studied</CoverStat>
     <CoverStat href="/methodology#methodology-odds" value="30,000">runs simulated</CoverStat>
   {/snippet}
   {#snippet aside()}

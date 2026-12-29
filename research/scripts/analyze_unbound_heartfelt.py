@@ -258,7 +258,7 @@ def report(conn,data):
         '## Reproduction and source provenance','',
         '```sh','PYTHONPATH=. python3 research/scripts/ingest_unbound_heartfelt.py',
         'PYTHONPATH=. python3 research/scripts/analyze_unbound_heartfelt.py','```','',
-        'The importer verifies SHA-256 hashes in `research/scripts/comparison_sources.lock.json`, preserves raw records in '
+        'The importer verifies SHA-256 hashes in [`research/scripts/comparison_sources.lock.json`](../../scripts/comparison_sources.lock.json), preserves raw records in '
         '`research_source_records`, and writes shared tables in `research/romhack_analysis.sqlite`. '
         'Sources are pinned by commit, not downloaded from a moving branch. No ROM is needed.','']
     for source in data['sources']:

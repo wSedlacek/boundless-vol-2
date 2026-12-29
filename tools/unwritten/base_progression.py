@@ -105,7 +105,7 @@ def timing(dex, moves, milestones, edges):
 def summary_text(gyms, rows):
     lines = [
         '# Campaign preparation audit', '',
-        'Run `make audit-progression` after rebuilding Vol. II and the guide. '
+        'Run `make audit-progression` after rebuilding the Unwritten base and the guide. '
         'The full move windows are in `build/level_windows.csv`. '
         'Each row compares the recommended preparation level with the earliest Normal and Challenge ceilings. '
         'Easy has no cap. Wild splits only screen for timing. Check the method, season, and evolution requirements separately.',
@@ -293,7 +293,7 @@ def check_guide_sets(dex, sets):
 
 
 def main():
-    report = json.loads(Path('build/nds/base_balance.json').read_text())
+    report = json.loads(Path('build/nds/unwritten_balance.json').read_text())
     milestones = {r['trainer']: r for r in report['laws']['13d']}
     rows = report['encounter_resilience']
     Path('build/encounter_resilience.json').write_text(json.dumps(rows, indent=2))

@@ -1,22 +1,22 @@
 #!/usr/bin/env python3
 """
 Ingest local NDS Gen 5 ROMs directly into research/romhack_analysis.sqlite:
-  1. bb2_v10_definitive — Boundless Black 2 v1.0.10 + Definitive Moves (our sandbox baseline)
+  1. bb2_v10_definitive — Boundless Black 2 v1.1.0 + Definitive Edition (our sandbox baseline)
   2. cascade_white_2    — Cascade White 2 0.1.82 (diffed cleanly against vanilla White 2)
 """
 import json
-import os
 import sqlite3
 import struct
 import ndspy.rom
 import ndspy.narc
 
 from research.scripts.init_db import init_db, DEFAULT_DB_PATH
-from tools.workspace import find_vanilla_white2
+from tools.workspace import find_boundless_black2, find_vanilla_white2, sha256_file
+from tools.nds.patch_features import DEF_BASE_ROM_PATH, DEF_EXPECTED_ROM_SHA256
 
 VANILLA_W2_PATH = str(path) if (path := find_vanilla_white2()) else None
-BB2_ENH_PATH = 'roms/boundless_black2_vol1.nds'
-BB2_BASE_PATH = 'roms/boundless_black2.nds'
+BB2_ENH_PATH = DEF_BASE_ROM_PATH
+BB2_BASE_PATH = str(find_boundless_black2() or 'roms/boundless_black2.nds')
 CW2_PATH = 'roms/cascade_white.nds'
 
 TYPES = [
@@ -39,8 +39,8 @@ ENC_SLOTS = [
 ]
 
 MILESTONE_CLASSES = {
-    'Gym Leader', 'Champion', 'Elite Four', 'Team Plasma', 'Plasma Boss',
-    'Shadow', 'Rival', 'Pokémon Trainer', 'Subway Boss', 'Ex-Plasma',
+    'Gym Leader', 'Leader', 'Champion', 'Elite Four', 'Plasma Boss',
+    'Shadow', 'Rival', 'Subway Boss',
 }
 MILESTONE_NAMES = {
     'Cheren', 'Roxie', 'Burgh', 'Elesa', 'Clay', 'Skyla', 'Drayden', 'Marlon',
@@ -370,15 +370,15 @@ def ingest_rom(conn: sqlite3.Connection, slug: str, meta: dict, rom_path: str,
         if stride not in (8, 10, 16, 18):
             continue
 
-        tclass = safe_get(tr_classes, tclass_id, 'Class#')
+        tclass = safe_get(tr_classes, tclass_id, 'Class#').replace('⒆⒇', 'Pokémon')
         tname = safe_get(tr_names, tid, 'Trainer#')
         is_mile = 1 if (tclass in MILESTONE_CLASSES or tname in MILESTONE_NAMES) else 0
         mtype = None
-        if tclass == 'Gym Leader': mtype = 'gym'
+        if tclass in ('Gym Leader', 'Leader'): mtype = 'gym'
         elif tclass == 'Elite Four': mtype = 'e4'
         elif tclass == 'Champion': mtype = 'champion'
         elif tclass == 'Rival' or tname in ('Hugh', 'Silver'): mtype = 'rival'
-        elif 'Plasma' in tclass or tname in ('Colress', 'Ghetsis', 'Zinzolin', 'N'): mtype = 'evil_boss'
+        elif is_mile and ('Plasma' in tclass or tname in ('Colress', 'Ghetsis', 'Zinzolin', 'N')): mtype = 'evil_boss'
         elif is_mile: mtype = 'miniboss'
 
         c = conn.execute(
@@ -435,25 +435,29 @@ def main():
     conn = init_db(DEFAULT_DB_PATH, reset=False)
     r_w2 = ndspy.rom.NintendoDSRom.fromFile(VANILLA_W2_PATH) if VANILLA_W2_PATH else None
 
-    bb2_rom = BB2_ENH_PATH if os.path.exists(BB2_ENH_PATH) else BB2_BASE_PATH
+    if r_w2 is None:
+        raise SystemExit("Cascade White comparisons require a clean White 2 ROM.")
+    if sha256_file(BB2_ENH_PATH) != DEF_EXPECTED_ROM_SHA256:
+        raise SystemExit("Unexpected Definitive ROM. Rebuild with make rom.")
+    cascade_digest = sha256_file(CW2_PATH)
     ingest_rom(
         conn,
         slug='bb2_v10_definitive',
         meta={
-            'name': 'Boundless Black 2 v1.0.10 + Definitive Moves (Sandbox Baseline)',
+            'name': 'Boundless Black 2 v1.1.0 + Definitive Edition (Sandbox Baseline)',
             'base_game': 'Black 2',
             'dex_gen_max': 9,
             'category': 'sandbox_baseline',
             'difficulty_modes': ['Easy', 'Normal', 'Challenge'],
             'level_cap_style': 'mode_dependent',
             'battle_style_rule': 'mode_dependent',
-            'ai_tier': 'Boundless AI policy on native B2W2 scripts + Gen 1-9 sandbox',
+            'ai_tier': 'Unverified by roster extraction',
             'source_url': 'https://github.com/magickappy/boundless-black-2',
             'docs_url': 'https://magickappy.github.io/boundless-black-2/docs/',
-            'philosophy_summary': 'Our target sandbox: all 1,025 Pokemon (Gens 1-9 + Megas), 920 moves (incl. 142 Definitive additions), Unova + Johto.',
-            'version': '1.0.10+def1.0.10.6',
+            'philosophy_summary': 'Definitive Edition comparison build, separate from the Unwritten campaign.',
+            'version': '1.1.0+def1.1.0.5',
         },
-        rom_path=bb2_rom,
+        rom_path=BB2_ENH_PATH,
         baseline_rom=None,
         is_bb2=True,
     )
@@ -467,13 +471,15 @@ def main():
             'dex_gen_max': 5,
             'category': 'difficulty',
             'difficulty_modes': ['Normal'],
-            'level_cap_style': 'hard_cap',
-            'battle_style_rule': 'forced_set',
-            'ai_tier': 'Custom B2W2 AI overhaul (damage calc, switch-in, Illusion, 9 new VM opcodes)',
+            'level_cap_style': 'unknown',
+            'battle_style_rule': 'unknown',
+            'ai_tier': 'Unverified by roster extraction',
             'source_url': 'https://github.com/GabrielGroenendaal/CascadeWhite2CodeInjection',
             'docs_url': 'https://github.com/GabrielGroenendaal/CascadeWhite2CodeInjection',
-            'philosophy_summary': 'Tactical Nuzlocke/difficulty overhaul with curated synergistic teams, Expressive 3D BGs, Battle Scan, field effects, and gatekept/curated encounters.',
-            'version': '0.1.82',
+            'philosophy_summary': 'Local roster and encounter extraction with species and move differences against White 2.',
+            'version': ('0.1.82 (local label)' if cascade_digest ==
+                        '184b2f953768806bdc2dda79dc99aae8cea059d43e270ceeea19db7c5e88e819'
+                        else 'local ' + cascade_digest[:12]),
         },
         rom_path=CW2_PATH,
         baseline_rom=r_w2,

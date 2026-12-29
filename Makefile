@@ -164,8 +164,8 @@ validate-unwritten: audit-teams ## Check Unwritten data and native tables agains
 doctrine-unwritten: ## Run the doctrine over all three acts (needs the Unwritten base ROM)
 	$(PYTHON) tools/unwritten/doctrine.py
 
-audit-teams:
-	$(PYTHON) -m tools.unwritten.team_design --volume unwritten
+audit-teams: ## Check base and trilogy team strategies without a ROM
+	$(PYTHON) -m tools.unwritten.team_design
 
 audit-balance: ## Write the balance report
 	$(VALIDATE_BASE) $(BALANCE_REPORT)
@@ -184,8 +184,19 @@ audit-progression: audit-balance ## Write the progression report
 refresh-progression: ## Accept reviewed progression changes
 	$(VALIDATE_BASE) --refresh-progression $(BALANCE_REPORT)
 
-.PHONY: verify-unwritten-docs verify-methodology
-verify-docs: verify-unwritten-docs verify-methodology ## Check the generated docs and methodology data
+.PHONY: verify-unwritten-docs verify-methodology refresh-docs check-docs
+refresh-docs: ## Regenerate base guides, charts and preparation windows from the current build
+	$(call need_file,$(VOL1_ROM),make rom)
+	$(call need_file,$(UNWRITTEN_BASE_ROM),make rom unwritten-base)
+	$(PYTHON) tools/unwritten/generate_base_docs.py
+	$(PYTHON) research/scripts/generate_prep_windows.py
+	$(PYTHON) tools/guide/methodology_data.py
+
+check-docs: ## Check local documentation links and preparation windows without a ROM
+	$(PYTHON) tools/check_docs.py
+	$(PYTHON) research/scripts/generate_prep_windows.py --check
+
+verify-docs: check-docs verify-unwritten-docs verify-methodology ## Check the generated docs and methodology data
 
 verify-unwritten-docs:
 	$(PYTHON) tools/unwritten/verify_docs.py
@@ -277,7 +288,7 @@ ci-nds: ## ROM-free NDS and Unwritten base checks
 		tests.nds.test_campaign_snapshot tests.nds.test_json tests.nds.test_analyze_tracked_hacks \
 		tests.nds.test_map_pathfinder tests.nds.test_battle_driver tests.nds.test_clean_worktree tests.nds.test_content_safety
 
-ci-3ds: audit-teams ## ROM-free 3DS checks
+ci-3ds: audit-teams check-docs ## ROM-free 3DS checks
 	$(UNITTEST) \
 		tests.port.test_build_guardrails tests.port.test_toolchain tests.port.test_build_policy tests.port.test_demo3d_opt \
 		tests.port.test_import_ezequiel tests.port.test_jukebox tests.port.test_pack_cache_budget tests.port.test_vir8_audio \

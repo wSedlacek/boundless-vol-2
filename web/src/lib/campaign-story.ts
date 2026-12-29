@@ -229,6 +229,20 @@ const copy = {
     es: 'Principios del Unwritten',
     ja: 'Unwrittenの設計方針',
   },
+  researchOverview: {
+    en: 'We compared ROM hacks to see which games put their longest fights on routes and which saved them for major opponents.',
+    fr: 'Nous avons étudié plusieurs ROM hacks pour comparer la durée des combats sur les routes et face aux adversaires majeurs.',
+    it: 'Abbiamo confrontato varie ROM hack per capire dove si concentrano le lotte più lunghe.',
+    es: 'Comparamos ROM hacks para ver dónde se concentran los combates más largos.',
+    ja: '改造ROMを調べ、道中と大事な勝負のどちらが長引くか比較しました。',
+  },
+  reviewCycle: {
+    en: 'We compare teams, set rules, build the game, test battles and check the Guide. The results inform the next review.',
+    fr: 'Nous comparons les équipes, fixons les règles, créons le jeu, testons les combats et vérifions le Guide. Les résultats orientent la prochaine révision.',
+    it: 'Confrontiamo le squadre, definiamo le regole, creiamo il gioco, proviamo le lotte e verifichiamo la Guida. I risultati orientano la revisione successiva.',
+    es: 'Comparamos equipos, definimos reglas, creamos el juego, probamos combates y comprobamos la Guía. Los resultados orientan la próxima revisión.',
+    ja: 'チームを比較し、ルールを決め、ゲームをビルドして、バトルをテストし、ガイドを確認します。その結果を次の見直しに生かします。',
+  },
   method: {
     en: 'If a Gym Leader beats you, the battles on the way there should give you an idea for the rematch. For each of the 62 major fights in Unwritten, we check where you first see the opponent’s strategy and which Pokémon, moves and items you can get in time to counter it.',
     fr: 'Pour les 62 combats majeurs, nous vérifions les indices disponibles, les Pokémon à capturer et les capacités qu’ils peuvent apprendre avant le combat.',

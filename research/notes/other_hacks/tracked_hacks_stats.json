@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-15",
+  "generated": "2026-12-29",
   "db_path": "research/romhack_analysis.sqlite",
   "db_hacks": {
     "bb2_redux_1_4": {
@@ -28,7 +28,7 @@
         "milestones": 230,
         "item_availability": 0,
         "progression_caps": 0,
-        "design_notes": 0,
+        "design_notes": 3,
         "tm_availability": 0,
         "trainers_with_level_cap_field": 0
       },
@@ -66,7 +66,7 @@
       ],
       "species_bst": {
         "with_bst": 284,
-        "median": 480,
+        "median": 480.0,
         "mean": 455.2,
         "diff_pairs": 284,
         "mean_bst_delta": 18.8
@@ -121,6 +121,129 @@
             "tag": "status_payoff_hex_veno",
             "count": 13,
             "pct": 5.7
+          }
+        ]
+      }
+    },
+    "bb2_v10_definitive": {
+      "slug": "bb2_v10_definitive",
+      "name": "Boundless Black 2 v1.1.0 + Definitive Edition (Sandbox Baseline)",
+      "version": "1.1.0+def1.1.0.5",
+      "base_game": "Black 2",
+      "category": "sandbox_baseline",
+      "level_cap_style": "mode_dependent",
+      "difficulty_modes": [
+        "Easy",
+        "Normal",
+        "Challenge"
+      ],
+      "philosophy_summary": "Definitive Edition comparison build, separate from the Unwritten campaign.",
+      "counts": {
+        "species_rows": 1059,
+        "move_changes": 821,
+        "ability_changes": 0,
+        "evolutions": 473,
+        "learnsets": 82100,
+        "locations": 120,
+        "encounters": 5512,
+        "trainers": 1139,
+        "trainer_pokemon": 3733,
+        "milestones": 94,
+        "item_availability": 0,
+        "progression_caps": 0,
+        "design_notes": 0,
+        "tm_availability": 198,
+        "trainers_with_level_cap_field": 0
+      },
+      "modes": [
+        [
+          "Normal",
+          1139
+        ]
+      ],
+      "milestone_types": [
+        [
+          "gym",
+          30
+        ],
+        [
+          "miniboss",
+          19
+        ],
+        [
+          "evil_boss",
+          16
+        ],
+        [
+          "e4",
+          16
+        ],
+        [
+          "rival",
+          7
+        ],
+        [
+          "champion",
+          6
+        ]
+      ],
+      "species_bst": {
+        "with_bst": 1059,
+        "median": 455,
+        "mean": 433.0,
+        "diff_pairs": 1059,
+        "mean_bst_delta": 0.0
+      },
+      "milestone_composition": {
+        "n": 94,
+        "avg_team": 5.29,
+        "six_pct": 72.3,
+        "held_pct": 85.9,
+        "setup_mon_pct": 39.8,
+        "pivot_mon_pct": 10.5,
+        "hazard_team_pct": 38.3,
+        "status_team_pct": 44.7,
+        "synergy_team_pct": 69.1,
+        "top_synergies": [
+          {
+            "tag": "hazards",
+            "count": 36,
+            "pct": 38.3
+          },
+          {
+            "tag": "sash_lead_or_setup",
+            "count": 14,
+            "pct": 14.9
+          },
+          {
+            "tag": "pivot_chain",
+            "count": 9,
+            "pct": 9.6
+          },
+          {
+            "tag": "weather_engine",
+            "count": 7,
+            "pct": 7.4
+          },
+          {
+            "tag": "screens_plus_setup",
+            "count": 7,
+            "pct": 7.4
+          },
+          {
+            "tag": "white_herb_combo",
+            "count": 6,
+            "pct": 6.4
+          },
+          {
+            "tag": "trick_room",
+            "count": 6,
+            "pct": 6.4
+          },
+          {
+            "tag": "orb_status_combo",
+            "count": 5,
+            "pct": 5.3
           }
         ]
       }
@@ -187,7 +310,7 @@
       ],
       "species_bst": {
         "with_bst": 162,
-        "median": 480,
+        "median": 480.0,
         "mean": 476.4,
         "diff_pairs": 162,
         "mean_bst_delta": 28.3
@@ -246,6 +369,127 @@
         ]
       }
     },
+    "cascade_white_2": {
+      "slug": "cascade_white_2",
+      "name": "Pokemon Cascade White 2",
+      "version": "0.1.82 (local label)",
+      "base_game": "White 2",
+      "category": "difficulty",
+      "level_cap_style": "unknown",
+      "difficulty_modes": [
+        "Normal"
+      ],
+      "philosophy_summary": "Local roster and encounter extraction with species and move differences against White 2.",
+      "counts": {
+        "species_rows": 645,
+        "move_changes": 428,
+        "ability_changes": 0,
+        "evolutions": 379,
+        "learnsets": 51407,
+        "locations": 88,
+        "encounters": 4340,
+        "trainers": 813,
+        "trainer_pokemon": 2296,
+        "milestones": 57,
+        "item_availability": 0,
+        "progression_caps": 0,
+        "design_notes": 3,
+        "tm_availability": 168,
+        "trainers_with_level_cap_field": 0
+      },
+      "modes": [
+        [
+          "Normal",
+          813
+        ]
+      ],
+      "milestone_types": [
+        [
+          "evil_boss",
+          16
+        ],
+        [
+          "miniboss",
+          12
+        ],
+        [
+          "e4",
+          10
+        ],
+        [
+          "gym",
+          9
+        ],
+        [
+          "rival",
+          7
+        ],
+        [
+          "champion",
+          3
+        ]
+      ],
+      "species_bst": {
+        "with_bst": 645,
+        "median": 480,
+        "mean": 457.2,
+        "diff_pairs": 645,
+        "mean_bst_delta": 43.5
+      },
+      "milestone_composition": {
+        "n": 57,
+        "avg_team": 4.67,
+        "six_pct": 50.9,
+        "held_pct": 66.2,
+        "setup_mon_pct": 13.2,
+        "pivot_mon_pct": 4.1,
+        "hazard_team_pct": 10.5,
+        "status_team_pct": 24.6,
+        "synergy_team_pct": 45.6,
+        "top_synergies": [
+          {
+            "tag": "screens",
+            "count": 7,
+            "pct": 12.3
+          },
+          {
+            "tag": "sash_lead_or_setup",
+            "count": 7,
+            "pct": 12.3
+          },
+          {
+            "tag": "hazards",
+            "count": 6,
+            "pct": 10.5
+          },
+          {
+            "tag": "anti_weakness_core",
+            "count": 3,
+            "pct": 5.3
+          },
+          {
+            "tag": "doubles_synergy",
+            "count": 3,
+            "pct": 5.3
+          },
+          {
+            "tag": "weather_engine",
+            "count": 3,
+            "pct": 5.3
+          },
+          {
+            "tag": "white_herb_combo",
+            "count": 2,
+            "pct": 3.5
+          },
+          {
+            "tag": "status_payoff_hex_veno",
+            "count": 1,
+            "pct": 1.8
+          }
+        ]
+      }
+    },
     "crystal_legacy": {
       "slug": "crystal_legacy",
       "name": "Pokemon Crystal Legacy",
@@ -262,8 +506,8 @@
         "species_rows": 251,
         "move_changes": 251,
         "ability_changes": 0,
-        "evolutions": 0,
-        "learnsets": 0,
+        "evolutions": 122,
+        "learnsets": 9776,
         "locations": 114,
         "encounters": 2097,
         "trainers": 567,
@@ -271,8 +515,8 @@
         "milestones": 70,
         "item_availability": 0,
         "progression_caps": 0,
-        "design_notes": 0,
-        "tm_availability": 0,
+        "design_notes": 2,
+        "tm_availability": 99,
         "trainers_with_level_cap_field": 0
       },
       "modes": [
@@ -416,7 +660,7 @@
       ],
       "species_bst": {
         "with_bst": 392,
-        "median": 420,
+        "median": 420.0,
         "mean": 413.1,
         "diff_pairs": 392,
         "mean_bst_delta": 5.9
@@ -486,8 +730,8 @@
         "species_rows": 387,
         "move_changes": 354,
         "ability_changes": 0,
-        "evolutions": 0,
-        "learnsets": 0,
+        "evolutions": 185,
+        "learnsets": 20664,
         "locations": 134,
         "encounters": 2947,
         "trainers": 884,
@@ -495,8 +739,8 @@
         "milestones": 117,
         "item_availability": 0,
         "progression_caps": 0,
-        "design_notes": 0,
-        "tm_availability": 0,
+        "design_notes": 1,
+        "tm_availability": 78,
         "trainers_with_level_cap_field": 0
       },
       "modes": [
@@ -617,7 +861,7 @@
         "milestones": 66,
         "item_availability": 0,
         "progression_caps": 0,
-        "design_notes": 0,
+        "design_notes": 1,
         "tm_availability": 0,
         "trainers_with_level_cap_field": 0
       },
@@ -873,7 +1117,7 @@
       ],
       "species_bst": {
         "with_bst": 1494,
-        "median": 475,
+        "median": 475.0,
         "mean": 454.0,
         "diff_pairs": 0,
         "mean_bst_delta": null
@@ -996,7 +1240,7 @@
       ],
       "species_bst": {
         "with_bst": 1212,
-        "median": 472,
+        "median": 472.0,
         "mean": 448.5,
         "diff_pairs": 1212,
         "mean_bst_delta": 3.3
@@ -1117,7 +1361,7 @@
       ],
       "species_bst": {
         "with_bst": 280,
-        "median": 465,
+        "median": 465.0,
         "mean": 446.2,
         "diff_pairs": 280,
         "mean_bst_delta": 16.8
@@ -1238,7 +1482,7 @@
       ],
       "species_bst": {
         "with_bst": 546,
-        "median": 495,
+        "median": 495.0,
         "mean": 481.7,
         "diff_pairs": 546,
         "mean_bst_delta": 9.6
@@ -1296,6 +1540,69 @@
           }
         ]
       }
+    },
+    "pokemon_champions": {
+      "slug": "pokemon_champions",
+      "name": "Pok\u00e9mon Champions (Official 2026)",
+      "version": "2026-12 (Reg M-D)",
+      "base_game": "Pokemon Champions",
+      "category": "official_competitive",
+      "level_cap_style": "flat_50",
+      "difficulty_modes": [
+        "Champions OU",
+        "Battle Stadium Singles",
+        "VGC 2026",
+        "Official Rentals"
+      ],
+      "philosophy_summary": "Official battle-focused platform featuring curated per-species movepools, Mega Evolutions (including Legends Z-A Megas), targeted competitive move/ability balance tuning, and standardized SP/EV spreads (max 32 per stat / 66 total).",
+      "counts": {
+        "species_rows": 428,
+        "move_changes": 60,
+        "ability_changes": 20,
+        "evolutions": 0,
+        "learnsets": 25905,
+        "locations": 0,
+        "encounters": 0,
+        "trainers": 474,
+        "trainer_pokemon": 474,
+        "milestones": 0,
+        "item_availability": 0,
+        "progression_caps": 0,
+        "design_notes": 1,
+        "tm_availability": 0,
+        "trainers_with_level_cap_field": 474
+      },
+      "modes": [
+        [
+          "Champions General",
+          176
+        ],
+        [
+          "VGC 2026",
+          103
+        ],
+        [
+          "Champions OU",
+          91
+        ],
+        [
+          "Battle Stadium Singles",
+          81
+        ],
+        [
+          "Official Rentals",
+          23
+        ]
+      ],
+      "milestone_types": [],
+      "species_bst": {
+        "with_bst": 428,
+        "median": 510.0,
+        "mean": 518.2,
+        "diff_pairs": 247,
+        "mean_bst_delta": 0.0
+      },
+      "milestone_composition": null
     },
     "pokemon_unbound": {
       "slug": "pokemon_unbound",
@@ -1382,7 +1689,7 @@
       ],
       "species_bst": {
         "with_bst": 1262,
-        "median": 465,
+        "median": 465.0,
         "mean": 444.5,
         "diff_pairs": 0,
         "mean_bst_delta": null
@@ -1455,11 +1762,11 @@
       ],
       "philosophy_summary": "Gold standard for making almost every Gen 1-9 final evolution viable via targeted stat, typing, ability, and movepool buffs paired with puzzle-style bosses.",
       "counts": {
-        "species_rows": 1026,
-        "move_changes": 933,
+        "species_rows": 379,
+        "move_changes": 483,
         "ability_changes": 254,
-        "evolutions": 0,
-        "learnsets": 0,
+        "evolutions": 687,
+        "learnsets": 87927,
         "locations": 217,
         "encounters": 2228,
         "trainers": 928,
@@ -1467,7 +1774,7 @@
         "milestones": 166,
         "item_availability": 0,
         "progression_caps": 0,
-        "design_notes": 0,
+        "design_notes": 4,
         "tm_availability": 0,
         "trainers_with_level_cap_field": 928
       },
@@ -1508,11 +1815,11 @@
         ]
       ],
       "species_bst": {
-        "with_bst": 1026,
-        "median": 460,
-        "mean": 430.9,
-        "diff_pairs": 1026,
-        "mean_bst_delta": 0.0
+        "with_bst": 379,
+        "median": 500,
+        "mean": 501.5,
+        "diff_pairs": 379,
+        "mean_bst_delta": 26.3
       },
       "milestone_composition": {
         "n": 166,
@@ -1592,7 +1899,7 @@
         "milestones": 154,
         "item_availability": 0,
         "progression_caps": 0,
-        "design_notes": 0,
+        "design_notes": 2,
         "tm_availability": 0,
         "trainers_with_level_cap_field": 0
       },
@@ -1747,7 +2054,7 @@
       ],
       "species_bst": {
         "with_bst": 824,
-        "median": 460,
+        "median": 460.0,
         "mean": 439.4,
         "diff_pairs": 824,
         "mean_bst_delta": 4.0
@@ -1830,7 +2137,7 @@
         "milestones": 47,
         "item_availability": 0,
         "progression_caps": 0,
-        "design_notes": 0,
+        "design_notes": 1,
         "tm_availability": 0,
         "trainers_with_level_cap_field": 0
       },
@@ -2169,6 +2476,277 @@
         ]
       }
     },
+    "vanilla_black_2": {
+      "slug": "vanilla_black_2",
+      "name": "Pok\u00e9mon Black 2 (Vanilla)",
+      "version": "USA/EU Retail",
+      "base_game": "Black 2",
+      "category": "vanilla_base",
+      "level_cap_style": "none",
+      "difficulty_modes": [
+        "Easy",
+        "Normal",
+        "Challenge"
+      ],
+      "philosophy_summary": "Official retail Pok\u00e9mon Black 2 (2012, Gen 5) baseline extracted directly from NDS ROM.",
+      "counts": {
+        "species_rows": 673,
+        "move_changes": 559,
+        "ability_changes": 0,
+        "evolutions": 321,
+        "learnsets": 9949,
+        "locations": 63,
+        "encounters": 3980,
+        "trainers": 813,
+        "trainer_pokemon": 1808,
+        "milestones": 63,
+        "item_availability": 0,
+        "progression_caps": 0,
+        "design_notes": 0,
+        "tm_availability": 0,
+        "trainers_with_level_cap_field": 0
+      },
+      "modes": [
+        [
+          "Normal",
+          813
+        ]
+      ],
+      "milestone_types": [
+        [
+          "miniboss",
+          34
+        ],
+        [
+          "e4",
+          16
+        ],
+        [
+          "evil_boss",
+          9
+        ],
+        [
+          "champion",
+          4
+        ]
+      ],
+      "species_bst": {
+        "with_bst": 673,
+        "median": 425,
+        "mean": 420.9,
+        "diff_pairs": 673,
+        "mean_bst_delta": 0.0
+      },
+      "milestone_composition": {
+        "n": 63,
+        "avg_team": 4.17,
+        "six_pct": 36.5,
+        "held_pct": 53.2,
+        "setup_mon_pct": 17.1,
+        "pivot_mon_pct": 6.1,
+        "hazard_team_pct": 6.3,
+        "status_team_pct": 28.6,
+        "synergy_team_pct": 38.1,
+        "top_synergies": [
+          {
+            "tag": "sash_lead_or_setup",
+            "count": 7,
+            "pct": 11.1
+          },
+          {
+            "tag": "screens",
+            "count": 5,
+            "pct": 7.9
+          },
+          {
+            "tag": "hazards",
+            "count": 4,
+            "pct": 6.3
+          },
+          {
+            "tag": "weather_setter",
+            "count": 3,
+            "pct": 4.8
+          },
+          {
+            "tag": "weather_engine",
+            "count": 3,
+            "pct": 4.8
+          },
+          {
+            "tag": "screens_plus_setup",
+            "count": 2,
+            "pct": 3.2
+          },
+          {
+            "tag": "pivot_chain",
+            "count": 2,
+            "pct": 3.2
+          },
+          {
+            "tag": "white_herb_combo",
+            "count": 2,
+            "pct": 3.2
+          }
+        ]
+      }
+    },
+    "vanilla_gen6_xy_oras": {
+      "slug": "vanilla_gen6_xy_oras",
+      "name": "Pok\u00e9mon X / Y / ORAS (Vanilla Gen 6)",
+      "version": "Gen 6 Retail",
+      "base_game": "X / Y / ORAS",
+      "category": "vanilla_base",
+      "level_cap_style": "none",
+      "difficulty_modes": [
+        "Normal"
+      ],
+      "philosophy_summary": "Official retail Gen 6 (X / Y / ORAS) base species, regional/Mega forms, and move definitions.",
+      "counts": {
+        "species_rows": 187,
+        "move_changes": 62,
+        "ability_changes": 0,
+        "evolutions": 0,
+        "learnsets": 0,
+        "locations": 0,
+        "encounters": 0,
+        "trainers": 0,
+        "trainer_pokemon": 0,
+        "milestones": 0,
+        "item_availability": 0,
+        "progression_caps": 0,
+        "design_notes": 0,
+        "tm_availability": 0,
+        "trainers_with_level_cap_field": 0
+      },
+      "modes": [],
+      "milestone_types": [],
+      "species_bst": {
+        "with_bst": 187,
+        "median": 575,
+        "mean": 537.4,
+        "diff_pairs": 187,
+        "mean_bst_delta": 0.0
+      },
+      "milestone_composition": null
+    },
+    "vanilla_gen7_sm_usum": {
+      "slug": "vanilla_gen7_sm_usum",
+      "name": "Pok\u00e9mon Sun / Moon / USUM (Vanilla Gen 7)",
+      "version": "Gen 7 Retail",
+      "base_game": "Sun / Moon / USUM",
+      "category": "vanilla_base",
+      "level_cap_style": "none",
+      "difficulty_modes": [
+        "Normal"
+      ],
+      "philosophy_summary": "Official retail Gen 7 (Sun / Moon / USUM) base species, regional/Mega forms, and move definitions.",
+      "counts": {
+        "species_rows": 131,
+        "move_changes": 103,
+        "ability_changes": 0,
+        "evolutions": 0,
+        "learnsets": 0,
+        "locations": 0,
+        "encounters": 0,
+        "trainers": 0,
+        "trainer_pokemon": 0,
+        "milestones": 0,
+        "item_availability": 0,
+        "progression_caps": 0,
+        "design_notes": 0,
+        "tm_availability": 0,
+        "trainers_with_level_cap_field": 0
+      },
+      "modes": [],
+      "milestone_types": [],
+      "species_bst": {
+        "with_bst": 131,
+        "median": 476,
+        "mean": 452.4,
+        "diff_pairs": 131,
+        "mean_bst_delta": 0.0
+      },
+      "milestone_composition": null
+    },
+    "vanilla_gen8_swsh_pla": {
+      "slug": "vanilla_gen8_swsh_pla",
+      "name": "Pok\u00e9mon Sword / Shield / Legends: Arceus (Vanilla Gen 8)",
+      "version": "Gen 8 Retail",
+      "base_game": "Sword / Shield / PLA",
+      "category": "vanilla_base",
+      "level_cap_style": "none",
+      "difficulty_modes": [
+        "Normal"
+      ],
+      "philosophy_summary": "Official retail Gen 8 (Sword / Shield / PLA) base species, regional/Mega forms, and move definitions.",
+      "counts": {
+        "species_rows": 147,
+        "move_changes": 108,
+        "ability_changes": 0,
+        "evolutions": 0,
+        "learnsets": 0,
+        "locations": 0,
+        "encounters": 0,
+        "trainers": 0,
+        "trainer_pokemon": 0,
+        "milestones": 0,
+        "item_availability": 0,
+        "progression_caps": 0,
+        "design_notes": 0,
+        "tm_availability": 0,
+        "trainers_with_level_cap_field": 0
+      },
+      "modes": [],
+      "milestone_types": [],
+      "species_bst": {
+        "with_bst": 147,
+        "median": 485,
+        "mean": 459.0,
+        "diff_pairs": 147,
+        "mean_bst_delta": 0.0
+      },
+      "milestone_composition": null
+    },
+    "vanilla_gen9_sv": {
+      "slug": "vanilla_gen9_sv",
+      "name": "Pok\u00e9mon Scarlet / Violet (Vanilla Gen 9)",
+      "version": "Gen 9 Retail",
+      "base_game": "Scarlet / Violet",
+      "category": "vanilla_base",
+      "level_cap_style": "none",
+      "difficulty_modes": [
+        "Normal"
+      ],
+      "philosophy_summary": "Official retail Gen 9 (Scarlet / Violet) base species, regional/Mega forms, and move definitions.",
+      "counts": {
+        "species_rows": 148,
+        "move_changes": 70,
+        "ability_changes": 0,
+        "evolutions": 0,
+        "learnsets": 0,
+        "locations": 0,
+        "encounters": 0,
+        "trainers": 0,
+        "trainer_pokemon": 0,
+        "milestones": 0,
+        "item_availability": 0,
+        "progression_caps": 0,
+        "design_notes": 0,
+        "tm_availability": 0,
+        "trainers_with_level_cap_field": 0
+      },
+      "modes": [],
+      "milestone_types": [],
+      "species_bst": {
+        "with_bst": 148,
+        "median": 490.0,
+        "mean": 473.4,
+        "diff_pairs": 148,
+        "mean_bst_delta": 0.0
+      },
+      "milestone_composition": null
+    },
     "vintage_white_plus": {
       "slug": "vintage_white_plus",
       "name": "Pokemon Vintage White Plus",
@@ -2303,10 +2881,10 @@
       "philosophy_summary": "X and Y perfected with 10+ years of retrospect: rebalanced around EXP. All as an intentional mechanic, redistributed Kalos Dex, buffed abilities/moves/species, curated synergistic boss & Double battles.",
       "counts": {
         "species_rows": 489,
-        "move_changes": 111,
+        "move_changes": 118,
         "ability_changes": 0,
-        "evolutions": 0,
-        "learnsets": 0,
+        "evolutions": 381,
+        "learnsets": 52791,
         "locations": 125,
         "encounters": 1685,
         "trainers": 784,
@@ -2314,8 +2892,8 @@
         "milestones": 592,
         "item_availability": 0,
         "progression_caps": 0,
-        "design_notes": 0,
-        "tm_availability": 0,
+        "design_notes": 6,
+        "tm_availability": 105,
         "trainers_with_level_cap_field": 0
       },
       "modes": [
@@ -2427,8 +3005,8 @@
         "species_rows": 151,
         "move_changes": 165,
         "ability_changes": 0,
-        "evolutions": 0,
-        "learnsets": 0,
+        "evolutions": 72,
+        "learnsets": 4546,
         "locations": 60,
         "encounters": 630,
         "trainers": 421,
@@ -2436,8 +3014,8 @@
         "milestones": 48,
         "item_availability": 0,
         "progression_caps": 0,
-        "design_notes": 0,
-        "tm_availability": 0,
+        "design_notes": 1,
+        "tm_availability": 71,
         "trainers_with_level_cap_field": 0
       },
       "modes": [
@@ -2602,6 +3180,12 @@
         "item_availability": 0
       },
       {
+        "slug": "cascade_white_2",
+        "name": "Pokemon Cascade White 2",
+        "progression_caps": 0,
+        "item_availability": 0
+      },
+      {
         "slug": "crystal_legacy",
         "name": "Pokemon Crystal Legacy",
         "progression_caps": 0,
@@ -2622,12 +3206,6 @@
       {
         "slug": "eternal_x_wilting_y",
         "name": "Pokemon Eternal X / Wilting Y (Insanity Rebalanced)",
-        "progression_caps": 0,
-        "item_availability": 0
-      },
-      {
-        "slug": "firered_omega",
-        "name": "Pokemon FireRed Omega",
         "progression_caps": 0,
         "item_availability": 0
       }
@@ -2658,6 +3236,12 @@
         "item_availability": 0
       },
       {
+        "slug": "cascade_white_2",
+        "name": "Pokemon Cascade White 2",
+        "progression_caps": 0,
+        "item_availability": 0
+      },
+      {
         "slug": "crystal_legacy",
         "name": "Pokemon Crystal Legacy",
         "progression_caps": 0,
@@ -2672,12 +3256,6 @@
       {
         "slug": "emerald_legacy",
         "name": "Pokemon Emerald Legacy",
-        "progression_caps": 0,
-        "item_availability": 0
-      },
-      {
-        "slug": "eternal_x_wilting_y",
-        "name": "Pokemon Eternal X / Wilting Y (Insanity Rebalanced)",
         "progression_caps": 0,
         "item_availability": 0
       }
@@ -2702,23 +3280,23 @@
   },
   "boundless_vol2": {
     "slug": "boundless_vol2",
-    "name": "Boundless Black 2 Layer 2 Vol. II",
+    "name": "Pok\u00e9mon Unwritten base",
     "version": "source specs",
     "base_game": "Black 2",
     "category": "boundless",
     "level_cap_style": "full_game_edge_exp",
     "counts": {
-      "balance_species": 1073,
-      "bst_note_buffs": 55,
-      "mean_bst_delta": 68.2,
+      "balance_species": 1080,
+      "bst_note_buffs": 52,
+      "mean_bst_delta": 64.6,
       "signature_abilities": 154,
-      "signature_moves": 140,
+      "signature_moves": 146,
       "trainers": 1121,
-      "milestones": 71,
+      "milestones": 73,
       "encounter_slots": 5512,
       "curriculum_milestones": 62,
-      "economy_items": 133,
-      "marts": 24
+      "economy_items": 148,
+      "marts": 33
     },
     "caps": {
       "unova_normal": [
@@ -2744,80 +3322,78 @@
         76,
         78,
         80,
+        87,
         90
       ],
-      "source": "src/difficulty_rules.c"
+      "source": "nds/payload/difficulty_rules.c"
     },
     "milestone_composition": {
-      "n": 71,
-      "avg_team": 4.79,
-      "six_pct": 46.5,
-      "held_pct": 85.6,
-      "setup_mon_pct": 32.9,
-      "pivot_mon_pct": 18.5,
-      "hazard_team_pct": 26.8,
-      "status_team_pct": 32.4,
-      "synergy_team_pct": 69.0,
+      "n": 73,
+      "avg_team": 4.71,
+      "six_pct": 45.2,
+      "held_pct": 93.6,
+      "setup_mon_pct": 34.0,
+      "pivot_mon_pct": 20.3,
+      "hazard_team_pct": 26.0,
+      "status_team_pct": 32.9,
+      "synergy_team_pct": 65.8,
       "top_synergies": [
         {
           "tag": "hazards",
           "count": 19,
-          "pct": 26.8
+          "pct": 26.0
         },
         {
           "tag": "sash_lead_or_setup",
-          "count": 18,
-          "pct": 25.4
+          "count": 17,
+          "pct": 23.3
         },
         {
           "tag": "pivot_chain",
-          "count": 15,
-          "pct": 21.1
-        },
-        {
-          "tag": "screens_plus_setup",
-          "count": 7,
-          "pct": 9.9
+          "count": 16,
+          "pct": 21.9
         },
         {
           "tag": "weather_engine",
-          "count": 7,
-          "pct": 9.9
+          "count": 9,
+          "pct": 12.3
+        },
+        {
+          "tag": "screens_plus_setup",
+          "count": 8,
+          "pct": 11.0
+        },
+        {
+          "tag": "unburden_combo",
+          "count": 6,
+          "pct": 8.2
         },
         {
           "tag": "status_payoff_hex_veno",
           "count": 6,
-          "pct": 8.5
-        },
-        {
-          "tag": "unburden_combo",
-          "count": 5,
-          "pct": 7.0
+          "pct": 8.2
         },
         {
           "tag": "orb_status_combo",
           "count": 5,
-          "pct": 7.0
+          "pct": 6.8
         }
       ]
     }
   },
   "documentary_only": {
     "elite_redux": {
-      "note": "Creator callouts only \u2014 see CREATOR_AND_PLAYER_CALLOUTS.md"
+      "note": "Creator callouts only \u2014 see research/notes/creator_callouts/README.md"
     },
     "emerald_imperium": {
-      "note": "Creator callouts only \u2014 see CREATOR_AND_PLAYER_CALLOUTS.md"
-    },
-    "cascade_white_2": {
-      "note": "Thin public creator docs \u2014 see CREATOR_AND_PLAYER_CALLOUTS.md"
+      "note": "Creator callouts only \u2014 see research/notes/creator_callouts/README.md"
     }
   },
   "notes": [
-    "Milestone composition uses research.synergy_and_story_study.classify_synergies.",
+    "Milestone composition uses research.scripts.synergy_and_story_study.classify_synergies.",
     "Dynamic-Calc imports often lack encounter tables (encounters=0 is expected).",
     "Unbound trainer rows expand shared regular battles across difficulty modes.",
     "Heartfelt/Unbound species_rows are configured definitions; bst_old often NULL.",
-    "Yellow/Crystal/Emerald Legacy and Run & Bun require local research/sources caches (gitignored clones/downloads)."
+    "Leaderboards include difficulty, enhancement and legacy projects only."
   ]
 }

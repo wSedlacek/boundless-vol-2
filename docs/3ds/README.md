@@ -1,6 +1,6 @@
 # Native New 3DS Port Documentation
 
-These documents cover the engine shared by Black 2, White 2 and all three Boundless volumes. For the trilogy itself, see
+These documents cover the engine shared by Black 2, White 2 and Vol. I and Unwritten. For the trilogy itself, see
 [docs/unwritten](../unwritten/README.md).
 
 - [ARCHITECTURE.md](ARCHITECTURE.md) — Technical architecture, 4-core threading, capture contract, save ABI, and design decisions (D1–D8).

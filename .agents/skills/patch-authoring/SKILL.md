@@ -2,7 +2,7 @@
 name: patch-authoring
 description: >-
   Author, edit, rebase, and verify clean zero-overlap feature patches across
-  patches/port/, patches/pokebw2/, and compat/*/patches/ (Vol. I/II and Unwritten), or add new
+  patches/port/, patches/pokebw2/, and compat/*/patches/ (Vol. I and Unwritten), or add new
   3DS options to settings.bin and the in-game Options menu. Use when changing
   game or port C code in the native 3DS port.
 ---

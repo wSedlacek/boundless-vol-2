@@ -1,12 +1,4 @@
-"""Unit tests for analyze_tracked_hacks (#53).
-
-Prefers the committed JSON export when present. If
-`research/romhack_analysis.sqlite` exists, also runs `main()` against a
-temp output path. Skips the live-DB path when sqlite is absent (CI /
-fresh clones without a rebuilt research DB).
-
-PYTHONPATH=. python3 -m unittest research.test_analyze_tracked_hacks
-"""
+"""Check committed research stats, current base data and SQLite exports."""
 from __future__ import annotations
 
 import json
@@ -15,33 +7,54 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from research.scripts.analyze_tracked_hacks import OUT_JSON, analyze_boundless_vol2, main
+from research.scripts.analyze_tracked_hacks import DEFAULT_DB_PATH, OUT_JSON, analyze_boundless_vol2, main, render_report
+from research.scripts.init_db import init_db
 
 ROOT = Path(__file__).resolve().parents[2]
-SQLITE = Path(__file__).resolve().parent / "romhack_analysis.sqlite"
+SQLITE = ROOT / DEFAULT_DB_PATH
 
 
 class TrackedHacksJsonTests(unittest.TestCase):
     def test_committed_stats_json_loads(self) -> None:
-        if not OUT_JSON.is_file():
-            self.skipTest(f"missing {OUT_JSON}")
         data = json.loads(OUT_JSON.read_text(encoding="utf-8"))
-        self.assertIsInstance(data, dict)
-        # Analyzer historically nests hacks / datapoints / vol2 summaries.
-        self.assertTrue(
-            any(k in data for k in ("hacks", "datapoints", "boundless_vol2", "generated")),
-            f"unexpected top-level keys: {sorted(data.keys())[:20]}",
-        )
+        self.assertEqual(OUT_JSON.with_name("TRACKED_HACKS_FULL_REPORT.md").read_text(), render_report(data))
+        self.assertEqual(data["boundless_vol2"]["counts"], analyze_boundless_vol2()["counts"])
+        self.assertIn("cascade_white_2", data["db_hacks"])
 
     def test_analyze_boundless_vol2_from_specs(self) -> None:
         # Pure filesystem path — no sqlite required.
         vol2 = analyze_boundless_vol2()
         self.assertIsInstance(vol2, dict)
-        self.assertTrue(vol2, "expected non-empty Boundless Vol. II summary")
+        self.assertTrue(vol2, "expected non-empty Unwritten base summary")
 
 
-@unittest.skipUnless(SQLITE.is_file(), "research/romhack_analysis.sqlite not present")
 class TrackedHacksSqliteTests(unittest.TestCase):
+    def test_empty_database_preserves_comparison(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            db = Path(tmp) / "sample.sqlite"
+            out = Path(tmp) / "comparison.json"
+            out.write_text("previous")
+            with mock.patch("research.scripts.analyze_tracked_hacks.DEFAULT_DB_PATH", db), \
+                 mock.patch("research.scripts.analyze_tracked_hacks.OUT_JSON", out):
+                with self.assertRaises(SystemExit):
+                    main()
+                self.assertFalse(db.exists())
+                conn = init_db(str(db))
+                with self.assertRaises(SystemExit):
+                    main()
+                self.assertEqual(out.read_text(), "previous")
+                with conn:
+                    conn.execute("INSERT INTO hacks(slug,name,base_game,base_gen,dex_gen_max,category) "
+                                 "VALUES ('sample','Sample','White 2',5,5,'difficulty')")
+                conn.close()
+                out.write_text(json.dumps({"db_hacks": {"missing": {}}}))
+                with self.assertRaisesRegex(SystemExit, "Refusing to drop"):
+                    main()
+                out.unlink()
+                main()
+                self.assertIn("sample", json.loads(out.read_text())["db_hacks"])
+
+    @unittest.skipUnless(SQLITE.is_file() and SQLITE.stat().st_size, "Local research database unavailable")
     def test_main_writes_json(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "tracked_hacks_stats.json"

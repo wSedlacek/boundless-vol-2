@@ -55,9 +55,9 @@ from tools.nds.patch_features import (
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Verify Boundless Black 2 Vol. I ROM (Layer 1 Base or Layer 2 Vol. II)')
+    parser = argparse.ArgumentParser(description='Verify Vol. I or the internal Unwritten base ROM')
     parser.add_argument('--with-unwritten-base', action='store_true',
-                        help='Verify all 27 Layer 2 Vol. II data NARCs in addition to Layer 1 Vol. I')
+                        help='Verify the Unwritten base data and ability hooks in addition to Vol. I')
     parser.add_argument('--rom', default=None,
                         help='ROM path to verify (default: build/nds/bb2_vol1.nds, or build/nds/bb2_vol1_3d.nds with BOUNDLESS_LOCAL_EXTENSION)')
     args = parser.parse_args()
@@ -1465,7 +1465,7 @@ def main():
             assert not _sub_bad_nat, f'Compiled facility {_fac_narc} has {len(_sub_bad_nat)} antisynergistic natures: {_sub_bad_nat[:8]}'
             assert not _sub_mis, f'Compiled facility {_fac_narc} still has {len(_sub_mis)} severe Atk/SpA mismatches: {_sub_mis[:8]}'
 
-        print(f'[PASS] All {len(vol2_all_narcs)} Vol. II NARCs verified byte-for-byte & structurally bounded (0 corruptions across personal, moves, learnsets, egg moves, evos, TML1, scripts, dialogue, encounters, grottos, marts, trainers, {len(boss_tbl)} boss overrides, {len(_expected_zone_offsets)}/{len(_expected_zone_offsets)} Challenge zone offsets + 0 Unova +5 leaks, Pokédex Habitats & Areas, and 6 Battle Facility NARCs)!')
+        print(f'[PASS] All {len(vol2_all_narcs)} Unwritten base NARCs verified byte-for-byte & structurally bounded (0 corruptions across personal, moves, learnsets, egg moves, evos, TML1, scripts, dialogue, encounters, grottos, marts, trainers, {len(boss_tbl)} boss overrides, {len(_expected_zone_offsets)}/{len(_expected_zone_offsets)} Challenge zone offsets + 0 Unova +5 leaks, Pokédex Habitats & Areas, and 6 Battle Facility NARCs)!')
 
     # Verify Pokédex Strategy Guide live data invariants (Egg-form table, Mega SCN1 table, Mew 206 TMs/HMs)
     dexnav_egg_tbl = bytes(n296_col.files[58][0x1474 : 0x1474 + 50 * 6])

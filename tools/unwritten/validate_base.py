@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-Automated 23-Law Doctrine Validator for Layer 2: Boundless Black 2 Vol. II.
+Automated 23-Law Doctrine Validator for the Unwritten base.
 
 Audits all JSON specs in data/unwritten/base/ against the live Layer 1 Vol. I ROM
-(after applying Vol. II species/move/evolution/encounter/mart edits in memory):
+(after applying Unwritten base species/move/evolution/encounter/mart edits in memory):
   - Law 13: Teach -> Equip -> Test (>= 3 distinct counterplay lines at split <= S, Tier <= 2)
   - Law 14: Zero banned RNG-robbery items or OHKO/evasion moves on AI trainers (player items governed by Law 12a)
   - Law 15a: Full moveset/ability/item resolution & non-empty milestone movesets
@@ -69,7 +69,7 @@ from tools.unwritten.base_lib import (
     W2_ONLY_ENC_IDS, ENC_TO_LOGICAL_AREA, LAW8Y_MAX_AREAS_PER_SPECIES,
     LAW8Y_MULTI_AREA_EXEMPT_FAMILIES, LAW8Y_BASE_STAGE_EXEMPT,
     LAW8Y_REQUIRED_REGIONAL_BASES, canonical_species_name,
-    challenge_team, decode_gen5_text as _dec_txt,
+    STORY_MEGA_STONES, challenge_team, decode_gen5_text as _dec_txt,
     sync_mega_forms, sync_alternate_forms, is_distinct_non_mega_form, patch_learnset,
     audit_unused_abilities_and_moves, patch_egg_moves, patch_field_trade,
     patch_gift_scripts, patch_static_encounters, TRADE_NATURE_TO_ID,
@@ -768,7 +768,7 @@ class _CampaignAudit:
     def check_obtainability(self):
         # 5c. Law 11a Obtainability Gate: Every wild evolutionary family, base-form family,
         #     and non-cosmetic regional/alternate form in Layer 1 Base a/1/2/7 must remain
-        #     100% wild-obtainable after Vol. II encounter curation!
+        #     100% wild-obtainable after Unwritten base encounter curation!
         self.valid_sp = [
             sp for sp in range(1, len(self.lut.species_names))
             if self.lut.species_names[sp] and not self.lut.species_names[sp].startswith('-')
@@ -913,8 +913,8 @@ class _CampaignAudit:
     def check_evolution_families(self):
         # 5e. Law 5a / 8e / 8f — Automated Evolution Family Consistency Gates:
         #     8d: Evolving must NEVER reduce any individual stat (unless vanilla already drops it or explicitly allowlisted)
-        #     8e: Vol. II retypes must stay consistent across evolution stages (unless explicitly allowlisted)
-        #     8f: Vol. II-added level-up moves & TMs must propagate consistently across evolution families (unless intentional)
+        #     8e: Unwritten base retypes must stay consistent across evolution stages (unless explicitly allowlisted)
+        #     8f: Unwritten base-added level-up moves & TMs must propagate consistently across evolution families (unless intentional)
         INTENTIONAL_STAT_DROP_EVOS = {
             ('Nincada', 'Shedinja'),  # Wonder Guard 1-HP hollowed husk
         }
@@ -1017,7 +1017,7 @@ class _CampaignAudit:
             ta_r, tb_r = {pa_r['type1'], pa_r['type2']}, {pb_r['type1'], pb_r['type2']}
             if ta_r != tb_r and (ta_r != ta_b or tb_r != tb_b):
                 if (na, nb) not in INTENTIONAL_EVO_TYPE_TRANSITIONS:
-                    self.errors.append(f"[Law 5b Evo Type] {na}(f={fm_a})->{nb}(f={fm_b}) Vol. II retype mismatch (add to INTENTIONAL_EVO_TYPE_TRANSITIONS if intentional)")
+                    self.errors.append(f"[Law 5b Evo Type] {na}(f={fm_a})->{nb}(f={fm_b}) Unwritten base retype mismatch (add to INTENTIONAL_EVO_TYPE_TRANSITIONS if intentional)")
 
             # Law 5c: Family Move & TM Inheritance (Level-up + TM01-TM95 + TML1 TM96-TM125 across base + regional form edges)
             dropped_types = ta_r - tb_r
@@ -1029,18 +1029,18 @@ class _CampaignAudit:
                     if mid < len(self.n021.files) and self.n021.files[mid][0] in dropped_types:
                         continue
                     if mid not in moves_b and mid not in tms_b_all and len(moves_b) < 25:
-                        self.errors.append(f"[Law 5c Family Move] Pre-evo {na}(f={fm_a}) got Vol. II move {self.lut.move_names[mid]!r} missing on {nb}(f={fm_b})")
+                        self.errors.append(f"[Law 5c Family Move] Pre-evo {na}(f={fm_a}) got Unwritten base move {self.lut.move_names[mid]!r} missing on {nb}(f={fm_b})")
                 for mid in self.vol2_added_tms.get(pa_idx, set()):
                     if mid < len(self.n021.files) and self.n021.files[mid][0] in dropped_types:
                         continue
                     if mid not in tms_b_all:
-                        self.errors.append(f"[Law 5c Family TM] Pre-evo {na}(f={fm_a}) got Vol. II TM {self.lut.move_names[mid]!r} missing on {nb}(f={fm_b})")
+                        self.errors.append(f"[Law 5c Family TM] Pre-evo {na}(f={fm_a}) got Unwritten base TM {self.lut.move_names[mid]!r} missing on {nb}(f={fm_b})")
                 for mid in self.vol2_added_ext_tms.get(pa_idx, set()):
                     if mid < len(self.n021.files) and self.n021.files[mid][0] in dropped_types:
                         continue
                     if mid not in tms_b_all:
-                        self.errors.append(f"[Law 5c Family TML1] Pre-evo {na}(f={fm_a}) got Vol. II ext-TM {self.lut.move_names[mid]!r} missing on {nb}(f={fm_b})")
-            # Evo -> Pre-evo Vol. II level-up moves (ONLY for linear single-branch lines; skip non-evolving G-Max/Eternal forms!)
+                        self.errors.append(f"[Law 5c Family TML1] Pre-evo {na}(f={fm_a}) got Unwritten base ext-TM {self.lut.move_names[mid]!r} missing on {nb}(f={fm_b})")
+            # Evo -> Pre-evo Unwritten base level-up moves (ONLY for linear single-branch lines; skip non-evolving G-Max/Eternal forms!)
             _NON_EVOLVING_ALT_FORMS = {('pikachu', 15), ('meowth', 3), ('floette', 6), ('duraludon', 1)}
             if out_degree[(src_rom_species, fm_a)] == 1 and norm_key(na) not in INTENTIONAL_MOVE_SKIP_PRE and (norm_key(na), fm_a) not in _NON_EVOLVING_ALT_FORMS:
                 moves_a = self._learnset_ids(bytes(self.n018.files[pa_idx]))
@@ -1053,11 +1053,11 @@ class _CampaignAudit:
                         if mid in self._learnset_ids(self.base_n018_files[pb_idx]):
                             continue
                         if mid not in moves_a and mid not in self._learnset_ids(self.base_n018_files[pa_idx]):
-                            self.errors.append(f"[Law 5c Family Move] Evo {nb}(f={fm_b}) got Vol. II move {self.lut.move_names[mid]!r} missing on pre-evo {na}(f={fm_a})")
+                            self.errors.append(f"[Law 5c Family Move] Evo {nb}(f={fm_b}) got Unwritten base move {self.lut.move_names[mid]!r} missing on pre-evo {na}(f={fm_a})")
         self.stats['evo_edges_audited'] = len(evo_edges)
 
     def check_retyped_moves(self):
-        # Law 5d: Retyped STAB Verification (every Vol. II-retyped species/form must learn >=1 damaging STAB move of its new type)
+        # Law 5d: Retyped STAB Verification (every Unwritten base-retyped species/form must learn >=1 damaging STAB move of its new type)
         for s in self.species_cfg.get('species', []):
             if 'type1' not in s and 'type2' not in s:
                 continue
@@ -1739,56 +1739,8 @@ class _CampaignAudit:
             if _gf6.get('species'):
                 self._rec_6d(self.lut.rom_species(_gf6['species']), int(_gf6.get('split', 9)))
 
-        # Complete Story Mega Stone Pre-Obtainability Table (stone_name, species_name, unlock_split)
-        self._STORY_MEGA_STONES_6D = [
-            ('Scizorite',       'Scizor',      3),
-            ('Manectite',       'Manectric',   3),
-            ('Pyroarite',       'Pyroar',      3),
-            ('Mawilite',        'Mawile',      3),
-            ('Garbodorite G',   'Garbodor',    3),
-            ('Butterfreeite G', 'Butterfree',  3),
-            ('Beedrillite',     'Beedrill',    3),
-            ('Clefablite',      'Clefable',    3),
-            ('Pikachunite G',   'Pikachu',     3),
-            ('Garchompite',     'Garchomp',    3),
-            ('Eelektrossite',   'Eelektross',  4),
-            ('Skarmorite',      'Skarmory',    4),
-            ('Meowsticite',     'Meowstic',    4),
-            ('Chesnaughtite',   'Chesnaught',  4),
-            ('Delphoxite',      'Delphox',     4),
-            ('Greninjite',      'Greninja',    4),
-            ('Kangaskhanite',   'Kangaskhan',  5),
-            ('Slowbronite',     'Slowbro',     5),
-            ('Medichamite',     'Medicham',    5),
-            ('Victreebelite',   'Victreebel',  5),
-            ('Absolite',        'Absol',       5),
-            ('Altarianite',     'Altaria',     6),
-            ('Pinsirite',       'Pinsir',      6),
-            ('Alakazite',       'Alakazam',    6),
-            ('Audinite',        'Audino',      6),
-            ('Gyaradosite',     'Gyarados',    6),
-            ('Barbaracite',     'Barbaracle',  6),
-            ('Abomasite',       'Abomasnow',   6),
-            ('Glalitite',       'Glalie',      6),
-            ('Froslassite',     'Froslass',    6),
-            ('Kinglerite G',    'Kingler',     6),
-            ('Golisopite',      'Golisopod',   6),
-            ('Tatsugirinite',   'Tatsugiri',   6),
-            ('Copperajite G',   'Copperajah',  6),
-            ('Orbeetlite G',    'Orbeetle',    6),
-            ('Grimmsnarlite G', 'Grimmsnarl',  6),
-            ('Duraludonite G',  'Duraludon',   6),
-            ('Falinksite',      'Falinks',     6),
-            ('Cinderacite G',   'Cinderace',   6),
-            ('Rillaboomite G',  'Rillaboom',   6),
-            ('Inteleonite G',   'Inteleon',    6),
-            ('Drampanite',      'Drampa',      7),
-            ('Sharpedonite',    'Sharpedo',    7),
-            ('Laprasite G',     'Lapras',      7),
-            ('Dragoninite',     'Dragonite',   8),
-        ]
         _mega_pre_ok = 0
-        for _st_nm6, _sp_nm6, _st_spl6 in self._STORY_MEGA_STONES_6D:
+        for _st_nm6, _sp_nm6, _st_spl6 in STORY_MEGA_STONES:
             _rom_species_6 = self.lut.rom_species(_sp_nm6)
             _ancs6 = self._ancestors_6d(_rom_species_6)
             _best6 = min((self._earliest_sp_6d[a] for a in _ancs6 if a in self._earliest_sp_6d), default=99)
@@ -1799,7 +1751,7 @@ class _CampaignAudit:
                 )
             else:
                 _mega_pre_ok += 1
-        self.stats['mega_stone_pre_obtainability'] = f'{_mega_pre_ok}/{len(self._STORY_MEGA_STONES_6D)} story Mega Stones'
+        self.stats['mega_stone_pre_obtainability'] = f'{_mega_pre_ok}/{len(STORY_MEGA_STONES)} story Mega Stones'
 
         check_route_pacing(self.routes_cfg, self.errors, self.stats)
 
@@ -2938,7 +2890,7 @@ class _CampaignAudit:
                                 idx = personal_index_for(self.n016_sim, self.lut.rom_species(slot['species']), slot.get('form', 0))
                                 audit.grotto[idx] = min(split, audit.grotto.get(idx, 99))
                 audit.progression(self.evo_edges_to_personal_index, self.sf_by_personal_index, self._LEVEL_EVO_METHODS, self._ITEM_EVO_METHODS,
-                                  self.earliest_item_split, self._STORY_MEGA_STONES_6D, self.n018_sim, self.n021,
+                                  self.earliest_item_split, STORY_MEGA_STONES, self.n018_sim, self.n021,
                                   self.load_json('development_windows.json', {})['paths'])
                 jasmine = self.by_bank.get(749, {}).get(9, '')
                 if 'Magnezone' not in jasmine or 'Air Balloon' not in jasmine or 'balloons' in jasmine.lower():
@@ -2965,7 +2917,7 @@ class _CampaignAudit:
                         or not any(c.rom_species == solrock and c.season == 'all' and c.method == 'grass'
                                    and c.split <= 6 and c.high < 45 for c in audit.catches[121])):
                     self.errors.append("[Law 13 Lesson] Route 13 Solrock must have Protect and SolarBeam by level 45")
-                audit.rewards(self.all_tr_by_id, shops, price, self.items_cfg['items'], self._STORY_MEGA_STONES_6D)
+                audit.rewards(self.all_tr_by_id, shops, price, self.items_cfg['items'], STORY_MEGA_STONES)
                 plans = self.load_json('checkpoints.json', {})
                 access_rows = route_access(plans['route_access'], self.all_tr_by_id, self.n012.files[0], actors.files, labels)
                 check_routes(audit, plans['checkpoints'], self.all_tr_by_id, self.n091)
@@ -2976,7 +2928,7 @@ class _CampaignAudit:
                 audit.report['route_balance']['access'] = access_rows
                 report = audit.finish()
                 if bytes(self.n056_gift_sim.files[1231]) != self.center_script:
-                    raise ValueError('Vol. II may not change the shared Pokémon Center script')
+                    raise ValueError('Unwritten base may not change the shared Pokémon Center script')
                 policy = self.load_json('progression_policy.json', {})
                 additions = check_learnsets(self.lut, self.n016_sim, self.n018_sim, self.ls_cfg['learnsets'])
                 milestones = {r['trainer']: r for r in report['laws']['13d']}
@@ -2991,7 +2943,7 @@ class _CampaignAudit:
                 self.stats['progression'] = (f"{additions} learnset additions, {len(milestones)} milestones, "
                                         f"{len(rows)} gym seasons, {len(snapshot['prizes'])} trainer prizes")
                 self.stats['balance_audit'] = (f"{len(report['laws'])} audit sections, {len(report['warnings'])} advisory findings "
-                                          "(make audit-vol2 for details)")
+                                          "(make audit-balance for details)")
                 if self.balance_report is not None:
                     self.balance_report.update(report)
             except (KeyError, ValueError) as exc:
@@ -3182,9 +3134,9 @@ class _CampaignAudit:
 def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: dict | None = None,
                  item_report: dict | None = None, refresh_progression: bool = False, route_proposal: dict | None = None,
                  load_json=None, preparation: bool = True) -> tuple[list[str], dict]:
-    """Audit the Vol. II campaign, or another campaign that supplies its own data through `load_json`.
+    """Audit the Unwritten base campaign, or another campaign that supplies its own data through `load_json`.
 
-    The preparation audit reads reviews written for Vol. II's exact teams, so Unwritten turns it off
+    The preparation audit reads reviews written for Unwritten base's exact teams, so Unwritten turns it off
     and checks those laws in tools/unwritten/doctrine.py.
     """
     return _CampaignAudit(
@@ -3278,7 +3230,7 @@ def main():
         print(f'Wrote {args.balance_report}')
         for law, count in report['counts'].items():
             print(f"  {law:7} {count:5} records  {report['warning_counts'].get(law, 0):4} advisories")
-    print('=== Boundless Black 2 Vol. II — 23-Law Doctrine Validation ===')
+    print('=== Unwritten base — 23-Law Doctrine Validation ===')
     for k, v in stats.items():
         print(f'  {k:24s}: {v}')
     if errors:
@@ -3286,7 +3238,7 @@ def main():
         for e in errors:
             print('  -', e)
         sys.exit(1)
-    print('\n[PASS] ALL 23 VOL. II DOCTRINE LAWS VERIFIED (0 violations)!')
+    print('\n[PASS] ALL 23 UNWRITTEN BASE DOCTRINE LAWS VERIFIED (0 violations)!')
 
 
 if __name__ == '__main__':

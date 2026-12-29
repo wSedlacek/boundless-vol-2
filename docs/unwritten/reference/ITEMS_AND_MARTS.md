@@ -1,4 +1,4 @@
-# Boundless Black 2 Vol. II — PokéMarts & Overworld Items Guide
+# Pokémon Unwritten base — PokéMarts & Overworld Items Guide
 
 > Auto-generated from `data/unwritten/base/economy_marts.json` (33 PokéMarts) and `data/unwritten/base/economy_items.json` (148 ground/hidden/Johto items).
 > **Law 12a Player Item Preservation:** All unique held items (`BrightPowder`, `Sticky Barb`, `Grip Claw`, `Smoke Ball`), all 9 Driftveil Breeding Incenses, all 8 Shopping Mall Nine X-Items, all Mega Stones, Evolution Items, Key Items, and HMs are 100% preserved.
@@ -45,7 +45,7 @@
 
 All Poké Balls are lowered 50% across the board (base **Poké Ball = ₽100**, scaled proportionally), all three **Repels = ₽10** (and BB2's **Infinite Repel** Xtransceiver cheat toggle is cleanly removed in `a/0/5/6[1286]`, keeping `Auto Run`), **Ability Capsule = ₽5,000**, postgame **Rare Candy = ₽1,200** (Edge-EXP-capped), **Ether = ₽1,200** in League Mart 5 & postgame Mart 14 for between-room E4 PP refills, all four **Weather TMs = ₽10,000** (bringing curated Split 0–8 Marts to **`140` TMs ≤ ₽10,000**, incl. **`53/95` TM01–TM95**), and the three vanilla `₽0` Mart 86 Gen 9 evolution items (`Metal Alloy`, `Black Augurite`, `Peat Block`) are fixed to **₽3,000**:
 
-| Item | Vanilla Price | Vol. II Price | Note |
+| Item | Vanilla Price | Base price | Note |
 |---|---:|---:|---|
 | **Poké Ball** | ₽200 | **₽100** | Base ball lowered 200 -> 100 |
 | **Premier Ball** | ₽200 | **₽100** | Scaled 50% (200 -> 100) |
@@ -353,7 +353,7 @@ The first free copy can serve one branch. Check the stock table above for repeat
 
 ## 3. Overworld, Hidden & Johto Item Upgrades (148)
 
-| Kind | Location / Script | Replaced Item | New Vol. II Reward |
+| Kind | Location / Script | Replaced Item | New reward |
 |---|---|---|---|
 | `overworld_ball` | Route 20 | ~~Antidote~~ | **Red Card** |
 | `overworld_ball` | Route 19 | ~~Potion~~ | **Poké Ball** ×3 |

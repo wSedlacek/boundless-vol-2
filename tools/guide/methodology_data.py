@@ -442,7 +442,13 @@ def build(refresh_base=False):
         ],
     )
 
-    return dict(vol1=enhanced, vol2=species_sample(base['species'], 'Unwritten', vol2_species()), unwritten=unwritten_summary,
+    comparison = json.loads((ROOT / 'research/notes/other_hacks/tracked_hacks_stats.json').read_text())
+    peers = [h['counts'] for h in comparison['db_hacks'].values()
+             if h['category'] in ('difficulty', 'enhancement', 'legacy')]
+    sample = {key: sum(peer[key] for peer in peers)
+              for key in ('trainers', 'milestones', 'encounters', 'learnsets')}
+    sample['projects'] = len(peers)
+    return dict(sample=sample, vol1=enhanced, vol2=species_sample(base['species'], 'Unwritten', vol2_species()), unwritten=unwritten_summary,
                 aiCounts=ai_counts, routes=routes, bosses=bosses, groups=groups, gyms=gyms, seasons=seasons,
                 examples=examples, changes=changes, learn=counts, moves=len(moves), species=len(species['species']),
                 evolutions=len(species['evolutions']), locations=len(enc_locs),

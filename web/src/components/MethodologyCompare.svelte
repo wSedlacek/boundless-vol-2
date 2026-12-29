@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { story } from '$lib/campaign-story';
   import { Table } from '$lib/components/ui/table';
   import SegmentedControl from '$lib/components/layout/SegmentedControl.svelte';
   import data from '../../../research/snapshots/methodology_snapshot.json';
@@ -64,13 +65,12 @@
 <section id="methodology-compare" class="grid gap-4 scroll-mt-[calc(var(--topbar-h)+16px)]">
   <h2>How Pokémon Unwritten compares with other Pokémon games</h2>
   <p class="max-w-3xl">
-    We compared 21 ROM hacks across eight generations to see which games put their longest fights on routes and which
-    saved them for major opponents.
+    {story('researchOverview')}
   </p>
   <div
     class="grid grid-cols-2 gap-px overflow-hidden rounded-[8px] border border-solid border-border bg-border tabular-nums sm:grid-cols-4"
   >
-    {#each [['15,576', 'trainer records'], ['3,213', 'milestone battles'], ['19,439', 'encounter records'], ['301,472', 'movepool entries']] as stat (stat[1])}
+    {#each [[data.sample.trainers.toLocaleString('en-US'), 'trainer records'], [data.sample.milestones.toLocaleString('en-US'), 'milestone battles'], [data.sample.encounters.toLocaleString('en-US'), 'encounter records'], [data.sample.learnsets.toLocaleString('en-US'), 'movepool entries']] as stat (stat[1])}
       <div class="bg-card px-3 py-3 text-xs font-medium text-muted-foreground sm:px-4">
         <strong class="mb-0.5 block font-mono text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
           {stat[0]}

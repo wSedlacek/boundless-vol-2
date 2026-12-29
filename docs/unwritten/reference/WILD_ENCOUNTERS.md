@@ -1,4 +1,4 @@
-# Boundless Black 2 Vol. II — Complete Wild Encounter Guide (All 219 Locations)
+# Pokémon Unwritten base — Complete Wild Encounter Guide (All 219 Locations)
 
 > Auto-generated from `data/unwritten/base/encounters.json`. Guarantees enforced by `validate_base.py`:
 > - **Law 9a:** `<= 15` curated species per location & strict split BST ceilings across Unova Splits 0–7.

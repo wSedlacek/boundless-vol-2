@@ -9,7 +9,7 @@ mapping every species/form and move to its true canonical vanilla baseline:
   - Gen 9 species & Paldean forms -> Vanilla Scarlet / Violet (PokeAPI official Gen 9 data)
 
 Also ingests Vanilla Black 2's full trainers, encounters, learnsets, evolutions, moves, and species
-directly from your NDS ROM so dashboards and scripts can benchmark Vol. II directly against Vanilla Black 2!
+from the clean Black 2 ROM for comparison with the Unwritten base.
 """
 from __future__ import annotations
 
@@ -533,11 +533,8 @@ def ingest_pokeapi_gen6_to_9_base_games(con: sqlite3.Connection) -> tuple[dict, 
     return native_species_by_key, native_moves
 
 
-def ingest_vanilla_platinum_and_emerald_summary(con: sqlite3.Connection) -> None:
-    """Also add Vanilla Gen 1–4 base-game species/move rows (Red/Blue, Crystal, Emerald, Platinum)
-    so the SQLite DB has complete vanilla base-game coverage across all 9 generations."""
-    print('=== Adding Gen 1–4 Vanilla Base-Game Reference Entries (Red/Blue, Crystal, Emerald, Platinum) ===')
-    # Extract Platinum directly from local NDS ROM for authentic Gen 4 stats/types/abilities
+def ingest_vanilla_platinum(con: sqlite3.Connection) -> None:
+    """Add Platinum species when the optional retail ROM is available."""
     plat_rom = find_rom_file('NDS', 'Pokémon Platinum (Rev 1) (USA).nds')
     if plat_rom and plat_rom.is_file():
         rom = ndspy.rom.NintendoDSRom.fromFile(str(plat_rom))
@@ -608,7 +605,7 @@ def main() -> None:
     con = init_db(DEFAULT_DB_PATH)
     b2_species, b2_moves = ingest_vanilla_black_2(con)
     g69_species, g69_moves = ingest_pokeapi_gen6_to_9_base_games(con)
-    ingest_vanilla_platinum_and_emerald_summary(con)
+    ingest_vanilla_platinum(con)
     con.commit()
 
     # Build unified canonical baseline lookup JSON:

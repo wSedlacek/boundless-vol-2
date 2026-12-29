@@ -22,8 +22,10 @@ import re
 import sqlite3
 from pathlib import Path
 
+from research.scripts.init_db import DEFAULT_DB_PATH
+
 ROOT = Path(__file__).resolve().parents[2]
-DB_PATH = ROOT / 'research' / 'romhack_analysis.sqlite'
+DB_PATH = ROOT / DEFAULT_DB_PATH
 SRC_DIR = ROOT / 'research' / 'sources' / 'pokemon_champions'
 CHAMPOUT = SRC_DIR / 'champout'
 SHOWDOWN = SRC_DIR / 'showdown'

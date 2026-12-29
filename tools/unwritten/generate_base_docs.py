@@ -172,7 +172,7 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
     fe_p10_r = fe_vol2_bsts[len(fe_vol2_bsts) // 10] if fe_vol2_bsts else 0
 
     pk_lines = [
-        '# Boundless Black 2 Vol. II — Pokémon, Retype & Evolution Changes',
+        '# Pokémon Unwritten base — Pokémon, Retype & Evolution Changes',
         '',
         f'> Auto-generated from `data/unwritten/base/balance_species.json` ({len(sp_cfg["species"])} species/forms, {len(retype_rows)} audited base-species retypes, {len(nerf_rows)} surgical outlier trims, {len(sp_cfg["evolutions"])} evolution adjustments).',
         '',
@@ -183,7 +183,7 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
         '',
         f'## 1. Audited Retypes ({len(retype_rows)} Base Species)',
         '',
-        '| # | Pokémon | Vanilla Type | Vol. II Type | BST | Vol. II Abilities | Design Rationale |',
+        '| # | Pokémon | Vanilla Type | Base type | BST | Base abilities | Design Rationale |',
         '|---:|---|---|---|---:|---|---|',
     ]
     for rom_species, nm, bt, rt, bst, ab_str, note in retype_rows:
@@ -253,11 +253,11 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
 
     egg_adds = ls_cfg.get('egg_move_additions', [])
     mv_lines = [
-        '# Boundless Black 2 Vol. II — Move, Level-Up Learnset & TM Compatibility Changes',
+        '# Pokémon Unwritten base — Move, Level-Up Learnset & TM Compatibility Changes',
         '',
         f'> Auto-generated from `data/unwritten/base/balance_moves.json` ({len(moves_cfg["moves"])} moves) and `data/unwritten/base/balance_learnsets.json` ({len(ls_cfg["learnsets"])} custom level-up learnsets, {len(ls_cfg.get("tm_additions", []))} TM01–TM95 compatibility additions, {len(ls_cfg.get("ext_tm_additions", []))} TML1 TM96–TM199 compatibility additions, {len(egg_adds)} retyped breedable egg-move lines in `a/1/2/4`).',
         '> **Technician Note (`<= 60 BP`):** Because `Aerial Ace` is buffed to **70 BP** and `Pounce` to **65 BP**, both moves intentionally rise above Technician\'s `<= 60 BP` threshold—so Burgh\'s `Mega Scizor` receives Technician boosts strictly on `Bullet Punch` and `Dual Wingbeat`.',
-        f'> **Egg Moves & Breeding (`a/1/2/4`):** All **{len(egg_adds)}** Vol. II-retyped breedable families receive matching STAB egg moves in `a/1/2/4`; mid-game **`Ditto` (`5%`)** is catchable in Split 5 **Chargestone Cave B2F (`enc_22`)**, while BW2\'s Route 3 Day Care unlocks in the Postgame.',
+        f'> **Egg Moves & Breeding (`a/1/2/4`):** All **{len(egg_adds)}** retyped breedable families receive matching STAB egg moves in `a/1/2/4`; mid-game **`Ditto` (`5%`)** is catchable in Split 5 **Chargestone Cave B2F (`enc_22`)**, while BW2\'s Route 3 Day Care unlocks in the Postgame.',
         '',
         f'## 1. Move Buffs & Modernizations ({len(buff_mv_rows)})',
         '',
@@ -349,7 +349,7 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
     RATE_OFF = {'grass': 0, 'dark_grass': 1, 'shimmering_grass': 2, 'surf': 3, 'rippling_surf': 4, 'super_rod': 5, 'rippling_rod': 6}
     SEASON_NAMES = ('Spring', 'Summer', 'Autumn', 'Winter')
     enc_lines = [
-        '# Boundless Black 2 Vol. II — Complete Wild Encounter Guide (All 219 Locations)',
+        f'# Pokémon Unwritten base — Complete Wild Encounter Guide (All {len(enc_cfg["locations"])} Locations)',
         '',
         '> Auto-generated from `data/unwritten/base/encounters.json`. Guarantees enforced by `validate_base.py`:',
         '> - **Law 9a:** `<= 15` curated species per location & strict split BST ceilings across Unova Splits 0–7.',
@@ -421,7 +421,7 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
     # 4. ITEMS_AND_MARTS.md
     # =========================================================================
     im_lines = [
-        '# Boundless Black 2 Vol. II — PokéMarts & Overworld Items Guide',
+        '# Pokémon Unwritten base — PokéMarts & Overworld Items Guide',
         '',
         f'> Auto-generated from `data/unwritten/base/economy_marts.json` ({len(marts_cfg["marts"])} PokéMarts) and `data/unwritten/base/economy_items.json` ({len(items_cfg["items"])} ground/hidden/Johto items).',
         '> **Law 12a Player Item Preservation:** All unique held items (`BrightPowder`, `Sticky Barb`, `Grip Claw`, `Smoke Ball`), all 9 Driftveil Breeding Incenses, all 8 Shopping Mall Nine X-Items, all Mega Stones, Evolution Items, Key Items, and HMs are 100% preserved.',
@@ -477,7 +477,7 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
             '',
             f'All Poké Balls are lowered 50% across the board (base **Poké Ball = ₽100**, scaled proportionally), all three **Repels = ₽10** (and BB2\'s **Infinite Repel** Xtransceiver cheat toggle is cleanly removed in `a/0/5/6[1286]`, keeping `Auto Run`), **Ability Capsule = ₽5,000**, postgame **Rare Candy = ₽1,200** (Edge-EXP-capped), **Ether = ₽1,200** in League Mart 5 & postgame Mart 14 for between-room E4 PP refills, all four **Weather TMs = ₽10,000** (bringing curated Split 0–8 Marts to **`{n_tm125_cheap}` TMs ≤ ₽10,000**, incl. **`{n_tm95_cheap}/95` TM01–TM95**), and the three vanilla `₽0` Mart 86 Gen 9 evolution items (`Metal Alloy`, `Black Augurite`, `Peat Block`) are fixed to **₽3,000**:',
             '',
-            '| Item | Vanilla Price | Vol. II Price | Note |',
+            '| Item | Vanilla Price | Base price | Note |',
             '|---|---:|---:|---|',
         ]
         for ov in price_ovs:
@@ -675,7 +675,7 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
         '',
         f'## 3. Overworld, Hidden & Johto Item Upgrades ({len(items_cfg["items"])})',
         '',
-        '| Kind | Location / Script | Replaced Item | New Vol. II Reward |',
+        '| Kind | Location / Script | Replaced Item | New reward |',
         '|---|---|---|---|',
     ]
     for it in items_cfg['items']:
@@ -700,17 +700,17 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
     r_j_pct = 100.0 * sum(1 for t in j_rt for m in t['pokemon'] if m.get('item')) / sum(len(t['pokemon']) for t in j_rt)
     n_tr_total = len(unova_cfg['trainers']) + len(johto_cfg['trainers']) + len(routes_cfg['trainers'])
     mb_lines = [
-        '# Boundless Black 2 Vol. II — Milestones, Difficulty Modes, Boss Rosters & Gym Briefings',
+        '# Pokémon Unwritten base — Milestones, Difficulty Modes, Boss Rosters & Gym Briefings',
         '',
         f'> Auto-generated from `trainers_unova.json` ({len(unova_cfg["trainers"])}), `trainers_johto.json` ({len(johto_cfg["trainers"])}), `trainers_routes.json` ({len(routes_cfg["trainers"])} route/dungeon/Plasma/Johto records = **{n_tr_total:,} / {n_tr_total:,} curated trainers**, excl. 8 unused Lv 1 placeholders from pacing averages), `curriculum.json` ({len(curr_cfg["milestones"])} granular Law 13 counterplay milestones), and `dialogue_hints.json` ({len(dlg_cfg["hints"])} Law 13 Gym Guide, Cameo & League briefings).',
         '',
         '## 1. Difficulty Mode Scaling & Postgame Flow',
         '',
-        '- **Choosing Difficulty (New Game):** Difficulty (**Easy**, **Normal**, or **Challenge**) is chosen when starting a **New Game** and stays locked to that save file (changing difficulty requires starting a New Game; starting a New Game without saving never modifies an existing save\'s difficulty). **Memory Link** is always enabled on all volumes.',
+        '- **Choosing Difficulty (New Game):** Difficulty (**Easy**, **Normal**, or **Challenge**) is chosen when starting a **New Game** and stays locked to that save file (changing difficulty requires starting a New Game; starting a New Game without saving never modifies an existing save\'s difficulty). **Memory Link** is enabled in the base build.',
         '- **Easy Mode (Classic Rules):** Level Caps **OFF** (`Hook_Difficulty_GetLevelCap` returns `0`), Shift/Set choice unlocked, **Bag items allowed in battle**, B2W2 dynamic `-1..-5` enemy level scaling (with recalculated stats), and Normal boss rosters with **light organic IVs (`1–20`) & EVs (`0–240`)** strictly below Normal Mode (`Law 3b`; Neutral Natures everywhere except the 6 Pinnacle Aces, and Bianca kept at `<= 6` IV / `<= 16` scattered EVs).',
-        f'- **Normal Mode:** Full-game **Edge EXP Level Caps ON** (Unova `13→62`, Johto Gyms `66→80` [+2/badge with dynamic Act II scaling], Johto Act III Victory Road `87`, Indigo Plateau `90`, and Mt. Silver Red `95`; **every major capped boss Ace sits `+1` above your cap** — `14→53`, `58`, `63`, Johto `67→81`, `88`, `91`, Red `96`), **Forced Set** (Battle Style hidden in Options), **Native No Bag Items in Trainer Battles** (BW2 native `client->noItemFlag` on human player clients; Wild battles allow Poké Balls), brisk Law 17 route pacing (`{r_all_avg:.2f}` avg mons & `{r_all_pct:.1f}%` items overall — Unova `{r_u_avg:.2f}`/`{r_u_pct:.1f}%`, Johto `{r_j_avg:.2f}`/`{r_j_pct:.1f}%`, `0` 6-mon route teams), and organic middle-tier `TR3D` IV/EV progression (`4–16` IV / `0–88` EV early ramping into `384–468` EVs on late iconic bosses, with `31 IV / 508 EV` strictly reserved for at most one Pinnacle Ace on Iris, Cynthia, Lance, Hilda, Hilbert & Red; Bianca kept at `<= 12` IV / `<= 40` scattered EVs).',
+        f'- **Normal Mode:** Full-game **Edge EXP Level Caps ON** (Unova `13→62`, Johto Gyms `66→80` [+2/badge with dynamic badge scaling], Johto Victory Road `87`, Indigo Plateau `90`, and Mt. Silver Red `95`; **every major capped boss Ace sits `+1` above your cap** — `14→53`, `58`, `63`, Johto `67→81`, `88`, `91`, Red `96`), **Forced Set** (Battle Style hidden in Options), **Native No Bag Items in Trainer Battles** (BW2 native `client->noItemFlag` on human player clients; Wild battles allow Poké Balls), brisk Law 17 route pacing (`{r_all_avg:.2f}` avg mons & `{r_all_pct:.1f}%` items overall — Unova `{r_u_avg:.2f}`/`{r_u_pct:.1f}%`, Johto `{r_j_avg:.2f}`/`{r_j_pct:.1f}%`, `0` 6-mon route teams), and organic middle-tier `TR3D` IV/EV progression (`4–16` IV / `0–88` EV early ramping into `384–468` EVs on late iconic bosses, with `31 IV / 508 EV` strictly reserved for at most one Pinnacle Ace on Iris, Cynthia, Lance, Hilda, Hilbert & Red; Bianca kept at `<= 12` IV / `<= 40` scattered EVs).',
         '- **Challenge Mode:** Shares the **exact same Edge EXP Level Cap table as Normal** (`13→62` Unova, `66→80→87→90` Johto, `95` Mt. Silver Red) so B2W2\'s native `+1..+4` zone bonus levels (`+1/+1/+2/+2/+3/+3/+4/+4` Unova, `+4` Johto & postgame, zero Unova `+5` leaks) stay **active above your cap** (boss Aces reach `+1..+4` above your cap, up to **Lv 99** Mt. Silver Red), **Forced Set** (Battle Style hidden in Options), **Native No Bag Items in Trainer Battles** (BW2 native `client->noItemFlag` enabled strictly on human player clients `clientType == 0` in Trainer battles; AI clients untouched; Wild battles still allow Poké Balls), B2W2 `+1..+4` native zone enemy level scaling with recalculated stats (all 18 boss headers share `aiFlags = 0x07` Basic+CheckBadMove+Expert + native BW2 AI), all **18/18 dedicated Unova Challenge boss pairs (`tr_764..781`)** upgraded with `+1` synergy slot on 11 first-clear fights (`4→5→5→6→6→6→6→6` Gyms, `6`-mon E4 R1), **19 inline Challenge boss rosters (`tr_931..949`)** covering Unova climax/postgame & Johto Gyms/E4/Lance/Red/Silver/Lysandre, **60 curated Challenge route sets (`tr_871..930`)**, full competitive held items, distinct Challenge-exclusive roster/Mega threats, and strictly escalated competitive Natures, IVs & **508 effective EVs** from Split 7 (`Lv >= 44`) through Mt. Silver Red (**`TR3D` @ `a/0/9/2[1329]` + 57/57 synced boss overrides in `a/0/9/2[1272..1328]`**).',
-        '- **Postgame & Black Tower Progressive Curve:** After Champion Iris (`Lv 62`), all Unova postgame bosses (`Alder`, `Guzma`, `Lusamine`, `Cyrus`, `King N`, `Undella Cynthia`, `Iono`, `Unova E4/Iris Rematches`) sit cleanly at **Cap 66** before sailing to Johto (`66→80→87 [Victory Road]→90 [Indigo Plateau]→95 [Red]`). Optional **Black Tower Areas 1–10 (`tr_183–202`, `504`: `Lv 62–80`, with Areas 4–10 `Lv 67–80` scaling in parallel with Johto Badges 1–8 `Cap 66→80`)** remain available throughout.',
+        '- **Postgame & Black Tower Progressive Curve:** After Champion Iris (player cap `62`), all Unova postgame bosses (`Alder`, `Guzma`, `Lusamine`, `Cyrus`, `King N`, `Undella Cynthia`, `Iono`, `Unova E4/Iris Rematches`) sit cleanly at **Cap 66** before sailing to Johto (`66→80→87 [Victory Road]→90 [Indigo Plateau]→95 [Red]`). Optional **Black Tower Areas 1–10 (`tr_183–202`, `504`: `Lv 62–80`, with Areas 4–10 `Lv 67–80` scaling in parallel with Johto Badges 1–8 `Cap 66→80`)** remain available throughout.',
         '',
         '## 2. Law 13 Gym Guide & League Tactical Briefings (`a/0/0/3`)',
         '',
@@ -851,18 +851,16 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
     ext_tm_grants_cnt = sum(len(x['add_tms']) for x in ls_cfg.get('ext_tm_additions', []))
     total_tr_cnt = len(unova_cfg['trainers']) + len(johto_cfg['trainers']) + len(routes_cfg['trainers'])
     total_boss_cnt = len(unova_cfg['trainers']) + len(johto_cfg['trainers'])
-    hub = f"""# Boundless Black 2 Vol. II — Player Reference Hub
+    hub = f"""# Pokémon Unwritten base reference
 
 **Since when is Drilbur that fast?** In Driftveil Gym, Worker Pasqual’s Baltoy whips up a sandstorm. Suddenly his Drilbur has twice the Speed. When Clay sends out Hippowdon and the sand starts blowing again, you’ve got a decision to make. Clear the weather with Rain Dance, save Aqua Jet for Excadrill or predict a switch to Seismitoad and go for Giga Drain? [Explore other ways to beat each Leader](MILESTONES_AND_BOSSES.md).
 
-**Vol. II** (`build/release/boundless-black-2-v1.1.0-vol1.xdelta`) builds on **Vol. I**, including its optional Nuzlocke rules. Across 16 badges, look for hints in the teams you face, check [shops and field rewards](ITEMS_AND_MARTS.md) and build a plan around your favorite catches. On Normal and Challenge, the level cap rises from 62 at Iris to 95 at Red. Five Johto Gyms scale with your badges so you can choose their order. Easy leaves you free to level up without a cap.
+These tables describe the **Unwritten base** used to build the New Nintendo 3DS campaign. They cover the original Unova and Johto progression used for balance checks. [Pokémon Unwritten](../README.md) gives each act its own teams and [level curve](../../../data/unwritten/level_curve.json). In particular, Act III starts at low levels. Use the [Strategy Guide](https://unwritten.pokebw.dev/) for the campaign you play.
 
-On New 3DS, [Unwritten](../README.md) places this story in a 24-badge trilogy that begins with the events of Pokémon Black.
-
-> **Starting a New Save (Required):** Always start a **fresh save file** for Vol. II. Gen 5 saves store each caught Pokémon's ability ID directly, so loading a pre-Vol. II save leaves older party Pokémon with outdated abilities and movesets.
+> **Starting a New Save (Required)** — Unwritten uses a separate 2 MiB save. Keep your 1 MiB Boundless Black 2 Vol. I save with Vol. I.
 
 ## Difficulty Modes & Built-In QoL
-Choose your difficulty when starting a **New Game** (locked to that save; Memory Link is always active on all volumes):
+Choose your difficulty when starting a **New Game**. The tables below describe the base rules.
 
 | Mode | Level Caps | Battle Rules | Enemy Scaling |
 |---|---|---|---|
@@ -873,20 +871,22 @@ Choose your difficulty when starting a **New Game** (locked to that save; Memory
 Detailed mode rules, Edge EXP vs. soft/hard caps & prep checklist: **[LEVEL_CAPS_AND_PREP.md](LEVEL_CAPS_AND_PREP.md)** · at-cap expectations: [AT_CAP_TEAM_STRENGTH.md](AT_CAP_TEAM_STRENGTH.md) · Battle AI FAQ: [BATTLE_AI_PLAYER_FAQ.md](BATTLE_AI_PLAYER_FAQ.md).
 
 - **Save-Tied Difficulty:** Difficulty is set on New Game and tied to the save file—changing difficulty requires starting a New Game, and starting a New Game without saving never alters an existing saved game's difficulty.
-- **Built-In QoL Controls:** Hold **L/R** in battle for **Battle Scan**, and press **SELECT** in the overworld for **Portable PC / Change Season / Auto Run**.
+- **Built-In QoL Controls:** Hold **L or R** while opening Party in battle for **Battle Scan**, and press **SELECT** in the overworld for **Portable PC / Change Season / Auto Run**.
 
 ## Progression, Level Caps & Field Unlocks
+
+The Challenge column includes the enemy level adjustment. For example, Red’s highest stored Challenge level is 95. The local bonus raises it to 99 while the player cap stays at 95.
 
 | Stage | Shared Player Cap | Normal Ace | Challenge Ace | Key Unlocks & Notes |
 |---|---:|---:|---:|---|
 | **Unova Gyms 1–8** | `13 → 52` | `14 → 53` | `14 → 56` | **Cut** (Split 1), **Strength** (Split 3), **Surf & Fly** (Split 5, Route 6), **Waterfall** (Split 8, Victory Road); Castelia/Driftveil Mints, Power Items, EV Berries, Vitamins & Rare Candy |
-| **Giant Chasm Climax** | `57` | `58` | `62` | Colress & Ghetsis (`Ace Lv 58` Normal / `Lv 62` Challenge) |
+| **Giant Chasm Climax** | `57` | `58` | `61` | Colress & Ghetsis (`Ace Lv 58` Normal / `Lv 61` Challenge) |
 | **Unova League** | `62` | `63` | `66` | Elite Four (`Ace 61 / 64`), Champion Iris (`Ace 63 / 66`) & Tier 5 League Mart (unlimited Evo Stones, `₽1,200 Ether`, `₽1,200 Rare Candy`) |
-| **Unova Postgame & Johto Act I** | `66 → 70` | `67 → 71` | `71 → 75` | **Super Rod** from Looker in Nuvema Town (`Lv 50–58` Unova fishing revisits); Chuck (`67`), Jasmine (`69`), Morty (`71`) |
-| **Johto Act II (Open Order) & Black Tower** | `72 → 80` | `73 → 81` | `77 → 85` | Tackle **Falkner, Bugsy, Pryce, Whitney & Clair** in any order—Gyms, Route 44 & Silver #2 scale dynamically to your Johto Badge count (`72→80`, preserving `+1` Ace bonus). Optional **Black Tower Areas 4–10 (`Lv 67–80`) & Benga (`80`)** clamp cleanly to your live Johto cap, while Crasher Wake awaits on Route 18 at fixed `Lv 70–72`. |
-| **Johto Act III & Victory Road** | `87` | `88` | `92` | Kimono Girls, Bell Tower, AZ, Act III legendaries (`Lv 87`), and Johto Victory Road (`Silver #3 Ace 88 / 92`) |
-| **Indigo Plateau** | `90` | `91` | `95` | Unlocks after defeating Silver #3 at the Victory Road exit; Johto E4 (`Ace 89–90 / 93–94`) & Champion Lance (`Ace 91 / 95`) |
-| **Mt. Silver & Post-Red** | `95 → 100` | `96` | `100` | Trainer Red (`Ace 96` Normal / `100` Challenge vs Cap `95`); beating Red lifts the cap to `100` |
+| **Unova postgame and early Johto** | `66 → 70` | `67 → 71` | `70 → 74` | **Super Rod** from Looker in Nuvema Town (`Lv 50–58` Unova fishing revisits); Chuck (`67`), Jasmine (`69`), Morty (`71`) |
+| **Johto (Open Order) & Black Tower** | `72 → 80` | `73 → 81` | `76 → 84` | Tackle **Falkner, Bugsy, Pryce, Whitney & Clair** in any order—Gyms, Route 44 & Silver #2 scale dynamically to your Johto Badge count (`72→80`, preserving `+1` Ace bonus). Optional **Black Tower Areas 4–10 (`Lv 67–80`) & Benga (`80`)** clamp cleanly to your live Johto cap, while Crasher Wake awaits on Route 18 at fixed `Lv 70–72`. |
+| **Late Johto & Victory Road** | `87` | `88` | `91` | Kimono Girls, Bell Tower, AZ, late Johto legendaries (`Lv 87`), and Johto Victory Road (`Silver #3 Ace 88 / 91`) |
+| **Indigo Plateau** | `90` | `91` | `94` | Unlocks after defeating Silver #3 at the Victory Road exit; Johto E4 (`Ace 89–90 / 92–93`) & Champion Lance (`Ace 91 / 94`) |
+| **Mt. Silver & Post-Red** | `95 → 100` | `96` | `99` | Trainer Red (`Ace 96` Normal / `99` Challenge vs Cap `95`); beating Red lifts the cap to `100` |
 
 ## What's Inside Pokémon Unwritten (Base Balance & Data)
 - **Pokémon & Evolutions:** **{len(sp_cfg['species'])}** rebalanced species and forms (**{len(retype_rows)}** audited base retypes, **{len(nerf_rows)}** outlier trims, smoothed catch rates including `Beldum` `3 → 45`, **{len(sp_cfg['evolutions'])}** evolution adjustments, and **1,308** curated Mega & Regional Pokédex entries in `a/0/0/2`).
@@ -921,7 +921,7 @@ Detailed mode rules, Edge EXP vs. soft/hard caps & prep checklist: **[LEVEL_CAPS
     _md_sp_re = _re.compile(r'\b(' + '|'.join(_re.escape(k) for k in _MD_FULL_NAMES) + r')\b', _re.IGNORECASE)
     for _md_fn in ('README.md', 'POKEMON_CHANGES.md', 'MOVE_AND_LEARNSET_CHANGES.md', 'WILD_ENCOUNTERS.md', 'ITEMS_AND_MARTS.md', 'MILESTONES_AND_BOSSES.md'):
         _mp = out_dir / _md_fn
-        _mt = _mp.read_text(encoding='utf-8')
+        _mt = _mp.read_text(encoding='utf-8').replace('Vol. II', 'Unwritten base')
         _mt = _mt.replace('⒆⒇', 'Pokémon').replace('FirstImpression', 'First Impression').replace('ExtremeSpeed', 'Extreme Speed').replace('Hi Jump Kick', 'High Jump Kick')
         _mt = _md_sp_re.sub(lambda _m: _MD_FULL_NAMES[_m.group(1).lower()], _mt)
         _mp.write_text(_mt, encoding='utf-8')

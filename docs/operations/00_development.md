@@ -61,10 +61,11 @@ and rebuild the native targets you need. The main checkout refuses cleanup.
 
 ## Daily builds (NDS & New 3DS)
 
-Default targets always build the clean public configuration (base battle backgrounds, resident 3DS runtime, animated 3D Kyurem banner, 60 FPS HD intro FMVs, and pre-xBRZ `texcache.bin`):
+Vol. I targets default to the public configuration (base battle backgrounds, resident 3DS runtime, animated 3D Kyurem banner, 60 FPS HD intro FMVs, and pre-xBRZ `texcache.bin`):
 
 ```sh
-make nds            # Vol. I + Unwritten base ROM + verify + build/handoff.json
+make nds            # Build and verify Vol. I, then write build/handoff.json
+make unwritten-base verify-unwritten-base  # Internal campaign data, after building Vol. I
 make 3ds            # End-to-end NDS -> incremental 3DS resident ELF -> 3DS CIA
 make 3ds-cia        # Incremental 3DS resident ELF + smart CIA sync/repackage (~4s if RomFS unchanged)
 make 3ds-elf        # Incremental Boundless Black 2 3DS resident ELF only
@@ -84,7 +85,7 @@ Unwritten requires New 3DS. Its intermediate NDS file supplies data for the CIA.
 
 `make 3ds`, `make 3ds-cia`, `make 3ds-status`, and `make install-3ds` target Boundless Black 2 Vol. I. For Pokémon Unwritten, use the `make 3ds-unwritten*` targets below (separate HOME Menu title ID and 2 MiB save path).
 
-Unwritten is a separate title with its own save, so it installs beside Vol. I or II:
+Unwritten is a separate title with its own save, so it installs beside Vol. I:
 
 ```sh
 make 3ds-unwritten         # NDS -> dual-era pak -> resident ELF -> CIA
@@ -153,7 +154,7 @@ These commands do not trigger Pages deployment. Public releases **never** use lo
 # Public NDS ROM + round-trip-verified desktop .xdelta patches + handoff.json
 make release
 
-# Rebuild, round-trip verify, and replace both public website deltas (New 3DS .cia + NDS .nds)
+# Rebuild, round-trip verify, and replace both public Vol. I deltas (New 3DS .cia + NDS .nds)
 # and update web/public/patcher/manifest.json:
 make release-web BASE_URL=https://your-cdn.example.com
 
@@ -181,7 +182,7 @@ does not publish source or clear third-party material.
 
 - `make import-check` — verify byte-exact 3DS upstream imports against `upstream.lock`.
 - `make ci-nds` — ARM5TE syntax check + ROM-free NDS/Unwritten base unit tests.
-- `make validate-unwritten-base` / `make validate-unwritten` — ROM-free campaign data rules.
+- `make validate-unwritten` checks the trilogy without a ROM. `make validate-unwritten-base` reads the Vol. I ROM. See [reference checks](../README.md#maintaining-the-references).
 - `make ci-3ds` — fast 3DS host tests + unified testbed + Unwritten checks + release safety + CIA recipe validation.
 - `make test-3ds-host` — full 3DS host C/Python test suite + `.pak` cross-check.
 - `make test-nds` / `make test-3ds` / `make test-parity` — unified headless testbed (`tools/testbed.py`).

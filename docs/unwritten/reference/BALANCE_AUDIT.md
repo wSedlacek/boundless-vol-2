@@ -1,7 +1,7 @@
-# Vol. II balance audit
+# Unwritten base balance audit
 
 Run `make audit-balance` from the repository root. A successful run writes
-`build/base_balance.json`. Check the command's exit status before reading the
+`build/nds/unwritten_balance.json`. Check the command's exit status before reading the
 file. A failed run leaves the last successful report in place. The ordinary
 `make validate-unwritten-base` gate runs the same checks without writing a file.
 
@@ -15,7 +15,7 @@ Boundless design choices. The audit does not import either hack's teams.
 
 ## Enforcement
 
-These 25 audit sections support the 25 laws of Vol. II. The suffixes on
+These 25 audit sections support the 23 laws of Unwritten base. The suffixes on
 2d, 4f and 4g preserve existing identifiers. Objective climate violations,
 unusable Power Herb or Light Clay sets, missing required configuration and
 existing doctrine errors block validation. The other measurements produce
@@ -108,7 +108,7 @@ The access ledger in `checkpoints.json` records all 60 marked trainers. Each ent
 
 Open Trainer workbench in the Trainer Battle Pokédex. Choose a trainer, load the desired team and download the proposal. Paired teams share their species, forms, abilities and levels. A Challenge proposal includes the field `"mode": "Challenge"`. A format change is a preview because the map script still owns the actual format. The equal-level damage panel uses neutral training. The local validator checks the proposed set against the ROM.
 
-The optional `tests.nds.test_challenge_loader` test needs Unicorn and a built Vol. II ROM. It runs the compiled Thumb selector for every route ID with normal and empty override tables. It intercepts the archive read and difficulty query and stops at the original game loader. It checks the trainer ID passed to that loader, independently of the Python builder.
+The optional `tests.nds.test_challenge_loader` test needs Unicorn and a built Unwritten base ROM. It runs the compiled Thumb selector for every route ID with normal and empty override tables. It intercepts the archive read and difficulty query and stops at the original game loader. It checks the trainer ID passed to that loader, independently of the Python builder.
 
 
 Export a trainer, edit the Pokémon in your copy, then run the full validator with the proposed party. The second command requires the local Vol. I ROM. Neither command edits the curated teams or builds a ROM.
@@ -122,7 +122,7 @@ Share the JSON with the trainer ID and the tactic you want players to learn. The
 
 ### Checking Friend Guard and Route 5
 
-With the Vol. II ROM, melonDS core and Castelia doubles save installed, run
+With the Unwritten base ROM, melonDS core and Castelia doubles save installed, run
 
 ```sh
 PYTHONPATH=. .venv/bin/python3 tools/nds/battle_lab.py run --tag checkpoints --workers 2
@@ -178,9 +178,9 @@ Run `make audit-balance audit-items` and `make test-unwritten` after editing the
 
 ```sh
 make audit-balance
-jq '.resolutions[] | select(.where == "Garchompite")' build/base_balance.json
-jq '.laws["2f"][] | select(.boss | contains("Clemont"))' build/base_balance.json
-jq '.laws["8ac"][] | select(.source == "enc_107/winter/grass")' build/base_balance.json
+jq '.resolutions[] | select(.where == "Garchompite")' build/nds/unwritten_balance.json
+jq '.laws["2f"][] | select(.boss | contains("Clemont"))' build/nds/unwritten_balance.json
+jq '.laws["8ac"][] | select(.source == "enc_107/winter/grass")' build/nds/unwritten_balance.json
 ```
 
 Edit [policy](../../../data/unwritten/base/balance_policy.json) for thresholds and
@@ -216,8 +216,8 @@ tables. Run `make test-fast` and the ROM-backed gate tests after edits.
 
 ## First contact and battle context
 
-Run `make audit-design` after building Vol. II. The balance report in
-`build/base_balance.json` distinguishes a suggested level, the level used to
+Run `make audit-design` after building Unwritten base. The balance report in
+`build/nds/unwritten_balance.json` distinguishes a suggested level, the level used to
 check the set, the opposing ace and each mode's incoming cap.
 
 - **Dawn and Colress.** Test moves, evolutions, purchases and experience before the road opens. Dawn’s sets work by 18, with Lechonk ready at 16. Colress’s work by 24. Only the southern stretch of Route 4 is added to the pre-Colress sources. The seasonal ledger evaluates these encounters first within their respective splits.

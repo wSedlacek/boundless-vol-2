@@ -13,7 +13,7 @@ Shared vocabulary across `pokemon-unwritten`. Cross-surface rules belong in [NDS
 | Unwritten | 3DS-exclusive trilogy campaign (`compat/unwritten/`, `data/unwritten/`) layered on the Boundless compat package. It has its own title ID and save folder. See [docs/unwritten](../unwritten/README.md). |
 | Act I, II, III, Kanto, Sinnoh (Unwritten) | The Black story with Hilbert, the Black 2 Unova story with Rosa, Johto with both teams, plus postgame Kanto and Sinnoh. |
 | Clean Black | Unmodified retail *Pokémon Black (USA, Europe).nds*. Supplies the Hilbert/Hilda assets and Unwritten's Act I (`BW1` in code). Never committed. |
-| `AL[4]`, `AL[6]`, `AL[7]`, `AL[8]` | Boundless extra ARM9 overlay/table payloads (`AL[4]` trainer/TM tables, `AL[6]` ability/item tables, `AL[7]` NDS ARM9 C payload — **not executed by 3DS**, `AL[8]` extended save/data tables). |
+| ARM9 autoload sections | Startup-loaded code and data. The [memory map](../nds/ARCHITECTURE.md#1-arm9-memory-ownership) lists their owners and lifetime. |
 | Handoff contract | `build/handoff.json` emitted by `tools/nds/emit_handoff.py`; records verified clean NDS ROM hashes, executable diffs, and xdelta chains for 3DS CIA packaging. |
 | Local extension | Untracked, private build overlay under gitignored `patches/local/`. Never committed and never allowed in public releases. |
 
@@ -36,7 +36,7 @@ Some stored keys predate these names and keep their spelling: `species_id`, `rom
 | Term | Meaning |
 | --- | --- |
 | Resident build | The sole canonical 3DS runtime (`--stage resident`): runs the full C port natively on ARM11 with threaded rendering, widescreen, stereoscopic 3D, and streaming audio. |
-| Compat package | `compat/boundless-b2/`: Boundless-specific native 3DS C implementations (`src/`) and patch stack (`patches/`) layered on top of `patches/port/` and `patches/pokebw2/`. It serves Vol. I and II. `compat/unwritten/` extends it for Unwritten. |
+| Compat package | `compat/boundless-b2/`: Boundless-specific native 3DS C implementations (`src/`) and patch stack (`patches/`) layered on top of `patches/port/` and `patches/pokebw2/`. It serves Vol. I and Unwritten. `compat/unwritten/` extends it for Unwritten. |
 | `.pak` (`black2-nitrofs-1.pak`) | ID-indexed NitroFS archive packed from the NDS ROM into the 3DS CIA's RomFS (`builder/pack.py`). Unwritten's holds the Unwritten base ROM plus the Black data Act I needs (`tools/unwritten/build_unwritten_pak.py`). |
 | `texcache.bin` | Precomputed 2× xBRZ sprite/texture cache staged into the 3DS CIA RomFS. |
 | `settings.bin` | CRC32-verified 3DS port options file on SDMC (`/3ds/pokebw-3ds/boundless-b2/settings.bin`), cataloged by `tools/port/settings_registry.py`. |
