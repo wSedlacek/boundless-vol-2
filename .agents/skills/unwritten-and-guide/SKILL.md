@@ -55,7 +55,7 @@ make 3ds-unwritten
 
 ## 2. Interactive Strategy Guide & Patcher PWA (`web/`)
 
-The Svelte 5 + Vite + Bun offline PWA lives in `web/`. Only a verified `make release-pages` bundle merged to `main` deploys the guide and browser patches to GitHub Pages together. See the [release procedure](../../../docs/operations/00_development.md#publish-the-guide-and-browser-patches-together).
+The Svelte 5 + Vite + Bun offline PWA lives in `web/`. Publishing a GitHub Release triggers CI to verify and deploy the guide and browser patches together. See the [release procedure](../../../docs/operations/00_development.md#publish-the-guide-and-browser-patches-together).
 
 ```sh
 # Rebuild ROM-derived assets (data/guide/guide_assets.zip + rom_ani.bin) & build PWA
@@ -82,7 +82,7 @@ make test-web
 Public website deltas ALWAYS build public NDS + New 3DS CIA artifacts (refusing and stripping `LOCAL_3D_BGS=1` and all local extensions):
 
 ```sh
-# Rebuild Vol. I and II NDS and CIA patches. Unwritten needs clean Black and stays local.
+# Rebuild Vol. I NDS and CIA patches. Unwritten needs clean Black and stays local.
 make release-web BASE_URL=https://your-cdn.example.com
 
 # Local browser preview (cleanly replaces chunks in gitignored web/public/patcher/releases/)

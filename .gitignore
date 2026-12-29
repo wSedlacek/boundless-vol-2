@@ -98,7 +98,7 @@ web/public/ui/
 web/public/chunks/
 web/public/data/
 web/public/icons/
-web/public/patcher/releases/
+web/public/patcher/
 
 # Local translation inventory and unapproved provider output
 web/i18n/work/

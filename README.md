@@ -122,9 +122,11 @@ make test-web         # Strategy Guide typecheck, lint, unit tests, and build
 
 # 8. Clean public release & website delta replace (always base battle backgrounds)
 make release
-make release-pages  # from a clean commit, prepare guide + browser patches for Pages
+make release-pages  # prepare a local candidate from clean main
 PYTHONPATH=. .venv/bin/python3 tools/unwritten/generate_base_docs.py
 ```
+
+Follow the [release procedure](docs/operations/00_development.md#publish-the-guide-and-browser-patches-together) to publish a GitHub Release with merged PR notes and trigger Pages.
 
 ---
 

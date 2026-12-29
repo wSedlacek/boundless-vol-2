@@ -3,7 +3,7 @@
 This repository distributes original source code, build and test tooling,
 native 3DS patch stacks, documentation, tracked community patches listed in
 [patches/nds/manifest.json](patches/nds/manifest.json), pre-exported Strategy
-Guide assets, and browser VCDIFF patch chunks. It must **not** contain complete
+Guide assets, and browser VCDIFF patch chunks via GitHub Releases. It must **not** contain complete
 Nintendo DS or Nintendo 3DS ROM images, CIA/3DS packages, extracted ROM
 binaries, `.pak` or `.narc` dumps, save files, executables, private extensions
 (`patches/local/`), or credentials.
@@ -14,7 +14,7 @@ binaries, `.pak` or `.narc` dumps, save files, executables, private extensions
   [patches/nds/manifest.json](patches/nds/manifest.json), and 3DS upstreams are
   pinned in [upstream.lock](upstream.lock).
 - Browser patcher releases record SHA-256 digests in
-  [web/public/patcher/manifest.json](web/public/patcher/manifest.json); the
+  [the published manifest](https://unwritten.pokebw.dev/patcher/manifest.json). The
   browser patcher verifies input and output hashes locally.
 - If a downloaded patch or artifact fails checksum verification, delete it and
   download it again from the official repository or release page.

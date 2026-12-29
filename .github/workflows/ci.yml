@@ -7,13 +7,14 @@ on:
     branches: [main]
   merge_group:
   workflow_dispatch:
+  release:
+    types: [published]
 
 permissions:
   contents: read
 
-# Each push to main gets its own group. A later push must not cancel a release that is about to deploy.
 concurrency:
-  group: ci-${{ github.event.pull_request.number || github.sha }}
+  group: ci-${{ github.event_name }}-${{ github.event.release.id || github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 
 jobs:
@@ -81,15 +82,16 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - &checkout-without-deltas
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /*
-            !/patches/nds/upstream/*.xdelta
-            !/web/public/patcher/standard/*.bin
+      - *checkout
+      - &release-assets
+        name: Restore verified patcher from the published release
+        if: github.event_name == 'release' && startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern patcher.zip --dir build/release
+          python3 tools/pages_release.py restore
       - uses: ./.github/actions/setup-proto
       - *prepare
 
@@ -128,10 +130,9 @@ jobs:
     name: Guide builds and browser audits
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    outputs:
-      deploy: ${{ steps.pages.outputs.deploy }}
     steps:
       - *checkout
+      - *release-assets
       - uses: ./.github/actions/setup-proto
       - *prepare
 
@@ -172,22 +173,12 @@ jobs:
         working-directory: web
         run: bun run audit:navigation
 
-      - name: Verify locally built Pages release
-        id: pages
-        run: |
-          if git diff --quiet HEAD^ HEAD -- .github/pages-release.json; then
-            echo "No new local release. Skipping Pages."
-            exit 0
-          fi
-          git diff HEAD^ HEAD --name-only -- web/public/patcher/manifest.json | grep -q . || {
-            echo "::error::Rebuild the patch manifest with make release-pages"
-            exit 1
-          }
-          python3 tools/pages_release.py
-          echo "deploy=true" >> "$GITHUB_OUTPUT"
+      - name: Verify the deployed patch bytes
+        if: github.event_name == 'release' && startsWith(github.ref, 'refs/tags/v')
+        run: python3 tools/pages_release.py
 
       - name: Upload Pages artifact
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.pages.outputs.deploy == 'true'
+        if: github.event_name == 'release' && startsWith(github.ref, 'refs/tags/v')
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: web/dist
@@ -218,7 +209,7 @@ jobs:
           if [[ -n "$BASE" ]] && git rev-parse --verify --quiet "$BASE^{commit}" >/dev/null; then
             if git diff --quiet --no-renames "$BASE" HEAD -- . \
                 ':!web/' ':!docs/' ':!data/guide/' ':!research/' ':!tools/guide/' \
-                ':!.agents/' ':!*.md' ':!.github/pages-release.json'; then
+                ':!.agents/' ':!*.md'; then
               build=false
             fi
           fi
@@ -230,7 +221,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - *checkout-without-deltas
+      - *checkout
       - uses: ./.github/actions/setup-proto
 
       - name: Install Python test dependencies
@@ -266,7 +257,7 @@ jobs:
       matrix:
         target: [3ds-elf, 3ds-debug, 3ds-unwritten-elf, 3ds-unwritten-debug, resident]
     steps:
-      - *checkout-without-deltas
+      - *checkout
 
       - name: Trust the checkout inside the container
         run: git config --global --add safe.directory '*'
@@ -314,10 +305,9 @@ jobs:
     needs: [checks, tests, browser, quality-3ds]
     # Spelled out because the implicit success() also counts skipped 3DS builds as failures.
     if: >-
-      !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      !cancelled() && github.event_name == 'release' && startsWith(github.ref, 'refs/tags/v') &&
       needs.checks.result == 'success' && needs.tests.result == 'success' &&
-      needs.browser.result == 'success' && needs.quality-3ds.result == 'success' &&
-      needs.browser.outputs.deploy == 'true'
+      needs.browser.result == 'success' && needs.quality-3ds.result == 'success'
     permissions:
       contents: read
       pages: write
