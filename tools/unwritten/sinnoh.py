@@ -1176,16 +1176,6 @@ def _apply_unwritten_sinnoh_encounters(data: dict, wild_tables: list[bytes]) -> 
     return len(patched_eids)
 
 
-def _load_unwritten_sinnoh_special_pools(default_honey, default_garden):
-    spec_path = Path(__file__).resolve().parents[2] / "data" / "unwritten" / "sinnoh_encounters.json"
-    if not spec_path.is_file():
-        return default_honey, default_garden
-    doc = json.loads(spec_path.read_text(encoding="utf-8"))
-    h = tuple(int(r["species"]) for r in doc.get("honey_trees", []))
-    g = tuple(int(r["species"]) for r in doc.get("trophy_garden", []))
-    return (h if len(h) == 18 else default_honey), (g if len(g) == 16 else default_garden)
-
-
 def add_sinnoh(rom, archive_path=OUTPUT):
     def extend(path, additions):
         files = pak.load_narc(rom, path)
@@ -1225,9 +1215,9 @@ def add_sinnoh(rom, archive_path=OUTPUT):
             platinum=True,
         )
         rom.files[sdat_fid] = merged_sdat
+        # Habitat pages must use the same pools as the Honey Tree and Trophy Garden scripts.
         honey = struct.unpack("<18I", archive.read("wild/honey.bin"))
         garden = struct.unpack("<16I", archive.read("wild/garden.bin"))
-        honey, garden = _load_unwritten_sinnoh_special_pools(honey, garden)
         install_weather(
             rom,
             data["zones"],

@@ -203,7 +203,7 @@ index 79a4650b18..5aecce1e06 100644
          return TRUE;
      }
 diff --git a/src/app/pokemon_select/pokemon_select.c b/src/app/pokemon_select/pokemon_select.c
-index 1933318dc4..e11661b6e2 100644
+index 1933318dc4..3ba4d7f96e 100644
 --- a/src/app/pokemon_select/pokemon_select.c
 +++ b/src/app/pokemon_select/pokemon_select.c
 @@ -1,5 +1,6 @@
@@ -305,17 +305,22 @@ index 1933318dc4..e11661b6e2 100644
      work->objCount = POKEMON_SELECT_OBJ_COUNT;
      work->objs = PokemonSelectObj_AllocAll(work->heapId, work->objCount);
      idx = 0;
-@@ -625,7 +688,9 @@ static void PokemonSelect3D_Load(PokemonSelectWork *work) {
+@@ -623,10 +686,12 @@ static void PokemonSelect3D_Load(PokemonSelectWork *work) {
+         obj = &work->objs[idx];
+         obj->actor = first + i;
          obj->draw = TRUE;
-         // The balls are hidden until the box opens. The casts give the original's signed compares
+-        // The balls are hidden until the box opens. The casts give the original's signed compares
++        // The Gift Box lid starts opening during fade-in, before the main intro step.
          if ((s32)i >= POKEMON_SELECT_OBJ_BALL_1 && (s32)i <= POKEMON_SELECT_OBJ_BALL_3) {
 -            obj->status.translation = sPokemonSelectBallPositions[i - POKEMON_SELECT_OBJ_BALL_1];
+-            obj->draw = FALSE;
 +            const VecFx32 *ballPos =
 +                unwritten_is_bw1_era() ? sUnwrittenBw1PokemonSelectBallPositions : sPokemonSelectBallPositions;
 +            obj->status.translation = ballPos[i - POKEMON_SELECT_OBJ_BALL_1];
-             obj->draw = FALSE;
++            obj->draw = unwritten_is_bw1_era();
          }
          idx++;
+     }
 @@ -635,12 +700,20 @@ static void PokemonSelect3D_Load(PokemonSelectWork *work) {
      for (i = 0; i < count; i++) {
          GFL_G3DActorBindAnim(actor, i);
@@ -401,13 +406,13 @@ index 1933318dc4..e11661b6e2 100644
 -    case POKEMON_SELECT_MAIN_STEP_INTRO:
 +    case POKEMON_SELECT_MAIN_STEP_INTRO: {
 +        const u16 revealFrame = unwritten_is_bw1_era() ? 40u : POKEMON_SELECT_INTRO_REVEAL_FRAME;
-+        const u16 ballsFrame = unwritten_is_bw1_era() ? 0u : POKEMON_SELECT_INTRO_BALLS_FRAME; // in the Gift Box from the start
++        const u16 ballsFrame = POKEMON_SELECT_INTRO_BALLS_FRAME;
 +        const u16 seFrame = unwritten_is_bw1_era() ? 56u : POKEMON_SELECT_INTRO_SE_FRAME;
 +        const u16 introFrames = PokemonSelect_GetIntroFrames();
          PokemonSelect3D_UpdateIntro(work);
 -        if (work->introFrame == POKEMON_SELECT_INTRO_REVEAL_FRAME) {
 +        if (work->introFrame == revealFrame ||
-+            (unwritten_is_bw1_era() && work->introFrame > revealFrame && !work->objs[1].draw)) {
++            (unwritten_is_bw1_era() && work->introFrame > revealFrame && work->frame == 0)) {
              GFL_SoundSEPlay(SEQ_SE_SW_BELLBOX_01);
              GFL_SoundSEPlay(SEQ_SE_SW_BELLBOX_02);
              GFL_FadeSet(FADE_ENGINE_B_BLACK, 16, 0, 2);
