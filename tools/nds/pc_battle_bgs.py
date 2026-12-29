@@ -4,7 +4,7 @@ Appends directly after Base BB2's 22 native bgIDs (0..21):
   - a/0/1/1: 593 -> 608 files (+15 BMD0/BCA0 models)
   - a/1/5/1[0]: 22 -> 28 bgIDs (22..27)
   - a/1/5/1[1]: 48 -> 54 modelSets (48..53)
-  - a/1/5/1[2]: 36 -> 41 pedestalSets (36..40, 2-byte aligned to 4-byte boundary for Vol. III)
+  - a/1/5/1[2]: 36 -> 41 pedestalSets (36..40, 2-byte aligned to 4-byte boundary for Pokémon Unwritten)
 """
 from __future__ import annotations
 
@@ -156,7 +156,7 @@ def apply_pc_battle_bgs(rom_bb: ndspy.rom.NintendoDSRom, pc_dir: Path = PC_BG_DI
     ps_roxie = _clone_pedestalset(3, {0: f_pd, 1: f_pd})
     assert _clone_bg(9, {9: ms_roxie}, {2: ps_roxie, 3: ps_roxie}) == 27
 
-    # Keep pedestalSet table 4-byte aligned (41*66 = 2706 -> +2 pad bytes = 2708) for Vol. III.
+    # Keep pedestalSet table 4-byte aligned (41*66 = 2706 -> +2 pad bytes = 2708) for Pokémon Unwritten.
     if len(f2) % 4:
         f2.extend(bytes(-len(f2) % 4))
 

@@ -67,7 +67,7 @@ Before shipping any cutscene or zone music edit:
    .venv/bin/python3 -c '
    import ndspy.rom, ndspy.narc
    from tools import workspace
-   from tools.vol3 import build_unwritten_pak as pak
+   from tools.unwritten import build_unwritten_pak as pak
    rom = ndspy.rom.NintendoDSRom.fromFile(str(workspace.find_boundless_black2()))
    seqs = pak._read_sdat_symb_list(rom.files[rom.filenames.idOf("swan_sound_data.sdat")], 0)
    zdata = ndspy.narc.NARC(rom.files[rom.filenames.idOf("a/0/1/2")]).files[0]

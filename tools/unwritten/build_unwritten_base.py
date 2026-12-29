@@ -422,7 +422,7 @@ def build_unwritten_base(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: s
     n002.files[396] = patch_gen5_dialogue_table(bytes(n002.files[396]), {
         312: "Eelevate, huh... Pokémon with this Ability float, so they are immune to most Ground-type moves. What's more... When it knocks out a Pokémon, its highest stat goes up.",
     })
-    n002.files[54] = patch_intro_text(bytes(n002.files[54]), 'II')
+    n002.files[54] = patch_intro_text(bytes(n002.files[54]), unwritten=True)
     n002.files[375] = patch_gen5_text_table(bytes(n002.files[375]), ABILITY_DESCRIPTIONS)
     from tools.unwritten.gym_fields import battle_start_message_overrides
     gf_msgs = battle_start_message_overrides()
