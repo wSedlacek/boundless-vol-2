@@ -2,7 +2,7 @@
 """Ingest vanilla mainline Pokémon base games into research/romhack_analysis.sqlite
 with category = 'vanilla_base', and emit research/snapshots/vanilla_base_baseline.json
 mapping every species/form and move to its true canonical vanilla baseline:
-  - Gen 1–5 species & moves -> Vanilla Pokémon Black 2 (extracted directly from ~/ROMS/Pokémon/NDS/Pokémon Black 2)
+  - Gen 1–5 species & moves -> Vanilla Pokémon Black 2
   - Gen 6 species & Gen 6 Megas -> Vanilla X / Y / ORAS (PokeAPI official Gen 6 data)
   - Gen 7 species & Alolan forms -> Vanilla Sun / Moon / USUM (PokeAPI official Gen 7 data)
   - Gen 8 species & Galarian/Hisuian forms -> Vanilla Sword / Shield / Legends: Arceus (PokeAPI official Gen 8 data)
@@ -24,6 +24,7 @@ import ndspy.narc
 import ndspy.rom
 
 from research.scripts.extract_pokedex_entries import find_rom_file
+from tools.workspace import find_vanilla_black2
 from research.scripts.ingest_nds_roms import (
     BATTLE_FORMATS,
     ENC_SLOTS,
@@ -63,8 +64,8 @@ def upsert_hack(con: sqlite3.Connection, row: dict) -> int:
 
 def ingest_vanilla_black_2(con: sqlite3.Connection) -> tuple[dict, dict]:
     """Full direct NDS ROM extraction of Vanilla Pokémon Black 2 (USA, Europe)."""
-    rom_path = find_rom_file('NDS', 'Pokémon Black 2 (USA, Europe).nds')
-    assert rom_path and rom_path.is_file(), 'Missing Vanilla Black 2 NDS ROM in ~/ROMS/Pokémon/NDS/'
+    rom_path = find_vanilla_black2()
+    assert rom_path and rom_path.is_file(), 'Missing clean Black 2 ROM (set BLACK2_ROM or place in roms/)'
     print(f'=== Ingesting Vanilla Pokémon Black 2 directly from {rom_path.name} ===')
     rom = ndspy.rom.NintendoDSRom.fromFile(str(rom_path))
 

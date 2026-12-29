@@ -87,6 +87,8 @@ Yellow/Crystal/Emerald Legacy and Run & Bun need local source caches not present
 
 ## Rebuilding & Running Analyses
 
+Keep ROMs in the ignored `roms/` directory or set `BW2_ROM_DIR` to an external library. Vanilla ROM lookup supports both flat directories and platform folders (`GB`, `GBC`, `GBA`, `NDS`).
+
 ```bash
 # 1. Initialize schema (14 tables, 3 views)
 PYTHONPATH=. python3 research/scripts/init_db.py

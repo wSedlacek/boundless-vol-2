@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { required } from '../src/lib/required';
 import { describe, expect, test } from 'bun:test';
 import fs from 'node:fs';
+import { casteliaSavePath } from './save-fixture';
 import {
   BB2_BLOCKS,
   BB2_RAW_SAVE_SIZE,
@@ -206,11 +207,9 @@ describe('Boundless Black 2 1 MiB Living Dex Organizer', () => {
     expect(validateBb2Copy(exported, 0).valid).toBe(true);
   });
 
-  const realSavePath = '/Users/wsedlacek/Code/pokebw-3ds/build/save-collection/boundless-castelia-gym.sav';
-
-  if (fs.existsSync(realSavePath)) {
+  if (fs.existsSync(casteliaSavePath)) {
     test('round-trips a real 1 MiB Boundless Black 2 save with 90/90 CRC16 validity', () => {
-      const realBytes = new Uint8Array(fs.readFileSync(realSavePath));
+      const realBytes = new Uint8Array(fs.readFileSync(casteliaSavePath));
       const det = detectActiveBb2Copy(realBytes);
 
       expect(validateBb2Copy(realBytes, det.base).blocksOk).toBe(90);

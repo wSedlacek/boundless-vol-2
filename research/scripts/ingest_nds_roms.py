@@ -12,8 +12,9 @@ import ndspy.rom
 import ndspy.narc
 
 from research.scripts.init_db import init_db, DEFAULT_DB_PATH
+from tools.workspace import find_vanilla_white2
 
-VANILLA_W2_PATH = os.path.expanduser('~/ROMS/Pokémon/NDS/Pokémon White 2 (USA, Europe).nds')
+VANILLA_W2_PATH = str(path) if (path := find_vanilla_white2()) else None
 BB2_ENH_PATH = 'roms/boundless_black2_vol1.nds'
 BB2_BASE_PATH = 'roms/boundless_black2.nds'
 CW2_PATH = 'roms/cascade_white.nds'
@@ -432,7 +433,7 @@ def ingest_rom(conn: sqlite3.Connection, slug: str, meta: dict, rom_path: str,
 
 def main():
     conn = init_db(DEFAULT_DB_PATH, reset=False)
-    r_w2 = ndspy.rom.NintendoDSRom.fromFile(VANILLA_W2_PATH) if os.path.exists(VANILLA_W2_PATH) else None
+    r_w2 = ndspy.rom.NintendoDSRom.fromFile(VANILLA_W2_PATH) if VANILLA_W2_PATH else None
 
     bb2_rom = BB2_ENH_PATH if os.path.exists(BB2_ENH_PATH) else BB2_BASE_PATH
     ingest_rom(

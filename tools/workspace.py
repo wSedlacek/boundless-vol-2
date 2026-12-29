@@ -307,6 +307,13 @@ def resolve_shared_dir(
     return local
 
 
+def rom_directories(platform: str) -> list[Path]:
+    roots = [base / "roms" for base in search_roots()]
+    if library := os.environ.get("BW2_ROM_DIR"):
+        roots.append(Path(library).expanduser())
+    return [directory for root in roots for directory in (root, root / platform)]
+
+
 def _find_vanilla_rom(
     explicit: str | Path | None,
     env_key: str,
@@ -317,15 +324,7 @@ def _find_vanilla_rom(
         candidates.append(Path(explicit).expanduser())
     if os.environ.get(env_key):
         candidates.append(Path(os.environ[env_key]).expanduser())
-    for base in search_roots():
-        for fn in filenames:
-            candidates.append(base / "roms" / fn)
-    for rom_dir in (
-        Path.home() / "ROMS" / "Pokémon" / "NDS",
-        Path.home() / "ROMS" / "Poke\u0301mon" / "NDS",
-        Path.home() / "ROMS" / "NDS",
-        Path.home() / "ROMS",
-    ):
+    for rom_dir in rom_directories("NDS"):
         for fn in filenames:
             candidates.append(rom_dir / fn)
 
