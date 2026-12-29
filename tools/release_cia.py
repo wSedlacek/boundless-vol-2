@@ -605,7 +605,7 @@ def build_unwritten_delta(bb2_rom: Path, clean_env: dict[str, str], args: argpar
     verify_embedded_file(cia, pak)
     verify_staged_backgrounds(stage)
     pack = json.loads((pak.parent / "unwritten_pak_manifest.json").read_bytes())
-    if Path(pack["base_rom"]).resolve() != (ROOT / "build/nds/unwritten_base.nds").resolve():
+    if Path(pack["unwritten_base_rom"]).resolve() != (ROOT / "build/nds/unwritten_base.nds").resolve():
         raise RuntimeError("Unwritten did not use the release Unwritten base ROM")
     # The dual-era patch needs both games. Keep it and its composite source out of the public bundle.
     with tempfile.TemporaryDirectory(dir=private) as tmp:
