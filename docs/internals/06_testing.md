@@ -73,7 +73,7 @@ python3 tools/testbed.py adhoc --platform 3ds --target unwritten-debug --hidden 
 
 Unwritten imports Sinnoh battle scenery from the supplied Reforged ROM. Check the mine in `roark.sav`, the garden in `gardenia.sav`, and the forest in `forest-pair.sav`. The default accelerated clock advances a game hour every 150 seconds. Compare `trainer.sav` with `--clock 2026-06-01-12-30`, `--clock 2026-06-01-12-44` and `--clock 2026-06-01-12-53` for day, evening and night. Scene assignments come from `tools/unwritten/sinnoh_backgrounds.py`. They use the Reforged models, animation files and platforms with an Unwritten mapping of locations and times.
 
-For a local build with the private Unova backgrounds, use `make 3ds-unwritten 3ds-unwritten-debug LOCAL_3D_BGS=1`. The Sinnoh helper only generates test saves.
+The Sinnoh helper only generates test saves.
 
 Check that the room stays framed as the player approaches the TV and that walking south returns to Twinleaf. For conversation tests, use `talk.sav` with `--keys 'wait:90,shot:before,A:8,wait:115,shot:opening,wait:80,shot:first,A:8,wait:120,shot:continuation,wait:120,shot:second,wait:100,shot:complete,B:8,wait:75,DOWN:35,wait:60,shot:walk'`. Use `twinleaf.sav` for the north exit to Route 201.
 

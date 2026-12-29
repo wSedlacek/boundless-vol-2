@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import struct
 
-from prepare_project import PATCHES, PROJECT_FILES, ROOT, load_compat_manifest, resolve_local_3d_bgs
+from prepare_project import PATCHES, PROJECT_FILES, ROOT, load_compat_manifest
 from tools.workspace import sha256_file
 
 FORBIDDEN_RELEASE_SYMBOL_PREFIXES = (
@@ -60,7 +60,8 @@ def verify_resident_build(report_path, game='black2', compat=None):
             raise ValueError(f'build inputs changed: {key}; rebuild resident')
     if compat is not None:
         compat_spec = load_compat_manifest(compat)
-        local_3d_src = resolve_local_3d_bgs(compat, local_3d_bgs=bool(report.get('local_3d_bgs')))
+        if report.get('local_3d_bgs'):
+            raise ValueError('Unsupported local overlay; rebuild resident')
         if report.get('compat_manifest_sha256') != sha256_file(ROOT / compat_spec['manifest_path']):
             raise ValueError('compat manifest changed; rebuild resident')
         recorded_patches = report.get('compat_patch_sha256', {})
@@ -71,13 +72,8 @@ def verify_resident_build(report_path, game='black2', compat=None):
         recorded_files = report.get('compat_files_sha256', {})
         if set(recorded_files) != set(compat_spec['files']):
             raise ValueError('compat build inputs changed: compat_files_sha256; rebuild resident')
-        for p, dest in compat_spec['files'].items():
-            src_path = (
-                local_3d_src
-                if (local_3d_src is not None and dest == 'port/game/src/bb2_battle_ext.c')
-                else (ROOT / p)
-            )
-            if recorded_files[p] != sha256_file(src_path):
+        for p in compat_spec['files']:
+            if recorded_files[p] != sha256_file(ROOT / p):
                 raise ValueError('compat build inputs changed: compat_files_sha256; rebuild resident')
     if report.get('forbidden_debug_symbols') or report.get('forbidden_debug_strings'):
         raise ValueError(

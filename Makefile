@@ -24,27 +24,17 @@ BLACK2_ROM ?= $(shell $(PYTHON) tools/workspace.py black2)
 BB2_ROM    ?= $(shell $(PYTHON) tools/workspace.py boundless-black2)
 BB2_PATCH  := patches/nds/upstream/boundless-black-2-v1.1.0.xdelta
 
-# LOCAL_3D_BGS=1: local builds with the untracked patches/local/ 3D battle backgrounds.
-LOCAL_3D_BGS ?= 0
-ifeq ($(LOCAL_3D_BGS),1)
-LOCAL_BG_DIR := $(if $(wildcard patches/local/battle_bg_3d_nds.py),patches/local,$(MAIN_REPO)/patches/local)
-rom payload verify unwritten-base verify-unwritten-base: export BOUNDLESS_LOCAL_EXTENSION := patches/local/battle_bg_3d_nds.py
-ROM_3D := _3d
-CIA_3D := -3d
-endif
-VOL1_ROM := build/nds/bb2_vol1$(ROM_3D).nds
-UNWRITTEN_BASE_ROM := build/nds/unwritten_base$(ROM_3D).nds
+VOL1_ROM := build/nds/bb2_vol1.nds
+UNWRITTEN_BASE_ROM := build/nds/unwritten_base.nds
 
-CIA_OUT := build/cia-variants/boundless-b2$(CIA_3D)/bb2_vol1$(ROM_3D).cia
+CIA_OUT := build/cia-variants/boundless-b2/bb2_vol1.cia
 export SINNOH_ROM
-UNWRITTEN_CIA := build/cia-variants/unwritten/unwritten$(ROM_3D).cia
+UNWRITTEN_CIA := build/cia-variants/unwritten/unwritten.cia
 NSA_HOST ?= 10.0.0.46:8080
 
-BG_FLAG    := $(if $(CIA_3D),--local-3d-bgs)
 BUILD_ELF  := $(PYTHON) tools/port/build_sdk.py $(if $(CLEAN),--clean)
 BRIDGE     := $(PYTHON) tools/port/boundless_bridge.py
-BRIDGE_FLAGS = $(BG_FLAG)
-BRIDGE_SYNC  = $(BRIDGE) sync --rebuild-elf $(if $(CLEAN),--clean-elf) $(BRIDGE_FLAGS) $(SYNC_FLAGS)
+BRIDGE_SYNC  = $(BRIDGE) sync --rebuild-elf $(if $(CLEAN),--clean-elf) $(SYNC_FLAGS)
 NSA_INSTALL := $(PYTHON) .agents/skills/install-to-3ds/scripts/nsa_tool.py install
 UNITTEST   := $(PYTHON) tools/run_tests.py
 
@@ -56,7 +46,20 @@ include nds/Makefile
 .PHONY: help
 help:
 	@awk -F':.*## ' '/^##@/ {printf "\n%s\n", substr($$0, 5)} /^[a-z0-9-]+:.*## / {printf "  %-20s %s\n", $$1, $$2}' Makefile
-	@printf "\n%s\n" "Options: LOCAL_3D_BGS=1 | CLEAN=1 (fresh 3DS workspace) | NSA_HOST=ip:port"
+
+.PHONY: build
+build: ## Choose GAME=vol1|unwritten and FORMAT=nds|cia
+ifeq ($(GAME)-$(FORMAT),vol1-nds)
+build: nds
+else ifeq ($(GAME)-$(FORMAT),vol1-cia)
+build: 3ds
+else ifeq ($(GAME)-$(FORMAT),unwritten-cia)
+build: 3ds-unwritten
+else ifeq ($(GAME)-$(FORMAT),unwritten-nds)
+	@echo "Unwritten requires New 3DS. Use FORMAT=cia." >&2; exit 1
+else
+	@echo "Use make build GAME=vol1|unwritten FORMAT=nds|cia" >&2; exit 1
+endif
 
 ##@ Setup & health
 .PHONY: doctor setup bootstrap base-roms cia-tools import-check check-port-patches check-patches update-upstream clean
@@ -100,7 +103,7 @@ clean: ## Delete build/
 
 ##@ NDS
 .PHONY: nds rom unwritten-base verify verify-unwritten-base handoff release xdelta vol1-xdelta vol1-from-black2-xdelta
-nds: rom verify $(if $(CIA_3D),,handoff) ## Build and verify Vol. I
+nds: rom verify handoff ## Build and verify Vol. I
 
 rom: payload ## Build Vol. I
 	@test -n "$(BB2_ROM)" || { echo "ERROR: roms/boundless_black2.nds not found. Run 'make base-roms' first."; exit 1; }
@@ -198,16 +201,16 @@ verify-methodology:
 	$(BRIDGE_SYNC) --build-nds
 
 3ds-elf: ## Build the 3DS ELF only
-	$(BUILD_ELF) --compat boundless-b2 $(BG_FLAG)
+	$(BUILD_ELF) --compat boundless-b2
 
 3ds-debug: ## Build the debug ELF that the testbed needs
-	$(BUILD_ELF) --compat boundless-b2 --debug $(BG_FLAG)
+	$(BUILD_ELF) --compat boundless-b2 --debug
 
 3ds-cia: ## Build the ELF and CIA from the current NDS ROM
 	$(BRIDGE_SYNC)
 
 3ds-status: ## Compare the staged CIA with the NDS ROM
-	$(BRIDGE) status $(BRIDGE_FLAGS)
+	$(BRIDGE) status
 
 install-3ds: 3ds ## Build and install over Wi-Fi (NSA)
 	$(NSA_INSTALL) "$(CIA_OUT)" --host "$(NSA_HOST)"
@@ -216,7 +219,6 @@ VARIANT ?= boundless
 repackage: ## Repackage a staged CIA (VARIANT=boundless|black2|white2|DIR)
 	$(PYTHON) tools/port/build_cia.py --repackage $(VARIANT)
 
-# Unwritten's pak builds on the internal Unwritten base ROM (layered over Vol. I, which picks 3D backgrounds).
 3ds-unwritten: check-reforged rom verify unwritten-base verify-unwritten-base 3ds-unwritten-cia ## Build Unwritten end to end
 
 .PHONY: check-reforged
@@ -224,16 +226,16 @@ check-reforged:
 	@$(PYTHON) tools/workspace.py sinnoh >/dev/null
 
 3ds-unwritten-pak: check-reforged ## Pack the Unwritten base, Black and Platinum Reforged ROMs for Unwritten
-	$(PYTHON) tools/unwritten/build_unwritten_pak.py $(BG_FLAG)
+	$(PYTHON) tools/unwritten/build_unwritten_pak.py
 
 3ds-unwritten-elf: ## Build the Unwritten ELF only
-	$(BUILD_ELF) --compat unwritten $(BG_FLAG)
+	$(BUILD_ELF) --compat unwritten
 
 3ds-unwritten-debug: ## Build the Unwritten debug ELF
-	$(BUILD_ELF) --compat unwritten --debug $(BG_FLAG)
+	$(BUILD_ELF) --compat unwritten --debug
 
 3ds-unwritten-cia: 3ds-unwritten-pak 3ds-unwritten-elf ## Build the Unwritten pak, ELF and CIA
-	$(PYTHON) tools/unwritten/build_unwritten_cia.py $(BG_FLAG)
+	$(PYTHON) tools/unwritten/build_unwritten_cia.py
 
 install-3ds-unwritten: 3ds-unwritten ## Build Unwritten and install over Wi-Fi (NSA)
 	$(NSA_INSTALL) "$(UNWRITTEN_CIA)" --host "$(NSA_HOST)"

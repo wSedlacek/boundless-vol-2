@@ -15,7 +15,7 @@ Shared vocabulary across `pokemon-unwritten`. Cross-surface rules belong in [NDS
 | Clean Black | Unmodified retail *Pokémon Black (USA, Europe).nds*. Supplies the Hilbert/Hilda assets and Unwritten's Act I (`BW1` in code). Never committed. |
 | `AL[4]`, `AL[6]`, `AL[7]`, `AL[8]` | Boundless extra ARM9 overlay/table payloads (`AL[4]` trainer/TM tables, `AL[6]` ability/item tables, `AL[7]` NDS ARM9 C payload — **not executed by 3DS**, `AL[8]` extended save/data tables). |
 | Handoff contract | `build/handoff.json` emitted by `tools/nds/emit_handoff.py`; records verified clean NDS ROM hashes, executable diffs, and xdelta chains for 3DS CIA packaging. |
-| Local extension | Untracked, private build overlay under gitignored `patches/local/` (e.g., `LOCAL_3D_BGS=1`). Never committed and never allowed in public releases. |
+| Local extension | Untracked, private build overlay under gitignored `patches/local/`. Never committed and never allowed in public releases. |
 
 ## Species numbers
 

@@ -17,43 +17,12 @@ import zipfile
 from bootstrap import ROOT
 from import_ezequiel import execute
 from tools.workspace import (
-    find_local_patch_file,
     global_store_dir,
     prune_lru,
     resolve_upstream_dir,
-    search_roots,
     sha256_file,
 )
 
-
-def resolve_local_3d_bgs(compat: str | None, *, local_3d_bgs: bool | None = None) -> Path | None:
-    """Resolve gitignored `patches/local/bb2_battle_bg_3d.c` when explicitly enabled for local 3DS builds."""
-    enabled = (
-        local_3d_bgs if local_3d_bgs is not None
-        else os.environ.get('BOUNDLESS_LOCAL_3D_BGS') == '1'
-    )
-    if not enabled or not compat:
-        return None
-    if compat != 'boundless-b2':
-        spec = load_compat_manifest(compat)
-        if 'boundless-b2' not in spec.get('lineage', ()):
-            return None
-    path = find_local_patch_file('bb2_battle_bg_3d.c')
-    if path is None:
-        raise FileNotFoundError(
-            'LOCAL_3D_BGS=1 requires untracked patches/local/bb2_battle_bg_3d.c'
-        )
-    for base in search_roots(ROOT):
-        if path.is_relative_to((base / 'patches' / 'local').resolve()):
-            res = subprocess.run(
-                ['git', 'ls-files', '--error-unmatch', str(path)],
-                cwd=base,
-                capture_output=True,
-            )
-            if res.returncode == 0:
-                raise ValueError('Refusing to load a tracked patches/local/bb2_battle_bg_3d.c')
-            return path
-    raise ValueError('Local 3D backdrop source must live under ignored patches/local/')
 
 # Current message-ID generation expands JSON-backed text and facility data across res/.
 # Export the complete pinned inputs rather than depending on the older port's ID cache.
@@ -333,7 +302,7 @@ def prepare_upstream(source, *, include_res=True):
     return lock
 
 
-def prepare(source, compat=None, *, include_res=True, local_3d_bgs=False):
+def prepare(source, compat=None, *, include_res=True):
     source = Path(source).resolve()
     compat_spec = load_compat_manifest(compat) if compat else None
     lock = prepare_upstream(source, include_res=include_res)
@@ -344,15 +313,10 @@ def prepare(source, compat=None, *, include_res=True, local_3d_bgs=False):
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROOT / original, target)
     if compat_spec is not None:
-        local_3d_src = resolve_local_3d_bgs(compat, local_3d_bgs=local_3d_bgs)
         for patch in compat_spec['patches']:
             apply_patch(source, ROOT / patch)
         for original, destination in compat_spec['files'].items():
-            src_path = (
-                local_3d_src
-                if (local_3d_src is not None and destination == 'port/game/src/bb2_battle_ext.c')
-                else (ROOT / original)
-            )
+            src_path = ROOT / original
             target = source / destination
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(src_path, target)
@@ -361,24 +325,17 @@ def prepare(source, compat=None, *, include_res=True, local_3d_bgs=False):
     return lock
 
 
-def _overlay_file_map(compat_spec: dict | None, *, local_3d_bgs: bool = False) -> dict[Path, str]:
+def _overlay_file_map(compat_spec: dict | None) -> dict[Path, str]:
     mapping: dict[Path, str] = {ROOT / k: v for k, v in PROJECT_FILES.items()}
     if compat_spec is not None:
-        local_3d_src = resolve_local_3d_bgs(compat_spec.get('id'), local_3d_bgs=local_3d_bgs)
         for orig, dest in compat_spec['files'].items():
-            src_path = (
-                local_3d_src
-                if (local_3d_src is not None and dest == 'port/game/src/bb2_battle_ext.c')
-                else (ROOT / orig)
-            )
+            src_path = ROOT / orig
             mapping[src_path] = dest
     return mapping
 
 
 def _compute_prepare_fingerprints(
     compat_spec: dict | None,
-    *,
-    local_3d_bgs: bool = False,
 ) -> tuple[str, str, dict[str, str]]:
     """Return `(base_fp, files_fp, per_dest_hashes)` for incremental workspace sync."""
     base_h = hashlib.sha256()
@@ -409,7 +366,7 @@ def _compute_prepare_fingerprints(
 
     files_h = hashlib.sha256()
     per_dest: dict[str, str] = {}
-    for src_path, dest in sorted(_overlay_file_map(compat_spec, local_3d_bgs=local_3d_bgs).items(), key=lambda kv: kv[1]):
+    for src_path, dest in sorted(_overlay_file_map(compat_spec).items(), key=lambda kv: kv[1]):
         digest = sha256_file(src_path)
         per_dest[dest] = digest
         files_h.update(dest.encode())
@@ -500,7 +457,6 @@ def sync_prepared_tree(
     compat: str | None = None,
     *,
     clean: bool = False,
-    local_3d_bgs: bool = False,
 ) -> dict:
     """Prepare or incrementally sync a persistent build workspace under `build/`.
 
@@ -512,7 +468,7 @@ def sync_prepared_tree(
         raise ValueError('Persistent build workspace must live beneath build/')
 
     compat_spec = load_compat_manifest(compat) if compat else None
-    base_fp, files_fp, per_dest = _compute_prepare_fingerprints(compat_spec, local_3d_bgs=local_3d_bgs)
+    base_fp, files_fp, per_dest = _compute_prepare_fingerprints(compat_spec)
     state_path = workspace / '.prepared-state.json'
 
     if clean and workspace.exists():
@@ -541,7 +497,7 @@ def sync_prepared_tree(
         and prev_state.get('base_fp') == base_fp
     ):
         changed = 0
-        overlay_map = _overlay_file_map(compat_spec, local_3d_bgs=local_3d_bgs)
+        overlay_map = _overlay_file_map(compat_spec)
         prev_overlay = prev_state.get('overlay_files', {})
         # Remove deleted overlay files
         for old_dest in set(prev_overlay) - set(per_dest):
@@ -564,14 +520,14 @@ def sync_prepared_tree(
     pokebw2_commit = json.loads((ROOT / 'upstream.lock').read_text())['sources']['pokebw2']['commit']
     archive = None
     restored = None
-    if not local_3d_bgs and not clean:
+    if not clean:
         archive = global_store_dir('prepared-sources') / f'{base_fp}-{files_fp}.zip'
         restored = _restore_sources(archive, workspace)
     if restored is not None:
         tracked, changed = restored
         mode = 'cached-sources'
     elif prev_state is None:
-        prepare(workspace, compat=compat, include_res=False, local_3d_bgs=local_3d_bgs)
+        prepare(workspace, compat=compat, include_res=False)
         tracked = sorted(_prepared_files(workspace))
         if archive is not None:
             _cache_sources(workspace, archive, tracked)
@@ -580,7 +536,7 @@ def sync_prepared_tree(
     else:
         with tempfile.TemporaryDirectory(prefix='.stage-sync-', dir=workspace.parent) as tmp:
             stage = Path(tmp)
-            prepare(stage, compat=compat, include_res=False, local_3d_bgs=local_3d_bgs)
+            prepare(stage, compat=compat, include_res=False)
             tracked = sorted(_prepared_files(stage))
             if archive is not None:
                 _cache_sources(stage, archive, tracked)

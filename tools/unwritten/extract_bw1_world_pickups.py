@@ -204,7 +204,7 @@ def project_point(proj: dict | None, gx: float, gz: float, gy: float) -> tuple[f
 
 
 def main() -> int:
-    vol2 = ndspy.rom.NintendoDSRom.fromFile(str(build_unwritten_pak.unwritten_base_rom(local_3d_bgs=False)))
+    vol2 = ndspy.rom.NintendoDSRom.fromFile(str(build_unwritten_pak.unwritten_base_rom()))
     stats = personal_stats(ndspy.narc.NARC(vol2.files[vol2.filenames.idOf("a/0/1/6")]).files)
     route_sets = RouteSets(vol2)
     guest_classes = ndspy.narc.NARC(vol2.getFileByName("a/0/9/1")).files

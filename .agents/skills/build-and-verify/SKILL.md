@@ -34,10 +34,9 @@ make 3ds
 make 3ds-unwritten
 make 3ds-unwritten-cia
 
-# Local-only 3D battle backgrounds (uses untracked patches/local/, never touches tracked files or public handoff.json)
-make nds LOCAL_3D_BGS=1
-make 3ds LOCAL_3D_BGS=1
-make install-3ds LOCAL_3D_BGS=1
+make build GAME=vol1 FORMAT=nds
+make build GAME=vol1 FORMAT=cia
+make build GAME=unwritten FORMAT=cia
 ```
 
 ### Full Release & Website Delta Replace (ALWAYS base battle backgrounds, never local settings)

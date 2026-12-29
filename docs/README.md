@@ -10,7 +10,7 @@
   - [06_testing.md](internals/06_testing.md) — Test keep bar, CI checks, and unified NDS + 3DS testbed (`tools/testbed.py`)
   - [07_scripts-and-targets.md](internals/07_scripts-and-targets.md) — Canonical Make targets and Python tool conventions
 - **[`docs/operations/`](operations/):** Maintainer setup, builds, hardware installs, and release runbooks.
-  - [00_development.md](operations/00_development.md) — First checkout, daily NDS/3DS builds (`LOCAL_3D_BGS=1`), NSA installs, and `make release-web`
+  - [00_development.md](operations/00_development.md) — First checkout, daily NDS/3DS builds, NSA installs, and `make release-web`
 - **[`docs/nds/`](nds/):** Vol. I architecture, hook tables, feature catalog, Enemy Battle AI, and upstream NDS patch update workflow.
   - [ARCHITECTURE.md](nds/ARCHITECTURE.md) — ARM9 autoload memory map, overlay hook table, and NitroFS ownership
   - [FEATURE_CATALOG.md](nds/FEATURE_CATALOG.md) — Complete Vol. I, Vol. II, and companion feature catalog

@@ -19,7 +19,6 @@ sys.path[:0] = [str(ROOT), str(ROOT / "tools" / "port")]
 sys.path.insert(0, str(ROOT / "tools" / "port" / "banner3d"))
 
 import build_cia
-import boundless_bridge
 import home_menu_art
 from builder.pack import write_pak
 from cia_inputs import ROM_SHA1, STOCK_IDENTITIES, inspect_pack
@@ -831,20 +830,29 @@ class CiaRecipeTests(unittest.TestCase):
             self.assertEqual((cxi_dir / "boundless-b2.bnr").read_bytes(), fresh_bnr_bytes)
 
     def test_install_paths_match_current_titles(self):
-        for local in (False, True):
-            key = "vol1-3d" if local else "vol1"
-            stage = boundless_bridge.stage_directory("boundless-b2", key)
-            filename = boundless_bridge.cia_filename_for_variant(key)
-            self.assertEqual(filename, "bb2_" + key.replace("-", "_") + ".cia")
-            unwritten = "unwritten_3d" if local else "unwritten"
-            for target, path in (
-                ("install-3ds", f"{stage}/{filename}"),
-                ("install-3ds-unwritten", f"unwritten/{unwritten}.cia"),
-            ):
-                commands = subprocess.check_output(
-                    ["make", "-n", "-o", target.removeprefix("install-"), target, f"LOCAL_3D_BGS={int(local)}"], cwd=ROOT, text=True,
-                )
-                self.assertIn(f'install "build/cia-variants/{path}"', commands)
+        for target, path in (
+            ("install-3ds", "boundless-b2/bb2_vol1.cia"),
+            ("install-3ds-unwritten", "unwritten/unwritten.cia"),
+        ):
+            commands = subprocess.check_output(
+                ["make", "-n", "-o", target.removeprefix("install-"), target], cwd=ROOT, text=True,
+            )
+            self.assertIn(f'install "build/cia-variants/{path}"', commands)
+
+    def test_build_choices(self):
+        for game, fmt, output in (
+            ("vol1", "nds", "bb2_vol1.nds"),
+            ("vol1", "cia", "boundless_bridge.py sync"),
+            ("unwritten", "cia", "build_unwritten_cia.py"),
+        ):
+            commands = subprocess.check_output(
+                ["make", "-n", "build", f"GAME={game}", f"FORMAT={fmt}"], cwd=ROOT, text=True,
+            )
+            self.assertIn(output, commands)
+            self.assertNotIn("--local-3d-bgs", commands)
+        result = subprocess.run(["make", "build", "GAME=unwritten", "FORMAT=nds"], cwd=ROOT, capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("requires New 3DS", result.stderr)
 
     def test_compat_recipe_and_staged_romfs_version_guards(self):
         # 1. Stale compat-package recipe (1.0.10) is rejected against compat/boundless-b2 (1.1.0)

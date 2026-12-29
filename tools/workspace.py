@@ -430,14 +430,12 @@ def find_libretro_core() -> Path | None:
     return None
 
 
-def unwritten_base_rom(*, local_3d_bgs: bool) -> Path:
-    """Vol. II ROM built on the Vol. I ROM that carries the same 3D battle backgrounds."""
-    rel = "build/nds/unwritten_base_3d.nds" if local_3d_bgs else "build/nds/unwritten_base.nds"
+def unwritten_base_rom() -> Path:
+    rel = "build/nds/unwritten_base.nds"
     for root in search_roots(ROOT):
         if (root / rel).is_file():
             return root / rel
-    make = "make vol2 LOCAL_3D_BGS=1" if local_3d_bgs else "make vol2"
-    raise FileNotFoundError(f"Missing {rel}. Run `{make}` first.")
+    raise FileNotFoundError(f"Missing {rel}. Run `make unwritten-base` first.")
 
 
 def battle_bg_mode(table_narc: bytes) -> str:

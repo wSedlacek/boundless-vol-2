@@ -18,13 +18,6 @@ vpath %.s nds/payload nds/overlays nds/jukebox
 
 -include $(LOCAL_FEATURES_MK)
 
-ifeq ($(LOCAL_3D_BGS),1)
-EXTRA_PAYLOAD_OBJS += $(NDS_BUILD)/battle_bg_3d_nds.o
-$(NDS_BUILD)/battle_bg_3d_nds.o: $(LOCAL_BG_DIR)/battle_bg_3d_nds.c force-payload-link
-	@mkdir -p $(@D)
-	$(NDS_CC) $(NDS_CFLAGS) $(NDS_OPT) -MMD -MP -c $< -o $@
-endif
-
 nds_objs = $(patsubst %,$(NDS_BUILD)/%.o,$(1))
 
 # Link order is part of the ROM layout.

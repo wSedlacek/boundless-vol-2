@@ -126,12 +126,11 @@ def main() -> int:
     parser.add_argument("--pak", type=Path)
     parser.add_argument("--output-dir", type=Path)
     parser.add_argument("--debug", action="store_true")
-    parser.add_argument("--local-3d-bgs", action="store_true")
     parser.add_argument("--stage-only", action="store_true", help="Stage RomFS + recipe without invoking makerom")
     args = parser.parse_args()
 
     public = os.environ.get("PUBLIC_RELEASE") == "1"
-    if public and (not args.pak or not args.output_dir or args.debug or args.local_3d_bgs):
+    if public and (not args.pak or not args.output_dir or args.debug):
         parser.error("Public packaging requires clean release inputs and explicit output paths")
     args.pak = args.pak or ROOT / "build/unwritten" / f"{UNWRITTEN_PAK_BUILD_ID}.pak"
     args.output_dir = args.output_dir or ROOT / "build/cia-variants" / UNWRITTEN_COMPAT_ID
@@ -144,8 +143,6 @@ def main() -> int:
     if not elf_path.is_file():
         raise FileNotFoundError(f"Missing Unwritten ELF: {elf_path} (run `make 3ds-unwritten-elf` first)")
 
-    # Vol. I owns the 3D battle backgrounds; the pak (via Vol. 2) and the ELF must agree on which set.
-    want_mode = "local" if args.local_3d_bgs else "native"
     pak_meta = json.loads((args.pak.parent / "unwritten_pak_manifest.json").read_text(encoding="utf-8"))
     if sha256_file(args.pak) != pak_meta["pak_sha256"]:
         raise ValueError("Unwritten pak does not match its build manifest")
@@ -154,14 +151,11 @@ def main() -> int:
         if "sinnoh" in stats:
             raise ValueError("Public release inputs cannot include local Reforged resources")
     else:
-        if not (stats.get("sinnoh") and stats.get("kanto_region") and stats.get("heartfelt_johto_maps", {}).get("applied")):
+        if not (stats.get("sinnoh", {}).get("battle_resources") and stats.get("kanto_region") and stats.get("heartfelt_johto_maps", {}).get("applied")):
             raise ValueError("Incomplete Unwritten regions. Rebuild with make 3ds-unwritten-pak")
     elf_report = json.loads((elf_path.parent / "report.json").read_text(encoding="utf-8"))
-    if pak_meta.get("battle_bg_mode") != want_mode or bool(elf_report.get("local_3d_bgs")) != args.local_3d_bgs:
-        raise RuntimeError(
-            f"3D battle background mismatch: want {want_mode}, pak has {pak_meta.get('battle_bg_mode')!r}, "
-            f"ELF local_3d_bgs={elf_report.get('local_3d_bgs')!r}. Rebuild with one LOCAL_3D_BGS setting."
-        )
+    if pak_meta.get("battle_bg_mode") != "native" or elf_report.get("local_3d_bgs") is not False:
+        raise RuntimeError("Rebuild Unwritten with make 3ds-unwritten")
     unwritten_base_rom = Path(pak_meta["unwritten_base_rom"])
     bw1_rom = Path(pak_meta["bw1_rom"]) if pak_meta.get("bw1_rom") else None
     if sha1_file(unwritten_base_rom) != pak_meta["base_sha1"]:
@@ -191,7 +185,7 @@ def main() -> int:
         "pak": str(args.pak.resolve()),
         "pak_size_bytes": args.pak.stat().st_size,
         "pak_sha256": pak_meta["pak_sha256"],
-        "battle_bg_mode": want_mode,
+        "battle_bg_mode": "native",
         "romfs_dir": str(romfs_dir),
     }
     if not public:
@@ -203,7 +197,7 @@ def main() -> int:
     # whose banner/icon may predate the current title art.
     build_cia.OUT = cia_dir
     build_cia.HOME_ART = cia_dir / "home-menu-art"
-    cia_stem = "unwritten_3d" if args.local_3d_bgs else "unwritten"
+    cia_stem = "unwritten"
     identity = {
         "game_id": "black2",
         "variant_id": UNWRITTEN_COMPAT_ID,

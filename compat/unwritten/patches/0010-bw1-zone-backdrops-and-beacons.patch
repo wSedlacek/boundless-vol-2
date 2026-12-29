@@ -59,6 +59,18 @@ index 8bae63182c..81a42e7f95 100644
  
      /* Definitive special-zone defaults (OV 168 @ 0x021DF03E..0x021DF066) */
      s32 z = (s32)zoneId - 0xFF;
+diff --git a/port/game/src/bb2_ow_encounters.c b/port/game/src/bb2_ow_encounters.c
+index 24e79943a0..0167d35f04 100644
+--- a/port/game/src/bb2_ow_encounters.c
++++ b/port/game/src/bb2_ow_encounters.c
+@@ -1273,6 +1273,7 @@ GameEvent *bb2_ow_enc_check_for_event(void *work_ctx, GameSystem *gsys, Field *f
+             if (setup != NULL) {
+                 MI_CpuFill8(&status, 0, sizeof(status));
+                 SaveBattleFieldStatus(&status, GSYS_GetGameData(gsys), field);
++                status.regionalBackdrop = TRUE;
+                 BattleSetup_SetWildNormal(setup, GSYS_GetGameData(gsys), foeParty, &status, FALSE, HEAPID_GAME_EVENT);
+                 GFL_HeapFree(foeParty);
+                 if ((interactSlot->battleFlags & BATTLE_SETUP_FLAG_DARK_GRASS) != 0u) {
 diff --git a/port/game/src/bb2_pml.c b/port/game/src/bb2_pml.c
 index 969d375cb1..15b8f202f8 100644
 --- a/port/game/src/bb2_pml.c
@@ -149,6 +161,21 @@ index 036dc7d76c..a67282731f 100644
      switch (style) {
      case BTL_STYLE_DOUBLE:
          if (partnerId) {
+diff --git a/src/field/event/event_battle.c b/src/field/event/event_battle.c
+index 1698e96f4d..8e85056f8b 100644
+--- a/src/field/event/event_battle.c
++++ b/src/field/event/event_battle.c
+@@ -442,6 +442,10 @@ GameEvent *EventCaptureDemo_Create(GameSystem *gsys, Field *field, HeapID heapId
+     SaveBattleFieldStatus(&status, gameData, field);
+     status.terrain = 5;
+     status.bgId = BATTLE_BG_GRASS_SEASONAL;
++    if (status.zoneId == UNWRITTEN_BW1_ZONE_BASE + UNWRITTEN_BW1_RAW_ROUTE_1) {
++        status.standingTerrain = status.terrain;
++        status.regionalBackdrop = TRUE;
++    }
+     BattleSetup_SetCaptureDemo(setup, gameData, party, enemyParty, &status, heapId);
+     GFL_HeapFree(pkm);
+     GFL_HeapFree(enemyParty);
 diff --git a/src/field/map/map_chunk_wb.c b/src/field/map/map_chunk_wb.c
 index 4ff2166ab9..d728ef9557 100644
 --- a/src/field/map/map_chunk_wb.c

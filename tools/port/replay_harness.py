@@ -597,11 +597,8 @@ def ensure_debug_cxi(target: dict) -> Path:
     if compat_id == 'unwritten':
         stage = json.loads((cia_dir / 'unwritten_stage.json').read_text(encoding='utf-8'))
         debug = json.loads((elf.parent / 'report.json').read_text(encoding='utf-8'))
-        mode = 'local' if debug.get('local_3d_bgs') else 'native'
-        if not stage.get('sinnoh') or stage.get('battle_bg_mode') != mode:
-            raise RuntimeError('Restage Pokémon Unwritten with make 3ds-unwritten-cia and the same LOCAL_3D_BGS setting.')
-        if mode == 'local':
-            stem = 'unwritten_3d'
+        if not stage.get('sinnoh') or stage.get('battle_bg_mode') != 'native' or debug.get('local_3d_bgs') is not False:
+            raise RuntimeError('Rebuild with make 3ds-unwritten-cia 3ds-unwritten-debug.')
     rsf = cia_dir / f'{stem}.rsf'
     if compat_id != 'unwritten' and not rsf.is_file():
         rsf_matches = sorted(cia_dir.glob('*.rsf'))
