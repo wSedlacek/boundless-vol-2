@@ -176,6 +176,21 @@ static bool mock_flash_write(uint32_t addr, const void *src, uint32_t len) {
 }
 
 int main(int argc, char **argv) {
+    // Bianca on Route 2, Route 5 trainers and Pinwheel Forest's path.
+    assert(unwritten_trainer_scene(UNWRITTEN_BW1_ZONE_BASE + 319, 1, 0) == 74);
+    assert(unwritten_trainer_scene(UNWRITTEN_BW1_ZONE_BASE + 329, 4, 0) == 71);
+    assert(unwritten_trainer_scene(UNWRITTEN_BW1_ZONE_BASE + 155, 4, 0) == 84);
+    assert(unwritten_trainer_scene(1032, 4, 0) == 74);
+    assert(unwritten_trainer_scene(UNWRITTEN_KANTO_ZONE_BASE + 42, 4, 0) == 84);
+    assert(unwritten_trainer_scene(587, 14, 0) == 80);
+    assert(unwritten_trainer_scene(370, 12, 0) == 108);
+    assert(unwritten_trainer_scene(370, 4, 0) == 0);
+    assert(unwritten_trainer_scene(1053, 0, 0) == 90);
+    assert(unwritten_trainer_scene(374, 8, 0) == 71);
+    assert(unwritten_trainer_scene(331, 11, 0) == 87);
+    assert(unwritten_trainer_scene(346, 0, 3) == 0);
+    assert(unwritten_trainer_scene(6, 4, 0) == 0);
+    assert(unwritten_trainer_scene(489, 4, 0) == 27);
     // The Victory Road caverns use different map numbers in each Unova era.
     assert(unwritten_regional_scene(UNWRITTEN_BW1_ZONE_BASE + 215, 10, 0) == 80);
     assert(unwritten_regional_scene(215, 10, 0) == 0);
