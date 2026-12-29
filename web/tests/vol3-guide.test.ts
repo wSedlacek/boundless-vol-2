@@ -403,13 +403,13 @@ describe('Vol. 3 full collector-edition walkthrough chapters, assets & parity', 
     ]);
     expect(ids.slice(ids.indexOf('v3-a3-10'))).toEqual([
       'v3-a3-10',
+      'v3-sinnoh',
       'boss-shauntal',
       'unova-backtracking',
       'ch-10',
       'v3-ch-9',
       'ch-13',
       'boss-red',
-      'v3-sinnoh',
     ]);
     expect(parseChapter('vol3', 'sinnoh')).toEqual({ edition: 'vol3', anchor: 'v3-sinnoh' });
     expect(SINNOH_GYM_LEADERS).toHaveLength(8);

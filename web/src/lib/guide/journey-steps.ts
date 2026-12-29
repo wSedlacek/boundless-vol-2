@@ -71,7 +71,6 @@ const VOL3_POSTGAME_ORDER: ReadonlyArray<string> = [
   'v3-ch-9',
   'ch-13',
   'boss-red',
-  'v3-sinnoh',
 ];
 
 const VOL3_LEVEL_OVERRIDES: Readonly<Record<string, string>> = {
@@ -154,16 +153,13 @@ export function journeySteps(edition: GuideEdition): ParsedMilestone[] {
       level: 'Cap 14–62',
     };
     const postgameById = new Map(
-      [...baseSteps.filter((step) => isPostgame(step.sec)), ...act1Postgame, sinnohStep].map((step) => [
-        step.sec,
-        step,
-      ]),
+      [...baseSteps.filter((step) => isPostgame(step.sec)), ...act1Postgame].map((step) => [step.sec, step]),
     );
     const unifiedPostgame = VOL3_POSTGAME_ORDER.flatMap((id) => {
       const step = postgameById.get(id);
       return step ? [step] : [];
     });
-    ordered = [...act1Story, ...act2Story, ...act3Story, ...unifiedPostgame];
+    ordered = [...act1Story, ...act2Story, ...act3Story, sinnohStep, ...unifiedPostgame];
   } else {
     ordered = baseSteps;
   }

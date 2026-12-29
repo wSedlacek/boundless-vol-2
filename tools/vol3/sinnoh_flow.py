@@ -1229,14 +1229,13 @@ def verify_centers(data, headers, entities, scripts, matrices, lands):
     from tools.vol3.sinnoh import top_terrain
     from tools.vol3.kanto import BOX_MODE_MOVE_POKEMON, OP_CALL_PC, OP_PARTY_COUNT
     from tools.vol3.story_scripts import (
-        CMP_GE,
-        CMP_LT,
+        CMP_EQ,
         OP_JUMP_IF,
         OP_WORK_CMP_CONST,
         OP_WORK_SET_CONST,
         VOL3_WORK_STORY_ACTION,
     )
-    from tools.vol3.vol3_layout import VOL3_SINNOH_CHAMPION_STAGE
+    from tools.vol3.sinnoh_travel import PC_LOCKED
 
     def header(i):
         return pak.ZONE_STRUCT.unpack_from(
@@ -1285,23 +1284,18 @@ def verify_centers(data, headers, entities, scripts, matrices, lands):
             if struct.unpack_from("<ii", row, 8) == pc_tile
         ]
         access = body[entries[pc - 1] : entries[pc]]
-        targets = []
-        for stage, cond in ((8, CMP_LT), (VOL3_SINNOH_CHAMPION_STAGE, CMP_GE)):
-            gate = struct.pack(
-                "<4HB", OP_WORK_CMP_CONST, OPENING, stage, OP_JUMP_IF, cond
-            )
-            at = access.find(gate)
-            if at < 0:
-                raise ValueError(
-                    f"Missing Sinnoh PC gate at stage {stage} in Center {i}"
-                )
-            rel = at + len(gate)
-            targets.append(rel + 4 + struct.unpack_from("<i", access, rel)[0])
-        unlock, champion = targets
+        gate = struct.pack(
+            "<7HB", OP_WORK_SET_CONST, VOL3_WORK_STORY_ACTION, PC_LOCKED,
+            OP_WORK_CMP_CONST, VOL3_WORK_STORY_ACTION, 0, OP_JUMP_IF, CMP_EQ,
+        )
+        at = access.find(gate)
+        if at < 0:
+            raise ValueError(f"Missing Sinnoh PC reunion check in Center {i}")
+        rel = at + len(gate)
+        unlock = rel + 4 + struct.unpack_from("<i", access, rel)[0]
         call = struct.pack("<3H", OP_CALL_PC, 0x8010, BOX_MODE_MOVE_POKEMON)
         if (
-            unlock != champion
-            or not 0 < unlock < len(access)
+            not rel < unlock < len(access)
             or access.count(call) != 1
             or call not in access[unlock:]
             or struct.pack("<3H", 0x14D, 1, 0x8010) not in access[unlock:]
@@ -2597,9 +2591,17 @@ def verify_interactions(data, headers, entities, scripts):
                 raise ValueError("Missing Cynthia split before the west wall crossing")
 
     arena = actor_by_graphic(distortion.GIRATINA, 230)
+
+    unlock = arena.index(struct.pack("<3H", OP_WORK_SET_CONST, OPENING, distortion.PORTAL))
+    for result, cond in ((distortion.WILD_RESULT_CAUGHT, CMP_EQ), (distortion.WILD_RESULT_FAINTED, CMP_NE)):
+        gate = struct.pack("<4HB", OP_WORK_CMP_CONST, 0x8015, result, OP_JUMP_IF, cond)
+        at = arena.index(gate, 0, unlock) + len(gate)
+        target = at + 4 + struct.unpack_from("<i", arena, at)[0]
+        if (target < unlock) != (cond == CMP_EQ):
+            raise ValueError("Giratina must be caught or defeated to open the portal")
     for graphic, speaker, lines in (
         (138, distortion.SCENE_ACTOR_BASE, (3, 8, 11, 12)),
-        (120, distortion.SCENE_ACTOR_BASE + 1, (4, 5, 6, 7, 9, 10)),
+        (120, distortion.SCENE_ACTOR_BASE + 1, (4, 5, 7, 9, 10)),
     ):
         spawn = struct.pack(
             "<6H", OP_ACTOR_NEW, 15, 23, DIR_UP, speaker, ACTOR_BASE + graphic

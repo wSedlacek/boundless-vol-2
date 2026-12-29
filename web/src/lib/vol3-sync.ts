@@ -10,7 +10,7 @@ export const VOL3_WORK_CAMPAIGN_STAGE = 0x51_f0;
 export const VOL3_WORK_IDEOLOGY_CHOICE = 0x51_f1;
 export const VOL3_SINNOH_STORY_WORK = 0x51_da;
 
-const SINNOH_BADGE_THRESHOLDS: readonly number[] = [29, 43, 53, 68, 72, 78, 86, 97];
+const SINNOH_BADGE_THRESHOLDS: readonly number[] = [28, 42, 52, 57, 63, 81, 90, 122];
 
 export function vol3SinnohBadgesFromWork(progress: number): number {
   let count = 0;
@@ -903,11 +903,11 @@ export function evaluateVol3Progress(input: Vol3SyncInput): Array<[string, strin
   if (sinnohProgress > 0) {
     const sBadges = vol3SinnohBadgesFromWork(sinnohProgress);
     const sinnohObjectives: ReadonlyArray<readonly [string, string, boolean]> = [
-      ['obj:v3-sinnoh:0', 'Sinnoh · Twinleaf & Lake Verity Starter', sinnohProgress >= 9],
+      ['obj:v3-sinnoh:0', 'Sinnoh · Twinleaf & Route 201 Starter', sinnohProgress >= 9],
       ['obj:v3-sinnoh:1', 'Sinnoh · Coal, Forest, Relic & Cobble Badges', sBadges >= 4],
-      ['obj:v3-sinnoh:2', 'Sinnoh · Fen, Mine, Icicle & Distortion World', sBadges >= 7],
-      ['obj:v3-sinnoh:3', 'Sinnoh · Beacon Badge & Champion Cynthia', sinnohProgress >= 105],
-      ['obj:v3-sinnoh:4', 'Sinnoh · Battle Zone & National Dex', sinnohProgress >= 106],
+      ['obj:v3-sinnoh:2', 'Sinnoh · Fen, Mine, Icicle & Giratina', sinnohProgress >= 115],
+      ['obj:v3-sinnoh:3', 'Sinnoh · Beacon Badge & Champion Cynthia', sinnohProgress >= 137],
+      ['obj:v3-sinnoh:4', 'Sinnoh · Battle Zone & National Dex', sinnohProgress >= 138],
     ];
     for (const [k, lbl, ok] of sinnohObjectives) {
       if (ok) {

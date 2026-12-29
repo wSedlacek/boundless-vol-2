@@ -576,12 +576,22 @@ int main(int argc, char **argv) {
     assert(vol3_solaceon_daycare() == nursery && vol3_save_get_state()->bw1_works[31] == 0x505B);
     length = vol3_save_serialize(snapshot, sizeof(snapshot));
     assert(length == sizeof(Vol3SaveState) + 5072 + 32);
+    const uint16_t team_positions[6] = {1, 30, 31, 257, 515, 720};
+    assert(!vol3_sinnoh_team_position(0));
+    vol3_sinnoh_store_team(team_positions);
+    assert(vol3_sinnoh_npc_set(20) && vol3_sinnoh_npc_set(128));
     uint8_t oldB[VOL3_FLASH_SLOT_SIZE];
     memcpy(oldB, sMockFlash + VOL3_FLASH_SLOT_B_OFFSET, sizeof(oldB));
     assert(vol3_save_write_to_flash(mock_flash_write, binding));
     vol3_save_reset_all();
     assert(vol3_save_load_from_flash(mock_flash_read, binding, 0));
     assert(vol3_save_get_state()->generation == 3);
+    vol3_sinnoh_npc_new_day();
+    assert(vol3_sinnoh_npc_get(20) && !vol3_sinnoh_npc_get(128));
+    assert(!vol3_sinnoh_npc_get(VOL3_SINNOH_REUNITED));
+    for (unsigned i = 0; i < 6; ++i) assert(vol3_sinnoh_team_position(i) == team_positions[i]);
+    assert(vol3_sinnoh_npc_set(VOL3_SINNOH_REUNITED));
+    assert(vol3_save_serialize(snapshot, sizeof(snapshot)) == length);
     /* Upgrade a Hall-era slot without moving its preceding records in the export. */
     assert(!vol3_frontier_rest());
     Vol3FrontierRest rest = {
@@ -611,6 +621,7 @@ int main(int argc, char **argv) {
     vol3_save_reset_all();
     assert(vol3_save_load_from_flash(mock_flash_read, next_binding, 0));
     assert(vol3_save_get_state()->generation == 4);
+    assert(vol3_sinnoh_npc_get(VOL3_SINNOH_REUNITED));
     assert(vol3_frontier_rest() && !memcmp(vol3_frontier_rest(), &rest, sizeof(rest)));
     assert(vol3_hall_best(vol3_hall_record(1), 1025) == 256);
     nursery = vol3_solaceon_daycare();

@@ -1652,7 +1652,9 @@ bool vol3_sinnoh_pc_locked(GameData *gameData)
     }
     EventWork *ew = GameData_GetEventWork(gameData);
     u16 *progress = ew != NULL ? EventWork_GetWorkPtr(ew, VOL3_SINNOH_STORY_WORK) : NULL;
-    return progress == NULL || (*progress >= 8 && *progress < VOL3_SINNOH_CHAMPION_STAGE);
+    if (vol3_sinnoh_npc_get(VOL3_SINNOH_REUNITED)) return false;
+    // Older saves could already use Boxes after the League.
+    return !progress || *progress < VOL3_SINNOH_CHAMPION_STAGE || vol3_sinnoh_npc_get(VOL3_SINNOH_TRIP);
 }
 
 // The Center can take one member from a full party without exposing stored teams.
@@ -1685,15 +1687,16 @@ static u16 sinnoh_center_deposit(GameData *game, unsigned member)
 
 static bool sinnoh_party_slots(GameData *gameData, u8 *tray, u8 *slot)
 {
-    if (gameData == NULL || !vol3_in_sinnoh(gameData) ||
-        PlayerState_GetZoneID(GameData_GetPlayerState(gameData)) != VOL3_SINNOH_ROUTE_202 - 1u) {
-        return false;
-    }
+    if (!gameData) return false;
+    u16 zone = PlayerState_GetZoneID(GameData_GetPlayerState(gameData));
     EventWork *ew = GameData_GetEventWork(gameData);
-    u16 *progress = ew != NULL ? EventWork_GetWorkPtr(ew, VOL3_SINNOH_STORY_WORK) : NULL;
+    u16 *progress = ew ? EventWork_GetWorkPtr(ew, VOL3_SINNOH_STORY_WORK) : NULL;
     PokemonParty *party = GameData_GetParty(gameData);
     BoxSaveAccessor *boxes = GameData_GetBoxSaveAccessor(gameData);
-    if (!progress || (*progress != 6 && *progress != 7) || !party || !boxes) {
+    if (!progress || !party || !boxes) return false;
+    if (zone == 1242) {
+        if (*progress != 0 || vol3_save_get_campaign_stage() < VOL3_STAGE_ACT3_JOHTO) return false;
+    } else if (zone != VOL3_SINNOH_ROUTE_202 - 1u || (*progress != 6 && *progress != 7)) {
         return false;
     }
     int count = PokemonParty_GetPkmCount(party);
@@ -1737,6 +1740,10 @@ bool vol3_sinnoh_begin_party(GameData *gameData, PartyPkm *starter)
         PokemonParty original = *party;
         PokemonParty_Init(party);
         if (PokemonParty_AddPkm(party, starter)) {
+            u16 positions[PARTY_SIZE] = {0};
+            for (int i = 0; i < count; ++i)
+                positions[i] = 1 + tray[i] * BOX_MAX_POSITION + slot[i];
+            vol3_sinnoh_store_team(positions);
             return true;
         }
         *party = original;
@@ -1746,6 +1753,32 @@ bool vol3_sinnoh_begin_party(GameData *gameData, PartyPkm *starter)
         BoxSaveAccessor_ClearPkm(boxes, tray[placed], slot[placed]);
     }
     return false;
+}
+
+static u16 sinnoh_reunite(GameData *game)
+{
+    u16 room = PlayerState_GetZoneID(GameData_GetPlayerState(game)) - VOL3_SINNOH_ZONE_BASE;
+    if (room != 220 && room != 221 && room != 584 && room != 585) return 0;
+    u16 *progress = EventWork_GetWorkPtr(GameData_GetEventWork(game), VOL3_SINNOH_STORY_WORK);
+    if (!progress || *progress < VOL3_SINNOH_PORTAL_STAGE) return 0;
+    if (vol3_sinnoh_npc_get(VOL3_SINNOH_REUNITED)) return 1;
+    PokemonParty *party = GameData_GetParty(game);
+    BoxSaveAccessor *boxes = GameData_GetBoxSaveAccessor(game);
+    if (!party || !boxes) return 0;
+    // Only withdraw into empty slots. Full parties keep their companions in the shared PC.
+    for (unsigned i = 0; i < PARTY_SIZE && PokemonParty_GetPkmCount(party) < PARTY_SIZE; ++i) {
+        u16 position = vol3_sinnoh_team_position(i);
+        if (!position) break;
+        unsigned tray = (position - 1) / BOX_MAX_POSITION, slot = (position - 1) % BOX_MAX_POSITION;
+        if (tray >= BoxSaveAccessor_GetAvailableBoxCount(boxes) ||
+            !BoxSaveAccessor_GetPkmParam(boxes, tray, slot, PKM_PARAM_SPECIES_VALID, NULL)) continue;
+        PartyPkm *mon = boxPkmRegenToPartyPkm(BoxSaveAccessor_GetPkm(boxes, tray, slot), HEAPID_GAME_EVENT);
+        if (!mon) break;
+        if (PokemonParty_AddPkm(party, mon)) BoxSaveAccessor_ClearPkm(boxes, tray, slot);
+        GFL_HeapFree(mon);
+    }
+    vol3_sinnoh_npc_set(VOL3_SINNOH_REUNITED);
+    return 2;
 }
 
 void vol3_act3_sync_hms(GameData *gameData, bool announce)
@@ -2759,6 +2792,11 @@ u16 vol3_story_execute_action_ex(GameSystem *gsys, u16 action, bool *out_chained
         *out_chained_event = false;
     }
     GameData *gameData = (gsys != NULL) ? GSYS_GetGameData(gsys) : NULL;
+    if (gameData && action == 0x2DB &&
+        PlayerState_GetZoneID(GameData_GetPlayerState(gameData)) == 1242)
+        return vol3_sinjoh_lunge(GSYS_GetField(gsys));
+    if (action == 0x2D9 && gameData) return sinnoh_reunite(gameData);
+    if (action == 0x2DA && gameData) return vol3_sinnoh_pc_locked(gameData);
     if (action == 0x2D8 && gameData && vol3_in_sinnoh(gameData))
         return mud.distance >= 24 * FX32_ONE;
     if (gameData && action >= 0x580 && action < 0x600 && vol3_in_sinnoh(gameData))
@@ -2924,9 +2962,11 @@ u16 vol3_story_execute_action_ex(GameSystem *gsys, u16 action, bool *out_chained
         return count;
     }
     if (action == 0x15D) {
-        if (!gameData || !out_chained_event || vol3_sinnoh_pc_locked(gameData) ||
+        if (!gameData || !out_chained_event ||
             PlayerState_GetZoneID(GameData_GetPlayerState(gameData)) != SINNOH_LEAGUE_LOBBY ||
             SaveControl_IsNewGameOverSave(GameData_GetSaveControl(gameData))) return 0;
+        u16 *progress = EventWork_GetWorkPtr(GameData_GetEventWork(gameData), VOL3_SINNOH_STORY_WORK);
+        if (!progress || *progress < VOL3_SINNOH_CHAMPION_STAGE) return 0;
         GameEvent *now = GSYS_GetNowEvent(gsys);
         if (!now) return 0;
         GameEvent *record = GameEvent_Create(gsys, NULL, sinnoh_register_team, 0);

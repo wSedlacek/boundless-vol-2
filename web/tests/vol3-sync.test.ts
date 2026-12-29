@@ -270,13 +270,14 @@ describe('Vol. III 100% LiveSync & Save-Sync Integration', () => {
     expect(vol3SinnohBadgesFromWork(0)).toBe(0);
     expect(vol3SinnohBadgesFromWork(29)).toBe(1);
     expect(vol3SinnohBadgesFromWork(53)).toBe(3);
-    expect(vol3SinnohBadgesFromWork(97)).toBe(8);
+    expect(vol3SinnohBadgesFromWork(115)).toBe(7);
+    expect(vol3SinnohBadgesFromWork(122)).toBe(8);
 
     const counts = campaignBadgeCounts({
       vol3: { era: 'bw2', bw1BadgeMask: 0xff },
       unovaBadgeMask: 0xff,
       johtoBadgeMask: 0xff,
-      workVars: { [VOL3_SINNOH_STORY_WORK]: 97 },
+      workVars: { [VOL3_SINNOH_STORY_WORK]: 122 },
     });
     expect(counts.sinnohBadges).toBe(8);
     expect(counts.badges).toBe(32);
@@ -287,7 +288,7 @@ describe('Vol. III 100% LiveSync & Save-Sync Integration', () => {
     const keys = evaluateVol3Progress({
       vol3: null,
       activeFlags: new Set(),
-      workVars: { [VOL3_SINNOH_STORY_WORK]: 106 },
+      workVars: { [VOL3_SINNOH_STORY_WORK]: 138 },
       trainerWins: new Set(),
       visitedZones: new Set(),
       zoneId: 0,

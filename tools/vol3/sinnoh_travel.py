@@ -1,8 +1,13 @@
-"""Postgame flights in the private Sinnoh package and local PC terminals."""
+"""Act III Sinjoh Ruins crossing and local PC terminals."""
 
 import struct
 
+from tools.story.cinematic_director import OP_FADE_OUT_BLACK_Q, OP_FADE_WAIT, face_cmd, walk_cmd
 from tools.vol3.kanto import (
+    WORK_LOCAL_SCENE,
+    LOCAL_FLAG,
+    build_init,
+    parse_init,
     BOX_MODE_MOVE_POKEMON,
     OP_CALL_PC,
     OP_PARTY_COUNT,
@@ -10,75 +15,147 @@ from tools.vol3.kanto import (
     parse_entity_table,
     build_entity_table,
 )
+from tools.vol3.sinnoh_actors import ACTOR_BASE, RETURN_RIFT, SCENE_ACTOR_BASE
 from tools.vol3.sinnoh_twinleaf import BEDROOM, OPENING, TWINLEAF
 from tools.vol3.sinnoh_verity import end
-from tools.vol3.story_johto_siege import append_script_entry
+from tools.vol3.story_johto_siege import append_script_entry, wrap_script_entry
 from tools.vol3.story_scripts import (
     CMP_GE,
     CMP_LT,
     DIR_DOWN,
-    STAGE_TRUE_ENDING,
+    DIR_LEFT,
+    DIR_UP,
+    ACTOR_UID_PLAYER,
+    STAGE_ACT3_JOHTO,
     VOL3_WORK_CAMPAIGN_STAGE,
     VOL3_WORK_STORY_ACTION as ACTION,
     CMP_EQ,
     CMP_NE,
     _append_texts,
     make_npc_record,
+    make_trigger_record,
 )
-from tools.vol3.vol3_layout import VOL3_SINNOH_CHAMPION_STAGE
+from tools.vol3.vol3_layout import VOL3_SINNOH_CHAMPION_STAGE, VOL3_SINNOH_PORTAL_STAGE
 
-TERMINAL = 111
-PILOT = 71
-
-
-def check_in(sb):
-    sb.actors_pause()
-    sb.se_play()
-    sb.face_player()
-    sb.work_cmp_const(VOL3_WORK_CAMPAIGN_STAGE, STAGE_TRUE_ENDING)
-    sb.jump_if(CMP_LT, "closed")
+SINJOH = 1242
+RUINS_X, RUINS_Z = 45, 42
+PORTAL_X, PORTAL_Z = 44, 45
+SE_GUST, SE_HURRICANE, SE_BODY_SLAM = 0x6A6, 0x77F, 0x6A9
+REUNITE, PC_LOCKED = 0x2D9, 0x2DA
 
 
-def airport(rom, headers, base, pak):
-    header = pak.ZONE_STRUCT.unpack_from(headers, TERMINAL * pak.ZONE_STRUCT.size)
+def sinjoh(rom, headers, base, pak):
+    from tools.vol3.sinnoh_coronet import PILLAR
+
+    header = pak.ZONE_STRUCT.unpack_from(headers, SINJOH * pak.ZONE_STRUCT.size)
     script, text, entity = header[4], header[6], header[12]
-    if (script, text, entity) != (222, 130, 124):
-        raise ValueError("Unexpected Mistralton terminal")
+    if (script, text, entity) != (1767, 915, 855):
+        raise ValueError("Unexpected Sinjoh Ruins")
     scripts, texts, entities = (
         pak.load_narc(rom, path) for path in ("a/0/5/6", "a/0/0/3", "a/1/2/6")
     )
     table = parse_entity_table(entities[entity])
-    texts[text], (closed, offer, warning) = _append_texts(
+    if parse_init(table["trailer"]) != ([], []) or header[5] != 1768:
+        raise ValueError("Unexpected Sinjoh snowfield initialization")
+    texts[text], (full, offer, resume) = _append_texts(
         texts[text],
         (
-            "Flights to Sinnoh haven't started yet.",
-            "Fly to Twinleaf Town in Sinnoh?",
-            "Choosing a Sinnoh starter sends\nyour current team to storage.[PAGE]Your Boxes and return flights reopen\nwhen you win the Sinnoh League.",
+            "Remove any held Mail and make room\nfor your team in the PC first.",
+            "Through the opening you can see\nSpear Pillar. Step through?",
+            "Return to Twinleaf Town?",
         ),
     )
 
-    def fly(sb):
-        check_in(sb)
-        sb.work_cmp_const(OPENING, 8)
-        sb.jump_if(CMP_GE, "offer")
-        sb.narrate(warning)
-        sb.label("offer")
-        sb.confirm(offer, "done")
-        sb.work_cmp_const(OPENING, 1)
-        sb.jump_if(CMP_GE, "return")
+    def init(sb):
+        sb.work_set_const(WORK_LOCAL_SCENE, 0)
+        sb.flag_set(LOCAL_FLAG + 1)
+        sb.work_cmp_const(VOL3_WORK_CAMPAIGN_STAGE, STAGE_ACT3_JOHTO)
+        sb.jump_if(CMP_LT, "done")
+        sb.work_cmp_const(OPENING, VOL3_SINNOH_PORTAL_STAGE)
+        sb.jump_if(CMP_GE, "portal")
+        sb.work_set_const(WORK_LOCAL_SCENE, 1)
+        sb.jump("done")
+        sb.label("portal")
+        sb.flag_reset(LOCAL_FLAG + 1)
+        sb.label("done")
+        sb.halt()
+
+    def cross(sb):
+        sb.actors_pause()
+        sb.work_cmp_const(OPENING, VOL3_SINNOH_PORTAL_STAGE)
+        sb.jump_if(CMP_GE, "summit")
+        # An older save may have taken the flight home before choosing a starter.
+        sb.work_cmp_const(OPENING, 0)
+        sb.jump_if(CMP_NE, "resume")
+        sb.work_set_const(ACTION, 0x156)
+        sb.work_cmp_const(ACTION, 1)
+        sb.jump_if(CMP_NE, "full")
+        sb.follower_recall(wait_frames=0)
+        sb.bgm_silence()
+        sb.work_set_const(ACTION, 0x2DB)
+        sb.se_play(SE_GUST)
+        sb.actor_move(ACTOR_UID_PLAYER, [face_cmd(DIR_UP)])
+        sb.camera_take_control()
+        sb.camera_pan(RUINS_X, RUINS_Z - 1, y_fx=2 * 4096, distance=200 * 4096, frames=18, wait=False)
+        sb.dim(0, 4)
+        sb.camera_wait()
+        sb.pokemon_cry(487, 1, wait=False)
+        sb.sleep(41)
+        sb.camera_pan(RUINS_X, RUINS_Z - 1, y_fx=6 * 4096, distance=165 * 4096, frames=36, wait=False)
+        sb.dim(4, 0)
+        sb.sleep(20)
+        sb.se_play(SE_HURRICANE)
+        sb.camera_wait()
+        sb.camera_pan(RUINS_X, RUINS_Z + 0.25, y_fx=-4 * 4096, distance=75 * 4096, frames=10, wait=False)
+        sb.sleep(5)
+        sb.se_play(SE_BODY_SLAM)
+        sb.camera_wait()
+        sb.sleep(2)
+        sb.emit(struct.pack("<2H", OP_FADE_OUT_BLACK_Q, OP_FADE_WAIT))
+        sb.se_stop()
+        sb.camera_release(1)
+        sb.map_change_warp(base + BEDROOM, 9, 9, DIR_DOWN)
+        end(sb)
+        sb.label("resume")
+        sb.confirm(resume, "back")
         sb.map_change_warp(base + BEDROOM, 4, 6, DIR_DOWN)
         end(sb)
-        sb.label("return")
-        sb.map_change_warp(base + TWINLEAF, 112, 880, DIR_DOWN)
-        end(sb)
-        sb.label("closed")
-        sb.narrate(closed)
+        sb.label("summit")
+        sb.confirm(offer, "done")
+        sb.actors_unpause()
+        sb.map_change_core(base + PILLAR, 31, 3, 35, DIR_LEFT)
+        sb.halt()
+        sb.label("full")
+        sb.narrate(full)
+        sb.label("back")
+        sb.actor_move(ACTOR_UID_PLAYER, [walk_cmd(DIR_DOWN)])
+        sb.actor_move_wait()
         sb.label("done")
         end(sb)
 
-    scripts[script], entry, _ = append_script_entry(scripts[script], fly)
+    scripts[script], setup, _ = append_script_entry(scripts[script], init)
+    scripts[header[5]] = table["trailer"] = build_init([(2, setup)], [])
+    scripts[script], entry, _ = append_script_entry(scripts[script], cross)
+    table["triggers"].append(
+        make_trigger_record(
+            scr_id=entry,
+            expected_val=1,
+            work_id=WORK_LOCAL_SCENE,
+            x=RUINS_X,
+            z=RUINS_Z,
+            y_px=(-16 & 0xFFFF),
+        )
+    )
     table["npcs"].append(
-        make_npc_record(uid=40, obj_id=PILOT, scr_id=entry, x=15, z=20)
+        make_npc_record(
+            uid=41,
+            obj_id=ACTOR_BASE + RETURN_RIFT,
+            scr_id=entry,
+            flag=LOCAL_FLAG + 1,
+            x=PORTAL_X,
+            z=PORTAL_Z,
+            y_fx=-16 * 4096,
+        )
     )
     entities[entity] = build_entity_table(table)
     pak.save_narc(rom, "a/0/5/6", scripts)
@@ -86,39 +163,65 @@ def airport(rom, headers, base, pak):
     pak.save_narc(rom, "a/1/2/6", entities)
 
 
-def twinleaf(body, text, table):
-    text, (closed, offer) = _append_texts(
+def summit(body, text, table):
+    text, (offer, reunited) = _append_texts(
         text,
         (
-            "Return flights resume once you win\nthe Sinnoh League.",
-            "Fly back to Mistralton City?",
+            "Snow blows in from the Sinjoh Ruins.\nStep through the portal?",
+            "Your two teams are together again!\nAnyone who couldn’t fit is in the PC.[PAGE]You can use your Boxes on either\nside of the portal.",
         ),
     )
+    flag = LOCAL_FLAG + 7
 
-    def fly(sb):
-        check_in(sb)
-        sb.work_cmp_const(OPENING, 8)
-        sb.jump_if(CMP_LT, "offer")
-        sb.work_cmp_const(OPENING, VOL3_SINNOH_CHAMPION_STAGE)
-        sb.jump_if(CMP_LT, "closed")
-        sb.label("offer")
+    def init(sb):
+        sb.flag_set(flag)
+        sb.work_cmp_const(OPENING, VOL3_SINNOH_PORTAL_STAGE)
+        sb.jump_if(CMP_LT, "done")
+        sb.flag_reset(flag)
+        sb.label("done")
+
+    def cross(sb):
+        sb.actors_pause()
         sb.confirm(offer, "done")
-        sb.map_change_warp(TERMINAL, 15, 21, DIR_DOWN)
-        end(sb)
-        sb.label("closed")
-        sb.narrate(closed)
+        sb.work_set_const(ACTION, REUNITE)
+        sb.work_cmp_const(ACTION, 0)
+        sb.jump_if(CMP_EQ, "done")
+        sb.work_cmp_const(ACTION, 2)
+        sb.jump_if(CMP_NE, "travel")
+        sb.narrate(reunited)
+        sb.label("travel")
+        sb.flash_white()
+        sb.map_change_warp(SINJOH, PORTAL_X + 1, PORTAL_Z, DIR_LEFT)
         sb.label("done")
         end(sb)
 
-    body, entry, _ = append_script_entry(body, fly)
+    rows, scenes = parse_init(table["trailer"])
+    previous = [entry for kind, entry in rows if kind == 2]
+    if previous:
+
+        def wrap(sb, old):
+            init(sb)
+            sb.jump_abs(old)
+
+        body, _ = wrap_script_entry(body, previous[0], wrap)
+    else:
+
+        def setup(sb):
+            init(sb)
+            sb.halt()
+
+        body, entry, _ = append_script_entry(body, setup)
+        table["trailer"] = build_init([*rows, (2, entry)], scenes)
+    body, entry, _ = append_script_entry(body, cross)
     table["npcs"].append(
         make_npc_record(
-            uid=len(table["npcs"]) + 1,
-            obj_id=PILOT,
+            uid=SCENE_ACTOR_BASE - 1,
+            obj_id=ACTOR_BASE + RETURN_RIFT,
             scr_id=entry,
-            x=110,
-            z=879,
-            y_fx=16 * 4096,
+            x=30,
+            z=35,
+            y_fx=48 * 4096,
+            flag=flag,
         )
     )
     return body, text
@@ -128,9 +231,9 @@ def center_pc(body, text, table, position):
     text, (locked, offer, confirm, stored, full, item, last) = _append_texts(
         text,
         (
-            "Your PC Boxes will unlock when you\nbecome Sinnoh Champion.",
-            "Your party is full. Send one Pokémon\nto storage until you win the League?",
-            "Store \uf000\u0100\u0001\u0000 until you\nbecome Sinnoh Champion?",
+            "Your Boxes will open when you go\nhome through Spear Pillar.",
+            "Your party is full. Send one Pokémon\nto storage until you go home?",
+            "Store \uf000\u0100\u0001\u0000 until you\nreturn to the Sinjoh Ruins?",
             "Your Pokémon was sent to storage.",
             "There’s no room in storage.",
             "Please take the held item first.",
@@ -144,10 +247,9 @@ def center_pc(body, text, table, position):
 
     def access(sb):
         sb.actors_pause()
-        sb.work_cmp_const(OPENING, 8)
-        sb.jump_if(CMP_LT, "open")
-        sb.work_cmp_const(OPENING, VOL3_SINNOH_CHAMPION_STAGE)
-        sb.jump_if(CMP_GE, "open")
+        sb.work_set_const(ACTION, PC_LOCKED)
+        sb.work_cmp_const(ACTION, 0)
+        sb.jump_if(CMP_EQ, "open")
         result, member = 0x8010, 0x8011
         sb.emit(struct.pack("<3H", OP_PARTY_COUNT, result, 0))
         sb.work_cmp_const(result, 6)

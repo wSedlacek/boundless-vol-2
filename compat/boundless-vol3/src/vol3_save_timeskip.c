@@ -272,6 +272,20 @@ bool vol3_sinnoh_npc_set(unsigned bit)
     return true;
 }
 
+void vol3_sinnoh_store_team(const uint16_t positions[6])
+{
+    vol3_sinnoh_npc_set(VOL3_SINNOH_TRIP);
+    memcpy(sSinnoh.watch.pixels + NPC_OFFSET + 8, positions, 12);
+}
+
+uint16_t vol3_sinnoh_team_position(unsigned member)
+{
+    uint16_t position = 0;
+    if (member < 6 && vol3_sinnoh_npc_get(VOL3_SINNOH_TRIP))
+        memcpy(&position, sSinnoh.watch.pixels + NPC_OFFSET + 8 + member * 2, 2);
+    return position;
+}
+
 void vol3_sinnoh_npc_new_day(void)
 {
     uint8_t *dst = sSinnoh.watch.pixels + NPC_OFFSET;

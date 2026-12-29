@@ -33,7 +33,7 @@ The first two endings release the departing Trainer’s Pokémon. You keep trade
 
 </details>
 
-After the true ending, check the [postgame encounter list](../../data/vol3/placements.json). At a shared Poké Ball, catch the first Pokémon and interact again for the next one. You can retry after fleeing or knocking it out. When built with Platinum Reforged, Sinnoh opens from Mistralton Airfield after the true ending with all 8 Gyms, Cynthia, the Distortion World, Battle Zone, five Battle Frontier facilities, Veilstone Game Corner, and all 18 Sinnoh legendaries (including Regieleki, Regidrago, Diancie, and Enamorus).
+After the true ending, check the [postgame encounter list](../../data/vol3/placements.json). At a shared Poké Ball, catch the first Pokémon and interact again for the next one. You can retry after fleeing or knocking it out.
 
 Act III Johto follows Mainland-first order from Olivine Harbor north to Ecruteak: Morty (Cap 24, Surf) -> Chuck (Cap 29, Fly) -> Jasmine (Cap 34) -> Falkner (Cap 39, Strength) -> Bugsy (Cap 44, Cut) -> Whitney (Cap 49) -> Pryce (Cap 54) -> Clair (Cap 59, Waterfall/Dive). The Ilex Forest siege, Ho-Oh and Kanto follow at Cap 62. Once Blue clears the Reception Gate, take the east exit onto Route 22 and walk to Viridian Gym. After meeting Blue there, head to the Power Plant on Route 10. Restoring power opens Silph Co. in Saffron. Misty and Sabrina offer shortcuts from the shelter. Press L on the Town Map to switch between Johto and Kanto. After the ending, the Magnet Train also connects Goldenrod and Saffron. Blaine is in the Seafoam Islands. Blue waits in Viridian until you beat the other seven. [Story architecture](story_architecture.md) has the scene order and flags.
 
@@ -49,6 +49,12 @@ Talk to trainers on Kanto’s routes, in caves, at the Fighting Dojo and in Gyms
 
 Easy, Normal, Challenge and the optional Nuzlocke rules work as they do in Vol. II. The [Strategy Guide](https://vol2.pokebw.dev/) has a Vol. III edition with walkthroughs, teams, encounters and maps for all three acts. For what Vol. II already changes, see the [Vol. II reference](../vol2/README.md).
 
+### Optional Act III quest in Sinnoh
+
+With Platinum Reforged installed, visit the Sinjoh Ruins via the Ruins of Alph. Leave room in your Boxes for your party and remove held Mail. Try to enter the ruins. Giratina’s shadow rises from the snow and lunges at you. You wake up in bed in Twinleaf Town, where Mom and Barry already know you. Choosing a starter on Route 201 puts your old team in storage.
+
+**You can only go home after defeating or catching Giratina.** Leave the Distortion World through Sendoff Spring, then climb back to Spear Pillar. The portal returns you to the left of the Sinjoh Ruins path and fills empty party slots from your old team. The rest stay in your Boxes. From then on, both sides share your party and Boxes, and you can cross either way without beating the Sinnoh League.
+
 ## Installing and saves
 
 - Vol. III is a separate HOME Menu title, so it can sit beside Vol. I or II.
@@ -63,7 +69,7 @@ For the Johto overlay, place the Heartfelt Gold v1.0.15 `Maps` directory at `rom
 
 For connected Kanto, keep Heartfelt Gold v1.0.15 at `roms/heartfelt_gold_v1.0.15.nds` in the main checkout. Linked worktrees share this copy, and it survives `make clean`. The packer also accepts `build/kanto_reference/heartfelt.nds` and `build/johto_reference/heartfelt_gold_v1.0.15.nds`. The packer reads the expanded map headers, terrain, events and soundtrack directly from that ROM. Kanto uses each map’s assigned theme. Keep it local. Check for `kanto_region` in the pack manifest. Without this ROM, the gate guide offers direct Gym travel only.
 
-For the Sinnoh postgame region, place the pinned Platinum Reforged v0.8.1-beta ROM (`roms/Platinum Reforged (v0.8.1-beta).nds`) in `roms/` or pass `SINNOH_ROM=/path/to/rom.nds` (pass `SINNOH_ROM=none` to omit it). The packer imports maps, battle backgrounds, Platinum day/night/battle/Frontier BGM, Sinnoh Badge Case art, and cross-zone hidden item data directly from that ROM at build time.
+For the optional Act III Sinnoh quest, place the pinned Platinum Reforged v0.8.1-beta ROM (`roms/Platinum Reforged (v0.8.1-beta).nds`) in `roms/` or pass `SINNOH_ROM=/path/to/rom.nds` (pass `SINNOH_ROM=none` to omit it). The packer imports maps, battle backgrounds, Platinum day/night/battle/Frontier BGM, Sinnoh Badge Case art, and cross-zone hidden item data directly from that ROM at build time.
 
 ```sh
 make 3ds-vol3            # Vol. I + II ROMs, then the Vol. III pak, ELF and CIA

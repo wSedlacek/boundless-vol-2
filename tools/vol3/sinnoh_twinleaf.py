@@ -2,7 +2,9 @@
 
 import struct
 
-from tools.story.cinematic_director import MOV_WAIT_32F, OP_VM_SLEEP, face_cmd, walk_cmd
+from tools.story.cinematic_director import (
+    BGM_EMOTION, MOV_WAIT_32F, OP_VM_SLEEP, OP_FADE_IN_BLACK, OP_FADE_WAIT, face_cmd, walk_cmd,
+)
 from tools.vol2.vol2_lib import patch_gen5_dialogue_table
 from tools.vol3.vol3_layout import VOL3_SINNOH_STORY_WORK as OPENING
 from tools.vol3.field_events import entry_offset
@@ -13,6 +15,7 @@ from tools.vol3.sinnoh_actors import ACTOR_BASE, BARRY, SCENE_ACTOR_BASE
 from tools.vol3.story_johto_siege import append_script_entry
 from tools.vol3.story_scripts import (
     ACTOR_UID_PLAYER,
+    DIR_RIGHT,
     DIR_LEFT,
     DIR_DOWN,
     DIR_UP,
@@ -219,20 +222,59 @@ def bedroom(archive, zone, events, body, text, table):
         for i in range(11)
     }
 
-    def system(sb, *ids):
+    messages[11] = "The sheets are warm.\nThere’s snow in your hair."
+    messages[12] = "Mom: [HILBERT]? You’re shaking!\nWas it that mountain again?"
+    messages[13] = "Mom: Here. I warmed your socks\non the radiator, just how you like them."
+    messages[14] = "Mom: Barry’s been by twice already.\nI told him to give you five minutes."
+    messages[15] = "There’s a photo of you and Barry\nby the TV. You both look about six.[PAGE]You’ve never seen this boy before."
+
+    def system(sb, msg):
         sb.actors_pause()
-        for msg in ids:
-            sb.emit(struct.pack("<HB", 0x4C, 6))
-            sb.system_msg(msg)
-            sb.last_key_wait()
-            sb.system_msg_close()
-        if ids == (0, 1):
-            sb.work_set_const(OPENING, 1)
+        sb.emit(struct.pack("<HB", 0x4C, 6))
+        sb.narrate(msg)
         sb.finish_all()
         sb.actors_unpause()
         sb.halt()
 
-    body, tv, _ = append_script_entry(body, lambda sb: system(sb, 0, 1))
+    def wake(sb):
+        mom = SCENE_ACTOR_BASE
+        sb.actors_pause()
+        sb.follower_recall()
+        sb.emit(struct.pack("<2H", OP_FADE_IN_BLACK, OP_FADE_WAIT))
+        sb.bgm(BGM_EMOTION)
+        sb.sleep(30)
+        sb.actor_move(ACTOR_UID_PLAYER, [face_cmd(DIR_LEFT), (MOV_WAIT_16F, 1), face_cmd(DIR_UP)])
+        sb.actor_move_wait()
+        sb.narrate(11)
+        sb.actor_new(8, 4, DIR_DOWN, mom, ACTOR_BASE + 140)
+        sb.actor_move(mom, [walk_cmd(DIR_DOWN, 4), face_cmd(DIR_RIGHT)])
+        sb.actor_move_wait()
+        sb.actor_move(ACTOR_UID_PLAYER, [face_cmd(DIR_LEFT)])
+        sb.actor_move_wait()
+        sb.emit(struct.pack("<HB", 0x4C, 6))
+        sb.say(12, mom)
+        sb.say(13, mom)
+        sb.actor_move(ACTOR_UID_PLAYER, [walk_cmd(DIR_LEFT), face_cmd(DIR_UP)])
+        sb.actor_move(mom, [face_cmd(DIR_DOWN)])
+        sb.actor_move_wait()
+        sb.say(14, mom)
+        sb.actor_move(mom, [walk_cmd(DIR_UP, 4)])
+        sb.actor_move_wait()
+        sb.actor_delete(mom)
+        sb.bgm_end(30)
+        sb.sleep(18)
+        sb.actor_move(ACTOR_UID_PLAYER, [walk_cmd(DIR_LEFT, 4), walk_cmd(DIR_UP, 3)])
+        sb.actor_move_wait()
+        sb.narrate(15)
+        for msg in (0, 1):
+            sb.emit(struct.pack("<HB", 0x4C, 6))
+            sb.narrate(msg)
+        sb.work_set_const(OPENING, 1)
+        sb.finish_all()
+        sb.actors_unpause()
+        sb.halt()
+
+    body, tv, _ = append_script_entry(body, wake)
     table["trailer"] = build_init([], [(OPENING, 0, tv)])
     for entry, _, x, _, z, *_ in events["background"]:
         msg = {1: 4, 2: 5, 4: 3, 6: 2}[entry]
