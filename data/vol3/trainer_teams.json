@@ -5647,24 +5647,23 @@
         "ability_slot": 1,
         "moves": [
           "Sticky Web",
-          "Struggle Bug",
+          "U-turn",
           "Air Cutter",
           "BubbleBeam"
         ],
         "item": "Charti Berry"
       },
       {
-        "species": "Charjabug",
+        "species": "Heracross",
         "level": 22,
-        "ability": "Battery",
-        "ability_slot": 3,
+        "ability": "Moxie",
+        "ability_slot": 2,
         "moves": [
-          "Electroweb",
+          "Aerial Ace",
+          "Brick Break",
           "Bug Bite",
-          "Volt Switch",
-          "Crunch"
-        ],
-        "item": "Eviolite"
+          "Rock Tomb"
+        ]
       },
       {
         "species": "Scizor",
