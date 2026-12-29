@@ -27,7 +27,7 @@
     {
       "kind": "narration",
       "key": "ESCAPE_WAKE_TEXT",
-      "text": "The lights are out. Six Poké Balls\nare glowing on the guard's shelf.[PAGE][HILBERT] got his Poké Balls and\nhis Bag back!"
+      "text": "Six Poké Balls glow on the guard's\nshelf. Your Bag is there, too.[PAGE][HILBERT] got his Poké Balls and\nhis Bag back!"
     },
     {
       "kind": "narration",
@@ -42,7 +42,7 @@
     {
       "kind": "narration",
       "key": "ESCAPE_BED_TEXT",
-      "text": "The beds are made. Rest here for a\nwhile?"
+      "text": "Rest here for a while?"
     },
     {
       "kind": "narration",
@@ -65,7 +65,7 @@
       "kind": "dialogue",
       "key": "ESCAPE_N1_TEXT",
       "speaker": "n",
-      "text": "N: [HILBERT]! I heard all of them\nwake up at once. They were so[SCROLL]worried about you![PAGE]They're Johto Pokémon, aren't\nthey? The Ampharos says you walked[SCROLL]every road here with them, looking[SCROLL]for anyone who had seen me.[PAGE]...I didn't know that anybody was\nlooking."
+      "text": "N: [HILBERT]! They all woke up at\nonce! I could hardly hear what any[SCROLL]of them were saying![PAGE]Your Pokémon remember you showing\nmy picture all over Johto.[PAGE]...You were looking for me, too?"
     },
     {
       "kind": "dialogue",
@@ -77,7 +77,8 @@
       "kind": "dialogue",
       "key": "ESCAPE_N_TALK_TEXT",
       "speaker": "n",
-      "text": "N: I'm ready whenever you are.\nYour Pokémon could use the beds[SCROLL]first, if they're tired."
+      "text": "N: I'm ready whenever you are.\nYour Pokémon could use the beds[SCROLL]first, if they're tired.",
+      "optional": true
     },
     {
       "kind": "dialogue",
@@ -89,13 +90,13 @@
       "kind": "dialogue",
       "key": "ESCAPE_N3_TEXT",
       "speaker": "n",
-      "text": "N: You brought me toys in a room\nlike this one, and you never told[SCROLL]me there were other children[SCROLL]outside.[PAGE]I'm not going back into it."
+      "text": "N: Do you remember bringing me\ntoys in a room like this one?[PAGE]I used to wait by the door. I\nthought one day you'd bring[SCROLL]another child.[PAGE]I'm not going back in there."
     },
     {
       "kind": "dialogue",
       "key": "ESCAPE_TRIAD_POST_TEXT",
       "speaker": "shadow_triad",
-      "text": "Shadow Triad: ...Ghetsis will ask\nwhy we let you pass.[PAGE]We were slow. That is what I will\ntell him."
+      "text": "Shadow Triad: ...I remember the\ntrain set.[PAGE]Ghetsis will ask how you got past\nme. I was slow. That is what I'll[SCROLL]tell him."
     },
     {
       "kind": "narration",
@@ -134,5 +135,19 @@
       "line": "ESCAPE_N_TALK_TEXT",
       "why": "N shares the cell and leaves with Hilbert through its door."
     }
-  ]
+  ],
+  "dramatic_turn": "The guard expects N to obey. This time he walks out.",
+  "character_updates": {
+    "hilbert": "My Poké Balls woke up on the shelf. N and I got past the Triad.",
+    "n": "Hilbert was looking for me too. I walked past the man who used to bring me toys.",
+    "shadow_triad": "I let N pass. I'll tell Ghetsis I was slow."
+  },
+  "character_state": {
+    "n": {
+      "objective": "Find Rosa and get out of the building.",
+      "relationships": {
+        "hilbert": "He was looking for me too."
+      }
+    }
+  }
 }

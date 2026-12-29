@@ -39,7 +39,7 @@
       "kind": "dialogue",
       "key": "BLACKTHORN_PROTON_PRE_TEXT",
       "speaker": "proton",
-      "text": "Proton: Tch... Don't stare at me!\nI'm Proton, cruelest Executive in[SCROLL]Team Rocket![PAGE]We had Dragon's Den locked down\nuntil some Unova kid tore right[SCROLL]through my whole squad inside the[SCROLL]cavern![PAGE]Now another Unova kid walks right\nonto our turf? You're paying for[SCROLL]my bad mood right here!"
+      "text": "Proton: Stop looking past me! I'm\nProton, the cruelest Executive in[SCROLL]Team Rocket![PAGE]I sent six men into Dragon's Den\nafter some kid from Unova. Every[SCROLL]one of them came running back out.[PAGE]And now here's another one. I'll\nhandle you myself!"
     },
     {
       "kind": "dialogue",
@@ -130,5 +130,10 @@
       "line": "BLACKTHORN_DEN_GRUNT2_TEXT",
       "why": "Guards the cave until Proton is beaten; gone after that."
     }
-  ]
+  ],
+  "dramatic_turn": "Proton has been guarding the entrance from the wrong side.",
+  "character_updates": {
+    "rosa": "Another Trainer from Unova already got through. Proton is falling back to Ilex.",
+    "proton": "Two kids from Unova in two days. I'm taking what's left of my men to Ilex."
+  }
 }

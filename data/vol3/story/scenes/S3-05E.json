@@ -27,13 +27,13 @@
       "kind": "dialogue",
       "key": "AZALEA_SCOUT_LINE1_TEXT",
       "speaker": "rocket_scout",
-      "text": "Rocket Scout: Is this the Unova\nfrequency module? Boss Giovanni[SCROLL]has no patience for junk."
+      "text": "Rocket Scout: That's it? Giovanni\nsent me all this way for a box[SCROLL]with one dial?"
     },
     {
       "kind": "dialogue",
       "key": "AZALEA_DEFECTOR_LINE1_TEXT",
       "speaker": "plasma_defector",
-      "text": "Plasma Defector: Tuned straight\nfrom Colress's Giant Chasm logs.[SCROLL]Point it at Ilex Forest's shrine."
+      "text": "Plasma Defector: One dial. Already\ntuned to Giant Chasm, straight[SCROLL]from Colress's logs.[PAGE]Point it at the shrine in Ilex\nForest."
     },
     {
       "kind": "dialogue",
@@ -45,13 +45,13 @@
       "kind": "dialogue",
       "key": "AZALEA_DEFECTOR_BATTLE_TEXT",
       "speaker": "plasma_defector",
-      "text": "Plasma Defector: You again? Always\nmeddling in business you barely[SCROLL]understand. I'll buy him time!"
+      "text": "Plasma Defector: It's you![PAGE]Run! I'll keep her here!"
     },
     {
       "kind": "dialogue",
       "key": "AZALEA_DEFECTOR_POST_TEXT",
       "speaker": "plasma_defector",
-      "text": "Plasma Defector: Too late, kid.\nThe scanner's already on its way[SCROLL]to Team Rocket's boss.[PAGE]Go cry to the old man in Azalea\nall you want. I'm out of here!"
+      "text": "Plasma Defector: Hear that?\nNeither do I. He's long gone.[PAGE]Go tell the old man in Azalea. See\nwhat he can do about it."
     }
   ],
   "exits": [
@@ -63,5 +63,9 @@
       "after": "AZALEA_DEFECTOR_POST_TEXT",
       "how": "The Defector runs after the Scout."
     }
-  ]
+  ],
+  "dramatic_turn": "Rosa wins the battle too late to stop the delivery.",
+  "character_updates": {
+    "rosa": "Rocket took a scanner tuned to Giant Chasm. They're aiming it at the Ilex shrine."
+  }
 }

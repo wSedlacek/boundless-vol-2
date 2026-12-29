@@ -27,12 +27,12 @@
       "kind": "dialogue",
       "key": "HOME_MORNING",
       "speaker": "mom",
-      "text": "Mom: [ROSA]! Breakfast is ready![PAGE]Hugh's waiting outside. He says\nyou'll know where to find him."
+      "text": "Mom: [ROSA]! Breakfast![PAGE]Hugh's outside. He said you'd know\nwhere to meet him.[PAGE]...Did you sleep with that thing\nin your hand?"
     },
     {
       "kind": "narration",
       "key": "HOME_ROSA_DEX",
-      "text": "Your Pokédex is on the desk.[PAGE]Your thumb finds the scratch\nbefore you even turn it on.[PAGE][ROSA].[PAGE]You wait for the other name."
+      "text": "Your thumb catches on the scratch\nbefore you turn the Pokédex on.[PAGE][ROSA][PAGE]You wait for the other name."
     }
   ],
   "stays": [
@@ -40,5 +40,10 @@
       "line": "HOME_MORNING",
       "why": "Rosa's mother is at home."
     }
-  ]
+  ],
+  "dramatic_turn": "The scratch outlasts the missing name.",
+  "character_updates": {
+    "rosa": "I felt the scratch before I saw my name there alone.",
+    "mom": "Hugh came by before breakfast looking for Rosa."
+  }
 }

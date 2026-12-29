@@ -33,31 +33,31 @@
       "kind": "dialogue",
       "key": "LAKE_OF_RAGE_N1_TEXT",
       "speaker": "n",
-      "text": "N: You give orders like a Rocket\ncommander, but your voice tightens[SCROLL]every time you mention your Boss.[PAGE]Why push so hard to prove you're\nruthless enough for him?"
+      "text": "N: In Violet you told the elders\nthat kindness makes Pokémon weak.[PAGE]Is that what you think? Or is it\nwhat your father expects you to[SCROLL]think?"
     },
     {
       "kind": "dialogue",
       "key": "LAKE_OF_RAGE_SILVER2_TEXT",
       "speaker": "silver",
-      "text": "Silver: Shut up! You don't know\nanything about me, or what Father[SCROLL]expects of Team Rocket!"
+      "text": "Silver: Strength is all that\nmatters. Father expects every one[SCROLL]of us to...[PAGE]Shut up! What's it to you?"
     },
     {
       "kind": "dialogue",
       "key": "LAKE_OF_RAGE_N2_TEXT",
       "speaker": "n",
-      "text": "N: Did he tell you that only\nstrength matters?[PAGE]You said that so quickly, as\nthough you had practiced it. I[SCROLL]used to talk about my father like[SCROLL]that."
+      "text": "N: I used to be able to tell you\nexactly what my father expected of[SCROLL]me, too.[PAGE]I could go on for hours. People\nhad to ask me to slow down."
     },
     {
       "kind": "dialogue",
       "key": "LAKE_OF_RAGE_SILVER3_TEXT",
       "speaker": "silver",
-      "text": "Silver: ...! Don't talk to me like\nyou know my life! And you two,[SCROLL]stay out of our way!"
+      "text": "Silver: I don't care what your\nfather wanted.[PAGE]...Stay away from the radio."
     },
     {
       "kind": "dialogue",
       "key": "LAKE_OF_RAGE_N_AFTER_TEXT",
       "speaker": "n",
-      "text": "N: He flinched the instant I said\nthe word father.[PAGE]I grew up inside a castle built to\ntwist every word I heard. When I[SCROLL]see someone locked in that cage,[SCROLL]it's hard to look away.[PAGE]Team Rocket is tightening its grip\non Mahogany and Blackthorn. I'll[SCROLL]keep tracking [HILBERT] east."
+      "text": "N: ...I did it again. I asked him\na question and went right on[SCROLL]talking.[PAGE]Team Rocket's in Mahogany now, and\nBlackthorn, too. I'll keep looking[SCROLL]for [HILBERT] to the east."
     }
   ],
   "exits": [
@@ -69,5 +69,19 @@
       "after": "LAKE_OF_RAGE_N_AFTER_TEXT",
       "how": "N follows him."
     }
-  ]
+  ],
+  "dramatic_turn": "A rehearsed answer reminds N of himself.",
+  "character_updates": {
+    "n": "I asked Silver what he thought and kept talking over him. I know where I learned that.",
+    "silver": "He thinks he knows Father. Why did he have to ask me that in front of her?",
+    "rosa": "N recognized something in Silver's answer. We're still heading east."
+  },
+  "character_state": {
+    "silver": {
+      "objective": "Prove myself in front of Father.",
+      "relationships": {
+        "n": "I hate how easily he guessed my answer."
+      }
+    }
+  }
 }

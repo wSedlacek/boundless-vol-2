@@ -25,13 +25,13 @@
       "kind": "dialogue",
       "key": "OLIVINE_HARBOR_N_TEXT",
       "speaker": "n",
-      "text": "N: The lighthouse above the harbor\nhas gone dark. Dockhands say the[SCROLL]Ampharos up top has fallen ill.[PAGE]The western sea route to Cianwood\nis cut off until your Surf[SCROLL]clearance returns.[PAGE]Dockhands said [HILBERT] asked\nabout Ecruteak to the north. Head[SCROLL]up Route 39 and check there first.[PAGE]Build your new partner's bond in\nEcruteak, then cross the sea for[SCROLL]Amphy. I'll scout ahead for clues."
+      "text": "N: Can you see the lighthouse?\nIt's dark. The Ampharos up there[SCROLL]is ill, and its medicine is across[SCROLL]the sea in Cianwood.[PAGE]It's too rough to Surf there now.\nWe'll have to go north first.[PAGE]One of the sailors remembers\n[HILBERT] heading for Ecruteak![SCROLL]Follow Route 39. I'll go on ahead."
     },
     {
       "kind": "dialogue",
       "key": "OLIVINE_HARBOR_CLUE_TEXT",
       "speaker": "sailor",
-      "text": "Sailor: A Trainer from Unova?\nSure, a boy in a red cap stepped[SCROLL]off the ferry a few days back.[PAGE]He studied the harbor board for\nEcruteak and headed north."
+      "text": "Sailor: Red cap? Sure. Last one\noff the ferry. Stayed to help me[SCROLL]coil the lines.[PAGE]Then he went straight up Route 39\ntoward Ecruteak."
     },
     {
       "kind": "dialogue",
@@ -89,5 +89,10 @@
       "line": "BOAT_CIANWOOD_PROMPT_TEXT",
       "why": "His boat is moored here."
     }
-  ]
+  ],
+  "dramatic_turn": "A dark lighthouse turns the search inland.",
+  "character_updates": {
+    "rosa": "Amphy needs medicine from Cianwood. The road north leads to Ecruteak.",
+    "n": "A sailor remembered the red cap. I'm following Route 39."
+  }
 }

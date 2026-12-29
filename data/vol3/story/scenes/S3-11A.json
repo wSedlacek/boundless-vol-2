@@ -26,17 +26,17 @@
     {
       "kind": "narration",
       "key": "ROOM_EMPTY",
-      "text": "You reach for a Poké Ball.[PAGE]It's empty.[PAGE]You check the others.[PAGE]Every one of them is empty."
+      "text": "Your hand goes to your belt.\nThe first Poké Ball is empty.[PAGE]You check the others.[PAGE]Every one of them is empty."
     },
     {
       "kind": "narration",
       "key": "ROOM_VISITOR",
-      "text": "Celebi stops just out of reach.[PAGE]Its wings are trembling.[PAGE]You hold out your hand."
+      "text": "Celebi's wings are trembling.\nYou hold out your hand."
     },
     {
       "kind": "narration",
       "key": "ROOM_CLICK",
-      "text": "Celebi rests its head against\nyour palm.[PAGE]Then it leans down and touches\nan empty Poké Ball."
+      "text": "Celebi rests its head against\nyour palm.[PAGE]It leans down and taps the button\non an empty Poké Ball."
     },
     {
       "kind": "narration",
@@ -46,7 +46,12 @@
     {
       "kind": "narration",
       "key": "ROOM_NAMES",
-      "text": "The scratched Pokédex lights up.[PAGE][HILBERT].[PAGE]A second name appears below it.[PAGE][HILBERT]\n[ROSA][PAGE]Both names stay."
+      "text": "The scratched Pokédex lights up.[PAGE][HILBERT][PAGE][HILBERT]  [ROSA][PAGE]Both names stay."
     }
-  ]
+  ],
+  "dramatic_turn": "An empty Poké Ball becomes an invitation.",
+  "character_updates": {
+    "hilbert": "Celebi chose an empty ball. Both names stayed on the screen.",
+    "celebi": "I tapped the button myself."
+  }
 }

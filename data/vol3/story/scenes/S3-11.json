@@ -33,13 +33,13 @@
       "kind": "dialogue",
       "key": "ACCUMULA_RETURN2_ARRIVAL_TEXT",
       "speaker": "n",
-      "text": "...Wait. Your Pokémon...\nEven after a battle, its voice[SCROLL]hasn't changed at all. ...Odd."
+      "text": "...Wait. Even after that battle,\nyour Pokémon wants to stay?"
     },
     {
       "kind": "dialogue",
       "key": "ACCUMULA_RETURN2_CHALLENGE_TEXT",
       "speaker": "n",
-      "text": "Tell me... If you were going to\nchange this world, what would[SCROLL]you put your faith in?[PAGE]The truth of how it really is...\nOr ideals of what it ought to be?"
+      "text": "If you could change the world,\nwhere would you begin?[PAGE]With the truth about the world we\nlive in? Or your ideals for the[SCROLL]world you want?"
     },
     {
       "kind": "choice",
@@ -56,18 +56,20 @@
       "kind": "dialogue",
       "key": "ACCUMULA_RETURN2_REASK",
       "speaker": "n",
-      "text": "...Did I say it wrong?\nWhich do you believe in?"
+      "text": "...Did I go too fast? Which would\nyou choose?",
+      "optional": true
     },
     {
       "kind": "dialogue",
       "key": "ACCUMULA_RETURN2_CONFUSED",
       "speaker": "n",
-      "text": "...I don't understand.\nWhy won't you answer me?"
+      "text": "...You heard me, didn't you? Why\nwon't you choose?",
+      "optional": true
     },
     {
       "kind": "narration",
       "key": "ILEX_SHRINE_TRUE_ENDING_TEXT",
-      "text": "The cedar shrine rests peacefully\nbeneath the forest canopy.[PAGE]Celebi's soft glow lingers among\nthe leaves above."
+      "text": "A green light bobs among the\ncedar branches above the shrine."
     }
   ],
   "stays": [
@@ -75,5 +77,10 @@
       "line": "ACCUMULA_RETURN2_CHALLENGE_TEXT",
       "why": "Cut to black as soon as the player answers. N remains in the plaza through the cut."
     }
-  ]
+  ],
+  "dramatic_turn": "N waits for a choice. For once the player can let him wait.",
+  "character_updates": {
+    "hilbert": "I stood in the plaza again. I knew the question before he asked it.",
+    "n": "I asked the Trainer where he would begin."
+  }
 }

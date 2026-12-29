@@ -585,7 +585,8 @@
       "cast": [
         "rosa",
         "n",
-        "ghetsis"
+        "ghetsis",
+        "shadow_triad"
       ],
       "stage_notes": "Giant Chasm inner cavern (z=604). Rosa defeats Kyurem to defuse it, then battles Ghetsis (tr=345). Mid-battle, Ghetsis activates his Poké Ball jammer (vol3_fracture_run_lockout_client: animation, taunts, and forced recall of Rosa's active Pokémon), sealing Rosa's team into Vault #2. A post-battle defeat cutscene plays on the cavern floor with Ghetsis, N, and the Shadow Triad before fading to black and playing the credits and THE END before the title screen.",
       "offscreen_before": [
@@ -703,7 +704,7 @@
       "stage_notes": "Pinwheel Forest Outer road east of Skyarrow Bridge; Neo Plasma grunts ambush Rosa on Bianca's errand toward Nuvema Town.",
       "offscreen_before": {},
       "required_outcomes": [
-        "Defeat Pinwheel Neo Plasma stragglers (tid=1272) and set VOL3_FLAG_PINWHEEL_PLASMA_DONE"
+        "Defeat Pinwheel Neo Plasma stragglers (tid=1220) and set VOL3_FLAG_PINWHEEL_PLASMA_DONE"
       ],
       "foreshadowing": [
         "Neo Plasma remnants are still active across eastern Unova"
@@ -721,7 +722,8 @@
       "vol3_zone_id": 390,
       "location_name": "Hilbert's House 1F (Nuvema Town) & Accumula Plaza",
       "cast": [
-        "rosa"
+        "rosa",
+        "hilbert_mom"
       ],
       "stage_notes": "Hilbert's Mom reveals Hilbert left for Johto's Olivine harbor a week ago, heals Rosa's team, and offers a lift back to Castelia Gate.",
       "offscreen_before": {},
@@ -969,7 +971,7 @@
       "stage_notes": "A Neo Plasma defector hands signal hardware to a Rocket scout in Azalea Town; Rosa intercepts and defeats the defector.",
       "offscreen_before": {},
       "required_outcomes": [
-        "Defeat Azalea Neo Plasma defector (tid=1273) and set VOL3_FLAG_AZALEA_HANDOFF_DONE"
+        "Defeat Azalea Neo Plasma defector (tid=1222) and set VOL3_FLAG_AZALEA_HANDOFF_DONE"
       ],
       "foreshadowing": [
         "Confirms signal hardware pipeline to Goldenrod Radio Tower"
@@ -1034,11 +1036,11 @@
       "offscreen_before": [
         {
           "character": "colress",
-          "event": "Traced Kyurem's lingering resonance wave across the sea to Goldenrod's transmitter and proved the Giant Chasm lock cannot be undone from the present."
+          "event": "Traced Kyurem's lingering resonance wave across the sea to Goldenrod's transmitter but could not open the lock."
         },
         {
           "character": "hilbert",
-          "event": "Tracked the same radio static to 6F yesterday without knowing about Giant Chasm, then headed east through Mahogany and Ice Path toward Blackthorn's Dragon's Den."
+          "event": "Tracked the same radio static to 6F yesterday, then headed east through Mahogany and Ice Path toward Blackthorn's Dragon's Den."
         },
         {
           "character": "rosa",
@@ -1120,7 +1122,7 @@
       "stage_notes": "Inside Ice Path 1F, Colress tests Rosa against a Neo Plasma Veteran before Blackthorn.",
       "offscreen_before": {},
       "required_outcomes": [
-        "Defeat Ice Path Neo Plasma Veteran (tid=1274) and set VOL3_FLAG_ICE_PATH_AMBUSH_DONE"
+        "Defeat Ice Path Neo Plasma Veteran (tid=1224) and set VOL3_FLAG_ICE_PATH_AMBUSH_DONE"
       ],
       "foreshadowing": [
         "Colress concedes Rosa's bond is ready for Blackthorn and Dragon's Den"
@@ -1141,7 +1143,8 @@
       "cast": [
         "rosa",
         "clair",
-        "rocket_grunt"
+        "rocket_grunt",
+        "proton"
       ],
       "stage_notes": "Occupied Blackthorn City (z=1055), around Gym #8 Clair (Cap 59). Rosa clears the street patrol, defeats Executive Proton (tr=1207), and satisfies the Dragon's Den Elder (all 8 Johto Badges, Ilex Celebi seen, Radio Tower 6F visited) to enter Dragon's Den.",
       "offscreen_before": [],
@@ -1179,7 +1182,7 @@
         },
         {
           "character": "hilbert",
-          "event": "Crossed Ice Path into Blackthorn to consult the dragon clan's elders about Unova's split Original Dragon, unaware of what just happened at Giant Chasm."
+          "event": "Crossed Ice Path into Blackthorn to consult the dragon clan's elders about Unova's split Original Dragon."
         },
         {
           "character": "n",
@@ -1215,7 +1218,8 @@
         "giovanni",
         "colress",
         "celebi",
-        "rocket_grunt"
+        "rocket_grunt",
+        "shadow_triad"
       ],
       "stage_notes": "Ilex Forest Shrine clearing (z=1120). Rosa battles through the Rocket sentries and arrives while N and Hilbert are already facing Team Rocket. She beats Silver (tr=1244) and Giovanni (tr=1249), but the recording shuts Hilbert's and N's Poké Balls. Rocket takes both of them and Celebi to Kanto and the shrine goes dark. Rosa keeps her party. Silver walks out on his father, and Colress sends her to Ecruteak after Ho-Oh.",
       "offscreen_before": [
@@ -1285,7 +1289,7 @@
       ],
       "required_outcomes": [
         "The Rainbow Wing undoes the recording that shut Rosa's Poké Balls.",
-        "Catch Ho-Oh (Lv. 60). Fainting it, running or losing lets the player try again; only the catch sets chapter 3."
+        "Only catching Ho-Oh at Lv. 60 sets chapter 3. Running permits a retry. A knockout rolls credits and resets without saving."
       ],
       "foreshadowing": [],
       "implemented_in": "tools/vol3/kanto.py::patch_roof"
@@ -1384,7 +1388,6 @@
       "location_name": "Viridian Gym",
       "cast": [
         "rosa",
-        "hilbert",
         "blue",
         "brock",
         "misty",
@@ -1543,7 +1546,8 @@
         "rosa",
         "hilbert",
         "giovanni",
-        "celebi"
+        "celebi",
+        "young_giovanni"
       ],
       "stage_notes": "The same office three years earlier (z=1272), on the night Red took Silph Co. back. The younger Giovanni asks about his son and does not like the answer. He takes the deal anyway, and Rosa and Hilbert battle both of him. Celebi is freed, and someone who says nothing is coming up the stairs.",
       "offscreen_before": [],
@@ -1613,7 +1617,7 @@
         },
         {
           "character": "colress",
-          "event": "Rode the Magnet Train back with the recovered regulator to take a reading at the shrine."
+          "event": "Rode the Magnet Train back after dismantling the regulator to take a reading at the shrine."
         }
       ],
       "required_outcomes": [
@@ -1685,7 +1689,7 @@
       "offscreen_before": [
         {
           "character": "n",
-          "event": "Two years earlier in Accumula Plaza, just finished confronting Hilbert after Ghetsis's speech: suddenly senses two Trainers' bonds resonating through Hilbert's Pokémon as Kyurem's backward recoil hits."
+          "event": "The battle in Accumula has just ended. This Trainer's Pokémon still wants to stay."
         }
       ],
       "required_outcomes": [
@@ -1696,7 +1700,10 @@
         "F02",
         "F11"
       ],
-      "implemented_in": "tools/vol3/story_scripts.py::patch_accumula_ideology_choice"
+      "implemented_in": "tools/vol3/story_scripts.py::patch_accumula_ideology_choice",
+      "memory_reset": {
+        "n": "S1-02"
+      }
     },
     {
       "id": "S3-11A",
@@ -1722,7 +1729,8 @@
         "After three refusals, Hilbert wakes upstairs. Celebi comes to him and chooses an empty Poké Ball."
       ],
       "foreshadowing": [],
-      "implemented_in": "tools/vol3/story_finale.py::install_epilogues"
+      "implemented_in": "tools/vol3/story_finale.py::install_epilogues",
+      "ending": "refuse"
     },
     {
       "id": "S3-11B",
@@ -1748,7 +1756,8 @@
         "Hilbert comes home alone. His mother has set a place for someone else."
       ],
       "foreshadowing": [],
-      "implemented_in": "tools/vol3/story_finale.py::install_epilogues"
+      "implemented_in": "tools/vol3/story_finale.py::install_epilogues",
+      "ending": "same"
     },
     {
       "id": "S3-11C",
@@ -1774,7 +1783,8 @@
         "Only after the opposite answer. Rosa finds her name alone on the scratched Pokédex."
       ],
       "foreshadowing": [],
-      "implemented_in": "tools/vol3/story_finale.py::install_epilogues"
+      "implemented_in": "tools/vol3/story_finale.py::install_epilogues",
+      "ending": "opposite"
     },
     {
       "id": "S3-12",
@@ -1803,7 +1813,54 @@
         "Blue battles last, after the other seven (flags 0x3E77..0x3E7E)."
       ],
       "foreshadowing": [],
-      "implemented_in": "tools/vol3/kanto.py::leader_match"
+      "implemented_in": "tools/vol3/kanto.py::leader_match",
+      "ending": "refuse"
     }
-  ]
+  ],
+  "threads": {
+    "The question in Accumula": [
+      "ACCUMULA_QUESTION_TEXT",
+      "SHRINE_REMEMBER",
+      "ACCUMULA_RETURN2_CHALLENGE_TEXT"
+    ],
+    "The scratch": [
+      "BW1_CHARGESTONE_POKEDEX_TEXT",
+      "ASPERTIA_BIANCA_POKEDEX_HANDOFF",
+      "DRAGONS_DEN_POKEDEX_TEXT",
+      "SHRINE_LET_GO"
+    ],
+    "Dinner at home": [
+      "HILBERT_MOM_ACT3_LIFT_TEXT",
+      "HOME_WELCOME"
+    ],
+    "Silver gives Weavile a choice": [
+      "SILVER_SPROUT_PRE_TEXT",
+      "LAKE_OF_RAGE_SILVER2_TEXT",
+      "ILEX_SIEGE_SILVER_BREAK_TEXT",
+      "TOHJO_SILVER2_TEXT"
+    ],
+    "The telephone": [
+      "PAST_YOUNG1_TEXT",
+      "PAST_PAUSE_TEXT",
+      "AFTER_SABRINA_TEXT"
+    ],
+    "Snow suspended in time": [
+      "DRAGONS_DEN_SNOW_TEXT",
+      "ILEX_SHRINE_RETURN1_NARRATE_TEXT",
+      "SHRINE_THAW"
+    ],
+    "Both names": [
+      "ASPERTIA_BIANCA_POKEDEX_HANDOFF",
+      "ILEX_SHRINE_RELIGHT_TEXT",
+      "ROOM_NAMES"
+    ],
+    "Only his name": [
+      "ASPERTIA_BIANCA_POKEDEX_HANDOFF",
+      "HOME_HILBERT_DEX"
+    ],
+    "Only her name": [
+      "ASPERTIA_BIANCA_POKEDEX_HANDOFF",
+      "HOME_ROSA_DEX"
+    ]
+  }
 }

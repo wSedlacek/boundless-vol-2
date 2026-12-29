@@ -55,7 +55,7 @@
       "kind": "dialogue",
       "key": "S2_03A_old_plasma_sewaddle",
       "speaker": "old_plasma",
-      "text": "Yesterday I brought a stolen\nSewaddle back to a girl in town.[SCROLL]She asked if that made up for the[SCROLL]two years they lost.[PAGE]I had no idea what to tell her, so\nI just kept apologizing. I'm[SCROLL]looking after the rest until we[SCROLL]find their homes.",
+      "text": "Yesterday I brought a stolen\nSewaddle home. Its Trainer had[SCROLL]grown so tall I walked right past[SCROLL]her.[PAGE]She asked if I could give them\nback the two years, too.[PAGE]I've got another one to take home\ntoday.",
       "rom_patch": {
         "category": "act2_scene",
         "act": "act2",
@@ -85,5 +85,12 @@
       "line": "S2_03A_old_plasma_sewaddle",
       "why": "A resident of the Driftveil house, as in Black 2."
     }
-  ]
+  ],
+  "dramatic_turn": "A returned Pokémon cannot give its Trainer back the lost years.",
+  "character_updates": {
+    "hugh": "They still haven't found my sister's Purrloin. N knows I expect him to look.",
+    "rood": "I had to tell Hugh we couldn't find his sister's Purrloin.",
+    "old_plasma": "A girl asked me for the years she lost with Sewaddle. I kept apologizing.",
+    "rosa": "I saw what Hugh needed from the people who used to wear those uniforms."
+  }
 }

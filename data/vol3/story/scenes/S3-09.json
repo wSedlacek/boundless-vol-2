@@ -35,18 +35,20 @@
     {
       "kind": "narration",
       "key": "ILEX_SHRINE_CELEBI_TEXT",
-      "text": "A faint chime lingers beneath the\ntimber eaves of the shrine.[PAGE]Leaves stir overhead where the\ngreen guardian vanished."
+      "text": "A faint chime comes from the\nshrine. The leaves overhead are[SCROLL]still shaking."
     },
     {
       "kind": "narration",
       "key": "ILEX_SHRINE_RETURN1_NARRATE_TEXT",
-      "text": "Green light fills the shrine.\nThere is snow in it, hanging[SCROLL]still."
+      "text": "Green light fills the shrine.\nSnow hangs in it, perfectly still."
     },
     {
       "kind": "dialogue",
       "key": "ILEX_SHRINE_RETURN1_PROMPT_TEXT",
       "speaker": "n",
-      "text": "N: That's Giant Chasm. It's the\nsame second it was when your[SCROLL]Pokémon were locked away, [ROSA].[SCROLL]They've been waiting in it all[SCROLL]this time.[PAGE]Celebi can only take someone back\nto a moment they stood in, so it[SCROLL]has to be you. Everyone in your[SCROLL]party can go with you.[PAGE]Please stop my father before that\nmachine fires."
+      "text": "N: Giant Chasm! [ROSA], your\nPokémon are still there, in the[SCROLL]very second they were locked away.[PAGE]Celebi can take you back to a\nmoment you lived through. You were[SCROLL]there. Your whole party can go[SCROLL]with you.[PAGE]Please stop my father before he\nfires that machine!",
+      "branch_group": "lead",
+      "branch": "rosa"
     },
     {
       "kind": "narration",
@@ -61,13 +63,15 @@
     {
       "kind": "narration",
       "key": "ILEX_SHRINE_RETURN1_NARRATE_HILBERT_TEXT",
-      "text": "Green light fills the shrine. A\nlittle snow hangs in it, quite[SCROLL]still."
+      "text": "Green light fills the shrine.\nSnow hangs in it, perfectly still."
     },
     {
       "kind": "dialogue",
       "key": "ILEX_SHRINE_RETURN1_PROMPT_HILBERT_TEXT",
       "speaker": "n",
-      "text": "N: That's Giant Chasm. It's the\nsame second it was when [ROSA]'s[SCROLL]Pokémon were locked away.[PAGE]Celebi can only take someone back\nto a moment they stood in, so[SCROLL][ROSA] has to go. Everyone in[SCROLL]your party can go with her.[PAGE]She has to stop my father before\nthat machine fires."
+      "text": "N: Giant Chasm! [ROSA]'s Pokémon\nare still there, in the very[SCROLL]second they were locked away.[PAGE]Celebi can only take you back to a\nmoment you lived through. [ROSA][SCROLL]was there. Your whole party can go[SCROLL]with her.[PAGE]She has to stop my father before\nhe fires that machine!",
+      "branch_group": "lead",
+      "branch": "hilbert"
     },
     {
       "kind": "narration",
@@ -77,7 +81,7 @@
     {
       "kind": "narration",
       "key": "ILEX_SHRINE_RETURN1_DEPART_HILBERT_TEXT",
-      "text": "Emerald light gathers around the\nweathered shrine.[PAGE]Celebi chimes once. Bright light\ncarries [ROSA] to Giant Chasm!"
+      "text": "Celebi chimes once. The light\ncarries [ROSA] to Giant Chasm!"
     },
     {
       "kind": "narration",
@@ -88,23 +92,23 @@
       "kind": "dialogue",
       "key": "ILEX_SHRINE_N_TALK_TEXT",
       "speaker": "n",
-      "text": "N: The shrine is ready whenever\nyou are. Step right up to it when[SCROLL]you're prepared."
+      "text": "N: Celebi's waiting for you. Go up\nto the shrine when you're ready."
     },
     {
       "kind": "dialogue",
       "key": "ILEX_SHRINE_COLRESS_TALK_TEXT",
       "speaker": "colress",
-      "text": "Colress: Every last piece is in\nthe bin! I counted twice.[PAGE]I'll keep my hands in my pockets,\nif it's all the same to you. The[SCROLL]shrine is ready when you are."
+      "text": "Colress: Every last piece is in\nthe bin. I counted twice.[PAGE]...Would you hold my notebook? I'd\nlike to watch this once without[SCROLL]writing anything down."
     },
     {
       "kind": "narration",
       "key": "ILEX_SHRINE_COMPANION_TALK_TEXT",
-      "text": "Your partner looks toward the\nwooden shrine, ready when you are."
+      "text": "Your partner holds out a hand\ntoward the shrine."
     },
     {
       "kind": "narration",
       "key": "ILEX_SHRINE_RELIGHT_TEXT",
-      "text": "[ROSA] holds the Rainbow Wing up\nto the dark shrine. It catches[SCROLL]like a lantern, and Celebi slips[SCROLL]inside.[PAGE]The old Pokédex starts to shake.\n[HILBERT] takes the other side of[SCROLL]it and holds on.[PAGE]This time the screen shows both\nnames."
+      "text": "[ROSA] lifts the Rainbow Wing.\nA flame runs up the quill and[SCROLL]lights the shrine.[PAGE]Celebi slips inside.[PAGE]The old Pokédex shakes so hard\nthat [HILBERT] has to hold the[SCROLL]other end.[PAGE]The screen shows both names."
     }
   ],
   "stays": [
@@ -116,5 +120,21 @@
       "line": "ILEX_SHRINE_COLRESS_TALK_TEXT",
       "why": "Colress tends the shrine until the last journey."
     }
-  ]
+  ],
+  "dramatic_turn": "Two hands steady the Pokédex. Both names fit before Rosa steps through.",
+  "character_updates": {
+    "rosa": "The Wing lit the shrine. I went back to stop Ghetsis with my party.",
+    "hilbert": "I held the other end of the Pokédex. Both our names appeared.",
+    "n": "I could hear Rosa's Pokémon in that same second at Giant Chasm.",
+    "colress": "I counted the pieces twice. I'll leave the shrine alone.",
+    "celebi": "I opened the way to the instant Rosa lost her Pokémon."
+  },
+  "character_state": {
+    "hilbert": {
+      "objective": "Hold on until she comes back.",
+      "relationships": {
+        "rosa": "She has to do this part herself."
+      }
+    }
+  }
 }

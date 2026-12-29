@@ -22,7 +22,7 @@
       "kind": "dialogue",
       "key": "HILBERT_MOM_ACT3_INTRO_TEXT",
       "speaker": "hilbert_mom",
-      "text": "[HILBERT]'s Mom: Welcome home,\nsweetheart! Oh... oh my![PAGE]I'm so sorry, dear! For a second I\nthought you were [HILBERT]! Wait,[SCROLL]you must be [ROSA]. Bianca called[SCROLL]ahead to say you were coming![PAGE]You're actually in luck. After two\nquiet years, [HILBERT] walked[SCROLL]right through that door last week![PAGE]He packed his heavy coat from his\nroom, said he was following an old[SCROLL]dragon trail, and booked a boat[SCROLL]from Castelia Pier for Olivine.[PAGE]If you hurry back to Castelia Pier\nand charter a boat to Johto, you[SCROLL]can still catch up to him![PAGE]Look at your poor partner, walking\nso far past Pinwheel Forest.[SCROLL]Let me rest your team first."
+      "text": "[HILBERT]'s Mom: Welcome home,\nsweetheart![PAGE]Oh! You must be [ROSA]. Bianca\ncalled. I'm sorry, dear. You took[SCROLL]those steps two at a time, just[SCROLL]like him.[PAGE]Two years away, and last week he\ncame in for his winter coat.[PAGE]He showed me an old map of the\ndragon trails. Tucked inside was a[SCROLL]ticket from Castelia Pier to[SCROLL]Olivine, in Johto.[PAGE]You might catch him if you sail\nfrom Castelia. Let your Pokémon[SCROLL]rest here first."
     },
     {
       "kind": "dialogue",
@@ -34,31 +34,35 @@
       "kind": "dialogue",
       "key": "HILBERT_MOM_ACT3_LIFT_YES_TEXT",
       "speaker": "hilbert_mom",
-      "text": "[HILBERT]'s Mom: Wonderful! Hop in\nthe cab and travel safe, [ROSA]."
+      "text": "[HILBERT]'s Mom: Wonderful! Hop in\nthe cab and travel safe, [ROSA].",
+      "optional": true
     },
     {
       "kind": "dialogue",
       "key": "HILBERT_MOM_ACT3_LIFT_NO_TEXT",
       "speaker": "hilbert_mom",
-      "text": "[HILBERT]'s Mom: Take all the time\nyou need around Nuvema Town.[PAGE]Come talk to me whenever you want\na rest or a lift back to Castelia!"
+      "text": "[HILBERT]'s Mom: Take all the time\nyou need around Nuvema Town.[PAGE]Come talk to me whenever you want\na rest or a lift back to Castelia!",
+      "optional": true
     },
     {
       "kind": "dialogue",
       "key": "HILBERT_MOM_ACT3_REPEAT_TEXT",
       "speaker": "hilbert_mom",
-      "text": "[HILBERT]'s Mom: Back already,\n[ROSA]? Let your Pokémon rest a[SCROLL]moment first."
+      "text": "[HILBERT]'s Mom: Back already,\n[ROSA]? Let your Pokémon rest a[SCROLL]moment first.",
+      "optional": true
     },
     {
       "kind": "dialogue",
       "key": "HILBERT_MOM_ACT3_REPEAT_LIFT_TEXT",
       "speaker": "hilbert_mom",
-      "text": "[HILBERT]'s Mom: Would you like a\nlift back to Castelia City's pier?"
+      "text": "[HILBERT]'s Mom: Would you like a\nlift back to Castelia City's pier?",
+      "optional": true
     },
     {
       "kind": "dialogue",
       "key": "ACCUMULA_ACT3_CALLBACK_TEXT",
       "speaker": "townsfolk",
-      "text": "Two years ago, a boy from Nuvema\nstood right on this plaza arguing[SCROLL]with a tall man in a green cap.[PAGE]People still talk about how quiet\nthe crowd went when those two[SCROLL]stared each other down."
+      "text": "Two years ago a boy from Nuvema\nstood right here facing a tall[SCROLL]fellow in a cap.[PAGE]The tall one asked him something.\nWe all leaned in to hear the[SCROLL]answer.[PAGE]Funny. All I heard was a Pokémon."
     }
   ],
   "stays": [
@@ -70,5 +74,10 @@
       "line": "ACCUMULA_ACT3_CALLBACK_TEXT",
       "why": "Lives in Accumula Town."
     }
-  ]
+  ],
+  "dramatic_turn": "For one second a mother thinks her son has come home.",
+  "character_updates": {
+    "rosa": "His mother showed me his route to Olivine. She wants me to bring him home for dinner.",
+    "hilbert_mom": "I mistook Rosa for my son at the door. I sent her after him to Castelia Pier."
+  }
 }

@@ -27,24 +27,24 @@
     {
       "kind": "dialogue",
       "key": "PAST_YOUNG1_TEXT",
-      "speaker": "giovanni",
+      "speaker": "young_giovanni",
       "text": "Giovanni: You've told me about the\ncompany and the Badges. What about[SCROLL]my son?"
     },
     {
       "kind": "dialogue",
       "key": "PAST_OLD1_TEXT",
       "speaker": "giovanni",
-      "text": "Giovanni: He left. It has no\nbearing on our business tonight."
+      "text": "Giovanni: He left.[PAGE]We have very little time. Ask me\nabout the boy in the red cap."
     },
     {
       "kind": "narration",
       "key": "PAST_PAUSE_TEXT",
-      "text": "The younger man looks at the\ntelephone on his desk. He doesn't[SCROLL]pick it up."
+      "text": "The younger man puts his hand on\nthe telephone.[PAGE]He leaves it on the hook."
     },
     {
       "kind": "dialogue",
       "key": "PAST_YOUNG2_TEXT",
-      "speaker": "giovanni",
+      "speaker": "young_giovanni",
       "text": "Giovanni: ...Tonight, then. And\nwhose children are these?"
     },
     {
@@ -56,7 +56,7 @@
     {
       "kind": "dialogue",
       "key": "PAST_YOUNG3_TEXT",
-      "speaker": "giovanni",
+      "speaker": "young_giovanni",
       "text": "Giovanni: All that way, with all\nof that behind you, and they still[SCROLL]beat us.[PAGE]You came here to tell me I'd win.\n...Get out of my office."
     },
     {
@@ -67,7 +67,7 @@
     {
       "kind": "narration",
       "key": "PAST_STEPS_TEXT",
-      "text": "Footsteps are coming up the\nstairs. Whoever it is doesn't say[SCROLL]a word."
+      "text": "Footsteps on the stairs.\nThey stop outside the door."
     },
     {
       "kind": "narration",
@@ -87,5 +87,13 @@
       "line": "PAST_YOUNG2_TEXT",
       "why": "He lives in this time; Rosa is the one who leaves."
     }
-  ]
+  ],
+  "dramatic_turn": "Given a chance to ask about victory, the younger Giovanni asks about his son.",
+  "character_updates": {
+    "rosa": "I saw two Giovannis lose the same night.",
+    "hilbert": "The younger Giovanni reached for the phone when he heard about Silver.",
+    "giovanni": "He asked me about Silver before anything else. We lost together.",
+    "celebi": "I can go home again.",
+    "young_giovanni": "The man who knows my future couldn't tell me what happened to my son."
+  }
 }

@@ -46,13 +46,13 @@
       "kind": "dialogue",
       "key": "MAHOGANY_TOWN_OCCUPIED_TEXT",
       "speaker": "townsfolk",
-      "text": "Black-suited Rockets rolled into\ntown overnight and set up street[SCROLL]checkpoints everywhere.[PAGE]Pryce hasn't budged an inch inside\nhis Gym, though. Winter elders[SCROLL]don't rattle easily."
+      "text": "They set up a checkpoint outside\nPryce's Gym last night.[PAGE]This morning he came out and swept\nthe snow off it."
     },
     {
       "kind": "dialogue",
       "key": "MAHOGANY_TOWN_LIBERATED_TEXT",
       "speaker": "townsfolk",
-      "text": "The Rocket checkpoints packed up\nand cleared out of Mahogany![PAGE]Just like Pryce said, every bitter\nstorm passes eventually."
+      "text": "The Rockets packed up before dawn.\nPryce was out there sweeping as[SCROLL]usual."
     }
   ],
   "exits": [
@@ -70,5 +70,9 @@
       "line": "MAHOGANY_TOWN_OCCUPIED_TEXT",
       "why": "Lives in Mahogany Town."
     }
-  ]
+  ],
+  "dramatic_turn": "The town is occupied. Pryce keeps his Gym open.",
+  "character_updates": {
+    "rosa": "Rocket is holding Trainers here while they move on Ilex. The way east leads to Ice Path."
+  }
 }

@@ -49,13 +49,13 @@
       "kind": "dialogue",
       "key": "RADIO_TOWER_N_TEXT",
       "speaker": "n",
-      "text": "N: Colress has been talking to\nhimself since noon. I think that[SCROLL]machine still frightens him.[PAGE]Back in Azalea, Kurt told me about\na shrine in Ilex Forest. People[SCROLL]say its guardian can take someone[SCROLL]back to a moment they lived[SCROLL]through.[PAGE]It has hummed all week. I could\nhear it from the road, and it[SCROLL]didn't sound happy.[PAGE][HILBERT] went east to Dragon's\nDen. I haven't seen him in two[SCROLL]years. I'm going there now. Will[SCROLL]you come when you can?"
+      "text": "N: Colress keeps going over the\nsame figures. Every time he gets[SCROLL]to the end, he starts again.[PAGE]In Azalea, Kurt told me about the\nguardian of Ilex Forest. It can[SCROLL]take you back to a moment you've[SCROLL]lived through.[PAGE]Even out on the road I could hear\nits shrine humming. I wish I'd[SCROLL]stopped to listen.[PAGE][HILBERT] went east to Dragon's\nDen. I can't wait any longer,[SCROLL][ROSA]. Will you follow me there?"
     },
     {
       "kind": "dialogue",
       "key": "RADIO_TOWER_COLRESS_CLUE_TEXT",
       "speaker": "colress",
-      "text": "Colress: Well now! I didn't expect\nto meet you on top of Goldenrod's[SCROLL]transmitter.[PAGE]That machine on the Frigate was my\ndesign. I did warn Ghetsis what it[SCROLL]would do at full power, but I[SCROLL]never checked whether he'd read[SCROLL]the report.[PAGE]I followed the pulse it made right\nacross the sea. It went[SCROLL]through [HILBERT]'s old Pokédex[SCROLL]first, and that is why your team[SCROLL]is locked under his name.[PAGE]I keep thinking about your\nPokémon. May I see that Pokédex[SCROLL]again? There must be something I[SCROLL]missed.[PAGE]...No. It asks for [HILBERT] every\ntime. It might open for him, since[SCROLL]it knows him. I can't promise that[SCROLL]it will.[PAGE]He was up here after the same\nstatic, and then he went east to[SCROLL]Dragon's Den. Clair only opens it[SCROLL]to Trainers with all eight Badges."
+      "text": "Colress: Once more, [ROSA]. May I\nsee your Pokédex?[PAGE]...It asks for [HILBERT] every\ntime. The pulse went through his[SCROLL]old Pokédex first. That's why your[SCROLL]team is locked under his name.[PAGE]I designed the machine on the\nFrigate. I wrote a report on what[SCROLL]it would do at full power.[PAGE]Ghetsis put it aside unopened.[PAGE]I let him turn it on.[PAGE]Could [HILBERT] open this for you?\nI think so. I'd like to be certain[SCROLL]of something today.[PAGE]He came here chasing that same\nstatic. He's gone east to Dragon's[SCROLL]Den. Clair only lets Trainers in[SCROLL]with all eight Badges."
     },
     {
       "kind": "dialogue",
@@ -83,5 +83,19 @@
       "line": "RADIO_TOWER_COLRESS_CLUE_TEXT",
       "why": "He is working on the transmitter."
     }
-  ]
+  ],
+  "dramatic_turn": "Colress finally admits his part in the lock. His proposed cure is a guess.",
+  "character_updates": {
+    "rosa": "Colress wants the original Trainer to try the Pokédex. I need all eight Badges to enter Dragon's Den.",
+    "colress": "I knew Ghetsis ignored the report. My machine followed the first name in the Pokédex. I hope he'll be able to open it.",
+    "n": "Kurt described a guardian that can revisit the past. I want to catch Hilbert at Dragon's Den."
+  },
+  "character_state": {
+    "colress": {
+      "objective": "Compare the signal against a second site.",
+      "relationships": {
+        "rosa": "I want my theory to work for her. I can't promise it will."
+      }
+    }
+  }
 }

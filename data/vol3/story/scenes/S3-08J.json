@@ -34,7 +34,7 @@
       "kind": "dialogue",
       "key": "JOIN_N1_TEXT",
       "speaker": "n",
-      "text": "N: [ROSA]! You crossed the whole\nsea for us! ...No, we were already[SCROLL]across it. I'm sorry, I'm not[SCROLL]thinking very well. I'm just so[SCROLL]glad."
+      "text": "N: [ROSA]! I had to ask your\nPokémon twice if it was really[SCROLL]you![PAGE]Oh, I'm so glad to see you!"
     },
     {
       "kind": "narration",
@@ -75,12 +75,12 @@
       "kind": "dialogue",
       "key": "PLANT_PROTON_POST_TEXT",
       "speaker": "proton",
-      "text": "Proton: Take it! Take the whole\nbuilding! The Boss drove the good[SCROLL]machine to Saffron hours ago.[PAGE]He told that Plasma lot he'd send\nfor them. He's not going to send[SCROLL]for them. He's not even sending[SCROLL]for me."
+      "text": "Proton: Take the building! The\nBoss took the good machine to[SCROLL]Saffron hours ago.[PAGE]He promised those Plasma idiots\nhe'd send a car.[PAGE]...I was supposed to be in it."
     },
     {
       "kind": "narration",
       "key": "PLANT_NOTES_TEXT",
-      "text": "Notes are scattered over the\nconsole.[PAGE]“Fourth copy grown from the Ilex\nscan. It has Celebi's shape. It[SCROLL]does not hum, and it does not go[SCROLL]anywhere.\"[PAGE]“The one we lost in Cerulean was\nnever this quiet.\""
+      "text": "A page from a lab notebook lies\non the console.[PAGE]“Fourth copy grown from the Ilex\nscan. It looks just like Celebi.[SCROLL]Still no movement or sound.\"[PAGE]“The one we lost in Cerulean\nused to hum all night.\""
     },
     {
       "kind": "narration",
@@ -91,7 +91,7 @@
       "kind": "dialogue",
       "key": "PLANT_N_WAKES_TEXT",
       "speaker": "n",
-      "text": "N: I can hear them, everywhere!\nThere's a Snorlax in Vermilion[SCROLL]that thinks it's only been a[SCROLL]minute![PAGE]...I can't hear yours, [ROSA].\nNot the ones from Unova. It's[SCROLL]still snowing there."
+      "text": "N: I can hear them again! Even a\nSnorlax in Vermilion! It insists[SCROLL]it only dozed off for a minute.[PAGE]...I'm listening for yours,\n[ROSA]. The ones from Unova. All[SCROLL]I can hear is that wind."
     },
     {
       "kind": "dialogue",
@@ -116,5 +116,22 @@
       "line": "PLANT_MISTY_TEXT",
       "why": "Misty holds the way out."
     }
-  ]
+  ],
+  "dramatic_turn": "The friends can travel together. Rosa's old team is still out of reach.",
+  "character_updates": {
+    "rosa": "We can travel together now. N still hears wind where my old team should be.",
+    "hilbert": "I can share my team with Rosa now. The other machine went to Saffron.",
+    "n": "I hear Pokémon all across Kanto. For Rosa's old team I still hear wind.",
+    "surge": "Power is back in Vermilion. I'm staying to count the damage.",
+    "misty": "I got the team back on its feet.",
+    "proton": "The Boss took the machine to Saffron and left me here."
+  },
+  "character_state": {
+    "rosa": {
+      "objective": "Get to Silph before Giovanni uses the machine.",
+      "relationships": {
+        "hilbert": "We can finally travel together."
+      }
+    }
+  }
 }

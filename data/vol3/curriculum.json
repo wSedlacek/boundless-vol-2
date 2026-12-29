@@ -603,10 +603,10 @@
           "species": "Durant",
           "enc_id": 52,
           "moves": [
-            "Iron Head",
+            "Lunge",
             "X-Scissor"
           ],
-          "role": "Threaten Psychic types and save Iron Head for Audino."
+          "role": "Use X-Scissor against Psychic types or Lunge to lower Attack."
         },
         {
           "species": "Houndoom",
@@ -664,10 +664,10 @@
           "species": "Druddigon",
           "enc_id": 65,
           "moves": [
-            "Dragon Tail",
+            "Dragon Rush",
             "Superpower"
           ],
-          "role": "Force out a boosted foe while N still has reserves."
+          "role": "Use Dragon Rush against the dragon and save Superpower for a finishing blow."
         },
         {
           "species": "Zebstrika",

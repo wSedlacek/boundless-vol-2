@@ -23,7 +23,7 @@
       "kind": "dialogue",
       "key": "CIANWOOD_COLRESS_TEXT",
       "speaker": "colress",
-      "text": "Colress: Remarkable! Even across\nthe Whirl Islands, my handheld rig[SCROLL]still catches Unova's signal.[PAGE]Ah, [ROSA]. Still carrying that\nlocked Pokédex, I see. May I?[PAGE]...How odd. You have carried it\nfor months, and it still insists[SCROLL]that it belongs to [HILBERT].[PAGE]My readings followed [HILBERT]'s\nolder trace past Olivine Harbor[SCROLL]and north toward Ecruteak.[PAGE]One caution, however. Former Team\nPlasma deserters have been trading[SCROLL]Unova schematics along this coast.[PAGE]Their buyers wear black uniforms\nmarked with a crimson R. I dislike[SCROLL]seeing my work misused.[PAGE]Build your new partner's strength\nhere in Cianwood. We will cross[SCROLL]paths once I narrow the trace."
+      "text": "Colress: Remarkable! Even here\nacross the Whirl Islands, and I[SCROLL]can still pick up Unova.[PAGE]Ah, [ROSA]! May I?[PAGE]...Still [HILBERT]. I followed his\nsignal north from Olivine to[SCROLL]Ecruteak. Yours stops here, right[SCROLL]under my nose.[PAGE]Be careful. Some of my old\ncolleagues from Team Plasma are[SCROLL]selling diagrams on this beach.[PAGE]I recognized my handwriting. I'd\nlike to know what those men with[SCROLL]the red R intend to build."
     }
   ],
   "exits": [
@@ -31,5 +31,10 @@
       "after": "CIANWOOD_COLRESS_TEXT",
       "how": "Colress hurries off along the shore after his signal."
     }
-  ]
+  ],
+  "dramatic_turn": "Colress recognizes his own work in the wrong hands.",
+  "character_updates": {
+    "rosa": "Former Plasma members are selling plans to people wearing a red R.",
+    "colress": "The signal still carries the first Trainer's name. Someone is selling my designs."
+  }
 }

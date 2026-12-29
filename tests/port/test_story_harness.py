@@ -1,4 +1,4 @@
-"""ROM-free unit tests for the N+2 Storytelling Ensemble tooling (`stage_inspect.py` & `story_bible.py`)."""
+"""ROM-free unit tests for the N+3 Storytelling Ensemble tooling (`stage_inspect.py` & `story_bible.py`)."""
 from __future__ import annotations
 
 import json
@@ -183,6 +183,49 @@ class TestStoryBibleAndLedger(unittest.TestCase):
         self.assertIn("S3-07", off_scenes)
         self.assertNotIn("S3-09", off_scenes)
 
+    def test_actor_memory_respects_choices_and_return(self):
+        early = build_character_dossier("n", as_of_scene="S1-02")
+        for spoiler in ("Giant Chasm", "Rosa", "Colress", "Act III", "S3-"):
+            self.assertNotIn(spoiler, json.dumps(early))
+        self.assertEqual(early["canonical_verbatim_samples"], [])
+        for branch, count in ((None, 1), ("truth", 2), ("ideals", 2)):
+            choices = {"post_choice_reply": branch} if branch else {}
+            actor = build_character_dossier("n", as_of_scene="S1-03", branches=choices)
+            lines = actor["recorded_scene_memories"][0]["lines_spoken"]
+            self.assertEqual(len(lines), count)
+            if branch:
+                self.assertTrue(lines[-1].lower().startswith(branch))
+        self.assertFalse(build_character_dossier("n", as_of_scene="S3-11")["recorded_scene_memories"])
+        self.assertTrue(build_character_dossier("hilbert", as_of_scene="S3-11")["recorded_scene_memories"])
+        for scene in ("S3-11A", "S3-11B", "S3-11C"):
+            self.assertEqual(build_scene_brief(scene)["previous_scene"]["id"], "S3-11")
+        self.assertEqual(build_scene_brief("S3-12")["previous_scene"]["id"], "S3-11A")
+        memories = build_character_dossier("hilbert", as_of_scene="S3-12")["recorded_scene_memories"]
+        self.assertNotIn("S3-11B", [m["scene_id"] for m in memories])
+
+    def test_witnesses_learn_only_their_route_and_current_relationship(self):
+        for starter in ("grookey", "fennekin", "popplio"):
+            rosa = build_character_dossier("rosa", as_of_scene="S3-02A", branches={"starter": starter})
+            heard = rosa["recorded_scene_memories"][-1]["lines_heard"]
+            self.assertEqual(len(heard), 1)
+            self.assertIn(starter.title(), heard[0])
+        before = build_character_dossier("silver", as_of_scene="S3-08A")
+        after = build_character_dossier("silver", as_of_scene="S3-08D")
+        self.assertNotIn("giovanni", before["relationships"])
+        self.assertIn("giovanni", after["relationships"])
+        self.assertNotEqual(before["core_motives"], after["core_motives"])
+        morty = build_character_dossier("morty", as_of_scene="S3-08D")
+        self.assertNotIn("Any second now", str(morty["recorded_scene_memories"]))
+
+    def test_story_threads_and_accumula_echo(self):
+        timeline = load_timeline()
+        self.assertTrue(check_continuity(timeline_data=timeline)["ok"])
+        timeline["threads"]["impossible"] = ["HOME_ROSA_DEX", "ROOM_NAMES"]
+        self.assertIn("impossible", str(check_continuity(timeline_data=timeline)["errors"]))
+        first, last = [json.loads((SCENES_DIR / f"{i}.json").read_text())["beats"]
+                       for i in ("S1-02", "S3-11")]
+        self.assertEqual(first[1]["text"], last[0]["text"] + "[PAGE]" + last[1]["text"])
+
     def test_dossier_pulls_recorded_memories_from_prior_scenes_only(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             sdir = Path(tmpdir)
@@ -237,10 +280,10 @@ class TestStoryBibleAndLedger(unittest.TestCase):
             self.assertEqual(len(samples), 1)
             self.assertTrue(samples[0]["text"].startswith("Eusine:"))
 
-    def test_scene_brief_computes_n_plus_2_agent_count(self):
+    def test_scene_brief_computes_n_plus_3_agent_count(self):
         brief = build_scene_brief("S3-07")
         self.assertEqual(brief["scene"]["cast"], ["rosa", "hilbert", "n"])
-        self.assertEqual(brief["agent_count"], 5)  # Director + Narrator + Rosa + Hilbert + N
+        self.assertEqual(brief["agent_count"], 6)  # Editor + Director + Narrator + Rosa + Hilbert + N
         voiceless_map = {c["id"]: c["voiceless"] for c in brief["cast_details"]}
         self.assertEqual(voiceless_map, {"rosa": True, "hilbert": True, "n": False})
 
@@ -248,6 +291,7 @@ class TestStoryBibleAndLedger(unittest.TestCase):
         valid_scene = {
             "scene_id": "S3-07",
             "title": "Dragon's Den Reunion",
+            "dramatic_turn": "N recognizes the Trainer.",
             "director_plan": {
                 "backdrop_summary": "Dragon Shrine deck over water",
                 "actors": {"rosa": {"x": 30, "z": 42}, "hilbert": {"x": 30, "z": 41}, "n": {"x": 28, "z": 38}},
@@ -283,6 +327,11 @@ class TestStoryBibleAndLedger(unittest.TestCase):
         bad_len["beats"][3]["text"] = "N: This line is far too long for a Gen 5 text balloon!"
         self.assertFalse(validate_scene_payload("S3-07", bad_len)["ok"])
 
+        for line in ("[ROSA] said hello.", "[ROSA]" + "x" * 28, "Wait–what?"):
+            invalid = json.loads(json.dumps(valid_scene))
+            invalid["beats"][3]["text"] = line
+            self.assertFalse(validate_scene_payload("S3-07", invalid)["ok"], line)
+
         # Rejects AI-writing tell
         bad_ai = json.loads(json.dumps(valid_scene))
         bad_ai["beats"][1]["text"] = "A tapestry of quiet memories."
@@ -315,6 +364,8 @@ class TestStoryBibleAndLedger(unittest.TestCase):
         base_mod = {
             "scene_id": "S1-02",
             "title": "Accumula Plaza — Truth or Ideals",
+            "dramatic_turn": "A Pokémon answers first.",
+            "character_updates": {"n": "I heard the answer first."},
             "modification_plan": {
                 "narrative_purpose": "Plant D03 Truth/Ideals choice inside N's existing post-battle beat.",
                 "scope": "minimal_insertion",

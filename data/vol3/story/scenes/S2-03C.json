@@ -35,7 +35,7 @@
       "kind": "dialogue",
       "key": "S2_03C_frigate_grunt_sync",
       "speaker": "plasma_grunt",
-      "text": "Some green-haired guy jammed our\ncomms during Colress's test.[PAGE]Colress hasn't backed Ghetsis\nsince he checked those readouts.",
+      "text": "Some guy with green hair got on\nour channel during the test.[PAGE]Colress made us play the tape\nagain. Then he made us leave the[SCROLL]room.",
       "rom_patch": {
         "category": "act2_scene",
         "act": "act2",
@@ -65,5 +65,19 @@
       "line": "S2_03C_frigate_grunt_sync",
       "why": "A crew member at his post on the Frigate, as in Black 2."
     }
-  ]
+  ],
+  "dramatic_turn": "N makes Colress listen to what he has been measuring.",
+  "character_updates": {
+    "colress": "N asked if I could measure screaming. I could. Ghetsis left my warning sealed.",
+    "n": "I broke into the Frigate channel. Colress could hear the Pokémon if he chose to listen.",
+    "rosa": "Colress showed me the way to Kyurem. Ghetsis ignored his warning."
+  },
+  "character_state": {
+    "colress": {
+      "objective": "Learn what the readings meant to the Pokémon.",
+      "relationships": {
+        "n": "He heard what I needed a machine to measure."
+      }
+    }
+  }
 }

@@ -15,7 +15,7 @@
       "kind": "dialogue",
       "key": "S2_03B_opelucid_iris_steps_up",
       "speaker": "drayden",
-      "text": "Drayden: Augh! If there were only\ntwo of me! Protecting frozen[SCROLL]Opelucid while they flee...[PAGE]Iris already stepped right in\nfront of me when the ice hit.[PAGE]She said: 'I'm the Champion now,\nso I'll keep that ship busy while[SCROLL]you get everybody out!' ...She[SCROLL]truly has grown.[PAGE]",
+      "text": "Drayden: Augh! If there were only\ntwo of me![PAGE]When the ice hit, I reached for\nIris. She was already in front of[SCROLL]me.[PAGE]'I'm the Champion now, so leave\nthe ship to me! Get everybody[SCROLL]out!'[PAGE]The first order my Champion ever\ngave me.[PAGE]",
       "rom_patch": {
         "category": "act2_scene",
         "act": "act2",
@@ -59,5 +59,11 @@
     "preserved_elements": [
       "Zinzolin battle, Shadow Triad heist, and Opelucid Freeze choreography"
     ]
+  },
+  "dramatic_turn": "Drayden has to accept orders from the child he once protected.",
+  "character_updates": {
+    "drayden": "Iris put herself between me and the ice. I took her orders and got people out.",
+    "iris": "I stayed with the ship so Drayden could clear the streets.",
+    "rosa": "Drayden left the pursuit to Cheren and me."
   }
 }

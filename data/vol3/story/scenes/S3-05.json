@@ -28,13 +28,13 @@
       "kind": "dialogue",
       "key": "BURNED_TOWER_N_TEXT",
       "speaker": "n",
-      "text": "N: We meet again. Standing in\nthese ashes... I can see why[SCROLL][HILBERT] stopped here.[PAGE]I spoke with Eusine outside. Even\nUnova travelers here can't agree[SCROLL]which dragon chose [HILBERT] and[SCROLL]which chose me.[PAGE]That never sat right with me.\n[HILBERT] headed south when odd[SCROLL]static hit Eusine's radio.[PAGE]I'll follow those radio reports\ndown to Goldenrod. Keep walking[SCROLL]your own road through Johto."
+      "text": "N: Two people from Unova disagree\nabout which dragon chose[SCROLL][HILBERT]. I almost went to[SCROLL]correct them.[PAGE][ROSA], which dragon do you\nremember seeing at Giant Chasm?[PAGE]...I was certain, too.[PAGE]Eusine says [HILBERT] heard static\non his radio and went south. I'll[SCROLL]try the Radio Tower in Goldenrod."
     },
     {
       "kind": "dialogue",
       "key": "BURNED_TOWER_CLUE_TEXT",
       "speaker": "eusine",
-      "text": "Eusine: Looking for a Unova boy?\nHe stood right by these ashes,[SCROLL]studying the charred pillars.[PAGE]Then static hissed over my radio,\nand he took off toward Goldenrod."
+      "text": "Eusine: The boy in the red cap?\nRight here, studying the ashes.[PAGE]My radio started crackling. I went\nto switch it off and he caught my[SCROLL]wrist.[PAGE]He listened until it stopped. Then\noff he went toward Goldenrod!"
     }
   ],
   "exits": [
@@ -52,5 +52,11 @@
       "line": "BURNED_TOWER_CLUE_TEXT",
       "why": "Eusine is studying the tower."
     }
-  ]
+  ],
+  "dramatic_turn": "N tries to settle a dispute and finds he has the same doubt.",
+  "character_updates": {
+    "n": "I nearly corrected those travelers. Now I want to know which dragon Rosa remembers.",
+    "rosa": "Two travelers gave opposite accounts of the same battle. Static drew our friend toward Goldenrod.",
+    "eusine": "The boy by the ashes took off when my radio crackled."
+  }
 }

@@ -19,7 +19,10 @@
       "branch": "normal",
       "edit_op": "insert_after",
       "target_msg_id": 11,
-      "text": "Cheren: Decide your own path from\nhere. Your Pokémon have your back.[PAGE]Funny thing, though... Bianca and\nI both stood at N's Castle two[SCROLL]years ago.[PAGE]Yesterday we realized we couldn't\neven agree on which dragon our[SCROLL]friend rode, or which chose N![SCROLL]Two years blurs a lot, I guess."
+      "text": "Cheren: Decide your own path from\nhere. Your Pokémon have your back.[PAGE]I nearly gave my class a quiz on\nN's Castle yesterday.[PAGE]Bianca and I were both there. We\ncouldn't even agree on which[SCROLL]dragon chose our friend and which[SCROLL]chose N.[PAGE]I gave them a battle instead.",
+      "witnesses": [
+        "rosa"
+      ]
     },
     {
       "kind": "dialogue",
@@ -29,7 +32,10 @@
       "branch": "paradox",
       "edit_op": "insert_after",
       "target_msg_id": 11,
-      "text": "Cheren: Decide your own path from\nhere. Your Pokémon have your back.[PAGE]Odd thing, though... I could have\nsworn our friend stood with the[SCROLL]opposite dragon at N's Castle.[PAGE]Bianca insists I'm misremembering.\nMaybe two years plays tricks."
+      "text": "Cheren: Decide your own path from\nhere. Your Pokémon have your back.[PAGE]Bianca checked my notes for class.\nShe says I've put our friend[SCROLL]beside the opposite dragon at N's[SCROLL]Castle.[PAGE]I remember standing right there.",
+      "witnesses": [
+        "rosa"
+      ]
     }
   ],
   "modification_plan": {
@@ -39,5 +45,10 @@
     "preserved_elements": [
       "Cheren Gym battle and Basic Badge handoff"
     ]
+  },
+  "dramatic_turn": "The teacher who just awarded a Badge cannot settle a question of history.",
+  "character_updates": {
+    "cheren": "Bianca and I remember different dragons at the castle. I wish I had written it down.",
+    "rosa": "Cheren doubts his own memory of N's Castle."
   }
 }

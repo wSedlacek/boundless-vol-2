@@ -33,7 +33,7 @@
       "kind": "dialogue",
       "key": "PINWHEEL_PLASMA_POST_TEXT",
       "speaker": "plasma_grunt",
-      "text": "Plasma Grunt: Tch! Lost to a kid\nwith a freshly hatched team?[PAGE]Forget this crate! Grab the backup\ndrives! The Johto contact won't[SCROLL]wait around forever!"
+      "text": "Plasma Grunt: Leave the crate! Get\nthe backup drives![PAGE]If that boat sails without us, you\ncan explain it to our Johto[SCROLL]contact!"
     }
   ],
   "exits": [
@@ -41,5 +41,9 @@
       "after": "PINWHEEL_PLASMA_POST_TEXT",
       "how": "Both Grunts run south out of the forest gate path."
     }
-  ]
+  ],
+  "dramatic_turn": "The grunt gives away the destination while trying to hide the shipment.",
+  "character_updates": {
+    "rosa": "The couriers abandoned a crate to get their drives to a contact in Johto."
+  }
 }

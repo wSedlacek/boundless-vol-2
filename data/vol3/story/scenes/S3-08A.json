@@ -79,7 +79,7 @@
       "kind": "dialogue",
       "key": "ILEX_SIEGE_N_STANDOFF_TEXT",
       "speaker": "n",
-      "text": "N: Let Celebi go! It's frightened,\nand it doesn't understand what you[SCROLL]want from it!"
+      "text": "N: Leave Celebi alone! It keeps\nasking what it did wrong!"
     },
     {
       "kind": "dialogue",
@@ -91,19 +91,19 @@
       "kind": "dialogue",
       "key": "ILEX_SIEGE_N_CALLOUT_TEXT",
       "speaker": "n",
-      "text": "N: Look at the Weavile beside your\nson. It flinches every time you[SCROLL]speak.[PAGE]My father's voice used to do that\nto me."
+      "text": "N: Have you seen what happens to\nyour son's Weavile every time you[SCROLL]raise your voice?[PAGE]I used to flinch like that when I\nheard my father coming."
     },
     {
       "kind": "dialogue",
       "key": "ILEX_SIEGE_GIOVANNI_ORDER_TEXT",
       "speaker": "giovanni",
-      "text": "Giovanni: Spare me the sermon.\nSilver, clear these children away[SCROLL]from the shrine. Now."
+      "text": "Giovanni: Silver. You wanted me to\nwatch you battle.[PAGE]I'm watching."
     },
     {
       "kind": "dialogue",
       "key": "ILEX_SIEGE_N_HOLD_LINE_TEXT",
       "speaker": "n",
-      "text": "N: [ROSA], you came! We'll keep\nthe Grunts away from you. Please,[SCROLL]battle Silver! He won't listen to[SCROLL]me."
+      "text": "N: [ROSA]! We'll hold the Grunts\nhere. Please battle Silver! I've[SCROLL]tried talking to him..."
     },
     {
       "kind": "dialogue",
@@ -121,7 +121,7 @@
       "kind": "dialogue",
       "key": "ILEX_SIEGE_GIOVANNI_DISCARD_TEXT",
       "speaker": "giovanni",
-      "text": "Giovanni: Useless. Just like three\nyears ago.[PAGE]Step aside, boy. I will see to\nthis one myself."
+      "text": "Giovanni: Three years, and you\nstill look over your shoulder to[SCROLL]see if I'm pleased.[PAGE]Move aside."
     },
     {
       "kind": "dialogue",
@@ -150,7 +150,7 @@
       "kind": "dialogue",
       "key": "ILEX_SIEGE_N_SILENCED_TEXT",
       "speaker": "n",
-      "text": "N: [HILBERT], your Pokémon! I\ncan't hear them. I can't hear my[SCROLL]friend, either!"
+      "text": "N: [HILBERT]! Where did all their\nvoices go? ...My friend! I can't[SCROLL]hear you either!"
     },
     {
       "kind": "dialogue",
@@ -168,12 +168,12 @@
       "kind": "dialogue",
       "key": "ILEX_SIEGE_N_TAKEN_TEXT",
       "speaker": "n",
-      "text": "N: [ROSA], stay with Celebi!\nPlease don't leave it here alone!"
+      "text": "N: [ROSA]! Listen at the shrine!\nCan you still hear Celebi?"
     },
     {
       "kind": "narration",
       "key": "ILEX_SIEGE_SHRINE_DARK_TEXT",
-      "text": "The Shadow Triad are gone, and N\nand [HILBERT] with them.[PAGE]The light inside the shrine goes\nout."
+      "text": "The Shadow Triad have vanished\nwith N and [HILBERT].[PAGE]The last light in the shrine\ngoes out."
     },
     {
       "kind": "dialogue",
@@ -185,30 +185,32 @@
       "kind": "dialogue",
       "key": "ILEX_SIEGE_COLRESS_READING_TEXT",
       "speaker": "colress",
-      "text": "Colress: I saw the pulse stop from\nthe road. I ran, but I don't run[SCROLL]very often.[PAGE]Celebi is still in there, [ROSA].\nIt has nothing left to wake up[SCROLL]with. They emptied it like a[SCROLL]battery.[PAGE]And Giovanni kept you battling for\ntwelve minutes? Then he has[SCROLL]recorded your Poké Balls too. The[SCROLL]next jammer will work on you.[PAGE]I can't block it! I've tried\nshielding, I've tried static...[SCROLL]What I need is something that[SCROLL]lights a Poké Ball again after[SCROLL]it's gone out. Is there such a[SCROLL]thing?"
+      "text": "Colress: I saw the pulse stop from\nthe road. I ran, but I don't run[SCROLL]very often.[PAGE]...There's a signal. Fainter each\ntime. An echo, perhaps. Where did[SCROLL]they take the scanner?[PAGE]Twelve minutes? That's long enough\nto record your Poké Balls, too.[SCROLL]The next jammer will work on you.[PAGE]I can't block it. I've tried.[PAGE]What could light a Poké Ball again\nafter it's gone out?"
     },
     {
       "kind": "dialogue",
       "key": "ILEX_SIEGE_COLRESS_HO_OH_TEXT",
       "speaker": "colress",
-      "text": "Colress: ...The man in the cape at\nBurned Tower told me a story.[SCROLL]Three Pokémon died in that fire,[SCROLL]he said, and Ho-Oh came down and[SCROLL]they stood up again.[PAGE]I wrote “folklore\" next to it.\nWould you ask Morty in Ecruteak[SCROLL]whether I was wrong?[PAGE]He'll be at the Dance Theater. I'm\nstaying with Celebi. N did ask."
+      "text": "Colress: Eusine told me about the\nfire at Burned Tower. Three[SCROLL]Pokémon died. Ho-Oh came down and[SCROLL]all three got up.[PAGE]I wrote it down under folklore.[PAGE]Would you ask Morty if I filed it\nin the wrong place? He's at the[SCROLL]Dance Theater in Ecruteak.[PAGE]I'll keep watch here."
     },
     {
       "kind": "dialogue",
       "key": "ILEX_COLRESS_DARK_TALK_TEXT",
       "speaker": "colress",
-      "text": "Colress: Nothing yet. I tried\nreading my notes to it. I don't[SCROLL]think that helped either of us.[PAGE]Morty will be at the Dance Theater\nin Ecruteak."
+      "text": "Colress: An echo. Exactly the same\ninterval every time. Celebi's[SCROLL]gone.[PAGE]Morty will be at the Dance Theater\nin Ecruteak.",
+      "optional": true
     },
     {
       "kind": "dialogue",
       "key": "ILEX_COLRESS_KANTO_TALK_TEXT",
       "speaker": "colress",
-      "text": "Colress: You caught Ho-Oh? Then go\nand get those two back! I'll come[SCROLL]to Kanto the moment anything there[SCROLL]has a pulse I can follow."
+      "text": "Colress: I found the signal! It's\nmoving through Kanto with the[SCROLL]scanner.[PAGE]You caught Ho-Oh? Then go get them\nback! I'll follow the signal.",
+      "optional": true
     },
     {
       "kind": "narration",
       "key": "ILEX_SHRINE_DARK_TEXT",
-      "text": "The shrine is dark. When you put\nyour ear to the wood, you can just[SCROLL]hear breathing."
+      "text": "You press your ear to the wood.[PAGE]All you can hear is your own\nbreathing."
     }
   ],
   "exits": [
@@ -248,5 +250,30 @@
       "line": "ILEX_COLRESS_DARK_TALK_TEXT",
       "why": "Colress keeps watch over the dark shrine."
     }
-  ]
+  ],
+  "dramatic_turn": "Giovanni wins by keeping Rosa busy. Silver lets Weavile take the lead.",
+  "character_updates": {
+    "rosa": "The Triad took both of them. Silver named the Kanto Power Plant. Colress sent me to Morty about Ho-Oh.",
+    "hilbert": "My Poké Balls went dark. The Triad took me with N.",
+    "n": "Even my friend's voice went quiet. The Triad came for us.",
+    "silver": "Weavile flinched. Father didn't look back. I gave away the Power Plant.",
+    "giovanni": "Twelve minutes bought the scan. Ghetsis can have his son.",
+    "colress": "The shrine went still. I need a way to rekindle a Poké Ball. I sent Rosa to ask Morty.",
+    "celebi": "They pulled me into the scanner. I couldn't get back to the shrine.",
+    "shadow_triad": "We took both boys for Ghetsis."
+  },
+  "character_state": {
+    "silver": {
+      "objective": "Let Weavile decide where we go.",
+      "relationships": {
+        "giovanni": "He saw me lose and never looked back."
+      }
+    },
+    "rosa": {
+      "objective": "Find a way to get past the jammer.",
+      "relationships": {
+        "silver": "He gave me the location. I don't know whether I can trust him."
+      }
+    }
+  }
 }

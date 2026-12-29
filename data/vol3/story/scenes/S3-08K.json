@@ -54,7 +54,7 @@
     {
       "kind": "narration",
       "key": "SILPH_DOOR_TEXT",
-      "text": "The far end of the office is\nwhite. Snow hangs in the air there[SCROLL]without falling.[PAGE]Giovanni walks into it and is\ngone."
+      "text": "The far wall of the office turns\nwhite. Snow hangs in the air.[PAGE]Giovanni walks into the light\nand disappears."
     },
     {
       "kind": "dialogue",
@@ -66,7 +66,7 @@
       "kind": "dialogue",
       "key": "SILPH_N_TEXT",
       "speaker": "n",
-      "text": "N: Celebi is on the other side.\nIt's so tired. Will you bring it[SCROLL]home?"
+      "text": "N: I hear Celebi on the other\nside. It's too tired to come when[SCROLL]I call. Will you bring it home?"
     },
     {
       "kind": "narration",
@@ -77,7 +77,7 @@
       "kind": "dialogue",
       "key": "SILPH_HOLD_TEXT",
       "speaker": "colress",
-      "text": "Colress: Still open! My arms are\nshaking, but that isn't a[SCROLL]scientific problem."
+      "text": "Colress: Still open![PAGE]N, would you mind scratching my\nnose? ...Never mind. Don't let go."
     },
     {
       "kind": "narration",
@@ -105,5 +105,13 @@
       "line": "SILPH_COLRESS_TEXT",
       "why": "Colress has a machine to shut down."
     }
-  ]
+  ],
+  "dramatic_turn": "Colress has to hold his invention open by hand.",
+  "character_updates": {
+    "rosa": "Giovanni went through the light. N heard Celebi beyond it.",
+    "hilbert": "N and Colress held the opening for us at Silph.",
+    "n": "I heard Celebi beyond the opening. It couldn't come to me.",
+    "colress": "My regulator was upside down. N and I held it in place.",
+    "giovanni": "I found the evening I lost Silph."
+  }
 }

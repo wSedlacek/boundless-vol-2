@@ -1391,11 +1391,12 @@ test('Zone Explorer counts each BW1 area once with National Dex IDs and edition-
   const names = new Map([[837, { n: 'Rolycoly' }]]);
   const first = zones.find((z) => z[1] === 'Act 1 · Route 1');
   expect(first?.[3][0]).toContain(837);
+  expect(zones.some((z) => z[3][0].includes(867))).toBe(true); // Runerigus
   const caught = new Set(first?.[3][0]);
   expect(completedZones(zones, caught)).toBeGreaterThan(0);
   for (const season of [-1, 0, 1, 2, 3]) {
     const report = zoneReport({ zones, caught, names }, season);
-    expect(report.species).toBe(452);
+    expect(report.species).toBe(453);
     expect(report.completed).toBe(completedZones(zones, caught));
     const cleared = report.rows.find((r) => r.anchor === first?.[2]);
     expect(cleared?.percent).toBe(100);

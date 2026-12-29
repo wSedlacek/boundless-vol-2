@@ -42,13 +42,13 @@
       "kind": "dialogue",
       "key": "THEATER_ZUKI_PRE_TEXT",
       "speaker": "zuki",
-      "text": "Zuki: I dust the wing every\nmorning. Let me see whether you'd[SCROLL]be careful with it."
+      "text": "Zuki: I dust the Rainbow Wing\nevery morning. One feather out of[SCROLL]place and I'd know.[PAGE]Let's see how careful you are."
     },
     {
       "kind": "dialogue",
       "key": "THEATER_ZUKI_POST_TEXT",
       "speaker": "zuki",
-      "text": "Zuki: You never once shouted at\nyour Pokémon. Good."
+      "text": "Zuki: Your Pokémon looked back\nonce. You gave it time to decide.[PAGE]Good."
     },
     {
       "kind": "dialogue",
@@ -101,7 +101,7 @@
     {
       "kind": "narration",
       "key": "THEATER_REST_TEXT",
-      "text": "Morty pours tea for everyone. Your\nPokémon are rested!"
+      "text": "Morty pours tea for everyone.\nYour Pokémon are rested!"
     },
     {
       "kind": "dialogue",
@@ -125,7 +125,8 @@
       "kind": "dialogue",
       "key": "THEATER_MORTY_AGAIN_TEXT",
       "speaker": "morty",
-      "text": "Morty: The wing is still warm.\nShall we climb the tower again?"
+      "text": "Morty: The wing is still warm.\nShall we climb the tower again?",
+      "optional": true
     },
     {
       "kind": "narration",
@@ -160,5 +161,11 @@
       "line": "THEATER_KUNI_POST_TEXT",
       "why": "She works at the theater."
     }
-  ]
+  ],
+  "dramatic_turn": "The keepers test Rosa. The wing warms before anyone can offer it.",
+  "character_updates": {
+    "rosa": "The Kimono Girls trusted me with the Rainbow Wing. Morty wants me to climb Bell Tower.",
+    "morty": "The wing is warm. I finally get to climb those stairs with someone Ho-Oh might choose.",
+    "kimono_girl": "We entrusted the warm wing to Rosa."
+  }
 }
