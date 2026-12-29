@@ -168,8 +168,6 @@ export function updateLegendaryReferences(fragment: LegendaryDomRoot) {
     } else if (text.includes('Surf east from New Bark Town onto Route') && text.includes('Iron Leaves')) {
       paragraph.textContent =
         'Surf east from New Bark Town onto Route 27, climb Tohjo Falls with Waterfall, and push north along Route 26 into Johto Victory Road (Cap 82) toward Indigo Plateau (Cap 86) and Mt. Silver (Cap 95).';
-    } else if (text.includes('final boss fight of Boundless Black 2 Vol. II')) {
-      paragraph.textContent = text.replace('Boundless Black 2 Vol. II', 'Boundless Black & White 2 Unwritten');
     }
   }
   const ultraBtn = fragment.querySelector('[data-lcat="ultra"]');

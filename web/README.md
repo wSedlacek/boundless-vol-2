@@ -1,6 +1,6 @@
 # Strategy guide web project
 
-The guide covers Vol. I and II features and has full walkthrough editions for Vol. II and Unwritten. The patcher offers Vol. I and II and lists Unwritten as coming soon.
+The guide covers the Pokémon Unwritten trilogy. The patcher offers Boundless Black 2 Vol. I and lists Unwritten as coming soon.
 
 Use [proto](https://moonrepo.dev/proto) to install the same Python, Node.js and Bun versions used by CI and Pages. Bun manages dependencies and runs the local Vite+ CLI.
 

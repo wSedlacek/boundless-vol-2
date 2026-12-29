@@ -56,7 +56,7 @@
   ] as const;
 
   const sources = [
-    ['Study and laws', 'docs/unwritten/reference/VOL2_PHILOSOPHY.md'],
+    ['Study and laws', 'docs/unwritten/reference/DESIGN_PHILOSOPHY.md'],
     ['Data collection', 'research/README.md'],
     ['Boss analysis', 'research/scripts/deep_analysis.py'],
     ['ROM hack matrices', 'docs/unwritten/reference/DIFFICULTY_ANATOMY.md'],
@@ -67,7 +67,7 @@
     ['Encounter tables', 'data/unwritten/base/encounters.json'],
     ['Trainer records', 'data/unwritten/base/trainers_routes.json'],
     ['Balance audit', 'docs/unwritten/reference/BALANCE_AUDIT.md'],
-    ['Validation rules', 'tools/unwritten/validate_vol2.py'],
+    ['Validation rules', 'tools/unwritten/validate_base.py'],
     [copy.links[0], 'data/unwritten/base/curriculum.json'],
     [copy.links[1], 'data/unwritten/base/trainers_unova.json'],
     [copy.links[2], 'docs/unwritten/reference/BATTLE_AI_PLAYER_FAQ.md'],
@@ -117,7 +117,7 @@
         <MethodologyCompare />
 
         <section id="methodology-laws" class="scroll-mt-[calc(var(--topbar-h)+16px)]">
-          <h2>The {laws.length} rules behind Vol. II</h2>
+          <h2>The {laws.length} rules behind Unwritten</h2>
           <p class="max-w-3xl pt-2">
             Each rule covers a decision you make as you play. Open one to see an example, how we check it and which
             changes would call for another look.

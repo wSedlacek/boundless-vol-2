@@ -435,9 +435,7 @@
         aria-current={appState.view === 'guide' ? 'page' : undefined}
         id="tb-guide-tab"
         onclick={openWalkthrough}
-        title={appState.edition === 'unwritten'
-          ? t('nav.unwrittenTitle', 'Unwritten Trilogy (Act 1 + Act 2 + Johto, New 3DS Exclusive)')
-          : t('nav.vol2Title', 'Vol. 2 Unova & Johto Walkthrough')}
+        title={t('nav.unwrittenTitle', 'Unwritten Trilogy (Act 1 + Act 2 + Johto, New 3DS Exclusive)')}
       >
         <UiIcon icon="icon-[lucide--compass]" />
         <span class="qx-tab-long">{t('nav.walkthrough')}</span>

@@ -28,7 +28,7 @@ test('study and audit charts match their published totals', () => {
   expect(findings.reduce((sum, finding) => sum + finding.count, 0)).toBe(1040);
 });
 
-test('regional chart matches active Vol. II and Unwritten trainer parties', () => {
+test('regional chart matches active the Unwritten base and trilogy trainer parties', () => {
   type Trainer = { id: number; region: string; role?: string; pokemon: { item?: string }[] };
   const { trainers }: { trainers: Trainer[] } = JSON.parse(
     readFileSync(new URL('../../data/unwritten/base/trainers_routes.json', import.meta.url), 'utf8'),
@@ -150,7 +150,7 @@ test('comparison matrices keep route and milestone samples separate', async () =
   for (const [i, mode] of ['Normal', 'Challenge'].entries()) {
     const mons = trainers.flatMap((t) => (i && t.challenge ? t.challenge.sets : t.pokemon));
     const route = charts.routes[i]!;
-    expect(route.name).toBe('Vol. II · ' + mode);
+    expect(route.name).toBe('Unwritten base · ' + mode);
     expect(route.values[0]).toBe(trainers.length);
     expect(route.values[2]).toBeCloseTo((100 * mons.filter((m) => m.item).length) / mons.length, 1);
     expect(charts.gyms[i]!.sizes).toHaveLength(8);
@@ -169,7 +169,7 @@ test('comparison matrices keep route and milestone samples separate', async () =
   expect(charts.vol1.routes[0]).toBe(trainers.length);
   expect(charts.vol1.modes.Normal.gyms).toEqual(charts.vol1.modes.Challenge.gyms);
   expect(charts.vol1.species.name).toBe('Boundless Black 2 · Gen I–V');
-  expect(charts.vol2.name).toBe('Vol. II & Unwritten · Gen I–V');
+  expect(charts.vol2.name).toBe('Unwritten · Gen I–V');
   expect(charts.vol2.count).toBeGreaterThan(500);
   expect(charts.vol2.count).toBeLessThanOrEqual(649);
   expect(charts.vol2.ability).toBeLessThanOrEqual(100);

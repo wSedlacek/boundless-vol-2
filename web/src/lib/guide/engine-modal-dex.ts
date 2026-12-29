@@ -372,7 +372,7 @@ export function createModalDexController(ctx: GuideEngineContext): Omit<ModalDex
     const retypePill = formSlot(
       forms.map((form) =>
         form.r && form.ot
-          ? `<span class="dex-retype-inline" title="Updated typing in Vol. II  -  originally ${form.ot.map((ti) => TYPES[ti]).join(' / ')}">✨ Was ${form.ot.map(tpill).join('')}</span>`
+          ? `<span class="dex-retype-inline" title="Updated typing in Unwritten  -  originally ${form.ot.map((ti) => TYPES[ti]).join(' / ')}">✨ Was ${form.ot.map(tpill).join('')}</span>`
           : '',
       ),
     );
@@ -998,7 +998,7 @@ export function createModalDexController(ctx: GuideEngineContext): Omit<ModalDex
       : '';
     const locationCount = lcList.length + trilogy.length;
     const orderedFindHtml = findSection(
-      isTrilogy ? 'Unwritten Trilogy (Act 1, Act 2 & Johto)' : 'Vol. 2 Where to Find (Wild, Grotto, Gift & Static)',
+      isTrilogy ? 'Unwritten Trilogy (Act 1, Act 2 & Johto)' : 'Where to Find (Wild, Grotto, Gift & Static)',
       locationCount,
       locHtml,
     );
@@ -1343,7 +1343,7 @@ export function createModalDexController(ctx: GuideEngineContext): Omit<ModalDex
         })
         .catch(() => {});
     }
-    // Priority 1: 100% genuine in-game Boundless Black 2 Vol. II B2ST pixel-art animation from ROM!
+    // Priority 1: 100% genuine in-game Pokémon Unwritten B2ST pixel-art animation from ROM!
     if (hasRomAnimation(monKey)) {
       loadRomAnimation(monKey)
         .then((anim) => {

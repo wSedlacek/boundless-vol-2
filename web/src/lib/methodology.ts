@@ -1,4 +1,4 @@
-// Reference snapshots from docs/unwritten/reference/VOL2_PHILOSOPHY.md §1 and
+// Reference snapshots from docs/unwritten/reference/DESIGN_PHILOSOPHY.md §1 and
 // docs/unwritten/reference/BALANCE_AUDIT.md, “Outcome of the first review”.
 export const schools = [
   { name: 'Legacy Team', battles: 555, utility: 33.9, item: 50.1, setup: 13.9 },
@@ -17,7 +17,7 @@ export const findings = [
   { label: 'Preparation and independent answers', count: 6 + 31 },
 ];
 
-// Match Law 17 in tools/unwritten/validate_vol2.py. Keep the full trainer file out of the browser.
+// Match Law 17 in tools/unwritten/validate_base.py. Keep the full trainer file out of the browser.
 export const regions = [
   { name: 'Unova', trainers: 740, slots: 1947, items: 134 },
   { name: 'Johto', trainers: 251, slots: 619, items: 68 },

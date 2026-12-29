@@ -486,7 +486,7 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
         refBtn.classList.remove('active');
       }
       if (nowTxt && isHtmlElement(nowDot)) {
-        nowTxt.textContent = next === 'methodology' ? 'Vol. II Methodology' : 'Credits & Attributions';
+        nowTxt.textContent = next === 'methodology' ? 'Unwritten Methodology' : 'Credits & Attributions';
         nowDot.style.background = '#fbbf24';
         nowDot.style.boxShadow = '0 0 8px #fbbf24';
       }

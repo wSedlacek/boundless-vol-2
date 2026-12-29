@@ -1,6 +1,6 @@
 """Comprehensive Official Story Walkthroughs (Chapters 1-13) and
 Full-Page Upcoming Gift Pokémon Spotlight Specifications for
-Boundless Black 2 Vol. II Strategy Guide.
+Pokémon Unwritten Strategy Guide.
 
 All Pokémon stats, abilities, types, level-up moves, evolutions, Megas, and
 TM compatibility are pulled LIVE from build/nds/unwritten_base.nds by
@@ -405,7 +405,7 @@ CHAPTER_WALKTHROUGHS: dict[str, dict] = {
             ),
             (
                 '9.3', 'Route 23 & Unova Victory Road', 'Cross Route 23 and Victory Road',
-                'Pass the Badge Check Gates and follow Route 23 into Unova Victory Road. Each section (Outer Cliffs, Ruin Grove, Main Cavern, Summit Trail) has its own wild encounter pool. Wild levels reach Lv 62 before Iris and Lv 65 with the postgame Super Rod, and a Doctor near the grove heals your party for free. At the Pokémon League courtyard, the **Tier 5 League Mart** stocks unlimited Evolution Stones, Linking Cords, and battle items. Check the **League Plaza Statue** for Vol. II briefings on each Elite Four member and Champion Iris.',
+                'Pass the Badge Check Gates and follow Route 23 into Unova Victory Road. Each section (Outer Cliffs, Ruin Grove, Main Cavern, Summit Trail) has its own wild encounter pool. Wild levels reach Lv 62 before Iris and Lv 65 with the postgame Super Rod, and a Doctor near the grove heals your party for free. At the Pokémon League courtyard, the **Tier 5 League Mart** stocks unlimited Evolution Stones, Linking Cords, and battle items. Check the **League Plaza Statue** for Unwritten briefings on each Elite Four member and Champion Iris.',
                 'FINAL DUNGEON'
             ),
             (
@@ -964,7 +964,7 @@ CHAPTER_GIFT_PAGES: dict[str, list[dict]] = {
 # Complete Beginner-to-Master Pokémon Fundamentals & Trainer's School HTML
 # Assumes only a very high-level understanding of Pokémon ("catch, 4 moves,
 # fire beats grass") and teaches every stat, Nature, IV, EV, Status, Weather,
-# Terrain, Hazard, Item, Catching, Breeding, and Vol. II QoL mechanic cleanly.
+# Terrain, Hazard, Item, Catching, Breeding, and Unwritten QoL mechanic cleanly.
 # ---------------------------------------------------------------------------
 def build_trainers_school_html(cat_logo_fn, item_img_fn, status_icon_fn=None) -> str:
     st_ico = status_icon_fn or (lambda code, title=None: f'<span class="st-badge">{code}</span>')
@@ -1303,7 +1303,7 @@ def build_trainers_school_html(cat_logo_fn, item_img_fn, status_icon_fn=None) ->
         </ul>
       </div>
       <div>
-        <h5 class="ts-sub">✨ Evolution, Move Relearner &amp; Vol. II Shortcuts</h5>
+        <h5 class="ts-sub">✨ Evolution, Move Relearner &amp; Unwritten Shortcuts</h5>
         <ul class="ts-ul">
           <li><b>Solo Trade Evolutions:</b> Classic trade evolutions work solo with a {item_img_fn('Linking Cord')} <b>Linking Cord</b>, or by using the evolution item directly (such as Metal Coat on Onix or Scyther).</li>
           <li><b>Delayed Evolution vs. Evolution Stones:</b> Delaying a level-up evolution often lets a Pokémon learn moves <b>2–5 levels earlier</b>. Evolving with an <b>Evolution Stone or Item</b> never slows down level-up moves, and the <b>Pokémon Summary Move Relearner</b> recalls moves from earlier stages anytime without visiting Mistralton.</li>
@@ -3121,7 +3121,7 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'quote': '“Everyone’s into Pokémon, so I got into it too! Just try stopping my unstoppable Normal-type squad!”',
         'bio': (
             'Whitney is Goldenrod City’s Normal-type Gym Leader on Johto’s West branch. '
-            'Her Vol. II team pairs bulky Normal attackers and recovery with Scrappy Mega Lopunny, which can hit Ghost types with Normal and Fighting moves.'
+            'Her Unwritten team pairs bulky Normal attackers and recovery with Scrappy Mega Lopunny, which can hit Ghost types with Normal and Fighting moves.'
         ),
         'signature': (
             'Try a Fighting attack or let a Rocky Helmet wear down Whitney’s contact attackers. Check for Scrappy before '
@@ -3230,7 +3230,7 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'quote': '“. . . . . .”',
         'bio': (
             'Red waits at the summit of Mt. Silver after you defeat Champion Lance at Indigo Plateau. '
-            'His Lv 93–96 team is the final boss fight of Boundless Black 2 Vol. II: Snorlax, Chlorophyll Venusaur, '
+            'His Lv 93–96 team is the final boss fight of Pokémon Unwritten: Snorlax, Chlorophyll Venusaur, '
             'White Herb Shell Smash Blastoise, Expert Belt Mewtwo, Light Ball Pikachu, and Drought Mega Charizard Y.'
         ),
         'signature': (

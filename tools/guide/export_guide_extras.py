@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Extract Vol. II-exact Move Tutors, Battle Facilities, Wild Held Items & World Map datasets.
+"""Extract Unwritten-exact Move Tutors, Battle Facilities, Wild Held Items & World Map datasets.
 
-Reads directly from the compiled Layer 2 Vol. II ROM (`build/nds/unwritten_base.nds`) and
+Reads directly from the compiled Layer 2 Unwritten ROM (`build/nds/unwritten_base.nds`) and
 the unpacked guide data in `web/public/data/`, writing compact JSON files into
 `web/public/extras/` (which is preserved across `make guide-pages` and `make guide`).
 """
@@ -74,7 +74,7 @@ SHARD_SOURCES = [
     {"shard": "All Shards", "method": "Cave Dust Clouds", "detail": "Relic Passage, Chargestone Cave, Mistralton Cave, Clay Tunnel, Twist Mountain, Reversal Mountain, Seaside Cave, Victory Road (high spawn rate in every swirling dust cloud)."},
     {"shard": "All Shards", "method": "Pokémon World Tournament (PWT)", "detail": "Earn BP or lose early rounds in PWT tournaments for guaranteed Shard consolation prizes; Driftveil Market stalls also rotate Shards."},
     {"shard": "All Shards", "method": "Hidden Grottos & Funfest / Join Avenue", "detail": "All 20 Unova Hidden Grottos frequently drop hidden Shards; Antique Shop in Join Avenue sells Hard/Dusty/Rough Stones that appraise into Shards."},
-    {"shard": "All Shards", "method": "Vol. II Specialty Marts & Overworld Pickups", "detail": "Check Driftveil, Lentimas, Humilau, and Nacrene exploration spots and Dowsing Machine tiles for free Shard stashes."},
+    {"shard": "All Shards", "method": "Unwritten Specialty Marts & Overworld Pickups", "detail": "Check Driftveil, Lentimas, Humilau, and Nacrene exploration spots and Dowsing Machine tiles for free Shard stashes."},
 ]
 
 REFERENCE_NOTES = {
@@ -896,7 +896,7 @@ def build_facilities_json(rom: ndspy.rom.NintendoDSRom, lut: BB2Lookup, dex: lis
 
 
 def evolution_item_hints():
-    """Prefer documented Vol. II pickups and stock over the legacy location hints."""
+    """Prefer documented Unwritten pickups and stock over the legacy location hints."""
     data = REPO / "data" / "unwritten" / "base"
     sources = defaultdict(list)
     for item in json.loads((data / "economy_items.json").read_text())["items"]:
@@ -1464,7 +1464,7 @@ def main() -> None:
         if alt.exists():
             rom_path = alt
         else:
-            raise SystemExit(f"Vol. II ROM not found at {rom_path}")
+            raise SystemExit(f"Unwritten ROM not found at {rom_path}")
 
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -1476,7 +1476,7 @@ def main() -> None:
         print(f"Wrote map_bounds.json ({len(map_bounds['maps'])} maps across {len(map_bounds['byZone'])} ROM zones)")
         return
 
-    print(f"Loading Vol. II ROM: {rom_path}")
+    print(f"Loading Unwritten ROM: {rom_path}")
     rom = ndspy.rom.NintendoDSRom.fromFile(str(rom_path))
     lut = BB2Lookup(rom)
 
