@@ -1,7 +1,12 @@
+import { esc } from '../src/lib/text-utils';
+import { readFileSync } from 'node:fs';
 import { required } from '../src/lib/required';
 import { describe, expect, test } from 'bun:test';
 import {
   cleanTrainerName,
+  trainerAdvice,
+  rosterKeys,
+  partySlots,
   cleanTrainerRole,
   computeMonDefense,
   computeTeamScouting,
@@ -304,4 +309,42 @@ describe('trainer speed notes', () => {
     expect(speedNotes({ ...normal, it: 'Choice Scarf' })).toBe('Speed 35 · With Scarf 52');
     expect(speedNotes({ ...normal, ab: 'Swift Swim' })).toBe('Speed 35 · In rain 70');
   });
+});
+
+const parties: Record<string, TrainerMon> = JSON.parse(
+  readFileSync(new URL('../src/lib/unwritten-parties.json', import.meta.url), 'utf8'),
+);
+
+test('Unwritten selects full compiled parties and retains the map trainer for scaling', () => {
+  const lookup = (key: string) => parties[key];
+  expect(rosterKeys(560, lookup)).toHaveLength(4);
+  const keys = rosterKeys(337, lookup);
+  expect(partySlots(keys, false, lookup)).toHaveLength(2);
+  const challenge = partySlots(keys, true, lookup);
+  expect(challenge.map(({ k }) => k)).toEqual(['908:0', '908:1', '908:2']);
+  expect(challenge.every(({ mon }) => mon.tid === 337 && mon.dd === parties['337:0']!.dd)).toBe(true);
+  expect(parties['772:0']!.mvs).toEqual([89, 809, 776, 446]);
+});
+
+test('all Unwritten Challenge plans and responses have localizable text nodes', () => {
+  const dictionaries = ['es', 'fr', 'it', 'ja'].map(
+    (lang) =>
+      JSON.parse(readFileSync(new URL(`../public/i18n/${lang}.json`, import.meta.url), 'utf8')) as Record<
+        string,
+        string
+      >,
+  );
+  const plans = Object.entries(parties).filter(([, mon]) => mon.tough);
+  expect(plans).toHaveLength(78);
+  for (const [, mon] of plans) {
+    const watch = required(mon.tough);
+    const html = trainerAdvice(watch, 'challenge');
+    expect(trainerAdvice(watch, 'normal')).toBe(esc(watch.tip ?? ''));
+    for (const text of [watch.plan, ...watch.responses]) {
+      expect(html).toContain(`<span>${esc(text)}</span>`);
+      for (const dict of dictionaries) {
+        expect(dict[text]).toBeTruthy();
+      }
+    }
+  }
 });

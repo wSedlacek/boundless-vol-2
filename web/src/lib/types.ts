@@ -138,6 +138,7 @@ export interface TrainerMon {
   mg?: number;
   preMegaSpe?: number;
   tr3?: Array<any>;
+  challengeParty?: number;
   /** Unwritten's own advice, on the first slot. It replaces Vol. II's advice for the same trainer. */
   tough?: Pick<NonNullable<TrainerRec['tough']>, 'title' | 'plan' | 'responses'> & { tip?: string };
   lesson?: string;

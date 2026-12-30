@@ -16,8 +16,9 @@ from research.scripts.analyze_difficulty import (HAZARD_MOVES, OFFENSIVE_ITEMS, 
                                          PRIORITY_MOVES, SPEED_CTRL, SURVIVAL_ITEMS)
 from tools.unwritten.base_lib import (_challenge_tier_params, _easy_tier_params, _normal_tier_params,
                                    classify_trainer_tier)
+from tools.unwritten.story_act3_expansion import DISABLED_STORY_ENTRIES, UNWRITTEN_SUPPRESSED_CAMEO_NPCS
 from tools.unwritten.team_design import challenge_roster
-from tools.unwritten.teams import campaign_trainers
+from tools.unwritten.teams import campaign_trainers, trainer_source_digest
 
 OUT = ROOT / 'research/snapshots/methodology_snapshot.json'
 
@@ -51,8 +52,9 @@ def metrics(teams, bosses):
     def pct(check):
         return 100 * sum(bool(check(m)) for m in mons) / len(mons)
     def moves(pool):
-        return pct(lambda m: pool.intersection(m['moves']))
-    # Apply the published study's exact spelling and move lists on both sides.
+        aliases = {'ExtremeSpeed': 'Extreme Speed', 'FirstImpression': 'First Impression'}
+        return pct(lambda m: any(aliases.get(move, move) in pool for move in m['moves']))
+
     avg = len(mons) / len(teams)
     items = pct(lambda m: m.get('item'))
     if bosses:
@@ -104,6 +106,12 @@ def extract_base(route_ids, boss_ids, vanilla):
 
     path = ROOT / BASE_ENHANCED_ROM
     rom = ndspy.rom.NintendoDSRom.fromFile(str(path))
+    zones, entities, scripts = [ndspy.narc.NARC(rom.getFileByName(key)).files
+                                for key in ('a/0/1/2', 'a/1/2/6', 'a/0/5/6')]
+    direct, _, opponents = field_references(zones[0], entities, scripts)
+    bosses = set().union(*boss_ids.values())
+    if missing := (set(route_ids) - direct) | (bosses - direct - opponents):
+        raise ValueError(f'Unmatched Vol. I trainers: {sorted(missing)}')
     lut = BB2Lookup(rom)
     headers, parties, personal, learn = [ndspy.narc.NARC(rom.getFileByName('a/0/' + key))
                                          for key in ('9/1', '9/2', '1/6', '1/8')]
@@ -148,6 +156,153 @@ def extract_base(route_ids, boss_ids, vanilla):
                 default_routes=sum(not headers.files[i][0] & 1 for i in route_ids))
 
 
+# These interactions are halted by story_act3_expansion. Their original battle
+# opcodes still exist in the script archive, so a byte search alone is unsafe.
+RETIRED_CAMEOS = {tid for *_, ids in UNWRITTEN_SUPPRESSED_CAMEO_NPCS for tid in ids}
+RETIRED_CAMEOS.update(read_unwritten('johto_trilogy_overlay')['excluded_base_bb2_bosses'])
+
+
+# Story entry points for Alola and Galactic are disabled. Downstream script
+# references alone cannot establish that these opponents are still reachable.
+DISABLED_ARC_IDS = set(range(835, 855))
+
+
+def verify_package():
+    from tools.workspace import sha1_file, sha256_file
+
+    root = ROOT / 'build/unwritten'
+    manifest = json.loads((root / 'unwritten_pak_manifest.json').read_text())
+    if (manifest.get('trainer_sources') != trainer_source_digest()
+            or manifest['pak_sha256'] != sha256_file(root / 'black2-nitrofs-1.pak')
+            or manifest['base_sha1'] != sha1_file(ROOT / 'build/nds/unwritten_base.nds')):
+        raise ValueError('Stale encounter package. Rebuild with make 3ds-unwritten-pak.')
+    return manifest['pak_sha256']
+
+
+def archive(path):
+    import ndspy.narc
+    from tools.port.remaster_intro_video import read_narc_from_pak
+
+    root = ROOT / 'build/unwritten'
+    return ndspy.narc.NARC(read_narc_from_pak(
+        root / 'black2-nitrofs-1.pak', root / 'manifest.json', path)).files
+
+
+def packed_metrics(route_ids, boss_ids, act1):
+    # Johto rewrites levels, teams and held items after campaign_trainers().
+    import ndspy.narc
+    import ndspy.rom
+    from tools.unwritten.base_lib import (
+        BB2Lookup, CHALLENGE_PARTIES, MEGA_TABLE_FILE_IDX, TR3D_STRIDE, UNWRITTEN_BASE_ROM_OUT,
+        _decode_raw_n092_party, parse_mega_table, personal_index_for,
+    )
+
+    rom = ndspy.rom.NintendoDSRom.fromFile(str(ROOT / UNWRITTEN_BASE_ROM_OUT))
+    lut = BB2Lookup(rom)
+    personal = ndspy.narc.NARC(rom.getFileByName('a/0/1/6'))
+    mega = ndspy.narc.NARC(rom.getFileByName('a/0/6/5')).files[MEGA_TABLE_FILE_IDX]
+    forms = {(r['rom_species'], r['item_id']): r['form'] for r in parse_mega_table(mega, lut)}
+    guide = json.loads((ROOT / 'web/src/lib/unwritten-parties.json').read_text())
+    headers, parties = archive('a/0/9/1'), archive('a/0/9/2')
+
+    def team(tid, mode):
+        if mode == 'Challenge':
+            alternate = struct.unpack_from('<H', parties[-1], 16 + tid * TR3D_STRIDE + 206)[0]
+            if guide[f'{tid}:0'].get('challengeParty', 0) != alternate:
+                raise ValueError(f'Guide Challenge party differs for trainer {tid}')
+            if alternate:
+                if alternate not in CHALLENGE_PARTIES:
+                    raise ValueError(f'Invalid Challenge slot {alternate} for {tid}')
+                tid = alternate
+        members = _decode_raw_n092_party(headers[tid], parties[tid])
+        if not members or not headers[tid][0] & 1:
+            raise ValueError(f'Missing explicit moves for Unwritten trainer {tid}')
+        rows = [guide[f'{tid}:{i}'] for i in range(6) if f'{tid}:{i}' in guide]
+        for slot, (row, mon) in enumerate(zip(rows, members, strict=True)):
+            species, item = mon['rom_species'], mon['item_id']
+            form = forms.get((species, item), mon['form'])
+            expected = (personal_index_for(personal, species, form), mon['level'], item, mon['move_ids'])
+            actual = (row['i'], row['lv'], lut.item_id(row['it']), row['mvs'])
+            if actual != expected:
+                raise ValueError(f'Guide differs from packed {tid}:{slot}: {actual} vs {expected}')
+        return [dict(item=lut.item_names[m['item_id']] if m['item_id'] else '',
+                     moves=[lut.move_names[mid] for mid in m['move_ids']]) for m in members]
+
+    result = {}
+    for mode, ids in boss_ids.items():
+        teams = [team(i, mode) for i in ids]
+        result[mode] = dict(routes=metrics([team(i, mode) for i in route_ids], False),
+                            gyms=[len(t) for t in teams[:8]], matched=metrics(teams, True),
+                            trilogy=metrics(act1[mode] + teams, True))
+    return result
+
+
+def field_references(zones, entities, scripts):
+    from tools.guide.render_all_maps import FC_PATH, analyze_script_entry, command_formats, load_op_fmts
+    from tools.unwritten.field_events import map_events, script_entries
+    from tools.unwritten.unwritten_layout import UNWRITTEN_BW1_ZONE_BASE
+
+    formats = load_op_fmts()
+    plugins = {}
+    for plugin in json.loads(FC_PATH.read_text())['plugins'].values():
+        commands = formats | command_formats(plugin['commands'])
+        for zone in plugin['zones']:
+            plugins[zone] = commands
+    visited, direct, conditional, opponents = set(), set(), set(), set()
+    for offset in range(0, min(len(zones), UNWRITTEN_BW1_ZONE_BASE * 48), 48):
+        sid, init, eid = struct.unpack_from('<HH12xH', zones, offset + 6)
+        raw = entities[eid] if eid < len(entities) else b''
+        if sid < len(scripts):
+            blob = scripts[sid]
+            zone = offset // 48
+            ops = plugins.get(zone, formats)
+            events = map_events(raw, scripts[init] if init < len(scripts) else b'')
+            for event in events:
+                entry = event.script
+                key = (sid, entry, zone if zone in plugins else None)
+                if not 0 < entry < 2000 or key in visited:
+                    continue
+                visited.add(key)
+                if entry <= len(script_entries(blob)):
+                    opponents.update(analyze_script_entry(blob, entry, ops, 0, 0)['trainers'])
+        if len(raw) < 8:
+            continue
+        for slot in range(raw[5]):
+            flag, script = struct.unpack_from('<HH', raw, 8 + raw[4] * 20 + slot * 36 + 8)
+            if 3000 <= script < 7000 and flag != 0x3E60:
+                (conditional if flag else direct).add((script - 3000) % 2000)
+
+    return direct, conditional, opponents
+
+
+def field_sample(route_ids, milestones):
+    """Refresh from the final trilogy map and script archives, before Act I relocation space."""
+    from tools.unwritten.field_events import entry_offset
+
+    zones = archive('a/0/1/2')[0]
+    entities = archive('a/1/2/6')
+    scripts = archive('a/0/5/6')
+    halted = [(bank, entry) for _, _, _, _, bank, entry, _ in UNWRITTEN_SUPPRESSED_CAMEO_NPCS]
+    for bank, entry in [*halted, *DISABLED_STORY_ENTRIES]:
+        start = entry_offset(scripts[bank], entry - 1)
+        if scripts[bank][start:start + 2] != b'\x02\x00':
+            raise ValueError(f'Expected retired interaction in packaged game: {bank}/{entry}')
+    direct, conditional, opponents = field_references(zones, entities, scripts)
+    pool = set(route_ids) - RETIRED_CAMEOS - DISABLED_ARC_IDS
+    all_primary = {m['trainer_ids']['Normal'] for m in milestones}
+    primary = all_primary - RETIRED_CAMEOS - DISABLED_ARC_IDS
+    challenge = {m['trainer_ids'].get('Challenge', m['trainer_ids']['Normal']) for m in milestones
+                 if m['trainer_ids']['Normal'] in primary}
+    if missing := (primary | challenge) - direct - opponents:
+        raise ValueError(f'Missing field references for milestones {sorted(missing)}')
+    gym_trainers = {t['id'] for t in read('trainers_routes')['trainers'] if t['role'] == 'gym_trainer'}
+    return dict(gymTrainers=sorted(pool & direct & gym_trainers), disabledArcs=sorted(DISABLED_ARC_IDS & (set(route_ids) | all_primary)),
+                routes=sorted((pool & direct) - gym_trainers), conditional=sorted((pool & conditional) - direct),
+                unverified=sorted(pool - direct - conditional - opponents),
+                scriptOnly=sorted((pool & opponents) - direct - conditional),
+                milestones=sorted(primary), retired=sorted(RETIRED_CAMEOS & (set(route_ids) | all_primary)))
+
+
 def build(refresh_base=False):
     source = (ROOT / 'docs/unwritten/reference/DIFFICULTY_ANATOMY.md').read_text()
     routes = published(source, '### A. "Route Tax"', 7)
@@ -168,19 +323,21 @@ def build(refresh_base=False):
     active = [t for t in read('trainers_routes')['trainers']
               if t['id'] in trainers and t['id'] not in primary]
     vanilla = json.loads((ROOT / 'research/snapshots/vanilla_base_baseline.json').read_text())
-    route_ids = sorted(t['id'] for t in active)
+    candidates = sorted(t['id'] for t in active)
+    if refresh_base:
+        package = verify_package()
+        field = field_sample(candidates, milestones)
+    else:
+        enhanced = json.loads(BASE.read_text())
+        field = enhanced['field']
+    route_ids = field['routes']
+    if (set(route_ids) - set(candidates) or set(route_ids) & (RETIRED_CAMEOS | DISABLED_ARC_IDS)
+            or set(field['milestones']) != primary - RETIRED_CAMEOS - DISABLED_ARC_IDS):
+        raise ValueError('Field references changed. Regenerate with --refresh-base.')
+    milestones = [m for m in milestones if m['trainer_ids']['Normal'] in field['milestones']]
     boss_ids = {mode: [m['trainer_ids'].get(mode, m['trainer_ids']['Normal']) for m in milestones]
                 for mode in ('Normal', 'Challenge')}
-    sample = hashlib.sha256(json.dumps([route_ids, boss_ids], sort_keys=True).encode()).hexdigest()
-    if refresh_base:
-        enhanced = extract_base(route_ids, boss_ids, vanilla['species'])
-        enhanced['sample'] = sample
-        BASE.write_text(json.dumps(enhanced, ensure_ascii=False, indent=2) + '\n')
-    enhanced = json.loads(BASE.read_text())
-    if enhanced['sample'] != sample:
-        raise ValueError('Trainer sample changed. Regenerate with --refresh-base using Layer 1.')
     gyms = []
-    # Unwritten trilogy metrics: 974 matched Act II/III route teams + all 76 trilogy milestones (14 Act I + 62 Act II/III).
     v3_trainers = campaign_trainers()
     v3_bw1 = read_unwritten('bw1_trainers')
     v3_cur = read_unwritten('curriculum')
@@ -198,21 +355,31 @@ def build(refresh_base=False):
         challenge = mode == 'Challenge' and 'challenge_addition' in boss
         return [bw1_mon(mon) for mon in (challenge_roster(boss) if challenge else boss['roster'])]
 
-    def v3_party(t, mode):
-        if mode == 'Challenge' and 'challenge' in t:
-            return [{**base, **edit} for base, edit in zip(t['pokemon'], t['challenge']['sets'], strict=True)]
-        return t['pokemon']
-
-    v3_bosses_62 = {}
+    act1 = {mode: [bw1_party(v3_bw1_by_id[tid], mode) for tid in v3_act1_primary] for mode in boss_ids}
+    if refresh_base:
+        enhanced = extract_base(route_ids, boss_ids, vanilla['species'])
+        enhanced.update(package=package, field=field, packed=packed_metrics(route_ids, boss_ids, act1))
+    # Hash both the extraction inputs and cached results for the ROM-free check.
+    previous = enhanced.pop('sample', None)
+    decoder = [hashlib.sha256((ROOT / path).read_bytes()).hexdigest() for path in (
+        'tools/guide/field_commands.json', 'tools/unwritten/field_events.py', 'tools/guide/render_all_maps.py',
+        'tools/guide/methodology_data.py', 'research/scripts/analyze_difficulty.py')]
+    guide = json.loads((ROOT / 'web/src/lib/unwritten-parties.json').read_text())
+    loadouts = {key: [row.get(k) for k in ('i', 'lv', 'it', 'mvs', 'challengeParty')] for key, row in guide.items()}
+    inputs = [candidates, boss_ids, act1, trainer_source_digest(), decoder, loadouts, enhanced]
+    sample = hashlib.sha256(json.dumps(inputs, sort_keys=True).encode()).hexdigest()
+    if refresh_base:
+        BASE.write_text(json.dumps(dict(enhanced, sample=sample), ensure_ascii=False, indent=2) + '\n')
+    elif previous != sample:
+        raise ValueError('Trainer sample changed. Regenerate with --refresh-base.')
+    enhanced.pop('field')
+    enhanced.pop('package')
+    packed = enhanced.pop('packed')
     for offset, mode in enumerate(('Normal', 'Challenge')):
-        v3_route_teams = [v3_party(v3_trainers[i], mode) for i in route_ids]
-        v3_act1_teams = [bw1_party(v3_bw1_by_id[tid], mode) for tid in v3_act1_primary]
-        v3_act23_teams = [v3_party(v3_trainers[i], mode) for i in boss_ids[mode]]
-        gyms.append(dict(mode=mode, sizes=[len(team) for team in v3_act23_teams[:8]]))
-        v3_bosses_62[mode] = metrics(v3_act23_teams, True)
+        gyms.append(dict(mode=mode, sizes=packed[mode]['gyms']))
         label = 'Unwritten · ' + mode
-        routes.insert(offset, dict(name=label, values=metrics(v3_route_teams, False)))
-        bosses.insert(offset, dict(name=label, values=metrics(v3_act1_teams + v3_act23_teams, True)))
+        routes.insert(offset, dict(name=label, values=packed[mode]['routes']))
+        bosses.insert(offset, dict(name=label, values=packed[mode]['matched']))
 
     for index, (mode, stats) in enumerate(enhanced['modes'].items(), 2):
         label = 'Boundless Black 2 · ' + mode
@@ -423,7 +590,7 @@ def build(refresh_base=False):
             for lbl, w in zip(act1_labels, act1_windows, strict=True)
         ],
         regions=v3_regions,
-        bosses62=v3_bosses_62,
+        trilogyBosses={mode: row['trilogy'] for mode, row in packed.items()},
     )
 
     # 6. Opening 30,000-run Monte Carlo simulation results (reproducible via
@@ -460,7 +627,7 @@ def build(refresh_base=False):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true')
-    parser.add_argument('--refresh-base', action='store_true', help='Re-extract the local Layer 1 Vol. I ROM')
+    parser.add_argument('--refresh-base', action='store_true', help='Rebuild the field sample from the Unwritten package and re-extract Vol. I')
     args = parser.parse_args()
     if args.check and args.refresh_base:
         parser.error('Use --refresh-base separately from --check')

@@ -73,7 +73,7 @@ index f0874a3336..816f510978 100644
  
  // A move of a BattlePartyListPokemon
 diff --git a/src/battle/ai/ai_trainer_ai.c b/src/battle/ai/ai_trainer_ai.c
-index ddf711fbde..8b19a1150c 100644
+index ddf711fbde..cd94d2d501 100644
 --- a/src/battle/ai/ai_trainer_ai.c
 +++ b/src/battle/ai/ai_trainer_ai.c
 @@ -1,5 +1,7 @@
@@ -84,7 +84,20 @@ index ddf711fbde..8b19a1150c 100644
  #include "battle/ai/ai_trainer_ai.h"
  #include "battle/battle_field.h"
  #include "battle/battle_main.h"
-@@ -61,50 +63,7 @@ enum {
+@@ -11,6 +13,12 @@
+ #include "constants/tr_ai.h"
+ #include "gfl/archive/archive_arc_tool.h"
+ #include "gfl/gfl_random.h"
++#if defined(PORT_DEBUG) && PORT_DEBUG
++#include "bb2_testbed.h"
++#define TrainerAIRange BB2_TestbedAIRange
++#else
++#define TrainerAIRange GFL_RandomMTRange
++#endif
+ #include "gfl/heap/heap.h"
+ #include "move_effect/move_effect_battle_view_effect.h"
+ #include "nitro/fx.h"
+@@ -61,50 +69,7 @@ enum {
      AI_CMP_GE,
  };
  
@@ -136,7 +149,7 @@ index ddf711fbde..8b19a1150c 100644
  
  typedef struct {
      u8 fileIds[TRAI_SCRIPT_CACHE_SIZE];
-@@ -313,7 +272,7 @@ static const VMCommand sTrainerAICommands[] = {
+@@ -313,7 +278,7 @@ static const VMCommand sTrainerAICommands[] = {
      AICheckMoveEffect,
      AICheckAbility,
      AINop43,
@@ -145,7 +158,7 @@ index ddf711fbde..8b19a1150c 100644
      AIIfStatusInParty,
      AIIfStatusNotInParty,
      AIGetWeather,
-@@ -332,7 +291,7 @@ static const VMCommand sTrainerAICommands[] = {
+@@ -332,7 +297,7 @@ static const VMCommand sTrainerAICommands[] = {
      AINop60,
      AIFlee,
      AINop62,
@@ -154,7 +167,7 @@ index ddf711fbde..8b19a1150c 100644
      AIGetHeldItem,
      AIGetItemEffect,
      AIGetGender,
-@@ -350,7 +309,7 @@ static const VMCommand sTrainerAICommands[] = {
+@@ -350,7 +315,7 @@ static const VMCommand sTrainerAICommands[] = {
      AICompareLevel,
      AIIfTaunted,
      AIIfNotTaunted,
@@ -163,7 +176,7 @@ index ddf711fbde..8b19a1150c 100644
      AIDoesMonHaveType,
      AIGuessAbility,
      AIIfFlashFireIsActive,
-@@ -363,7 +322,7 @@ static const VMCommand sTrainerAICommands[] = {
+@@ -363,7 +328,7 @@ static const VMCommand sTrainerAICommands[] = {
      AIGetMovePP,
      AIIfCanUseLastJoinAvenue,
      AIGetMoveCategory,
@@ -172,7 +185,7 @@ index ddf711fbde..8b19a1150c 100644
      AIGetOrderInTurn,
      AIGetTurnsOnField,
      AIIfPartyMemberDealsMoreDamage,
-@@ -373,7 +332,7 @@ static const VMCommand sTrainerAICommands[] = {
+@@ -373,7 +338,7 @@ static const VMCommand sTrainerAICommands[] = {
      AIGetStatStageDifference,
      AINop102,
      AINop103,
@@ -181,7 +194,26 @@ index ddf711fbde..8b19a1150c 100644
      AIGetHighestDamagingMoveWithPartners,
      AIIsFainted,
      AIIsNotFainted,
-@@ -492,6 +451,12 @@ void TrainerAI_Setup(VM *vm, const u8 *usableMoves, u8 attackerPosition) {
+@@ -444,7 +409,7 @@ BOOL TrainerAI_Think(VM *vm) {
+             targets[count++] = work->defenderPosition;
+         }
+     }
+-    work->defenderPosition = targets[GFL_RandomMTRange(count)];
++    work->defenderPosition = targets[TrainerAIRange(count)];
+     suspended = TrainerAI_ChooseMove(vm, work);
+     if (!suspended) {
+         work->chosenTarget = 0;
+@@ -484,14 +449,20 @@ void TrainerAI_Setup(VM *vm, const u8 *usableMoves, u8 attackerPosition) {
+         } else {
+             work->initialScores[i] = TRAI_SCORE_INITIAL;
+         }
+-        work->damageRandom[i] = 100 - GFL_RandomMTRange(16);
++        work->damageRandom[i] = 100 - TrainerAIRange(16);
+     }
+-    work->random = GFL_RandomMTRange(256);
++    work->random = TrainerAIRange(256);
+ }
+ 
  u8 TrainerAI_GetChosenMove(VM *vm) {
      TrainerAIContext *work = VM_GetEnv(vm);
  
@@ -194,7 +226,34 @@ index ddf711fbde..8b19a1150c 100644
      return work->chosenMove;
  }
  
-@@ -695,7 +660,9 @@ void TrainerAI_RunScripts(VM *vm, TrainerAIContext *work) {
+@@ -550,7 +521,7 @@ BOOL TrainerAI_ChooseMove(VM *vm, TrainerAIContext *work) {
+                 }
+             }
+         }
+-        move = bestMoves[GFL_RandomMTRange(count)];
++        move = bestMoves[TrainerAIRange(count)];
+     }
+     work->chosenMove = move;
+     work->chosenTarget = work->defenderPosition;
+@@ -633,7 +604,7 @@ BOOL TrainerAI_ChooseMoveAndTarget(VM *vm, TrainerAIContext *work) {
+                 }
+             }
+         }
+-        work->bestMoves[work->defenderPosition] = bestMoves[GFL_RandomMTRange(count)];
++        work->bestMoves[work->defenderPosition] = bestMoves[TrainerAIRange(count)];
+         work->bestScores[work->defenderPosition] = bestScores[0];
+         // Don't target a partner unless the move scored at least the initial score
+         if (!AreClientsOnOppositeSides(work->mainModule,
+@@ -657,7 +628,7 @@ BOOL TrainerAI_ChooseMoveAndTarget(VM *vm, TrainerAIContext *work) {
+             count = 1;
+         }
+     }
+-    work->chosenTarget = targets[GFL_RandomMTRange(count)];
++    work->chosenTarget = targets[TrainerAIRange(count)];
+     work->chosenMove = work->bestMoves[work->chosenTarget];
+     if (GetMoveData(work, MoveGetID(work->attacker, work->chosenMove), MOVE_PARAM_TARGET) == 1 &&
+         !(work->chosenTarget & 1)) {
+@@ -695,7 +666,9 @@ void TrainerAI_RunScripts(VM *vm, TrainerAIContext *work) {
                  work->script = NULL;
              }
              if (work->moveId != 0) {
@@ -205,7 +264,16 @@ index ddf711fbde..8b19a1150c 100644
                  if (work->status & TRAI_STATUS_MOVE_DONE) {
                      work->status &= (u8)~TRAI_STATUS_SUSPENDED;
                      TrainerAI_ReleaseScript(work);
-@@ -1025,7 +992,7 @@ BOOL AIIfResultInList(VM *vm, void *data) {
+@@ -758,7 +731,7 @@ void CompareToRandom(VM *vm, TrainerAIContext *work, u32 op) {
+     s32 value = VM_Read32(vm);
+     s32 offset = VM_Read32(vm);
+ 
+-    AIConditionalJump(vm, op, GFL_RandomMTRange(256), value, offset);
++    AIConditionalJump(vm, op, TrainerAIRange(256), value, offset);
+ }
+ 
+ BOOL AIIncrementScore(VM *vm, void *data) {
+@@ -1025,7 +998,7 @@ BOOL AIIfResultInList(VM *vm, void *data) {
              break;
          }
          i += 2;
@@ -214,7 +282,7 @@ index ddf711fbde..8b19a1150c 100644
      return work->commandReturn;
  }
  
-@@ -1048,7 +1015,7 @@ BOOL AIIfResultNotInList(VM *vm, void *data) {
+@@ -1048,7 +1021,7 @@ BOOL AIIfResultNotInList(VM *vm, void *data) {
              return work->commandReturn;
          }
          i += 2;
@@ -223,7 +291,7 @@ index ddf711fbde..8b19a1150c 100644
      VM_Jump(vm, vm->pc + offset);
      return work->commandReturn;
  }
-@@ -2161,9 +2128,10 @@ void CompareOffensiveStats(VM *vm, TrainerAIContext *work, u32 op) {
+@@ -2161,9 +2134,10 @@ void CompareOffensiveStats(VM *vm, TrainerAIContext *work, u32 op) {
      u32 side = VM_Read32(vm);
      s32 offset = VM_Read32(vm);
      u8 pos = TrainerAI_GetTargetPosition(work, side);
@@ -236,7 +304,7 @@ index ddf711fbde..8b19a1150c 100644
  }
  
  BOOL AIConditionalJump(VM *vm, u32 op, s32 value, s32 ref, s32 offset) {
-@@ -2277,45 +2245,12 @@ u8 TrainerAI_GetTargetPosition(TrainerAIContext *work, u32 side) {
+@@ -2277,45 +2251,12 @@ u8 TrainerAI_GetTargetPosition(TrainerAIContext *work, u32 side) {
  // trapping abilities, and otherwise guesses one of the species' abilities
  u32 GuessAbility(TrainerAIContext *work, u32 side, u8 pos) {
      BattleMon *mon = TrainerAI_GetBattleMon(work, pos);
@@ -284,7 +352,7 @@ index ddf711fbde..8b19a1150c 100644
  }
  
  BattleMon *TrainerAI_GetBattleMon(TrainerAIContext *work, u8 pos) {
-@@ -2426,9 +2361,9 @@ void *TrainerAI_LoadScript(TrainerAIContext *work) {
+@@ -2426,9 +2367,9 @@ void *TrainerAI_LoadScript(TrainerAIContext *work) {
          }
      }
      if (work->scriptIndex == TRAI_SCRIPT_EXPERT) {
@@ -2700,7 +2768,7 @@ index 69287e042a..15ea3f33e4 100644
              if (GetClientIDFromPosition(server->mainModule, server->positionList[i]) == 0) {
                  return FALSE;
 diff --git a/src/battle/server/server_calculation.c b/src/battle/server/server_calculation.c
-index 931bcbc953..947f195fcd 100644
+index 931bcbc953..90fca11908 100644
 --- a/src/battle/server/server_calculation.c
 +++ b/src/battle/server/server_calculation.c
 @@ -1,5 +1,6 @@
@@ -2719,7 +2787,21 @@ index 931bcbc953..947f195fcd 100644
  
  // The damage multiplier in quarters of each type effectiveness
  const u8 TYPE_EFFECTIVENESS_QUARTERS[6] = { 0, 1, 2, 4, 8, 16 };
-@@ -127,20 +128,7 @@ BOOL BattleCalculation_RollCritical(u8 critStage) {
+@@ -99,6 +100,13 @@ void BattleCalculation_Exit(void) {
+     }
+ }
+ 
++#if defined(PORT_DEBUG) && PORT_DEBUG
++#include "bb2_testbed.h"
++u32 BB2_TestbedCalculationState(void) {
++    return g_BattleCalculationWork.rand.x;
++}
++#endif
++
+ u32 BattleRandom(u32 max) {
+     return MATH_Rand32(&g_BattleCalculationWork.rand, max);
+ }
+@@ -127,20 +135,7 @@ BOOL BattleCalculation_RollCritical(u8 critStage) {
  }
  
  u32 GetTypeEffectiveness(u8 attackType, u8 defenseType) {
@@ -2741,7 +2823,7 @@ index 931bcbc953..947f195fcd 100644
  }
  
  s32 BattleCalculation_GetTypePairEffectiveness(u8 attackType, PokemonTypePair defenseTypes) {
-@@ -199,15 +187,7 @@ u32 TypeEffectivenessPowerMod(u32 damage, u32 effectiveness) {
+@@ -199,15 +194,7 @@ u32 TypeEffectivenessPowerMod(u32 damage, u32 effectiveness) {
  }
  
  u8 GetTypeWeaknesses(u8 attackType, u8 *defenseTypes) {
@@ -4279,6 +4361,110 @@ index 3512e5bf1e..819e8e1b96 100644
  }
  
  void BattleViewMultiCellSprite_AddPokemon(BattleViewMultiCellSprite *work, PartyPkm *pkm, int pos) {
+diff --git a/src/gfl/gfl_gf_standard.c b/src/gfl/gfl_gf_standard.c
+index f157da1585..537bd2ecb6 100644
+--- a/src/gfl/gfl_gf_standard.c
++++ b/src/gfl/gfl_gf_standard.c
+@@ -62,36 +62,36 @@ int _STD_CompareNString(const char *a, const char *b) {
+     return STD_CompareString(a, b);
+ }
+ 
+-void GFL_RandomUpdateMT(u32 seed) {
+-    sGFLStd->mt[0] = seed;
+-    for (sGFLStd->mti = 1; sGFLStd->mti < MT_N; sGFLStd->mti++) {
+-        sGFLStd->mt[sGFLStd->mti] =
+-            1812433253 * (sGFLStd->mt[sGFLStd->mti - 1] ^ (sGFLStd->mt[sGFLStd->mti - 1] >> 30)) + sGFLStd->mti;
++static void seedMT(GFLStdTables *state, u32 seed) {
++    state->mt[0] = seed;
++    for (state->mti = 1; state->mti < MT_N; state->mti++) {
++        state->mt[state->mti] =
++            1812433253 * (state->mt[state->mti - 1] ^ (state->mt[state->mti - 1] >> 30)) + state->mti;
+     }
+ }
+ 
+-u32 GFL_RandomMT(void) {
++static u32 nextMT(GFLStdTables *state) {
+     u32 y;
+ 
+-    if (sGFLStd->mti >= MT_N) {
++    if (state->mti >= MT_N) {
+         int kk;
+ 
+-        if (sGFLStd->mti == MT_N + 1) {
+-            GFL_RandomUpdateMT(MT_DEFAULT_SEED);
++        if (state->mti == MT_N + 1) {
++            seedMT(state, MT_DEFAULT_SEED);
+         }
+         for (kk = 0; kk < MT_N - MT_M; kk++) {
+-            y = (sGFLStd->mt[kk] & MT_UPPER_MASK) | (sGFLStd->mt[kk + 1] & MT_LOWER_MASK);
+-            sGFLStd->mt[kk] = sGFLStd->mt[kk + MT_M] ^ (y >> 1) ^ sGFLStd->mag01[y & 1];
++            y = (state->mt[kk] & MT_UPPER_MASK) | (state->mt[kk + 1] & MT_LOWER_MASK);
++            state->mt[kk] = state->mt[kk + MT_M] ^ (y >> 1) ^ state->mag01[y & 1];
+         }
+         for (; kk < MT_N - 1; kk++) {
+-            y = (sGFLStd->mt[kk] & MT_UPPER_MASK) | (sGFLStd->mt[kk + 1] & MT_LOWER_MASK);
+-            sGFLStd->mt[kk] = sGFLStd->mt[kk + (MT_M - MT_N)] ^ (y >> 1) ^ sGFLStd->mag01[y & 1];
++            y = (state->mt[kk] & MT_UPPER_MASK) | (state->mt[kk + 1] & MT_LOWER_MASK);
++            state->mt[kk] = state->mt[kk + (MT_M - MT_N)] ^ (y >> 1) ^ state->mag01[y & 1];
+         }
+-        y = (sGFLStd->mt[MT_N - 1] & MT_UPPER_MASK) | (sGFLStd->mt[0] & MT_LOWER_MASK);
+-        sGFLStd->mt[MT_N - 1] = sGFLStd->mt[MT_M - 1] ^ (y >> 1) ^ sGFLStd->mag01[y & 1];
+-        sGFLStd->mti = 0;
++        y = (state->mt[MT_N - 1] & MT_UPPER_MASK) | (state->mt[0] & MT_LOWER_MASK);
++        state->mt[MT_N - 1] = state->mt[MT_M - 1] ^ (y >> 1) ^ state->mag01[y & 1];
++        state->mti = 0;
+     }
+-    y = sGFLStd->mt[sGFLStd->mti++];
++    y = state->mt[state->mti++];
+     y ^= y >> 11;
+     y ^= (y << 7) & 0x9d2c5680;
+     y ^= (y << 15) & 0xefc60000;
+@@ -99,6 +99,45 @@ u32 GFL_RandomMT(void) {
+     return y;
+ }
+ 
++void GFL_RandomUpdateMT(u32 seed) {
++    seedMT(sGFLStd, seed);
++}
++
++u32 GFL_RandomMT(void) {
++    return nextMT(sGFLStd);
++}
++
++#if defined(PORT_DEBUG) && PORT_DEBUG
++#include "bb2_testbed.h"
++
++// Animation timing also advances the global MT. Keep seeded trainer decisions on their own stream.
++static GFLStdTables sTestbedAI = { .mag01 = { 0, MT_MATRIX_A } };
++static BOOL sSeededAI;
++static u32 sAIDraws;
++
++void BB2_TestbedSeedAI(u32 seed) {
++    seedMT(&sTestbedAI, seed);
++    sAIDraws = 0;
++    sSeededAI = TRUE;
++}
++
++void BB2_TestbedClearAI(void) {
++    sSeededAI = FALSE;
++    sAIDraws = 0;
++}
++
++u32 BB2_TestbedAIDraws(void) {
++    return sAIDraws;
++}
++
++u32 BB2_TestbedAIRange(u32 range) {
++    if (!sSeededAI) return GFL_RandomMTRange(range);
++    sAIDraws++;
++    u32 value = nextMT(&sTestbedAI);
++    return range ? (u32)(((u64)value * range) >> 32) : value;
++}
++#endif
++
+ u16 getCRC16(const void *data, u32 size) {
+     if (size < 2) {
+         u8 bytes[2];
 diff --git a/src/move_effect/move_effect_battle_view_effect.c b/src/move_effect/move_effect_battle_view_effect.c
 index 80f11c638a..22afaa7eb2 100644
 --- a/src/move_effect/move_effect_battle_view_effect.c

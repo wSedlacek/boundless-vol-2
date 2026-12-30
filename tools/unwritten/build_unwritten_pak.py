@@ -1268,6 +1268,8 @@ def build_unwritten_pak(
     sinnoh_rom: Path | None = None,
 ) -> dict:
     from tools.unwritten.validate_unwritten_trilogy import validate_all
+    from tools.unwritten.teams import trainer_source_digest
+    trainer_sources = trainer_source_digest()
     if os.environ.get("PUBLIC_RELEASE") == "1":
         if sinnoh_rom:
             raise ValueError("Public packages cannot include local assets")
@@ -2341,6 +2343,7 @@ def build_unwritten_pak(
         "pak_path": str(pak_path),
         "pak_size_bytes": pak_size,
         "pak_sha256": sha256_file(pak_path),
+        "trainer_sources": trainer_sources,
         "pak_size_mib": round(pak_size / (1024 * 1024), 2),
         "nitrofs_file_count": len(pak_files),
         "narc_stats": stats,

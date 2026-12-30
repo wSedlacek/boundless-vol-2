@@ -372,7 +372,7 @@ export const nonGoals = [
   ],
   [
     'Time spent on the road',
-    'In Acts II and III, route trainers average 2.57 Pokémon per team. Held items are more common on Challenge than on Normal.',
+    'On Challenge, a typical route team in Unwritten has two or three Pokémon. Check their held items before you decide whether to save a move for the next fight.',
   ],
   [
     'How we compare raw strength',

@@ -554,9 +554,13 @@ def decode_script_item(scr_bytes: bytes, script_1based: int, is_hidden: bool = F
 
 def load_op_fmts() -> dict[int, tuple[str, int]]:
     fc = json.loads(FC_PATH.read_text())
+    return command_formats(fc['commands'])
+
+
+def command_formats(commands):
     af = {'u8': 'B', 's8': 'b', 'u16': 'H', 's16': 'h', 'var': 'H', 'any': 'H', 'u32': 'I', 's32': 'i', 'fx32': 'i'}
     out: dict[int, tuple[str, int]] = {}
-    for k, info in fc['commands'].items():
+    for k, info in commands.items():
         fmt = '<' + ''.join(af.get(a, 'H') for a in info.get('args', []))
         out[int(k)] = (fmt, struct.calcsize(fmt))
     return out
@@ -570,7 +574,7 @@ def analyze_script_entry(blob: bytes, entry_1based: int, op_fmts: dict[int, tupl
     start = idx * 4 + 4 + rel
     if not (0 <= start < len(blob)):
         return {}
-    visited: set[int] = set()
+    visited = set()
     q = [(start, {})]
     var_vals: dict[int, set[int]] = defaultdict(set)
     out = {'statics': [], 'gifts': [], 'eggs': [], 'items': [], 'trainers': [], 'heals': False, 'msgs': [], 'warps': []}
@@ -578,8 +582,11 @@ def analyze_script_entry(blob: bytes, entry_1based: int, op_fmts: dict[int, tupl
     while q and steps < 1200:
         ip, cur_vars = q.pop(0)
         cur_vars = dict(cur_vars)
-        while 0 <= ip + 2 <= len(blob) and ip not in visited and steps < 1200:
-            visited.add(ip)
+        while 0 <= ip + 2 <= len(blob) and steps < 1200:
+            state = ip, frozenset(cur_vars.items())
+            if state in visited:
+                break
+            visited.add(state)
             steps += 1
             op = struct.unpack_from('<H', blob, ip)[0]
             if op not in op_fmts:
@@ -592,8 +599,11 @@ def analyze_script_entry(blob: bytes, entry_1based: int, op_fmts: dict[int, tupl
             if op in (0x0028, 0x002A):
                 var_vals[vals[0]].add(vals[1])
                 cur_vars[vals[0]] = vals[1]
-            elif op == 0x0029 and vals[1] in cur_vars:
-                cur_vars[vals[0]] = cur_vars[vals[1]]
+            elif op == 0x0029:
+                if vals[1] in cur_vars:
+                    cur_vars[vals[0]] = cur_vars[vals[1]]
+                else:
+                    cur_vars.pop(vals[0], None)
             elif op == 0x001C:
                 g = vals[0]
                 if g in (2801, 2802, 2805, 2806, 2807, 2811):
@@ -646,12 +656,12 @@ def analyze_script_entry(blob: bytes, entry_1based: int, op_fmts: dict[int, tupl
                 for sp in sorted(c_sp):
                     if 0 < sp < max_sp:
                         out['eggs'].append(sp)
-            elif op == 0x0085:
-                for tid in (vals[0], vals[1]):
-                    c_t = var_vals[tid] if tid >= 0x4000 else {tid}
-                    for t in sorted(c_t):
-                        if 0 < t < 1300:
-                            out['trainers'].append(t)
+            elif op in (0x0085, 0x0086):
+                # Tag battles put the player’s ally before the two opponents.
+                for tid in (vals[:2] if op == 0x0085 else vals[1:3]):
+                    opponent = cur_vars.get(tid, 0) if tid >= 0x4000 else tid
+                    if 0 < opponent < 1300 and opponent not in out['trainers']:
+                        out['trainers'].append(opponent)
             elif op == 0x0104:
                 out['heals'] = True
             elif op in (0x00BE, 0x00BF, 0x00C0, 0x00C1) and vals:
@@ -666,14 +676,14 @@ def analyze_script_entry(blob: bytes, entry_1based: int, op_fmts: dict[int, tupl
                     out['msgs'].append(vals[0])
             if op in (0x001E, 0x0004):
                 t = nip + struct.unpack('<i', struct.pack('<I', vals[0]))[0]
-                if 0 <= t < len(blob) and t not in visited:
-                    q.append((t, cur_vars))
+                if 0 <= t < len(blob):
+                    q.append((t, cur_vars.copy()))
                 if op == 0x001E:
                     break
             elif op in (0x001F, 0x0020):
                 t = nip + struct.unpack('<i', struct.pack('<I', vals[1]))[0]
-                if 0 <= t < len(blob) and t not in visited:
-                    q.append((t, cur_vars))
+                if 0 <= t < len(blob):
+                    q.append((t, cur_vars.copy()))
             elif op in (0x0002, 0x0005, 0x001D):
                 break
             ip = nip

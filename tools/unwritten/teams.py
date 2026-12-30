@@ -1,4 +1,5 @@
 """Compile all three acts from edition-specific party data."""
+import hashlib
 import json
 import struct
 from pathlib import Path
@@ -18,6 +19,23 @@ def gym_partners():
     if [t['id'] for t in rows] != list(range(1332, 1341)):
         raise ValueError('Gym partners must fit between the base trainer bank and Act I guests')
     return rows
+
+
+def trainer_source_digest():
+    """Bind the packed encounter sample to its team, placement and script sources."""
+    root = DATA.parent
+    paths = [*DATA.glob('unwritten/base/trainers_*.json'), *DATA.glob('unwritten/*trainers*.json'),
+             *DATA.glob('unwritten/story/**/*.json'), *Path(__file__).parent.glob('story*.py')]
+    paths.extend(DATA / 'unwritten' / name for name in (
+        'gym_partners.json', 'trainer_teams.json', 'johto_trilogy_overlay.json', 'field_events.json'))
+    paths.extend(Path(__file__).with_name(name) for name in (
+        'teams.py', 'base_lib.py', 'team_design.py', 'build_unwritten_pak.py', 'johto_trainers.py',
+        'trainer_profiles.py', 'apply_heartfelt_maps.py', 'field_events.py', 'unwritten_layout.py'))
+    digest = hashlib.sha256()
+    for path in sorted(paths):
+        digest.update(path.relative_to(root).as_posix().encode())
+        digest.update(hashlib.sha256(path.read_bytes()).digest())
+    return digest.hexdigest()
 
 
 def kanto_trainers():

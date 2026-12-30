@@ -66,6 +66,7 @@ import {
   findTrainerBadge,
   resolveDifficultyTid,
   computeTeamScouting,
+  trainerAdvice,
 } from '../trainer-dossier';
 import { actOnePortrait, TRAINER_PORTRAIT_ART, getTrainerArtUrl, resolveTrainerArtSlug } from '../editorial-art';
 import { trainerProgress } from './engine-context';
@@ -439,11 +440,14 @@ export function createModalCatalogController(
         : '';
 
     const watch = tr.tough;
+    const plan = tr.k[0] && allMons[tr.k[0]]?.tough;
     const advice = watch
-      ? `<div class="trainer-advice"><span class="tough-badge">${esc(watch.label)}</span> ${activeDiff === 'challenge' ? `<strong>${esc(watch.title)}</strong> ${esc(watch.plan)} ${esc(watch.responses.join(' '))}` : esc(watch.tip)}<div class="mt-1 font-bold">Prize · ${esc(watch.prize)}</div><div>${esc(watch.access)} · ${esc(watch.rest)}</div>${watch.recovery ? 'Two tough trainers are in this area. Heal between fights.' : ''}</div>`
-      : tr.lesson
-        ? `<div class="trainer-advice"><span class="lesson-badge">Specialist</span> ${esc(tr.lesson)}</div>`
-        : '';
+      ? `<div class="trainer-advice"><span class="tough-badge">${esc(watch.label)}</span> ${trainerAdvice(watch, activeDiff)}<div class="mt-1 font-bold">Prize · ${esc(watch.prize)}</div><div>${esc(watch.access)} · ${esc(watch.rest)}</div>${watch.recovery ? 'Two tough trainers are in this area. Heal between fights.' : ''}</div>`
+      : plan && activeDiff === 'challenge'
+        ? `<div class="trainer-advice">${trainerAdvice(plan, activeDiff)}</div>`
+        : tr.lesson
+          ? `<div class="trainer-advice"><span class="lesson-badge">Specialist</span> ${esc(tr.lesson)}</div>`
+          : '';
     const kpiItems = [
       `<span class="trm-kpi"><b>${scouting.count}</b> Pokémon</span>`,
       `<span class="trm-kpi"><b>${lvRangeStr}</b>${lvDeltaChip}</span>`,
