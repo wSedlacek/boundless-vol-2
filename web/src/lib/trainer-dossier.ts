@@ -1,3 +1,4 @@
+import { esc } from './text-utils';
 import { genderSigns } from './gender-signs';
 import type { DexEntry, Difficulty, GymBadgeMeta, TrainerMon, TrainerRec } from './types';
 
@@ -494,3 +495,29 @@ const speedTriggers = new Map([
   ['Surge Surfer', 'On Electric Terrain'],
   ['Unburden', 'After item loss'],
 ]);
+
+export function trainerAdvice(watch: NonNullable<TrainerMon['tough']>, difficulty: Difficulty) {
+  if (difficulty !== 'challenge') {
+    return esc(watch.tip ?? '');
+  }
+  const details = [watch.plan, ...watch.responses].map((text) => `<span>${esc(text)}</span>`).join(' ');
+  return `<strong>${esc(watch.title)}</strong> ${details}`;
+}
+
+export function rosterKeys(tid: string | number, lookup: (key: string) => TrainerMon | undefined) {
+  return Array.from({ length: 6 }, (_, slot) => `${tid}:${slot}`).filter((key) => lookup(key));
+}
+
+export function partySlots(keys: string[], challenge: boolean, lookup: (key: string) => TrainerMon | undefined) {
+  const lead = keys[0] ? lookup(keys[0]) : undefined;
+  const alternate = challenge && lead?.challengeParty;
+  const slots = alternate ? rosterKeys(alternate, lookup) : keys;
+  return slots.flatMap((k) => {
+    const mon = lookup(k);
+    if (!mon) {
+      return [];
+    }
+    // The battle still uses the map trainer for level scaling and progress.
+    return [{ k, mon: alternate ? { ...mon, tid: lead.tid, dd: lead.dd ?? 0 } : mon }];
+  });
+}

@@ -146,27 +146,53 @@ test('the testing section covers each registered balance check and links its evi
 
 test('comparison matrices keep route and milestone samples separate', async () => {
   const { default: charts } = await import('../../research/snapshots/methodology_snapshot.json');
-  const ids = new Set(
+  const ids = new Set<number>(
     readVol2Json('curriculum').milestones.map((m: { trainer_ids: { Normal: number } }) => m.trainer_ids.Normal),
   );
-  type Mon = { item?: string };
   type Trainer = { id: number; role: string };
-  const teams: Record<string, { pokemon: Mon[]; challenge?: Mon[] }> = JSON.parse(
-    readRepoFile('data/unwritten/trainer_teams.json'),
-  );
-  const trainers: Trainer[] = readVol2Json('trainers_routes').trainers.filter(
+  const { field, packed } = await import('../../research/snapshots/methodology_base.json');
+  expect(field.milestones).toHaveLength(45);
+  expect(field.routes).toHaveLength(478);
+  expect(field.gymTrainers).toHaveLength(23);
+  expect(field.gymTrainers).toContain(1106);
+  const classified = [
+    ...field.routes,
+    ...field.gymTrainers,
+    ...field.conditional,
+    ...field.scriptOnly,
+    ...field.unverified,
+    ...field.retired,
+    ...field.disabledArcs,
+  ];
+  expect(new Set(classified).size).toBe(classified.length);
+  expect(charts.bosses[1]!.values).toEqual(packed.Challenge.matched);
+  expect(charts.unwritten.trilogyBosses.Challenge).toEqual(packed.Challenge.trilogy);
+  for (const id of [844, 849, 854]) {
+    expect(field.disabledArcs).toContain(id);
+  }
+  for (const id of [136, 238]) {
+    expect(field.scriptOnly).not.toContain(id);
+  }
+  expect(field.milestones).toContain(341);
+  for (const id of [867, 868, 869, 1235, 1254, 1255]) {
+    expect(field.retired).toContain(id);
+    expect(field.milestones).not.toContain(id);
+  }
+  for (const id of [267, 563, 738]) {
+    expect(field.routes).toContain(id);
+  }
+  const candidates: Trainer[] = readVol2Json('trainers_routes').trainers.filter(
     (t: Trainer) => t.role !== 'unused_placeholder' && !ids.has(t.id),
   );
+  expect(new Set([...classified, ...field.milestones])).toEqual(new Set([...ids, ...candidates.map((t) => t.id)]));
+  const trainers = candidates.filter((t) => field.routes.includes(t.id));
   for (const [i, mode] of ['Normal', 'Challenge'].entries()) {
-    const mons = trainers.flatMap(({ id }) => {
-      const team = teams[id]!;
-      return i && team.challenge ? team.challenge : team.pokemon;
-    });
+    const [members, holders] = i ? [1197, 337] : [1196, 297];
     const route = charts.routes[i]!;
     expect(route.name).toBe('Unwritten · ' + mode);
     expect(route.values[0]).toBe(trainers.length);
-    expect(route.values[1]).toBeCloseTo(mons.length / trainers.length, 8);
-    expect(route.values[2]).toBeCloseTo((100 * mons.filter((m) => m.item).length) / mons.length, 8);
+    expect(route.values[1]).toBeCloseTo(members / trainers.length, 8);
+    expect(route.values[2]).toBeCloseTo((100 * holders) / members, 8);
     expect(charts.gyms[i]!.sizes).toHaveLength(8);
   }
   for (const rows of [charts.routes, charts.bosses]) {
@@ -184,7 +210,7 @@ test('comparison matrices keep route and milestone samples separate', async () =
   expect(charts.vol2.count).toBeGreaterThan(500);
   expect(charts.vol2.count).toBeLessThanOrEqual(649);
   expect(charts.vol2.ability).toBeLessThanOrEqual(100);
-  expect(charts.unwritten.milestones).toBe(76);
+  expect(charts.unwritten.milestones).toBe(charts.unwritten.act1Milestones + field.milestones.length);
   expect(charts.unwritten.act1Gyms.normal).toHaveLength(8);
   expect(charts.unwritten.act1Gyms.challenge).toHaveLength(8);
   expect(charts.unwritten.act1Campaign).toHaveLength(10);

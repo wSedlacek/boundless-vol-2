@@ -16,6 +16,11 @@ extern "C" {
 
 #if defined(PORT_DEBUG) && PORT_DEBUG
 
+void BB2_TestbedSeedAI(u32 seed);
+void BB2_TestbedClearAI(void);
+u32 BB2_TestbedAIRange(u32 range);
+u32 BB2_TestbedAIDraws(void);
+u32 BB2_TestbedCalculationState(void);
 void BB2_TestbedOnGameInit(GameSystem *gsys);
 void BB2_TestbedOnFrame(GameSystem *gsys);
 void BB2_TestbedOnZoneChanged(u16 zoneId);

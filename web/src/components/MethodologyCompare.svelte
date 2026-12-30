@@ -12,14 +12,14 @@
       order: [1, 2, 4, 5, 0, 3, 6],
       columns: ['Party size', 'Held item', 'Priority', 'Pivot', 'Teams', 'Four moves', 'Hazards'],
 
-      note: 'We compare the same 974 route teams in Boundless Black 2 and Acts II and III of Unwritten. Challenge can change moves and items without changing party size.',
+      note: 'We count each route trainer once if a map in Acts II or III places them directly without a hide flag. We exclude Gym trainers, scripted battles and trainers who appear only under certain conditions.',
     },
     {
       name: 'Milestone battles',
       order: [0, 1, 4, 5, 2, 3, 6],
       columns: ['Party size', 'Held item', 'Priority', 'Pivot', 'Offense', 'Survival', 'Speed control'],
 
-      note: 'Each milestone counts once. We use the primary team for the selected difficulty and exclude partners, follow-up battles and alternate starter teams.',
+      note: 'We count one primary team per milestone and exclude retired cameos and disabled storylines. Map and script references cannot tell us whether every player will reach a fight.',
     },
   ] as const;
   let panel = $state(0);
@@ -180,13 +180,9 @@
     <footer class="mx-4 grid gap-3 border-t border-border pt-3 pb-4 sm:grid-cols-2">
       <p>
         <b>Matched samples.</b> We read Boundless Black 2 parties from the Vol. I ROM using the same
-        <span>{data.vol1.routes[0]}</span> route records and 62 Act II–III milestone fights. Across the full trilogy,
-        Unwritten spans
-        <span>{data.vol1.routes[0]}</span> Act II &amp; III route teams plus all
-        <span>{data.unwritten.milestones}</span>
-        trilogy milestones (<span>{data.unwritten.act1Milestones}</span> in Act I and
-        <span>{data.unwritten.act23Milestones}</span>
-        across Acts II &amp; III). Both Boundless Black 2 modes share route parties.
+        <span>{data.vol1.routes[0]}</span> route trainers and
+        <span>{data.unwritten.act23Milestones}</span> milestones from Acts II and III. The trilogy also includes
+        <span>{data.unwritten.act1Milestones}</span> milestones from Act I. These appear only in the trilogy total.
       </p>
       <p>
         <b>Default moves.</b> For {data.vol1.default_routes} Boundless Black 2 route parties without explicit moves, we estimate

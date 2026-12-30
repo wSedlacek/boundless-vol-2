@@ -1,3 +1,4 @@
+import { rosterKeys } from './trainer-dossier';
 import type { PersonalIndex } from './species-ids';
 import johtoPickups from './profile/johto-pickups.json';
 import trilogyParties from './unwritten-parties.json?url';
@@ -433,22 +434,23 @@ export function getTrainers(): Record<string, TrainerRec> {
       if (!mon.regionalLocation) {
         continue;
       }
-      const keys = Array.from({ length: 6 }, (_, slot) => `${mon.tid}:${slot}`).filter((key) => _trMonsCache[key]);
+      const keys = rosterKeys(mon.tid, (key) => _trMonsCache[key]);
       roster[mon.tid] = { n: mon.tr, r: 'Elite Route', f: mon.f, loc: mon.regionalLocation, k: keys };
     }
     for (const [id, trainer] of Object.entries(roster)) {
-      const presentKeys = trainer.k.filter((key) => Boolean(_trMonsCache[key]));
+      const presentKeys = rosterKeys(id, (key) => _trMonsCache[key]);
       const keys = presentKeys.length > 0 ? presentKeys : trainer.k;
       const terms = keys.flatMap((key) => {
         const m = _trMonsCache[key];
         return m ? [names.get(m.i), m.ab, m.it, ...m.mvs.map((mid) => MOVES[mid]?.[0])] : [];
       });
       const { tough, lesson } = _trMonsCache[keys[0] ?? ''] ?? {};
+      const { tough: baseAdvice, ...identity } = trainer;
       trilogyTrainers[id] = {
-        ...trainer,
+        ...identity,
         k: keys,
         loadouts: terms.filter(Boolean).join(' '),
-        ...(trainer.tough && tough ? { tough: { ...trainer.tough, ...tough } } : null),
+        ...(baseAdvice && tough ? { tough: { ...baseAdvice, ...tough } } : null),
         ...(lesson ? { lesson } : null),
       };
     }

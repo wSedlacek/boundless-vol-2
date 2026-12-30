@@ -1,3 +1,4 @@
+import { partySlots } from '../trainer-dossier';
 import { detailedMoveList } from '../components/guide/battle-moves';
 export { renderBattleMove } from '../components/guide/battle-moves';
 import { battleLoadout, weaknessList } from '../components/guide/battle-details';
@@ -193,15 +194,12 @@ export function summaryFor(id: number | string): DexEntry | undefined {
 }
 
 export function trainerParty(tr: TrainerRec, mode?: string): GuideTeamMember[] {
-  const party: GuideTeamMember[] = [];
-  for (const k of tr.k || []) {
-    const mon = battleMon(k);
-    if (!mon) {
-      continue;
-    }
-    party.push({ k, tm: getScaledMon(mon, mode), p: summaryFor(mon.i) });
-  }
-  return party;
+  const challenge = (mode ?? document.documentElement.dataset['diff']) === 'challenge';
+  return partySlots(tr.k ?? [], challenge, battleMon).map(({ k, mon }) => ({
+    k,
+    tm: getScaledMon(mon, mode),
+    p: summaryFor(mon.i),
+  }));
 }
 
 function tpillSm(ti: number): string {

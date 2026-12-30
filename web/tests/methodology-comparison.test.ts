@@ -3,11 +3,14 @@ import { axis, games, labels, measures, studies } from '../src/lib/methodology-c
 
 test('team pressure uses comparable samples and holds Unwritten and Boundless Black 2 out of the reference medians', () => {
   expect(studies.filter((row) => !row.sets[1]).map((row) => row.name)).toEqual(['Emerald Kaizo · Normal']);
-  const [normal, challenge] = games;
-  expect(normal!.route[0]).toBeCloseTo((2508 + 808 + 247 + 178) / 974, 8);
-  expect(normal!.boss[0]).toBeCloseTo((362 + 340 + 71 + 52) / 76, 8);
-  expect(challenge!.route[0]).toBeCloseTo((2508 + 859 + 263 + 179) / 974, 8);
-  expect(challenge!.boss[0]).toBeCloseTo((384 + 369 + 79 + 54) / 76, 8);
+  expect(games[0]!.route[0]).toBeCloseTo((1196 + 297 + 190 + 95) / 478, 10);
+  expect(games[0]!.boss[0]).toBeCloseTo((219 + 204 + 51 + 31) / 45, 10);
+  const unwrittenChallenge = games.find((game) => game.name === 'Unwritten · Challenge')!;
+  expect(unwrittenChallenge.route[0]).toBeCloseTo((1197 + 337 + 201 + 97) / 478, 10);
+  expect(unwrittenChallenge.boss[0]).toBeCloseTo(557 / 45, 10);
+  const boundless = games.find((game) => game.name === 'Boundless Black 2 · Challenge')!;
+  expect(boundless.boss[0]).toBeCloseTo(557 / 45, 10);
+  expect(boundless.route[0]).toBeCloseTo(1910 / 478, 10);
   expect(axis('route', 0).median).toBeCloseTo((4.01348 + 4.11474) / 2, 5);
   expect(axis('boss', 0).median).toBeCloseTo((8.6386 + 9.3342) / 2, 5);
 });
@@ -33,8 +36,8 @@ test('Boundless Black 2 is a matched baseline and stays separate from Unwritten 
   const base = games.filter((game) => game.baseline);
   expect(base.map((game) => game.name)).toEqual(['Boundless Black 2 · Normal', 'Boundless Black 2 · Challenge']);
   expect(base[0]!.route).toEqual(base[1]!.route);
-  expect(base[1]!.boss[2]).toBeCloseTo(308 / 62, 8);
-  expect(games.filter((game) => game.name.startsWith('Unwritten')).map((game) => game.name)).toEqual([
+  expect(base[1]!.boss[2]).toBeCloseTo(217 / 45, 10);
+  expect(games.filter((game) => game.unwritten).map((game) => game.name)).toEqual([
     'Unwritten · Normal',
     'Unwritten · Challenge',
   ]);

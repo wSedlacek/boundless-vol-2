@@ -121,12 +121,15 @@
         </div>
       {/each}
     </div>
+    <p class="pt-3 text-sm">
+      <b>Reading the editions.</b> On Challenge, Unwritten gives route trainers smaller teams than Boundless Black 2 does.
+      More of their Pokémon hold items. At milestones, the two games reach the same team pressure score with different lineups.
+    </p>
     <footer class="mt-3 grid gap-2 border-t border-border pt-3">
       <p>
-        <strong>How we calculate the score.</strong> Each Pokémon earns one point. It earns another point for each of three
-        things it has, a held item, a move that takes priority or a move that switches the user out. We average the points
-        per battle. For other ROM hacks, we use the published averages and percentages. Protect counts as a priority move,
-        and a Berry counts as much as a Life Orb.
+        <strong>How we calculate the score.</strong> Each Pokémon earns one point, plus one each for a held item, a priority
+        move and a switching move. Protect counts as priority. A Berry counts as much as a Life Orb. We use exact counts for
+        both editions and published rates for other games.
       </p>
       <p>
         A higher score does not tell you how likely you are to lose. Levels, move strength, trainer decisions, healing

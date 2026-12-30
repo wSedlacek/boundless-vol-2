@@ -25,6 +25,7 @@
 #include "battle/battle_result.h"
 #include "battle/handler/handler_item_handlers.h"
 #include "battle/server/server.h"
+#include "battle/server/server_calculation.h"
 #include "constants/battle.h"
 #include "constants/pokemon.h"
 #include "field/encounter/encounter.h"
@@ -454,7 +455,7 @@ static void tb_build_party_pkm(PartyPkm *pkm, const TbMonSpec *m, u32 trainerId)
     }
     PokemonParty_EncryptPkm(pkm, wasEnc);
 
-    /* Recalculate party stats cleanly at final form/IVs/EVs/nature */
+    PokemonParty_RecalcStats(pkm);
     PokemonParty_Recover(pkm);
     if (m->hp >= 0) {
         u32 maxHp = PokemonParty_GetParam(pkm, PKM_PARAM_MAX_HP, NULL);
@@ -681,7 +682,7 @@ static void tb_write_battle_json(JsonBuf *jb)
                   "\"kind\":\"%s\",\"style\":\"%s\",\"turn\":%u,"
                   "\"trainers\":[%u,%u],\"weather\":%u,\"weather_turns\":%lu,"
                   "\"trick_room\":%s,\"gravity\":%s,\"wonder_room\":%s,\"magic_room\":%s,"
-                  "\"last_move\":%u,\"last_effect\":%u,\"rng_seed\":%lu,\"mons\":{",
+                  "\"last_move\":%u,\"last_effect\":%u,\"rng_seed\":%lu,\"calculation_rng\":%lu,\"ai_draws\":%lu,\"mons\":{",
               tb_battle_phase_name(mm),
               tb_battle_waiting_for_cmd(mm) ? "true" : "false",
               (mm->setup->battleType == 0) ? "wild" : "trainer",
@@ -696,7 +697,8 @@ static void tb_write_battle_json(JsonBuf *jb)
               IsFieldEffectActive(FIELD_CONDITION_WONDER_ROOM) ? "true" : "false",
               IsFieldEffectActive(FIELD_CONDITION_MAGIC_ROOM) ? "true" : "false",
               (unsigned)sLastMoveId, (unsigned)sLastEffectId,
-              (unsigned long)mm->rand.x);
+              (unsigned long)mm->rand.x, (unsigned long)BB2_TestbedCalculationState(),
+              (unsigned long)BB2_TestbedAIDraws());
 
     for (i = 0; i < 24; i++) {
         BattleMon *bm = pcon->mons[i];
@@ -1347,8 +1349,10 @@ static int tb_rpc_handler(const char *method, const char *paramsJson, char *outJ
         uint32_t seed = 0x12345678u;
         NitroTestbed_JsonGetU32(paramsJson, "seed", &seed);
         GFL_RandomUpdateMT((u32)seed);
+        BB2_TestbedSeedAI(seed);
         if (sActiveBattle != NULL) {
             sActiveBattle->rand.x = (u32)seed;
+            BattleCalculation_ResetRand(&sActiveBattle->rand);
             if (sActiveBattle->server != NULL) {
                 sActiveBattle->server->rand.x = (u32)seed;
             }
@@ -1456,6 +1460,7 @@ static void tb_apply_env_and_rng_overrides(BattleSetup *setup, const TbPendingFi
     if (act->hasRngSeed) {
         setup->rand.x = act->rngSeed;
         GFL_RandomUpdateMT(act->rngSeed);
+        BB2_TestbedSeedAI(act->rngSeed);
     }
     if (act->noBlackout) {
         BattleSetup_SetFlag(setup, BATTLE_SETUP_FLAG_NO_BLACKOUT);
@@ -1640,6 +1645,7 @@ void BB2_TestbedOnBattleEnd(const BattleSetup *setup)
 {
     char data[96];
     u32 res = setup ? setup->result : BATTLE_RESULT_NOT_SET;
+    BB2_TestbedClearAI();
     sActiveBattle = NULL;
     sLastWaitingForCmd = -1;
     snprintf(data, sizeof(data), "{\"result\":%lu,\"turns\":%u}",

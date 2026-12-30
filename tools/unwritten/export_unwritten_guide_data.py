@@ -1565,6 +1565,18 @@ def _sync_act3_parties_from_rom(*, check=False) -> int:
             records[f"{tid}:0"]["lesson"] = specialist_note(dex_by_i[user["i"]]["n"], lesson["mechanic"])
         updated += 1
 
+    # A Challenge replacement can add members and change species, not just moves.
+    for tid in range(tr3d_count):
+        lead = records.get(f"{tid}:0")
+        if not lead:
+            continue
+        lead.pop("challengeParty", None)
+        alternate = struct.unpack_from("<H", tr3d, 16 + tid * 288 + 206)[0]
+        if alternate:
+            if f"{alternate}:0" not in records:
+                raise ValueError(f"Missing Challenge party {alternate} for trainer {tid}")
+            lead["challengeParty"] = alternate
+
     if check:
         if json.loads(json.dumps(records)) != json.loads(parties_path.read_text(encoding="utf-8")):
             raise ValueError("Act III guide teams differ from the compiled parties. Run export_unwritten_guide_data.py")

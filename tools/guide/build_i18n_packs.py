@@ -142,6 +142,12 @@ def collect_sources() -> dict[str, list[str]]:
         if sec.get("chunkUrl"):
             feed_chunk(sec["chunkUrl"])
 
+    origin = "unwritten-route-tactics"
+    for row in json.loads((WEB / "src/lib/unwritten-parties.json").read_text()).values():
+        if advice := row.get("tough"):
+            for text in (advice["title"], advice["plan"], *advice["responses"]):
+                add_str(text)
+
     # ProfileTools is now parsed by scripts/localize.ts with the other Svelte views.
     origin = "patcher"
     # 3b. Multi-Level ROM & 3DS CIA Patcher manifest (titles, subtitles, companion descriptions, highlights)

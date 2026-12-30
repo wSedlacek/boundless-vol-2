@@ -1844,29 +1844,33 @@ def patch_johto_area_gates(
     }
 
 
+# Bell Tower clones, Team Flare, Solgaleo, Alola and Galactic walk-in events.
+DISABLED_STORY_ENTRIES = ((1715, 4), (1671, 10), (478, 12), (12, 20), (304, 11), (74, 5))
+
+
 # Unwritten cameo curation: Base BB2 cameos permanently removed in Unwritten because
 # they either now own their canon Kanto/Sinnoh regions, duplicate an Act I cameo,
 # or come from outside Unwritten's Unova/Johto/Kanto/Sinnoh world.
-# Tuple: (label, ent_idx, uid, obj_id, scr_id, halt_entry)
-UNWRITTEN_SUPPRESSED_CAMEO_NPCS: tuple[tuple[str, int, int, int, int, int], ...] = (
-    ("Diantha (Mall Nine)",     519, 18, 8601,  700, 18),
-    ("Lt. Surge (Virbank)",     175,  1, 8777,  910,  7),
-    ("Misty (Undella)",         589, 10, 8600,  824, 17),
-    ("Dawn (Pokestar)",         192, 38, 8362, 1132, 39),
-    ("Crasher Wake (Route 18)", 556,  2,  281,  774,  1),
-    ("Prof. Oak (Aspertia)",    163, 14, 8377,  854, 35),
-    ("Valerie (Act II)",         68, 14, 8323,  128, 16),
-    ("Iono (Nimbasa)",           68, 16, 8781,  128, 18),
-    ("Wattson (Nimbasa)",        89,  8,  270,  170,  9),
-    ("Clemont (Act II)",        501, 10, 8331,  664, 15),
-    ("Korrina (Mistralton)",    120, 20, 8329,  214, 23),
-    ("May (Nimbasa)",            66, 20, 8360,  124, 33),
-    ("Nessa (Humilau)",         183, 17, 8602,  930, 21),
-    ("Leon (Opelucid)",         133, 20, 8603,  240, 36),
-    ("AZ (Ecruteak)",           657, 26, 8586, 1371, 39),
-    ("Trevor (Aspertia)",       164,  6, 8320,  872, 12),
-    ("Tierno (Aspertia)",       164,  7, 8321,  872, 12),
-    ("Shauna (Aspertia)",       164,  8, 8322,  872, 12),
+# Tuple: (label, ent_idx, uid, obj_id, scr_id, halt_entry, retired trainer IDs)
+UNWRITTEN_SUPPRESSED_CAMEO_NPCS: tuple[tuple[str, int, int, int, int, int, tuple[int, ...]], ...] = (
+    ("Diantha (Mall Nine)",     519, 18, 8601,  700, 18, (857,)),
+    ("Lt. Surge (Virbank)",     175,  1, 8777,  910,  7, (822,)),
+    ("Misty (Undella)",         589, 10, 8600,  824, 17, (856,)),
+    ("Dawn (Pokestar)",         192, 38, 8362, 1132, 39, (867,)),
+    ("Crasher Wake (Route 18)", 556,  2,  281,  774,  1, (832,)),
+    ("Prof. Oak (Aspertia)",    163, 14, 8377,  854, 35, ()),
+    ("Valerie (Act II)",         68, 14, 8323,  128, 16, (823,)),
+    ("Iono (Nimbasa)",           68, 16, 8781,  128, 18, (870,)),
+    ("Wattson (Nimbasa)",        89,  8,  270,  170,  9, (833,)),
+    ("Clemont (Act II)",        501, 10, 8331,  664, 15, (868,)),
+    ("Korrina (Mistralton)",    120, 20, 8329,  214, 23, (869,)),
+    ("May (Nimbasa)",            66, 20, 8360,  124, 33, ()),
+    ("Nessa (Humilau)",         183, 17, 8602,  930, 21, (858,)),
+    ("Leon (Opelucid)",         133, 20, 8603,  240, 36, (859,)),
+    ("AZ (Ecruteak)",           657, 26, 8586, 1371, 39, (1262,)),
+    ("Trevor (Aspertia)",       164,  6, 8320,  872, 12, (821,)),
+    ("Tierno (Aspertia)",       164,  7, 8321,  872, 12, (820,)),
+    ("Shauna (Aspertia)",       164,  8, 8322,  872, 12, (817, 818, 819)),
 )
 
 # Cosplay Pikachu Costumes consolidated into Pokéstar Studios' Cosplay Pikachu gift
@@ -1945,7 +1949,7 @@ def patch_unwritten_cameo_and_static_curation(
     # 1. Assign permanently suppressed hide flag 0x3E60 to all retired Unwritten cameo NPCs & halt entries
     halted_entries: set[tuple[int, int]] = set()
     suppressed_npcs = 0
-    for label, ent_idx, exp_uid, exp_obj, scr_id, halt_entry in UNWRITTEN_SUPPRESSED_CAMEO_NPCS:
+    for label, ent_idx, exp_uid, exp_obj, scr_id, halt_entry, _ in UNWRITTEN_SUPPRESSED_CAMEO_NPCS:
         eb = bytearray(vol2_entities[ent_idx])
         _sz, furn, npc_cnt, _warp, _trig = struct.unpack_from("<IBBBB", eb, 0)
         npc_base = 8 + furn * 20
@@ -2010,17 +2014,8 @@ def patch_unwritten_cameo_and_static_curation(
     vol2_scripts[1523], lyra_ilex_off = wrap_script_entry(vol2_scripts[1523], 31, _postgame_only_wrap)
     vol2_scripts[1483], lyra_r34_off = wrap_script_entry(vol2_scripts[1483], 17, _postgame_only_wrap)
 
-    # 2b. Permanently disable out-of-lore cameo events in Unwritten:
-    #   - Bell Tower Hilbert/Hilda clones (z=1216, scr=1715 entry 4; conflicts with co-protagonist Hilbert!)
-    #   - Johto Team Flare / Lysandre (z=1194, scr=1671 entry 10; note entry 3 is Unwritten Colress!)
-    #   - P2 Lab Solgaleo gift & Alola arc walk-in triggers (z=239 scr=478:12, z=6 scr=12:20, z=152 scr=304:11)
-    #   - Castelia Pier Team Galactic / Distortion World walk-in trigger (z=37 scr=74:5)
-    vol2_scripts[1715], _ = wrap_script_entry(vol2_scripts[1715], 4, _disable_event_wrap)
-    vol2_scripts[1671], _ = wrap_script_entry(vol2_scripts[1671], 10, _disable_event_wrap)
-    vol2_scripts[478], _ = wrap_script_entry(vol2_scripts[478], 12, _disable_event_wrap)
-    vol2_scripts[12], _ = wrap_script_entry(vol2_scripts[12], 20, _disable_event_wrap)
-    vol2_scripts[304], _ = wrap_script_entry(vol2_scripts[304], 11, _disable_event_wrap)
-    vol2_scripts[74], _ = wrap_script_entry(vol2_scripts[74], 5, _disable_event_wrap)
+    for bank, entry in DISABLED_STORY_ENTRIES:
+        vol2_scripts[bank], _ = wrap_script_entry(vol2_scripts[bank], entry, _disable_event_wrap)
 
     # 3. Scale Act III grounded Johto world statics from data/unwritten/story/world_building.json
     #    (Must run BEFORE patch_lake_of_rage_n_silver_scene appends an entry to scr=1389.)

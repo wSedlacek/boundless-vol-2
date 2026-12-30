@@ -60,7 +60,9 @@ def act_three_teams():
     windows = {t['id']: t.get('cap') for key in ('gym_leaders', 'rivals', 'story_bosses') for t in spec[key]}
     windows |= {tid: zone['split_cap'] for zone in spec['route_and_gym_zones'] for tid in zone['trainer_ids']}
 
-    def party(tid):
+    def party(tid, *, challenge=False):
+        if challenge:
+            tid = rows[f'{tid}:0'].get('challengeParty', tid)
         found = [rows[f'{tid}:{slot}'] for slot in range(6) if f'{tid}:{slot}' in rows]
         return [{'species': core['BASE_NAMES'][r['i']], 'level': r['lv'], 'ability': r['ab'], 'item': r['it'] or None,
                  'moves': [core['MOVES'][str(m)][0] for m in r['mvs']]} for r in found]
@@ -157,7 +159,7 @@ def challenge(teams):
             team = {**team, 'pokemon': played(tid)}
         if plan := team.get('challenge'):
             label = f"tr_{tid} {team['name']}"
-            party = played(plan['party_id']) if tid in act_three else [{**mon, **{k: v for k, v in alt.items() if v}} for mon, alt in zip(team['pokemon'], plan['sets'])]
+            party = played(tid, challenge=True) if tid in act_three else [{**mon, **{k: v for k, v in alt.items() if v}} for mon, alt in zip(team['pokemon'], plan['sets'])]
             if len(plan['responses']) != 2 or not all((plan['tactic'], plan['title'], plan['plan'], *plan['responses'])):
                 errors.append(f'[Law 18b Tactic] {label}: needs a title, an opening play and two responses')
             if unknown := strangers(f"{plan['title']}. {plan['plan']}", party):
