@@ -63,7 +63,11 @@ export const COVER_COMPASS = `<svg class="cover-compass" aria-hidden="true" focu
 
 /** Extract a balanced `<div class="cover-stats">…</div>` block from intro HTML. */
 export function extractCoverStatsHtml(html: string): string {
-  const start = html.indexOf('<div class="cover-stats">');
+  return extractSnapshotDiv(html, 'cover-stats');
+}
+
+export function extractSnapshotDiv(html: string, className: string): string {
+  const start = html.indexOf(`<div class="${className}">`);
 
   if (start < 0) {
     return '';
