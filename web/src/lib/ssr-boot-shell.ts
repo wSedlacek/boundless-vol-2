@@ -58,9 +58,10 @@ function renderEdition(edition: GuideEdition) {
  */
 function renderShell(): RenderedBootShell {
   const { bootIntroHtml } = prepareBootIntroHtml(META.introHtml);
-  const snapshot = bootIntroHtml.match(/<section\b[^>]*\bid="toc"[^>]*>.*?<\/section>/su)?.[0];
+  const contentsSection = /<section\b[^>]*\bid="toc"[^>]*>.*?<\/section>/su;
+  const snapshot = bootIntroHtml.match(contentsSection)?.[0];
   if (!snapshot) {
-    throw new Error('Guide snapshot is missing the contents section');
+    throw new Error(`Guide snapshot does not match ${contentsSection}`);
   }
   const contents = renderToString(GuideContents, {
     props: {
