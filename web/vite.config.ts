@@ -174,6 +174,7 @@ function inlineBootShellPlugin(): Plugin {
         actOneArt,
         mobileNavHtml,
         introBody,
+        contentsHtml,
         patcherHtml,
         footerHtml,
         shellText: texts,
@@ -191,7 +192,7 @@ function inlineBootShellPlugin(): Plugin {
         inlineBootScript('header'),
         inlineBootScript('page'),
       ]);
-      const shell = `<div id="ssr-shell"><template id="boot-header-unwritten">${unwritten.header}</template><template id="boot-mobile-nav">${mobileNavHtml}</template>${header}<template id="boot-page"><div class="page-shell"><template id="boot-patcher"><div class="patch-boot">${patcherHtml}</div></template><div id="view-guide"><template id="boot-cover-unwritten">${unwritten.cover}</template><div class="guide-intro">${introBody}</div></div>${syncShell}${footerHtml}</div></template>${page}</div>`;
+      const shell = `<div id="ssr-shell"><template id="boot-header-unwritten">${unwritten.header}</template><template id="boot-mobile-nav">${mobileNavHtml}</template>${header}<template id="boot-page"><div class="page-shell"><template id="boot-patcher"><div class="patch-boot">${patcherHtml}</div></template><div id="view-guide"><template id="boot-cover-unwritten">${unwritten.cover}</template><div class="guide-intro">${introBody}</div>${contentsHtml}</div>${syncShell}${footerHtml}</div></template>${page}</div>`;
 
       // Only the requested chapter enters the DOM. Build the exact same unified
       // Obsidian V2 chapter card used on live mount so SSR reveal has 0.00px delta.
